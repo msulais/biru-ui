@@ -4,13 +4,18 @@ import { State } from "./utils/state"
 function main(): void {
 	const root = document.querySelector('#app') ?? document.body
 	const count = new State(0)
-	const btn = new BrButton(State.merge(() => `Count: ${count.value}`), {
+    const a = State.merge(() => `Count: ${count.value}`)
+	const btn = new BrButton(a, {
 		variant: BrButton.Variant.Colored,
 		size: BrButton.Size.Medium,
 		onclick: () => count.set(v => v + 1),
 	})
 
-	root.append(btn.element())
+    const h1 = document.createElement('h1')
+    count.subscribe(v => {
+        h1.textContent = '<tada>: ' + v
+    })
+	root.append(btn.element(), h1)
 }
 
 main()
