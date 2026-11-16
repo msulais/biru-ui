@@ -1,0 +1,132 @@
+@mixin dark-tokens {
+	--g-color-background  : var(--g-color-background-dark);
+	--g-color-surface     : var(--g-color-surface-dark);
+	--g-color-on-surface  : var(--g-color-on-surface-dark);
+	--g-color-primary     : var(--g-color-primary-dark);
+	--g-color-on-primary  : var(--g-color-on-primary-dark);
+	--g-color-secondary   : var(--g-color-secondary-dark);
+	--g-color-on-secondary: var(--g-color-on-secondary-dark);
+	--g-color-tertiary    : var(--g-color-tertiary-dark);
+	--g-color-on-tertiary : var(--g-color-on-tertiary-dark);
+	--g-color-error       : var(--g-color-error-dark);
+	--g-color-on-error    : var(--g-color-on-error-dark);
+
+	--g-shadow-1: var(--g-shadow-dark-1);
+	--g-shadow-2: var(--g-shadow-dark-2);
+	--g-shadow-3: var(--g-shadow-dark-3);
+	--g-shadow-4: var(--g-shadow-dark-4);
+	--g-shadow-5: var(--g-shadow-dark-5);
+}
+
+:root {
+	/* background */
+	--g-color-background-light: 243, 243, 243;
+	--g-color-background-dark :  32,  32,  32;
+	--g-color-background      : var(--g-color-background-light);
+
+	/* surface */
+	--g-color-surface-light   : 255, 255, 255;
+	--g-color-on-surface-light:  15,  23,  42;
+	--g-color-surface-dark    :  30,  41,  59;
+	--g-color-on-surface-dark : 241, 245, 249;
+	--g-color-surface         : var(--g-color-surface-light);
+	--g-color-on-surface      : var(--g-color-on-surface-light);
+
+	/* primary */
+	--g-color-primary-light   : 37, 99, 235;
+	--g-color-on-primary-light: 255, 255, 255;
+	--g-color-primary-dark    : 96, 165, 250;
+	--g-color-on-primary-dark : 15, 23, 42;
+	--g-color-primary         : var(--g-color-primary-light);
+	--g-color-on-primary      : var(--g-color-on-primary-light);
+
+	/* secondary */
+	--g-color-secondary-light   :  71,  85, 105;
+	--g-color-on-secondary-light: 255, 255, 255;
+	--g-color-secondary-dark    : 148, 163, 184;
+	--g-color-on-secondary-dark :  15,  23,  42;
+	--g-color-secondary         : var(--g-color-secondary-light);
+	--g-color-on-secondary      : var(--g-color-on-secondary-light);
+
+	/* tertiary */
+	--g-color-tertiary-light   :  13, 148, 136;
+	--g-color-on-tertiary-light: 255, 255, 255;
+	--g-color-tertiary-dark    :  45, 212, 191;
+	--g-color-on-tertiary-dark :  15,  23,  42;
+	--g-color-tertiary         : var(--g-color-tertiary-light);
+	--g-color-on-tertiary      : var(--g-color-on-tertiary-light);
+
+	/* error */
+	--g-color-error-light   : 220,  38,  38;
+	--g-color-on-error-light: 255, 255, 255;
+	--g-color-error-dark    : 248, 113, 113;
+	--g-color-on-error-dark :  15,  23,  42;
+	--g-color-error         : var(--g-color-error-light);
+	--g-color-on-error      : var(--g-color-on-error-light);
+
+	/* font-sizes */
+	--g-font-size-s  : 0.75rem;
+	--g-font-size-xs : 0.875rem;
+	--g-font-size-xxs: 1rem;
+	--g-font-size-m  : 1.125rem;
+	--g-font-size-xm : 1.25rem;
+	--g-font-size-xxm: 1.5rem;
+	--g-font-size-l  : 1.75rem;
+	--g-font-size-xl : 2rem;
+	--g-font-size-xxl: 2.25rem;
+	--g-font-size-d  : 2.75rem;
+	--g-font-size-xd : 3.25rem;
+	--g-font-size-xxd: 3.75rem;
+
+	/* font-family */
+	--g-font-family-sans-serif: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+	--g-font-family-monospace : 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+	/* transition */
+	--g-transition-spring               : cubic-bezier(.25, 0, 0, 1);
+	--g-transition-spring-bounce        : cubic-bezier(.25, 0, 0, 2);
+	--g-transition-spring-inverse       : cubic-bezier(1, 0, 0.75, 1);
+	--g-transition-spring-bounce-inverse: cubic-bezier(1, -1, 0.75, 1);
+
+	/* shadow */
+	--g-shadow-light-1: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+	--g-shadow-light-2: 0 2px 6px -1px rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+	--g-shadow-light-3: 0 6px 12px -2px rgba(15, 23, 42, 0.1), 0 3px 6px -3px rgba(15, 23, 42, 0.05);
+	--g-shadow-light-4: 0 12px 24px -4px rgba(15, 23, 42, 0.12), 0 4px 8px -4px rgba(15, 23, 42, 0.06);
+	--g-shadow-light-5: 0 20px 36px -6px rgba(15, 23, 42, 0.16), 0 8px 16px -6px rgba(15, 23, 42, 0.08);
+
+	--g-shadow-dark-1: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+	--g-shadow-dark-2: 0 2px 6px -1px rgba(0, 0, 0, 0.36), 0 1px 2px -1px rgba(0, 0, 0, 0.24);
+	--g-shadow-dark-3: 0 6px 12px -2px rgba(0, 0, 0, 0.42), 0 3px 6px -3px rgba(0, 0, 0, 0.28);
+	--g-shadow-dark-4: 0 12px 24px -4px rgba(0, 0, 0, 0.48), 0 4px 8px -4px rgba(0, 0, 0, 0.32);
+	--g-shadow-dark-5: 0 20px 36px -6px rgba(0, 0, 0, 0.56), 0 8px 16px -6px rgba(0, 0, 0, 0.36);
+
+	--g-shadow-1: var(--g-shadow-light-1);
+	--g-shadow-2: var(--g-shadow-light-2);
+	--g-shadow-3: var(--g-shadow-light-3);
+	--g-shadow-4: var(--g-shadow-light-4);
+	--g-shadow-5: var(--g-shadow-light-5);
+
+	/* duration */
+	--g-duration-transition: .25s;
+
+	&[data-theme="dark"] {
+		@include dark-tokens;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		&[data-theme="system"] {
+			@include dark-tokens;
+		}
+	}
+
+	&[data-animation="off"] {
+		--g-duration-transition: 0s;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&[data-animation="system"] {
+			--g-duration-transition: 0s;
+		}
+	}
+}
