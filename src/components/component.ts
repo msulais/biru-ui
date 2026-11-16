@@ -1,5 +1,4 @@
 import { State, type StateData } from "../utils/state"
-import { Style } from "../utils/style"
 
 export type ComponentEvents = keyof {
 	[K in keyof GlobalEventHandlersEventMap as `on${K}`]: unknown
@@ -9,7 +8,7 @@ export type ComponentEventHandlers = {
 	[K in keyof GlobalEventHandlersEventMap as `on${K}`]?: (ev: GlobalEventHandlersEventMap[K]) => unknown
 }
 
-export type ComponentArgs = { style?: CSSStyleSheet | Style } & ComponentEventHandlers
+export type ComponentArgs = { style?: CSSStyleSheet } & ComponentEventHandlers
 
 export class BrComponent<T extends Element | Text | Comment = Element> {
 	#element: () => T
@@ -42,15 +41,8 @@ export class BrComponent<T extends Element | Text | Comment = Element> {
 		this.#ref = this.#element()
 
 		const style = this.#args?.style
-		if (style) {
-			if (style instanceof CSSStyleSheet) {
-				if (!document.adoptedStyleSheets.some(v => v === style)) {
-					document.adoptedStyleSheets.push(style)
-				}
-			}
-			else if (style instanceof Style && this.#ref instanceof Element) {
-				this.#cleanups.push(style.applyTo(this.#ref))
-			}
+		if (style && !document.adoptedStyleSheets.includes(style)) {
+			document.adoptedStyleSheets.push(style)
 		}
 
 		for (const [key, value] of Object.entries(this.#args ?? {})) {
@@ -132,7 +124,9 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 	#label            : StateData<string>
 	#subscribers      : (() => void)[] = []
 
-	static #defaultStyle = new Style(`
+	static #defaultStyle = new CSSStyleSheet()
+	static {
+		BrButton.#defaultStyle.replaceSync(`
 		.br-btn {
 			display: inline-flex;
 			align-items: center;
@@ -202,6 +196,7 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 			background-color: rgba(0, 0, 0, 0.04);
 		}
 	`)
+	}
 
 	static #variantClassMap: Record<BrButtonVariant, string> = {
 		1: 'br-btn--filled',
@@ -234,7 +229,9 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 	private _onCreate(ref: HTMLButtonElement): void {
 		const opt = this.#options
 		this.#ref = ref
-		BrButton.#defaultStyle.applyTo(ref)
+		if (!document.adoptedStyleSheets.includes(BrButton.#defaultStyle)) {
+			document.adoptedStyleSheets.push(BrButton.#defaultStyle)
+		}
 
 		LABEL_NODE: {
 			const label = this.#label
