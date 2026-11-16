@@ -1,15 +1,15 @@
 import { State, type StateData } from "../utils/state"
 
-export type ComponentEvents = keyof {
-	[K in keyof GlobalEventHandlersEventMap as `on${K}`]: unknown
-}
-
-export type ComponentEventHandlers = {
+/** Base configuration options for `BrComponent`, combining an optional `CSSStyleSheet` to adopt and DOM event handlers. */
+export type ComponentArgs = { style?: CSSStyleSheet } & {
 	[K in keyof GlobalEventHandlersEventMap as `on${K}`]?: (ev: GlobalEventHandlersEventMap[K]) => unknown
 }
 
-export type ComponentArgs = { style?: CSSStyleSheet } & ComponentEventHandlers
-
+/**
+ * Base lazy DOM component wrapper.
+ * Manages deferred element instantiation, Constructable Stylesheet (`CSSStyleSheet`) adoption,
+ * declarative `on*` event listener binding/cleanup, and `onCreate`/`onRemove` lifecycle hooks.
+ */
 export class BrComponent<T extends Element | Text | Comment = Element> {
 	#element: () => T
 	#args: ComponentArgs | undefined
@@ -18,21 +18,29 @@ export class BrComponent<T extends Element | Text | Comment = Element> {
 	#onDeleteListeners = new Set<() => unknown>()
 	#cleanups: (() => void)[] = []
 
+	/** Creates a component wrapping a lazy DOM node `element` factory and optional `args`. */
 	constructor(element: () => T, args?: ComponentArgs) {
 		this.#element = element
 		this.#args = args
 	}
 
+	/** Registers a callback to run with the created DOM node when `element()` instantiates it, returning an unsubscribe function. */
 	public onCreate(fn: (v: T) => unknown): () => ReturnType<Set<any>['delete']> {
 		this.#onCreateListeners.add(fn)
 		return () => this.#onCreateListeners.delete(fn)
 	}
 
+	/** Registers a callback to run when `remove()` tears down the component, returning an unsubscribe function. */
 	public onRemove(fn: () => unknown): () => ReturnType<Set<any>['delete']> {
 		this.#onDeleteListeners.add(fn)
 		return () => this.#onDeleteListeners.delete(fn)
 	}
 
+	/**
+	 * Returns the underlying DOM node, creating it on first call.
+	 * Adopts `args.style` onto `document.adoptedStyleSheets`, binds `on*` event listeners,
+	 * and triggers `onCreate` hooks. Subsequent calls return the cached instance until `remove()`.
+	 */
 	public element(): T {
 		if (this.#ref) {
 			return this.#ref
@@ -62,6 +70,7 @@ export class BrComponent<T extends Element | Text | Comment = Element> {
 		return this.#ref
 	}
 
+	/** Detaches the DOM node, removes all bound event listeners, clears `#ref`, and invokes `onRemove` hooks. */
 	public remove(): void {
 		this.#ref?.remove()
 		this.#ref = undefined
@@ -73,10 +82,15 @@ export class BrComponent<T extends Element | Text | Comment = Element> {
 	}
 }
 
+/**
+ * Reactive `<i class="br-icon">` component that renders an icon name or numeric code
+ * from a static or `State`-wrapped `StateData<number | string>` source.
+ */
 export class BrIcon extends BrComponent<HTMLElement> {
 	#icon: StateData<number | string>
 	#unsubscribe?: () => void
 
+	/** Creates an icon component bound to `icon` and optional `ComponentArgs`. */
 	constructor(icon: StateData<number | string>, args?: ComponentArgs) {
 		super(() => document.createElement('i'), args)
 		this.#icon = icon
@@ -106,8 +120,13 @@ export class BrIcon extends BrComponent<HTMLElement> {
 	}
 }
 
+/** Visual style variants supported by `BrButton`, derived from `BrButton.Variant`. */
 export type BrButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
+
+/** Size presets supported by `BrButton`, derived from `BrButton.Size`. */
 export type BrButtonSize = (typeof BrButton.Size)[keyof typeof BrButton.Size]
+
+/** Configuration options for `BrButton`, supporting static or reactive `StateData` values alongside `ComponentArgs`. */
 export type BrButtonOptions = ComponentArgs & {
 	variant     ?: StateData<BrButtonVariant | BrButtonVariant[] | undefined>
 	size        ?: StateData<BrButtonSize | undefined>
@@ -115,6 +134,10 @@ export type BrButtonOptions = ComponentArgs & {
 	trailingIcon?: StateData<BrIcon | undefined>
 }
 
+/**
+ * Reactive `<button>` component supporting static or reactive text labels,
+ * visual variant(s), size presets, and optional leading/trailing `BrIcon` elements.
+ */
 export class BrButton extends BrComponent<HTMLButtonElement> {
 	#ref             ?: HTMLButtonElement
 	#ref_labelNode   ?: Text
@@ -218,6 +241,7 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 		...Object.values(BrButton.#sizeClassMap),
 	]
 
+	/** Creates a button component with a static or reactive `label` and optional `BrButtonOptions`. */
 	constructor(label: StateData<string>, options?: BrButtonOptions) {
 		super(() => document.createElement('button'), options)
 		this.#label = label
@@ -365,6 +389,7 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 		this.#ref.replaceChildren(...children)
 	}
 
+	/** Available button style variants (`Filled`, `Tonal`, `Colored`, `Transparent`, `Outlined`). */
 	static Variant = {
 		Filled     : 1,
 		Tonal      : 2,
@@ -373,6 +398,7 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 		Outlined   : 5
 	} as const
 
+	/** Available button size presets (`Small`, `Medium`, `Large`). */
 	static Size = {
 		Small : 1,
 		Medium: 2,
