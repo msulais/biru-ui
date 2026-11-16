@@ -1,0 +1,40 @@
+* {
+	box-sizing: border-box;
+	color: inherit;
+	font-family: inherit;
+	letter-spacing: inherit;
+	margin: 0;
+	padding: 0;
+	transition-timing-function: var(--g-transition-spring);
+}
+
+body {
+	align-items: center;
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	max-width: 100%;
+}
+
+code {
+	font-family: var(--g-font-family-monospace);
+}
+
+img {
+	display: block;
+}
+
+label {
+	display: block;
+	font-size: var(--g-font-size-xs);
+	user-select: none;
+}
+
+pre > code {
+	font-family: var(--g-font-family-monospace);
+	white-space: pre;
+
+	& * {
+		font-family: inherit;
+	}
+}

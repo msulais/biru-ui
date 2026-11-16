@@ -110,13 +110,20 @@
 	/* duration */
 	--g-duration-transition: .25s;
 
+	background-color: rgb(var(--g-color-background));
+	font-family: var(--g-font-family-sans-serif);
+	color: rgb(var(--g-color-on-surface));
+	color-scheme: light;
+
 	&[data-theme="dark"] {
 		@include dark-tokens;
+		color-scheme: dark;
 	}
 
 	@media (prefers-color-scheme: dark) {
 		&[data-theme="system"] {
 			@include dark-tokens;
+			color-scheme: dark;
 		}
 	}
 
