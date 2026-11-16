@@ -29,7 +29,7 @@ bun run preview
 
 ```ts
 import './styles/variables.scss'
-import { BrButton } from './components/component'
+import { BrButton } from './components/button'
 import { State } from './utils/state'
 
 function main(): void {

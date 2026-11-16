@@ -1,5 +1,5 @@
 import './styles/variables.scss'
-import { BrButton } from "./components/component"
+import { BrButton } from "./components/button"
 import { State } from "./utils/state"
 
 function main(): void {
@@ -8,7 +8,7 @@ function main(): void {
 	const a = State.merge(() => `Count: ${count.value}`)
 	const btn = new BrButton(a, {
 		variant: BrButton.Variant.Colored,
-		size: BrButton.Size.Medium,
+		size: BrButton.Size.Small,
 		onclick: () => count.set(v => v + 1),
 	})
 

@@ -44,7 +44,7 @@ new BrIcon(icon: StateData<number | string>, args?: ComponentArgs)
 
 Extends `BrComponent<HTMLElement>` and renders `<i class="br-icon">` with `data-icon` set to `String(v)` and text content set when `v` is a `string`. Updates reactively when given a `State<number | string>`.
 
-## `BrButton`
+## `BrButton` (`src/components/button.ts`)
 
 ```ts
 new BrButton(label: StateData<string>, options?: BrButtonOptions)
@@ -53,7 +53,8 @@ new BrButton(label: StateData<string>, options?: BrButtonOptions)
 Extends `BrComponent<HTMLButtonElement>` with support for static or reactive labels, visual variants, size presets, and leading/trailing `BrIcon` elements.
 
 ```ts
-import { BrButton, BrIcon } from '../components/component'
+import { BrButton } from '../components/button'
+import { BrIcon } from '../components/component'
 import { State } from '../utils/state'
 
 const label = new State('Save')
