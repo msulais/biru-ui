@@ -12,6 +12,7 @@
 - Always indent with **tabs**\, never spaces.
 - **No semicolons** unless syntactically necessary.
 - **Always use curly brackets `{ ... }`** for all blocks (`if`, `else`, `for`, `while`, `try`, `catch`, `finally`), with `else`, `else if`, `catch`, and `finally` on a new line.
+- Maximize the use of CSS selectors (attributes, pseudo-classes, combinators, structural selectors, etc.) — don't just use classes for everything.
 
 ## Testing & Documentation
 
