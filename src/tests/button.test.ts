@@ -117,6 +117,8 @@ globalThis.document = mockDocument
 // Import after polyfill
 const { BrComponent } = await import("../components/component")
 const { BrText } = await import("../components/text")
+const { BrParagraph } = await import("../components/paragraph")
+const { BrHeading } = await import("../components/heading")
 const { BrIcon } = await import("../components/icon")
 const { BrButton } = await import("../components/button")
 const { Add, Check, Close } = await import("../enums/icons.enum")
@@ -304,9 +306,7 @@ describe("BrText", () => {
 })
 
 describe("BrIcon", () => {
-	it("exports Namespace, ViewBox, and Classes constants", () => {
-		expect(BrIcon.Namespace).toBe("http://www.w3.org/2000/svg")
-		expect(BrIcon.ViewBox).toBe("0 0 16 16")
+	it("exports Classes constants", () => {
 		expect(BrIcon.Classes.Icon).toBe("br:icon")
 	})
 
@@ -522,6 +522,138 @@ describe("BrButton", () => {
 
 		variant.set([BrButton.Variant.Outlined])
 		expect(el.getAttribute("br:variant")).toBe("filled")
+	})
+})
+
+describe("BrParagraph", () => {
+	it("exports Classes constants", () => {
+		expect(BrParagraph.Classes.Paragraph).toBe("br:paragraph")
+	})
+
+	it("renders p element with class br:paragraph and child components", () => {
+		const paragraph = new BrParagraph([new BrText("Hello world")])
+		const el = paragraph.element() as unknown as MockElement
+
+		expect(el.tagName).toBe("P")
+		expect(el.classList.contains("br:paragraph")).toBe(true)
+		expect(el.children.length).toBe(1)
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Hello world")
+	})
+
+	it("updates reactive children and cleans up on remove()", () => {
+		const label = new State("Initial")
+		let oldRemoved = false
+		const slot = new State<TBrComponent<any>>(new BrText(label, {
+			onRemove: () => {
+				oldRemoved = true
+			},
+		}))
+		const list = new State<StateData<TBrComponent<any>>[] | undefined>([slot])
+
+		const paragraph = new BrParagraph(list)
+		const el = paragraph.element() as unknown as MockElement
+
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Initial")
+
+		label.set("Edited")
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Edited")
+
+		slot.set(new BrText("Replaced"))
+		expect(oldRemoved).toBe(true)
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Replaced")
+
+		const extra = new BrText("Array item")
+		list.set([extra])
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Array item")
+
+		let extraRemoved = false
+		extra.onRemove(() => {
+			extraRemoved = true
+		})
+
+		paragraph.remove()
+		expect(el.removed).toBe(true)
+		expect(extraRemoved).toBe(true)
+
+		list.set([new BrText("After remove")])
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Array item")
+	})
+})
+
+describe("BrHeading", () => {
+	it("exports Classes and Level constants", () => {
+		expect(BrHeading.Classes.Heading).toBe("br:heading")
+		expect(BrHeading.Level.H1).toBe(1)
+		expect(BrHeading.Level.H2).toBe(2)
+		expect(BrHeading.Level.H3).toBe(3)
+		expect(BrHeading.Level.H4).toBe(4)
+		expect(BrHeading.Level.H5).toBe(5)
+		expect(BrHeading.Level.H6).toBe(6)
+	})
+
+	it("defaults to h1 with class br:heading when level is omitted", () => {
+		const heading = new BrHeading([new BrText("Title")])
+		const el = heading.element() as unknown as MockElement
+
+		expect(el.tagName).toBe("H1")
+		expect(el.classList.contains("br:heading")).toBe(true)
+		expect(el.children.length).toBe(1)
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Title")
+	})
+
+	it("renders h1 through h6 for numeric levels and BrHeading.Level constants", () => {
+		const numericLevels = [1, 2, 3, 4, 5, 6] as const
+		for (const level of numericLevels) {
+			const heading = new BrHeading([new BrText(`Heading ${level}`)], { level })
+			const el = heading.element() as unknown as MockElement
+			expect(el.tagName).toBe(`H${level}`)
+			expect(el.classList.contains("br:heading")).toBe(true)
+		}
+
+		const enumLevels = [
+			BrHeading.Level.H1,
+			BrHeading.Level.H2,
+			BrHeading.Level.H3,
+			BrHeading.Level.H4,
+			BrHeading.Level.H5,
+			BrHeading.Level.H6,
+		] as const
+		for (const level of enumLevels) {
+			const heading = new BrHeading([new BrText("Enum")], { level })
+			const el = heading.element() as unknown as MockElement
+			expect(el.tagName).toBe(`H${level}`)
+		}
+	})
+
+	it("updates reactive children and cleans up on remove()", () => {
+		const title = new State("Section")
+		const child = new BrText(title)
+		const list = new State<StateData<TBrComponent<any>>[]>([child])
+		const heading = new BrHeading(list, { level: BrHeading.Level.H3 })
+		const el = heading.element() as unknown as MockElement
+		const textNode = el.children[0] as MockTextNode
+
+		expect(el.tagName).toBe("H3")
+		expect(textNode.nodeValue).toBe("Section")
+
+		title.set("Updated Section")
+		expect(textNode.nodeValue).toBe("Updated Section")
+
+		let childRemoved = false
+		child.onRemove(() => {
+			childRemoved = true
+		})
+
+		heading.remove()
+		expect(el.removed).toBe(true)
+		expect(childRemoved).toBe(true)
+		expect(textNode.removed).toBe(true)
+
+		title.set("After remove")
+		expect(textNode.nodeValue).toBe("Updated Section")
+
+		list.set([new BrText("Ignored")])
+		expect(el.children.length).toBe(1)
 	})
 })
 

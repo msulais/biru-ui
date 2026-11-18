@@ -1,0 +1,28 @@
+.br\:heading {
+	color: rgb(var(--g-color-on-surface));
+	font-weight: 700;
+
+	&:is(h1) {
+		font-size: var(--g-font-size-xxl);
+	}
+
+	&:is(h2) {
+		font-size: var(--g-font-size-xl);
+	}
+
+	&:is(h3) {
+		font-size: var(--g-font-size-l);
+	}
+
+	&:is(h4) {
+		font-size: var(--g-font-size-xxm);
+	}
+
+	&:is(h5) {
+		font-size: var(--g-font-size-xm);
+	}
+
+	&:is(h6) {
+		font-size: var(--g-font-size-m);
+	}
+}

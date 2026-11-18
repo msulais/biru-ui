@@ -83,8 +83,6 @@ Alias of `ComponentArgs<SVGSVGElement>`.
 
 ### Static Constants
 
-- **`BrIcon.Namespace`**: `'http://www.w3.org/2000/svg'`
-- **`BrIcon.ViewBox`**: `'0 0 16 16'`
 - **`BrIcon.Classes`**:
 	- `Icon`: `'br:icon'`
 
@@ -159,3 +157,70 @@ Extends `ComponentArgs<HTMLButtonElement>` with optional reactive fields:
 	- `Button`: `'button'`
 	- `Submit`: `'submit'`
 	- `Reset`: `'reset'`
+
+## `BrParagraph` (`src/components/paragraph.ts`)
+
+```ts
+new BrParagraph(
+	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrParagraphOptions
+)
+```
+
+Extends `BrComponent<HTMLParagraphElement>` to render a `<p>` element with static or reactive child component arrays. Styles are loaded from `src/components/paragraph.scss` using the `.br:paragraph` class selector (`--g-font-size-xxs`, `--g-color-on-surface`, `line-height: 1.5`).
+
+```ts
+import { BrParagraph } from '../components/paragraph'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const copy = new State('Hello from Biru UI.')
+const paragraph = new BrParagraph([new BrText(copy)])
+```
+
+### `BrParagraphOptions`
+
+Alias of `ComponentArgs<HTMLParagraphElement>`.
+
+### Static Constants
+
+- **`BrParagraph.Classes`**:
+	- `Paragraph`: `'br:paragraph'`
+
+## `BrHeading` (`src/components/heading.ts`)
+
+```ts
+new BrHeading(
+	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrHeadingOptions
+)
+```
+
+Extends `BrComponent<HTMLHeadingElement>` to render a semantic `<h1>`–`<h6>` heading element with static or reactive child component arrays. Styles are loaded from `src/components/heading.scss` using `.br:heading` with `&:is(h1)`–`&:is(h6)` tag selectors mapped to `--g-font-size-xxl` down to `--g-font-size-m`.
+
+```ts
+import { BrHeading } from '../components/heading'
+import { BrText } from '../components/text'
+
+const title = new BrHeading([new BrText('Page Title')])
+const subtitle = new BrHeading([new BrText('Section')], {
+	level: BrHeading.Level.H2,
+})
+```
+
+### `BrHeadingOptions`
+
+Extends `ComponentArgs<HTMLHeadingElement>` with optional heading level:
+- `level?: 1 | 2 | 3 | 4 | 5 | 6` — Heading level (`1`–`6`, or `BrHeading.Level.H1`–`BrHeading.Level.H6`) determining the created `<h1>`–`<h6>` tag; defaults to `BrHeading.Level.H1` (`1`) when omitted or invalid.
+
+### Static Constants
+
+- **`BrHeading.Classes`**:
+	- `Heading`: `'br:heading'`
+- **`BrHeading.Level`**:
+	- `H1`: `1`
+	- `H2`: `2`
+	- `H3`: `3`
+	- `H4`: `4`
+	- `H5`: `5`
+	- `H6`: `6`
