@@ -1,0 +1,14 @@
+.br\:button {
+	align-items: center;
+	background-color: transparent;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	cursor: pointer;
+	display: flex;
+	font-size: var(--g-font-size-xs);
+	gap: 0.5em;
+	justify-content: center;
+	min-height: 24px;
+	user-select: none;
+	white-space: nowrap;
+}

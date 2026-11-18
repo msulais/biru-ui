@@ -1,19 +1,32 @@
-import { beforeEach, describe, expect, it } from "vitest"
-import type { BrButtonSize as TBrButtonSize, BrButtonVariant as TBrButtonVariant } from "../components/button"
+import { describe, expect, it } from "vitest"
+import type { BrComponent as TBrComponent } from "../components/component"
+import type { OptionalStateData, StateData } from "../utils/state"
 
-class MockCSSStyleSheet {
-	public cssText = ""
-	public replaceSync(content: string): void {
-		this.cssText = content
+class MockStyle {
+	#props = new Map<string, string>()
+
+	public setProperty(name: string, value: string): void {
+		this.#props.set(name, value)
+	}
+
+	public removeProperty(name: string): string {
+		const prev = this.#props.get(name) ?? ""
+		this.#props.delete(name)
+		return prev
+	}
+
+	public getPropertyValue(name: string): string {
+		return this.#props.get(name) ?? ""
 	}
 }
 
 class MockElement {
 	public tagName: string
 	public className = ""
-	public dataset: Record<string, string> = {}
-	public style: Record<string, string> = {}
+	public attributes = new Map<string, string>()
+	public style = new MockStyle()
 	public children: (MockElement | MockTextNode)[] = []
+	public removed = false
 	public classList = {
 		_classes: new Set<string>(),
 		add: (...tokens: string[]): void => {
@@ -40,6 +53,18 @@ class MockElement {
 		this.tagName = tagName.toUpperCase()
 	}
 
+	public setAttribute(name: string, value: string): void {
+		this.attributes.set(name, value)
+	}
+
+	public getAttribute(name: string): string | null {
+		return this.attributes.get(name) ?? null
+	}
+
+	public removeAttribute(name: string): void {
+		this.attributes.delete(name)
+	}
+
 	public addEventListener(type: string, listener: EventListener): void {
 		let listeners = this.eventListeners.get(type)
 		if (!listeners) {
@@ -58,185 +83,337 @@ class MockElement {
 	}
 
 	public remove(): void {
-		this.children = []
+		this.removed = true
 	}
 }
 
 class MockTextNode {
 	public nodeValue: string
+	public removed = false
 
 	constructor(value: string) {
 		this.nodeValue = value
 	}
 
 	public remove(): void {
-		this.nodeValue = ""
+		this.removed = true
 	}
 }
 
 const mockDocument = {
-	adoptedStyleSheets: [] as MockCSSStyleSheet[],
 	createElement: (tag: string) => new MockElement(tag),
 	createTextNode: (text: string) => new MockTextNode(text),
 }
 
 // Polyfill minimal browser APIs for Vitest Node runner
 // @ts-expect-error Mock minimal DOM
-globalThis.CSSStyleSheet = MockCSSStyleSheet
+globalThis.Element = MockElement
 // @ts-expect-error Mock minimal DOM
 globalThis.document = mockDocument
 
 // Import after polyfill
-const { BrButton, BrButtonSize, BrButtonVariant } = await import("../components/button")
-const { BrIcon } = await import("../components/component")
+const { BrComponent } = await import("../components/component")
+const { BrText } = await import("../components/text")
+const { BrButton } = await import("../components/button")
 const { State } = await import("../utils/state")
+const { isValidEnumValue } = await import("../utils/enums")
+const { Colors, Durations, FontFamilies, FontSizes, Shadows, Transitions } = await import("../enums/css-variables")
+
+describe("BrComponent", () => {
+	it("creates the element lazily, caches it, and runs onCreate/onRemove hooks", () => {
+		let creations = 0
+		const events: string[] = []
+		const comp = new BrComponent(() => {
+			creations++
+			return document.createElement("div")
+		}, {
+			onCreate: () => events.push("arg:create"),
+			onRemove: () => events.push("arg:remove"),
+		})
+
+		const unsubCreate = comp.onCreate(() => events.push("hook:create"))
+		comp.onRemove(() => events.push("hook:remove"))
+		unsubCreate()
+
+		expect(creations).toBe(0)
+		const el1 = comp.element()
+		const el2 = comp.element()
+		expect(creations).toBe(1)
+		expect(el1).toBe(el2)
+		expect(events).toEqual(["arg:create"])
+
+		comp.remove()
+		expect((el1 as unknown as MockElement).removed).toBe(true)
+		expect(events).toEqual(["arg:create", "arg:remove", "hook:remove"])
+
+		const el3 = comp.element()
+		expect(creations).toBe(2)
+		expect(el3).not.toBe(el1)
+	})
+
+	it("applies static and reactive inline styles and cleans up on remove()", () => {
+		const color = new State<string | undefined>("red")
+		const styleObj = new State<Record<string, OptionalStateData<string>> | undefined>({
+			color,
+			"font-size": "12px",
+		})
+
+		const comp = new BrComponent(() => document.createElement("div"), {
+			style: styleObj,
+		})
+		const el = comp.element() as unknown as MockElement
+
+		expect(el.style.getPropertyValue("color")).toBe("red")
+		expect(el.style.getPropertyValue("font-size")).toBe("12px")
+
+		color.set("blue")
+		expect(el.style.getPropertyValue("color")).toBe("blue")
+
+		color.set(undefined)
+		expect(el.style.getPropertyValue("color")).toBe("")
+
+		styleObj.set({ padding: "8px" })
+		expect(el.style.getPropertyValue("font-size")).toBe("")
+		expect(el.style.getPropertyValue("padding")).toBe("8px")
+
+		// Old property State should be unsubscribed after outer style replacement
+		color.set("green")
+		expect(el.style.getPropertyValue("color")).toBe("")
+
+		styleObj.set(undefined)
+		expect(el.style.getPropertyValue("padding")).toBe("")
+
+		styleObj.set({ margin: "4px" })
+		expect(el.style.getPropertyValue("margin")).toBe("4px")
+
+		comp.remove()
+		expect(el.style.getPropertyValue("margin")).toBe("")
+
+		styleObj.set({ margin: "10px" })
+		expect(el.style.getPropertyValue("margin")).toBe("")
+	})
+
+	it("binds and cleans up events listeners", () => {
+		let clicks = 0
+		const comp = new BrComponent(() => document.createElement("button"), {
+			events: {
+				click: () => {
+					clicks++
+				},
+			},
+		})
+
+		const el = comp.element() as unknown as MockElement
+		const listeners = el.eventListeners.get("click")
+		expect(listeners?.size).toBe(1)
+
+		for (const listener of listeners ?? []) {
+			listener({ type: "click" } as unknown as Event)
+		}
+		expect(clicks).toBe(1)
+
+		comp.remove()
+		expect(listeners?.size).toBe(0)
+	})
+})
+
+describe("BrText", () => {
+	it("renders static text", () => {
+		const text = new BrText("Hello")
+		const node = text.element() as unknown as MockTextNode
+
+		expect(node.nodeValue).toBe("Hello")
+	})
+
+	it("updates reactively with State and unsubscribes on remove()", () => {
+		const label = new State("Initial")
+		const text = new BrText(label)
+		const node = text.element() as unknown as MockTextNode
+
+		expect(node.nodeValue).toBe("Initial")
+		label.set("Updated")
+		expect(node.nodeValue).toBe("Updated")
+
+		text.remove()
+		expect(node.removed).toBe(true)
+		label.set("After remove")
+		expect(node.nodeValue).toBe("Updated")
+	})
+})
 
 describe("BrButton", () => {
-	beforeEach(() => {
-		mockDocument.adoptedStyleSheets = []
+	it("exports Variant, Size, Attributes, and Classes constants", () => {
+		expect(BrButton.Attributes.Variant).toBe("br:variant")
+		expect(BrButton.Attributes.Size).toBe("br:size")
+		expect(BrButton.Classes.Button).toBe("br:button")
+
+		expect(BrButton.Variant.Filled).toBe("filled")
+		expect(BrButton.Variant.Tonal).toBe("tonal")
+		expect(BrButton.Variant.Colored).toBe("colored")
+		expect(BrButton.Variant.Transparent).toBe("transparent")
+		expect(BrButton.Variant.Outlined).toBe("outlined")
+
+		expect(BrButton.Size.Small).toBe("small")
+		expect(BrButton.Size.Medium).toBe("medium")
+		expect(BrButton.Size.Large).toBe("large")
 	})
 
-	it("exports BrButtonVariant and BrButtonSize correctly", () => {
-		expect(BrButtonVariant.Filled).toBe(1)
-		expect(BrButtonVariant.Tonal).toBe(2)
-		expect(BrButtonVariant.Colored).toBe(3)
-		expect(BrButtonVariant.Transparent).toBe(4)
-		expect(BrButtonVariant.Outlined).toBe(5)
-
-		expect(BrButtonSize.Small).toBe(1)
-		expect(BrButtonSize.Medium).toBe(2)
-		expect(BrButtonSize.Large).toBe(3)
-
-		expect(BrButton.Variant).toBe(BrButtonVariant)
-		expect(BrButton.Size).toBe(BrButtonSize)
-	})
-
-	it("instantiates button element with default medium size and filled variant", () => {
-		const btn = new BrButton("Click me")
+	it("renders button element with class br:button and child components", () => {
+		const btn = new BrButton([new BrText("Click me")])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("BUTTON")
-		expect(el.classList.contains("br-btn")).toBe(true)
-		expect(el.classList.contains("br-btn--filled")).toBe(true)
-		expect(el.classList.contains("br-btn--medium")).toBe(true)
-		expect(el.dataset.variant).toBe("filled")
-		expect(el.dataset.size).toBe("medium")
+		expect(el.classList.contains("br:button")).toBe(true)
+		expect(el.getAttribute("br:variant")).toBeNull()
+		expect(el.getAttribute("br:size")).toBeNull()
 		expect(el.children.length).toBe(1)
 		expect((el.children[0] as MockTextNode).nodeValue).toBe("Click me")
 	})
 
-	it("updates reactively when State label changes", () => {
-		const label = new State("Initial")
-		const btn = new BrButton(label)
-		const el = btn.element() as unknown as MockElement
-
-		expect((el.children[0] as MockTextNode).nodeValue).toBe("Initial")
-		label.set("Updated")
-		expect((el.children[0] as MockTextNode).nodeValue).toBe("Updated")
-	})
-
-	it("handles custom variant and size options", () => {
-		const btn = new BrButton("Action", {
-			variant: BrButton.Variant.Colored,
+	it("applies static variant array and size attributes", () => {
+		const btn = new BrButton([new BrText("Multi")], {
+			variant: [BrButton.Variant.Outlined, BrButton.Variant.Colored],
 			size: BrButton.Size.Large,
 		})
 		const el = btn.element() as unknown as MockElement
 
-		expect(el.classList.contains("br-btn--colored")).toBe(true)
-		expect(el.classList.contains("br-btn--large")).toBe(true)
-		expect(el.dataset.variant).toBe("colored")
-		expect(el.dataset.size).toBe("large")
+		expect(el.getAttribute("br:variant")).toBe("outlined colored")
+		expect(el.getAttribute("br:size")).toBe("large")
 	})
 
-	it("reactively updates variant and size via State", () => {
-		const variant = new State<TBrButtonVariant>(BrButton.Variant.Tonal)
-		const size = new State<TBrButtonSize>(BrButton.Size.Small)
-		const btn = new BrButton("Reactive", { variant, size })
+	it("reactively updates variant and size attributes via State", () => {
+		const variant = new State<(typeof BrButton.Variant)[keyof typeof BrButton.Variant][]>([BrButton.Variant.Tonal])
+		const size = new State<(typeof BrButton.Size)[keyof typeof BrButton.Size] | undefined>(BrButton.Size.Small)
+		const btn = new BrButton([new BrText("Reactive")], { variant, size })
 		const el = btn.element() as unknown as MockElement
 
-		expect(el.classList.contains("br-btn--tonal")).toBe(true)
-		expect(el.classList.contains("br-btn--small")).toBe(true)
-		expect(el.dataset.variant).toBe("tonal")
-		expect(el.dataset.size).toBe("small")
+		expect(el.getAttribute("br:variant")).toBe("tonal")
+		expect(el.getAttribute("br:size")).toBe("small")
 
-		variant.set(BrButton.Variant.Outlined)
-		size.set(BrButton.Size.Large)
+		variant.set([BrButton.Variant.Outlined, BrButton.Variant.Filled])
+		size.set(BrButton.Size.Medium)
+		expect(el.getAttribute("br:variant")).toBe("outlined filled")
+		expect(el.getAttribute("br:size")).toBe("medium")
 
-		expect(el.classList.contains("br-btn--outlined")).toBe(true)
-		expect(el.classList.contains("br-btn--tonal")).toBe(false)
-		expect(el.classList.contains("br-btn--large")).toBe(true)
-		expect(el.classList.contains("br-btn--small")).toBe(false)
-		expect(el.dataset.variant).toBe("outlined")
-		expect(el.dataset.size).toBe("large")
+		variant.set([])
+		size.set(undefined)
+		expect(el.getAttribute("br:variant")).toBeNull()
+		expect(el.getAttribute("br:size")).toBeNull()
 	})
 
-	it("cleans up subscriptions on remove()", () => {
+	it("replaces and cleans up an individual reactive child State", () => {
+		let firstRemoved = false
+		const first = new BrText("First", {
+			onRemove: () => {
+				firstRemoved = true
+			},
+		})
+		const second = new BrText("Second")
+		const childState = new State<TBrComponent<any>>(first)
+		const btn = new BrButton([childState])
+		const el = btn.element() as unknown as MockElement
+
+		expect(el.children.length).toBe(1)
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("First")
+
+		childState.set(second)
+		expect(firstRemoved).toBe(true)
+		expect(el.children.length).toBe(1)
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Second")
+	})
+
+	it("subscribes to initial State children inside a State children array, replaces arrays cleanly, and clears on undefined", () => {
+		let oldChildRemoved = false
+		const oldLabel = new State("One")
+		const oldChild = new BrText(oldLabel, {
+			onRemove: () => {
+				oldChildRemoved = true
+			},
+		})
+		const dynamicSlot = new State<TBrComponent<any>>(oldChild)
+		const childrenState = new State<StateData<TBrComponent<any>>[] | undefined>([dynamicSlot])
+
+		const btn = new BrButton(childrenState)
+		const el = btn.element() as unknown as MockElement
+
+		expect(el.children.length).toBe(1)
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("One")
+
+		// Verify initial child State inside the outer State array is subscribed
+		const replacement = new BrText("Two")
+		dynamicSlot.set(replacement)
+		expect(oldChildRemoved).toBe(true)
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Two")
+
+		// Replace outer array; old dynamicSlot subscription must be cleared
+		let replacementRemoved = false
+		replacement.onRemove(() => {
+			replacementRemoved = true
+		})
+		const finalChild = new BrText("Three")
+		childrenState.set([finalChild])
+		expect(replacementRemoved).toBe(true)
+		expect(el.children.length).toBe(1)
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Three")
+
+		// Old dynamicSlot updates must not overwrite current children
+		dynamicSlot.set(new BrText("Stale"))
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Three")
+
+		// Clearing to undefined removes children and empties DOM
+		let finalRemoved = false
+		finalChild.onRemove(() => {
+			finalRemoved = true
+		})
+		childrenState.set(undefined)
+		expect(finalRemoved).toBe(true)
+		expect(el.children.length).toBe(0)
+	})
+
+	it("cleans up children and subscriptions on remove()", () => {
 		const label = new State("Active")
-		const btn = new BrButton(label)
+		const variant = new State<(typeof BrButton.Variant)[keyof typeof BrButton.Variant][]>([BrButton.Variant.Filled])
+		const child = new BrText(label)
+		const btn = new BrButton([child], { variant })
 		const el = btn.element() as unknown as MockElement
 		const textNode = el.children[0] as MockTextNode
 
 		expect(textNode.nodeValue).toBe("Active")
 		btn.remove()
-		label.set("Changed After Remove")
-		expect(textNode.nodeValue).toBe("")
+
+		expect(el.removed).toBe(true)
+		expect(textNode.removed).toBe(true)
+
+		label.set("After remove")
+		expect(textNode.nodeValue).toBe("Active")
+
+		variant.set([BrButton.Variant.Outlined])
+		expect(el.getAttribute("br:variant")).toBe("filled")
+	})
+})
+
+describe("enum and CSS variable utilities", () => {
+	it("validates enum values for as-const objects and arrays", () => {
+		expect(isValidEnumValue("filled", BrButton.Variant)).toBe(true)
+		expect(isValidEnumValue("unknown", BrButton.Variant)).toBe(false)
+
+		const tuple = ["small", "medium"] as const
+		expect(isValidEnumValue("small", tuple)).toBe(true)
+		expect(isValidEnumValue("large", tuple)).toBe(false)
+
+		const list = ["a", 1]
+		expect(isValidEnumValue(1, list)).toBe(true)
+		expect(isValidEnumValue("b", list)).toBe(false)
 	})
 
-	it("supports multiple simultaneous variants", () => {
-		const btn = new BrButton("Multi", {
-			variant: [BrButton.Variant.Outlined, BrButton.Variant.Colored],
-		})
-		const el = btn.element() as unknown as MockElement
-
-		expect(el.classList.contains("br-btn--outlined")).toBe(true)
-		expect(el.classList.contains("br-btn--colored")).toBe(true)
-		expect(el.dataset.variant).toBe("outlined colored")
-	})
-
-	it("supports leading and trailing icons", () => {
-		const leading = new BrIcon("arrow-left")
-		const trailing = new BrIcon("arrow-right")
-		const btn = new BrButton("Navigate", {
-			leadingIcon: leading,
-			trailingIcon: trailing,
-		})
-		const el = btn.element() as unknown as MockElement
-
-		expect(el.children.length).toBe(3)
-		const leadEl = el.children[0] as MockElement
-		const textEl = el.children[1] as MockTextNode
-		const trailEl = el.children[2] as MockElement
-
-		expect(leadEl.tagName).toBe("I")
-		expect(leadEl.dataset.icon).toBe("arrow-left")
-		expect(textEl.nodeValue).toBe("Navigate")
-		expect(trailEl.tagName).toBe("I")
-		expect(trailEl.dataset.icon).toBe("arrow-right")
-	})
-
-	it("binds and cleans up event listeners", () => {
-		let clicked = 0
-		const btn = new BrButton("Click", {
-			onclick: () => {
-				clicked++
-			},
-		})
-		const el = btn.element() as unknown as MockElement
-		const clickListeners = el.eventListeners.get("click")
-
-		expect(clickListeners?.size).toBe(1)
-		btn.remove()
-		expect(clickListeners?.size).toBe(0)
-	})
-
-	it("adopts default stylesheet to document.adoptedStyleSheets", () => {
-		const btn = new BrButton("Style test")
-		btn.element()
-
-		expect(mockDocument.adoptedStyleSheets.length).toBeGreaterThan(0)
-		const sheet = mockDocument.adoptedStyleSheets[0]
-		expect(sheet.cssText).toContain("button.br-btn")
-		expect(sheet.cssText).toContain("var(--g-color-primary)")
-		expect(sheet.cssText).toContain("--g-duration-transition")
+	it("exports expected CSS variable token references", () => {
+		expect(Colors.Accent).toBe("var(--g-color-accent)")
+		expect(Colors.OnAccent).toBe("var(--g-color-on-accent)")
+		expect(Durations.Transition).toBe("var(--g-duration-transition)")
+		expect(FontFamilies.SansSerif).toBe("var(--g-font-family-sans-serif)")
+		expect(FontFamilies.Monospace).toBe("var(--g-font-family-monospace)")
+		expect(FontSizes.XS).toBe("var(--g-font-size-xs)")
+		expect(Shadows.Shadow1).toBe("var(--g-shadow-1)")
+		expect(Transitions.Spring).toBe("var(--g-transition-spring)")
 	})
 })

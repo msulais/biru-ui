@@ -1,18 +1,26 @@
-# Components (`src/components/component.ts`)
+# Components (`src/components/`)
 
-Lazy DOM component primitives built on native `Element` APIs and Constructable Stylesheets (`CSSStyleSheet`).
+Lazy DOM component primitives built on native DOM APIs (`Element`, `Text`, `Comment`) and fine-grained `State` bindings.
 
-## `ComponentArgs`
+## `ComponentArgs<T>` (`src/components/component.ts`)
 
 ```ts
-export type ComponentArgs = { style?: CSSStyleSheet } & ComponentEventHandlers
+export type ComponentArgs<T extends Element | Text | Comment = Element> = {
+	style?: OptionalStateData<Record<string, OptionalStateData<string>>>
+	onCreate?: (ref: T) => unknown
+	onRemove?: (ref: T) => unknown
+	events?: {
+		[K in keyof GlobalEventHandlersEventMap]?: (ev: GlobalEventHandlersEventMap[K]) => unknown
+	}
+}
 ```
 
 Base configuration accepted by `BrComponent` and its subclasses:
-- `style` — Optional `CSSStyleSheet` automatically adopted onto `document.adoptedStyleSheets` once when mounted.
-- `on<EventName>` — Optional event listeners typed from `GlobalEventHandlersEventMap` (for example `onclick`, `oninput`, `onkeydown`). Listeners are bound on `.element()` and cleaned up on `.remove()`.
+- `style` — Optional inline CSS property record (applied when the created node is an `Element`). Both the entire record and individual property values may be reactive `State` instances; setting a property or style record to `undefined` removes previously applied properties and unsubscribes stale property states.
+- `onCreate` / `onRemove` — Optional lifecycle callbacks invoked with the node reference when `.element()` instantiates it or `.remove()` tears it down.
+- `events` — Optional DOM event listener map typed from `GlobalEventHandlersEventMap` (for example `click`, `input`, `keydown`). Listeners are attached in `.element()` and detached in `.remove()`.
 
-## `BrComponent<T extends Element | Text | Comment = Element>`
+## `BrComponent<T extends Element | Text | Comment = Element>` (`src/components/component.ts`)
 
 Base wrapper for deferred DOM node instantiation and lifecycle management.
 
@@ -20,8 +28,13 @@ Base wrapper for deferred DOM node instantiation and lifecycle management.
 import { BrComponent } from '../components/component'
 
 const box = new BrComponent(() => document.createElement('div'), {
-	onclick: () => {
-		console.log('clicked')
+	style: {
+		padding: '8px',
+	},
+	events: {
+		click: () => {
+			console.log('clicked')
+		}
 	}
 })
 
@@ -30,62 +43,82 @@ document.body.append(box.element())
 
 ### Methods
 
-- `new BrComponent(element: () => T, args?: ComponentArgs)` — Stores a DOM factory function and optional `ComponentArgs`.
-- `.element(): T` — Creates and caches the DOM node on first call, adopts `args.style`, binds `on*` event listeners, and runs `onCreate` listeners. Subsequent calls return the cached node until `.remove()`.
-- `.remove(): void` — Removes the DOM node, detaches bound event listeners, clears the cached reference, and runs `onRemove` listeners.
-- `.onCreate(fn: (v: T) => unknown): () => boolean` — Registers a hook invoked after `.element()` creates the node; returns an unsubscribe callback.
-- `.onRemove(fn: () => unknown): () => boolean` — Registers a hook invoked when `.remove()` tears down the component; returns an unsubscribe callback.
+- `new BrComponent(element: () => T, args?: ComponentArgs<T>)` — Stores a DOM factory function and optional `ComponentArgs<T>`.
+- `.element(): T` — Creates and caches the DOM node on first call, binds reactive `style` properties, attaches `events` listeners, and runs `onCreate` listeners. Subsequent calls return the cached node until `.remove()`.
+- `.remove(): void` — Runs `onRemove` listeners, removes managed inline styles and style subscriptions, detaches the DOM node, clears the cached reference, and runs event/style cleanup callbacks.
+- `.onCreate(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked after `.element()` creates the node; returns an unsubscribe callback.
+- `.onRemove(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked when `.remove()` tears down the component; returns an unsubscribe callback.
 
-## `BrIcon`
+## `BrText` (`src/components/text.ts`)
 
 ```ts
-new BrIcon(icon: StateData<number | string>, args?: ComponentArgs)
+new BrText(text: StateData<string>, options?: ComponentArgs<Text>)
 ```
 
-Extends `BrComponent<HTMLElement>` and renders `<i class="br-icon">` with `data-icon` set to `String(v)` and text content set when `v` is a `string`. Updates reactively when given a `State<number | string>`.
+Extends `BrComponent<Text>` to wrap a reactive DOM `Text` node (`document.createTextNode('')`). When `text` is a `State<string>`, `.nodeValue` updates automatically on change and unsubscribes on `.remove()`.
+
+## `manageChildren` (`src/components/_utils.ts`)
+
+```ts
+manageChildren(
+	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	refs: BrComponent<any>[],
+	subscribers: (() => void)[],
+	childSubscribers: Map<State<BrComponent<any>>, () => void>,
+	updateHTMLStructure: () => unknown
+): void
+```
+
+Internal child synchronization helper used by container components. Subscribes to both outer `State`-wrapped child arrays and inner `State<BrComponent<any>>` slots, removes displaced child components, cleans up stale child subscriptions, and triggers `updateHTMLStructure` on changes.
 
 ## `BrButton` (`src/components/button.ts`)
 
 ```ts
-new BrButton(label: StateData<string>, options?: BrButtonOptions)
+new BrButton(
+	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrButtonOptions
+)
 ```
 
-Extends `BrComponent<HTMLButtonElement>` with support for static or reactive labels, visual variants, size presets, and leading/trailing `BrIcon` elements.
+Extends `BrComponent<HTMLButtonElement>` with support for static or reactive child component arrays, visual `br:variant` attributes, and `br:size` presets. Styles are loaded from `src/components/button.scss` using the `.br:button` class selector.
 
 ```ts
 import { BrButton } from '../components/button'
-import { BrIcon } from '../components/component'
+import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const label = new State('Save')
-const button = new BrButton(label, {
-	variant: BrButton.Variant.Colored,
+const button = new BrButton([new BrText(label)], {
+	variant: [BrButton.Variant.Colored],
 	size: BrButton.Size.Medium,
-	leadingIcon: new BrIcon('check'),
-	onclick: () => {
-		label.set('Saved')
+	events: {
+		click: () => {
+			label.set('Saved')
+		}
 	}
 })
 ```
 
 ### `BrButtonOptions`
 
-Extends `ComponentArgs` with optional reactive fields:
-- `variant?: StateData<BrButtonVariant | BrButtonVariant[] | undefined>`
-- `size?: StateData<BrButtonSize | undefined>`
-- `leadingIcon?: StateData<BrIcon | undefined>`
-- `trailingIcon?: StateData<BrIcon | undefined>`
+Extends `ComponentArgs<HTMLButtonElement>` with optional reactive fields:
+- `variant?: OptionalStateData<_Variant[]>` — List of `BrButton.Variant` values joined by spaces into the `br:variant` attribute (removed when empty or `undefined`).
+- `size?: OptionalStateData<_Size>` — Single `BrButton.Size` preset written to the `br:size` attribute (removed when `undefined`).
 
-### `BrButton.Variant`
+### Static Constants
 
-- `Filled` (`1`, default)
-- `Tonal` (`2`)
-- `Colored` (`3`)
-- `Transparent` (`4`)
-- `Outlined` (`5`)
-
-### `BrButton.Size`
-
-- `Small` (`1`)
-- `Medium` (`2`, default)
-- `Large` (`3`)
+- **`BrButton.Attributes`**:
+	- `Variant`: `'br:variant'`
+	- `Size`: `'br:size'`
+- **`BrButton.Classes`**:
+	- `Button`: `'br:button'`
+- **`BrButton.Variant`**:
+	- `Filled`: `'filled'`
+	- `Tonal`: `'tonal'`
+	- `Colored`: `'colored'`
+	- `Transparent`: `'transparent'`
+	- `Outlined`: `'outlined'`
+- **`BrButton.Size`**:
+	- `Small`: `'small'`
+	- `Medium`: `'medium'`
+	- `Large`: `'large'`

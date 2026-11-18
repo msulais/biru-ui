@@ -2,12 +2,8 @@
 	--g-color-background  : var(--g-color-background-dark);
 	--g-color-surface     : var(--g-color-surface-dark);
 	--g-color-on-surface  : var(--g-color-on-surface-dark);
-	--g-color-primary     : var(--g-color-primary-dark);
-	--g-color-on-primary  : var(--g-color-on-primary-dark);
-	--g-color-secondary   : var(--g-color-secondary-dark);
-	--g-color-on-secondary: var(--g-color-on-secondary-dark);
-	--g-color-tertiary    : var(--g-color-tertiary-dark);
-	--g-color-on-tertiary : var(--g-color-on-tertiary-dark);
+	--g-color-accent     : var(--g-color-accent-dark);
+	--g-color-on-accent  : var(--g-color-on-accent-dark);
 	--g-color-error       : var(--g-color-error-dark);
 	--g-color-on-error    : var(--g-color-on-error-dark);
 
@@ -32,29 +28,13 @@
 	--g-color-surface         : var(--g-color-surface-light);
 	--g-color-on-surface      : var(--g-color-on-surface-light);
 
-	/* primary */
-	--g-color-primary-light   : 37, 99, 235;
-	--g-color-on-primary-light: 255, 255, 255;
-	--g-color-primary-dark    : 96, 165, 250;
-	--g-color-on-primary-dark : 15, 23, 42;
-	--g-color-primary         : var(--g-color-primary-light);
-	--g-color-on-primary      : var(--g-color-on-primary-light);
-
-	/* secondary */
-	--g-color-secondary-light   :  71,  85, 105;
-	--g-color-on-secondary-light: 255, 255, 255;
-	--g-color-secondary-dark    : 148, 163, 184;
-	--g-color-on-secondary-dark :  15,  23,  42;
-	--g-color-secondary         : var(--g-color-secondary-light);
-	--g-color-on-secondary      : var(--g-color-on-secondary-light);
-
-	/* tertiary */
-	--g-color-tertiary-light   :  13, 148, 136;
-	--g-color-on-tertiary-light: 255, 255, 255;
-	--g-color-tertiary-dark    :  45, 212, 191;
-	--g-color-on-tertiary-dark :  15,  23,  42;
-	--g-color-tertiary         : var(--g-color-tertiary-light);
-	--g-color-on-tertiary      : var(--g-color-on-tertiary-light);
+	/* accent */
+	--g-color-accent-light   : 37, 99, 235;
+	--g-color-on-accent-light: 255, 255, 255;
+	--g-color-accent-dark    : 96, 165, 250;
+	--g-color-on-accent-dark : 15, 23, 42;
+	--g-color-accent         : var(--g-color-accent-light);
+	--g-color-on-accent      : var(--g-color-on-accent-light);
 
 	/* error */
 	--g-color-error-light   : 220,  38,  38;
@@ -114,6 +94,7 @@
 	font-family: var(--g-font-family-sans-serif);
 	color: rgb(var(--g-color-on-surface));
 	color-scheme: light;
+	font-size: 14px;
 
 	&[data-theme="dark"] {
 		@include dark-tokens;

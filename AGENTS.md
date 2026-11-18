@@ -11,7 +11,7 @@
 - Use TypeScript with `erasableSyntaxOnly` and `verbatimModuleSyntax` (`import type` for types; `as const` objects instead of `enum`).
 - Always indent with **tabs**\, never spaces.
 - **No semicolons** unless syntactically necessary.
-- **Always use curly brackets `{ ... }`** for all blocks (`if`, `else`, `for`, `while`, `try`, `catch`, `finally`), with `else`, `else if`, `catch`, and `finally` on a new line.
+- **Always use curly brackets `{ ... }`** for all blocks (`if`, `else`, `for`, `while`, `try`, `catch`, `finally`), with `else`, `else if`, `catch`, and `finally` on a new line. Function are an exception (e.g. `.forEach(v => isTrue && arr.push(v))`).
 - Maximize the use of CSS selectors (attributes, pseudo-classes, combinators, structural selectors, etc.) — don't just use classes for everything.
 - Always prefer design tokens and CSS variables from `src/styles/variables.scss` (colors, typography, transitions, shadows, etc); only use custom styling when no suitable token exists.
 

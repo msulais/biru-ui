@@ -2,13 +2,14 @@
 
 Fine-grained reactive container with batched updates, auto-tracked side effects, and lazily activated derived states.
 
-## `StateData<T>`
+## `StateData<T>` & `OptionalStateData<T>`
 
 ```ts
 export type StateData<T> = T | State<T>
+export type OptionalStateData<T> = StateData<T> | StateData<T | undefined>
 ```
 
-Allows component inputs and options to accept either a static value or a reactive `State<T>`.
+Allows component inputs and options to accept either a static value or a reactive `State<T>`. `OptionalStateData<T>` extends this to accept static or reactive values that may also be `undefined`.
 
 ## `State<T>`
 

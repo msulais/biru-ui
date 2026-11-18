@@ -1,45 +1,85 @@
-import { State, type StateData } from "../utils/state"
+import { State, type OptionalStateData } from "../utils/state"
 
-/** Base configuration options for `BrComponent`, combining an optional `CSSStyleSheet` to adopt and DOM event handlers. */
-export type ComponentArgs = { style?: CSSStyleSheet } & {
-	[K in keyof GlobalEventHandlersEventMap as `on${K}`]?: (ev: GlobalEventHandlersEventMap[K]) => unknown
+type _CSSProperty = string
+type _CSSValue = string
+
+/** Base configuration options for `BrComponent`, supporting reactive inline styles, lifecycle hooks, and DOM event listeners. */
+export type ComponentArgs<T extends Element | Text | Comment = Element> = {
+	style?: OptionalStateData<Record<_CSSProperty, OptionalStateData<_CSSValue>>>
+	onCreate?: (ref: T) => unknown
+	onRemove?: (ref: T) => unknown
+	events?: {
+		[K in keyof GlobalEventHandlersEventMap]?: (ev: GlobalEventHandlersEventMap[K]) => unknown
+	}
 }
 
 /**
  * Base lazy DOM component wrapper.
- * Manages deferred element instantiation, Constructable Stylesheet (`CSSStyleSheet`) adoption,
- * declarative `on*` event listener binding/cleanup, and `onCreate`/`onRemove` lifecycle hooks.
+ * Manages deferred node instantiation, reactive inline `style` bindings,
+ * declarative `events` listener binding/cleanup, and `onCreate`/`onRemove` lifecycle hooks.
  */
 export class BrComponent<T extends Element | Text | Comment = Element> {
 	#element: () => T
-	#args: ComponentArgs | undefined
+	#args: ComponentArgs<T> | undefined
 	#ref: T | undefined
+	#existedStyles = new Set<_CSSProperty>()
 	#onCreateListeners = new Set<(v: T) => unknown>()
-	#onDeleteListeners = new Set<() => unknown>()
+	#onRemoveListeners = new Set<(v: T) => unknown>()
 	#cleanups: (() => void)[] = []
+	#styleSubscribers = new Map<_CSSProperty, () => unknown>()
 
-	/** Creates a component wrapping a lazy DOM node `element` factory and optional `args`. */
-	constructor(element: () => T, args?: ComponentArgs) {
+	/** Creates a component wrapping a lazy DOM node `element` factory and optional `ComponentArgs`. */
+	constructor(element: () => T, args?: ComponentArgs<T>) {
 		this.#element = element
 		this.#args = args
+		if (args?.onCreate) {
+			this.onCreate((ref) => args.onCreate!(ref))
+		}
+
+		if (args?.onRemove) {
+			this.onRemove((ref) => args.onRemove!(ref))
+		}
 	}
 
-	/** Registers a callback to run with the created DOM node when `element()` instantiates it, returning an unsubscribe function. */
-	public onCreate(fn: (v: T) => unknown): () => ReturnType<Set<any>['delete']> {
+	#updateStyle(style: Record<_CSSProperty, OptionalStateData<_CSSValue>>) {
+		for (const [key, value] of Object.entries(style)) {
+			if (value instanceof State) {
+				const sb = value.subscribe(v => {
+					const ref = this.#ref as HTMLElement | undefined
+					if (v === undefined) {
+						ref?.style?.removeProperty(key)
+						this.#existedStyles.delete(key)
+					}
+					else {
+						ref?.style?.setProperty(key, v)
+						this.#existedStyles.add(key)
+					}
+				}, true)
+				this.#styleSubscribers.get(key)?.()
+				this.#styleSubscribers.set(key, sb)
+			}
+			else if (value !== undefined) {
+				(this.#ref as HTMLElement)?.style?.setProperty(key, value)
+				this.#existedStyles.add(key)
+			}
+		}
+	}
+
+	/** Registers a callback invoked after `.element()` creates the DOM node, returning an unsubscribe function. */
+	public onCreate(fn: (ref: T) => unknown): () => ReturnType<Set<any>['delete']> {
 		this.#onCreateListeners.add(fn)
 		return () => this.#onCreateListeners.delete(fn)
 	}
 
-	/** Registers a callback to run when `remove()` tears down the component, returning an unsubscribe function. */
-	public onRemove(fn: () => unknown): () => ReturnType<Set<any>['delete']> {
-		this.#onDeleteListeners.add(fn)
-		return () => this.#onDeleteListeners.delete(fn)
+	/** Registers a callback invoked when `.remove()` tears down the component, returning an unsubscribe function. */
+	public onRemove(fn: (ref: T) => unknown): () => ReturnType<Set<any>['delete']> {
+		this.#onRemoveListeners.add(fn)
+		return () => this.#onRemoveListeners.delete(fn)
 	}
 
 	/**
 	 * Returns the underlying DOM node, creating it on first call.
-	 * Adopts `args.style` onto `document.adoptedStyleSheets`, binds `on*` event listeners,
-	 * and triggers `onCreate` hooks. Subsequent calls return the cached instance until `remove()`.
+	 * Applies inline `style` bindings, binds `events` listeners, and triggers `onCreate` hooks.
 	 */
 	public element(): T {
 		if (this.#ref) {
@@ -48,18 +88,33 @@ export class BrComponent<T extends Element | Text | Comment = Element> {
 
 		this.#ref = this.#element()
 
-		const style = this.#args?.style
-		if (style && !document.adoptedStyleSheets.includes(style)) {
-			document.adoptedStyleSheets.push(style)
+		if (this.#ref instanceof Element) {
+			const style = this.#args?.style
+			if (style instanceof State) {
+				const sb = style.subscribe((style) => {
+					this.#existedStyles.forEach(key =>
+						(this.#ref as HTMLElement)?.style?.removeProperty(key)
+					)
+					this.#styleSubscribers.forEach((fn) => fn())
+					this.#existedStyles.clear()
+					this.#styleSubscribers.clear()
+					if (style !== undefined) {
+						this.#updateStyle(style)
+					}
+				}, true)
+				this.#cleanups.push(sb)
+			}
+			else if (style !== undefined) {
+				this.#updateStyle(style)
+			}
 		}
 
-		for (const [key, value] of Object.entries(this.#args ?? {})) {
-			if (key.startsWith('on') && typeof value === 'function') {
-				const eventName = key.slice(2)
+		for (const [key, value] of Object.entries(this.#args?.events ?? {})) {
+			if (typeof value === 'function') {
 				const handler = value as EventListener
 				const ref = this.#ref
-				ref.addEventListener(eventName, handler)
-				this.#cleanups.push(() => ref.removeEventListener(eventName, handler))
+				ref.addEventListener(key, handler)
+				this.#cleanups.push(() => ref.removeEventListener(key, handler))
 			}
 		}
 
@@ -70,52 +125,26 @@ export class BrComponent<T extends Element | Text | Comment = Element> {
 		return this.#ref
 	}
 
-	/** Detaches the DOM node, removes all bound event listeners, clears `#ref`, and invokes `onRemove` hooks. */
+	/** Invokes `onRemove` hooks, clears inline styles and subscriptions, detaches the DOM node, and clears `#ref`. */
 	public remove(): void {
+		if (this.#ref) {
+			for (const listener of this.#onRemoveListeners) {
+				listener(this.#ref)
+			}
+		}
+
+		if (this.#ref instanceof Element) {
+			this.#existedStyles.forEach(key =>
+				(this.#ref as HTMLElement)?.style?.removeProperty(key)
+			)
+			this.#existedStyles.clear()
+		}
+
+		this.#styleSubscribers.forEach(fn => fn())
+		this.#styleSubscribers.clear()
 		this.#ref?.remove()
 		this.#ref = undefined
 		this.#cleanups.forEach(fn => fn())
 		this.#cleanups.length = 0
-		for (const listener of this.#onDeleteListeners) {
-			listener()
-		}
-	}
-}
-
-/**
- * Reactive `<i class="br-icon">` component that renders an icon name or numeric code
- * from a static or `State`-wrapped `StateData<number | string>` source.
- */
-export class BrIcon extends BrComponent<HTMLElement> {
-	#icon: StateData<number | string>
-	#unsubscribe?: () => void
-
-	/** Creates an icon component bound to `icon` and optional `ComponentArgs`. */
-	constructor(icon: StateData<number | string>, args?: ComponentArgs) {
-		super(() => document.createElement('i'), args)
-		this.#icon = icon
-		super.onCreate(ref => this._onCreate(ref))
-		super.onRemove(() => this._onRemove())
-	}
-
-	private _onCreate(ref: HTMLElement): void {
-		ref.className = 'br-icon'
-		const applyIcon = (v: number | string) => {
-			ref.dataset.icon = String(v)
-			ref.textContent = typeof v === 'string' ? v : ''
-		}
-
-		if (this.#icon instanceof State) {
-			applyIcon(this.#icon.value)
-			this.#unsubscribe = this.#icon.subscribe(applyIcon)
-		}
-		else {
-			applyIcon(this.#icon)
-		}
-	}
-
-	private _onRemove(): void {
-		this.#unsubscribe?.()
-		this.#unsubscribe = undefined
 	}
 }

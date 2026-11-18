@@ -1,6 +1,6 @@
-# Theming & CSS Variables (`src/styles/variables.scss`)
+# Theming & CSS Variables (`src/styles/variables.scss` & `src/enums/css-variables.ts`)
 
-Global `:root` design tokens imported by `src/main.ts`, driven by attributes on `<html>` (`:root`) and OS preference media queries.
+Global `:root` design tokens imported by `src/main.ts`, driven by attributes on `<html>` (`:root`) and OS preference media queries, alongside matching TypeScript token constants in `src/enums/css-variables.ts`.
 
 ## Root Attributes
 
@@ -8,7 +8,7 @@ Set on `<html>` (for example `<html lang="en" data-theme="system" data-animation
 
 - **`data-theme="system | light | dark"`**
 	- Defaults to light tokens (`-light`).
-	- Switches active color and shadow tokens (`--g-color-background`, `--g-color-surface`, `--g-color-on-surface`, `--g-color-primary`, `--g-color-on-primary`, `--g-color-secondary`, `--g-color-on-secondary`, `--g-color-tertiary`, `--g-color-on-tertiary`, `--g-color-error`, `--g-color-on-error`, and `--g-shadow-1`..`--g-shadow-5`) to `-dark` when `data-theme="dark"`, or when `data-theme="system"` and `@media (prefers-color-scheme: dark)` matches.
+	- Switches active color and shadow tokens (`--g-color-background`, `--g-color-surface`, `--g-color-on-surface`, `--g-color-accent`, `--g-color-on-accent`, `--g-color-error`, `--g-color-on-error`, and `--g-shadow-1`..`--g-shadow-5`) to `-dark` when `data-theme="dark"`, or when `data-theme="system"` and `@media (prefers-color-scheme: dark)` matches.
 - **`data-animation="system | on | off"`**
 	- Controls `--g-duration-transition` (default `.25s`).
 	- Resolves to `0s` when `data-animation="off"`, or when `data-animation="system"` and `@media (prefers-reduced-motion: reduce)` matches.
@@ -17,21 +17,19 @@ Set on `<html>` (for example `<html lang="en" data-theme="system" data-animation
 
 ### Colors
 
-All color tokens store comma-separated RGB channels (for example `37, 99, 235`) for use with `rgb(var(--g-color-*))` or `rgba(var(--g-color-*), <alpha>)`:
+All color tokens store comma-separated RGB channels (for example `37, 99, 235`) for use with `rgb(var(--g-color-*))` or `rgba(var(--g-color-*), <alpha>)` so callers can specify dynamic opacity:
 
 ```css
 .card {
 	background-color: rgb(var(--g-color-surface));
 	color: rgb(var(--g-color-on-surface));
-	border: 1px solid rgba(var(--g-color-primary), 0.25);
+	border: 1px solid rgba(var(--g-color-accent), 0.25);
 }
 ```
 
 - `--g-color-background` (`--g-color-background-light`, `--g-color-background-dark`)
 - `--g-color-surface`, `--g-color-on-surface` (`-light`, `-dark`)
-- `--g-color-primary`, `--g-color-on-primary` (`-light`, `-dark`)
-- `--g-color-secondary`, `--g-color-on-secondary` (`-light`, `-dark`)
-- `--g-color-tertiary`, `--g-color-on-tertiary` (`-light`, `-dark`)
+- `--g-color-accent`, `--g-color-on-accent` (`-light`, `-dark`)
 - `--g-color-error`, `--g-color-on-error` (`-light`, `-dark`)
 
 ### Typography
@@ -64,3 +62,14 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 	- `--g-duration-transition`: `.25s` (`0s` when animations are disabled)
 - **Shadows**:
 	- `--g-shadow-1`..`--g-shadow-5` (aliases `--g-shadow-light-1`..`5` or `--g-shadow-dark-1`..`5` based on active theme)
+
+## TypeScript Token Constants (`src/enums/css-variables.ts`)
+
+Use these `as const` objects when referencing global CSS custom properties in TypeScript:
+
+- `Colors`: `Background`, `Surface`, `OnSurface`, `Accent`, `OnAccent`, `Error`, `OnError` (returns `var(--g-color-*)` RGB triplets for composing `rgb(${Colors.Accent})` or `rgba(${Colors.Accent}, 0.5)`)
+- `Durations`: `Transition`
+- `FontFamilies`: `SansSerif`, `Monospace`
+- `FontSizes`: `S`, `XS`, `XXS`, `M`, `XM`, `XXM`, `L`, `XL`, `XXL`, `D`, `XD`, `XXD`
+- `Shadows`: `Shadow1`..`Shadow5`
+- `Transitions`: `Spring`, `SpringBounce`, `SpringInverse`, `SpringBounceInverse`

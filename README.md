@@ -1,12 +1,12 @@
 # Biru UI
 
-Biru UI is a lightweight, zero-VDOM reactive UI library built with vanilla TypeScript, native DOM APIs, and Constructable Stylesheets (`CSSStyleSheet`).
+Biru UI is a lightweight, zero-VDOM reactive UI library built with vanilla TypeScript, native DOM APIs, and SCSS design tokens.
 
 ## Features
 
 - **Fine-grained reactivity (`State`)**: Minimal reactive containers with `State.batch()`, auto-tracked `State.effect()`, and lazily activated derived states (`State.merge()`).
-- **Lazy DOM lifecycle (`BrComponent`)**: Components instantiate DOM nodes on demand via `.element()` and clean up event listeners and subscriptions on `.remove()`.
-- **Constructable Stylesheets & Design Tokens**: Built-in component styles use native `CSSStyleSheet` attached via `document.adoptedStyleSheets`, alongside global `:root` CSS variables for themes and motion preferences.
+- **Lazy DOM lifecycle (`BrComponent`)**: Components instantiate DOM nodes on demand via `.element()`, support reactive inline `style` bindings and declarative `events` maps, and clean up listeners and subscriptions on `.remove()`.
+- **Design Tokens & Component Styles**: Global `:root` CSS variables for themes and motion preferences alongside TypeScript token constants (`src/enums/css-variables.ts`) and modular component `.scss` stylesheets.
 - **Zero runtime dependencies**: Pure TypeScript and browser standards.
 
 ## Getting Started
@@ -17,6 +17,9 @@ bun install
 
 # Start the Vite dev server
 bun run dev
+
+# Run tests
+bun run test
 
 # Type-check and build for production
 bun run build
@@ -30,6 +33,7 @@ bun run preview
 ```ts
 import './styles/variables.scss'
 import { BrButton } from './components/button'
+import { BrText } from './components/text'
 import { State } from './utils/state'
 
 function main(): void {
@@ -37,10 +41,17 @@ function main(): void {
 	const count = new State(0)
 	const label = State.merge(() => `Count: ${count.value}`)
 
-	const btn = new BrButton(label, {
-		variant: BrButton.Variant.Colored,
-		size: BrButton.Size.Medium,
-		onclick: () => count.set(v => v + 1)
+	const btn = new BrButton([
+		new BrText(label)
+	], {
+		style: {
+			'font-size': State.merge(() => Math.max(14, count.value) + 'px')
+		},
+		variant: [BrButton.Variant.Colored],
+		size: BrButton.Size.Small,
+		events: {
+			click: () => count.set(v => v + 1),
+		}
 	})
 
 	const heading = document.createElement('h1')
@@ -57,5 +68,5 @@ main()
 ## Documentation
 
 - [Reactivity (`State`)](docs/state.md) — Reactive containers, `State.batch()`, `State.effect()`, and lazy `State.merge()`.
-- [Components (`BrComponent`, `BrIcon`, `BrButton`)](docs/components.md) — Lazy DOM lifecycle, event binding, variants, sizes, and icons.
-- [Theming & CSS Variables](docs/theming.md) — Global `:root` design tokens, `data-theme`, and `data-animation` attributes.
+- [Components (`BrComponent`, `BrText`, `BrButton`)](docs/components.md) — Lazy DOM lifecycle, reactive styles, events, child management, variants, and sizes.
+- [Theming & CSS Variables](docs/theming.md) — Global `:root` design tokens, TypeScript constants, `data-theme`, and `data-animation` attributes.

@@ -2,7 +2,11 @@ const _pendingStateNotifications = new Set<State>()
 const _trackingStack: Set<State<any>>[] = []
 let _batchDepth = 0
 
+/** Static value or reactive `State` wrapping `T`. */
 export type StateData<T> = T | State<T>
+
+/** Static or reactive value that may also be `undefined`. */
+export type OptionalStateData<T> = StateData<T> | StateData<T | undefined>
 
 /**
  * Fine-grained reactive container that notifies subscribers when its value changes.
