@@ -104,6 +104,7 @@ class MockTextNode {
 
 const mockDocument = {
 	createElement: (tag: string) => new MockElement(tag),
+	createElementNS: (_ns: string, tag: string) => new MockElement(tag),
 	createTextNode: (text: string) => new MockTextNode(text),
 }
 
@@ -116,7 +117,9 @@ globalThis.document = mockDocument
 // Import after polyfill
 const { BrComponent } = await import("../components/component")
 const { BrText } = await import("../components/text")
+const { BrIcon } = await import("../components/icon")
 const { BrButton } = await import("../components/button")
+const { Add, Check, Close } = await import("../enums/icons.enum")
 const { State } = await import("../utils/state")
 const { isValidEnumValue } = await import("../utils/enums")
 const { Colors, Durations, FontFamilies, FontSizes, Shadows, Transitions } = await import("../enums/css-variables")
@@ -297,6 +300,51 @@ describe("BrText", () => {
 		expect(node.removed).toBe(true)
 		label.set("After remove")
 		expect(node.nodeValue).toBe("Updated")
+	})
+})
+
+describe("BrIcon", () => {
+	it("exports Namespace, ViewBox, and Classes constants", () => {
+		expect(BrIcon.Namespace).toBe("http://www.w3.org/2000/svg")
+		expect(BrIcon.ViewBox).toBe("0 0 16 16")
+		expect(BrIcon.Classes.Icon).toBe("br:icon")
+	})
+
+	it("renders 16x16 svg and path from icons.enum.ts or custom SVG path string", () => {
+		const builtIn = new BrIcon(Add)
+		const builtInEl = builtIn.element() as unknown as MockElement
+		const builtInPath = builtInEl.children[0] as MockElement
+
+		expect(builtInEl.tagName).toBe("SVG")
+		expect(builtInEl.classList.contains("br:icon")).toBe(true)
+		expect(builtInEl.getAttribute("viewBox")).toBe("0 0 16 16")
+		expect(builtInEl.children.length).toBe(1)
+		expect(builtInPath.tagName).toBe("PATH")
+		expect(builtInPath.getAttribute("d")).toBe(Add)
+
+		const customPath = "M2 2h12v12H2z"
+		const custom = new BrIcon(customPath)
+		const customEl = custom.element() as unknown as MockElement
+		expect((customEl.children[0] as MockElement).getAttribute("d")).toBe(customPath)
+	})
+
+	it("updates path reactively with State and unsubscribes on remove()", () => {
+		const pathState = new State<string>(Add)
+		const icon = new BrIcon(pathState)
+		const el = icon.element() as unknown as MockElement
+		const pathEl = el.children[0] as MockElement
+
+		expect(pathEl.getAttribute("d")).toBe(Add)
+
+		pathState.set(Check)
+		expect(pathEl.getAttribute("d")).toBe(Check)
+
+		icon.remove()
+		expect(el.removed).toBe(true)
+		expect(pathEl.removed).toBe(true)
+
+		pathState.set(Close)
+		expect(pathEl.getAttribute("d")).toBe(Check)
 	})
 })
 
