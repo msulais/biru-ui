@@ -65,7 +65,7 @@ Extends `BrComponent<Text>` to wrap a reactive DOM `Text` node (`document.create
 new BrIcon(icon: StateData<string>, options?: BrIconOptions)
 ```
 
-Extends `BrComponent<SVGSVGElement>` to render a 16x16 `<svg viewBox="0 0 16 16">` containing a `<path>` element. Pass either a named path import from `src/enums/icons.enum.ts` (for tree-shaking) or any custom SVG path string, statically or wrapped in a `State<string>`. Styles are loaded from `src/components/icon.scss` using the `.br:icon` class selector (`16px` width/height, `fill: currentColor`).
+Extends `BrComponent<SVGSVGElement>` to render a 16x16 `<svg viewBox="0 0 16 16">` containing a `<path>` element. Pass either a named path import from `src/enums/icons.enum.ts` (for tree-shaking) or any custom SVG path string, statically or wrapped in a `State<string>`. Styles are loaded from `src/components/icon.scss` using the `.br:icon` class selector (`1rem` / `16px` width/height, `fill: currentColor`).
 
 ```ts
 import { BrIcon } from '../components/icon'

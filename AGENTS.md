@@ -15,6 +15,7 @@
 - Keep code lines under 100 characters (long strings are an exception).
 - Maximize CSS selectors (attributes, pseudo-classes, combinators, structural selectors) instead of relying only on classes.
 - Order every CSS class name alphabetically.
+- Use `rem` instead of `px` (keep `px` for borders and lines). Base measurements on `0px`, `2px`, `4px`, and multiples of `4px` (`4x`) in `px` before converting to `rem` (`1rem = 16px`).
 - Prefer design tokens and CSS variables from `src/styles/variables.scss` (colors, typography, transitions, shadows); use custom values only when no token exists.
 
 ## Testing & Documentation
