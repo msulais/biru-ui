@@ -106,6 +106,8 @@ const button = new BrButton([new BrText(label)], {
 Extends `ComponentArgs<HTMLButtonElement>` with optional reactive fields:
 - `variant?: OptionalStateData<_Variant[]>` — List of `BrButton.Variant` values joined by spaces into the `br:variant` attribute (removed when empty or `undefined`).
 - `size?: OptionalStateData<_Size>` — Single `BrButton.Size` preset written to the `br:size` attribute (removed when `undefined`).
+- `type?: OptionalStateData<_Type>` — HTML button `type` (`'button'`, `'submit'`, or `'reset'`), defaulting to `BrButton.Type.Button` (`'button'`) when omitted or `undefined`.
+- `disabled?: OptionalStateData<boolean>` — Boolean controlling the button's `disabled` property (defaults to `false`).
 
 ### Static Constants
 
@@ -124,3 +126,7 @@ Extends `ComponentArgs<HTMLButtonElement>` with optional reactive fields:
 	- `Small`: `'small'`
 	- `Medium`: `'medium'`
 	- `Large`: `'large'`
+- **`BrButton.Type`**:
+	- `Button`: `'button'`
+	- `Submit`: `'submit'`
+	- `Reset`: `'reset'`

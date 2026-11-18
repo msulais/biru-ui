@@ -10,10 +10,9 @@ function main(): void {
 	const btn = new BrButton([
 		new BrText(a),
 	], {
-		style: {
-			'font-size': State.merge(() => Math.max(14, count.value) + 'px')
-		},
-		variant: [BrButton.Variant.Colored],
+		variant: [
+			BrButton.Variant.Outlined,
+		],
 		size: BrButton.Size.Small,
 		events: {
 			click: () => count.set(v => v + 1),

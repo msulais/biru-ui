@@ -24,6 +24,8 @@ class MockElement {
 	public tagName: string
 	public className = ""
 	public attributes = new Map<string, string>()
+	public disabled = false
+	public type = ""
 	public style = new MockStyle()
 	public children: (MockElement | MockTextNode)[] = []
 	public removed = false
@@ -299,7 +301,7 @@ describe("BrText", () => {
 })
 
 describe("BrButton", () => {
-	it("exports Variant, Size, Attributes, and Classes constants", () => {
+	it("exports Variant, Size, Type, Attributes, and Classes constants", () => {
 		expect(BrButton.Attributes.Variant).toBe("br:variant")
 		expect(BrButton.Attributes.Size).toBe("br:size")
 		expect(BrButton.Classes.Button).toBe("br:button")
@@ -313,6 +315,10 @@ describe("BrButton", () => {
 		expect(BrButton.Size.Small).toBe("small")
 		expect(BrButton.Size.Medium).toBe("medium")
 		expect(BrButton.Size.Large).toBe("large")
+
+		expect(BrButton.Type.Button).toBe("button")
+		expect(BrButton.Type.Submit).toBe("submit")
+		expect(BrButton.Type.Reset).toBe("reset")
 	})
 
 	it("renders button element with class br:button and child components", () => {
@@ -320,6 +326,7 @@ describe("BrButton", () => {
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("BUTTON")
+		expect(el.type).toBe("button")
 		expect(el.classList.contains("br:button")).toBe(true)
 		expect(el.getAttribute("br:variant")).toBeNull()
 		expect(el.getAttribute("br:size")).toBeNull()
@@ -327,15 +334,36 @@ describe("BrButton", () => {
 		expect((el.children[0] as MockTextNode).nodeValue).toBe("Click me")
 	})
 
-	it("applies static variant array and size attributes", () => {
+	it("applies static variant array, size, and type options", () => {
 		const btn = new BrButton([new BrText("Multi")], {
 			variant: [BrButton.Variant.Outlined, BrButton.Variant.Colored],
 			size: BrButton.Size.Large,
+			type: BrButton.Type.Submit,
 		})
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.getAttribute("br:variant")).toBe("outlined colored")
 		expect(el.getAttribute("br:size")).toBe("large")
+		expect(el.type).toBe("submit")
+	})
+
+	it("reactively updates type via State and cleans up on remove()", () => {
+		type ButtonType = (typeof BrButton.Type)[keyof typeof BrButton.Type]
+		const type = new State<ButtonType | undefined>(BrButton.Type.Submit)
+		const btn = new BrButton([new BrText("Submit")], { type })
+		const el = btn.element() as unknown as MockElement
+
+		expect(el.type).toBe("submit")
+
+		type.set(BrButton.Type.Reset)
+		expect(el.type).toBe("reset")
+
+		type.set(undefined)
+		expect(el.type).toBe("button")
+
+		btn.remove()
+		type.set(BrButton.Type.Submit)
+		expect(el.type).toBe("button")
 	})
 
 	it("reactively updates variant and size attributes via State", () => {

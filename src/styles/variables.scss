@@ -94,7 +94,6 @@
 	font-family: var(--g-font-family-sans-serif);
 	color: rgb(var(--g-color-on-surface));
 	color-scheme: light;
-	font-size: 14px;
 
 	&[data-theme="dark"] {
 		@include dark-tokens;

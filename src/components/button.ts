@@ -7,11 +7,17 @@ import './button.scss'
 
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
+type _Type = (typeof BrButton.Type)[keyof typeof BrButton.Type]
 
-/** Configuration options for `BrButton`, supporting reactive `variant` arrays and `size` presets alongside `ComponentArgs`. */
+/**
+ * Configuration options for `BrButton`, supporting reactive `variant`,
+ * `size`, `type`, and `disabled` options alongside `ComponentArgs`.
+ */
 export type BrButtonOptions = ComponentArgs<HTMLButtonElement> & {
-	variant?: OptionalStateData<_Variant[]>
-	size   ?: OptionalStateData<_Size>
+	size    ?: OptionalStateData<_Size>
+	variant ?: OptionalStateData<_Variant[]>
+	type    ?: OptionalStateData<_Type>
+	disabled?: OptionalStateData<boolean>
 }
 
 /**
@@ -48,7 +54,15 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 			() => this.#updateHTMLStructure()
 		)
 
-		{ // variant & size
+		{ // disabled, type, variant, & size
+			if (opt?.disabled instanceof State) {
+				const sb = opt.disabled.subscribe(() => this.#updateAttributes())
+				this.#subscribers.push(sb)
+			}
+			if (opt?.type instanceof State) {
+				const sb = opt.type.subscribe(() => this.#updateAttributes())
+				this.#subscribers.push(sb)
+			}
 			if (opt?.variant instanceof State) {
 				const sb = opt.variant.subscribe(() => this.#updateAttributes())
 				this.#subscribers.push(sb)
@@ -108,6 +122,18 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 				this.#ref.setAttribute(BrButton.Attributes.Size, value)
 			}
 		}
+
+		{ // disabled
+			const disabled = this.#options?.disabled
+			const value = (disabled instanceof State? disabled.value : disabled) ?? false
+			this.#ref.disabled = value
+		}
+
+		{ // type
+			const type = this.#options?.type
+			const value = (type instanceof State? type.value : type) ?? BrButton.Type.Button
+			this.#ref.type = value
+		}
 	}
 
 	#updateHTMLStructure(): void {
@@ -148,5 +174,12 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 		Small : 'small',
 		Medium: 'medium',
 		Large : 'large',
+	} as const
+
+	/** Available button type values. */
+	static Type = {
+		Button: 'button',
+		Submit: 'submit',
+		Reset : 'reset'
 	} as const
 }
