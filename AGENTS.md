@@ -12,6 +12,7 @@
 - Indent with **tabs**, never spaces.
 - **No semicolons** unless syntactically required.
 - **Always use curly brackets `{ ... }`** for blocks (`if`, `else`, `for`, `while`, `try`, `catch`, `finally`), with `else`, `else if`, `catch`, and `finally` on a new line. Arrow functions are an exception (e.g. `.forEach(v => isTrue && arr.push(v))`).
+- Keep code lines under 100 characters (long strings are an exception).
 - Maximize CSS selectors (attributes, pseudo-classes, combinators, structural selectors) instead of relying only on classes.
 - Order every CSS class name alphabetically.
 - Prefer design tokens and CSS variables from `src/styles/variables.scss` (colors, typography, transitions, shadows); use custom values only when no token exists.

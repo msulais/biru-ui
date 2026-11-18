@@ -215,6 +215,63 @@ describe("BrComponent", () => {
 		comp.remove()
 		expect(listeners?.size).toBe(0)
 	})
+
+	it("runs auto-tracked effect lazily, tracks reactive dependencies, and cleans up on remove()", () => {
+		const enabled = new State(false)
+		const label = new State("A")
+		const fallback = new State("Off")
+		let runs = 0
+		let lastRef: Element | undefined
+
+		const comp = new BrComponent(() => document.createElement("div"), {
+			effect: (ref) => {
+				runs++
+				lastRef = ref
+				ref.setAttribute("data-text", enabled.value ? label.value : fallback.value)
+			},
+		})
+
+		expect(runs).toBe(0)
+
+		const el = comp.element() as unknown as MockElement
+		expect(runs).toBe(1)
+		expect(lastRef).toBe(el as unknown as Element)
+		expect(el.getAttribute("data-text")).toBe("Off")
+
+		fallback.set("Idle")
+		expect(runs).toBe(2)
+		expect(el.getAttribute("data-text")).toBe("Idle")
+
+		// Conditional branch: label is not tracked while enabled is false
+		label.set("B")
+		expect(runs).toBe(2)
+
+		enabled.set(true)
+		expect(runs).toBe(3)
+		expect(el.getAttribute("data-text")).toBe("B")
+
+		label.set("C")
+		expect(runs).toBe(4)
+		expect(el.getAttribute("data-text")).toBe("C")
+
+		comp.remove()
+		label.set("D")
+		enabled.set(false)
+		expect(runs).toBe(4)
+		expect(el.getAttribute("data-text")).toBe("C")
+
+		// Re-creating the element re-subscribes effect on the new DOM node
+		const el2 = comp.element() as unknown as MockElement
+		expect(el2).not.toBe(el)
+		expect(runs).toBe(5)
+		expect(lastRef).toBe(el2 as unknown as Element)
+		expect(el2.getAttribute("data-text")).toBe("Idle")
+
+		fallback.set("Ready")
+		expect(runs).toBe(6)
+		expect(el2.getAttribute("data-text")).toBe("Ready")
+		expect(el.getAttribute("data-text")).toBe("C")
+	})
 })
 
 describe("BrText", () => {

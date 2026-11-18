@@ -3,9 +3,10 @@ import { State, type OptionalStateData } from "../utils/state"
 type _CSSProperty = string
 type _CSSValue = string
 
-/** Base configuration options for `BrComponent`, supporting reactive inline styles, lifecycle hooks, and DOM event listeners. */
+/** Base configuration options for `BrComponent`, supporting reactive inline styles, auto-tracked effects, lifecycle hooks, and DOM event listeners. */
 export type ComponentArgs<T extends Element | Text | Comment = Element> = {
 	style?: OptionalStateData<Record<_CSSProperty, OptionalStateData<_CSSValue>>>
+	effect?: (ref: T) => unknown
 	onCreate?: (ref: T) => unknown
 	onRemove?: (ref: T) => unknown
 	events?: {
@@ -16,7 +17,8 @@ export type ComponentArgs<T extends Element | Text | Comment = Element> = {
 /**
  * Base lazy DOM component wrapper.
  * Manages deferred node instantiation, reactive inline `style` bindings,
- * declarative `events` listener binding/cleanup, and `onCreate`/`onRemove` lifecycle hooks.
+ * auto-tracked `effect` callbacks, declarative `events` listener binding/cleanup,
+ * and `onCreate`/`onRemove` lifecycle hooks.
  */
 export class BrComponent<T extends Element | Text | Comment = Element> {
 	#element: () => T
@@ -79,7 +81,7 @@ export class BrComponent<T extends Element | Text | Comment = Element> {
 
 	/**
 	 * Returns the underlying DOM node, creating it on first call.
-	 * Applies inline `style` bindings, binds `events` listeners, and triggers `onCreate` hooks.
+	 * Applies inline `style` bindings, binds `events` listeners, triggers `onCreate` hooks, and starts `effect`.
 	 */
 	public element(): T {
 		if (this.#ref) {
@@ -122,10 +124,16 @@ export class BrComponent<T extends Element | Text | Comment = Element> {
 			listener(this.#ref)
 		}
 
+		if (this.#args?.effect) {
+			const ref = this.#ref
+			const effect = this.#args.effect
+			this.#cleanups.push(State.effect(() => effect(ref)))
+		}
+
 		return this.#ref
 	}
 
-	/** Invokes `onRemove` hooks, clears inline styles and subscriptions, detaches the DOM node, and clears `#ref`. */
+	/** Invokes `onRemove` hooks, clears inline styles and subscriptions (including `effect`), detaches the DOM node, and clears `#ref`. */
 	public remove(): void {
 		if (this.#ref) {
 			for (const listener of this.#onRemoveListeners) {
