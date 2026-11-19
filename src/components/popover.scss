@@ -1,0 +1,36 @@
+.br\:popover {
+	--br-popover-margin: 0.5rem;
+	--br-popover-x: 0px;
+	--br-popover-y: 0px;
+
+	background-color: rgb(var(--g-color-surface));
+	border: 1px solid rgba(var(--g-color-on-surface), 0.12);
+	border-radius: 0.5rem;
+	box-shadow: var(--g-shadow-3);
+	color: rgb(var(--g-color-on-surface));
+	inset: auto;
+	left: var(--br-popover-x);
+	margin: 0;
+	max-height: calc(100dvh - var(--br-popover-margin) * 2);
+	max-width: calc(100dvw - var(--br-popover-margin) * 2);
+	opacity: 0;
+	overflow: auto;
+	padding: 0.75rem;
+	position: fixed;
+	top: var(--br-popover-y);
+	transform: scale(0.96);
+	transition-behavior: allow-discrete;
+	transition-duration: var(--g-duration-transition);
+	transition-property: display, opacity, overlay, transform;
+	transition-timing-function: var(--g-transition-spring);
+
+	&:popover-open {
+		opacity: 1;
+		transform: scale(1);
+
+		@starting-style {
+			opacity: 0;
+			transform: scale(0.96);
+		}
+	}
+}

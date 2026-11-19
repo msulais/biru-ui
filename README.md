@@ -68,5 +68,5 @@ main()
 ## Documentation
 
 - [Reactivity (`State`)](docs/state.md) — Reactive containers, `State.batch()`, `State.effect()`, and lazy `State.merge()`.
-- [Components (`BrComponent`, `BrText`, `BrIcon`, `BrButton`, `BrParagraph`, `BrHeading`, `BrLink`, `BrLinkButton`)](docs/components.md) — Lazy DOM lifecycle, reactive styles, events, child management, variants, and sizes.
+- [Components (`BrComponent`, `BrText`, `BrIcon`, `BrButton`, `BrParagraph`, `BrHeading`, `BrLink`, `BrLinkButton`, `BrPopover`, `BrDialog`)](docs/components.md) — Lazy DOM lifecycle, reactive styles, events, child management, overlays, variants, and sizes.
 - [Theming & CSS Variables](docs/theming.md) — Global `:root` design tokens, TypeScript constants, `data-theme`, and `data-animation` attributes.

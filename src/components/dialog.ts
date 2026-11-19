@@ -1,0 +1,387 @@
+import type { OptionalStateData, StateData } from "../utils/state"
+import type { ComponentArgs } from "./component"
+import { State } from "../utils/state"
+import { isValidEnumValue } from "../utils/enums"
+import { BrComponent } from "./component"
+import { afterAnimations, manageChildren } from "./_utils"
+import './dialog.scss'
+
+type _Role = (typeof BrDialog.Role)[keyof typeof BrDialog.Role]
+type _Children = OptionalStateData<StateData<BrComponent<any>>[]>
+
+/** Options for `BrDialog.open()`, specifying an optional mount `container`. */
+export type BrDialogOpenOptions = {
+	container?: ParentNode
+}
+
+/**
+ * Configuration options for `BrDialog`, supporting optional `header` and `footer`
+ * slots, reactive modal `open` state, `dismissible` Escape handling, and ARIA attributes.
+ */
+export type BrDialogOptions = ComponentArgs<HTMLDialogElement> & {
+	id             ?: OptionalStateData<string>
+	open           ?: OptionalStateData<boolean>
+	dismissible    ?: OptionalStateData<boolean>
+	role           ?: OptionalStateData<_Role>
+	ariaLabel      ?: OptionalStateData<string>
+	ariaLabelledBy ?: OptionalStateData<string>
+	ariaDescribedBy?: OptionalStateData<string>
+	header         ?: _Children
+	footer         ?: _Children
+}
+
+/**
+ * Reactive modal `<dialog>` component opening via `showModal()`, structured into
+ * optional `<header>`, scrollable `<section>`, and optional `<footer>` slots.
+ */
+export class BrDialog extends BrComponent<HTMLDialogElement> {
+	#ref                  ?: HTMLDialogElement
+	#ref_header_el        ?: HTMLElement
+	#ref_body_el          ?: HTMLElement
+	#ref_footer_el        ?: HTMLElement
+	#options              ?: BrDialogOptions
+	#children              : _Children
+	#ref_header            : BrComponent<any>[] = []
+	#ref_children          : BrComponent<any>[] = []
+	#ref_footer            : BrComponent<any>[] = []
+	#subscribers           : (() => void)[] = []
+	#headerChildSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#childSubscribers       = new Map<State<BrComponent<any>>, () => void>()
+	#footerChildSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#wantOpen              = false
+	#autoMounted           = false
+	#openToken             = 0
+	#openPromise          ?: Promise<string>
+	#resolveOpen          ?: (returnValue: string) => void
+
+	/** Creates a modal dialog component with `children` and optional `BrDialogOptions`. */
+	constructor(children: _Children, options?: BrDialogOptions) {
+		super(() => document.createElement('dialog'), options)
+		this.#children = children
+		this.#options = options
+		super.onCreate((ref) => this.#onCreate(ref))
+		super.onRemove(() => this.#onRemove())
+	}
+
+	/** Whether the dialog is currently open. */
+	public get isOpen(): boolean {
+		return this.#ref?.open ?? false
+	}
+
+	/** Return value passed to the most recent `close(returnValue)` call. */
+	public get returnValue(): string {
+		return this.#ref?.returnValue ?? ''
+	}
+
+	/** Opens the dialog modally via `showModal()`. */
+	public show(): void {
+		this.#wantOpen = true
+		this.#applyOpen(true)
+		if (this.#options?.open instanceof State) {
+			this.#options.open.set(true)
+		}
+	}
+
+	/** Closes the dialog via `close(returnValue)`. */
+	public close(returnValue?: string): void {
+		this.#wantOpen = false
+		this.#applyOpen(false, returnValue)
+		if (this.#options?.open instanceof State) {
+			this.#options.open.set(false)
+		}
+	}
+
+	#isDismissible(): boolean {
+		const dismissible = this.#options?.dismissible
+		return (dismissible instanceof State ? dismissible.value : dismissible) ?? true
+	}
+
+	#onCreate(ref: HTMLDialogElement): void {
+		const opt = this.#options
+		this.#ref = ref
+		this.#ref_body_el = document.createElement('section')
+		this.#ref.classList.add(BrDialog.Classes.Dialog)
+		this.#ref.setAttribute('aria-modal', 'true')
+
+		const onUpdate = () => this.#updateHTMLStructure()
+		manageChildren(
+			opt?.header,
+			this.#ref_header,
+			this.#subscribers,
+			this.#headerChildSubscribers,
+			onUpdate
+		)
+		manageChildren(
+			this.#children,
+			this.#ref_children,
+			this.#subscribers,
+			this.#childSubscribers,
+			onUpdate
+		)
+		manageChildren(
+			opt?.footer,
+			this.#ref_footer,
+			this.#subscribers,
+			this.#footerChildSubscribers,
+			onUpdate
+		)
+
+		const attrStates = [
+			opt?.id,
+			opt?.role,
+			opt?.ariaLabel,
+			opt?.ariaLabelledBy,
+			opt?.ariaDescribedBy,
+		]
+		for (const prop of attrStates) {
+			if (prop instanceof State) {
+				const sb = prop.subscribe(() => this.#updateAttributes())
+				this.#subscribers.push(sb)
+			}
+		}
+
+		if (opt?.open instanceof State) {
+			const sb = opt.open.subscribe((v) => {
+				this.#wantOpen = v ?? false
+				this.#applyOpen(this.#wantOpen)
+			})
+			this.#subscribers.push(sb)
+		}
+
+		const onClose = () => {
+			this.#wantOpen = false
+			if (this.#options?.open instanceof State) {
+				this.#options.open.set(false)
+			}
+		}
+
+		const onCancel = (ev: Event) => {
+			if (!this.#isDismissible()) {
+				ev.preventDefault()
+			}
+		}
+
+		ref.addEventListener('close', onClose)
+		ref.addEventListener('cancel', onCancel)
+		this.#subscribers.push(() => ref.removeEventListener('close', onClose))
+		this.#subscribers.push(() => ref.removeEventListener('cancel', onCancel))
+
+		this.#updateAttributes()
+		this.#updateHTMLStructure()
+
+		const openOpt = opt?.open
+		const initialOpen = (openOpt instanceof State ? openOpt.value : openOpt) ?? false
+		if (initialOpen || this.#wantOpen) {
+			this.#wantOpen = true
+			this.#applyOpen(true)
+		}
+	}
+
+	#onRemove(): void {
+		const ref = this.#ref
+		const resolveOpen = this.#resolveOpen
+		this.#ref = undefined
+		this.#ref_header_el = undefined
+		this.#ref_body_el = undefined
+		this.#ref_footer_el = undefined
+		this.#wantOpen = false
+		this.#autoMounted = false
+		this.#openPromise = undefined
+		this.#resolveOpen = undefined
+
+		// Detach listeners first so closing on teardown does not update external open State
+		this.#subscribers.forEach(fn => fn())
+		this.#subscribers.length = 0
+
+		if (ref?.open) {
+			ref.close()
+		}
+
+		for (const refs of [this.#ref_header, this.#ref_children, this.#ref_footer]) {
+			refs.forEach(v => v.remove())
+			refs.length = 0
+		}
+
+		for (const subs of [
+			this.#headerChildSubscribers,
+			this.#childSubscribers,
+			this.#footerChildSubscribers,
+		]) {
+			for (const fn of subs.values()) {
+				fn()
+			}
+			subs.clear()
+		}
+
+		resolveOpen?.(ref?.returnValue ?? '')
+	}
+
+	#applyOpen(nextOpen: boolean, returnValue?: string): void {
+		if (!this.#ref) {
+			return
+		}
+
+		if (nextOpen) {
+			if (this.#ref.open) {
+				return
+			}
+
+			// Defer showModal until the caller appends the returned element to the DOM
+			if (!this.#ref.isConnected) {
+				queueMicrotask(() => {
+					if (this.#ref?.isConnected && this.#wantOpen && !this.#ref.open) {
+						this.#ref.showModal()
+					}
+				})
+				return
+			}
+
+			this.#ref.showModal()
+		}
+		else {
+			if (!this.#ref.open) {
+				return
+			}
+
+			this.#ref.close(returnValue)
+		}
+	}
+
+	#updateAttributes(): void {
+		if (!this.#ref) {
+			return
+		}
+
+		const opt = this.#options
+
+		{ // role
+			const role = opt?.role
+			const raw = role instanceof State ? role.value : role
+			if (raw !== undefined && isValidEnumValue(raw, BrDialog.Role)) {
+				this.#ref.setAttribute('role', raw)
+			}
+			else {
+				this.#ref.removeAttribute('role')
+			}
+		}
+
+		const attrs: [string, OptionalStateData<string> | undefined][] = [
+			['id', opt?.id],
+			['aria-label', opt?.ariaLabel],
+			['aria-labelledby', opt?.ariaLabelledBy],
+			['aria-describedby', opt?.ariaDescribedBy],
+		]
+		for (const [name, attr] of attrs) {
+			const value = (attr instanceof State ? attr.value : attr) ?? ''
+			if (value === '') {
+				this.#ref.removeAttribute(name)
+			}
+			else {
+				this.#ref.setAttribute(name, value)
+			}
+		}
+	}
+
+	#syncOptionalSection(
+		tag: 'header' | 'footer',
+		existing: HTMLElement | undefined,
+		refs: BrComponent<any>[],
+		sections: Node[]
+	): HTMLElement | undefined {
+		if (refs.length === 0) {
+			existing?.remove()
+			return undefined
+		}
+
+		const el = existing ?? document.createElement(tag)
+		el.replaceChildren(...refs.map(v => v.element()))
+		sections.push(el)
+		return el
+	}
+
+	#updateHTMLStructure(): void {
+		if (!this.#ref || !this.#ref_body_el) {
+			return
+		}
+
+		const sections: Node[] = []
+		this.#ref_header_el = this.#syncOptionalSection(
+			'header',
+			this.#ref_header_el,
+			this.#ref_header,
+			sections
+		)
+
+		this.#ref_body_el.replaceChildren(...this.#ref_children.map(v => v.element()))
+		sections.push(this.#ref_body_el)
+
+		this.#ref_footer_el = this.#syncOptionalSection(
+			'footer',
+			this.#ref_footer_el,
+			this.#ref_footer,
+			sections
+		)
+
+		this.#ref.replaceChildren(...sections)
+	}
+
+	/**
+	 * Mounts an unconnected `dialog` to `options.container` (or `document.body`),
+	 * opens it via `showModal()`, waits for any closing transitions, unmounts it via
+	 * `.remove()`, and resolves with `dialog.returnValue`. Pre-mounted dialogs stay in DOM.
+	 */
+	static open(dialog: BrDialog, options?: BrDialogOpenOptions): Promise<string> {
+		const el = dialog.element()
+		if (dialog.#openPromise && dialog.isOpen) {
+			return dialog.#openPromise
+		}
+
+		if (!el.isConnected) {
+			const container = options?.container ?? document.body
+			container.append(el)
+			dialog.#autoMounted = true
+		}
+
+		const token = ++dialog.#openToken
+		const prevResolve = dialog.#resolveOpen
+
+		dialog.#openPromise = new Promise<string>((resolve) => {
+			dialog.#resolveOpen = resolve
+			const onClosed = () => {
+				el.removeEventListener('close', onClosed)
+				const returnValue = el.returnValue
+				afterAnimations(el, () => {
+					if (dialog.#openToken !== token) {
+						resolve(returnValue)
+						return
+					}
+
+					dialog.#openPromise = undefined
+					dialog.#resolveOpen = undefined
+					if (dialog.#autoMounted && !dialog.isOpen && dialog.#ref === el) {
+						dialog.remove()
+					}
+					resolve(returnValue)
+				})
+			}
+
+			el.addEventListener('close', onClosed)
+			dialog.#subscribers.push(() => el.removeEventListener('close', onClosed))
+		})
+
+		prevResolve?.(el.returnValue)
+		dialog.show()
+		return dialog.#openPromise
+	}
+
+	/** CSS class names applied by `BrDialog`. */
+	static Classes = {
+		Dialog: 'br:dialog'
+	} as const
+
+	/** Standard WAI-ARIA roles for modal dialogs. */
+	static Role = {
+		Dialog     : 'dialog',
+		AlertDialog: 'alertdialog',
+	} as const
+}

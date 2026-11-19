@@ -301,3 +301,189 @@ Extends `BrLinkOptions` with optional reactive button fields:
 - **`BrLinkButton.Variant`**: Re-exports `BrButton.Variant` (`Filled`, `Tonal`, `Colored`, `Transparent`, `Outlined`)
 - **`BrLinkButton.Size`**: Re-exports `BrButton.Size` (`Small`, `Medium`, `Large`)
 - **`BrLinkButton.Target`**: `Self`, `Blank`, `Parent`, `Top`
+
+## `BrPopover` (`src/components/popover.ts`)
+
+```ts
+new BrPopover(
+	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrPopoverOptions
+)
+```
+
+Extends `BrComponent<HTMLDivElement>` to wrap the native HTML Popover API (`<div popover>`). Automatically anchors to an element (`anchor`, `source`, or native `popovertarget` invoker), falls back to the last tracked pointer coordinate when no anchor is provided, and flips/clamps within the viewport using the 25-preset placement grid (`BrPopover.Position`). Supports imperative `.show(options?)`, `.hide()`, `.toggle(options?)`, and `.reposition()` methods alongside optional two-way `open: State<boolean>` synchronization via native `toggle` events. Styles are loaded from `src/components/popover.scss` using `.br:popover` (`left: var(--br-popover-x)`, `top: var(--br-popover-y)`, `inset: auto`, `margin: 0`), `&:popover-open`, `transition-behavior: allow-discrete`, and `@starting-style`. Custom `left`, `top`, or `inset` styles passed via `style` or CSS override the computed CSS variables.
+
+```ts
+import { BrPopover } from '../components/popover'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const open = new State(false)
+const popover = new BrPopover([new BrText('Popover content')], {
+	id: 'info-popover',
+	mode: BrPopover.Mode.Auto,
+	open,
+	role: BrPopover.Role.Dialog,
+	ariaLabel: 'Information',
+	position: BrPopover.Position.CenterBottomToRight,
+	gap: 8,
+})
+
+// Anchor to a clicked element (or omit anchor/source to position at the pointer)
+popover.show({ anchor: triggerElement })
+```
+
+### Positioning Precedence & Viewport Updates
+
+When open, `BrPopover` resolves its base target in the following order:
+1. Per-open `anchor` passed to `.show()`, `.toggle()`, or `BrPopover.open()`.
+2. Per-open `source` (`ShowPopoverOptions`).
+3. Per-open `pointer` (`{ x, y }`).
+4. Native invoker `source` captured from `beforetoggle` / `toggle` (e.g. `popovertarget` clicks).
+5. Constructor `anchor` option (supports reactive `State`).
+6. Constructor `pointer` option (supports reactive `State`).
+7. Last tracked document `pointermove` / `pointerdown` coordinate snapshotted when opening.
+
+While one or more popovers are open, `BrPopover` listens to `window` `resize` and capture-phase `scroll` events (ignoring scrolls originating inside the popover itself) to keep coordinates aligned, detaching both listeners once all popovers close.
+
+### Methods & Getters
+
+- `.isOpen: boolean` — Whether the popover is currently open in the top layer.
+- `.show(options?: BrPopoverShowOptions): void` — Opens the popover via `showPopover()` (deferred via microtask while disconnected), applies any anchor/pointer/placement overrides, and updates `open` if reactive.
+- `.hide(): void` — Closes the popover via `hidePopover()` (preserving computed `--br-popover-x` / `--br-popover-y` so closing transitions fade out in place) and updates `open` if reactive.
+- `.toggle(options?: BrPopoverToggleOptions | boolean): boolean` — Toggles the popover via `togglePopover()` when connected (or updates pending state when detached), returning the resulting open state.
+- `.reposition(): void` — Recomputes and applies `--br-popover-x`, `--br-popover-y`, and `--br-popover-margin` while the popover is open and connected.
+- `BrPopover.open(popover: BrPopover, options?: BrPopoverOpenOptions): Promise<void>` — Lazily mounts an unconnected popover to `options.container` (defaulting to `document.body`), opens it, waits for any closing CSS animations, and tears it down via `.remove()` on close (freeing DOM nodes and child subscriptions while closed). Pre-mounted popovers (`isConnected === true`, such as those triggered via `popovertarget` or `[command]`) remain in the DOM on close. Calling `BrPopover.open()` while already open updates placement if positioning options are passed and returns the active promise.
+
+### Placement & Open Option Types
+
+- **`BrPopoverAnchor`**: `Element | BrComponent<any>` — Raw DOM element or `BrComponent` whose `.element()` is measured as the anchor rect.
+- **`BrPopoverPoint`**: `{ x: number, y: number }` — Viewport coordinate pair in pixels.
+- **`BrPopoverPosition`**: `(typeof BrPopover.Position)[keyof typeof BrPopover.Position]` — Union of the 25 `BrPopover.Position` presets.
+- **`BrPopoverShowOptions`**: Extends `ShowPopoverOptions` (`source?: HTMLElement`) with optional per-open overrides:
+	- `anchor?: BrPopoverAnchor`
+	- `pointer?: BrPopoverPoint`
+	- `position?: BrPopoverPosition`
+	- `gap?: number`
+	- `padding?: number`
+	- `margin?: number`
+- **`BrPopoverToggleOptions`**: `TogglePopoverOptions & BrPopoverShowOptions` — Combines native `force` / `source` with per-open placement overrides.
+- **`BrPopoverOpenOptions`**: Extends `BrPopoverShowOptions` with:
+	- `container?: ParentNode` — Optional mount target when the popover is not already connected (defaults to `document.body`).
+
+### `BrPopoverOptions`
+
+Extends `ComponentArgs<HTMLDivElement>` with optional reactive fields:
+- `id?: OptionalStateData<string>` — Element `id` attribute (e.g., for `popovertarget` association; removed when empty or `undefined`).
+- `mode?: OptionalStateData<'auto' | 'manual' | 'hint'>` — Native `popover` attribute mode; invalid or `undefined` values fall back to `BrPopover.Mode.Auto` (`'auto'`).
+- `open?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling open state (syncs on native `toggle` events).
+- `role?: OptionalStateData<_Role>` — WAI-ARIA `role` attribute (`BrPopover.Role` or custom role string; removed when empty or `undefined`).
+- `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` (removed when empty or `undefined`).
+- `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` (removed when empty or `undefined`).
+- `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` (removed when empty or `undefined`).
+- `anchor?: OptionalStateData<BrPopoverAnchor>` — Element or `BrComponent` used as the anchor target.
+- `pointer?: OptionalStateData<BrPopoverPoint>` — Explicit viewport `{ x, y }` coordinate used when no anchor is active.
+- `position?: OptionalStateData<BrPopoverPosition>` — Placement preset from `BrPopover.Position`; defaults to `BrPopover.Position.CenterBottom` (`'center-bottom'`).
+- `gap?: OptionalStateData<number>` — Distance in px between the anchor/pointer and the popover on outside placements (defaults to `8`; invalid or negative values fall back to `8`).
+- `padding?: OptionalStateData<number>` — Alignment offset in px on edge-aligned placements (defaults to `0`; invalid or negative values fall back to `0`).
+- `margin?: OptionalStateData<number>` — Minimum viewport edge margin in px and `--br-popover-margin` override (defaults to `8`; invalid or negative values fall back to `8`).
+
+### Static Constants
+
+- **`BrPopover.Classes`**:
+	- `Popover`: `'br:popover'`
+- **`BrPopover.CSSVars`**:
+	- `X`: `'--br-popover-x'`
+	- `Y`: `'--br-popover-y'`
+	- `Margin`: `'--br-popover-margin'`
+- **`BrPopover.Mode`**:
+	- `Auto`: `'auto'`
+	- `Manual`: `'manual'`
+	- `Hint`: `'hint'`
+- **`BrPopover.Role`**:
+	- `Dialog`: `'dialog'`
+	- `Menu`: `'menu'`
+	- `Listbox`: `'listbox'`
+	- `Tooltip`: `'tooltip'`
+	- `Region`: `'region'`
+	- `Status`: `'status'`
+- **`BrPopover.Position`** (25 placement presets):
+	- Left column: `LeftTop` (`'left-top'`), `LeftCenterToBottom` (`'left-center-to-bottom'`), `LeftCenter` (`'left-center'`), `LeftCenterToTop` (`'left-center-to-top'`), `LeftBottom` (`'left-bottom'`)
+	- Right column: `RightTop` (`'right-top'`), `RightCenterToBottom` (`'right-center-to-bottom'`), `RightCenter` (`'right-center'`), `RightCenterToTop` (`'right-center-to-top'`), `RightBottom` (`'right-bottom'`)
+	- Center column (top/bottom edges): `CenterTopToRight` (`'center-top-to-right'`), `CenterTop` (`'center-top'`), `CenterTopToLeft` (`'center-top-to-left'`), `CenterBottomToRight` (`'center-bottom-to-right'`), `CenterBottom` (`'center-bottom'`), `CenterBottomToLeft` (`'center-bottom-to-left'`)
+	- Center overlay presets: `CenterCenterLeftTop` (`'center-center-left-top'`), `CenterCenterLeft` (`'center-center-left'`), `CenterCenterLeftBottom` (`'center-center-left-bottom'`), `CenterCenterTop` (`'center-center-top'`), `CenterCenter` (`'center-center'`), `CenterCenterBottom` (`'center-center-bottom'`), `CenterCenterRightTop` (`'center-center-right-top'`), `CenterCenterRight` (`'center-center-right'`), `CenterCenterRightBottom` (`'center-center-right-bottom'`)
+
+## `BrDialog` (`src/components/dialog.ts`)
+
+```ts
+new BrDialog(
+	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrDialogOptions
+)
+```
+
+Extends `BrComponent<HTMLDialogElement>` to render a native modal `<dialog>` opened via `showModal()`, with `aria-modal="true"` applied automatically. Content is structured into an optional `<header>`, a scrollable `<section>` (body `children`), and an optional right-aligned `<footer>`. Supports imperative `.show()` / `.close(returnValue?)` alongside two-way `open: State<boolean>` synchronization and configurable Escape dismissal (`dismissible`); clicking outside the dialog backdrop does not close it. Styles are loaded from `src/components/dialog.scss` using `.br:dialog`, `& > header`, `& > section`, `& > footer`, `&::backdrop`, `&[open]`, and `@starting-style`.
+
+```ts
+import { BrButton } from '../components/button'
+import { BrDialog } from '../components/dialog'
+import { BrHeading } from '../components/heading'
+import { BrParagraph } from '../components/paragraph'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const open = new State(false)
+const dialog = new BrDialog([
+	new BrParagraph([new BrText('This action cannot be undone.')]),
+], {
+	header: [new BrHeading([new BrText('Delete item')], { level: BrHeading.Level.H3 })],
+	footer: [
+		new BrButton([new BrText('Cancel')], {
+			variant: [BrButton.Variant.Outlined],
+			events: { click: () => dialog.close('cancel') },
+		}),
+		new BrButton([new BrText('Delete')], {
+			variant: [BrButton.Variant.Filled],
+			events: { click: () => dialog.close('delete') },
+		}),
+	],
+	open,
+	role: BrDialog.Role.AlertDialog,
+	ariaLabel: 'Delete confirmation',
+})
+
+dialog.show()
+```
+
+### Methods & Getters
+
+- `.isOpen: boolean` — Whether the underlying `<dialog>` is currently open.
+- `.returnValue: string` — Value passed to the most recent `close(returnValue)` call.
+- `.show(): void` — Opens the dialog modally via `showModal()` (deferred via microtask while disconnected) and updates `open` if reactive.
+- `.close(returnValue?: string): void` — Closes the dialog via `close(returnValue)` and updates `open` if reactive.
+- `BrDialog.open(dialog: BrDialog, options?: BrDialogOpenOptions): Promise<string>` — Lazily mounts an unconnected dialog to `options.container` (defaulting to `document.body`), opens it modally via `showModal()`, waits for any closing CSS animations, tears it down via `.remove()`, and resolves with `dialog.returnValue`. Pre-mounted dialogs (`isConnected === true`, such as those triggered via `[command]` / `commandfor`) remain in the DOM on close.
+
+### `BrDialogOpenOptions`
+
+- `container?: ParentNode` — Optional mount target when the dialog is not already connected (defaults to `document.body`).
+
+### `BrDialogOptions`
+
+Extends `ComponentArgs<HTMLDialogElement>` with optional reactive fields:
+- `header?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional child components rendered inside `<header>` above `<section>` (omitted from DOM when empty or `undefined`).
+- `footer?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional right-aligned child components rendered inside `<footer>` below `<section>` (omitted from DOM when empty or `undefined`).
+- `id?: OptionalStateData<string>` — Element `id` attribute (removed when empty or `undefined`).
+- `open?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling open state (syncs on native `close` events).
+- `dismissible?: OptionalStateData<boolean>` — Whether Escape (`cancel` event) may dismiss the dialog (defaults to `true`). Clicking outside the dialog backdrop never closes the dialog.
+- `role?: OptionalStateData<'dialog' | 'alertdialog'>` — Optional WAI-ARIA `role` override (`BrDialog.Role.Dialog` or `BrDialog.Role.AlertDialog`; removed when `undefined` or invalid).
+- `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` (removed when empty or `undefined`).
+- `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` (removed when empty or `undefined`).
+- `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` (removed when empty or `undefined`).
+
+### Static Constants
+
+- **`BrDialog.Classes`**:
+	- `Dialog`: `'br:dialog'`
+- **`BrDialog.Role`**:
+	- `Dialog`: `'dialog'`
+	- `AlertDialog`: `'alertdialog'`

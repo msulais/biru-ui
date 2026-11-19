@@ -65,3 +65,21 @@ export function manageChildren(
 		updateChildren(children)
 	}
 }
+
+/**
+ * Invokes `onDone` immediately when `el` has no running animations, or once
+ * all active animations settle (so closing transitions finish before teardown).
+ */
+export function afterAnimations(el: Element, onDone: () => void): void {
+	const animations = typeof el.getAnimations === 'function'
+		? el.getAnimations()
+		: []
+	if (animations.length === 0) {
+		onDone()
+		return
+	}
+
+	Promise.allSettled(animations.map(a => a.finished)).then(() => {
+		onDone()
+	})
+}
