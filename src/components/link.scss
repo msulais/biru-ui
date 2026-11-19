@@ -1,0 +1,22 @@
+.br\:link {
+	color: rgb(var(--g-color-accent));
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 0.125rem;
+	transition-duration: var(--g-duration-transition);
+	transition-property: color, opacity;
+
+	&:hover {
+		color: rgba(var(--g-color-accent), 0.8);
+	}
+
+	&:active {
+		color: rgba(var(--g-color-accent), 0.64);
+	}
+
+	&:not([href]) {
+		cursor: default;
+		opacity: 0.5;
+		text-decoration: none;
+	}
+}

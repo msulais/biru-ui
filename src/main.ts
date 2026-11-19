@@ -1,9 +1,11 @@
 import './styles/variables.scss'
+import './styles/global.scss'
 import * as Icons from "./enums/icons.enum.js"
 import { BrButton } from "./components/button"
 import { State } from "./utils/state"
 import { BrText } from './components/text'
 import { BrIcon } from './components/icon'
+import { BrLinkButton } from './components/link-button.js'
 
 function main(): void {
 	const root = document.querySelector('#app') ?? document.body
@@ -14,7 +16,7 @@ function main(): void {
 		new BrText(a),
 	], {
 		variant: [
-			BrButton.Variant.Tonal,
+			BrButton.Variant.Filled,
 		],
 		size: BrButton.Size.Small,
 		events: {
@@ -26,7 +28,16 @@ function main(): void {
 	count.subscribe(v => {
 		h1.textContent = '<tada>: ' + v
 	})
-	root.append(btn.element(), h1)
+	root.append(
+		btn.element(),
+		h1,
+		new BrLinkButton([
+			new BrText('Something in the air')
+		], {
+			href: '#',
+			size: BrLinkButton.Size.Small
+		}).element()
+	)
 }
 
 main()

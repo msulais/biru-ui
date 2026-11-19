@@ -1,17 +1,18 @@
 .br\:button {
 	align-items: center;
 	background-color: transparent;
-	color: rgb(var(--g-color-on-surface));
 	border: 1px solid transparent;
 	border-radius: .25rem;
+	color: rgb(var(--g-color-on-surface));
 	cursor: pointer;
 	display: flex;
 	font-size: var(--g-font-size-xs);
-	gap: 0.5em;
+	gap: 0.5rem;
+	width: fit-content;
 	justify-content: center;
 	min-height: 2rem;
 	padding: .125rem .75rem;
-	border: 1px solid transparent;
+	text-decoration: none;
 	user-select: none;
 	white-space: nowrap;
 
@@ -19,12 +20,12 @@
 		pointer-events: none;
 	}
 
-	&:disabled {
-		filter: grayscale(1) opacity(0.5);
+	&:is(:disabled, [aria-disabled="true"]) {
 		cursor: not-allowed;
+		filter: grayscale(1) opacity(0.5);
 	}
 
-	&:not(:disabled){
+	&:not(:disabled, [aria-disabled="true"]) {
 		&:hover {
 			background-color: rgba(var(--g-color-on-surface), .12);
 		}
@@ -36,6 +37,11 @@
 
 	&[br\:size=small] {
 		min-height: 1.5rem;
+
+		& .br\:icon {
+			width: 1rem;
+			height: 1rem;
+		}
 	}
 
 	&[br\:size=large] {
@@ -43,7 +49,11 @@
 	}
 
 	&[br\:variant~=colored] {
-		color: rgb(var(--g-color-accent))
+		color: rgb(var(--g-color-accent));
+
+		& .br\:icon {
+			fill: rgb(var(--g-color-accent));
+		}
 	}
 
 	&[br\:variant~=tonal] {
@@ -54,12 +64,18 @@
 		background-color: rgb(var(--g-color-accent));
 		color: rgb(var(--g-color-on-accent));
 
-		&:hover {
-			background-color: rgba(var(--g-color-accent), .80);
+		& .br\:icon {
+			fill: rgb(var(--g-color-on-accent));
 		}
 
-		&:active {
-			background-color: rgba(var(--g-color-accent), .72);
+		&:not(:disabled, [aria-disabled="true"]) {
+			&:hover {
+				background-color: rgba(var(--g-color-accent), .80);
+			}
+
+			&:active {
+				background-color: rgba(var(--g-color-accent), .72);
+			}
 		}
 	}
 

@@ -224,3 +224,80 @@ Extends `ComponentArgs<HTMLHeadingElement>` with optional heading level:
 	- `H4`: `4`
 	- `H5`: `5`
 	- `H6`: `6`
+
+## `BrLink` (`src/components/link.ts`)
+
+```ts
+new BrLink(
+	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrLinkOptions
+)
+```
+
+Extends `BrComponent<HTMLAnchorElement>` to render a simple `<a>` anchor element with static or reactive child component arrays and reactive link attributes. Styles are loaded from `src/components/link.scss` using the `.br:link` class selector.
+
+```ts
+import { BrLink } from '../components/link'
+import { BrText } from '../components/text'
+
+const link = new BrLink([new BrText('Documentation')], {
+	href: 'https://example.com/docs',
+	target: BrLink.Target.Blank,
+	rel: 'noopener noreferrer',
+})
+```
+
+### `BrLinkOptions`
+
+Extends `ComponentArgs<HTMLAnchorElement>` with optional reactive fields:
+- `href?: OptionalStateData<string>` — Target URL for the `href` attribute (removed when `undefined`).
+- `target?: OptionalStateData<BrLink.Target | string>` — Anchor browsing context (`_self`, `_blank`, `_parent`, `_top`, or a custom target name; removed when empty or `undefined`).
+- `rel?: OptionalStateData<string>` — Relationship string written to `rel` (removed when empty or `undefined`).
+- `download?: OptionalStateData<boolean | string>` — Sets `download=""` when `true`, `download="<filename>"` when a string, or removes the attribute when `false`/`undefined`.
+
+### Static Constants
+
+- **`BrLink.Classes`**:
+	- `Link`: `'br:link'`
+- **`BrLink.Target`**:
+	- `Self`: `'_self'`
+	- `Blank`: `'_blank'`
+	- `Parent`: `'_parent'`
+	- `Top`: `'_top'`
+
+## `BrLinkButton` (`src/components/link-button.ts`)
+
+```ts
+new BrLinkButton(
+	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrLinkButtonOptions
+)
+```
+
+Extends `BrComponent<HTMLAnchorElement>` to render an `<a>` element styled identically to `BrButton` by reusing `src/components/button.scss` (`.br:button`). When `disabled` is `true`, `aria-disabled="true"` is set and `href` is removed to prevent navigation.
+
+```ts
+import { BrLinkButton } from '../components/link-button'
+import { BrText } from '../components/text'
+
+const cta = new BrLinkButton([new BrText('Get Started')], {
+	href: '/getting-started',
+	variant: [BrLinkButton.Variant.Filled],
+	size: BrLinkButton.Size.Medium,
+})
+```
+
+### `BrLinkButtonOptions`
+
+Extends `BrLinkOptions` with optional reactive button fields:
+- `variant?: OptionalStateData<_Variant[]>` — List of `BrLinkButton.Variant` values joined by spaces into the `br:variant` attribute. Defaults to `[BrButton.Variant.Colored]` (`'colored'`) when omitted or `undefined`, and removes `br:variant` when explicitly `[]`.
+- `size?: OptionalStateData<_Size>` — Single `BrLinkButton.Size` preset written to the `br:size` attribute (removed when `undefined`).
+- `disabled?: OptionalStateData<boolean>` — Disables the link button via `aria-disabled="true"` and removes `href` while `true` (defaults to `false`).
+
+### Static Constants
+
+- **`BrLinkButton.Attributes`**: Re-exports `BrButton.Attributes` (`Variant`, `Size`)
+- **`BrLinkButton.Classes`**: Re-exports `BrButton.Classes` (`Button`)
+- **`BrLinkButton.Variant`**: Re-exports `BrButton.Variant` (`Filled`, `Tonal`, `Colored`, `Transparent`, `Outlined`)
+- **`BrLinkButton.Size`**: Re-exports `BrButton.Size` (`Small`, `Medium`, `Large`)
+- **`BrLinkButton.Target`**: `Self`, `Blank`, `Parent`, `Top`
