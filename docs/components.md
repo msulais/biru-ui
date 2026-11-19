@@ -59,6 +59,36 @@ new BrText(text: StateData<string>, options?: ComponentArgs<Text>)
 
 Extends `BrComponent<Text>` to wrap a reactive DOM `Text` node (`document.createTextNode('')`). When `text` is a `State<string>`, `.nodeValue` updates automatically on change and unsubscribes on `.remove()`.
 
+## `BrSpan` (`src/components/span.ts`)
+
+```ts
+new BrSpan(text: StateData<string>, options?: BrSpanOptions)
+```
+
+Extends `BrComponent<HTMLSpanElement>` to wrap a reactive `<span>` element bound to a static or `State`-wrapped string. Unlike `BrText` (which wraps a bare DOM `Text` node and cannot carry inline CSS or classes), `BrSpan` renders an `HTMLSpanElement` so `style`, `events`, and CSS classes work directly. Styles are loaded from `src/components/span.scss` using `.br:span` (`color: inherit`).
+
+```ts
+import { BrSpan } from '../components/span'
+import { State } from '../utils/state'
+
+const label = new State('Highlight')
+const span = new BrSpan(label, {
+	style: {
+		color: 'rgb(var(--g-color-accent))',
+		'font-weight': '600',
+	}
+})
+```
+
+### `BrSpanOptions`
+
+Alias of `ComponentArgs<HTMLSpanElement>`.
+
+### Static Constants
+
+- **`BrSpan.Classes`**:
+	- `Span`: `'br:span'`
+
 ## `BrIcon` (`src/components/icon.ts`)
 
 ```ts

@@ -10,6 +10,7 @@ import { BrHeading } from './components/heading'
 import { BrParagraph } from './components/paragraph'
 import { BrPopover } from './components/popover'
 import { BrDialog } from './components/dialog'
+import { BrSpan } from './components/span.js'
 
 function main(): void {
 	const root = document.querySelector('#app') ?? document.body
@@ -66,6 +67,7 @@ function main(): void {
 	})
 
 	const pointerPopover = new BrPopover([
+		new BrSpan('Nightmare'),
 		new BrHeading([new BrText('Pointer Popover')], { level: BrHeading.Level.H4 }),
 		new BrParagraph([new BrText('Positioned at the pointer when no anchor is given.')]),
 	], {

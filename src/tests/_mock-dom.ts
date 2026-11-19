@@ -67,6 +67,24 @@ export class MockElement {
 		this.tagName = tagName.toUpperCase()
 	}
 
+	/** Concatenated text content of descendant nodes. */
+	public get textContent(): string {
+		return this.children
+			.map(child => child instanceof MockTextNode ? child.nodeValue : child.textContent)
+			.join("")
+	}
+
+	/** Replaces child nodes with a single text node, or clears children when empty. */
+	public set textContent(value: string | null) {
+		const str = value ?? ""
+		if (str === "") {
+			this.replaceChildren()
+		}
+		else {
+			this.replaceChildren(new MockTextNode(str))
+		}
+	}
+
 	/** Sets an element attribute value. */
 	public setAttribute(name: string, value: string): void {
 		this.attributes.set(name, value)

@@ -11,7 +11,7 @@ export class BrText extends BrComponent<Text> {
 	#subscribers : (() => void)[] = []
 
 	/** Creates a text node component bound to `text` and optional `ComponentArgs<Text>`. */
-	constructor(text: StateData<string>, options?: ComponentArgs<Text>) {
+	constructor(text: StateData<string>, options?: Omit<ComponentArgs<Text>, 'style'>) {
 		super(() => document.createTextNode(''), options)
 		this.#text = text
 		super.onCreate((ref) => this.#onCreate(ref))
