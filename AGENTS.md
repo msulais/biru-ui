@@ -1,11 +1,5 @@
 # AGENTS.md
 
-## Commands
-
-- `bun run dev` — Start the Vite dev server.
-- `bun run build` — Type-check (`tsc`) and build for production (`vite build`).
-- `bun run preview` — Preview the production build.
-
 ## Code Style
 
 - Use TypeScript with `erasableSyntaxOnly` and `verbatimModuleSyntax` (`import type` for types; `as const` objects instead of `enum`).
@@ -17,6 +11,7 @@
 - Order every CSS class name alphabetically.
 - Use `rem` instead of `px` (keep `px` for borders and lines). Base measurements on `0px`, `2px`, `4px`, and multiples of `4px` (`4x`) in `px` before converting to `rem` (`1rem = 16px`).
 - Prefer design tokens and CSS variables from `src/styles/variables.scss` (colors, typography, transitions, shadows); use custom values only when no token exists.
+- Use standard `aria-*` attributes for accessible states, roles, and properties, and target them in CSS when no native pseudo-class applies.
 
 ## Testing & Documentation
 
