@@ -1,3 +1,9 @@
+/** Union of mock DOM child node types. */
+export type MockNode = MockElement | MockTextNode | MockComment
+
+/** Union of mock DOM parent container types. */
+export type MockParent = MockElement | MockDocumentFragment
+
 /** Minimal `CSSStyleDeclaration` mock for node-based component tests. */
 export class MockStyle {
 	#props = new Map<string, string>()
@@ -31,10 +37,10 @@ export class MockElement {
 	public indeterminate = false
 	public type = ""
 	public style = new MockStyle()
-	public children: (MockElement | MockTextNode)[] = []
+	public children: MockNode[] = []
 	public removed = false
 	public isConnected = false
-	public parentNode: MockElement | null = null
+	public parentNode: MockParent | null = null
 	public animations: { finished: Promise<unknown> }[] = []
 	public popoverOpen = false
 	public lastPopoverSource: MockElement | undefined
@@ -72,9 +78,7 @@ export class MockElement {
 
 	/** Concatenated text content of descendant nodes. */
 	public get textContent(): string {
-		return this.children
-			.map(child => child instanceof MockTextNode ? child.nodeValue : child.textContent)
-			.join("")
+		return _readTextContent(this.children)
 	}
 
 	/** Replaces child nodes with a single text node, or clears children when empty. */
@@ -115,22 +119,28 @@ export class MockElement {
 		this.attributes.set("value", val)
 	}
 
+	/** Next sibling node within the parent's child list, or `null`. */
+	public get nextSibling(): MockNode | null {
+		return _nextSibling(this)
+	}
+
 	/** Nearest ancestor `<form>` element, or `null` if none. */
 	public get form(): MockElement | null {
 		let curr = this.parentNode
 		while (curr) {
-			if (curr.tagName === "FORM") {
+			if (curr instanceof MockElement && curr.tagName === "FORM") {
 				return curr
 			}
-			curr = curr.parentNode
+
+			curr = curr instanceof MockElement ? curr.parentNode : null
 		}
 		return null
 	}
 
 	/** Topmost ancestor node in this element's tree. */
-	public getRootNode(): MockElement {
-		let curr: MockElement = this
-		while (curr.parentNode) {
+	public getRootNode(): MockParent {
+		let curr: MockParent = this
+		while (curr instanceof MockElement && curr.parentNode) {
 			curr = curr.parentNode
 		}
 		return curr
@@ -187,7 +197,7 @@ export class MockElement {
 			}
 		}
 
-		let current: MockElement | null = this
+		let current: MockParent | null = this
 		while (current && !stopped) {
 			ev.currentTarget = current
 			const listeners = current.eventListeners.get(ev.type)
@@ -196,7 +206,9 @@ export class MockElement {
 					listener(ev as unknown as Event)
 				}
 			}
-			current = ev.bubbles === true ? current.parentNode : null
+			current = ev.bubbles === true && current instanceof MockElement
+				? current.parentNode
+				: null
 		}
 
 		return !ev.defaultPrevented
@@ -325,54 +337,33 @@ export class MockElement {
 	}
 
 	/** Appends child nodes and propagates connection state. */
-	public append(...nodes: (MockElement | MockTextNode)[]): void {
-		for (const node of nodes) {
-			if (node instanceof MockElement) {
-				node.parentNode = this
-				node.removed = false
-				node.#setConnected(this.isConnected)
-			}
-			this.children.push(node)
-		}
+	public append(...nodes: (MockNode | MockDocumentFragment)[]): void {
+		_appendToParent(this, this.isConnected, nodes)
 	}
 
 	/** Replaces child nodes with `nodes`. */
-	public replaceChildren(...nodes: (MockElement | MockTextNode)[]): void {
-		for (const old of this.children) {
-			if (old instanceof MockElement) {
-				old.parentNode = null
-				old.#setConnected(false)
-			}
-		}
-		this.children = [...nodes]
-		for (const node of nodes) {
-			if (node instanceof MockElement) {
-				node.parentNode = this
-				node.#setConnected(this.isConnected)
-			}
-		}
+	public replaceChildren(...nodes: (MockNode | MockDocumentFragment)[]): void {
+		_replaceChildrenInParent(this, this.isConnected, nodes)
+	}
+
+	/** Inserts `node` before `referenceNode` (or appends when `referenceNode` is `null`). */
+	public insertBefore<T extends MockNode | MockDocumentFragment>(
+		node: T,
+		referenceNode: MockNode | null
+	): T {
+		return _insertBeforeInParent(this, this.isConnected, node, referenceNode)
+	}
+
+	/** Detaches `child` from this element's children. */
+	public removeChild(child: MockNode): MockNode {
+		return _removeChildFromParent(this, child)
 	}
 
 	/** Marks this element as removed and detaches it from its parent node. */
 	public remove(): void {
 		this.removed = true
-		this.#setConnected(false)
-		if (this.parentNode) {
-			const idx = this.parentNode.children.indexOf(this)
-			if (idx !== -1) {
-				this.parentNode.children.splice(idx, 1)
-			}
-			this.parentNode = null
-		}
-	}
-
-	#setConnected(connected: boolean): void {
-		this.isConnected = connected
-		for (const child of this.children) {
-			if (child instanceof MockElement) {
-				child.#setConnected(connected)
-			}
-		}
+		_setConnected(this, false)
+		_detachNode(this)
 	}
 }
 
@@ -380,15 +371,260 @@ export class MockElement {
 export class MockTextNode {
 	public nodeValue: string
 	public removed = false
+	public isConnected = false
+	public parentNode: MockParent | null = null
 
 	constructor(value: string) {
 		this.nodeValue = value
 	}
 
-	/** Marks this text node as removed from the DOM. */
+	/** Next sibling node within the parent's child list, or `null`. */
+	public get nextSibling(): MockNode | null {
+		return _nextSibling(this)
+	}
+
+	/** Marks this text node as removed and detaches it from its parent node. */
 	public remove(): void {
 		this.removed = true
+		this.isConnected = false
+		_detachNode(this)
 	}
+}
+
+/** Minimal `Comment` node mock for node-based component tests. */
+export class MockComment {
+	public data: string
+	public removed = false
+	public isConnected = false
+	public parentNode: MockParent | null = null
+
+	constructor(data = "") {
+		this.data = data
+	}
+
+	/** Comment text reflected via `nodeValue`. */
+	public get nodeValue(): string {
+		return this.data
+	}
+
+	/** Updates the comment text via `nodeValue`. */
+	public set nodeValue(value: string | null) {
+		this.data = value ?? ""
+	}
+
+	/** Next sibling node within the parent's child list, or `null`. */
+	public get nextSibling(): MockNode | null {
+		return _nextSibling(this)
+	}
+
+	/** Marks this comment node as removed and detaches it from its parent node. */
+	public remove(): void {
+		this.removed = true
+		this.isConnected = false
+		_detachNode(this)
+	}
+}
+
+/** Minimal `DocumentFragment` mock for node-based component tests. */
+export class MockDocumentFragment {
+	public children: MockNode[] = []
+	public eventListeners: Map<string, Set<EventListener>>
+	public addEventListener: (
+		type: string,
+		listener: EventListener,
+		options?: unknown
+	) => void
+	public removeEventListener: (
+		type: string,
+		listener: EventListener,
+		options?: unknown
+	) => void
+	public dispatchEvent: (ev: Record<string, unknown> & { type: string }) => boolean
+
+	constructor() {
+		const target = _createEventTarget()
+		this.eventListeners = target.eventListeners
+		this.addEventListener = target.addEventListener
+		this.removeEventListener = target.removeEventListener
+		this.dispatchEvent = target.dispatchEvent
+	}
+
+	/** Concatenated text content of descendant nodes. */
+	public get textContent(): string {
+		return _readTextContent(this.children)
+	}
+
+	/** Appends child nodes into this fragment. */
+	public append(...nodes: (MockNode | MockDocumentFragment)[]): void {
+		_appendToParent(this, false, nodes)
+	}
+
+	/** Replaces child nodes in this fragment with `nodes`. */
+	public replaceChildren(...nodes: (MockNode | MockDocumentFragment)[]): void {
+		_replaceChildrenInParent(this, false, nodes)
+	}
+
+	/** Inserts `node` before `referenceNode` inside this fragment. */
+	public insertBefore<T extends MockNode | MockDocumentFragment>(
+		node: T,
+		referenceNode: MockNode | null
+	): T {
+		return _insertBeforeInParent(this, false, node, referenceNode)
+	}
+
+	/** Detaches `child` from this fragment's children. */
+	public removeChild(child: MockNode): MockNode {
+		return _removeChildFromParent(this, child)
+	}
+}
+
+function _readTextContent(children: MockNode[]): string {
+	return children
+		.map(child => {
+			if (child instanceof MockTextNode) {
+				return child.nodeValue
+			}
+			else if (child instanceof MockElement) {
+				return child.textContent
+			}
+
+			return ""
+		})
+		.join("")
+}
+
+function _nextSibling(node: MockNode): MockNode | null {
+	if (!node.parentNode) {
+		return null
+	}
+
+	const siblings = node.parentNode.children
+	const idx = siblings.indexOf(node)
+	if (idx === -1 || idx + 1 >= siblings.length) {
+		return null
+	}
+
+	return siblings[idx + 1] ?? null
+}
+
+function _detachNode(node: MockNode): void {
+	if (node.parentNode) {
+		const idx = node.parentNode.children.indexOf(node)
+		if (idx !== -1) {
+			node.parentNode.children.splice(idx, 1)
+		}
+
+		node.parentNode = null
+	}
+}
+
+function _setConnected(node: MockNode, connected: boolean): void {
+	node.isConnected = connected
+	if (node instanceof MockElement) {
+		for (const child of node.children) {
+			_setConnected(child, connected)
+		}
+	}
+}
+
+function _expandNodes(nodes: (MockNode | MockDocumentFragment)[]): MockNode[] {
+	const result: MockNode[] = []
+	for (const node of nodes) {
+		if (node instanceof MockDocumentFragment) {
+			const moved = [...node.children]
+			node.children.length = 0
+			for (const child of moved) {
+				child.parentNode = null
+				_setConnected(child, false)
+				result.push(child)
+			}
+		}
+		else {
+			result.push(node)
+		}
+	}
+
+	return result
+}
+
+function _appendToParent(
+	parent: MockParent,
+	connected: boolean,
+	nodes: (MockNode | MockDocumentFragment)[]
+): void {
+	for (const node of _expandNodes(nodes)) {
+		_detachNode(node)
+		node.parentNode = parent
+		node.removed = false
+		_setConnected(node, connected)
+		parent.children.push(node)
+	}
+}
+
+function _replaceChildrenInParent(
+	parent: MockParent,
+	connected: boolean,
+	nodes: (MockNode | MockDocumentFragment)[]
+): void {
+	const expanded = _expandNodes(nodes)
+	for (const old of parent.children) {
+		old.parentNode = null
+		_setConnected(old, false)
+	}
+
+	for (const node of expanded) {
+		_detachNode(node)
+		node.parentNode = parent
+		node.removed = false
+		_setConnected(node, connected)
+	}
+
+	parent.children = expanded
+}
+
+function _insertBeforeInParent<T extends MockNode | MockDocumentFragment>(
+	parent: MockParent,
+	connected: boolean,
+	node: T,
+	referenceNode: MockNode | null
+): T {
+	if (node instanceof MockDocumentFragment) {
+		for (const child of _expandNodes([node])) {
+			_insertBeforeInParent(parent, connected, child, referenceNode)
+		}
+
+		return node
+	}
+
+	if (node === referenceNode) {
+		return node
+	}
+
+	if (referenceNode !== null && referenceNode.parentNode !== parent) {
+		throw new Error("Reference node is not a child of this parent.")
+	}
+
+	_detachNode(node)
+	const idx = referenceNode === null
+		? parent.children.length
+		: parent.children.indexOf(referenceNode)
+	parent.children.splice(idx, 0, node)
+	node.parentNode = parent
+	node.removed = false
+	_setConnected(node, connected)
+	return node
+}
+
+function _removeChildFromParent(parent: MockParent, child: MockNode): MockNode {
+	const idx = parent.children.indexOf(child)
+	if (idx === -1) {
+		throw new Error("Node to remove is not a child of this parent.")
+	}
+
+	parent.children.splice(idx, 1)
+	child.parentNode = null
+	_setConnected(child, false)
+	return child
 }
 
 function _createEventTarget() {
@@ -439,6 +675,8 @@ const mockDocument = {
 	createElement: (tag: string) => new MockElement(tag),
 	createElementNS: (_ns: string, tag: string) => new MockElement(tag),
 	createTextNode: (text: string) => new MockTextNode(text),
+	createComment: (data = "") => new MockComment(data),
+	createDocumentFragment: () => new MockDocumentFragment(),
 }
 
 const mockWindow = {
@@ -448,5 +686,7 @@ const mockWindow = {
 }
 
 globalThis.Element = MockElement as unknown as typeof Element
+globalThis.Comment = MockComment as unknown as typeof Comment
+globalThis.DocumentFragment = MockDocumentFragment as unknown as typeof DocumentFragment
 globalThis.document = mockDocument as unknown as Document
 globalThis.window = mockWindow as unknown as Window & typeof globalThis

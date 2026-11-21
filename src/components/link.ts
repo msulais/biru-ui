@@ -2,7 +2,7 @@ import type { OptionalStateData, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
-import { manageChildren } from "./_utils"
+import { manageChildren, renderChildren } from "./_utils"
 import './link.scss'
 
 type _Target = (typeof BrLink.Target)[keyof typeof BrLink.Target] | (string & {})
@@ -154,8 +154,7 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 			return
 		}
 
-		const children = this.#ref_children.map(v => v.element())
-		this.#ref.replaceChildren(...children)
+		renderChildren(this.#ref, this.#ref_children)
 	}
 
 	/** CSS class names applied by `BrLink`. */

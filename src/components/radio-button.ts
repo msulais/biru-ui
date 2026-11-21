@@ -2,7 +2,7 @@ import type { OptionalStateData, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
-import { manageChildren } from "./_utils"
+import { manageChildren, renderChildren } from "./_utils"
 import './radio-button.scss'
 
 type _Children = OptionalStateData<StateData<BrComponent<any>>[]>
@@ -357,7 +357,7 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 			this.#ref.append(this.#ref_label)
 		}
 
-		this.#ref_label.replaceChildren(...this.#ref_children.map(v => v.element()))
+		renderChildren(this.#ref_label, this.#ref_children)
 	}
 
 	/** CSS class names applied by `BrRadioButton`. */

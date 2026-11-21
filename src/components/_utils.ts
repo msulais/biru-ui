@@ -83,3 +83,19 @@ export function afterAnimations(el: Element, onDone: () => void): void {
 		onDone()
 	})
 }
+
+/**
+ * Replaces `container`'s child nodes with the flattened DOM nodes of `refs`,
+ * supporting both single-node components and multi-node components like `BrFragment`.
+ */
+export function renderChildren(
+	container: ParentNode,
+	refs: BrComponent<any>[]
+): void {
+	const nodes: Node[] = []
+	for (const ref of refs) {
+		nodes.push(...ref.nodes())
+	}
+
+	container.replaceChildren(...nodes)
+}

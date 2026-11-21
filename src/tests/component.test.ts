@@ -37,6 +37,20 @@ describe("BrComponent", () => {
 		expect(el3).not.toBe(el1)
 	})
 
+	it("returns [element()] lazily from nodes()", () => {
+		let creations = 0
+		const comp = new BrComponent(() => {
+			creations++
+			return document.createElement("span")
+		})
+
+		expect(creations).toBe(0)
+		const nodes = comp.nodes()
+		expect(creations).toBe(1)
+		expect(nodes).toEqual([comp.element()])
+		expect(creations).toBe(1)
+	})
+
 	it("applies static and reactive inline styles and cleans up on remove()", () => {
 		const color = new State<string | undefined>("red")
 		const styleObj = new State<Record<string, OptionalStateData<string>> | undefined>({

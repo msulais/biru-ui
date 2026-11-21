@@ -3,7 +3,7 @@ import type { BrLinkOptions } from "./link"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
 import { BrButton } from "./button"
-import { manageChildren } from "./_utils"
+import { manageChildren, renderChildren } from "./_utils"
 
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
@@ -201,8 +201,7 @@ export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
 			return
 		}
 
-		const children = this.#ref_children.map(v => v.element())
-		this.#ref.replaceChildren(...children)
+		renderChildren(this.#ref, this.#ref_children)
 	}
 
 	/** Attribute names managed by `BrLinkButton`. */

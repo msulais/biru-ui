@@ -2,7 +2,7 @@ import type { OptionalStateData, StateData } from '../utils/state'
 import type { ComponentArgs } from '../components/component'
 import type { DemoOptionDoc } from './types'
 import { State } from '../utils/state'
-import { manageChildren } from '../components/_utils'
+import { manageChildren, renderChildren } from '../components/_utils'
 import { BrComponent } from '../components/component'
 import { BrHeading } from '../components/heading'
 import { BrParagraph } from '../components/paragraph'
@@ -34,7 +34,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 			return
 		}
 
-		currentRef.replaceChildren(...refChildren.map(c => c.element()))
+		renderChildren(currentRef, refChildren)
 	}
 
 	const applyAttrs = () => {

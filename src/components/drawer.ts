@@ -3,7 +3,7 @@ import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
-import { afterAnimations, manageChildren } from "./_utils"
+import { afterAnimations, manageChildren, renderChildren } from "./_utils"
 import './drawer.scss'
 
 type _Role = (typeof BrDrawer.Role)[keyof typeof BrDrawer.Role]
@@ -373,7 +373,7 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 		}
 
 		const el = existing ?? document.createElement(tag)
-		el.replaceChildren(...refs.map(v => v.element()))
+		renderChildren(el, refs)
 		sections.push(el)
 		return el
 	}
@@ -391,7 +391,7 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 			sections
 		)
 
-		this.#ref_body_el.replaceChildren(...this.#ref_children.map(v => v.element()))
+		renderChildren(this.#ref_body_el, this.#ref_children)
 		sections.push(this.#ref_body_el)
 
 		this.#ref_footer_el = this.#syncOptionalSection(

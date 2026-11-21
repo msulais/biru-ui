@@ -2,7 +2,7 @@ import type { OptionalStateData, State, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
-import { manageChildren } from "./_utils"
+import { manageChildren, renderChildren } from "./_utils"
 import './heading.scss'
 
 type _Level = (typeof BrHeading.Level)[keyof typeof BrHeading.Level]
@@ -79,8 +79,7 @@ export class BrHeading extends BrComponent<HTMLHeadingElement> {
 			return
 		}
 
-		const children = this.#ref_children.map(v => v.element())
-		this.#ref.replaceChildren(...children)
+		renderChildren(this.#ref, this.#ref_children)
 	}
 
 	/** CSS class names applied by `BrHeading`. */

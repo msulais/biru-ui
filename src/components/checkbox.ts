@@ -4,7 +4,7 @@ import { State } from "../utils/state"
 import { Check } from "../enums/icons.enum"
 import { BrComponent } from "./component"
 import { BrIcon } from "./icon"
-import { manageChildren } from "./_utils"
+import { manageChildren, renderChildren } from "./_utils"
 import './checkbox.scss'
 
 type _Children = OptionalStateData<StateData<BrComponent<any>>[]>
@@ -362,7 +362,7 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 			this.#ref.append(this.#ref_label)
 		}
 
-		this.#ref_label.replaceChildren(...this.#ref_children.map(v => v.element()))
+		renderChildren(this.#ref_label, this.#ref_children)
 	}
 
 	/** CSS class names applied by `BrCheckBox`. */

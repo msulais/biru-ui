@@ -4,7 +4,7 @@ type _CSSProperty = string
 type _CSSValue = string
 
 /** Base configuration options for `BrComponent`, supporting reactive inline styles, auto-tracked effects, lifecycle hooks, and DOM event listeners. */
-export type ComponentArgs<T extends Element | Text | Comment = Element> = {
+export type ComponentArgs<T extends Element | Text | Comment | DocumentFragment = Element> = {
 	style?: OptionalStateData<Record<_CSSProperty, OptionalStateData<_CSSValue>>>
 	effect?: (ref: T) => unknown
 	onCreate?: (ref: T) => unknown
@@ -20,7 +20,7 @@ export type ComponentArgs<T extends Element | Text | Comment = Element> = {
  * auto-tracked `effect` callbacks, declarative `events` listener binding/cleanup,
  * and `onCreate`/`onRemove` lifecycle hooks.
  */
-export class BrComponent<T extends Element | Text | Comment = Element> {
+export class BrComponent<T extends Element | Text | Comment | DocumentFragment = Element> {
 	#element: () => T
 	#args: ComponentArgs<T> | undefined
 	#ref: T | undefined
@@ -133,6 +133,11 @@ export class BrComponent<T extends Element | Text | Comment = Element> {
 		return this.#ref
 	}
 
+	/** Returns all DOM nodes owned by this component, creating them on first call. */
+	public nodes(): Node[] {
+		return [this.element()]
+	}
+
 	/** Invokes `onRemove` hooks, clears inline styles and subscriptions (including `effect`), detaches the DOM node, and clears `#ref`. */
 	public remove(): void {
 		if (this.#ref) {
@@ -150,7 +155,9 @@ export class BrComponent<T extends Element | Text | Comment = Element> {
 
 		this.#styleSubscribers.forEach(fn => fn())
 		this.#styleSubscribers.clear()
-		this.#ref?.remove()
+		if (this.#ref && 'remove' in this.#ref && typeof this.#ref.remove === 'function') {
+			this.#ref.remove()
+		}
 		this.#ref = undefined
 		this.#cleanups.forEach(fn => fn())
 		this.#cleanups.length = 0

@@ -56,8 +56,9 @@ describe("BrParagraph", () => {
 		paragraph.remove()
 		expect(el.removed).toBe(true)
 		expect(extraRemoved).toBe(true)
+		expect(el.children.length).toBe(0)
 
 		list.set([new BrText("After remove")])
-		expect((el.children[0] as MockTextNode).nodeValue).toBe("Array item")
+		expect(el.children.length).toBe(0)
 	})
 })

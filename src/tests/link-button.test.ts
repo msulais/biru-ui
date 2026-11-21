@@ -143,10 +143,11 @@ describe("BrLinkButton", () => {
 		btn.remove()
 		expect(el.removed).toBe(true)
 		expect(nextRemoved).toBe(true)
+		expect(el.children.length).toBe(0)
 
 		href.set("/after-remove")
 		list.set([new BrText("Stale")])
 		expect(el.getAttribute("href")).toBe("/go")
-		expect(el.children.length).toBe(1)
+		expect(el.children.length).toBe(0)
 	})
 })

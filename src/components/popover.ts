@@ -3,7 +3,7 @@ import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
-import { afterAnimations, manageChildren } from "./_utils"
+import { afterAnimations, manageChildren, renderChildren } from "./_utils"
 import './popover.scss'
 
 type _Mode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
@@ -1078,8 +1078,7 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 			return
 		}
 
-		const children = this.#ref_children.map(v => v.element())
-		this.#ref.replaceChildren(...children)
+		renderChildren(this.#ref, this.#ref_children)
 		if (this.#isOpen) {
 			this.reposition()
 		}

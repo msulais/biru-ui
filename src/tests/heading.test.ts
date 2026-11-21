@@ -75,11 +75,12 @@ describe("BrHeading", () => {
 		expect(el.removed).toBe(true)
 		expect(childRemoved).toBe(true)
 		expect(textNode.removed).toBe(true)
+		expect(el.children.length).toBe(0)
 
 		title.set("After remove")
 		expect(textNode.nodeValue).toBe("Updated Section")
 
 		list.set([new BrText("Ignored")])
-		expect(el.children.length).toBe(1)
+		expect(el.children.length).toBe(0)
 	})
 })

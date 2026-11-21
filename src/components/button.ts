@@ -2,7 +2,7 @@ import type { OptionalStateData, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
-import { manageChildren } from "./_utils"
+import { manageChildren, renderChildren } from "./_utils"
 import './button.scss'
 
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
@@ -141,12 +141,7 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 			return
 		}
 
-		const children: Node[] = []
-		if (this.#ref_children) {
-			children.push(...this.#ref_children.map(v => v.element()))
-		}
-
-		this.#ref.replaceChildren(...children)
+		renderChildren(this.#ref, this.#ref_children)
 	}
 
 	/** Attribute names managed by `BrButton`. */

@@ -1,11 +1,11 @@
 # Components (`src/components/`)
 
-Lazy DOM component primitives built on native DOM APIs (`Element`, `Text`, `Comment`) and fine-grained `State` bindings.
+Lazy DOM component primitives built on native DOM APIs (`Element`, `Text`, `Comment`, `DocumentFragment`) and fine-grained `State` bindings.
 
 ## `ComponentArgs<T>` (`src/components/component.ts`)
 
 ```ts
-export type ComponentArgs<T extends Element | Text | Comment = Element> = {
+export type ComponentArgs<T extends Element | Text | Comment | DocumentFragment = Element> = {
 	style?: OptionalStateData<Record<string, OptionalStateData<string>>>
 	effect?: (ref: T) => unknown
 	onCreate?: (ref: T) => unknown
@@ -22,7 +22,7 @@ Base configuration accepted by `BrComponent` and its subclasses:
 - `onCreate` / `onRemove` — Optional lifecycle callbacks invoked with the node reference when `.element()` instantiates it or `.remove()` tears it down.
 - `events` — Optional DOM event listener map typed from `GlobalEventHandlersEventMap` (for example `click`, `input`, `keydown`). Listeners are attached in `.element()` and detached in `.remove()`.
 
-## `BrComponent<T extends Element | Text | Comment = Element>` (`src/components/component.ts`)
+## `BrComponent<T extends Element | Text | Comment | DocumentFragment = Element>` (`src/components/component.ts`)
 
 Base wrapper for deferred DOM node instantiation and lifecycle management.
 
@@ -47,9 +47,47 @@ document.body.append(box.element())
 
 - `new BrComponent(element: () => T, args?: ComponentArgs<T>)` — Stores a DOM factory function and optional `ComponentArgs<T>`.
 - `.element(): T` — Creates and caches the DOM node on first call, binds reactive `style` properties, attaches `events` listeners, runs `onCreate` listeners, and starts the auto-tracked `effect`. Subsequent calls return the cached node until `.remove()`.
-- `.remove(): void` — Runs `onRemove` listeners, removes managed inline styles and style subscriptions, detaches the DOM node, clears the cached reference, and runs cleanup callbacks (including stopping `effect` and removing `events` listeners).
+- `.nodes(): Node[]` — Returns all DOM nodes owned by the component (defaults to `[this.element()]`; overridden by multi-node components like `BrFragment`).
+- `.remove(): void` — Runs `onRemove` listeners, removes managed inline styles and style subscriptions, detaches the DOM node when supported, clears the cached reference, and runs cleanup callbacks (including stopping `effect` and removing `events` listeners).
 - `.onCreate(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked after `.element()` creates the node; returns an unsubscribe callback.
 - `.onRemove(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked when `.remove()` tears down the component; returns an unsubscribe callback.
+
+## `BrFragment` (`src/components/fragment.ts`)
+
+```ts
+new BrFragment(
+	children?: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrFragmentOptions
+)
+```
+
+Extends `BrComponent<DocumentFragment>` to group multiple child components between start and end `Comment` boundary markers (`<!-- br:fragment -->` and `<!-- /br:fragment -->`) without adding a wrapper DOM element. Preserves CSS direct-child combinators (`>`) and structural selectors (`:first-child`, `:last-child`, `+`) while supporting static or reactive `children` lists, reactive `State<BrComponent>` child slots, and nested fragments.
+
+```ts
+import { BrFragment } from '../components/fragment'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const items = new State([new BrText('First'), new BrText('Second')])
+const fragment = new BrFragment(items, { label: 'items' })
+
+document.body.append(fragment.element())
+// Or mount explicitly via live nodes:
+// document.body.append(...fragment.nodes())
+```
+
+### Methods & Getters
+
+- `.element(): DocumentFragment` — Lazily creates the `DocumentFragment` populated with `[startMarker, ...childNodes, endMarker]`. Note that appending a `DocumentFragment` empties it into the target parent per standard DOM semantics.
+- `.nodes(): Node[]` — Lazily creates the fragment if needed and returns `[startMarker, ...childNodes, endMarker]` (flattening nested fragments).
+- `.startMarker: Comment | undefined` — Opening `Comment` boundary marker when created, or `undefined` when unmounted.
+- `.endMarker: Comment | undefined` — Closing `Comment` boundary marker when created, or `undefined` when unmounted.
+- `.remove(): void` — Unsubscribes reactive child/slot listeners, removes child components and both boundary `Comment` markers, and tears down `effect`/`onRemove` hooks cleanly. Calling `.element()` or `.nodes()` afterward reopens cleanly.
+
+### `BrFragmentOptions`
+
+Extends `Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'>` with:
+- `label?: string` — Optional marker text for the start/end `Comment` nodes (defaults to `'br:fragment'`).
 
 ## `BrText` (`src/components/text.ts`)
 
@@ -129,6 +167,14 @@ manageChildren(
 ```
 
 Internal child synchronization helper used by container components. Subscribes to both outer `State`-wrapped child arrays and inner `State<BrComponent<any>>` slots, removes displaced child components, cleans up stale child subscriptions, and triggers `updateHTMLStructure` on changes.
+
+## `renderChildren` (`src/components/_utils.ts`)
+
+```ts
+renderChildren(container: ParentNode, refs: BrComponent<any>[]): void
+```
+
+Flattens `refs` via `.nodes()` and calls `container.replaceChildren(...)` so container components render both single-node components and multi-node components such as `BrFragment`.
 
 ## `BrButton` (`src/components/button.ts`)
 

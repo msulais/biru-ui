@@ -1,7 +1,7 @@
 import type { OptionalStateData, State, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { BrComponent } from "./component"
-import { manageChildren } from "./_utils"
+import { manageChildren, renderChildren } from "./_utils"
 import './paragraph.scss'
 
 /** Configuration options for `BrParagraph`. */
@@ -64,8 +64,7 @@ export class BrParagraph extends BrComponent<HTMLParagraphElement> {
 			return
 		}
 
-		const children = this.#ref_children.map(v => v.element())
-		this.#ref.replaceChildren(...children)
+		renderChildren(this.#ref, this.#ref_children)
 	}
 
 	/** CSS class names applied by `BrParagraph`. */
