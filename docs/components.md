@@ -517,3 +517,115 @@ Extends `ComponentArgs<HTMLDialogElement>` with optional reactive fields:
 - **`BrDialog.Role`**:
 	- `Dialog`: `'dialog'`
 	- `AlertDialog`: `'alertdialog'`
+
+## `BrCheckBox` (`src/components/checkbox.ts`)
+
+```ts
+new BrCheckBox(
+	children?: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrCheckBoxOptions
+)
+```
+
+Extends `BrComponent<HTMLLabelElement>` to render a `<label>` wrapping an accessible `<input type="checkbox">`, a CSS-styled indicator box containing a `BrIcon` rendered with `Icons.Check` (`src/enums/icons.enum.ts`), and an optional trailing `<span>` for label `children`. Supports two-way reactive `checked` and `indeterminate` `State` bindings via native `change` events alongside `toggle()`. Styles are loaded from `src/components/checkbox.scss` using `.br:checkbox`, `&:has(> input[type="checkbox"]:disabled)`, `&:checked + span`, `&:indeterminate + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+
+```ts
+import { BrCheckBox } from '../components/checkbox'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const accepted = new State(false)
+const checkbox = new BrCheckBox([new BrText('Accept terms')], {
+	name: 'terms',
+	value: 'yes',
+	checked: accepted,
+	required: true,
+})
+```
+
+### Methods & Getters
+
+- `.input: HTMLInputElement | undefined` — Underlying `<input type="checkbox">` element when instantiated.
+- `.checked: boolean` — Gets or sets the checkbox checked state (syncing `options.checked` if reactive).
+- `.indeterminate: boolean` — Gets or sets the checkbox indeterminate state (syncing `options.indeterminate` if reactive).
+- `.name: string` — Configured form control `name`.
+- `.value: string` — Configured form control `value` (defaults to `'on'` when unset).
+- `.toggle(force?: boolean): boolean` — Toggles `checked` (or sets it to `force`), clears `indeterminate` inside `State.batch()`, and returns the resulting boolean.
+
+### `BrCheckBoxOptions`
+
+Extends `ComponentArgs<HTMLLabelElement>` with optional reactive fields applied to the inner `<input>`:
+- `id?: OptionalStateData<string>` — Input `id` attribute (removed when empty or `undefined`).
+- `name?: OptionalStateData<string>` — Input `name` attribute (removed when empty or `undefined`).
+- `value?: OptionalStateData<string>` — Input `value` attribute (removed when `undefined`, letting DOM default to `'on'`).
+- `checked?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling `input.checked` (syncs on `change` events).
+- `indeterminate?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling `input.indeterminate` (syncs on `change` events).
+- `disabled?: OptionalStateData<boolean>` — Disables the checkbox control (`input.disabled`).
+- `required?: OptionalStateData<boolean>` — Marks the checkbox as required (`input.required`).
+- `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` on `<input>` (removed when empty or `undefined`).
+- `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` on `<input>` (removed when empty or `undefined`).
+- `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` on `<input>` (removed when empty or `undefined`).
+- `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` on `<input>` when `true` (removed otherwise).
+
+### Static Constants
+
+- **`BrCheckBox.Classes`**:
+	- `CheckBox`: `'br:checkbox'`
+
+## `BrRadioButton` (`src/components/radio-button.ts`)
+
+```ts
+new BrRadioButton(
+	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options: BrRadioButtonOptions
+)
+```
+
+Extends `BrComponent<HTMLLabelElement>` to render a `<label>` wrapping an accessible `<input type="radio" name="...">`, a CSS-styled indicator circle `<span aria-hidden="true">` (with an animated `::after` center dot when checked), and an optional trailing `<span>` for label `children`. Requires a non-empty `[name]` attribute (throws `TypeError` when `name` is missing, empty, or whitespace-only) and maintains mutual exclusion across active `BrRadioButton` instances sharing the same `name` and `<form>` (or root node outside a `<form>`), syncing both peer DOM `checked` properties and reactive `checked` `State`s inside `State.batch()`. Styles are loaded from `src/components/radio-button.scss` using `.br:radio-button`, `&:has(> input[type="radio"][name]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+
+```ts
+import { BrRadioButton } from '../components/radio-button'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const isMonthly = new State(true)
+const isYearly = new State(false)
+
+const monthly = new BrRadioButton([new BrText('Monthly')], {
+	name: 'billing',
+	value: 'monthly',
+	checked: isMonthly,
+})
+const yearly = new BrRadioButton([new BrText('Yearly')], {
+	name: 'billing',
+	value: 'yearly',
+	checked: isYearly,
+})
+```
+
+### Methods & Getters
+
+- `.input: HTMLInputElement | undefined` — Underlying `<input type="radio">` element when instantiated.
+- `.checked: boolean` — Gets or sets selection state; setting `true` unchecks same-group peers inside `State.batch()`.
+- `.name: string` — Required non-empty form control `name`.
+- `.value: string` — Configured form control `value` (defaults to `'on'` when unset).
+- `.select(): void` — Selects this radio button (`this.checked = true`) and unchecks same-group peers.
+
+### `BrRadioButtonOptions`
+
+Extends `ComponentArgs<HTMLLabelElement>` with a required `name` and optional reactive fields applied to the inner `<input>`:
+- `name: StateData<string>` — Required non-empty `[name]` attribute grouping radio buttons (throws `TypeError` if empty or whitespace-only).
+- `id?: OptionalStateData<string>` — Input `id` attribute (removed when empty or `undefined`).
+- `value?: OptionalStateData<string>` — Input `value` attribute (removed when `undefined`, letting DOM default to `'on'`).
+- `checked?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling `input.checked` (syncs on `change` events and peer selection).
+- `disabled?: OptionalStateData<boolean>` — Disables the radio control (`input.disabled`).
+- `required?: OptionalStateData<boolean>` — Marks the radio group control as required (`input.required`).
+- `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` on `<input>` (removed when empty or `undefined`).
+- `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` on `<input>` (removed when empty or `undefined`).
+- `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` on `<input>` (removed when empty or `undefined`).
+- `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` on `<input>` when `true` (removed otherwise).
+
+### Static Constants
+
+- **`BrRadioButton.Classes`**:
+	- `RadioButton`: `'br:radio-button'`

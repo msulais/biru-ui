@@ -1,0 +1,381 @@
+import { beforeEach, describe, expect, it } from "vitest"
+import type { StateData } from "../utils/state"
+import type { MockTextNode } from "./_mock-dom"
+import { MockElement } from "./_mock-dom"
+import { BrComponent } from "../components/component"
+import { BrText } from "../components/text"
+import { BrRadioButton, type BrRadioButtonOptions } from "../components/radio-button"
+import { State } from "../utils/state"
+
+describe("BrRadioButton", () => {
+	beforeEach(() => {
+		document.body.replaceChildren()
+	})
+
+	it("exports Classes constants", () => {
+		expect(BrRadioButton.Classes.RadioButton).toBe("br:radio-button")
+	})
+
+	it("requires non-empty [name] attribute at construction and on reactive updates", () => {
+		expect(() => new BrRadioButton(undefined, { name: "" })).toThrow(TypeError)
+		expect(() => new BrRadioButton(undefined, { name: "   " })).toThrow(TypeError)
+		expect(
+			() => new BrRadioButton(undefined, {} as unknown as BrRadioButtonOptions)
+		).toThrow(TypeError)
+		expect(
+			() => new BrRadioButton(undefined, undefined as unknown as BrRadioButtonOptions)
+		).toThrow(TypeError)
+
+		const nameState = new State("valid-group")
+		const radio = new BrRadioButton([new BrText("Option")], { name: nameState })
+		const el = radio.element() as unknown as MockElement
+		const input = el.children[0] as MockElement
+
+		expect(input.getAttribute("name")).toBe("valid-group")
+		expect(input.name).toBe("valid-group")
+		expect(() => nameState.set("")).toThrow(TypeError)
+		radio.remove()
+	})
+
+	it("renders label, radio input, and empty CSS-styled circle without SVG icon", () => {
+		const radio = new BrRadioButton(undefined, { name: "choice" })
+		const el = radio.element() as unknown as MockElement
+
+		expect(el.tagName).toBe("LABEL")
+		expect(el.classList.contains("br:radio-button")).toBe(true)
+		expect(el.children.length).toBe(2)
+
+		const input = el.children[0] as MockElement
+		const circle = el.children[1] as MockElement
+
+		expect(input.tagName).toBe("INPUT")
+		expect(input.type).toBe("radio")
+		expect(input.getAttribute("type")).toBe("radio")
+		expect(input.getAttribute("name")).toBe("choice")
+		expect(radio.input).toBe(input)
+		expect(radio.checked).toBe(false)
+		expect(radio.name).toBe("choice")
+		expect(radio.value).toBe("on")
+
+		expect(circle.tagName).toBe("SPAN")
+		expect(circle.getAttribute("aria-hidden")).toBe("true")
+		expect(circle.children.length).toBe(0)
+
+		radio.remove()
+	})
+
+	it("renders static and reactive label children without detaching input or circle", () => {
+		const text = new State("First")
+		const child1 = new BrText(text)
+		const children = new State<StateData<BrComponent<any>>[] | undefined>([child1])
+		const radio = new BrRadioButton(children, { name: "opts" })
+		const el = radio.element() as unknown as MockElement
+
+		expect(el.children.length).toBe(3)
+		const input = el.children[0] as MockElement
+		const circle = el.children[1] as MockElement
+		const labelSpan = el.children[2] as MockElement
+		expect(labelSpan.tagName).toBe("SPAN")
+		expect((labelSpan.children[0] as MockTextNode).nodeValue).toBe("First")
+
+		text.set("Updated")
+		expect((labelSpan.children[0] as MockTextNode).nodeValue).toBe("Updated")
+		expect(el.children[0]).toBe(input)
+		expect(el.children[1]).toBe(circle)
+
+		let removed = false
+		child1.onRemove(() => {
+			removed = true
+		})
+		children.set([new BrText("Second")])
+		expect(removed).toBe(true)
+		expect(el.children[0]).toBe(input)
+		expect(el.children[1]).toBe(circle)
+		expect(el.children[2]).toBe(labelSpan)
+		expect((labelSpan.children[0] as MockTextNode).nodeValue).toBe("Second")
+
+		children.set([])
+		expect(el.children.length).toBe(2)
+		expect(labelSpan.removed).toBe(true)
+
+		children.set(undefined)
+		expect(el.children.length).toBe(2)
+		radio.remove()
+	})
+
+	it("applies static and reactive attributes, ARIA properties, and non-clobbering state", () => {
+		const name = new State("plan")
+		const id = new State<string | undefined>("plan-pro")
+		const value = new State<string | undefined>("pro")
+		const disabled = new State<boolean | undefined>(false)
+		const required = new State<boolean | undefined>(true)
+		const ariaLabel = new State<string | undefined>("Pro plan")
+		const ariaLabelledBy = new State<string | undefined>("pro-lbl")
+		const ariaDescribedBy = new State<string | undefined>("pro-desc")
+		const ariaInvalid = new State<boolean | undefined>(false)
+
+		const radio = new BrRadioButton([new BrText("Pro")], {
+			name,
+			id,
+			value,
+			disabled,
+			required,
+			ariaLabel,
+			ariaLabelledBy,
+			ariaDescribedBy,
+			ariaInvalid,
+		})
+		const el = radio.element() as unknown as MockElement
+		const input = el.children[0] as MockElement
+
+		expect(input.getAttribute("name")).toBe("plan")
+		expect(input.getAttribute("id")).toBe("plan-pro")
+		expect(input.getAttribute("value")).toBe("pro")
+		expect(input.value).toBe("pro")
+		expect(input.disabled).toBe(false)
+		expect(input.required).toBe(true)
+		expect(input.getAttribute("aria-label")).toBe("Pro plan")
+		expect(input.getAttribute("aria-labelledby")).toBe("pro-lbl")
+		expect(input.getAttribute("aria-describedby")).toBe("pro-desc")
+		expect(input.getAttribute("aria-invalid")).toBeNull()
+
+		value.set("")
+		expect(input.getAttribute("value")).toBe("")
+		expect(radio.value).toBe("")
+
+		value.set(undefined)
+		expect(input.getAttribute("value")).toBeNull()
+		expect(radio.value).toBe("on")
+
+		// Unmanaged checked must not be clobbered by unrelated attribute updates
+		input.checked = true
+		id.set(undefined)
+		disabled.set(true)
+		required.set(false)
+		ariaLabel.set("")
+		ariaLabelledBy.set(undefined)
+		ariaDescribedBy.set("")
+		ariaInvalid.set(true)
+
+		expect(input.checked).toBe(true)
+		expect(input.getAttribute("id")).toBeNull()
+		expect(input.disabled).toBe(true)
+		expect(input.required).toBe(false)
+		expect(input.getAttribute("aria-label")).toBeNull()
+		expect(input.getAttribute("aria-labelledby")).toBeNull()
+		expect(input.getAttribute("aria-describedby")).toBeNull()
+		expect(input.getAttribute("aria-invalid")).toBe("true")
+		radio.remove()
+	})
+
+	it("two-way syncs checked state and unchecks peers atomically in document.body", () => {
+		const c1 = new State(true)
+		const c2 = new State(false)
+		const c3 = new State(false)
+		const notifications: string[] = []
+		const selected = State.merge(() => {
+			if (c1.value) {
+				return "one"
+			}
+			if (c2.value) {
+				return "two"
+			}
+			if (c3.value) {
+				return "three"
+			}
+			return "none"
+		})
+		selected.subscribe(v => notifications.push(v))
+
+		const r1 = new BrRadioButton([new BrText("One")], { name: "g", checked: c1 })
+		const r2 = new BrRadioButton([new BrText("Two")], { name: "g", checked: c2 })
+		const r3 = new BrRadioButton([new BrText("Three")], { name: "g", checked: c3 })
+		document.body.append(
+			r1.element() as unknown as Node,
+			r2.element() as unknown as Node,
+			r3.element() as unknown as Node
+		)
+
+		expect(r1.checked).toBe(true)
+		expect(r2.checked).toBe(false)
+		expect(r3.checked).toBe(false)
+
+		// Via change event
+		const r2Input = r2.input as unknown as MockElement
+		r2Input.checked = true
+		r2Input.dispatchEvent({ type: "change", bubbles: true })
+		expect(c1.value).toBe(false)
+		expect(c2.value).toBe(true)
+		expect(c3.value).toBe(false)
+		expect(r1.checked).toBe(false)
+		expect(r2.checked).toBe(true)
+		expect(notifications).toEqual(["two"])
+
+		// Via .select()
+		r3.select()
+		expect(c1.value).toBe(false)
+		expect(c2.value).toBe(false)
+		expect(c3.value).toBe(true)
+		expect(r2.checked).toBe(false)
+		expect(r3.checked).toBe(true)
+		expect(notifications).toEqual(["two", "three"])
+
+		// Via .checked = true
+		r1.checked = true
+		expect(c1.value).toBe(true)
+		expect(c3.value).toBe(false)
+		expect(r3.checked).toBe(false)
+		expect(notifications).toEqual(["two", "three", "one"])
+
+		// Via reactive State.set(true)
+		c2.set(true)
+		expect(c1.value).toBe(false)
+		expect(c2.value).toBe(true)
+		expect(r1.checked).toBe(false)
+		expect(r2.checked).toBe(true)
+		expect(notifications).toEqual(["two", "three", "one", "two"])
+
+		r1.remove()
+		r2.remove()
+		r3.remove()
+	})
+
+	it("scopes radio groups by name and ancestor <form>, and supports reactive name moves", () => {
+		const nameA = new State("group-a")
+		const cA1 = new State(true)
+		const cA2 = new State(false)
+		const cOther = new State(true)
+
+		const form1 = new MockElement("form")
+		const form2 = new MockElement("form")
+		document.body.append(form1 as unknown as Node, form2 as unknown as Node)
+
+		const a1 = new BrRadioButton([new BrText("A1")], { name: nameA, checked: cA1 })
+		const a2 = new BrRadioButton([new BrText("A2")], { name: "group-b", checked: cA2 })
+		const otherName = new BrRadioButton([new BrText("Other")], {
+			name: "other",
+			checked: cOther,
+		})
+		const form1Radio = new BrRadioButton([new BrText("F1")], {
+			name: "shared",
+			checked: true,
+		})
+		const form1Peer = new BrRadioButton([new BrText("F1 Peer")], {
+			name: "shared",
+			checked: false,
+		})
+		const form2Radio = new BrRadioButton([new BrText("F2")], {
+			name: "shared",
+			checked: true,
+		})
+
+		document.body.append(
+			a1.element() as unknown as Node,
+			a2.element() as unknown as Node,
+			otherName.element() as unknown as Node
+		)
+		form1.append(form1Radio.element() as unknown as MockElement)
+		form1.append(form1Peer.element() as unknown as MockElement)
+		form2.append(form2Radio.element() as unknown as MockElement)
+
+		// Selecting form1Peer unchecks form1Radio (same form), but NOT form2Radio (other form)
+		form1Peer.select()
+		expect(form1Radio.checked).toBe(false)
+		expect(form1Peer.checked).toBe(true)
+		expect(form2Radio.checked).toBe(true)
+
+		// Check a2 in group-b, then move checked a1 into group-b via reactive name
+		a2.select()
+		expect(a1.checked).toBe(true)
+		expect(a2.checked).toBe(true)
+		expect(otherName.checked).toBe(true)
+
+		nameA.set("group-b")
+		expect(a1.checked).toBe(true)
+		expect(a2.checked).toBe(false)
+		expect(cA2.value).toBe(false)
+		expect(otherName.checked).toBe(true)
+
+		a1.remove()
+		a2.remove()
+		otherName.remove()
+		form1Radio.remove()
+		form1Peer.remove()
+		form2Radio.remove()
+	})
+
+	it("bubbles change events, handles pre-mount state, and recreates cleanly", () => {
+		let receivedTarget: unknown
+		let receivedCurrentTarget: unknown
+		const checked = new State(true)
+		const disabled = new State(false)
+		const label = new State("Choice")
+		let childRemoved = false
+
+		const radio = new BrRadioButton([
+			new BrText(label, {
+				onRemove: () => {
+					childRemoved = true
+				},
+			}),
+		], {
+			name: "pre-group",
+			value: "opt-1",
+			checked,
+			disabled,
+			events: {
+				change: (ev) => {
+					receivedTarget = ev.target
+					receivedCurrentTarget = ev.currentTarget
+				},
+			},
+		})
+
+		expect(radio.input).toBeUndefined()
+		expect(radio.name).toBe("pre-group")
+		expect(radio.value).toBe("opt-1")
+		expect(radio.checked).toBe(true)
+
+		const el1 = radio.element() as unknown as MockElement
+		const input1 = el1.children[0] as MockElement
+		const labelSpan1 = el1.children[2] as MockElement
+		const textNode1 = labelSpan1.children[0] as MockTextNode
+
+		input1.dispatchEvent({ type: "change", bubbles: true })
+		expect(receivedTarget).toBe(input1)
+		expect(receivedCurrentTarget).toBe(el1)
+
+		// Removed peer must not be unchecked or participate in group updates
+		const peer = new BrRadioButton([new BrText("Peer")], { name: "pre-group" })
+		document.body.append(el1 as unknown as Node, peer.element() as unknown as Node)
+
+		radio.remove()
+		expect(el1.removed).toBe(true)
+		expect(childRemoved).toBe(true)
+		expect(textNode1.removed).toBe(true)
+		expect(radio.input).toBeUndefined()
+		expect(input1.eventListeners.get("change")?.size ?? 0).toBe(0)
+		// Teardown must not mutate external checked State
+		expect(checked.value).toBe(true)
+
+		peer.select()
+		expect(checked.value).toBe(true)
+
+		label.set("Updated choice")
+		checked.set(false)
+		disabled.set(true)
+		expect(textNode1.nodeValue).toBe("Choice")
+		expect(input1.disabled).toBe(false)
+
+		const el2 = radio.element() as unknown as MockElement
+		expect(el2).not.toBe(el1)
+		const input2 = el2.children[0] as MockElement
+		const labelSpan2 = el2.children[2] as MockElement
+		expect(input2.checked).toBe(false)
+		expect(input2.disabled).toBe(true)
+		expect((labelSpan2.children[0] as MockTextNode).nodeValue).toBe("Updated choice")
+
+		peer.remove()
+		radio.remove()
+	})
+})

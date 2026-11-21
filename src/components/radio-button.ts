@@ -1,0 +1,367 @@
+import type { OptionalStateData, StateData } from "../utils/state"
+import type { ComponentArgs } from "./component"
+import { State } from "../utils/state"
+import { BrComponent } from "./component"
+import { manageChildren } from "./_utils"
+import './radio-button.scss'
+
+type _Children = OptionalStateData<StateData<BrComponent<any>>[]>
+
+const _activeRadioButtons = new Set<BrRadioButton>()
+
+/**
+ * Configuration options for `BrRadioButton`, requiring `name` alongside reactive
+ * `checked`, `value`, `disabled`, `required`, and ARIA attributes.
+ */
+export type BrRadioButtonOptions = ComponentArgs<HTMLLabelElement> & {
+	name            : StateData<string>
+	id             ?: OptionalStateData<string>
+	value          ?: OptionalStateData<string>
+	checked        ?: OptionalStateData<boolean>
+	disabled       ?: OptionalStateData<boolean>
+	required       ?: OptionalStateData<boolean>
+	ariaLabel      ?: OptionalStateData<string>
+	ariaLabelledBy ?: OptionalStateData<string>
+	ariaDescribedBy?: OptionalStateData<string>
+	ariaInvalid    ?: OptionalStateData<boolean>
+}
+
+/**
+ * Reactive radio button `<label>` component wrapping `<input type="radio" name="...">`
+ * and a CSS-styled indicator circle, with same-group mutual exclusion.
+ */
+export class BrRadioButton extends BrComponent<HTMLLabelElement> {
+	#ref            ?: HTMLLabelElement
+	#ref_input      ?: HTMLInputElement
+	#ref_circle     ?: HTMLSpanElement
+	#ref_label      ?: HTMLSpanElement
+	#options         : BrRadioButtonOptions
+	#children        : _Children
+	#ref_children    : BrComponent<any>[] = []
+	#subscribers     : (() => void)[] = []
+	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#pendingChecked ?: boolean
+
+	/** Creates a radio button with label `children` and required `BrRadioButtonOptions` (`name`). */
+	constructor(children: _Children, options: BrRadioButtonOptions) {
+		super(() => document.createElement('label'), options)
+		this.#children = children
+		this.#options = options
+		this.#resolveName()
+		super.onCreate((ref) => this.#onCreate(ref))
+		super.onRemove(() => this.#onRemove())
+	}
+
+	/** Underlying `<input type="radio">` element when instantiated. */
+	public get input(): HTMLInputElement | undefined {
+		return this.#ref_input
+	}
+
+	/** Whether this radio button is currently selected. */
+	public get checked(): boolean {
+		if (this.#ref_input) {
+			return this.#ref_input.checked
+		}
+
+		const checked = this.#options.checked
+		if (checked instanceof State) {
+			return checked.value ?? false
+		}
+
+		if (this.#pendingChecked !== undefined) {
+			return this.#pendingChecked
+		}
+
+		return checked ?? false
+	}
+
+	/** Sets the radio button selection state and unchecks same-group peers when `true`. */
+	public set checked(value: boolean) {
+		State.batch(() => {
+			if (this.#ref_input) {
+				this.#ref_input.checked = value
+			}
+			else if (!(this.#options.checked instanceof State)) {
+				this.#pendingChecked = value
+			}
+
+			if (this.#options.checked instanceof State) {
+				this.#options.checked.set(value)
+			}
+
+			if (value) {
+				this.#uncheckPeers()
+			}
+		})
+	}
+
+	/** Required form control `name` identifying this radio button's group. */
+	public get name(): string {
+		if (this.#ref_input) {
+			return this.#ref_input.name
+		}
+
+		return this.#resolveName()
+	}
+
+	/** Configured form control `value` (defaults to `'on'` when unset). */
+	public get value(): string {
+		if (this.#ref_input) {
+			return this.#ref_input.value
+		}
+
+		const value = this.#options.value
+		return (value instanceof State ? value.value : value) ?? 'on'
+	}
+
+	/** Selects this radio button and unchecks other buttons in the same group. */
+	public select(): void {
+		this.checked = true
+	}
+
+	#resolveName(): string {
+		const raw = this.#options?.name
+		const value = raw instanceof State ? raw.value : raw
+		if (typeof value !== 'string' || value.trim() === '') {
+			throw new TypeError('BrRadioButton requires a non-empty "name" attribute')
+		}
+
+		return value
+	}
+
+	#isSameGroup(other: BrRadioButton): boolean {
+		if (other === this || !this.#ref_input || !other.#ref_input) {
+			return false
+		}
+
+		const thisName = this.#ref_input.getAttribute('name')
+		const otherName = other.#ref_input.getAttribute('name')
+		if (!thisName || thisName !== otherName) {
+			return false
+		}
+
+		const thisForm = (this.#ref_input as HTMLInputElement & { form?: unknown }).form ?? null
+		const otherForm = (other.#ref_input as HTMLInputElement & { form?: unknown }).form ?? null
+		if (thisForm !== null || otherForm !== null) {
+			return thisForm === otherForm
+		}
+
+		const thisRoot = this.#ref_input.getRootNode?.() ?? null
+		const otherRoot = other.#ref_input.getRootNode?.() ?? null
+		return thisRoot !== null && thisRoot === otherRoot
+	}
+
+	#uncheckPeers(): void {
+		State.batch(() => {
+			for (const peer of _activeRadioButtons) {
+				if (this.#isSameGroup(peer) && peer.#ref_input) {
+					peer.#ref_input.checked = false
+					if (peer.#options.checked instanceof State) {
+						peer.#options.checked.set(false)
+					}
+				}
+			}
+		})
+	}
+
+	#onCreate(ref: HTMLLabelElement): void {
+		const opt = this.#options
+		this.#ref = ref
+		this.#ref.classList.add(BrRadioButton.Classes.RadioButton)
+
+		const input = document.createElement('input')
+		input.setAttribute('type', 'radio')
+		input.type = 'radio'
+		this.#ref_input = input
+
+		const circle = document.createElement('span')
+		circle.setAttribute('aria-hidden', 'true')
+		this.#ref_circle = circle
+
+		// Keep <input> and indicator circle mounted so label updates never detach them
+		this.#ref.replaceChildren(input, circle)
+
+		manageChildren(
+			this.#children,
+			this.#ref_children,
+			this.#subscribers,
+			this.#childSubscribers,
+			() => this.#updateHTMLStructure()
+		)
+
+		if (opt.name instanceof State) {
+			const sb = opt.name.subscribe(() => {
+				this.#updateAttributes()
+				if (this.#ref_input?.checked) {
+					this.#uncheckPeers()
+				}
+			})
+			this.#subscribers.push(sb)
+		}
+
+		const attrStates = [
+			opt.id,
+			opt.value,
+			opt.disabled,
+			opt.required,
+			opt.ariaLabel,
+			opt.ariaLabelledBy,
+			opt.ariaDescribedBy,
+			opt.ariaInvalid,
+		]
+		for (const prop of attrStates) {
+			if (prop instanceof State) {
+				const sb = prop.subscribe(() => this.#updateAttributes())
+				this.#subscribers.push(sb)
+			}
+		}
+
+		if (opt.checked instanceof State) {
+			const sb = opt.checked.subscribe((v) => {
+				const next = v ?? false
+				if (this.#ref_input) {
+					this.#ref_input.checked = next
+				}
+				if (next) {
+					this.#uncheckPeers()
+				}
+			})
+			this.#subscribers.push(sb)
+		}
+
+		const onChange = () => {
+			State.batch(() => {
+				if (opt.checked instanceof State) {
+					opt.checked.set(input.checked)
+				}
+				if (input.checked) {
+					this.#uncheckPeers()
+				}
+			})
+		}
+		input.addEventListener('change', onChange)
+		this.#subscribers.push(() => input.removeEventListener('change', onChange))
+
+		this.#updateAttributes()
+		_activeRadioButtons.add(this)
+
+		const checkedOpt = opt.checked
+		const initialChecked = (checkedOpt instanceof State
+			? checkedOpt.value
+			: (this.#pendingChecked ?? checkedOpt)) ?? false
+		input.checked = initialChecked
+		if (initialChecked) {
+			this.#uncheckPeers()
+		}
+
+		this.#updateHTMLStructure()
+	}
+
+	#onRemove(): void {
+		_activeRadioButtons.delete(this)
+		this.#ref = undefined
+		this.#ref_input = undefined
+		this.#ref_circle = undefined
+		this.#ref_label = undefined
+		this.#pendingChecked = undefined
+
+		// Detach listeners before removing children so teardown leaves external States untouched
+		this.#subscribers.forEach(fn => fn())
+		this.#subscribers.length = 0
+
+		if (this.#ref_children) {
+			this.#ref_children.forEach(v => v.remove())
+			this.#ref_children.length = 0
+		}
+
+		for (const fn of this.#childSubscribers.values()) {
+			fn()
+		}
+
+		this.#childSubscribers.clear()
+	}
+
+	#updateAttributes(): void {
+		const input = this.#ref_input
+		if (!input) {
+			return
+		}
+
+		const opt = this.#options
+		const name = this.#resolveName()
+		input.setAttribute('name', name)
+		input.name = name
+
+		{ // value
+			const val = opt.value
+			const value = val instanceof State ? val.value : val
+			if (value === undefined) {
+				input.removeAttribute('value')
+			}
+			else {
+				input.setAttribute('value', value)
+			}
+		}
+
+		{ // disabled
+			const disabled = opt.disabled
+			input.disabled = (disabled instanceof State ? disabled.value : disabled) ?? false
+		}
+
+		{ // required
+			const required = opt.required
+			input.required = (required instanceof State ? required.value : required) ?? false
+		}
+
+		{ // aria-invalid
+			const ariaInvalid = opt.ariaInvalid
+			const invalid = (ariaInvalid instanceof State ? ariaInvalid.value : ariaInvalid) ?? false
+			if (invalid) {
+				input.setAttribute('aria-invalid', 'true')
+			}
+			else {
+				input.removeAttribute('aria-invalid')
+			}
+		}
+
+		const attrs: [string, OptionalStateData<string> | undefined][] = [
+			['id', opt.id],
+			['aria-label', opt.ariaLabel],
+			['aria-labelledby', opt.ariaLabelledBy],
+			['aria-describedby', opt.ariaDescribedBy],
+		]
+		for (const [attrName, attr] of attrs) {
+			const value = (attr instanceof State ? attr.value : attr) ?? ''
+			if (value === '') {
+				input.removeAttribute(attrName)
+			}
+			else {
+				input.setAttribute(attrName, value)
+			}
+		}
+	}
+
+	#updateHTMLStructure(): void {
+		if (!this.#ref || !this.#ref_circle) {
+			return
+		}
+
+		if (this.#ref_children.length === 0) {
+			this.#ref_label?.remove()
+			this.#ref_label = undefined
+			return
+		}
+
+		if (!this.#ref_label) {
+			this.#ref_label = document.createElement('span')
+			this.#ref.append(this.#ref_label)
+		}
+
+		this.#ref_label.replaceChildren(...this.#ref_children.map(v => v.element()))
+	}
+
+	/** CSS class names applied by `BrRadioButton`. */
+	static Classes = {
+		RadioButton: 'br:radio-button'
+	} as const
+}

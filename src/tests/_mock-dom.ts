@@ -26,6 +26,9 @@ export class MockElement {
 	public className = ""
 	public attributes = new Map<string, string>()
 	public disabled = false
+	public required = false
+	public checked = false
+	public indeterminate = false
 	public type = ""
 	public style = new MockStyle()
 	public children: (MockElement | MockTextNode)[] = []
@@ -85,6 +88,54 @@ export class MockElement {
 		}
 	}
 
+	/** Control `name` reflected by the `name` attribute. */
+	public get name(): string {
+		return this.attributes.get("name") ?? ""
+	}
+
+	/** Sets the `name` attribute. */
+	public set name(value: string) {
+		this.attributes.set("name", value)
+	}
+
+	/** Control `value` reflected by the `value` attribute (defaults to `'on'` for check/radio). */
+	public get value(): string {
+		const attr = this.attributes.get("value")
+		if (attr !== undefined) {
+			return attr
+		}
+		if (this.type === "checkbox" || this.type === "radio") {
+			return "on"
+		}
+		return ""
+	}
+
+	/** Sets the `value` attribute. */
+	public set value(val: string) {
+		this.attributes.set("value", val)
+	}
+
+	/** Nearest ancestor `<form>` element, or `null` if none. */
+	public get form(): MockElement | null {
+		let curr = this.parentNode
+		while (curr) {
+			if (curr.tagName === "FORM") {
+				return curr
+			}
+			curr = curr.parentNode
+		}
+		return null
+	}
+
+	/** Topmost ancestor node in this element's tree. */
+	public getRootNode(): MockElement {
+		let curr: MockElement = this
+		while (curr.parentNode) {
+			curr = curr.parentNode
+		}
+		return curr
+	}
+
 	/** Sets an element attribute value. */
 	public setAttribute(name: string, value: string): void {
 		this.attributes.set(name, value)
@@ -125,12 +176,29 @@ export class MockElement {
 				ev.defaultPrevented = true
 			}
 		}
-		const listeners = this.eventListeners.get(ev.type)
-		if (listeners) {
-			for (const listener of [...listeners]) {
-				listener(ev as unknown as Event)
+		if (ev.target === undefined) {
+			ev.target = this
+		}
+
+		let stopped = false
+		if (typeof ev.stopPropagation !== "function") {
+			ev.stopPropagation = () => {
+				stopped = true
 			}
 		}
+
+		let current: MockElement | null = this
+		while (current && !stopped) {
+			ev.currentTarget = current
+			const listeners = current.eventListeners.get(ev.type)
+			if (listeners) {
+				for (const listener of [...listeners]) {
+					listener(ev as unknown as Event)
+				}
+			}
+			current = ev.bubbles === true ? current.parentNode : null
+		}
+
 		return !ev.defaultPrevented
 	}
 

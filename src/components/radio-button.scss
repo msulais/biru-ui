@@ -1,0 +1,104 @@
+.br\:radio-button {
+	align-items: center;
+	color: rgb(var(--g-color-on-surface));
+	cursor: pointer;
+	display: flex;
+	font-size: var(--g-font-size-xs);
+	gap: 0.5rem;
+	position: relative;
+	user-select: none;
+	width: fit-content;
+
+	&:has(> input[type="radio"][name]:disabled) {
+		cursor: not-allowed;
+		filter: grayscale(1) opacity(0.5);
+	}
+
+	& > input[type="radio"][name] {
+		appearance: none;
+		cursor: inherit;
+		height: 1.25rem;
+		margin: 0;
+		opacity: 0;
+		position: absolute;
+		width: 1.25rem;
+
+		& + span {
+			align-items: center;
+			background-color: transparent;
+			border: 2px solid rgba(var(--g-color-on-surface), 0.5);
+			border-radius: 50%;
+			display: inline-flex;
+			flex-shrink: 0;
+			height: 1.25rem;
+			justify-content: center;
+			position: relative;
+			transition-duration: var(--g-duration-transition);
+			transition-property: background-color, border-color, transform;
+			transition-timing-function: var(--g-transition-spring);
+			width: 1.25rem;
+
+			&::after {
+				background-color: rgb(var(--g-color-accent));
+				border-radius: 50%;
+				content: "";
+				height: 0.5rem;
+				opacity: 0;
+				transform: scale(0);
+				transition-duration: var(--g-duration-transition);
+				transition-property: background-color, opacity, transform;
+				transition-timing-function: var(--g-transition-spring-bounce);
+				width: 0.5rem;
+			}
+		}
+
+		&:focus-visible + span {
+			outline: 2px solid rgb(var(--g-color-accent));
+			outline-offset: 0.125rem;
+		}
+
+		&:checked + span {
+			border-color: rgb(var(--g-color-accent));
+
+			&::after {
+				opacity: 1;
+				transform: scale(1);
+			}
+		}
+
+		&[aria-invalid="true"] {
+			& + span {
+				border-color: rgb(var(--g-color-error));
+
+				&::after {
+					background-color: rgb(var(--g-color-error));
+				}
+			}
+
+			&:focus-visible + span {
+				outline-color: rgb(var(--g-color-error));
+			}
+		}
+	}
+
+	&:hover > input[type="radio"][name]:not(:disabled) {
+		& + span {
+			background-color: rgba(var(--g-color-on-surface), 0.08);
+			border-color: rgb(var(--g-color-on-surface));
+		}
+
+		&:checked + span {
+			background-color: rgba(var(--g-color-accent), 0.12);
+			border-color: rgb(var(--g-color-accent));
+		}
+
+		&[aria-invalid="true"] + span {
+			background-color: rgba(var(--g-color-error), 0.08);
+			border-color: rgb(var(--g-color-error));
+		}
+	}
+
+	&:active > input[type="radio"][name]:not(:disabled) + span {
+		transform: scale(0.92);
+	}
+}

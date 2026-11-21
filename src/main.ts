@@ -11,6 +11,8 @@ import { BrParagraph } from './components/paragraph'
 import { BrPopover } from './components/popover'
 import { BrDialog } from './components/dialog'
 import { BrSpan } from './components/span.js'
+import { BrCheckBox } from './components/checkbox'
+import { BrRadioButton } from './components/radio-button'
 
 function main(): void {
 	const root = document.querySelector('#app') ?? document.body
@@ -121,11 +123,67 @@ function main(): void {
 		new BrText(State.merge(() => `Dialog result: ${dialogResult.value}`)),
 	])
 
+	const agreed = new State(false)
+	const agreeIndeterminate = new State(true)
+	const agreeCheckBox = new BrCheckBox([
+		new BrText('Accept terms & conditions'),
+	], {
+		name: 'terms',
+		value: 'accepted',
+		checked: agreed,
+		indeterminate: agreeIndeterminate,
+	})
+	const checkBoxStatusText = new BrParagraph([
+		new BrText(State.merge(() => (
+			`Terms checked: ${agreed.value}, indeterminate: ${agreeIndeterminate.value}`
+		))),
+	])
+
+	const optLight = new State(true)
+	const optDark = new State(false)
+	const optSystem = new State(false)
+	const selectedOption = State.merge(() => {
+		if (optLight.value) {
+			return 'Light'
+		}
+		if (optDark.value) {
+			return 'Dark'
+		}
+		if (optSystem.value) {
+			return 'System'
+		}
+		return 'None'
+	})
+	const radioLight = new BrRadioButton([new BrText('Light')], {
+		name: 'theme-choice',
+		value: 'light',
+		checked: optLight,
+	})
+	const radioDark = new BrRadioButton([new BrText('Dark')], {
+		name: 'theme-choice',
+		value: 'dark',
+		checked: optDark,
+	})
+	const radioSystem = new BrRadioButton([new BrText('System')], {
+		name: 'theme-choice',
+		value: 'system',
+		checked: optSystem,
+	})
+	const radioResultText = new BrParagraph([
+		new BrText(State.merge(() => `Selected option: ${selectedOption.value}`)),
+	])
+
 	root.append(
 		btn.element(),
 		h1,
 		new BrLinkButton([
-			new BrText('Something in the air')
+			new BrText('Something in the air'),
+			new BrSpan('Tada' + ' bro', {
+				style: {
+					'font-weight': 'bold',
+					color: 'blue'
+				}
+			})
 		], {
 			href: '#',
 			size: BrLinkButton.Size.Small
@@ -134,6 +192,12 @@ function main(): void {
 		pointerPopoverBtn.element(),
 		dialogBtn.element(),
 		dialogResultText.element(),
+		agreeCheckBox.element(),
+		checkBoxStatusText.element(),
+		radioLight.element(),
+		radioDark.element(),
+		radioSystem.element(),
+		radioResultText.element(),
 	)
 }
 
