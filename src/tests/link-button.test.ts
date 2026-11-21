@@ -7,6 +7,7 @@ import { BrText } from "../components/text"
 import { BrButton } from "../components/button"
 import { BrLink } from "../components/link"
 import { BrLinkButton } from "../components/link-button"
+import { BrRouter } from "../router"
 import { State } from "../utils/state"
 
 describe("BrLinkButton", () => {
@@ -149,5 +150,40 @@ describe("BrLinkButton", () => {
 		list.set([new BrText("Stale")])
 		expect(el.getAttribute("href")).toBe("/go")
 		expect(el.children.length).toBe(0)
+	})
+
+	it("supports BrRouter navigation, active aria-current state, and disabled bypass", () => {
+		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/pricing"] })
+		const disabled = new State(false)
+		const cta = new BrLinkButton([new BrText("Pricing")], {
+			router,
+			href: "/pricing",
+			disabled,
+		})
+		const el = cta.element() as unknown as MockElement
+
+		expect(el.getAttribute("href")).toBe("/pricing")
+		expect(el.getAttribute("aria-current")).toBe("page")
+
+		// Disabling clears aria-current and blocks click navigation
+		disabled.set(true)
+		expect(el.getAttribute("href")).toBeNull()
+		expect(el.getAttribute("aria-current")).toBeNull()
+
+		router.navigate("/home")
+		el.dispatchEvent({ type: "click" })
+		expect(router.pathname.value).toBe("/home")
+
+		// Re-enabling restores href and SPA click navigation
+		disabled.set(false)
+		expect(el.getAttribute("href")).toBe("/pricing")
+		const clickEv = { type: "click", button: 0, defaultPrevented: false }
+		el.dispatchEvent(clickEv)
+		expect(clickEv.defaultPrevented).toBe(true)
+		expect(router.pathname.value).toBe("/pricing")
+		expect(el.getAttribute("aria-current")).toBe("page")
+
+		cta.remove()
+		router.destroy()
 	})
 })

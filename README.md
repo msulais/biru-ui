@@ -68,6 +68,7 @@ main()
 ## Documentation
 
 - [Reactivity (`State`)](docs/state.md) — Reactive containers, `State.batch()`, `State.effect()`, and lazy `State.merge()`.
-- [Components (`BrComponent`, `BrFragment`, `BrIf`, `BrFor`, `BrText`, `BrSpan`, `BrIcon`, `BrButton`, `BrParagraph`, `BrHeading`, `BrLink`, `BrLinkButton`, `BrPopover`, `BrDialog`, `BrDrawer`, `BrCheckBox`, `BrRadioButton`, `BrSwitch`, `BrSlider`)](docs/components.md) — Lazy DOM lifecycle, multi-node fragments, conditionals, keyed lists, reactive styles, events, child management, overlays, form controls, variants, and sizes.
+- [Routing (`BrRouter`, `BrView`, `BrViews`, `createMediaQuery`)](docs/router.md) — History adapters (`browser`, `hash`, `memory`), shorthand & boolean query matching, additive/exclusive views, and `BrLink` SPA integration.
+- [Components (`BrComponent`, `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, `BrText`, `BrSpan`, `BrIcon`, `BrButton`, `BrParagraph`, `BrHeading`, `BrLink`, `BrLinkButton`, `BrPopover`, `BrDialog`, `BrDrawer`, `BrCheckBox`, `BrRadioButton`, `BrSwitch`, `BrSlider`)](docs/components.md) — Lazy DOM lifecycle, multi-node fragments, conditionals, keyed lists, routing views, reactive styles, events, child management, overlays, form controls, variants, and sizes.
 - [Showcase Demo](docs/demo.md) — Responsive sidebar/drawer navigation, per-component playgrounds, and option tables (`src/demo/`).
 - [Theming & CSS Variables](docs/theming.md) — Global `:root` design tokens, TypeScript constants, `data-theme`, and `data-animation` attributes.

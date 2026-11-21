@@ -1,6 +1,8 @@
 import type { OptionalStateData, StateData } from "../utils/state"
+import type { BrLinkRouterOptions, BrRouterLinkBinding } from "../router/link"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
+import { bindRouterLink } from "../router/link"
 import { BrComponent } from "./component"
 import { manageChildren, renderChildren } from "./_utils"
 import './link.scss'
@@ -9,9 +11,10 @@ type _Target = (typeof BrLink.Target)[keyof typeof BrLink.Target] | (string & {}
 
 /**
  * Configuration options for `BrLink`, supporting reactive `href`,
- * `target`, `rel`, and `download` attributes alongside `ComponentArgs`.
+ * `target`, `rel`, and `download` attributes alongside `ComponentArgs`
+ * and optional router integration (`BrLinkRouterOptions`).
  */
-export type BrLinkOptions = ComponentArgs<HTMLAnchorElement> & {
+export type BrLinkOptions = ComponentArgs<HTMLAnchorElement> & BrLinkRouterOptions & {
 	href    ?: OptionalStateData<string>
 	target  ?: OptionalStateData<_Target>
 	rel     ?: OptionalStateData<string>
@@ -29,6 +32,7 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
 	#childSubscribers   = new Map<State<BrComponent<any>>, () => void>()
+	#routerBinding   ?: BrRouterLinkBinding
 
 	/** Creates an anchor component with `children` and optional `BrLinkOptions`. */
 	constructor(
@@ -46,6 +50,14 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 		const opt = this.#options
 		this.#ref = ref
 		this.#ref.classList.add(BrLink.Classes.Link)
+
+		this.#routerBinding = bindRouterLink(
+			ref,
+			opt,
+			() => this.#readOpt('href'),
+			() => this.#readOpt('target'),
+			() => this.#readOpt('download')
+		)
 
 		manageChildren(
 			this.#children,
@@ -78,8 +90,17 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 		this.#updateHTMLStructure()
 	}
 
+	#readOpt<K extends 'href' | 'target' | 'rel' | 'download'>(
+		key: K
+	): (BrLinkOptions[K] extends OptionalStateData<infer V> ? V | undefined : never) {
+		const raw = this.#options?.[key]
+		return (raw instanceof State ? raw.value : raw) as any
+	}
+
 	#onRemove(): void {
 		this.#ref = undefined
+		this.#routerBinding?.cleanup()
+		this.#routerBinding = undefined
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 		if (this.#ref_children) {
@@ -103,7 +124,8 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 
 		{ // href
 			const href = opt?.href
-			const value = href instanceof State ? href.value : href
+			const raw = href instanceof State ? href.value : href
+			const value = this.#routerBinding?.resolveHref(raw) ?? raw
 			if (value === undefined) {
 				this.#ref.removeAttribute('href')
 			}
@@ -147,6 +169,8 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 				this.#ref.removeAttribute('download')
 			}
 		}
+
+		this.#routerBinding?.syncActive()
 	}
 
 	#updateHTMLStructure(): void {

@@ -5,6 +5,7 @@ import "./_mock-dom"
 import { BrComponent } from "../components/component"
 import { BrText } from "../components/text"
 import { BrLink } from "../components/link"
+import { BrRouter, createBrowserHistory, createHashHistory } from "../router"
 import { State } from "../utils/state"
 
 describe("BrLink", () => {
@@ -124,5 +125,147 @@ describe("BrLink", () => {
 		href.set("/changed")
 		expect(textNode.nodeValue).toBe("Active")
 		expect(el.getAttribute("href")).toBe("/home")
+	})
+
+	it("integrates with BrRouter for resolved hrefs, SPA click interception, aria-current, and cleanup", () => {
+		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/home"] })
+		const docsLink = new BrLink([new BrText("Docs")], {
+			router,
+			href: "/docs",
+			exact: false,
+		})
+		const buttonLink = new BrLink([new BrText("Button")], {
+			router,
+			href: "/docs/button",
+			replace: true,
+			ariaCurrent: "step",
+		})
+		const noAriaLink = new BrLink([new BrText("About")], {
+			router,
+			href: "/about",
+			ariaCurrent: false,
+		})
+
+		const docsEl = docsLink.element() as unknown as MockElement
+		const buttonEl = buttonLink.element() as unknown as MockElement
+		const noAriaEl = noAriaLink.element() as unknown as MockElement
+
+		expect(docsEl.getAttribute("aria-current")).toBeNull()
+		expect(buttonEl.getAttribute("aria-current")).toBeNull()
+
+		// Primary click navigates via router and calls preventDefault()
+		const clickEv = { type: "click", button: 0, defaultPrevented: false }
+		docsEl.dispatchEvent(clickEv)
+		expect(clickEv.defaultPrevented).toBe(true)
+		expect(router.pathname.value).toBe("/docs")
+		expect(docsEl.getAttribute("aria-current")).toBe("page")
+
+		// Navigating to /docs/button keeps prefix docsLink active and sets custom aria-current="step"
+		buttonEl.dispatchEvent({ type: "click", button: 0 })
+		expect(router.pathname.value).toBe("/docs/button")
+		expect(docsEl.getAttribute("aria-current")).toBe("page")
+		expect(buttonEl.getAttribute("aria-current")).toBe("step")
+
+		// Replace option replaced "/docs" so back() returns directly to "/home"
+		router.back()
+		expect(router.pathname.value).toBe("/home")
+		expect(docsEl.getAttribute("aria-current")).toBeNull()
+		expect(buttonEl.getAttribute("aria-current")).toBeNull()
+
+		// ariaCurrent: false never sets aria-current even when active
+		noAriaEl.dispatchEvent({ type: "click" })
+		expect(router.pathname.value).toBe("/about")
+		expect(noAriaEl.getAttribute("aria-current")).toBeNull()
+
+		// Modified clicks, non-primary button, defaultPrevented, _blank, download,
+		// and external URLs bypass SPA navigation
+		const bypassClicks = [
+			{ type: "click", ctrlKey: true },
+			{ type: "click", metaKey: true },
+			{ type: "click", shiftKey: true },
+			{ type: "click", altKey: true },
+			{ type: "click", button: 1 },
+			{ type: "click", defaultPrevented: true },
+		]
+		for (const ev of bypassClicks) {
+			docsEl.dispatchEvent(ev)
+			expect(router.pathname.value).toBe("/about")
+		}
+
+		const blankLink = new BrLink([new BrText("Blank")], {
+			router,
+			href: "/docs",
+			target: BrLink.Target.Blank,
+		})
+		const downloadLink = new BrLink([new BrText("File")], {
+			router,
+			href: "/file.zip",
+			download: true,
+		})
+		const externalLink = new BrLink([new BrText("Ext")], {
+			router,
+			href: "https://example.com",
+		})
+		;(blankLink.element() as unknown as MockElement).dispatchEvent({ type: "click" })
+		;(downloadLink.element() as unknown as MockElement).dispatchEvent({ type: "click" })
+		;(externalLink.element() as unknown as MockElement).dispatchEvent({ type: "click" })
+		expect(router.pathname.value).toBe("/about")
+		expect((externalLink.element() as unknown as MockElement).getAttribute("href")).toBe(
+			"https://example.com"
+		)
+
+		// Verify cleanup stops click & location listeners
+		docsLink.remove()
+		router.navigate("/docs")
+		expect(docsEl.getAttribute("aria-current")).toBeNull()
+
+		buttonLink.remove()
+		noAriaLink.remove()
+		blankLink.remove()
+		downloadLink.remove()
+		externalLink.remove()
+		router.destroy()
+	})
+
+	it("resolves hrefs cleanly in hash mode and browser base mode", () => {
+		const win = window as unknown as Record<string, unknown>
+		const prevLoc = win.location
+		const prevHist = win.history
+		win.location = { pathname: "/app/home", search: "", hash: "#/home" }
+		win.history = { state: null, pushState() {}, replaceState() {}, go() {} }
+
+		try {
+			const hashRouter = new BrRouter({ history: createHashHistory() })
+			const hashLink = new BrLink([new BrText("Hash")], { router: hashRouter, href: "/docs" })
+			expect((hashLink.element() as unknown as MockElement).getAttribute("href")).toBe("#/docs")
+			hashLink.remove()
+			hashRouter.destroy()
+
+			const browserRouter = new BrRouter({ history: createBrowserHistory("/app") })
+			const baseLink = new BrLink([new BrText("Base")], {
+				router: browserRouter,
+				href: "/users/1",
+			})
+			expect((baseLink.element() as unknown as MockElement).getAttribute("href")).toBe(
+				"/app/users/1"
+			)
+			baseLink.remove()
+			browserRouter.destroy()
+		}
+		finally {
+			if (prevLoc === undefined) {
+				delete win.location
+			}
+			else {
+				win.location = prevLoc
+			}
+
+			if (prevHist === undefined) {
+				delete win.history
+			}
+			else {
+				win.history = prevHist
+			}
+		}
 	})
 })

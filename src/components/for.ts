@@ -1,8 +1,15 @@
 import type { OptionalStateData, StateData } from "../utils/state"
 import type { BrFragmentOptions } from "./fragment"
+import type { SlotGroup } from "./_utils"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
-import { clearRange, syncRange } from "./_utils"
+import {
+	clearRange,
+	collectSlotNodes,
+	mountSlotGroup,
+	syncRange,
+	unmountSlotGroup,
+} from "./_utils"
 
 /** Static or reactive list input accepted by `BrFor`. */
 export type BrForEach<T> = OptionalStateData<T[]> | OptionalStateData<readonly T[]>
@@ -27,16 +34,11 @@ export type BrForOptions<T> = BrFragmentOptions & {
 	fallback?: BrForFallback
 }
 
-type _SlotGroup = {
-	components : BrComponent<any>[]
-	subscribers: (() => void)[]
-}
-
 type _Entry<T> = {
 	key  : unknown
 	item : State<T>
 	index: State<number>
-	group: _SlotGroup
+	group: SlotGroup
 }
 
 /**
@@ -56,7 +58,7 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 	#mounted        = false
 	#isEmpty        = false
 	#entries        : _Entry<T>[] = []
-	#fallbackGroup ?: _SlotGroup
+	#fallbackGroup ?: SlotGroup
 
 	/** Creates a keyed list primitive iterating `each` with `render` and optional `BrForOptions`. */
 	constructor(
@@ -153,54 +155,26 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 		this.#end = undefined
 	}
 
-	#mountGroup(raw: StateData<BrComponent<any>>[]): _SlotGroup {
-		const components: BrComponent<any>[] = []
-		const subscribers: (() => void)[] = []
-
-		for (let i = 0; i < raw.length; i++) {
-			const slot = raw[i]!
-			if (slot instanceof State) {
-				components.push(slot.value)
-				const sb = slot.subscribe((next) => {
-					components[i]?.remove()
-					components[i] = next
-					if (this.#mounted) {
-						this.#syncDOM()
-					}
-				})
-				subscribers.push(sb)
+	#mountGroup(raw: StateData<BrComponent<any>>[]): SlotGroup {
+		return mountSlotGroup(raw, () => {
+			if (this.#mounted) {
+				this.#syncDOM()
 			}
-			else {
-				components.push(slot)
-			}
-		}
-
-		return { components, subscribers }
+		})
 	}
 
-	#unmountGroup(group: _SlotGroup): void {
-		group.subscribers.forEach(fn => fn())
-		group.subscribers.length = 0
-		group.components.forEach(comp => comp.remove())
-		group.components.length = 0
+	#unmountGroup(group: SlotGroup): void {
+		unmountSlotGroup(group)
 	}
 
 	#collectActiveNodes(): Node[] {
-		const nodes: Node[] = []
 		if (this.#isEmpty) {
-			if (this.#fallbackGroup) {
-				for (const comp of this.#fallbackGroup.components) {
-					nodes.push(...comp.nodes())
-				}
-			}
-
-			return nodes
+			return collectSlotNodes(this.#fallbackGroup)
 		}
 
+		const nodes: Node[] = []
 		for (const entry of this.#entries) {
-			for (const comp of entry.group.components) {
-				nodes.push(...comp.nodes())
-			}
+			nodes.push(...collectSlotNodes(entry.group))
 		}
 
 		return nodes

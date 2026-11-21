@@ -453,11 +453,15 @@ const link = new BrLink([new BrText('Documentation')], {
 
 ### `BrLinkOptions`
 
-Extends `ComponentArgs<HTMLAnchorElement>` with optional reactive fields:
-- `href?: OptionalStateData<string>` — Target URL for the `href` attribute (removed when `undefined`).
+Extends `ComponentArgs<HTMLAnchorElement>` and `BrLinkRouterOptions` with optional reactive fields:
+- `href?: OptionalStateData<string>` — Target URL for the `href` attribute (removed when `undefined`). Resolved through `router.resolve()` when `router` is configured.
 - `target?: OptionalStateData<BrLink.Target | string>` — Anchor browsing context (`_self`, `_blank`, `_parent`, `_top`, or a custom target name; removed when empty or `undefined`).
 - `rel?: OptionalStateData<string>` — Relationship string written to `rel` (removed when empty or `undefined`).
 - `download?: OptionalStateData<boolean | string>` — Sets `download=""` when `true`, `download="<filename>"` when a string, or removes the attribute when `false`/`undefined`.
+- `router?: BrRouter | boolean` — Enables SPA click interception and active `aria-current` tracking (`true` uses `BrRouter.default`).
+- `replace?: boolean` — Replaces the current history entry instead of pushing when navigating via SPA click.
+- `exact?: boolean` — Whether active `aria-current` matching requires an exact path match (defaults to `true`; set `false` for prefix matching).
+- `ariaCurrent?: string | false` — Value written to `aria-current` while active (defaults to `'page'`; pass `false` to disable automatic `aria-current`).
 
 ### Static Constants
 

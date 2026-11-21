@@ -157,3 +157,89 @@ export function clearRange(
 		curr = next
 	}
 }
+
+/** Mounted component group and slot subscriptions managed by range-based primitives. */
+export type SlotGroup = {
+	components : BrComponent<any>[]
+	subscribers: (() => void)[]
+}
+
+/**
+ * Mounts a list of static or `State`-wrapped components into a `SlotGroup`,
+ * invoking `onSlotChange` whenever any inner reactive `State<BrComponent>` slot updates.
+ */
+export function mountSlotGroup(
+	raw: StateData<BrComponent<any>>[],
+	onSlotChange: () => void
+): SlotGroup {
+	const components: BrComponent<any>[] = []
+	const subscribers: (() => void)[] = []
+
+	for (let i = 0; i < raw.length; i++) {
+		const slot = raw[i]!
+		if (slot instanceof State) {
+			components.push(slot.value)
+			const sb = slot.subscribe((next) => {
+				components[i]?.remove()
+				components[i] = next
+				onSlotChange()
+			})
+			subscribers.push(sb)
+		}
+		else {
+			components.push(slot)
+		}
+	}
+
+	return { components, subscribers }
+}
+
+/** Unsubscribes slot listeners and removes all components in `group`. */
+export function unmountSlotGroup(group: SlotGroup): void {
+	group.subscribers.forEach(fn => fn())
+	group.subscribers.length = 0
+	group.components.forEach(comp => comp.remove())
+	group.components.length = 0
+}
+
+/** Collects flattened DOM nodes for all components currently mounted in `group`. */
+export function collectSlotNodes(group: SlotGroup | undefined): Node[] {
+	if (!group) {
+		return []
+	}
+
+	const nodes: Node[] = []
+	for (const comp of group.components) {
+		nodes.push(...comp.nodes())
+	}
+
+	return nodes
+}
+
+/** Shallow-compares two flat string parameter records. */
+export function shallowEqualRecord(
+	a?: Record<string, string>,
+	b?: Record<string, string>
+): boolean {
+	if (a === b) {
+		return true
+	}
+
+	if (!a || !b) {
+		return false
+	}
+
+	const keysA = Object.keys(a)
+	const keysB = Object.keys(b)
+	if (keysA.length !== keysB.length) {
+		return false
+	}
+
+	for (const key of keysA) {
+		if (a[key] !== b[key]) {
+			return false
+		}
+	}
+
+	return true
+}

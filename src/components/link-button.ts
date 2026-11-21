@@ -1,6 +1,8 @@
 import type { OptionalStateData, StateData } from "../utils/state"
+import type { BrRouterLinkBinding } from "../router/link"
 import type { BrLinkOptions } from "./link"
 import { State } from "../utils/state"
+import { bindRouterLink } from "../router/link"
 import { BrComponent } from "./component"
 import { BrButton } from "./button"
 import { manageChildren, renderChildren } from "./_utils"
@@ -29,6 +31,7 @@ export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
 	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
 	#childSubscribers   = new Map<State<BrComponent<any>>, () => void>()
+	#routerBinding   ?: BrRouterLinkBinding
 
 	/** Creates a button-styled anchor component with `children` and optional options. */
 	constructor(
@@ -46,6 +49,15 @@ export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
 		const opt = this.#options
 		this.#ref = ref
 		this.#ref.classList.add(BrLinkButton.Classes.Button)
+
+		this.#routerBinding = bindRouterLink(
+			ref,
+			opt,
+			() => this.#readOpt('href'),
+			() => this.#readOpt('target'),
+			() => this.#readOpt('download'),
+			() => Boolean(this.#readOpt('disabled'))
+		)
 
 		manageChildren(
 			this.#children,
@@ -90,8 +102,17 @@ export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
 		this.#updateHTMLStructure()
 	}
 
+	#readOpt<K extends 'href' | 'target' | 'download' | 'disabled'>(
+		key: K
+	): (BrLinkButtonOptions[K] extends OptionalStateData<infer V> ? V | undefined : never) {
+		const raw = this.#options?.[key]
+		return (raw instanceof State ? raw.value : raw) as any
+	}
+
 	#onRemove(): void {
 		this.#ref = undefined
+		this.#routerBinding?.cleanup()
+		this.#routerBinding = undefined
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 		if (this.#ref_children) {
@@ -127,7 +148,8 @@ export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
 
 		{ // href
 			const href = opt?.href
-			const value = href instanceof State ? href.value : href
+			const raw = href instanceof State ? href.value : href
+			const value = this.#routerBinding?.resolveHref(raw) ?? raw
 			if (isDisabled || value === undefined) {
 				this.#ref.removeAttribute('href')
 			}
@@ -194,6 +216,8 @@ export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
 				this.#ref.setAttribute(BrLinkButton.Attributes.Size, value)
 			}
 		}
+
+		this.#routerBinding?.syncActive()
 	}
 
 	#updateHTMLStructure(): void {
