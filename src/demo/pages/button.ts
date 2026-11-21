@@ -21,6 +21,7 @@ const VARIANTS: { label: string, value: _Variant }[] = [
 	{ label: 'Colored', value: BrButton.Variant.Colored },
 	{ label: 'Transparent', value: BrButton.Variant.Transparent },
 	{ label: 'Outlined', value: BrButton.Variant.Outlined },
+	{ label: 'Icon', value: BrButton.Variant.Icon },
 ]
 
 const SIZES: { label: string, value: _Size }[] = [
@@ -42,7 +43,7 @@ export const buttonPage: DemoPage = {
 		{
 			name: 'variant',
 			type: 'OptionalStateData<Variant[]>',
-			description: 'Combinable visual presets: filled, tonal, colored, transparent, outlined.',
+			description: 'Combinable presets: filled, tonal, colored, transparent, outlined, icon.',
 		},
 		{
 			name: 'size',
@@ -67,6 +68,7 @@ export const buttonPage: DemoPage = {
 		const count = new State(0)
 		const disabled = new State(false)
 		const withIcon = new State(true)
+		const withLabel = new State(true)
 		const activeSize = new State<_Size>(BrButton.Size.Medium)
 		const variantStates = new Map<_Variant, State<boolean>>([
 			[BrButton.Variant.Filled, new State(true)],
@@ -74,6 +76,7 @@ export const buttonPage: DemoPage = {
 			[BrButton.Variant.Colored, new State(false)],
 			[BrButton.Variant.Transparent, new State(false)],
 			[BrButton.Variant.Outlined, new State(false)],
+			[BrButton.Variant.Icon, new State(false)],
 		])
 
 		const activeVariants = State.merge(() => (
@@ -84,16 +87,21 @@ export const buttonPage: DemoPage = {
 
 		const labelText = State.merge(() => `Action (${count.value})`)
 		const previewChildren = State.merge<StateData<BrComponent<any>>[]>(() => {
-			const label = new BrText(labelText)
-			return withIcon.value
-				? [new BrIcon(AccountBalance), label]
-				: [label]
+			const items: BrComponent<any>[] = []
+			if (withIcon.value) {
+				items.push(new BrIcon(AccountBalance))
+			}
+			if (withLabel.value) {
+				items.push(new BrText(labelText))
+			}
+			return items
 		})
 
 		const previewBtn = new BrButton(previewChildren, {
 			variant: activeVariants,
 			size: activeSize,
 			disabled,
+			onCreate: (ref) => ref.setAttribute('aria-label', 'Button preview'),
 			events: {
 				click: () => count.set(v => v + 1),
 			},
@@ -117,13 +125,21 @@ export const buttonPage: DemoPage = {
 		})
 
 		const matrixButtons = VARIANTS.map(v => (
-			new BrButton([
-				new BrIcon(AccountBalance),
-				new BrText(v.label),
-			], {
-				variant: [v.value],
-				size: BrButton.Size.Medium,
-			})
+			v.value === BrButton.Variant.Icon
+				? new BrButton([
+					new BrIcon(AccountBalance),
+				], {
+					variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
+					size: BrButton.Size.Medium,
+					onCreate: (ref) => ref.setAttribute('aria-label', 'Icon variant'),
+				})
+				: new BrButton([
+					new BrIcon(AccountBalance),
+					new BrText(v.label),
+				], {
+					variant: [v.value],
+					size: BrButton.Size.Medium,
+				})
 		))
 
 		return el('div', [
@@ -144,6 +160,10 @@ export const buttonPage: DemoPage = {
 						new BrSwitch([new BrText('Leading icon')], {
 							name: 'demo-btn-icon',
 							checked: withIcon,
+						}),
+						new BrSwitch([new BrText('Show label')], {
+							name: 'demo-btn-label',
+							checked: withLabel,
 						}),
 						new BrSwitch([new BrText('Disabled')], {
 							name: 'demo-btn-disabled',

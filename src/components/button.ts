@@ -167,6 +167,7 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 		Colored    : 'colored',
 		Transparent: 'transparent',
 		Outlined   : 'outlined',
+		Icon       : 'icon',
 	} as const
 
 	/** Available button size presets. */

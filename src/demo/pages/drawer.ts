@@ -83,7 +83,7 @@ export const drawerPage: DemoPage = {
 							level: BrHeading.Level.H5,
 						}),
 						new BrButton([new BrIcon(Close)], {
-							variant: [BrButton.Variant.Transparent],
+							variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
 							size: BrButton.Size.Small,
 							events: { click: () => drawer.close('close-button') },
 						}),

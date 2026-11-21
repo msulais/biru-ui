@@ -18,6 +18,7 @@ describe("BrButton", () => {
 		expect(BrButton.Variant.Colored).toBe("colored")
 		expect(BrButton.Variant.Transparent).toBe("transparent")
 		expect(BrButton.Variant.Outlined).toBe("outlined")
+		expect(BrButton.Variant.Icon).toBe("icon")
 
 		expect(BrButton.Size.Small).toBe("small")
 		expect(BrButton.Size.Medium).toBe("medium")
@@ -52,6 +53,15 @@ describe("BrButton", () => {
 		expect(el.getAttribute("br:variant")).toBe("outlined colored")
 		expect(el.getAttribute("br:size")).toBe("large")
 		expect(el.type).toBe("submit")
+
+		const iconBtn = new BrButton([], {
+			variant: [BrButton.Variant.Icon, BrButton.Variant.Filled],
+			size: BrButton.Size.Small,
+		})
+		const iconEl = iconBtn.element() as unknown as MockElement
+
+		expect(iconEl.getAttribute("br:variant")).toBe("icon filled")
+		expect(iconEl.getAttribute("br:size")).toBe("small")
 	})
 
 	it("reactively updates type via State and cleans up on remove()", () => {

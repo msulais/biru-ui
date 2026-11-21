@@ -1,4 +1,6 @@
 .br\:button {
+	--br-button-size: 2rem;
+
 	align-items: center;
 	background-color: transparent;
 	border: 1px solid transparent;
@@ -8,13 +10,13 @@
 	display: flex;
 	font-size: var(--g-font-size-xs);
 	gap: 0.5rem;
-	width: fit-content;
 	justify-content: center;
-	min-height: 2rem;
+	min-height: var(--br-button-size);
 	padding: .125rem .75rem;
 	text-decoration: none;
 	user-select: none;
 	white-space: nowrap;
+	width: fit-content;
 
 	& * {
 		pointer-events: none;
@@ -36,16 +38,23 @@
 	}
 
 	&[br\:size=small] {
-		min-height: 1.5rem;
+		--br-button-size: 1.5rem;
 
 		& .br\:icon {
-			width: 1rem;
 			height: 1rem;
+			width: 1rem;
 		}
 	}
 
 	&[br\:size=large] {
-		min-height: 2.5rem;
+		--br-button-size: 2.5rem;
+	}
+
+	&[br\:variant~=icon] {
+		aspect-ratio: 1;
+		flex-shrink: 0;
+		min-width: var(--br-button-size);
+		padding: 0.125rem;
 	}
 
 	&[br\:variant~=colored] {

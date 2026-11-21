@@ -179,6 +179,7 @@ Extends `ComponentArgs<HTMLButtonElement>` with optional reactive fields:
 	- `Colored`: `'colored'`
 	- `Transparent`: `'transparent'`
 	- `Outlined`: `'outlined'`
+	- `Icon`: `'icon'` (1:1 square aspect ratio matching the active `BrButton.Size`)
 - **`BrButton.Size`**:
 	- `Small`: `'small'`
 	- `Medium`: `'medium'`
@@ -328,7 +329,7 @@ Extends `BrLinkOptions` with optional reactive button fields:
 
 - **`BrLinkButton.Attributes`**: Re-exports `BrButton.Attributes` (`Variant`, `Size`)
 - **`BrLinkButton.Classes`**: Re-exports `BrButton.Classes` (`Button`)
-- **`BrLinkButton.Variant`**: Re-exports `BrButton.Variant` (`Filled`, `Tonal`, `Colored`, `Transparent`, `Outlined`)
+- **`BrLinkButton.Variant`**: Re-exports `BrButton.Variant` (`Filled`, `Tonal`, `Colored`, `Transparent`, `Outlined`, `Icon`)
 - **`BrLinkButton.Size`**: Re-exports `BrButton.Size` (`Small`, `Medium`, `Large`)
 - **`BrLinkButton.Target`**: `Self`, `Blank`, `Parent`, `Top`
 

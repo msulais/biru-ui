@@ -20,6 +20,7 @@ const VARIANTS: { label: string, value: _Variant }[] = [
 	{ label: 'Colored', value: BrLinkButton.Variant.Colored },
 	{ label: 'Transparent', value: BrLinkButton.Variant.Transparent },
 	{ label: 'Outlined', value: BrLinkButton.Variant.Outlined },
+	{ label: 'Icon', value: BrLinkButton.Variant.Icon },
 ]
 
 const SIZES: { label: string, value: _Size }[] = [
@@ -72,6 +73,7 @@ export const linkButtonPage: DemoPage = {
 			[BrLinkButton.Variant.Colored, new State(true)],
 			[BrLinkButton.Variant.Transparent, new State(false)],
 			[BrLinkButton.Variant.Outlined, new State(false)],
+			[BrLinkButton.Variant.Icon, new State(false)],
 		])
 
 		const activeVariants = State.merge(() => (

@@ -210,7 +210,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		header: [
 			createBrand(),
 			new BrButton([new BrIcon(Close)], {
-				variant: [BrButton.Variant.Transparent],
+				variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
 				size: BrButton.Size.Small,
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Close navigation'),
 				events: {
@@ -224,7 +224,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	})
 
 	const menuButton = new BrButton([new BrIcon(Menu)], {
-		variant: [BrButton.Variant.Transparent],
+		variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
 		size: BrButton.Size.Medium,
 		onCreate: (ref) => ref.setAttribute('aria-label', 'Open navigation'),
 		effect: (ref) => {
