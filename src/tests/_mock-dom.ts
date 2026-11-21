@@ -432,10 +432,10 @@ mockBody.isConnected = true
 const mockDocument = {
 	..._createEventTarget(),
 	body: mockBody,
-	documentElement: {
+	documentElement: Object.assign(new MockElement("html"), {
 		clientWidth: 1024,
 		clientHeight: 768,
-	},
+	}),
 	createElement: (tag: string) => new MockElement(tag),
 	createElementNS: (_ns: string, tag: string) => new MockElement(tag),
 	createTextNode: (text: string) => new MockTextNode(text),

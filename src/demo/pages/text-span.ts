@@ -1,0 +1,118 @@
+import type { DemoPage } from '../types'
+import { Add, ConvertToText, RestartAlt } from '../../enums/icons.enum'
+import { Colors, FontSizes } from '../../enums/css-variables'
+import { State } from '../../utils/state'
+import { BrButton } from '../../components/button'
+import { BrIcon } from '../../components/icon'
+import { BrParagraph } from '../../components/paragraph'
+import { BrSpan } from '../../components/span'
+import { BrSwitch } from '../../components/switch'
+import { BrText } from '../../components/text'
+import { controlField, el, playground, sectionBlock } from '../helpers'
+
+/** Demo page definition for `BrText` and `BrSpan`. */
+export const textSpanPage: DemoPage = {
+	id: 'text-span',
+	category: 'Typography',
+	title: 'Text & Span',
+	subtitle: 'BrText · BrSpan',
+	icon: ConvertToText,
+	description: 'BrText wraps a bare DOM Text node for zero-overhead reactive strings, '
+		+ 'while BrSpan renders a styleable <span> element supporting inline CSS and events.',
+	options: [
+		{
+			name: 'text',
+			type: 'StateData<string>',
+			description: 'Static string or State<string> bound directly to nodeValue/textContent.',
+		},
+		{
+			name: 'style (BrSpan)',
+			type: 'OptionalStateData<Record<string, OptionalStateData<string>>>',
+			description: 'Reactive CSS properties on BrSpan (omitted on BrText).',
+		},
+		{
+			name: 'events (BrSpan)',
+			type: 'GlobalEventHandlersEventMap',
+			description: 'DOM event handlers on BrSpan <span> element.',
+		},
+	],
+	render: () => {
+		const count = new State(1)
+		const accent = new State(true)
+		const bold = new State(true)
+		const large = new State(false)
+
+		const counterText = State.merge(() => `Clicked ${count.value} time(s)`)
+
+		const spanPreview = new BrSpan(counterText, {
+			style: {
+				color: State.merge<string>(() => (
+					accent.value ? `rgb(${Colors.Accent})` : `rgb(${Colors.OnSurface})`
+				)),
+				'font-size': State.merge<string>(() => (
+					large.value ? FontSizes.XM : FontSizes.XS
+				)),
+				'font-weight': State.merge<string>(() => bold.value ? '700' : '400'),
+			},
+		})
+
+		const comparison = el('div', [
+			new BrParagraph([
+				new BrText('BrText node: '),
+				new BrText(counterText),
+			]),
+			new BrParagraph([
+				new BrText('BrSpan element: '),
+				spanPreview,
+			]),
+		], {
+			attrs: { 'data-demo': 'stack-tight' },
+		})
+
+		return el('div', [
+			playground({
+				preview: [comparison],
+				controls: [
+					controlField('Reactive Value', [
+						new BrButton([new BrIcon(Add), new BrText('Increment')], {
+							variant: [BrButton.Variant.Filled],
+							size: BrButton.Size.Small,
+							events: { click: () => count.set(v => v + 1) },
+						}),
+						new BrButton([new BrIcon(RestartAlt), new BrText('Reset')], {
+							variant: [BrButton.Variant.Outlined],
+							size: BrButton.Size.Small,
+							events: { click: () => count.set(0) },
+						}),
+					]),
+					controlField('BrSpan Styles', [
+						new BrSwitch([new BrText('Accent color')], {
+							name: 'demo-span-accent',
+							checked: accent,
+						}),
+						new BrSwitch([new BrText('Bold weight')], {
+							name: 'demo-span-bold',
+							checked: bold,
+						}),
+						new BrSwitch([new BrText('Larger size')], {
+							name: 'demo-span-large',
+							checked: large,
+						}),
+					]),
+				],
+			}),
+			sectionBlock(
+				'When to Choose Each',
+				[
+					new BrParagraph([
+						new BrText('Use BrText inside headings, buttons, or paragraphs when no '
+							+ 'wrapper element is needed. Use BrSpan when inline CSS styles, '
+							+ 'classes, or DOM events are required.'),
+					]),
+				]
+			),
+		], {
+			attrs: { 'data-demo': 'stack' },
+		})
+	},
+}

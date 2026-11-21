@@ -1,5 +1,5 @@
 const _pendingStateNotifications = new Set<State>()
-const _trackingStack: Set<State<any>>[] = []
+const _trackingStack: (Set<State<any>> | undefined)[] = []
 let _batchDepth = 0
 
 /** Static value or reactive `State` wrapping `T`. */
@@ -34,12 +34,19 @@ export class State<T = any> {
 	 * and computes a fresh value on demand for sleeping `State.merge()` states.
 	 */
 	get value(): T {
-		if (_trackingStack.length > 0) {
-			_trackingStack[_trackingStack.length - 1].add(this)
+		const current = _trackingStack[_trackingStack.length - 1]
+		if (current) {
+			current.add(this)
 		}
 
 		if (this.#compute && !this.#stopEffect) {
-			this.#value = this.#compute()
+			_trackingStack.push(undefined)
+			try {
+				this.#value = this.#compute()
+			}
+			finally {
+				_trackingStack.pop()
+			}
 		}
 
 		return this.#value
@@ -68,8 +75,14 @@ export class State<T = any> {
 			return
 		}
 
-		for (const subcriber of this.#subscribers) {
-			subcriber(this.#value)
+		_trackingStack.push(undefined)
+		try {
+			for (const subscriber of [...this.#subscribers]) {
+				subscriber(this.#value)
+			}
+		}
+		finally {
+			_trackingStack.pop()
 		}
 	}
 
@@ -135,23 +148,40 @@ export class State<T = any> {
 
 	/**
 	 * Runs `callback` immediately and re-runs it whenever any `State` read via `.value` changes.
-	 * Re-tracks dependencies on every run to handle conditional branches, and returns a stop function.
+	 * Re-tracks dependencies on every run, unsubscribes stale ones, and returns a stop function.
 	 */
 	static effect(callback: () => unknown): () => void {
 		const tracked = new Set<State<any>>()
+		let active = true
 		const run = () => {
+			if (!active) {
+				return
+			}
+
 			const runTracked = new Set<State<any>>()
 			_trackingStack.push(runTracked)
+			let succeeded = false
 			try {
 				callback()
+				succeeded = true
 			}
 			finally {
 				_trackingStack.pop()
-				// Subscribe to any newly discovered dependencies (preserving earlier ones)
-				for (const dep of runTracked) {
-					if (!tracked.has(dep)) {
-						tracked.add(dep)
-						dep.subscribe(run)
+				if (active) {
+					for (const dep of runTracked) {
+						if (!tracked.has(dep)) {
+							tracked.add(dep)
+							dep.subscribe(run)
+						}
+					}
+
+					if (succeeded) {
+						for (const dep of tracked) {
+							if (!runTracked.has(dep)) {
+								tracked.delete(dep)
+								dep.unsubscribe(run)
+							}
+						}
 					}
 				}
 			}
@@ -159,6 +189,7 @@ export class State<T = any> {
 
 		run()
 		return () => {
+			active = false
 			tracked.forEach(dep => dep.unsubscribe(run))
 			tracked.clear()
 		}

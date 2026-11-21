@@ -518,6 +518,90 @@ Extends `ComponentArgs<HTMLDialogElement>` with optional reactive fields:
 	- `Dialog`: `'dialog'`
 	- `AlertDialog`: `'alertdialog'`
 
+## `BrDrawer` (`src/components/drawer.ts`)
+
+```ts
+new BrDrawer(
+	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrDrawerOptions
+)
+```
+
+Extends `BrComponent<HTMLDialogElement>` to render a native modal slide-over `<dialog>` opened via `showModal()`, with `aria-modal="true"` and `br:side` (`'left'`, `'right'`, `'top'`, or `'bottom'`) applied automatically. Content is structured into an optional sticky `<header>`, a scrollable `<section>` (body `children`), and an optional right-aligned `<footer>`. Supports imperative `.show()`, `.close(returnValue?)`, and `.toggle(force?)` alongside two-way `open: State<boolean>` synchronization and configurable Escape + backdrop click dismissal (`dismissible`, ignoring drags that originate inside the drawer). Styles are loaded from `src/components/drawer.scss` using `.br:drawer`, `&[br\:side=left|right|top|bottom]`, `& > header`, `& > section`, `& > footer`, `&::backdrop`, `&[open]`, and `@starting-style`.
+
+```ts
+import { BrButton } from '../components/button'
+import { BrDrawer } from '../components/drawer'
+import { BrHeading } from '../components/heading'
+import { BrParagraph } from '../components/paragraph'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const open = new State(false)
+const drawer = new BrDrawer([
+	new BrParagraph([new BrText('Slide-over navigation or detail panel.')]),
+], {
+	side: BrDrawer.Side.Left,
+	header: [new BrHeading([new BrText('Menu')], { level: BrHeading.Level.H5 })],
+	footer: [
+		new BrButton([new BrText('Close')], {
+			variant: [BrButton.Variant.Outlined],
+			events: { click: () => drawer.close('close') },
+		}),
+	],
+	open,
+	role: BrDrawer.Role.Dialog,
+	ariaLabel: 'Navigation menu',
+})
+
+BrDrawer.open(drawer)
+```
+
+### Methods & Getters
+
+- `.isOpen: boolean` — Whether the underlying `<dialog>` is currently open.
+- `.returnValue: string` — Value passed to the most recent `close(returnValue)` call.
+- `.side: BrDrawerSide` — Resolved edge placement (`'left'`, `'right'`, `'top'`, or `'bottom'`; defaults to `'left'`).
+- `.show(): void` — Opens the drawer modally via `showModal()` (deferred via microtask while disconnected) and updates `open` if reactive.
+- `.close(returnValue?: string): void` — Closes the drawer via `close(returnValue)` and updates `open` if reactive.
+- `.toggle(force?: boolean): boolean` — Toggles the drawer open or closed (or sets it to `force`) and returns the resulting open state.
+- `BrDrawer.open(drawer: BrDrawer, options?: BrDrawerOpenOptions): Promise<string>` — Lazily mounts an unconnected drawer to `options.container` (defaulting to `document.body`), opens it modally via `showModal()`, waits for any closing CSS animations, tears it down via `.remove()`, and resolves with `drawer.returnValue`. Pre-mounted drawers (`isConnected === true`) remain in the DOM on close.
+
+### `BrDrawerOpenOptions`
+
+- `container?: ParentNode` — Optional mount target when the drawer is not already connected (defaults to `document.body`).
+
+### `BrDrawerOptions`
+
+Extends `ComponentArgs<HTMLDialogElement>` with optional reactive fields:
+- `side?: OptionalStateData<'left' | 'right' | 'top' | 'bottom'>` — Viewport edge preset (`BrDrawer.Side.*`; invalid or `undefined` values fall back to `BrDrawer.Side.Left`).
+- `header?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional child components rendered inside `<header>` above `<section>` (omitted from DOM when empty or `undefined`).
+- `footer?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional right-aligned child components rendered inside `<footer>` below `<section>` (omitted from DOM when empty or `undefined`).
+- `id?: OptionalStateData<string>` — Element `id` attribute (removed when empty or `undefined`).
+- `open?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling open state (syncs on native `close` events).
+- `dismissible?: OptionalStateData<boolean>` — Whether Escape (`cancel` event) and outside backdrop clicks dismiss the drawer (defaults to `true`). Dragging from inside the drawer onto the backdrop does not dismiss it.
+- `role?: OptionalStateData<'dialog' | 'alertdialog'>` — Optional WAI-ARIA `role` override (`BrDrawer.Role.Dialog` or `BrDrawer.Role.AlertDialog`; removed when `undefined` or invalid).
+- `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` (removed when empty or `undefined`).
+- `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` (removed when empty or `undefined`).
+- `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` (removed when empty or `undefined`).
+
+### Static Constants
+
+- **`BrDrawer.Attributes`**:
+	- `Side`: `'br:side'`
+- **`BrDrawer.Classes`**:
+	- `Drawer`: `'br:drawer'`
+- **`BrDrawer.CSSVars`**:
+	- `Size`: `'--br-drawer-size'`
+- **`BrDrawer.Side`**:
+	- `Left`: `'left'`
+	- `Right`: `'right'`
+	- `Top`: `'top'`
+	- `Bottom`: `'bottom'`
+- **`BrDrawer.Role`**:
+	- `Dialog`: `'dialog'`
+	- `AlertDialog`: `'alertdialog'`
+
 ## `BrCheckBox` (`src/components/checkbox.ts`)
 
 ```ts

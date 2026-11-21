@@ -28,7 +28,7 @@ console.log(count.value)
 ### Updating & Notifying
 
 - `.set(v: T | ((v: T) => T), notify = true): void` — Updates the value directly or via an updater function. Uses `Object.is` to skip notification if the value did not change.
-- `.notify(): void` — Notifies all subscribers with the current value, or queues notification if inside a `State.batch()` call.
+- `.notify(): void` — Notifies a snapshot of current subscribers untracked (so reads inside subscribers do not attach to any enclosing `State.effect()` or `State.merge()`), or queues notification if inside a `State.batch()` call.
 
 ```ts
 count.set(1)
@@ -64,7 +64,7 @@ State.batch(() => {
 
 ### `State.effect(callback)`
 
-Runs `callback` immediately and re-runs it whenever any `State` read via `.value` changes. Re-tracks dependencies on each run and returns a stop function.
+Runs `callback` immediately and re-runs it whenever any `State` read via `.value` changes. Re-tracks dependencies on each run, unsubscribes stale dependencies no longer read on the latest pass, and returns a stop function.
 
 ```ts
 const stop = State.effect(() => {

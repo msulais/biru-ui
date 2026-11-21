@@ -1,0 +1,162 @@
+import type { StateData } from '../../utils/state'
+import type { DemoPage } from '../types'
+import { AccountBalance, AddCircle } from '../../enums/icons.enum'
+import { State } from '../../utils/state'
+import { BrButton } from '../../components/button'
+import { BrCheckBox } from '../../components/checkbox'
+import { BrComponent } from '../../components/component'
+import { BrIcon } from '../../components/icon'
+import { BrParagraph } from '../../components/paragraph'
+import { BrRadioButton } from '../../components/radio-button'
+import { BrSwitch } from '../../components/switch'
+import { BrText } from '../../components/text'
+import { controlField, el, playground, sectionBlock } from '../helpers'
+
+type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
+type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
+
+const VARIANTS: { label: string, value: _Variant }[] = [
+	{ label: 'Filled', value: BrButton.Variant.Filled },
+	{ label: 'Tonal', value: BrButton.Variant.Tonal },
+	{ label: 'Colored', value: BrButton.Variant.Colored },
+	{ label: 'Transparent', value: BrButton.Variant.Transparent },
+	{ label: 'Outlined', value: BrButton.Variant.Outlined },
+]
+
+const SIZES: { label: string, value: _Size }[] = [
+	{ label: 'Small', value: BrButton.Size.Small },
+	{ label: 'Medium', value: BrButton.Size.Medium },
+	{ label: 'Large', value: BrButton.Size.Large },
+]
+
+/** Demo page definition for `BrButton`. */
+export const buttonPage: DemoPage = {
+	id: 'button',
+	category: 'Actions',
+	title: 'Button',
+	subtitle: 'BrButton',
+	icon: AddCircle,
+	description: 'Interactive <button> component with composable br:variant attributes, '
+		+ 'size presets, disabled states, and reactive child lists.',
+	options: [
+		{
+			name: 'variant',
+			type: 'OptionalStateData<Variant[]>',
+			description: 'Combinable visual presets: filled, tonal, colored, transparent, outlined.',
+		},
+		{
+			name: 'size',
+			type: 'OptionalStateData<Size>',
+			defaultValue: 'medium',
+			description: 'Height and icon scale preset: small, medium, or large.',
+		},
+		{
+			name: 'type',
+			type: 'OptionalStateData<Type>',
+			defaultValue: 'button',
+			description: 'Native HTML button type: button, submit, or reset.',
+		},
+		{
+			name: 'disabled',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'false',
+			description: 'Disables pointer interaction and applies muted styling.',
+		},
+	],
+	render: () => {
+		const count = new State(0)
+		const disabled = new State(false)
+		const withIcon = new State(true)
+		const activeSize = new State<_Size>(BrButton.Size.Medium)
+		const variantStates = new Map<_Variant, State<boolean>>([
+			[BrButton.Variant.Filled, new State(true)],
+			[BrButton.Variant.Tonal, new State(false)],
+			[BrButton.Variant.Colored, new State(false)],
+			[BrButton.Variant.Transparent, new State(false)],
+			[BrButton.Variant.Outlined, new State(false)],
+		])
+
+		const activeVariants = State.merge(() => (
+			VARIANTS
+				.filter(v => variantStates.get(v.value)?.value)
+				.map(v => v.value)
+		))
+
+		const labelText = State.merge(() => `Action (${count.value})`)
+		const previewChildren = State.merge<StateData<BrComponent<any>>[]>(() => {
+			const label = new BrText(labelText)
+			return withIcon.value
+				? [new BrIcon(AccountBalance), label]
+				: [label]
+		})
+
+		const previewBtn = new BrButton(previewChildren, {
+			variant: activeVariants,
+			size: activeSize,
+			disabled,
+			events: {
+				click: () => count.set(v => v + 1),
+			},
+		})
+
+		const variantChecks = VARIANTS.map(v => (
+			new BrCheckBox([new BrText(v.label)], {
+				name: `demo-btn-var-${v.value}`,
+				checked: variantStates.get(v.value),
+			})
+		))
+
+		const sizeRadios = SIZES.map(s => {
+			const checked = new State(s.value === BrButton.Size.Medium)
+			checked.subscribe(v => v && activeSize.set(s.value))
+			return new BrRadioButton([new BrText(s.label)], {
+				name: 'demo-button-size',
+				value: s.value,
+				checked,
+			})
+		})
+
+		const matrixButtons = VARIANTS.map(v => (
+			new BrButton([
+				new BrIcon(AccountBalance),
+				new BrText(v.label),
+			], {
+				variant: [v.value],
+				size: BrButton.Size.Medium,
+			})
+		))
+
+		return el('div', [
+			playground({
+				preview: [previewBtn],
+				status: [
+					new BrParagraph([
+						new BrText(State.merge(() => (
+							`Variants: [${activeVariants.value.join(', ') || 'none'}] • `
+							+ `Size: ${activeSize.value} • Clicks: ${count.value}`
+						))),
+					]),
+				],
+				controls: [
+					controlField('Variants (composable)', variantChecks),
+					controlField('Size', sizeRadios),
+					controlField('State & Content', [
+						new BrSwitch([new BrText('Leading icon')], {
+							name: 'demo-btn-icon',
+							checked: withIcon,
+						}),
+						new BrSwitch([new BrText('Disabled')], {
+							name: 'demo-btn-disabled',
+							checked: disabled,
+						}),
+					]),
+				],
+			}),
+			sectionBlock('Variant Gallery', [
+				el('div', matrixButtons, { attrs: { 'data-demo': 'row-wrap' } }),
+			], 'Single-variant presets rendered side by side for quick contrast.'),
+		], {
+			attrs: { 'data-demo': 'stack' },
+		})
+	},
+}
