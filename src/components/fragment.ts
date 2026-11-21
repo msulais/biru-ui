@@ -1,7 +1,7 @@
 import type { OptionalStateData, State, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { BrComponent } from "./component"
-import { manageChildren } from "./_utils"
+import { clearRange, manageChildren, syncRange } from "./_utils"
 
 /** Configuration options for `BrFragment`. */
 export type BrFragmentOptions =
@@ -97,15 +97,7 @@ export class BrFragment extends BrComponent<DocumentFragment> {
 			this.#ref_children.length = 0
 		}
 
-		const parent = this.#end?.parentNode
-		if (parent && this.#start && this.#start.parentNode === parent) {
-			let curr = this.#start.nextSibling
-			while (curr && curr !== this.#end) {
-				const next = curr.nextSibling
-				parent.removeChild(curr)
-				curr = next
-			}
-		}
+		clearRange(this.#start, this.#end)
 
 		this.#start?.remove()
 		this.#end?.remove()
@@ -118,36 +110,11 @@ export class BrFragment extends BrComponent<DocumentFragment> {
 			return
 		}
 
-		const parent = this.#end.parentNode
-		if (!parent || this.#start.parentNode !== parent) {
-			return
-		}
-
 		const nextNodes: Node[] = []
 		for (const child of this.#ref_children) {
 			nextNodes.push(...child.nodes())
 		}
 
-		const nextSet = new Set<Node>(nextNodes)
-		let curr = this.#start.nextSibling
-		while (curr && curr !== this.#end) {
-			const next = curr.nextSibling
-			if (!nextSet.has(curr)) {
-				parent.removeChild(curr)
-			}
-
-			curr = next
-		}
-
-		// Insert backwards from `#end` so unchanged nodes keep their exact DOM position
-		let anchor: Node = this.#end
-		for (let i = nextNodes.length - 1; i >= 0; i--) {
-			const node = nextNodes[i]!
-			if (node.parentNode !== parent || node.nextSibling !== anchor) {
-				parent.insertBefore(node, anchor)
-			}
-
-			anchor = node
-		}
+		syncRange(this.#start, this.#end, nextNodes)
 	}
 }

@@ -99,3 +99,61 @@ export function renderChildren(
 
 	container.replaceChildren(...nodes)
 }
+
+/**
+ * Reconciles the DOM nodes strictly between `start` and `end` comments to match
+ * `nextNodes` in order, keeping unchanged in-place nodes untouched.
+ */
+export function syncRange(
+	start: Comment,
+	end: Comment,
+	nextNodes: Node[]
+): void {
+	const parent = end.parentNode
+	if (!parent || start.parentNode !== parent) {
+		return
+	}
+
+	const nextSet = new Set<Node>(nextNodes)
+	let curr = start.nextSibling
+	while (curr && curr !== end) {
+		const next = curr.nextSibling
+		if (!nextSet.has(curr)) {
+			parent.removeChild(curr)
+		}
+
+		curr = next
+	}
+
+	// Insert backwards from `end` so unchanged nodes keep their exact DOM position
+	let anchor: Node = end
+	for (let i = nextNodes.length - 1; i >= 0; i--) {
+		const node = nextNodes[i]!
+		if (node.parentNode !== parent || node.nextSibling !== anchor) {
+			parent.insertBefore(node, anchor)
+		}
+
+		anchor = node
+	}
+}
+
+/**
+ * Removes any leftover DOM nodes strictly between `start` and `end` comments
+ * when both markers share a parent node.
+ */
+export function clearRange(
+	start: Comment | undefined,
+	end: Comment | undefined
+): void {
+	const parent = end?.parentNode
+	if (!parent || !start || start.parentNode !== parent) {
+		return
+	}
+
+	let curr = start.nextSibling
+	while (curr && curr !== end) {
+		const next = curr.nextSibling
+		parent.removeChild(curr)
+		curr = next
+	}
+}

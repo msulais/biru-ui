@@ -89,6 +89,124 @@ document.body.append(fragment.element())
 Extends `Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'>` with:
 - `label?: string` — Optional marker text for the start/end `Comment` nodes (defaults to `'br:fragment'`).
 
+## `BrIf<T>` (`src/components/if.ts`)
+
+```ts
+new BrIf<T>(
+	when: StateData<T>,
+	children: BrIfChildren<T> | BrIfKeyedChildren<T>,
+	options?: BrIfOptions
+)
+```
+
+Extends `BrFragment` to lazily mount either a truthy `children` branch or an optional falsy `fallback` branch between `<!-- br:if -->` / `<!-- /br:if -->` boundary markers. Supports reactive truthy narrowing (`Truthy<T>`), automatic teardown of unmounted branches, and optional `keyed: true` remounting on truthy value changes.
+
+```ts
+import { BrIf } from '../components/if'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+type User = { name: string }
+const user = new State<User | undefined>(undefined)
+
+// Non-keyed (default): keeps DOM mounted across truthy changes and updates `u` reactively
+const greeting = new BrIf(user, (u) => [
+	new BrText(State.merge(() => `Hi, ${u.value.name}`)),
+], {
+	fallback: () => [new BrText('Guest')],
+})
+
+// Keyed: remounts whenever `user` changes to a different truthy value
+const keyedGreeting = new BrIf(user, (u) => [
+	new BrText(`Hi, ${u.name}`),
+], {
+	keyed: true,
+})
+```
+
+### Types & Options
+
+- **`Truthy<T>`**: `Exclude<T, false | 0 | '' | null | undefined>`
+- **`BrIfChildren<T>`**: `StateData<BrComponent<any>>[] | ((value: State<Truthy<T>>) => StateData<BrComponent<any>>[])` — Truthy branch in non-keyed mode (`keyed` omitted or `false`). Subsequent truthy updates update the narrowed `State<Truthy<T>>` in place without remounting.
+- **`BrIfKeyedChildren<T>`**: `StateData<BrComponent<any>>[] | ((value: Truthy<T>) => StateData<BrComponent<any>>[])` — Truthy branch when `keyed: true`. Receives the raw `Truthy<T>` value and remounts whenever `!Object.is(prev, next)`.
+- **`BrIfFallback`**: `StateData<BrComponent<any>>[] | (() => StateData<BrComponent<any>>[])` — Optional branch rendered while `when` is falsy.
+- **`BrIfOptions`**: Extends `BrFragmentOptions` with:
+	- `fallback?: BrIfFallback` — Static child list or factory mounted when `when` is falsy.
+	- `keyed?: boolean` — When `true`, remounts the truthy branch whenever `when` changes to a different truthy value (defaults to `false`).
+	- `label?: string` — Optional marker text for the start/end `Comment` nodes (defaults to `'br:if'`).
+
+## `BrFor<T>` (`src/components/for.ts`)
+
+```ts
+new BrFor<T>(
+	each: BrForEach<T>,
+	render: BrForRender<T>,
+	options?: BrForOptions<T>
+)
+```
+
+Keyed reactive list control-flow primitive anchored between `<!-- br:for -->` / `<!-- /br:for -->` `Comment` markers. Reuses existing item subtrees across additions, removals, and reorders, updating each entry's reactive `item: State<T>` and `index: State<number>` inside `State.batch()`, and optionally renders `fallback` when `each` is empty or `undefined`.
+
+```ts
+import { BrComponent } from '../components/component'
+import { BrFor } from '../components/for'
+import { BrParagraph } from '../components/paragraph'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+// Primitive list (default: keyed by item identity via Object.is)
+const names = new State(['Alice', 'Bob'])
+const list = new BrFor(names, (name, index) => (
+	new BrComponent(() => document.createElement('li'), {
+		onCreate: (el) => {
+			el.append(
+				new BrText(State.merge(() => `${index.value + 1}. `)).element(),
+				new BrText(name).element()
+			)
+		},
+	})
+))
+
+// Immutable object list keyed by stable ID with empty fallback
+type User = { id: number, name: string }
+const users = new State<User[]>([{ id: 1, name: 'Alice' }])
+const userRows = new BrFor(users, (user) => (
+	new BrText(State.merge(() => user.value.name))
+), {
+	key: (u) => u.id,
+	fallback: () => [new BrParagraph([new BrText('No users yet.')])],
+})
+
+// Multi-node items (array return without wrapper element)
+type Entry = { term: string, def: string }
+const entries = new State<Entry[]>([])
+const defs = new BrFor(entries, (entry) => [
+	new BrText(State.merge(() => `${entry.value.term}: `)),
+	new BrText(State.merge(() => entry.value.def)),
+], {
+	key: (e) => e.term,
+})
+```
+
+### Methods & Getters
+
+- `.element(): DocumentFragment` — Lazily creates the `DocumentFragment` populated with `[startMarker, ...activeChildNodes, endMarker]`.
+- `.nodes(): Node[]` — Lazily creates the fragment and returns `[startMarker, ...activeChildNodes, endMarker]`.
+- `.startMarker: Comment | undefined` — Opening `Comment` boundary marker when created, or `undefined` when unmounted.
+- `.endMarker: Comment | undefined` — Closing `Comment` boundary marker when created, or `undefined` when unmounted.
+- `.remove(): void` — Unsubscribes `each`, tears down mounted entries, fallback, boundary markers, and `effect` / `onRemove` hooks cleanly so the list can reopen later.
+
+### Types & Options
+
+- **`BrForEach<T>`**: `OptionalStateData<T[]> | OptionalStateData<readonly T[]>` — Static or reactive array input (`T[]`, `readonly T[]`, `State<T[]>`, `State<readonly T[]>`, or `undefined`).
+- **`BrForItem`**: `StateData<BrComponent<any>> | StateData<BrComponent<any>>[]` — Single component or child list returned by `render`.
+- **`BrForRender<T>`**: `(item: State<T>, index: State<number>) => BrForItem` — Item renderer receiving reactive `item` and `index` states.
+- **`BrForFallback`**: `StateData<BrComponent<any>>[] | (() => StateData<BrComponent<any>>[])` — Optional branch rendered while `each` is `[]` or `undefined`.
+- **`BrForOptions<T>`**: Extends `BrFragmentOptions` with:
+	- `key?: (item: T, index: number) => unknown` — Key selector used to match and reuse entries across updates (defaults to item identity; pass `(_, i) => i` for index-keyed updates). Duplicate keys reuse existing entries in FIFO order.
+	- `fallback?: BrForFallback` — Static child list or factory mounted when `each` is empty or `undefined`.
+	- `label?: string` — Optional marker text for the start/end `Comment` nodes (defaults to `'br:for'`).
+
 ## `BrText` (`src/components/text.ts`)
 
 ```ts
@@ -175,6 +293,15 @@ renderChildren(container: ParentNode, refs: BrComponent<any>[]): void
 ```
 
 Flattens `refs` via `.nodes()` and calls `container.replaceChildren(...)` so container components render both single-node components and multi-node components such as `BrFragment`.
+
+## `syncRange` & `clearRange` (`src/components/_utils.ts`)
+
+```ts
+syncRange(start: Comment, end: Comment, nextNodes: Node[]): void
+clearRange(start: Comment | undefined, end: Comment | undefined): void
+```
+
+Shared `Comment`-boundary DOM reconciliation helpers used by `BrFragment` and `BrFor`. `syncRange` removes stale nodes strictly between `start` and `end` and inserts backwards from `end` without detaching unchanged in-place nodes; `clearRange` removes any remaining nodes strictly between `start` and `end`.
 
 ## `BrButton` (`src/components/button.ts`)
 
