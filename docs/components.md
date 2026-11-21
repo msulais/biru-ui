@@ -629,3 +629,107 @@ Extends `ComponentArgs<HTMLLabelElement>` with a required `name` and optional re
 
 - **`BrRadioButton.Classes`**:
 	- `RadioButton`: `'br:radio-button'`
+
+## `BrSwitch` (`src/components/switch.ts`)
+
+```ts
+new BrSwitch(
+	children?: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrSwitchOptions
+)
+```
+
+Extends `BrComponent<HTMLLabelElement>` to render a `<label>` wrapping an accessible `<input type="checkbox" role="switch">`, an empty CSS-styled pill track `<span aria-hidden="true">` with an animated `::after` sliding thumb, and an optional trailing `<span>` for label `children`. Supports two-way reactive `checked` `State` binding via native `change` events alongside `.toggle()`. Styles are loaded from `src/components/switch.scss` using `.br:switch`, `&:has(> input[type="checkbox"][role="switch"]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+
+```ts
+import { BrSwitch } from '../components/switch'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const darkMode = new State(false)
+const toggle = new BrSwitch([new BrText('Dark mode')], {
+	name: 'dark-mode',
+	checked: darkMode,
+})
+```
+
+### Methods & Getters
+
+- `.input: HTMLInputElement | undefined` — Underlying `<input type="checkbox" role="switch">` element when instantiated.
+- `.checked: boolean` — Gets or sets the switch state (syncing `options.checked` if reactive).
+- `.name: string` — Configured form control `name`.
+- `.value: string` — Configured form control `value` (defaults to `'on'` when unset).
+- `.toggle(force?: boolean): boolean` — Toggles `checked` (or forces it to `force`) and returns the resulting boolean.
+
+### `BrSwitchOptions`
+
+Extends `ComponentArgs<HTMLLabelElement>` with optional reactive fields applied to the inner `<input>`:
+- `id?: OptionalStateData<string>` — Input `id` attribute (removed when empty or `undefined`).
+- `name?: OptionalStateData<string>` — Input `name` attribute (removed when empty or `undefined`).
+- `value?: OptionalStateData<string>` — Input `value` attribute (removed when `undefined`, letting DOM default to `'on'`).
+- `checked?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling `input.checked` (syncs on `change` events).
+- `disabled?: OptionalStateData<boolean>` — Disables the switch control (`input.disabled`).
+- `required?: OptionalStateData<boolean>` — Marks the switch as required (`input.required`).
+- `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` on `<input>` (removed when empty or `undefined`).
+- `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` on `<input>` (removed when empty or `undefined`).
+- `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` on `<input>` (removed when empty or `undefined`).
+- `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` on `<input>` when `true` (removed otherwise).
+
+### Static Constants
+
+- **`BrSwitch.Classes`**:
+	- `Switch`: `'br:switch'`
+
+## `BrSlider` (`src/components/slider.ts`)
+
+```ts
+new BrSlider(options?: BrSliderOptions)
+```
+
+Extends `BrComponent<HTMLInputElement>` to render `<input type="range" class="br:slider">` styled with a hollow-ring thumb (`box-shadow` inset + `--g-color-background` fill) and a `border-image` track split with a gap (`--br-slider-gap`) and `color-mix()` hover/active accents. Automatically clamps and snaps values to `[min, max]` and `step` (including decimal steps without floating-point drift and `step="any"`), syncs on both `input` and `change` events, and re-clamps when reactive `min`, `max`, or `step` states change. Styles are loaded from `src/components/slider.scss` using `.br:slider`, `&:disabled`, `&[aria-invalid="true"]`, `&::-webkit-slider-thumb`, and `&::-moz-range-thumb`.
+
+```ts
+import { BrSlider } from '../components/slider'
+import { State } from '../utils/state'
+
+const volume = new State(50)
+const slider = new BrSlider({
+	min: 0,
+	max: 100,
+	step: 5,
+	value: volume,
+	ariaLabel: 'Volume',
+	ariaValueText: State.merge(() => `${volume.value}%`),
+})
+```
+
+### Methods & Getters
+
+- `.min: number` — Effective lower bound (defaults to `0`).
+- `.max: number` — Effective upper bound (defaults to `100`).
+- `.step: number | 'any'` — Effective step increment (defaults to `1`).
+- `.value: number` — Gets or sets the clamped/stepped numeric slider value (syncing `options.value`).
+- `.progress: number` — Normalized slider progress in `[0, 1]`.
+- `.stepUp(count?: number): number` — Increments `value` by `count` steps (default `1`, clamped to `[min, max]`) and returns the resulting value.
+- `.stepDown(count?: number): number` — Decrements `value` by `count` steps (default `1`, clamped to `[min, max]`) and returns the resulting value.
+
+### `BrSliderOptions`
+
+Extends `ComponentArgs<HTMLInputElement>` with optional reactive fields:
+- `id?: OptionalStateData<string>` — Element `id` attribute (removed when empty or `undefined`).
+- `name?: OptionalStateData<string>` — Input `name` attribute (removed when empty or `undefined`).
+- `min?: OptionalStateData<number>` — Minimum numeric value (defaults to `0`).
+- `max?: OptionalStateData<number>` — Maximum numeric value (defaults to `100`).
+- `step?: OptionalStateData<BrSliderStep>` — Step increment (`number > 0` or `'any'`; defaults to `1`).
+- `value?: OptionalStateData<number>` — Initial or two-way reactive `State<number>` value (defaults to the clamped midpoint between `min` and `max`; syncs on `input` and `change` events).
+- `disabled?: OptionalStateData<boolean>` — Disables the slider control (`input.disabled`).
+- `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` (removed when empty or `undefined`).
+- `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` (removed when empty or `undefined`).
+- `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` (removed when empty or `undefined`).
+- `ariaValueText?: OptionalStateData<string>` — Maps to `aria-valuetext` (removed when empty or `undefined`).
+- `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` when `true` (removed otherwise).
+
+### Static Constants
+
+- **`BrSlider.Classes`**:
+	- `Slider`: `'br:slider'`

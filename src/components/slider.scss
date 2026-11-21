@@ -1,0 +1,85 @@
+.br\:slider {
+	--br-slider-color: var(--g-color-accent);
+	--br-slider-gap: 0.125rem;
+	--br-slider-line-width: 0.25rem;
+	--br-slider-mixed-color: color-mix(
+		in srgb,
+		rgb(var(--br-slider-color)),
+		rgb(var(--g-color-on-surface)) var(--br-slider-hover-effect, 0%)
+	);
+	--br-slider-thumb-width: 1.25rem;
+
+	-moz-appearance: none;
+	-webkit-appearance: none;
+	appearance: none;
+	background: none;
+	cursor: pointer;
+	height: calc(var(--br-slider-thumb-width) + var(--br-slider-gap));
+	overflow: hidden;
+
+	&:disabled {
+		cursor: not-allowed;
+		filter: grayscale(1) opacity(0.5);
+	}
+
+	&[aria-invalid="true"] {
+		--br-slider-color: var(--g-color-error);
+	}
+
+	&:not(:disabled):is(:focus-visible, :hover) {
+		--br-slider-hover-effect: 25%;
+		--br-slider-shadow-width: 0.1875rem;
+	}
+
+	&:not(:disabled):is(:active, :focus-visible) {
+		--br-slider-shadow-width: 0.375rem;
+	}
+
+	&::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		appearance: none;
+		aspect-ratio: 1;
+		background-color: rgb(var(--g-color-background));
+		border-image: linear-gradient(
+				90deg,
+				var(--br-slider-mixed-color) 50%,
+				rgba(var(--g-color-on-surface), 0.24) 0
+			)
+			0 1 / calc(50% - var(--br-slider-line-width) / 2) 100vw / 0
+			calc(100vw + var(--br-slider-gap));
+		border-radius: 50%;
+		box-shadow: 0 0 0 var(--br-slider-shadow-width, 0.25rem) inset
+			var(--br-slider-mixed-color);
+		height: var(--br-slider-thumb-width);
+		transition-duration: var(--g-duration-transition);
+		transition-timing-function: var(--g-transition-spring);
+	}
+
+	&::-moz-range-thumb {
+		-moz-appearance: none;
+		appearance: none;
+		background: none;
+		background-color: rgb(var(--g-color-background));
+		border: 0 solid transparent;
+		border-image: linear-gradient(
+				90deg,
+				var(--br-slider-mixed-color) 50%,
+				rgba(var(--g-color-on-surface), 0.24) 0
+			)
+			0 1 / calc(50% - var(--br-slider-line-width) / 2) 100vw / 0
+			calc(100vw + var(--br-slider-gap));
+		border-radius: 50%;
+		box-shadow: 0 0 0 var(--br-slider-shadow-width, 0.25rem) inset
+			var(--br-slider-mixed-color);
+		height: var(--br-slider-thumb-width);
+		transition-duration: var(--g-duration-transition);
+		transition-timing-function: var(--g-transition-spring);
+		width: var(--br-slider-thumb-width);
+	}
+}
+
+@supports not (color: color-mix(in srgb, red, red)) {
+	.br\:slider {
+		--br-slider-mixed-color: rgb(var(--br-slider-color));
+	}
+}

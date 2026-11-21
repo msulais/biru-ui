@@ -13,6 +13,8 @@ import { BrDialog } from './components/dialog'
 import { BrSpan } from './components/span.js'
 import { BrCheckBox } from './components/checkbox'
 import { BrRadioButton } from './components/radio-button'
+import { BrSwitch } from './components/switch'
+import { BrSlider } from './components/slider'
 
 function main(): void {
 	const root = document.querySelector('#app') ?? document.body
@@ -173,6 +175,29 @@ function main(): void {
 		new BrText(State.merge(() => `Selected option: ${selectedOption.value}`)),
 	])
 
+	const notificationsEnabled = new State(true)
+	const notificationsSwitch = new BrSwitch([new BrText('Enable notifications')], {
+		name: 'notifications',
+		checked: notificationsEnabled,
+	})
+	const switchStatusText = new BrParagraph([
+		new BrText(State.merge(() => `Notifications: ${notificationsEnabled.value}`)),
+	])
+
+	const volume = new State(45)
+	const volumeSlider = new BrSlider({
+		name: 'volume',
+		min: 0,
+		max: 100,
+		step: 5,
+		value: volume,
+		ariaLabel: 'Volume',
+		ariaValueText: State.merge(() => `${volume.value}%`),
+	})
+	const sliderStatusText = new BrParagraph([
+		new BrText(State.merge(() => `Volume: ${volume.value}%`)),
+	])
+
 	root.append(
 		btn.element(),
 		h1,
@@ -198,6 +223,10 @@ function main(): void {
 		radioDark.element(),
 		radioSystem.element(),
 		radioResultText.element(),
+		notificationsSwitch.element(),
+		switchStatusText.element(),
+		volumeSlider.element(),
+		sliderStatusText.element(),
 	)
 }
 

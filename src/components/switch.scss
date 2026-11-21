@@ -1,0 +1,142 @@
+.br\:switch {
+	align-items: center;
+	color: rgb(var(--g-color-on-surface));
+	cursor: pointer;
+	display: inline-flex;
+	font-size: var(--g-font-size-xs);
+	gap: 0.5rem;
+	position: relative;
+	user-select: none;
+	width: fit-content;
+
+	&:has(> input[type="checkbox"][role="switch"]:disabled) {
+		cursor: not-allowed;
+		filter: grayscale(1) opacity(0.5);
+	}
+
+	& > input[type="checkbox"][role="switch"] {
+		appearance: none;
+		cursor: inherit;
+		height: 1.5rem;
+		margin: 0;
+		opacity: 0;
+		position: absolute;
+		width: 2.5rem;
+
+		& + span {
+			align-items: center;
+			background-color: transparent;
+			border: 2px solid rgba(var(--g-color-on-surface), 0.5);
+			border-radius: 0.75rem;
+			display: inline-flex;
+			flex-shrink: 0;
+			height: 1.5rem;
+			padding: 0.125rem;
+			position: relative;
+			transition-duration: var(--g-duration-transition);
+			transition-property: background-color, border-color;
+			transition-timing-function: var(--g-transition-spring);
+			width: 2.5rem;
+
+			&::after {
+				background-color: rgba(var(--g-color-on-surface), 0.5);
+				border-radius: 50%;
+				content: "";
+				display: block;
+				height: 1rem;
+				transform: translateX(0);
+				transition-duration: var(--g-duration-transition);
+				transition-property: background-color, transform, width;
+				transition-timing-function: var(--g-transition-spring);
+				width: 1rem;
+			}
+		}
+
+		&:focus-visible + span {
+			outline: 2px solid rgb(var(--g-color-accent));
+			outline-offset: 0.125rem;
+		}
+
+		&:checked + span {
+			background-color: rgb(var(--g-color-accent));
+			border-color: rgb(var(--g-color-accent));
+
+			&::after {
+				background-color: rgb(var(--g-color-on-accent));
+				transform: translateX(1rem);
+			}
+		}
+
+		&[aria-invalid="true"] {
+			& + span {
+				border-color: rgb(var(--g-color-error));
+
+				&::after {
+					background-color: rgb(var(--g-color-error));
+				}
+			}
+
+			&:checked + span {
+				background-color: rgb(var(--g-color-error));
+				border-color: rgb(var(--g-color-error));
+
+				&::after {
+					background-color: rgb(var(--g-color-on-error));
+				}
+			}
+
+			&:focus-visible + span {
+				outline-color: rgb(var(--g-color-error));
+			}
+		}
+	}
+
+	&:hover > input[type="checkbox"][role="switch"]:not(:disabled) {
+		& + span {
+			background-color: rgba(var(--g-color-on-surface), 0.08);
+			border-color: rgb(var(--g-color-on-surface));
+
+			&::after {
+				background-color: rgb(var(--g-color-on-surface));
+			}
+		}
+
+		&:checked + span {
+			background-color: rgba(var(--g-color-accent), 0.8);
+			border-color: transparent;
+
+			&::after {
+				background-color: rgb(var(--g-color-on-accent));
+			}
+		}
+
+		&[aria-invalid="true"] + span {
+			background-color: rgba(var(--g-color-error), 0.08);
+			border-color: rgb(var(--g-color-error));
+
+			&::after {
+				background-color: rgb(var(--g-color-error));
+			}
+		}
+
+		&[aria-invalid="true"]:checked + span {
+			background-color: rgba(var(--g-color-error), 0.8);
+			border-color: transparent;
+
+			&::after {
+				background-color: rgb(var(--g-color-on-error));
+			}
+		}
+	}
+
+	&:active > input[type="checkbox"][role="switch"]:not(:disabled) {
+		& + span::after {
+			width: 1.25rem;
+		}
+
+		&:checked + span::after {
+			transform: translateX(0.75rem);
+			width: 1.25rem;
+		}
+	}
+}
