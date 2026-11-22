@@ -1,0 +1,221 @@
+import type { DemoPage } from '../types'
+import {
+	Add,
+	Delete,
+	DeleteSweep,
+	Edit,
+	FormatListBulleted,
+	RestartAlt,
+	SwapVert,
+} from '../../enums/icons.enum'
+import { State } from '../../utils/state'
+import { BrButton } from '../../components/button'
+import { BrFor } from '../../components/for'
+import { BrIcon } from '../../components/icon'
+import { BrParagraph } from '../../components/paragraph'
+import { BrText } from '../../components/text'
+import { codeTag, controlField, el, playground } from '../helpers'
+
+type _ListItem = {
+	id   : number
+	label: string
+}
+
+const INITIAL_ITEMS: _ListItem[] = [
+	{ id: 1, label: 'Design tokens' },
+	{ id: 2, label: 'Lazy lifecycle' },
+	{ id: 3, label: 'Keyed lists' },
+]
+
+/** Demo page definition for `BrFor`. */
+export const forPage: DemoPage = {
+	id: 'for',
+	category: 'Control Flow',
+	title: 'Keyed List',
+	subtitle: 'BrFor',
+	icon: FormatListBulleted,
+	description: 'Keyed reactive list primitive that reuses DOM subtrees across additions, '
+		+ 'removals, and reorders while updating reactive item and index states in batches.',
+	example: [
+		"import { State } from './utils/state'",
+		"import { BrFor } from './components/for'",
+		"import { BrParagraph } from './components/paragraph'",
+		"import { BrText } from './components/text'",
+		'',
+		'type Todo = { id: number, label: string }',
+		'const todos = new State<Todo[]>([',
+		"\t{ id: 1, label: 'Write tests' },",
+		"\t{ id: 2, label: 'Ship release' },",
+		'])',
+		'',
+		'const list = new BrFor(todos, (item, index) => (',
+		'\tnew BrParagraph([',
+		'\t\tnew BrText(State.merge(() => `#${index.value + 1}: ${item.value.label}`)),',
+		'\t])',
+		'), {',
+		'\tkey: todo => todo.id,',
+		"\tfallback: () => [new BrParagraph([new BrText('No items yet.')])],",
+		'})',
+		'',
+		'document.body.append(list.element())',
+	].join('\n'),
+	options: [
+		{
+			name: 'each',
+			type: 'BrForEach<T>',
+			description: 'Static or State-wrapped array (mutable, readonly, or undefined).',
+		},
+		{
+			name: 'render',
+			type: '(item: State<T>, index: State<number>) => BrForItem',
+			description: 'Row renderer returning a single component or array of components.',
+		},
+		{
+			name: 'key',
+			type: '(item: T, index: number) => unknown',
+			defaultValue: 'item identity',
+			description: 'Key selector matching entries across updates (defaults to item identity).',
+		},
+		{
+			name: 'fallback',
+			type: 'BrForFallback',
+			description: 'Static component list or factory rendered when each is empty or undefined.',
+		},
+		{
+			name: 'label',
+			type: 'string',
+			defaultValue: 'br:for',
+			description: 'Text used for the opening and closing Comment boundary markers.',
+		},
+	],
+	render: () => {
+		let nextId = INITIAL_ITEMS.length + 1
+		let edits = 0
+		const items = new State<_ListItem[]>([...INITIAL_ITEMS])
+		const rowCreations = new State(0)
+
+		const renameItem = (id: number) => {
+			edits++
+			items.set(prev => prev.map(it => (
+				it.id === id
+					? { ...it, label: `${it.label.split(' #')[0]} #${edits}` }
+					: it
+			)))
+		}
+
+		const removeItem = (id: number) => {
+			items.set(prev => prev.filter(it => it.id !== id))
+		}
+
+		const listView = el('div', [
+			new BrFor(items, (item, index) => {
+				const mountId = rowCreations.value + 1
+				rowCreations.set(mountId)
+				const rowId = item.value.id
+
+				return el('div', [
+					el('div', [
+						codeTag(State.merge(() => `#${index.value + 1}`)),
+						new BrText(State.merge(() => item.value.label)),
+					], {
+						attrs: { 'data-demo': 'row-wrap' },
+					}),
+					el('div', [
+						codeTag(`mount #${mountId}`),
+						new BrButton([new BrIcon(Edit)], {
+							variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
+							size: BrButton.Size.Small,
+							onCreate: ref => ref.setAttribute('aria-label', `Rename ${item.value.label}`),
+							events: { click: () => renameItem(rowId) },
+						}),
+						new BrButton([new BrIcon(Delete)], {
+							variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
+							size: BrButton.Size.Small,
+							onCreate: ref => ref.setAttribute('aria-label', `Remove ${item.value.label}`),
+							events: { click: () => removeItem(rowId) },
+						}),
+					], {
+						attrs: { 'data-demo': 'row-wrap' },
+					}),
+				], {
+					attrs: { 'data-demo': 'scale-row' },
+				})
+			}, {
+				key: it => it.id,
+				fallback: () => [
+					el('div', [
+						new BrParagraph([new BrText('List is empty (fallback mounted).')]),
+					], {
+						attrs: { 'data-demo': 'scale-row' },
+					}),
+				],
+			}),
+		], {
+			attrs: { 'data-demo': 'scale-list for-list' },
+		})
+
+		const appendItem = () => {
+			const id = nextId++
+			items.set(prev => [...prev, { id, label: `Item ${id}` }])
+		}
+
+		const prependItem = () => {
+			const id = nextId++
+			items.set(prev => [{ id, label: `Item ${id}` }, ...prev])
+		}
+
+		const reverseItems = () => {
+			items.set(prev => [...prev].reverse())
+		}
+
+		const resetItems = () => {
+			nextId = INITIAL_ITEMS.length + 1
+			edits = 0
+			items.set([...INITIAL_ITEMS])
+		}
+
+		return el('div', [
+			playground({
+				preview: [listView],
+				status: [
+					new BrParagraph([
+						new BrText(State.merge(() => (
+							`items=${items.value.length} • total row mounts=${rowCreations.value}`
+						))),
+					]),
+				],
+				controls: [
+					controlField('List Mutations', [
+						new BrButton([new BrIcon(Add), new BrText('Append')], {
+							variant: [BrButton.Variant.Filled],
+							size: BrButton.Size.Small,
+							events: { click: appendItem },
+						}),
+						new BrButton([new BrIcon(Add), new BrText('Prepend')], {
+							variant: [BrButton.Variant.Tonal],
+							size: BrButton.Size.Small,
+							events: { click: prependItem },
+						}),
+						new BrButton([new BrIcon(SwapVert), new BrText('Reverse')], {
+							variant: [BrButton.Variant.Outlined],
+							size: BrButton.Size.Small,
+							events: { click: reverseItems },
+						}),
+						new BrButton([new BrIcon(DeleteSweep), new BrText('Clear (fallback)')], {
+							variant: [BrButton.Variant.Outlined],
+							size: BrButton.Size.Small,
+							events: { click: () => items.set([]) },
+						}),
+						new BrButton([new BrIcon(RestartAlt), new BrText('Reset')], {
+							variant: [BrButton.Variant.Outlined],
+							size: BrButton.Size.Small,
+							events: { click: resetItems },
+						}),
+					]),
+				],
+			}),
+		], {
+			attrs: { 'data-demo': 'stack' },
+		})
+	},
+}

@@ -17,6 +17,28 @@ export const radioButtonPage: DemoPage = {
 	icon: FormatListBulleted,
 	description: 'Mutually exclusive radio control scoped by its required name attribute '
 		+ 'and ancestor form/root, automatically syncing peer checked States.',
+	example: [
+		"import { State } from './utils/state'",
+		"import { BrRadioButton } from './components/radio-button'",
+		"import { BrText } from './components/text'",
+		'',
+		'const isLight = new State(true)',
+		'const isDark = new State(false)',
+		'',
+		"const lightOpt = new BrRadioButton([new BrText('Light')], {",
+		"\tname: 'theme',",
+		"\tvalue: 'light',",
+		'\tchecked: isLight,',
+		'})',
+		"const darkOpt = new BrRadioButton([new BrText('Dark')], {",
+		"\tname: 'theme',",
+		"\tvalue: 'dark',",
+		'\tchecked: isDark,',
+		'})',
+		'',
+		'document.body.append(lightOpt.element(), darkOpt.element())',
+		'// Imperative select: darkOpt.select()',
+	].join('\n'),
 	options: [
 		{
 			name: 'name (required)',

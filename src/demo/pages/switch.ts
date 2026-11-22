@@ -16,6 +16,23 @@ export const switchPage: DemoPage = {
 	icon: Settings,
 	description: 'Binary toggle switch rendering <input type="checkbox" role="switch"> '
 		+ 'with a spring-animated pill track and two-way checked State synchronization.',
+	example: [
+		"import { State } from './utils/state'",
+		"import { BrSwitch } from './components/switch'",
+		"import { BrText } from './components/text'",
+		'',
+		'const notifications = new State(true)',
+		'const disabled = new State(false)',
+		'',
+		"const notifySwitch = new BrSwitch([new BrText('Enable notifications')], {",
+		"\tname: 'notifications',",
+		'\tchecked: notifications,',
+		'\tdisabled,',
+		'})',
+		'',
+		'document.body.append(notifySwitch.element())',
+		'// Imperative toggle: notifySwitch.toggle()',
+	].join('\n'),
 	options: [
 		{
 			name: 'checked',

@@ -2,7 +2,7 @@
 	align-items: center;
 	color: rgb(var(--g-color-on-surface));
 	cursor: pointer;
-	display: flex;
+	display: inline-flex;
 	font-size: var(--g-font-size-xs);
 	gap: 0.5rem;
 	position: relative;

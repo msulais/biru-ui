@@ -38,6 +38,30 @@ export const linkButtonPage: DemoPage = {
 	icon: OpenInFull,
 	description: 'Anchor element styled identically to BrButton. When disabled is true, '
 		+ 'aria-disabled="true" is applied and href is automatically removed.',
+	example: [
+		"import { OpenInFull } from './enums/icons.enum'",
+		"import { State } from './utils/state'",
+		"import { BrRouter } from './router'",
+		"import { BrIcon } from './components/icon'",
+		"import { BrLinkButton } from './components/link-button'",
+		"import { BrText } from './components/text'",
+		'',
+		'const router = new BrRouter()',
+		'const disabled = new State(false)',
+		'',
+		'const navBtn = new BrLinkButton([',
+		'\tnew BrIcon(OpenInFull),',
+		"\tnew BrText('Open Dialog Docs'),",
+		'], {',
+		'\trouter,',
+		"\thref: '/dialog',",
+		'\tvariant: [BrLinkButton.Variant.Tonal, BrLinkButton.Variant.Colored],',
+		'\tsize: BrLinkButton.Size.Medium,',
+		'\tdisabled,',
+		'})',
+		'',
+		'document.body.append(navBtn.element())',
+	].join('\n'),
 	options: [
 		{
 			name: 'variant',
@@ -63,7 +87,7 @@ export const linkButtonPage: DemoPage = {
 			description: 'Standard anchor navigation attributes inherited from BrLinkOptions.',
 		},
 	],
-	render: () => {
+	render: (router) => {
 		const disabled = new State(false)
 		const blank = new State(false)
 		const activeSize = new State<_Size>(BrLinkButton.Size.Medium)
@@ -86,7 +110,8 @@ export const linkButtonPage: DemoPage = {
 			new BrIcon(OpenInFull),
 			new BrText('Jump to Overview'),
 		], {
-			href: '#overview',
+			router,
+			href: '/',
 			target: State.merge<_Target>(() => (
 				blank.value ? BrLinkButton.Target.Blank : BrLinkButton.Target.Self
 			)),

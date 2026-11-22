@@ -17,6 +17,26 @@ export const checkboxPage: DemoPage = {
 	icon: CheckBox,
 	description: 'Accessible <label>-wrapped checkbox control with custom indicator '
 		+ 'icon, indeterminate state, validation styling, and two-way checked binding.',
+	example: [
+		"import { State } from './utils/state'",
+		"import { BrCheckBox } from './components/checkbox'",
+		"import { BrText } from './components/text'",
+		'',
+		'const checked = new State(false)',
+		'const indeterminate = new State(true)',
+		'const hasError = State.merge(() => !checked.value && !indeterminate.value)',
+		'',
+		"const acceptBox = new BrCheckBox([new BrText('Accept terms')], {",
+		"\tname: 'terms',",
+		"\tvalue: 'accepted',",
+		'\tchecked,',
+		'\tindeterminate,',
+		'\tariaInvalid: hasError,',
+		'})',
+		'',
+		'document.body.append(acceptBox.element())',
+		'// Imperative toggle: acceptBox.toggle()',
+	].join('\n'),
 	options: [
 		{
 			name: 'checked',

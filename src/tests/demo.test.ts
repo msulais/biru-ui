@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
+import { BrRouter } from "../router"
 import { DEMO_CATEGORIES, createDemoPages } from "../demo/pages"
 import { createDemoApp } from "../demo/app"
 
@@ -36,14 +37,15 @@ describe("Biru UI Demo", () => {
 		document.body.replaceChildren()
 		document.documentElement.setAttribute("data-theme", "system")
 		document.documentElement.setAttribute("data-animation", "system")
+		;(document as unknown as { title?: string }).title = ""
 	})
 
 	it("registers unique valid pages and renders/removes every page cleanly", () => {
-		const navigated: string[] = []
-		const pages = createDemoPages((id) => navigated.push(id))
+		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/"] })
+		const pages = createDemoPages(router)
 		const ids = new Set<string>()
 
-		expect(pages.length).toBeGreaterThanOrEqual(15)
+		expect(pages.length).toBeGreaterThanOrEqual(19)
 
 		for (const page of pages) {
 			expect(page.id.trim().length).toBeGreaterThan(0)
@@ -55,6 +57,20 @@ describe("Biru UI Demo", () => {
 			expect(page.description.trim().length).toBeGreaterThan(0)
 			expect(page.icon.trim().length).toBeGreaterThan(0)
 
+			expect(page.example).toBeDefined()
+			if (typeof page.example === "string") {
+				expect(page.example.trim().length).toBeGreaterThan(0)
+			}
+			else if (Array.isArray(page.example)) {
+				expect(page.example.length).toBeGreaterThan(0)
+				for (const snippet of page.example) {
+					expect(snippet.code.trim().length).toBeGreaterThan(0)
+				}
+			}
+			else {
+				expect(page.example!.code.trim().length).toBeGreaterThan(0)
+			}
+
 			if (page.id !== "overview") {
 				expect(page.options).toBeDefined()
 				expect(page.options!.length).toBeGreaterThan(0)
@@ -65,27 +81,31 @@ describe("Biru UI Demo", () => {
 				}
 			}
 
-			const comp = page.render()
+			const comp = page.render(router)
 			const el = comp.element() as unknown as MockElement
 			expect(el.tagName).toBe("DIV")
 			comp.remove()
 		}
 
-		// Overview page contains clickable Explore buttons that navigate
-		const overviewComp = pages[0]!.render()
+		// Overview page contains Explore BrLinkButtons wired to the router
+		const overviewComp = pages[0]!.render(router)
 		const overviewEl = overviewComp.element() as unknown as MockElement
-		const exploreBtn = findFirst(
+		const exploreLink = findFirst(
 			overviewEl,
-			el => el.tagName === "BUTTON" && el.textContent.includes("Explore")
+			el => el.tagName === "A" && el.textContent.includes("Explore")
 		)
-		expect(exploreBtn).toBeDefined()
-		exploreBtn!.dispatchEvent({ type: "click" })
-		expect(navigated.length).toBe(1)
+		expect(exploreLink).toBeDefined()
+		const targetHref = exploreLink!.getAttribute("href")
+		expect(targetHref).toBeTruthy()
+		exploreLink!.dispatchEvent({ type: "click" })
+		expect(router.pathname.value).toBe(targetHref)
+
 		overviewComp.remove()
+		router.destroy()
 	})
 
 	it("mounts sidebar, topbar, active page, options table, and Prev/Next navigation", () => {
-		const app = createDemoApp({ initialPage: "overview", syncHash: false })
+		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
 
@@ -100,18 +120,31 @@ describe("Biru UI Demo", () => {
 		const heading = findFirst(main!, el => el.tagName === "H1")
 		expect(heading?.textContent).toBe("Overview")
 
+		const overviewBlock = findFirst(
+			main!,
+			el => el.getAttribute("data-demo") === "code-block"
+		)
+		expect(overviewBlock).toBeDefined()
+		const overviewCode = findFirst(
+			overviewBlock!,
+			el => el.tagName === "CODE"
+		)
+		expect(overviewCode?.textContent).toContain("new BrButton")
+
 		const activeNav = findFirst(
 			sidebar!,
-			el => el.tagName === "BUTTON" && el.getAttribute("aria-current") === "page"
+			el => el.tagName === "A" && el.getAttribute("aria-current") === "page"
 		)
 		expect(activeNav?.textContent).toBe("Overview")
+		expect(activeNav?.getAttribute("href")).toBe("/")
 
-		// Click Button item in left sidebar
+		// Click Button link in left sidebar
 		const buttonNav = findFirst(
 			sidebar!,
-			el => el.tagName === "BUTTON" && el.textContent === "Button"
+			el => el.tagName === "A" && el.textContent === "Button"
 		)
 		expect(buttonNav).toBeDefined()
+		expect(buttonNav!.getAttribute("href")).toBe("/button")
 		buttonNav!.dispatchEvent({ type: "click" })
 
 		const nextHeading = findFirst(main!, el => el.tagName === "H1")
@@ -127,31 +160,42 @@ describe("Biru UI Demo", () => {
 		expect(optionsTable!.textContent).toContain("variant")
 		expect(optionsTable!.textContent).toContain("disabled")
 
-		// Navigate forward via footer Next button ("Link")
-		const footer = findFirst(main!, el => el.getAttribute("data-demo") === "page-footer")
-		const nextBtn = findFirst(
-			footer!,
-			el => el.tagName === "BUTTON" && el.textContent === "Link"
+		const codeBlock = findFirst(
+			main!,
+			el => el.getAttribute("data-demo") === "code-block"
 		)
-		expect(nextBtn).toBeDefined()
-		nextBtn!.dispatchEvent({ type: "click" })
+		expect(codeBlock).toBeDefined()
+		const preEl = findFirst(codeBlock!, el => el.tagName === "PRE")
+		const codeEl = preEl ? findFirst(preEl, el => el.tagName === "CODE") : undefined
+		expect(codeEl?.textContent).toContain("BrButton.Variant.Filled")
+
+		// Navigate forward via footer Next link ("Link")
+		const footer = findFirst(main!, el => el.getAttribute("data-demo") === "page-footer")
+		const nextLink = findFirst(
+			footer!,
+			el => el.tagName === "A" && el.textContent === "Link"
+		)
+		expect(nextLink).toBeDefined()
+		expect(nextLink!.getAttribute("href")).toBe("/link")
+		nextLink!.dispatchEvent({ type: "click" })
 		expect(findFirst(main!, el => el.tagName === "H1")?.textContent).toBe("Link")
 
-		// Navigate back via footer Prev button ("Button")
+		// Navigate back via footer Prev link ("Button")
 		const footer2 = findFirst(main!, el => el.getAttribute("data-demo") === "page-footer")
-		const prevBtn = findFirst(
+		const prevLink = findFirst(
 			footer2!,
-			el => el.tagName === "BUTTON" && el.textContent === "Button"
+			el => el.tagName === "A" && el.textContent === "Button"
 		)
-		expect(prevBtn).toBeDefined()
-		prevBtn!.dispatchEvent({ type: "click" })
+		expect(prevLink).toBeDefined()
+		expect(prevLink!.getAttribute("href")).toBe("/button")
+		prevLink!.dispatchEvent({ type: "click" })
 		expect(findFirst(main!, el => el.tagName === "H1")?.textContent).toBe("Button")
 
 		app.remove()
 	})
 
 	it("opens mobile BrDrawer from topbar, navigates, closes, and reopens cleanly", () => {
-		const app = createDemoApp({ initialPage: "overview", syncHash: false })
+		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
 
@@ -174,9 +218,10 @@ describe("Biru UI Demo", () => {
 		// Click Slider inside drawer navigation
 		const sliderNav = findFirst(
 			drawerEl!,
-			el => el.tagName === "BUTTON" && el.textContent === "Slider"
+			el => el.tagName === "A" && el.textContent === "Slider"
 		)
 		expect(sliderNav).toBeDefined()
+		expect(sliderNav!.getAttribute("href")).toBe("/slider")
 		sliderNav!.dispatchEvent({ type: "click" })
 
 		expect(drawerEl!.open).toBe(false)
@@ -185,22 +230,68 @@ describe("Biru UI Demo", () => {
 		const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")
 		expect(findFirst(main!, el => el.tagName === "H1")?.textContent).toBe("Slider")
 
-		// Reopen drawer a second time and verify nav is still intact
+		// Reopen drawer a second time and verify active nav state is intact
 		menuBtn!.dispatchEvent({ type: "click" })
 		const reopenedDrawer = findFirst(body, el => el.classList.contains("br:drawer"))
 		expect(reopenedDrawer).toBeDefined()
 		expect(reopenedDrawer!.open).toBe(true)
 		const activeDrawerNav = findFirst(
 			reopenedDrawer!,
-			el => el.tagName === "BUTTON" && el.getAttribute("aria-current") === "page"
+			el => el.tagName === "A" && el.getAttribute("aria-current") === "page"
 		)
 		expect(activeDrawerNav?.textContent).toBe("Slider")
 
 		app.remove()
 	})
 
+	it("supports browser history Back/Forward, document.title, and 404 fallback", () => {
+		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/"] })
+		const app = createDemoApp({ router })
+		const shell = app.element() as unknown as MockElement
+		document.body.append(shell as unknown as Node)
+
+		const topbar = findFirst(shell, el => el.getAttribute("data-demo") === "topbar")!
+		const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")!
+		const topbarBadge = () => {
+			const codes = findAll(topbar, el => el.tagName === "CODE")
+			return codes[codes.length - 1]?.textContent
+		}
+
+		expect(document.title).toBe("Overview · Biru UI")
+		expect(topbarBadge()).toBe("Overview")
+
+		router.navigate("/dialog")
+		expect(findFirst(main, el => el.tagName === "H1")?.textContent).toBe("Dialog")
+		expect(document.title).toBe("Dialog · Biru UI")
+
+		router.back()
+		expect(findFirst(main, el => el.tagName === "H1")?.textContent).toBe("Overview")
+		expect(document.title).toBe("Overview · Biru UI")
+
+		router.forward()
+		expect(findFirst(main, el => el.tagName === "H1")?.textContent).toBe("Dialog")
+
+		// Unknown path renders 404 view with Back to Overview link
+		router.navigate("/does-not-exist")
+		expect(findFirst(main, el => el.tagName === "H1")?.textContent).toBe("Page Not Found")
+		expect(document.title).toBe("Page Not Found · Biru UI")
+		expect(topbarBadge()).toBe("Not Found")
+
+		const backHome = findFirst(
+			main,
+			el => el.tagName === "A" && el.textContent === "Back to Overview"
+		)
+		expect(backHome).toBeDefined()
+		backHome!.dispatchEvent({ type: "click" })
+		expect(router.pathname.value).toBe("/")
+		expect(findFirst(main, el => el.tagName === "H1")?.textContent).toBe("Overview")
+
+		app.remove()
+		router.destroy()
+	})
+
 	it("updates root data-theme and data-animation attributes from sidebar controls", () => {
-		const app = createDemoApp({ initialPage: "overview", syncHash: false })
+		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
 
@@ -241,7 +332,7 @@ describe("Biru UI Demo", () => {
 	})
 
 	it("increments button counter after toggling Leading icon without recreating text nodes", () => {
-		const app = createDemoApp({ initialPage: "button", syncHash: false })
+		const app = createDemoApp({ initialPage: "button", syncUrl: false })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
 
@@ -278,6 +369,155 @@ describe("Biru UI Demo", () => {
 		finally {
 			document.createTextNode = origCreateTextNode
 			app.remove()
+		}
+	})
+
+	it("supports interactive Fragment, BrIf, BrFor, and Router & Views demo playgrounds", () => {
+		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/fragment"] })
+		const app = createDemoApp({ router })
+		const shell = app.element() as unknown as MockElement
+		document.body.append(shell as unknown as Node)
+		const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")!
+
+		// 1. BrFragment playground
+		const stageFrag = findFirst(main, el => el.getAttribute("data-demo") === "stage")!
+		expect(stageFrag.textContent).toContain("BeforeAlphaSlot #1Chip 1After")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Add chip")!
+			.dispatchEvent({ type: "click" })
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Swap reactive slot")!
+			.dispatchEvent({ type: "click" })
+		expect(stageFrag.textContent).toContain("Chip 2")
+		expect(stageFrag.textContent).toContain("Slot #2")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Clear (undefined)")!
+			.dispatchEvent({ type: "click" })
+		expect(stageFrag.textContent).toBe("BeforeAfter")
+
+		// 2. BrIf playground
+		router.navigate("/if")
+		const statusIf = findFirst(main, el => el.getAttribute("data-demo") === "status")!
+		expect(statusIf.textContent).toContain("mounts=1")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Bob (Editor)")!
+			.dispatchEvent({ type: "click" })
+		expect(statusIf.textContent).toContain("Bob (Editor)")
+		expect(statusIf.textContent).toContain("mounts=1")
+
+		const keyedSwitch = findFirst(
+			main,
+			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-if-keyed"
+		)!
+		keyedSwitch.checked = true
+		keyedSwitch.dispatchEvent({ type: "change" })
+		expect(statusIf.textContent).toContain("mounts=2")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Alice (Admin)")!
+			.dispatchEvent({ type: "click" })
+		expect(statusIf.textContent).toContain("mounts=3")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Signed out")!
+			.dispatchEvent({ type: "click" })
+		expect(main.textContent).toContain("Signed out (fallback branch active).")
+
+		// 3. BrFor playground
+		router.navigate("/for")
+		const statusFor = findFirst(main, el => el.getAttribute("data-demo") === "status")!
+		expect(statusFor.textContent).toBe("items=3 • total row mounts=3")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Append")!
+			.dispatchEvent({ type: "click" })
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Reverse")!
+			.dispatchEvent({ type: "click" })
+		expect(statusFor.textContent).toBe("items=4 • total row mounts=4")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Clear (fallback)")!
+			.dispatchEvent({ type: "click" })
+		expect(main.textContent).toContain("List is empty (fallback mounted).")
+
+		// 4. Router & Views embedded mini-router playground
+		router.navigate("/router")
+		const routerBlocks = findAll(main, el => el.getAttribute("data-demo") === "code-block")
+		expect(routerBlocks.length).toBe(2)
+		const miniOutlet = findFirst(main, el => el.getAttribute("data-demo") === "mini-outlet")!
+		expect(miniOutlet.textContent).toContain("Matched /home.")
+
+		findFirst(main, el => el.tagName === "A" && el.textContent === "/home?id=10#abc")!
+			.dispatchEvent({ type: "click" })
+		expect(miniOutlet.textContent).toContain("Nested BrView(\"?id=10\") active")
+		expect(miniOutlet.textContent).toContain("Nested BrView(\"#abc\") active")
+
+		findFirst(main, el => el.tagName === "A" && el.textContent === "/users/new")!
+			.dispatchEvent({ type: "click" })
+		expect(miniOutlet.textContent).toContain("Static /users/new outranks /users/:id")
+
+		findFirst(main, el => el.tagName === "A" && el.textContent === "/users/42")!
+			.dispatchEvent({ type: "click" })
+		expect(miniOutlet.textContent).toContain("Param id=42")
+
+		findFirst(main, el => el.tagName === "A" && el.textContent === "/users/99")!
+			.dispatchEvent({ type: "click" })
+		expect(miniOutlet.textContent).toContain("Param id=99 (view mount #1)")
+
+		findFirst(main, el => el.tagName === "A" && el.textContent === "/old (redirect)")!
+			.dispatchEvent({ type: "click" })
+		expect(miniOutlet.textContent).toContain("Matched /home.")
+
+		const debugSwitch = findFirst(
+			main,
+			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-router-debug"
+		)!
+		debugSwitch.checked = true
+		debugSwitch.dispatchEvent({ type: "change" })
+		expect(miniOutlet.textContent).toContain("Additive standalone BrView(\"?debug\") mounted!")
+
+		app.remove()
+		router.destroy()
+	})
+
+	it("copies implementation example code to clipboard and cleans up timer on remove", async () => {
+		vi.useFakeTimers()
+		const writeText = vi.fn(() => Promise.resolve())
+		vi.stubGlobal("navigator", {
+			clipboard: { writeText },
+		})
+
+		const app = createDemoApp({ initialPage: "button", syncUrl: false })
+		try {
+			const shell = app.element() as unknown as MockElement
+			document.body.append(shell as unknown as Node)
+
+			const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")!
+			const codeBlock = findFirst(main, el => el.getAttribute("data-demo") === "code-block")!
+			const codeEl = findFirst(
+				findFirst(codeBlock, el => el.tagName === "PRE")!,
+				el => el.tagName === "CODE"
+			)!
+			const copyBtn = findFirst(codeBlock, el => el.tagName === "BUTTON")!
+
+			expect(copyBtn.textContent).toBe("Copy")
+			copyBtn.dispatchEvent({ type: "click" })
+			await Promise.resolve()
+
+			expect(writeText).toHaveBeenCalledTimes(1)
+			expect(writeText).toHaveBeenCalledWith(codeEl.textContent)
+			expect(copyBtn.textContent).toBe("Copied")
+
+			vi.advanceTimersByTime(1800)
+			expect(copyBtn.textContent).toBe("Copy")
+
+			// Verify pending reset timer clears cleanly when page unmounts
+			copyBtn.dispatchEvent({ type: "click" })
+			await Promise.resolve()
+			expect(copyBtn.textContent).toBe("Copied")
+
+			app.remove()
+			vi.advanceTimersByTime(1800)
+		}
+		finally {
+			app.remove()
+			vi.unstubAllGlobals()
+			vi.useRealTimers()
 		}
 	})
 })

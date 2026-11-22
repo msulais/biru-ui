@@ -19,6 +19,26 @@ export const linkPage: DemoPage = {
 	icon: AddLink,
 	description: 'Reactive <a> anchor primitive with hover/active transitions and '
 		+ 'automatic muted styling when href is omitted.',
+	example: [
+		"import { BrRouter } from './router'",
+		"import { BrLink } from './components/link'",
+		"import { BrText } from './components/text'",
+		'',
+		'const router = new BrRouter()',
+		'',
+		"const docsLink = new BrLink([new BrText('Documentation')], {",
+		"\thref: 'https://example.com',",
+		'\ttarget: BrLink.Target.Blank,',
+		"\trel: 'noopener noreferrer',",
+		'})',
+		'',
+		"const spaLink = new BrLink([new BrText('Buttons')], {",
+		'\trouter,',
+		"\thref: '/button',",
+		'})',
+		'',
+		'document.body.append(docsLink.element(), spaLink.element())',
+	].join('\n'),
 	options: [
 		{
 			name: 'href',
@@ -40,14 +60,37 @@ export const linkPage: DemoPage = {
 			type: 'OptionalStateData<boolean | string>',
 			description: 'Marks link for download (boolean true or suggested filename string).',
 		},
+		{
+			name: 'router',
+			type: 'BrRouter | boolean',
+			description: 'Enables SPA click interception, resolved hrefs, and active aria-current sync.',
+		},
+		{
+			name: 'replace',
+			type: 'boolean',
+			defaultValue: 'false',
+			description: 'Replaces current history entry instead of pushing on SPA clicks.',
+		},
+		{
+			name: 'exact',
+			type: 'boolean',
+			defaultValue: 'true',
+			description: 'Requires exact path match for aria-current; false matches path prefixes.',
+		},
+		{
+			name: 'ariaCurrent',
+			type: 'string | false',
+			defaultValue: 'page',
+			description: 'Attribute value applied to aria-current while active (false disables it).',
+		},
 	],
-	render: () => {
+	render: (router) => {
 		const hasHref = new State(true)
 		const blankTarget = new State(false)
 		const download = new State(false)
 
 		const hrefState = State.merge<string | undefined>(() => (
-			hasHref.value ? '#overview' : undefined
+			hasHref.value ? '/' : undefined
 		))
 		const targetState = State.merge<_Target>(() => (
 			blankTarget.value ? BrLink.Target.Blank : BrLink.Target.Self
@@ -63,6 +106,7 @@ export const linkPage: DemoPage = {
 		optBlank.subscribe(v => v && blankTarget.set(true))
 
 		const link = new BrLink([new BrText('Explore Biru UI Overview')], {
+			router,
 			href: hrefState,
 			target: targetState,
 			rel: relState,

@@ -63,6 +63,28 @@ export const iconPage: DemoPage = {
 	icon: StarShine,
 	description: 'Tree-shakeable 16x16 SVG icon component accepting named path constants '
 		+ 'from src/enums/icons.enum.ts or custom reactive SVG path data.',
+	example: [
+		"import { StarShine } from './enums/icons.enum'",
+		"import { Colors } from './enums/css-variables'",
+		"import { State } from './utils/state'",
+		"import { BrIcon } from './components/icon'",
+		'',
+		'const highlighted = new State(true)',
+		'',
+		'const star = new BrIcon(StarShine, {',
+		'\tstyle: {',
+		"\t\twidth: '2rem',",
+		"\t\theight: '2rem',",
+		'\t\tfill: State.merge(() => (',
+		'\t\t\thighlighted.value',
+		'\t\t\t\t? `rgb(${Colors.Accent})`',
+		'\t\t\t\t: `rgb(${Colors.OnSurface})`',
+		'\t\t)),',
+		'\t},',
+		'})',
+		'',
+		'document.body.append(star.element())',
+	].join('\n'),
 	options: [
 		{
 			name: 'icon',

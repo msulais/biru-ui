@@ -28,6 +28,21 @@ export const headingPage: DemoPage = {
 	icon: Description,
 	description: 'Semantic <h1>–<h6> heading component with reactive children and '
 		+ 'typography scale presets mapped from --g-font-size-xxl down to --g-font-size-m.',
+	example: [
+		"import { State } from './utils/state'",
+		"import { BrHeading } from './components/heading'",
+		"import { BrText } from './components/text'",
+		'',
+		"const title = new State('Biru UI')",
+		'const heading = new BrHeading([new BrText(title)], {',
+		'\tlevel: BrHeading.Level.H2,',
+		'\tstyle: {',
+		"\t\t'letter-spacing': '-0.02em',",
+		'\t},',
+		'})',
+		'',
+		'document.body.append(heading.element())',
+	].join('\n'),
 	options: [
 		{
 			name: 'level',

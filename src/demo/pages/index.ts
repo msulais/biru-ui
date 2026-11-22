@@ -1,16 +1,21 @@
+import type { BrRouter } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
 import { buttonPage } from './button'
 import { checkboxPage } from './checkbox'
 import { dialogPage } from './dialog'
 import { drawerPage } from './drawer'
+import { forPage } from './for'
+import { fragmentPage } from './fragment'
 import { headingPage } from './heading'
 import { iconPage } from './icon'
+import { ifPage } from './if'
 import { linkButtonPage } from './link-button'
 import { linkPage } from './link'
 import { createOverviewPage } from './overview'
 import { paragraphPage } from './paragraph'
 import { popoverPage } from './popover'
 import { radioButtonPage } from './radio-button'
+import { routerPage } from './router'
 import { sliderPage } from './slider'
 import { switchPage } from './switch'
 import { textSpanPage } from './text-span'
@@ -22,12 +27,14 @@ export const DEMO_CATEGORIES: readonly DemoCategory[] = [
 	'Actions',
 	'Form Controls',
 	'Overlays',
+	'Control Flow',
+	'Routing',
 ] as const
 
-/** Builds the complete ordered list of demo pages wired to `onNavigate`. */
-export function createDemoPages(onNavigate: (id: string) => void): DemoPage[] {
+/** Builds the complete ordered list of demo pages wired to `router`. */
+export function createDemoPages(router?: BrRouter): DemoPage[] {
 	let pages: DemoPage[] = []
-	const overview = createOverviewPage(() => pages, onNavigate)
+	const overview = createOverviewPage(() => pages, router)
 	pages = [
 		overview,
 		headingPage,
@@ -44,6 +51,10 @@ export function createDemoPages(onNavigate: (id: string) => void): DemoPage[] {
 		popoverPage,
 		dialogPage,
 		drawerPage,
+		fragmentPage,
+		ifPage,
+		forPage,
+		routerPage,
 	]
 	return pages
 }

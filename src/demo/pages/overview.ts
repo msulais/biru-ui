@@ -1,8 +1,9 @@
+import type { BrRouter } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
 import { ChevronRight, Home } from '../../enums/icons.enum'
-import { BrButton } from '../../components/button'
 import { BrHeading } from '../../components/heading'
 import { BrIcon } from '../../components/icon'
+import { BrLinkButton } from '../../components/link-button'
 import { BrParagraph } from '../../components/paragraph'
 import { BrText } from '../../components/text'
 import { codeTag, el, sectionBlock } from '../helpers'
@@ -12,12 +13,14 @@ const COMPONENT_CATEGORIES: DemoCategory[] = [
 	'Actions',
 	'Form Controls',
 	'Overlays',
+	'Control Flow',
+	'Routing',
 ]
 
 /** Creates the overview landing page displaying categorized component directory cards. */
 export function createOverviewPage(
 	getPages: () => DemoPage[],
-	onNavigate: (id: string) => void
+	router?: BrRouter
 ): DemoPage {
 	return {
 		id: 'overview',
@@ -27,6 +30,30 @@ export function createOverviewPage(
 		icon: Home,
 		description: 'Lightweight, zero-VDOM reactive UI primitives built with vanilla '
 			+ 'TypeScript, native DOM APIs, fine-grained State bindings, and SCSS design tokens.',
+		example: {
+			title: 'Quick Start · src/main.ts',
+			code: [
+				"import './styles/variables.scss'",
+				"import './styles/global.scss'",
+				"import { State } from './utils/state'",
+				"import { BrButton } from './components/button'",
+				"import { BrText } from './components/text'",
+				'',
+				'const count = new State(0)',
+				'const label = State.merge(() => `Count: ${count.value}`)',
+				'',
+				'const btn = new BrButton([new BrText(label)], {',
+				'\tvariant: [BrButton.Variant.Filled],',
+				'\tsize: BrButton.Size.Medium,',
+				'\tevents: {',
+				'\t\tclick: () => count.set(v => v + 1),',
+				'\t},',
+				'})',
+				'',
+				"const root = document.querySelector('#app') ?? document.body",
+				'root.append(btn.element())',
+			].join('\n'),
+		},
 		render: () => {
 			const pages = getPages().filter(p => p.id !== 'overview')
 			const sections = COMPONENT_CATEGORIES.map(cat => {
@@ -48,15 +75,14 @@ export function createOverviewPage(
 						}),
 						new BrParagraph([new BrText(page.description)]),
 						el('div', [
-							new BrButton([
+							new BrLinkButton([
 								new BrText('Explore'),
 								new BrIcon(ChevronRight),
 							], {
-								variant: [BrButton.Variant.Tonal, BrButton.Variant.Colored],
-								size: BrButton.Size.Small,
-								events: {
-									click: () => onNavigate(page.id),
-								},
+								router,
+								href: `/${page.id}`,
+								variant: [BrLinkButton.Variant.Tonal, BrLinkButton.Variant.Colored],
+								size: BrLinkButton.Size.Small,
 							}),
 						], {
 							attrs: { 'data-demo': 'card-actions' },
@@ -74,10 +100,11 @@ export function createOverviewPage(
 			return el('div', [
 				el('div', [
 					el('div', [
-						codeTag(`${pages.length} Components`),
+						codeTag(`${pages.length} Primitives`),
 						codeTag('State / Effect / Batch'),
+						codeTag('BrFragment / BrIf / BrFor'),
+						codeTag('BrRouter / BrView / BrViews'),
 						codeTag('Light / Dark / System'),
-						codeTag('Responsive BrDrawer'),
 					], {
 						attrs: { 'data-demo': 'pill-row' },
 					}),

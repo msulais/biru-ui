@@ -26,6 +26,25 @@ export const sliderPage: DemoPage = {
 	icon: SwapVert,
 	description: 'Styled <input type="range"> slider with a hollow-ring thumb, '
 		+ 'split active/inactive track, step snapping, and reactive min/max/step bounds.',
+	example: [
+		"import { State } from './utils/state'",
+		"import { BrSlider } from './components/slider'",
+		'',
+		'const volume = new State(45)',
+		'',
+		'const slider = new BrSlider({',
+		"\tname: 'volume',",
+		'\tmin: 0,',
+		'\tmax: 100,',
+		'\tstep: 5,',
+		'\tvalue: volume,',
+		"\tariaLabel: 'Volume',",
+		'\tariaValueText: State.merge(() => `${volume.value}%`),',
+		'})',
+		'',
+		'document.body.append(slider.element())',
+		'// Imperative stepping: slider.stepUp()',
+	].join('\n'),
 	options: [
 		{
 			name: 'value',

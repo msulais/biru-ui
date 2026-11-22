@@ -1,3 +1,4 @@
+import type { BrHistoryAction, BrLocation } from '../router'
 import type { DemoPage } from './types'
 import {
 	ChevronLeft,
@@ -7,15 +8,17 @@ import {
 	Palette,
 } from '../enums/icons.enum'
 import { State } from '../utils/state'
+import { BrRouter, BrView, BrViews, createMediaQuery } from '../router'
 import { BrButton } from '../components/button'
 import { BrComponent } from '../components/component'
 import { BrDrawer } from '../components/drawer'
 import { BrHeading } from '../components/heading'
 import { BrIcon } from '../components/icon'
+import { BrLinkButton } from '../components/link-button'
 import { BrParagraph } from '../components/paragraph'
 import { BrSwitch } from '../components/switch'
 import { BrText } from '../components/text'
-import { codeTag, el, optionsSection } from './helpers'
+import { codeTag, el, exampleSection, optionsSection } from './helpers'
 import { createDemoPages, DEMO_CATEGORIES } from './pages'
 import './demo.scss'
 
@@ -30,7 +33,13 @@ const THEME_MODES: { label: string, value: _ThemeMode }[] = [
 /** Configuration options for `createDemoApp()`. */
 export type DemoAppOptions = {
 	initialPage?: string
-	syncHash   ?: boolean
+	syncUrl    ?: boolean
+	router     ?: BrRouter
+}
+
+/** Maps a demo page ID to its clean router pathname. */
+export function demoPagePath(id: string): string {
+	return id === 'overview' ? '/' : `/${id}`
 }
 
 function _readInitialTheme(): _ThemeMode {
@@ -51,53 +60,66 @@ function _readInitialAnimations(): boolean {
 	return raw !== 'off'
 }
 
-function _readHashPageId(): string | undefined {
-	if (typeof window === 'undefined' || !window.location?.hash) {
-		return undefined
-	}
-
-	const trimmed = window.location.hash.replace(/^#/, '').trim()
-	return trimmed || undefined
+function _isPrimaryNavClick(ev: MouseEvent): boolean {
+	return (ev.button === undefined || ev.button === 0)
+		&& !ev.metaKey
+		&& !ev.ctrlKey
+		&& !ev.shiftKey
+		&& !ev.altKey
 }
 
 /**
- * Builds the responsive Biru UI component showcase shell featuring a persistent
- * desktop sidebar, mobile `BrDrawer` navigation, theme/motion controls, and
- * organized component pages with descriptions, interactive playgrounds, and options.
+ * Builds the responsive Biru UI component showcase shell powered by `BrRouter`,
+ * `BrViews`, `BrView`, `BrLinkButton`, and `createMediaQuery`.
  */
 export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElement> {
 	const theme = new State<_ThemeMode>(_readInitialTheme())
 	const animationsEnabled = new State<boolean>(_readInitialAnimations())
 	const drawerOpen = new State<boolean>(false)
 
-	let pages: DemoPage[] = []
-	const resolvePage = (id?: string): DemoPage => (
-		pages.find(p => p.id === id) ?? pages[0]!
-	)
+	let mainElRef: HTMLElement | undefined
+	const handleScroll = (_loc: BrLocation, action: BrHistoryAction): void => {
+		if (action !== 'push') {
+			return
+		}
 
-	const activePageId = new State<string>('overview')
-	const navigateTo = (id: string): void => {
-		const target = resolvePage(id)
-		activePageId.set(target.id)
-		if (
-			options?.syncHash !== false
-			&& typeof window !== 'undefined'
-			&& window.location
-		) {
-			const nextHash = `#${target.id}`
-			if (window.location.hash !== nextHash) {
-				if (typeof window.history?.replaceState === 'function') {
-					window.history.replaceState(null, '', nextHash)
-				}
-				else {
-					window.location.hash = target.id
-				}
-			}
+		if (mainElRef && typeof mainElRef.scrollTo === 'function') {
+			mainElRef.scrollTo(0, 0)
+		}
+
+		if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+			window.scrollTo(0, 0)
 		}
 	}
 
-	pages = createDemoPages(navigateTo)
-	activePageId.set(resolvePage(options?.initialPage ?? _readHashPageId()).id)
+	const hasBrowser = typeof window !== 'undefined' && Boolean(window.location)
+	let router: BrRouter
+	let ownsRouter = false
+
+	if (options?.router) {
+		router = options.router
+	}
+	else if (options?.syncUrl === false || !hasBrowser) {
+		ownsRouter = true
+		router = new BrRouter({
+			mode: BrRouter.Mode.Memory,
+			initialEntries: [demoPagePath(options?.initialPage ?? 'overview')],
+			scroll: handleScroll,
+		})
+	}
+	else {
+		ownsRouter = true
+		router = new BrRouter({
+			mode: BrRouter.Mode.Browser,
+			base: import.meta.env?.BASE_URL,
+			scroll: handleScroll,
+		})
+		if (options?.initialPage) {
+			router.navigate(demoPagePath(options.initialPage), { replace: true })
+		}
+	}
+
+	const pages = createDemoPages(router)
 
 	const createBrand = () => el('div', [
 		new BrIcon(Palette),
@@ -115,27 +137,24 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					return undefined
 				}
 
-				const buttons = catPages.map(page => (
-					new BrButton([
+				const links = catPages.map(page => (
+					new BrLinkButton([
 						new BrIcon(page.icon),
 						new BrText(page.title),
 					], {
-						variant: [BrButton.Variant.Transparent],
-						size: BrButton.Size.Medium,
-						effect: (ref) => {
-							if (activePageId.value === page.id) {
-								ref.setAttribute('aria-current', 'page')
+						router,
+						href: demoPagePath(page.id),
+						variant: [BrLinkButton.Variant.Transparent],
+						size: BrLinkButton.Size.Medium,
+						events: onSelect
+							? {
+								click: (ev) => {
+									if (_isPrimaryNavClick(ev)) {
+										onSelect()
+									}
+								},
 							}
-							else {
-								ref.removeAttribute('aria-current')
-							}
-						},
-						events: {
-							click: () => {
-								navigateTo(page.id)
-								onSelect?.()
-							},
-						},
+							: undefined,
 					})
 				))
 
@@ -143,7 +162,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					el('div', [new BrText(category)], {
 						attrs: { 'data-demo': 'nav-label' },
 					}),
-					el('div', buttons, {
+					el('div', links, {
 						attrs: { 'data-demo': 'nav-list' },
 					}),
 				], {
@@ -235,10 +254,20 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		},
 	})
 
+	const activePageTitle = State.merge(() => {
+		const path = router.pathname.value
+		const found = pages.find(p => (
+			p.id === 'overview'
+				? path === '/' || path === '/overview'
+				: path === demoPagePath(p.id)
+		))
+		return found ? found.title : 'Not Found'
+	})
+
 	const topbar = el('header', [
 		menuButton,
 		createBrand(),
-		codeTag(State.merge(() => resolvePage(activePageId.value).title)),
+		codeTag(activePageTitle),
 	], {
 		attrs: { 'data-demo': 'topbar' },
 	})
@@ -251,10 +280,6 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		createSidebarFooter('desktop'),
 	], {
 		attrs: { 'data-demo': 'sidebar' },
-	})
-
-	const mainHost = el('main', [], {
-		attrs: { 'data-demo': 'main' },
 	})
 
 	const buildPageView = (page: DemoPage): BrComponent<HTMLElement> => {
@@ -279,8 +304,12 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			], {
 				attrs: { 'data-demo': 'page-header' },
 			}),
-			page.render(),
+			page.render(router),
 		]
+
+		if (page.example && (!Array.isArray(page.example) || page.example.length > 0)) {
+			articleChildren.push(exampleSection(page.example))
+		}
 
 		if (page.options && page.options.length > 0) {
 			articleChildren.push(optionsSection(page.options))
@@ -288,24 +317,26 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 		const footerChildren: BrComponent<any>[] = [
 			prevPage
-				? new BrButton([
+				? new BrLinkButton([
 					new BrIcon(ChevronLeft),
 					new BrText(prevPage.title),
 				], {
-					variant: [BrButton.Variant.Outlined],
-					events: { click: () => navigateTo(prevPage.id) },
+					router,
+					href: demoPagePath(prevPage.id),
+					variant: [BrLinkButton.Variant.Outlined],
 				})
 				: el('span'),
 		]
 
 		if (nextPage) {
 			footerChildren.push(
-				new BrButton([
+				new BrLinkButton([
 					new BrText(nextPage.title),
 					new BrIcon(ChevronRight),
 				], {
-					variant: [BrButton.Variant.Tonal],
-					events: { click: () => navigateTo(nextPage.id) },
+					router,
+					href: demoPagePath(nextPage.id),
+					variant: [BrLinkButton.Variant.Tonal],
 				})
 			)
 		}
@@ -321,6 +352,59 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		})
 	}
 
+	const buildNotFoundView = (): BrComponent<HTMLElement> => (
+		el('article', [
+			el('header', [
+				el('div', [
+					el('span', [new BrText('Routing')], {
+						attrs: { 'data-demo': 'category-badge' },
+					}),
+					codeTag('404'),
+				], {
+					attrs: { 'data-demo': 'page-meta' },
+				}),
+				new BrHeading([new BrText('Page Not Found')], { level: BrHeading.Level.H1 }),
+				new BrParagraph([
+					new BrText(State.merge(() => `No demo page matches "${router.pathname.value}".`)),
+				]),
+			], {
+				attrs: { 'data-demo': 'page-header' },
+			}),
+			el('div', [
+				new BrLinkButton([
+					new BrIcon(ChevronLeft),
+					new BrText('Back to Overview'),
+				], {
+					router,
+					href: '/',
+					variant: [BrLinkButton.Variant.Filled],
+				}),
+			]),
+		], {
+			attrs: { 'data-demo': 'page' },
+		})
+	)
+
+	const pageViews = pages.map(page => (
+		new BrView(
+			page.id === 'overview'
+				? { path: ['/', '/overview'] }
+				: demoPagePath(page.id),
+			() => [buildPageView(page)],
+			{
+				title: `${page.title} · Biru UI`,
+			}
+		)
+	))
+	const notFoundView = new BrView('*', () => [buildNotFoundView()], {
+		title: 'Page Not Found · Biru UI',
+	})
+
+	const mainViews = new BrViews([...pageViews, notFoundView], { router })
+	const mainHost = el('main', [mainViews], {
+		attrs: { 'data-demo': 'main' },
+	})
+
 	const shell = el('div', [
 		topbar,
 		desktopSidebar,
@@ -329,11 +413,11 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		className: 'demo:shell',
 	})
 
-	let activePageComponent: BrComponent<HTMLElement> | undefined
+	const isDesktop = createMediaQuery('(min-width: 48rem)')
 	let cleanups: (() => void)[] = []
 
 	shell.onCreate(() => {
-		const mainEl = mainHost.element()
+		mainElRef = mainHost.element()
 
 		const stopTokens = State.effect(() => {
 			if (typeof document !== 'undefined' && document.documentElement?.setAttribute) {
@@ -346,51 +430,21 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		})
 		cleanups.push(stopTokens)
 
-		const renderActivePage = (id: string) => {
-			activePageComponent?.remove()
-			const page = resolvePage(id)
-			activePageComponent = buildPageView(page)
-			mainEl.replaceChildren(activePageComponent.element())
-			if (typeof mainEl.scrollTo === 'function') {
-				mainEl.scrollTo(0, 0)
+		cleanups.push(isDesktop.subscribe((matches) => {
+			if (matches && mobileDrawer.isOpen) {
+				mobileDrawer.close()
 			}
-		}
-
-		cleanups.push(activePageId.subscribe(renderActivePage, true))
-
-		if (
-			options?.syncHash !== false
-			&& typeof window !== 'undefined'
-			&& typeof window.addEventListener === 'function'
-		) {
-			const onHashChange = () => {
-				const hashId = _readHashPageId()
-				if (hashId) {
-					activePageId.set(resolvePage(hashId).id)
-				}
-			}
-			window.addEventListener('hashchange', onHashChange)
-			cleanups.push(() => window.removeEventListener('hashchange', onHashChange))
-		}
-
-		if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-			const media = window.matchMedia('(min-width: 48rem)')
-			const onMediaChange = (ev: MediaQueryListEvent) => {
-				if (ev.matches && mobileDrawer.isOpen) {
-					mobileDrawer.close()
-				}
-			}
-			media.addEventListener('change', onMediaChange)
-			cleanups.push(() => media.removeEventListener('change', onMediaChange))
-		}
+		}, true))
 	})
 
 	shell.onRemove(() => {
 		cleanups.forEach(fn => fn())
 		cleanups = []
-		activePageComponent?.remove()
-		activePageComponent = undefined
+		mainElRef = undefined
 		mobileDrawer.remove()
+		if (ownsRouter) {
+			router.destroy()
+		}
 	})
 
 	return shell

@@ -32,6 +32,30 @@ export const paragraphPage: DemoPage = {
 	icon: Docs,
 	description: 'Reactive <p> container component supporting mixed child primitives '
 		+ 'such as BrText, BrSpan, and BrLink.',
+	example: [
+		"import { Colors } from './enums/css-variables'",
+		"import { State } from './utils/state'",
+		"import { BrLink } from './components/link'",
+		"import { BrParagraph } from './components/paragraph'",
+		"import { BrSpan } from './components/span'",
+		"import { BrText } from './components/text'",
+		'',
+		"const copy = new State('Zero-VDOM updates reach the DOM directly.')",
+		'',
+		'const intro = new BrParagraph([',
+		"\tnew BrSpan('Biru UI: ', {",
+		'\t\tstyle: {',
+		'\t\t\tcolor: `rgb(${Colors.Accent})`,',
+		"\t\t\t'font-weight': '600',",
+		'\t\t},',
+		'\t}),',
+		'\tnew BrText(copy),',
+		"\tnew BrText(' '),",
+		"\tnew BrLink([new BrText('Learn more')], { href: '/router' }),",
+		'])',
+		'',
+		'document.body.append(intro.element())',
+	].join('\n'),
 	options: [
 		{
 			name: 'children',
@@ -54,7 +78,7 @@ export const paragraphPage: DemoPage = {
 			description: 'Declarative DOM event listeners attached on mount.',
 		},
 	],
-	render: () => {
+	render: (router) => {
 		const copyIndex = new State(0)
 		const muted = new State(false)
 		const copyText = State.merge(() => COPY_SAMPLES[copyIndex.value]?.text ?? '')
@@ -74,7 +98,8 @@ export const paragraphPage: DemoPage = {
 			new BrText(copyText),
 			new BrText(' Learn more in '),
 			new BrLink([new BrText('Theming tokens')], {
-				href: '#overview',
+				router,
+				href: '/',
 			}),
 			new BrText('.'),
 		], {
