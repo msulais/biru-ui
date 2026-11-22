@@ -995,3 +995,143 @@ Extends `ComponentArgs<HTMLInputElement>` with optional reactive fields:
 
 - **`BrSlider.Classes`**:
 	- `Slider`: `'br:slider'`
+
+## `BrInput` (`src/components/input.ts`)
+
+```ts
+new BrInput(options?: BrInputOptions)
+```
+
+Extends `BrComponent<HTMLDivElement>` to render a pure single-line `<div class="br:input">` container wrapping a permanently mounted `<input>` alongside optional `leading` and `trailing` adornment slot `<div>`s (omitted when empty). Clicking empty wrapper space or non-interactive adornments forwards focus to `<input>`, while interactive slot children (such as `BrButton`) stay clickable without `<label>` conflict. Supports `outlined` (default), `tonal`, and `transparent` variants, `small`/`medium`/`large` sizes, two-way `value: State<string>` binding on `input` and `change` without resetting caret position, and `inputEvents` bound directly to `<input>`. Styles are loaded from `src/components/input.scss` (sharing `src/components/_input.scss`).
+
+```ts
+import { Close, Search } from '../enums/icons.enum'
+import { BrButton } from '../components/button'
+import { BrIcon } from '../components/icon'
+import { BrInput } from '../components/input'
+import { State } from '../utils/state'
+
+const query = new State('')
+const searchInput = new BrInput({
+	name: 'search',
+	value: query,
+	type: BrInput.Type.Search,
+	placeholder: 'Search...',
+	leading: new BrIcon(Search),
+	trailing: State.merge(() => (
+		query.value
+			? new BrButton([new BrIcon(Close)], {
+				variant: [BrButton.Variant.Icon],
+				size: BrButton.Size.Small,
+				events: { click: () => query.set('') },
+			})
+			: undefined
+	)),
+})
+```
+
+### Methods & Getters
+
+- `.input: HTMLInputElement | undefined` — Underlying `<input>` element when instantiated.
+- `.value: string` — Gets or sets the input string value (caret-safe no-op when unchanged; syncs `options.value` if reactive).
+- `.name: string` — Configured form control `name`.
+- `.type: BrInputType` — Resolved `<input>` `type` preset (defaults to `'text'`).
+- `.focus(options?: FocusOptions): void` — Focuses the underlying `<input>`.
+- `.blur(): void` — Blurs the underlying `<input>`.
+- `.select(): void` — Selects text inside the underlying `<input>`.
+- `.checkValidity(): boolean` — Delegates to `input.checkValidity()`.
+- `.reportValidity(): boolean` — Delegates to `input.reportValidity()`.
+
+### `BrInputOptions`
+
+Extends `ComponentArgs<HTMLDivElement>` (via shared `BrBaseInputOptions` in `src/components/_input.ts`) with optional fields:
+- `value?: OptionalStateData<string>` — Initial or two-way reactive `State<string>` value synced on `input` and `change`.
+- `type?: OptionalStateData<BrInputType>` — Text/data entry `<input>` type (`BrInput.Type.*`; defaults to `'text'`).
+- `variant?: OptionalStateData<BrInputVariant>` — Container variant (`'outlined'`, `'tonal'`, `'transparent'`; defaults to `'outlined'`).
+- `size?: OptionalStateData<BrInputSize>` — Container size (`'small'`, `'medium'`, `'large'`; defaults to `'medium'`).
+- `leading?: BrInputSlot` / `trailing?: BrInputSlot` — Single `BrComponent` or array (static or `State`-wrapped) rendered in optional `<div>` slots around `<input>`.
+- `id?: OptionalStateData<string>` / `name?: OptionalStateData<string>` / `placeholder?: OptionalStateData<string>` / `autocomplete?: OptionalStateData<string>` / `pattern?: OptionalStateData<string>` / `list?: OptionalStateData<string>` — Applied to `<input>` (removed when empty or `undefined`).
+- `min?: OptionalStateData<string | number>` / `max?: OptionalStateData<string | number>` / `step?: OptionalStateData<string | number>` — Numeric/date input bounds and step applied to `<input>`.
+- `minLength?: OptionalStateData<number>` / `maxLength?: OptionalStateData<number>` — Character length bounds (`minlength` / `maxlength`).
+- `disabled?: OptionalStateData<boolean>` / `readOnly?: OptionalStateData<boolean>` / `required?: OptionalStateData<boolean>` / `spellcheck?: OptionalStateData<boolean>` / `autofocus?: OptionalStateData<boolean>` — Boolean control flags applied to `<input>`.
+- `inputMode?: OptionalStateData<BrInputMode>` — Virtual keyboard hint (`BrInput.InputMode.*`).
+- `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` / `ariaInvalid?: OptionalStateData<boolean>` — Accessibility attributes on `<input>`.
+- `inputEvents?: BrInputEventMap` — Event listeners attached directly to the inner `<input>` (for non-bubbling events like `focus`, `blur`, `invalid`, `select`), keeping `events` on the outer wrapper `<div>`.
+
+### Static Constants
+
+- **`BrInput.Classes`**: `Input` (`'br:input'`)
+- **`BrInput.Attributes`**: `Variant` (`'br:variant'`), `Size` (`'br:size'`)
+- **`BrInput.Variant`**: `Outlined` (`'outlined'`), `Tonal` (`'tonal'`), `Transparent` (`'transparent'`)
+- **`BrInput.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
+- **`BrInput.Type`**: `Text`, `Email`, `Password`, `Search`, `Tel`, `Url`, `Number`, `Date`, `Time`, `DateTimeLocal`, `Month`, `Week`
+- **`BrInput.InputMode`**: `None`, `Text`, `Decimal`, `Numeric`, `Tel`, `Search`, `Email`, `Url`
+
+## `BrMultiLineInput` (`src/components/multi-line-input.ts`)
+
+```ts
+new BrMultiLineInput(options?: BrMultiLineInputOptions)
+```
+
+Extends `BrComponent<HTMLDivElement>` to render a pure non-resizable multi-line `<div class="br:multi-line-input">` container (`resize: none`) wrapping a permanently mounted `<textarea>` alongside inline `leading` and `trailing` adornment slots with configurable vertical alignment (`align`), line limits (`lines`, `minLines`, `maxLines` driven by CSS custom properties and `lh` units), and optional pure-CSS `autoResize` (`field-sizing: content`). Styles are loaded from `src/components/multi-line-input.scss` (sharing `src/components/_input.scss`).
+
+```ts
+import { AddCircle, ArrowForward } from '../enums/icons.enum'
+import { BrButton } from '../components/button'
+import { BrIcon } from '../components/icon'
+import { BrMultiLineInput } from '../components/multi-line-input'
+import { State } from '../utils/state'
+
+const message = new State('')
+const composer = new BrMultiLineInput({
+	name: 'message',
+	value: message,
+	lines: 1,
+	minLines: 1,
+	maxLines: 6,
+	autoResize: true,
+	align: BrMultiLineInput.Align.Bottom,
+	placeholder: 'Write a message...',
+	leading: new BrButton([new BrIcon(AddCircle)], {
+		variant: [BrButton.Variant.Icon],
+		size: BrButton.Size.Small,
+	}),
+	trailing: new BrButton([new BrIcon(ArrowForward)], {
+		variant: [BrButton.Variant.Icon, BrButton.Variant.Filled],
+		size: BrButton.Size.Small,
+	}),
+})
+```
+
+### Methods & Getters
+
+- `.textarea: HTMLTextAreaElement | undefined` — Underlying `<textarea>` element when instantiated.
+- `.value: string` — Gets or sets the textarea string value (caret-safe no-op when unchanged; syncs `options.value`).
+- `.name: string` — Configured form control `name`.
+- `.align: BrMultiLineInputAlign` — Resolved slot alignment (`'top'`, `'center'`, or `'bottom'`; defaults to `'top'`).
+- `.lines: number` — Resolved default visible line count (defaults to `3`), clamped within `[minLines, maxLines]`.
+- `.minLines: number | undefined` — Normalized minimum visible line count (`>= 1` integer), or `undefined`.
+- `.maxLines: number | undefined` — Normalized maximum visible line count (`>= 1` integer, at least `minLines`), or `undefined`.
+- `.autoResize: boolean` — Whether pure-CSS `field-sizing: content` auto-resize is active (defaults to `false`).
+- `.focus(options?: FocusOptions): void` / `.blur(): void` / `.select(): void` / `.checkValidity(): boolean` / `.reportValidity(): boolean` — Delegates directly to `<textarea>`.
+
+### `BrMultiLineInputOptions`
+
+Extends `BrBaseInputOptions` (`src/components/_input.ts`, sharing `value`, `variant`, `size`, `leading`, `trailing`, `id`, `name`, `placeholder`, `disabled`, `readOnly`, `required`, `minLength`, `maxLength`, `autocomplete`, `spellcheck`, `autofocus`, ARIA fields, and `inputEvents`) with:
+- `lines?: OptionalStateData<number>` — Default visible line count (`>= 1` integer; defaults to `3`) applied via `--br-multi-line-input-lines`.
+- `minLines?: OptionalStateData<number>` — Minimum visible line count (`>= 1` integer) applied via `--br-multi-line-input-min-lines`.
+- `maxLines?: OptionalStateData<number>` — Maximum visible line count (`>= 1` integer, clamped to at least `minLines`) applied via `--br-multi-line-input-max-lines`.
+- `cols?: OptionalStateData<number>` — Positive integer `cols` attribute on `<textarea>`.
+- `wrap?: OptionalStateData<BrMultiLineInputWrap>` — Text wrapping mode (`'soft'` or `'hard'`).
+- `align?: OptionalStateData<BrMultiLineInputAlign>` — Vertical slot alignment (`'top'`, `'center'`, `'bottom'`; defaults to `'top'`).
+- `autoResize?: OptionalStateData<boolean>` — Enables pure-CSS `field-sizing: content` growth bounded by `minLines`/`lines` and `maxLines` (defaults to `false`).
+
+### Static Constants
+
+- **`BrMultiLineInput.Classes`**: `MultiLineInput` (`'br:multi-line-input'`)
+- **`BrMultiLineInput.Attributes`**: `Variant` (`'br:variant'`), `Size` (`'br:size'`), `Align` (`'br:align'`), `AutoResize` (`'br:auto-resize'`)
+- **`BrMultiLineInput.CSSVars`**: `Lines` (`'--br-multi-line-input-lines'`), `MinLines` (`'--br-multi-line-input-min-lines'`), `MaxLines` (`'--br-multi-line-input-max-lines'`)
+- **`BrMultiLineInput.Variant`**: `Outlined`, `Tonal`, `Transparent`
+- **`BrMultiLineInput.Size`**: `Small`, `Medium`, `Large`
+- **`BrMultiLineInput.Align`**: `Top` (`'top'`), `Center` (`'center'`), `Bottom` (`'bottom'`)
+- **`BrMultiLineInput.Wrap`**: `Soft` (`'soft'`), `Hard` (`'hard'`)

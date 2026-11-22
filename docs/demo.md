@@ -12,7 +12,7 @@ The Biru UI interactive showcase mounted by `src/main.ts` organizes every UI pri
 - **`src/demo/demo.scss`** — Responsive layout (`flex` column below `48rem`, `16rem` + `1fr` CSS grid at `>= 48rem`), attribute selectors (`[data-demo]`, `[aria-current="page"]`, `[aria-pressed="true"]`), mini-router preview styling, formatted code blocks (`[data-demo="code-block"]`), and design-token styling.
 - **`src/demo/helpers.ts`** — Reopen-safe `el()` wrapper (`manageChildren` + `renderChildren` + cleanup on `.remove()`), `codeTag()`, `codeBlock()`, `exampleSection()`, `controlField()`, `playground()`, `sectionBlock()`, and `optionsSection()`.
 - **`src/demo/types.ts`** — `DemoCategory`, `DemoExampleDoc`, `DemoOptionDoc`, and `DemoPage` definitions (including `example?: string | DemoExampleDoc | DemoExampleDoc[]`).
-- **`src/demo/pages/*.ts`** — 19 modular page definitions across 7 categories (`Overview`, `Typography`, `Actions`, `Form Controls`, `Overlays`, `Control Flow`, and `Routing`), including copy-pasteable TypeScript implementation examples and interactive playgrounds for `BrFragment`, `BrIf`, `BrFor`, and `BrRouter` / `BrView` / `BrViews`, aggregated in `src/demo/pages/index.ts`.
+- **`src/demo/pages/*.ts`** — 21 modular page definitions across 7 categories (`Overview`, `Typography`, `Actions`, `Form Controls`, `Overlays`, `Control Flow`, and `Routing`), including copy-pasteable TypeScript implementation examples and interactive playgrounds for `BrFragment`, `BrIf`, `BrFor`, and `BrRouter` / `BrView` / `BrViews`, aggregated in `src/demo/pages/index.ts`.
 
 ## Adding a New Component Page
 

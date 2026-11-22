@@ -1,0 +1,71 @@
+@use './_input' as input;
+
+.br\:multi-line-input {
+	@include input.input-base(textarea);
+
+	align-items: flex-start;
+	padding: 0.5rem 0.75rem;
+
+	&:has(> div + textarea) {
+		padding-left: 0.5rem;
+	}
+
+	&:has(> textarea + div) {
+		padding-right: 0.5rem;
+	}
+
+	&[br\:size=small] {
+		padding: 0.25rem 0.5rem;
+
+		&:has(> div + textarea) {
+			padding-left: 0.25rem;
+		}
+
+		&:has(> textarea + div) {
+			padding-right: 0.25rem;
+		}
+	}
+
+	&[br\:size=large] {
+		padding: 0.5rem 0.75rem;
+
+		&:has(> div + textarea) {
+			padding-left: 0.5rem;
+		}
+
+		&:has(> textarea + div) {
+			padding-right: 0.5rem;
+		}
+	}
+
+	&[br\:align=center] {
+		align-items: center;
+	}
+
+	&[br\:align=bottom] {
+		align-items: flex-end;
+	}
+
+	& > textarea {
+		height: calc(var(--br-multi-line-input-lines, 3) * 1.5em);
+		height: calc(var(--br-multi-line-input-lines, 3) * 1lh);
+		line-height: 1.5;
+		max-height: calc(var(--br-multi-line-input-max-lines) * 1.5em);
+		max-height: calc(var(--br-multi-line-input-max-lines) * 1lh);
+		min-height: calc(var(--br-multi-line-input-min-lines, 1) * 1.5em);
+		min-height: calc(var(--br-multi-line-input-min-lines, 1) * 1lh);
+		overflow-y: auto;
+		resize: none;
+	}
+
+	&[br\:auto-resize] > textarea {
+		field-sizing: content;
+		height: auto;
+		min-height: calc(
+			var(--br-multi-line-input-min-lines, var(--br-multi-line-input-lines, 3)) * 1.5em
+		);
+		min-height: calc(
+			var(--br-multi-line-input-min-lines, var(--br-multi-line-input-lines, 3)) * 1lh
+		);
+	}
+}

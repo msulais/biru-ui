@@ -32,10 +32,16 @@ export class MockElement {
 	public className = ""
 	public attributes = new Map<string, string>()
 	public disabled = false
+	public readOnly = false
 	public required = false
 	public checked = false
 	public indeterminate = false
 	public type = ""
+	public scrollHeight = 0
+	public focusCalls = 0
+	public blurCalls = 0
+	public selectCalls = 0
+	public valid = true
 	public style = new MockStyle()
 	public children: MockNode[] = []
 	public removed = false
@@ -290,6 +296,31 @@ export class MockElement {
 			this.open = false
 			this.dispatchEvent({ type: "close" })
 		}
+	}
+
+	/** Records a mock `focus()` invocation. */
+	public focus(_options?: unknown): void {
+		this.focusCalls++
+	}
+
+	/** Records a mock `blur()` invocation. */
+	public blur(): void {
+		this.blurCalls++
+	}
+
+	/** Records a mock `select()` invocation. */
+	public select(): void {
+		this.selectCalls++
+	}
+
+	/** Returns mock constraint validity state. */
+	public checkValidity(): boolean {
+		return this.valid
+	}
+
+	/** Returns mock constraint validity state for reportValidity(). */
+	public reportValidity(): boolean {
+		return this.valid
 	}
 
 	/** Returns the mock bounding client rect. */

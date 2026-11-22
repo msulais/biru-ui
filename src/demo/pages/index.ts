@@ -9,8 +9,10 @@ import { fragmentPage } from './fragment'
 import { headingPage } from './heading'
 import { iconPage } from './icon'
 import { ifPage } from './if'
+import { inputPage } from './input'
 import { linkButtonPage } from './link-button'
 import { linkPage } from './link'
+import { multiLineInputPage } from './multi-line-input'
 import { createOverviewPage } from './overview'
 import { paragraphPage } from './paragraph'
 import { popoverPage } from './popover'
@@ -48,6 +50,8 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		radioButtonPage,
 		switchPage,
 		sliderPage,
+		inputPage,
+		multiLineInputPage,
 		popoverPage,
 		dialogPage,
 		drawerPage,
