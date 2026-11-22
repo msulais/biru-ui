@@ -2,6 +2,52 @@
 
 Declarative, zero-wrapper SPA and condition routing built on Biru UI's reactive `State` and `Comment`-boundary primitives.
 
+## Quick Start
+
+Modules in `src/router/`:
+- `router.ts` — `BrRouter` controller for reactive location state, navigation, guards, and `isActive()`.
+- `history.ts` — History adapters (`createBrowserHistory`, `createHashHistory`, `createMemoryHistory`) and URL helpers.
+- `matcher.ts` — Condition compiler (`compileCondition`, `compilePathPattern`, `compileQueryExpression`) and specificity scorer.
+- `media.ts` — `createMediaQuery()` lazy `State<boolean>` wrapper over `window.matchMedia`.
+- `link.ts` — `bindRouterLink()` powering SPA navigation and `aria-current` syncing on `BrLink` and `BrLinkButton`.
+- `index.ts` — Barrel export for all router primitives plus `BrView` and `BrViews`.
+
+```ts
+import { State } from '../utils/state'
+import { BrRouter, BrView, BrViews } from '../router'
+import { BrLink } from '../components/link'
+import { BrParagraph } from '../components/paragraph'
+import { BrText } from '../components/text'
+
+const router = new BrRouter({ mode: BrRouter.Mode.Browser })
+
+const homeLink = new BrLink([new BrText('Home')], { router, href: '/' })
+const userLink = new BrLink([new BrText('User 42')], { router, href: '/users/42' })
+const helpLink = new BrLink([new BrText('Help')], { router, href: '?help' })
+
+const pages = new BrViews([
+	new BrView('/', [new BrParagraph([new BrText('Home')])], { title: 'Home' }),
+	new BrView('/users/:id', (ctx) => [
+		new BrParagraph([
+			new BrText(State.merge(() => `User #${ctx.params.value.id}`)),
+		]),
+	]),
+	new BrView('*', [new BrParagraph([new BrText('404 Not Found')])]),
+], { router })
+
+const helpBanner = new BrView('?help', [
+	new BrParagraph([new BrText('Help panel open')]),
+], { router })
+
+document.body.append(
+	homeLink.element(),
+	userLink.element(),
+	helpLink.element(),
+	pages.element(),
+	helpBanner.element()
+)
+```
+
 ## `BrRouter` (`src/router/router.ts`)
 
 Manages URL history (`browser`, `hash`, or `memory`), batched reactive location states, navigation guards, and active link matching.
@@ -42,7 +88,30 @@ Updated atomically inside `State.batch()` on every navigation or history pop:
 - `.isActive(condition: BrViewCondition, options?: { exact?: boolean }): State<boolean>` — Returns a lazily activated derived `State<boolean>` tracking whether `condition` matches.
 - `.beforeNavigate(guard: (to, from) => boolean | string | void): () => boolean` — Registers a pre-navigation guard; return `false` to cancel or a URL string to redirect (`replace: true`).
 - `.destroy(): void` — Detaches window history listeners and clears guards.
-- `BrRouter.default` / `BrRouter.setDefault(router)` — Lazily created global router used when `BrView`, `BrViews`, or `BrLink` omit an explicit `router`.
+- `BrRouter.default` / `BrRouter.setDefault(router)` — Lazily created global router used when `BrView` or `BrViews` omit an explicit `router` (and when `BrLink` or `BrLinkButton` pass `router: true`).
+
+### Router Resolution (When to Pass `{ router }`)
+
+`BrView` and `BrViews` resolve their router in three steps:
+1. Explicit `options.router`
+2. Inherited from an enclosing `BrView` (or `BrViews` route) factory (`() => [...]`) via `currentActiveRouter()`
+3. Global fallback `BrRouter.default`
+
+When to pass vs omit `{ router }`:
+- **Direct children of `BrViews`**: Never need `{ router }`. `BrViews` evaluates them with its own router (any `router` passed on direct child `BrView`s is ignored).
+- **Single-router apps**: Omit `{ router }` on `BrView` and `BrViews` (optionally call `BrRouter.setDefault(new BrRouter(...))` once at startup for `Hash` mode or `base`), and pass `router: true` on `BrLink` / `BrLinkButton`.
+- **Multiple routers & tests**: Pass `{ router }` explicitly on top-level `BrViews`, standalone `BrView`s, and links (for example, an embedded `Memory` mini-router or isolated unit tests).
+
+```ts
+BrRouter.setDefault(new BrRouter({ mode: BrRouter.Mode.Hash }))
+
+// Uses BrRouter.default without passing { router }
+const pages = new BrViews([
+	new BrView('/', [new BrText('Home')]),
+])
+const helpBanner = new BrView('?help', [new BrText('Help')])
+const homeLink = new BrLink([new BrText('Home')], { router: true, href: '/' })
+```
 
 ## Condition Matching (`src/router/matcher.ts`)
 
@@ -88,6 +157,11 @@ Lazily subscribes to `window.matchMedia(query)` only while subscribers are attac
 
 Both primitives anchor their rendered children between `Comment` boundary markers (`<!-- br:view -->` / `<!-- br:views -->`) with zero wrapper DOM elements.
 
+### When to Use `BrView` vs `BrViews`
+
+- **Standalone `BrView` (`if`, additive)**: Evaluates independently; multiple sibling `BrView`s can render simultaneously. Best for query overlays (`?modal`), hash sections (`#details`), responsive media blocks, or a single layout wrapper.
+- **`BrViews` (`switch`, exclusive & specificity-scored)**: Treats child `BrView`s as lightweight route descriptors and mounts only the single highest-scoring match using one `router.location` subscription and one comment-marker range. Use `BrViews` when routes overlap (`/users/new` vs `/users/:id`), when a 404/fallback (`*` or `options.fallback`) is needed, or when a more specific variant (`media`, `query`, `when`) should replace a base route rather than render alongside it.
+
 ### Standalone `BrView` (Additive)
 
 Standalone `BrView`s evaluate independently—ideal for query drawers (`?modal=edit`), hash sections (`#details`), or responsive media blocks alongside page routes:
@@ -101,6 +175,23 @@ document.body.append(
 	], { router }).element()
 )
 ```
+
+### Nesting `BrView` Inside `BrView`
+
+`BrView`s can be nested directly inside other `BrView`s with no wrapper DOM elements. Nesting acts as a logical **AND**: inner views only exist while the outer `BrView` matches and automatically unmount and unsubscribe when the outer condition stops matching.
+
+```ts
+new BrView('/docs/*', () => [
+	new BrHeading([new BrText('Docs')]),
+	new BrView('/docs', [new BrText('Intro')]),
+	new BrView('/docs/button', [new BrText('Button Docs')]),
+], { router })
+```
+
+Three rules apply when nesting views:
+1. **Use a factory `() => [...]` to auto-inherit `router`**: Factories run while the outer view's router is pushed active (`pushActiveRouter`). Passing a static array `[new BrView(...)]` evaluates inner views before the outer view mounts, so they fall back to `BrRouter.default` unless `{ router }` is passed explicitly.
+2. **Paths are always full paths, not relative**: Every `BrView` matches against the full `location.pathname` (write `'/docs/button'` inside `'/docs/*'`, not `'/button'`). Query, hash, `media`, and `when` conditions do not check the path and compose directly.
+3. **Outer views stay mounted when `keyed` is `false` (default)**: Navigating across child routes under a prefix (e.g. `/docs/a` → `/docs/b`) or changing params (`/users/1` → `/users/2`) keeps outer DOM and local state intact unless `keyed: true` is set.
 
 ### Exclusive `BrViews` (Scored Switch)
 
@@ -137,7 +228,12 @@ Extends `BrFragmentOptions` with:
 
 ## `BrLink` & `BrLinkButton` Integration
 
-Pass `router` (`BrRouter | true`) to `BrLink` or `BrLinkButton` to resolve adapter-aware `href` values, intercept unmodified primary clicks for SPA navigation, and toggle `aria-current="page"` reactively:
+Router integration on `BrLink` and `BrLinkButton` is opt-in:
+- Omit `router` (or pass `false`) to keep a standard non-SPA `<a>` link.
+- Pass `router: true` to use `BrRouter.default`.
+- Pass `router: myRouter` to bind to a specific `BrRouter` instance.
+
+When enabled, it resolves adapter-aware `href` values, intercepts unmodified primary clicks for SPA navigation, and toggles `aria-current="page"` reactively:
 
 ```ts
 new BrLink([new BrText('Button Docs')], {
