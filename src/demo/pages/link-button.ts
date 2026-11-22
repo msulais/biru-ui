@@ -36,8 +36,21 @@ export const linkButtonPage: DemoPage = {
 	title: 'Link Button',
 	subtitle: 'BrLinkButton',
 	icon: OpenInFull,
+	keywords: ['link-button', 'anchor', 'button', 'aria-disabled', 'navigation', 'spa', 'router'],
 	description: 'Anchor element styled identically to BrButton. When disabled is true, '
 		+ 'aria-disabled="true" is applied and href is automatically removed.',
+	api: {
+		importFrom: './components/link-button',
+		exports: ['BrLinkButton', 'type BrLinkButtonOptions'],
+		signatures: [
+			'new BrLinkButton(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrLinkButtonOptions)',
+		],
+		extends: 'BrComponent<HTMLAnchorElement>',
+		extendsPageId: 'component',
+		domElement: '<a>',
+		rootClass: 'br:button',
+		stylesheet: 'src/components/button.scss',
+	},
 	example: [
 		"import { OpenInFull } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
@@ -62,18 +75,36 @@ export const linkButtonPage: DemoPage = {
 		'',
 		'document.body.append(navBtn.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Default Variant & Accessible Disabled Behavior',
+			paragraphs: [
+				'Unlike `BrButton` (which omits `br:variant` when `variant` is `undefined`), '
+					+ '`BrLinkButton` defaults `variant` to `[BrButton.Variant.Colored]` (`\'colored\'`). '
+					+ 'Pass `variant: []` explicitly to strip `br:variant`.',
+				'HTML `<a>` elements have no native `disabled` property: while `disabled` is '
+					+ '`true`, `BrLinkButton` sets `aria-disabled="true"`, strips `href` so the link '
+					+ 'is non-navigable and removed from tab focus, and blocks router click handlers.',
+			],
+		},
+	],
+	inheritsArgs: 'BrLinkOptions & ComponentArgs<HTMLAnchorElement>',
 	options: [
 		{
+			name: 'children',
+			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			description: 'Static or reactive list of child components.',
+		},
+		{
 			name: 'variant',
-			type: 'OptionalStateData<Variant[]>',
+			type: 'OptionalStateData<_Variant[]>',
 			defaultValue: '[Colored]',
-			description: 'Visual preset list applied to br:variant.',
+			description: 'Visual preset list applied to br:variant (pass [] to remove).',
 		},
 		{
 			name: 'size',
-			type: 'OptionalStateData<Size>',
-			defaultValue: 'medium',
-			description: 'Size preset: small, medium, or large.',
+			type: 'OptionalStateData<_Size>',
+			description: 'Size preset written to br:size: small, medium, or large.',
 		},
 		{
 			name: 'disabled',
@@ -82,11 +113,35 @@ export const linkButtonPage: DemoPage = {
 			description: 'Sets aria-disabled="true" and removes href while true.',
 		},
 		{
-			name: 'href / target / rel',
-			type: 'OptionalStateData<string>',
+			name: 'href / target / rel / download',
+			type: 'OptionalStateData<string | boolean>',
 			description: 'Standard anchor navigation attributes inherited from BrLinkOptions.',
 		},
+		{
+			name: 'router / replace / exact / ariaCurrent',
+			type: 'BrLinkRouterOptions',
+			description: 'Opt-in SPA navigation and active aria-current="page" state tracking.',
+		},
 	],
+	constants: [
+		{
+			name: 'Re-exported from BrButton & BrLink',
+			entries: [
+				{ key: 'Classes.Button', value: "'br:button'" },
+				{ key: 'Attributes.Variant / Size', value: "'br:variant' / 'br:size'" },
+				{ key: 'Variant', value: 'Filled, Tonal, Colored, Transparent, Outlined, Icon' },
+				{ key: 'Size', value: 'Small, Medium, Large' },
+				{ key: 'Target', value: 'Self, Blank, Parent, Top' },
+			],
+		},
+	],
+	accessibility: {
+		aria: [
+			{ attr: 'aria-disabled="true"', description: 'Applied when `disabled` is `true` while removing `href`.' },
+			{ attr: 'aria-current="page"', description: 'Synced automatically when bound to `BrRouter` and matching active path.' },
+		],
+	},
+	related: ['button', 'link', 'router', 'drawer'],
 	render: (router) => {
 		const disabled = new State(false)
 		const blank = new State(false)

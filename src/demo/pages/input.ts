@@ -40,8 +40,28 @@ export const inputPage: DemoPage = {
 	title: 'Input',
 	subtitle: 'BrInput',
 	icon: Edit,
+	keywords: ['input', 'text', 'search', 'password', 'email', 'number', 'leading', 'trailing', 'inputEvents'],
 	description: 'Pure single-line <input> wrapper supporting leading and trailing '
 		+ 'adornment components, visual variants, size presets, and two-way value binding.',
+	api: {
+		importFrom: './components/input',
+		exports: [
+			'BrInput',
+			'type BrInputOptions',
+			'type BrInputVariant',
+			'type BrInputSize',
+			'type BrInputType',
+			'type BrInputMode',
+			'type BrInputSlot',
+			'type BrInputEventMap',
+		],
+		signatures: ['new BrInput(options?: BrInputOptions)'],
+		extends: 'BrComponent<HTMLDivElement>',
+		extendsPageId: 'component',
+		domElement: '<div class="br:input"> > [leading] + <input> + [trailing]',
+		rootClass: 'br:input',
+		stylesheet: 'src/components/input.scss',
+	},
 	example: [
 		"import { Close, Search } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
@@ -70,18 +90,42 @@ export const inputPage: DemoPage = {
 		'',
 		'document.body.append(searchInput.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Permanent Input Mounting & Focus Forwarding',
+			paragraphs: [
+				'`BrInput` keeps the inner `<input>` permanently mounted inside `<div class="br:input">` '
+					+ 'and dynamically inserts/removes optional `leading` and `trailing` `<div>` slots '
+					+ 'around it, so reactive adornments (like a conditional clear button) never '
+					+ 'steal focus or reset the caret.',
+				'Clicking empty wrapper padding or static adornments (such as icons or unit labels) '
+					+ 'forwards focus to `<input>`, while interactive slot children (such as `BrButton`) '
+					+ 'remain independently clickable without `<label>` hijacking.',
+			],
+			callouts: [
+				{
+					variant: 'tip',
+					title: 'events vs inputEvents',
+					text: 'Standard `options.events` attaches to the outer `<div>` wrapper. Use '
+						+ '`options.inputEvents` for non-bubbling control events such as `focus`, '
+						+ '`blur`, `invalid`, and `select` directly on the inner `<input>`.',
+				},
+			],
+		},
+	],
+	inheritsArgs: 'ComponentArgs<HTMLDivElement> (via BrBaseInputOptions)',
 	options: [
 		{
 			name: 'value',
 			type: 'OptionalStateData<string>',
 			defaultValue: "''",
-			description: 'Initial or two-way reactive string value synced on input/change.',
+			description: 'Initial or two-way reactive string value synced on input/change without caret jumps.',
 		},
 		{
 			name: 'type',
 			type: 'OptionalStateData<BrInputType>',
 			defaultValue: "'text'",
-			description: 'Native text/data entry <input> type (text, email, password, search, number, etc.).',
+			description: 'Native text/data entry <input> type (text, email, password, search, tel, url, number, date, time, etc.).',
 		},
 		{
 			name: 'variant',
@@ -98,13 +142,38 @@ export const inputPage: DemoPage = {
 		{
 			name: 'leading / trailing',
 			type: 'BrInputSlot',
-			description: 'Single BrComponent or array rendered inside optional slots around <input>.',
+			description: 'Single BrComponent or array (static or State-wrapped) rendered beside <input>.',
 		},
 		{
-			name: 'disabled / readOnly / ariaInvalid',
+			name: 'id / name / placeholder / autocomplete / pattern / list',
+			type: 'OptionalStateData<string>',
+			description: 'Standard HTML attributes synced onto <input> (removed when empty or undefined).',
+		},
+		{
+			name: 'min / max / step',
+			type: 'OptionalStateData<string | number>',
+			description: 'Numeric and date/time range bounds applied to <input>.',
+		},
+		{
+			name: 'minLength / maxLength',
+			type: 'OptionalStateData<number>',
+			description: 'Non-negative integer minlength and maxlength bounds on <input>.',
+		},
+		{
+			name: 'inputMode',
+			type: 'OptionalStateData<BrInputMode>',
+			description: 'Virtual keyboard hint attribute (none, text, decimal, numeric, tel, search, email, url).',
+		},
+		{
+			name: 'disabled / readOnly / required / spellcheck / autofocus',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
-			description: 'Disables editing, applies read-only styling, or sets error colors.',
+			description: 'Boolean native control flags applied to <input>.',
+		},
+		{
+			name: 'ariaLabel / ariaLabelledBy / ariaDescribedBy / ariaInvalid',
+			type: 'OptionalStateData<string | boolean>',
+			description: 'ARIA labeling, description, and error state attributes applied to <input>.',
 		},
 		{
 			name: 'inputEvents',
@@ -112,6 +181,46 @@ export const inputPage: DemoPage = {
 			description: 'DOM event listeners bound directly to the inner <input> (e.g. focus, blur, invalid).',
 		},
 	],
+	methods: [
+		{ name: 'input', signature: 'field.input', returns: 'HTMLInputElement | undefined', description: 'Underlying `<input>` element when instantiated.' },
+		{ name: 'value', signature: 'field.value (get / set)', returns: 'string', description: 'Gets or sets input value (no-op when equal to protect caret) and syncs `options.value`.' },
+		{ name: 'name', signature: 'field.name', returns: 'string', description: 'Configured form control `name`.' },
+		{ name: 'type', signature: 'field.type', returns: 'BrInputType', description: 'Resolved `<input>` `type` preset (defaults to `\'text\'`).' },
+		{ name: 'focus', signature: 'field.focus(options?: FocusOptions)', returns: 'void', description: 'Focuses the underlying `<input>` element.' },
+		{ name: 'blur', signature: 'field.blur()', returns: 'void', description: 'Blurs the underlying `<input>` element.' },
+		{ name: 'select', signature: 'field.select()', returns: 'void', description: 'Selects text inside the underlying `<input>`.' },
+		{ name: 'checkValidity', signature: 'field.checkValidity()', returns: 'boolean', description: 'Delegates to `input.checkValidity()`.' },
+		{ name: 'reportValidity', signature: 'field.reportValidity()', returns: 'boolean', description: 'Delegates to `input.reportValidity()`.' },
+	],
+	constants: [
+		{
+			name: 'BrInput.Classes & Attributes',
+			entries: [
+				{ key: 'Classes.Input', value: "'br:input'" },
+				{ key: 'Attributes.Variant / Size', value: "'br:variant' / 'br:size'" },
+			],
+		},
+		{
+			name: 'BrInput.Variant & Size',
+			entries: [
+				{ key: 'Variant', value: 'Outlined, Tonal, Transparent' },
+				{ key: 'Size', value: 'Small, Medium, Large' },
+			],
+		},
+		{
+			name: 'BrInput.Type & InputMode',
+			entries: [
+				{ key: 'Type', value: 'Text, Email, Password, Search, Tel, Url, Number, Date, Time, DateTimeLocal, Month, Week' },
+				{ key: 'InputMode', value: 'None, Text, Decimal, Numeric, Tel, Search, Email, Url' },
+			],
+		},
+	],
+	accessibility: {
+		aria: [
+			{ attr: 'aria-invalid="true"', description: 'Set on `<input>` when `ariaInvalid` is `true` and styled via wrapper selector.' },
+		],
+	},
+	related: ['multi-line-input', 'combobox', 'button', 'component'],
 	render: () => {
 		const value = new State('Biru UI')
 		const variant = new State<BrInputVariant>(BrInput.Variant.Outlined)

@@ -17,8 +17,21 @@ export const linkPage: DemoPage = {
 	title: 'Link',
 	subtitle: 'BrLink',
 	icon: AddLink,
+	keywords: ['link', 'anchor', 'a', 'href', 'spa', 'navigation', 'aria-current', 'router'],
 	description: 'Reactive <a> anchor primitive with hover/active transitions and '
 		+ 'automatic muted styling when href is omitted.',
+	api: {
+		importFrom: './components/link',
+		exports: ['BrLink', 'type BrLinkOptions'],
+		signatures: [
+			'new BrLink(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrLinkOptions)',
+		],
+		extends: 'BrComponent<HTMLAnchorElement>',
+		extendsPageId: 'component',
+		domElement: '<a>',
+		rootClass: 'br:link',
+		stylesheet: 'src/components/link.scss',
+	},
 	example: [
 		"import { BrRouter } from './router'",
 		"import { BrLink } from './components/link'",
@@ -39,11 +52,30 @@ export const linkPage: DemoPage = {
 		'',
 		'document.body.append(docsLink.element(), spaLink.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Opt-In SPA Router Integration (`bindRouterLink`)',
+			paragraphs: [
+				'Pass `router: true` (uses `BrRouter.default`) or `router: myRouter` to enable '
+					+ 'SPA click interception, adapter-formatted `href` resolution (hash `#` prefix '
+					+ 'or browser `base`), and reactive `aria-current` synchronization.',
+				'Clicks with modifier keys (`Meta`, `Ctrl`, `Shift`, `Alt`), non-primary mouse '
+					+ 'buttons, external origins, non-`_self` targets, or `download` attributes '
+					+ 'fall back automatically to standard browser navigation.',
+			],
+		},
+	],
+	inheritsArgs: 'ComponentArgs<HTMLAnchorElement> & BrLinkRouterOptions',
 	options: [
+		{
+			name: 'children',
+			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			description: 'Static or reactive list of child BrComponent instances.',
+		},
 		{
 			name: 'href',
 			type: 'OptionalStateData<string>',
-			description: 'Target URL written to href; removing it switches to muted disabled style.',
+			description: 'Target URL written to href; removing it switches to muted unlinked styling.',
 		},
 		{
 			name: 'target',
@@ -58,7 +90,7 @@ export const linkPage: DemoPage = {
 		{
 			name: 'download',
 			type: 'OptionalStateData<boolean | string>',
-			description: 'Marks link for download (boolean true or suggested filename string).',
+			description: 'Sets download="" when true, download="<name>" when string, or removes it.',
 		},
 		{
 			name: 'router',
@@ -80,10 +112,37 @@ export const linkPage: DemoPage = {
 		{
 			name: 'ariaCurrent',
 			type: 'string | false',
-			defaultValue: 'page',
+			defaultValue: "'page'",
 			description: 'Attribute value applied to aria-current while active (false disables it).',
 		},
 	],
+	constants: [
+		{
+			name: 'BrLink.Classes',
+			entries: [
+				{ key: 'Link', value: "'br:link'" },
+			],
+		},
+		{
+			name: 'BrLink.Target',
+			entries: [
+				{ key: 'Self', value: "'_self'" },
+				{ key: 'Blank', value: "'_blank'" },
+				{ key: 'Parent', value: "'_parent'" },
+				{ key: 'Top', value: "'_top'" },
+			],
+		},
+	],
+	accessibility: {
+		aria: [
+			{ attr: 'aria-current="page"', description: 'Automatically managed while `router` is enabled and `href` matches current route.' },
+			{ attr: 'href', description: 'When omitted or `undefined`, native `<a>` removes `href` and is styled muted.' },
+		],
+		keyboard: [
+			{ keys: ['Enter'], description: 'Follows the anchor link (intercepted for SPA navigation when router-bound).' },
+		],
+	},
+	related: ['link-button', 'router', 'button', 'paragraph'],
 	render: (router) => {
 		const hasHref = new State(true)
 		const blankTarget = new State(false)

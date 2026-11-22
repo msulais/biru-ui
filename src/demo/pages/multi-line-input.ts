@@ -60,8 +60,28 @@ export const multiLineInputPage: DemoPage = {
 	title: 'Multi-Line Input',
 	subtitle: 'BrMultiLineInput',
 	icon: EditNote,
+	keywords: ['textarea', 'multi-line', 'multiline', 'autoResize', 'field-sizing', 'lines', 'composer'],
 	description: 'Pure non-resizable <textarea> wrapper with side-by-side leading and '
 		+ 'trailing adornment slots, vertical alignment, line limits, and pure-CSS field-sizing: content auto-resize.',
+	api: {
+		importFrom: './components/multi-line-input',
+		exports: [
+			'BrMultiLineInput',
+			'type BrMultiLineInputOptions',
+			'type BrMultiLineInputAlign',
+			'type BrMultiLineInputWrap',
+			'type BrInputSlot',
+			'type BrInputVariant',
+			'type BrInputSize',
+			'type BrInputEventMap',
+		],
+		signatures: ['new BrMultiLineInput(options?: BrMultiLineInputOptions)'],
+		extends: 'BrComponent<HTMLDivElement>',
+		extendsPageId: 'component',
+		domElement: '<div class="br:multi-line-input"> > [leading] + <textarea> + [trailing]',
+		rootClass: 'br:multi-line-input',
+		stylesheet: 'src/components/multi-line-input.scss',
+	},
 	example: [
 		"import { AddCircle, ArrowForward } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
@@ -92,6 +112,20 @@ export const multiLineInputPage: DemoPage = {
 		'',
 		'document.body.append(composer.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'CSS Line Units & Pure-CSS Auto-Resize',
+			paragraphs: [
+				'`BrMultiLineInput` sets `resize: none` and computes height via CSS `lh` line-height '
+					+ 'units bound to `--br-multi-line-input-lines`, `--br-multi-line-input-min-lines`, '
+					+ 'and `--br-multi-line-input-max-lines`.',
+				'When `autoResize: true` (`br:auto-resize` attribute), `<textarea>` uses pure CSS '
+					+ '`field-sizing: content` bounded smoothly between `minLines`/`lines` and `maxLines` '
+					+ 'with zero JavaScript reflow loops.',
+			],
+		},
+	],
+	inheritsArgs: 'BrBaseInputOptions & ComponentArgs<HTMLDivElement>',
 	options: [
 		{
 			name: 'value',
@@ -100,15 +134,21 @@ export const multiLineInputPage: DemoPage = {
 			description: 'Initial or two-way reactive string value synced on input/change.',
 		},
 		{
+			name: 'variant / size',
+			type: 'OptionalStateData<Variant / Size>',
+			defaultValue: "'outlined' / 'medium'",
+			description: 'Container surface preset and density scale.',
+		},
+		{
 			name: 'lines',
 			type: 'OptionalStateData<number>',
 			defaultValue: '3',
-			description: 'Default visible line count applied via --br-multi-line-input-lines (lh units).',
+			description: 'Default visible line count (>= 1 integer), clamped to [minLines, maxLines].',
 		},
 		{
 			name: 'minLines / maxLines',
 			type: 'OptionalStateData<number>',
-			description: 'Minimum and maximum visible line bounds applied via CSS custom properties.',
+			description: 'Minimum and maximum visible line bounds (>= 1 integer; maxLines >= minLines).',
 		},
 		{
 			name: 'autoResize',
@@ -124,8 +164,8 @@ export const multiLineInputPage: DemoPage = {
 		},
 		{
 			name: 'cols / wrap',
-			type: 'number / Wrap',
-			description: 'Native <textarea> column width and soft/hard wrapping behavior.',
+			type: 'number / BrMultiLineInputWrap',
+			description: 'Native <textarea> column width (>= 1) and soft/hard wrapping behavior.',
 		},
 		{
 			name: 'leading / trailing',
@@ -133,11 +173,59 @@ export const multiLineInputPage: DemoPage = {
 			description: 'Single BrComponent or array placed inline beside <textarea>.',
 		},
 		{
+			name: 'id / name / placeholder / disabled / readOnly / required / minLength / maxLength / autocomplete / spellcheck / autofocus',
+			type: 'OptionalStateData<string | boolean | number>',
+			description: 'Shared input attributes inherited from BrBaseInputOptions.',
+		},
+		{
+			name: 'ariaLabel / ariaLabelledBy / ariaDescribedBy / ariaInvalid',
+			type: 'OptionalStateData<string | boolean>',
+			description: 'ARIA attributes synced onto the inner <textarea>.',
+		},
+		{
 			name: 'inputEvents',
 			type: 'BrInputEventMap',
 			description: 'DOM event listeners bound directly to the inner <textarea>.',
 		},
 	],
+	methods: [
+		{ name: 'textarea', signature: 'field.textarea', returns: 'HTMLTextAreaElement | undefined', description: 'Underlying `<textarea>` element when instantiated.' },
+		{ name: 'value', signature: 'field.value (get / set)', returns: 'string', description: 'Gets or sets textarea string value and syncs `options.value`.' },
+		{ name: 'name', signature: 'field.name', returns: 'string', description: 'Configured form control `name`.' },
+		{ name: 'align', signature: 'field.align', returns: 'BrMultiLineInputAlign', description: 'Resolved vertical slot alignment (`\'top\'`, `\'center\'`, or `\'bottom\'`).' },
+		{ name: 'lines', signature: 'field.lines', returns: 'number', description: 'Resolved visible line count clamped within `[minLines, maxLines]`.' },
+		{ name: 'minLines / maxLines', signature: 'field.minLines / field.maxLines', returns: 'number | undefined', description: 'Normalized lower and upper line bounds.' },
+		{ name: 'autoResize', signature: 'field.autoResize', returns: 'boolean', description: 'Whether `field-sizing: content` auto-resize is active.' },
+		{ name: 'focus / blur / select', signature: 'field.focus() / blur() / select()', returns: 'void', description: 'Delegates focus and text selection to the inner `<textarea>`.' },
+		{ name: 'checkValidity / reportValidity', signature: 'field.checkValidity() / reportValidity()', returns: 'boolean', description: 'Delegates native HTML validation to `<textarea>`.' },
+	],
+	constants: [
+		{
+			name: 'BrMultiLineInput.Classes & Attributes',
+			entries: [
+				{ key: 'Classes.MultiLineInput', value: "'br:multi-line-input'" },
+				{ key: 'Attributes.Variant / Size', value: "'br:variant' / 'br:size'" },
+				{ key: 'Attributes.Align / AutoResize', value: "'br:align' / 'br:auto-resize'" },
+			],
+		},
+		{
+			name: 'BrMultiLineInput.CSSVars',
+			entries: [
+				{ key: 'Lines', value: "'--br-multi-line-input-lines'" },
+				{ key: 'MinLines', value: "'--br-multi-line-input-min-lines'" },
+				{ key: 'MaxLines', value: "'--br-multi-line-input-max-lines'" },
+			],
+		},
+		{
+			name: 'BrMultiLineInput.Align & Wrap & Presets',
+			entries: [
+				{ key: 'Align', value: "Top ('top'), Center ('center'), Bottom ('bottom')" },
+				{ key: 'Wrap', value: "Soft ('soft'), Hard ('hard')" },
+				{ key: 'Variant / Size', value: 'Outlined/Tonal/Transparent · Small/Medium/Large' },
+			],
+		},
+	],
+	related: ['input', 'button', 'component', 'state'],
 	render: () => {
 		const value = new State('First line\nSecond line')
 		const variant = new State<BrInputVariant>(BrMultiLineInput.Variant.Outlined)

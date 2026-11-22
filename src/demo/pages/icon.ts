@@ -61,8 +61,21 @@ export const iconPage: DemoPage = {
 	title: 'Icon',
 	subtitle: 'BrIcon',
 	icon: StarShine,
+	keywords: ['icon', 'svg', 'path', 'icons.enum', 'currentColor', 'vector'],
 	description: 'Tree-shakeable 16x16 SVG icon component accepting named path constants '
 		+ 'from src/enums/icons.enum.ts or custom reactive SVG path data.',
+	api: {
+		importFrom: './components/icon',
+		exports: ['BrIcon', 'type BrIconOptions'],
+		signatures: [
+			'new BrIcon(icon: StateData<string>, options?: BrIconOptions)',
+		],
+		extends: 'BrComponent<SVGSVGElement>',
+		extendsPageId: 'component',
+		domElement: '<svg viewBox="0 0 16 16">',
+		rootClass: 'br:icon',
+		stylesheet: 'src/components/icon.scss',
+	},
 	example: [
 		"import { StarShine } from './enums/icons.enum'",
 		"import { Colors } from './enums/css-variables'",
@@ -85,23 +98,43 @@ export const iconPage: DemoPage = {
 		'',
 		'document.body.append(star.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Tree-Shakeable Named Exports & Custom Paths',
+			paragraphs: [
+				'`src/enums/icons.enum.ts` exports each glyph as a standalone constant string '
+					+ 'containing SVG `<path d="...">` geometry normalized to a `16x16` viewBox. '
+					+ 'Import individual icons directly so bundlers strip unused glyphs.',
+				'When an icon is purely decorative inside a labeled `BrButton` or indicator, '
+					+ '`icon.scss` applies `1rem` sizing and `fill: currentColor` automatically.',
+			],
+			callouts: [
+				{
+					variant: 'tip',
+					title: 'Decorative vs standalone icons',
+					text: 'For standalone icon-only buttons, add `aria-label` to the parent '
+						+ '`BrButton` and optionally `aria-hidden="true"` on the icon `<svg>`.',
+				},
+			],
+		},
+	],
+	inheritsArgs: 'ComponentArgs<SVGSVGElement>',
 	options: [
 		{
 			name: 'icon',
 			type: 'StateData<string>',
 			description: 'SVG <path> d string (static or reactive State<string>).',
 		},
+	],
+	constants: [
 		{
-			name: 'style',
-			type: 'OptionalStateData<Record<string, OptionalStateData<string>>>',
-			description: 'Inline CSS styles such as width, height, or fill.',
-		},
-		{
-			name: 'events',
-			type: 'GlobalEventHandlersEventMap',
-			description: 'Declarative DOM event listeners on the <svg> element.',
+			name: 'BrIcon.Classes',
+			entries: [
+				{ key: 'Icon', value: "'br:icon'", note: '1rem x 1rem block SVG with fill: currentColor' },
+			],
 		},
 	],
+	related: ['button', 'theming', 'component', 'checkbox'],
 	render: () => {
 		const selected = new State(ICON_SAMPLES[0]!)
 		const sizeScale = new State(4)

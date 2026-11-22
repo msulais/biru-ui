@@ -45,7 +45,8 @@ describe("Biru UI Demo", () => {
 		const pages = createDemoPages(router)
 		const ids = new Set<string>()
 
-		expect(pages.length).toBeGreaterThanOrEqual(19)
+		expect(pages.length).toBe(26)
+		expect(DEMO_CATEGORIES.length).toBe(8)
 
 		for (const page of pages) {
 			expect(page.id.trim().length).toBeGreaterThan(0)
@@ -72,6 +73,9 @@ describe("Biru UI Demo", () => {
 			}
 
 			if (page.id !== "overview") {
+				expect(page.api).toBeDefined()
+				expect(page.api!.importFrom.trim().length).toBeGreaterThan(0)
+				expect(page.api!.signatures.length).toBeGreaterThan(0)
 				expect(page.options).toBeDefined()
 				expect(page.options!.length).toBeGreaterThan(0)
 				for (const opt of page.options!) {
@@ -85,6 +89,12 @@ describe("Biru UI Demo", () => {
 			const el = comp.element() as unknown as MockElement
 			expect(el.tagName).toBe("DIV")
 			comp.remove()
+		}
+
+		for (const page of pages) {
+			for (const relId of page.related ?? []) {
+				expect(ids.has(relId)).toBe(true)
+			}
 		}
 
 		// Overview page contains Explore BrLinkButtons wired to the router
@@ -438,7 +448,7 @@ describe("Biru UI Demo", () => {
 		// 4. Router & Views embedded mini-router playground
 		router.navigate("/router")
 		const routerBlocks = findAll(main, el => el.getAttribute("data-demo") === "code-block")
-		expect(routerBlocks.length).toBe(2)
+		expect(routerBlocks.length).toBeGreaterThanOrEqual(2)
 		const miniOutlet = findFirst(main, el => el.getAttribute("data-demo") === "mini-outlet")!
 		expect(miniOutlet.textContent).toContain("Matched /home.")
 
@@ -578,5 +588,180 @@ describe("Biru UI Demo", () => {
 		expect(previewP.style.getPropertyValue("opacity")).toBe("1")
 
 		app.remove()
+	})
+
+	it("filters sidebar navigation via search input, handles empty results, and focuses on /", () => {
+		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
+		const shell = app.element() as unknown as MockElement
+		document.body.append(shell as unknown as Node)
+
+		const sidebar = findFirst(shell, el => el.getAttribute("data-demo") === "sidebar")!
+		const searchInput = findFirst(
+			sidebar,
+			el => el.tagName === "INPUT" && el.getAttribute("id") === "desktop-docs-search"
+		)!
+		expect(searchInput).toBeDefined()
+
+		// Keyboard '/' shortcut focuses desktop search input
+		document.dispatchEvent({ type: "keydown", key: "/" } as unknown as Event)
+		expect(searchInput.focusCalls).toBe(1)
+
+		// Search by API keyword ("merge" -> Reactivity / State)
+		searchInput.value = "merge"
+		searchInput.dispatchEvent({ type: "input" })
+		const navLinks1 = findAll(sidebar, el => el.tagName === "A")
+		expect(navLinks1.some(a => a.textContent === "Reactivity")).toBe(true)
+		expect(navLinks1.some(a => a.textContent === "Slider")).toBe(false)
+
+		// Search by accessibility/role keyword ("listbox" -> ComboBox)
+		searchInput.value = "listbox"
+		searchInput.dispatchEvent({ type: "input" })
+		const navLinks2 = findAll(sidebar, el => el.tagName === "A")
+		expect(navLinks2.some(a => a.textContent === "ComboBox")).toBe(true)
+
+		// Unmatched search shows empty message with Clear search button
+		searchInput.value = "xyznonexistenttoken"
+		searchInput.dispatchEvent({ type: "input" })
+		const emptyState = findFirst(sidebar, el => el.getAttribute("data-demo") === "nav-empty")
+		expect(emptyState).toBeDefined()
+		expect(emptyState!.textContent).toContain("xyznonexistenttoken")
+
+		const clearEmptyBtn = findFirst(
+			emptyState!,
+			el => el.tagName === "BUTTON" && el.textContent === "Clear search"
+		)!
+		clearEmptyBtn.dispatchEvent({ type: "click" })
+		expect(searchInput.value).toBe("")
+		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(26)
+
+		app.remove()
+	})
+
+	it("renders On-this-page TOC, API summary, methods, constants, keyboard table, and related links", () => {
+		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/combobox"] })
+		const app = createDemoApp({ router })
+		const shell = app.element() as unknown as MockElement
+		document.body.append(shell as unknown as Node)
+
+		const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")!
+		const apiCard = findFirst(main, el => el.getAttribute("data-demo") === "api-card")
+		expect(apiCard).toBeDefined()
+		expect(apiCard!.textContent).toContain("import { BrComboBox")
+
+		const methodsTable = findFirst(main, el => el.getAttribute("data-demo") === "methods-table")
+		expect(methodsTable).toBeDefined()
+		expect(methodsTable!.textContent).toContain("selectedItem")
+
+		const constantCards = findAll(main, el => el.getAttribute("data-demo") === "constant-card")
+		expect(constantCards.length).toBeGreaterThanOrEqual(1)
+
+		const kbdTable = findFirst(main, el => el.getAttribute("data-demo") === "kbd-table")
+		expect(kbdTable).toBeDefined()
+		expect(kbdTable!.textContent).toContain("ArrowDown")
+		expect(kbdTable!.textContent).toContain("Escape")
+
+		const toc = findFirst(main, el => el.getAttribute("data-demo") === "toc")
+		expect(toc).toBeDefined()
+		const tocButtons = findAll(toc!, el => el.tagName === "BUTTON")
+		expect(tocButtons.length).toBeGreaterThanOrEqual(5)
+		expect(tocButtons[0]!.getAttribute("aria-current")).toBe("location")
+
+		const methodsTocBtn = tocButtons.find(b => b.textContent === "Methods & Getters")!
+		expect(methodsTocBtn).toBeDefined()
+		methodsTocBtn.dispatchEvent({ type: "click" })
+		expect(methodsTocBtn.getAttribute("aria-current")).toBe("location")
+		expect(tocButtons[0]!.getAttribute("aria-current")).toBeNull()
+		expect(router.pathname.value).toBe("/combobox")
+
+		// Related link navigates cleanly via BrRouter
+		const relatedList = findFirst(main, el => el.getAttribute("data-demo") === "related-list")!
+		const popoverLink = findFirst(
+			relatedList,
+			el => el.tagName === "A" && el.textContent === "Popover"
+		)!
+		expect(popoverLink).toBeDefined()
+		popoverLink.dispatchEvent({ type: "click" })
+		expect(router.pathname.value).toBe("/popover")
+		expect(findFirst(main, el => el.tagName === "H1")?.textContent).toBe("Popover")
+
+		app.remove()
+		router.destroy()
+	})
+
+	it("supports Getting Started, Reactivity, Component Base, and Theming interactive docs", () => {
+		const router = new BrRouter({
+			mode: BrRouter.Mode.Memory,
+			initialEntries: ["/getting-started"],
+		})
+		const app = createDemoApp({ router })
+		const shell = app.element() as unknown as MockElement
+		document.body.append(shell as unknown as Node)
+		const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")!
+
+		// 1. Getting Started counter
+		const gsStatus = () => findFirst(main, el => el.getAttribute("data-demo") === "status")!.textContent
+		expect(gsStatus()).toContain("count=0")
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Increment")!
+			.dispatchEvent({ type: "click" })
+		expect(gsStatus()).toContain("count=1")
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Reset")!
+			.dispatchEvent({ type: "click" })
+		expect(gsStatus()).toContain("count=0")
+
+		// 2. Reactivity (State) batching & lazy State.merge
+		router.navigate("/state")
+		const stateStatus = () => findFirst(main, el => el.getAttribute("data-demo") === "status")!.textContent
+		expect(stateStatus()).toContain("effectRuns=1")
+		expect(stateStatus()).toContain("lazyDouble (sleeping) computed=0")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Update +10 (unbatched)")!
+			.dispatchEvent({ type: "click" })
+		expect(stateStatus()).toContain("effectRuns=3")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Update +10 (State.batch)")!
+			.dispatchEvent({ type: "click" })
+		expect(stateStatus()).toContain("effectRuns=4")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Set same value (Object.is skip)")!
+			.dispatchEvent({ type: "click" })
+		expect(stateStatus()).toContain("effectRuns=4")
+
+		const lazySwitch = findFirst(
+			main,
+			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-state-lazy"
+		)!
+		lazySwitch.checked = true
+		lazySwitch.dispatchEvent({ type: "change" })
+		expect(stateStatus()).toContain("lazyDouble (awake) computed=1")
+
+		// 3. Component Base lifecycle mount / remove / reopen
+		router.navigate("/component")
+		const compStatus = () => findFirst(main, el => el.getAttribute("data-demo") === "status")!.textContent
+		expect(compStatus()).toContain("mounted=true")
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Increment state")!
+			.dispatchEvent({ type: "click" })
+		expect(compStatus()).toContain("clicks=1")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Remove (.remove())")!
+			.dispatchEvent({ type: "click" })
+		expect(compStatus()).toContain("mounted=false")
+		expect(findFirst(main, el => el.getAttribute("data-demo") === "event-log")!.textContent)
+			.toContain("onRemove #1")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Mount / Reopen")!
+			.dispatchEvent({ type: "click" })
+		expect(compStatus()).toContain("mounted=true")
+		expect(findFirst(main, el => el.getAttribute("data-demo") === "event-log")!.textContent)
+			.toContain("onCreate #2")
+
+		// 4. Theming & Tokens visualizers
+		router.navigate("/theming")
+		expect(findAll(main, el => el.getAttribute("data-demo") === "swatch-card").length).toBe(7)
+		expect(findAll(main, el => el.getAttribute("data-demo") === "scale-row").length).toBe(12)
+		expect(findAll(main, el => el.getAttribute("data-demo") === "shadow-card").length).toBe(5)
+		expect(findAll(main, el => el.getAttribute("data-demo") === "motion-row").length).toBe(4)
+
+		app.remove()
+		router.destroy()
 	})
 })

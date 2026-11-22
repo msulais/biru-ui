@@ -1,11 +1,13 @@
 import type { BrHistoryAction, BrLocation } from '../router'
-import type { DemoPage } from './types'
+import type { StateData } from '../utils/state'
+import type { DemoPage, DemoTocEntry } from './types'
 import {
 	ChevronLeft,
 	ChevronRight,
 	Close,
 	Menu,
 	Palette,
+	Search,
 } from '../enums/icons.enum'
 import { State } from '../utils/state'
 import { BrRouter, BrView, BrViews, createMediaQuery } from '../router'
@@ -14,11 +16,24 @@ import { BrComponent } from '../components/component'
 import { BrDrawer } from '../components/drawer'
 import { BrHeading } from '../components/heading'
 import { BrIcon } from '../components/icon'
+import { BrInput } from '../components/input'
 import { BrLinkButton } from '../components/link-button'
 import { BrParagraph } from '../components/paragraph'
 import { BrSwitch } from '../components/switch'
 import { BrText } from '../components/text'
-import { codeTag, el, exampleSection, optionsSection } from './helpers'
+import {
+	accessibilitySection,
+	apiSummaryCard,
+	codeTag,
+	constantsSection,
+	el,
+	exampleSection,
+	guideSection,
+	methodsSection,
+	optionsSection,
+	relatedSection,
+	slugify,
+} from './helpers'
 import { createDemoPages, DEMO_CATEGORIES } from './pages'
 import './demo.scss'
 
@@ -68,14 +83,39 @@ function _isPrimaryNavClick(ev: MouseEvent): boolean {
 		&& !ev.altKey
 }
 
+function _matchesSearch(page: DemoPage, rawQuery: string): boolean {
+	const trimmed = rawQuery.trim().toLowerCase()
+	if (trimmed === '') {
+		return true
+	}
+
+	const parts: string[] = [
+		page.title,
+		page.subtitle ?? '',
+		page.category,
+		page.description,
+		...(page.keywords ?? []),
+		page.api?.importFrom ?? '',
+		...(page.api?.exports ?? []),
+		...(page.options ?? []).map(o => o.name),
+		...(page.optionGroups ?? []).flatMap(g => g.options.map(o => o.name)),
+		...(page.methods ?? []).map(m => m.name),
+		...(page.constants ?? []).map(c => c.name),
+	]
+	const haystack = parts.join(' ').toLowerCase()
+	const tokens = trimmed.split(/\s+/)
+	return tokens.every(tok => haystack.includes(tok))
+}
+
 /**
- * Builds the responsive Biru UI component showcase shell powered by `BrRouter`,
- * `BrViews`, `BrView`, `BrLinkButton`, and `createMediaQuery`.
+ * Builds the responsive Biru UI interactive documentation and showcase shell
+ * powered by `BrRouter`, `BrViews`, `BrView`, `BrLinkButton`, `BrInput`, and `createMediaQuery`.
  */
 export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElement> {
 	const theme = new State<_ThemeMode>(_readInitialTheme())
 	const animationsEnabled = new State<boolean>(_readInitialAnimations())
 	const drawerOpen = new State<boolean>(false)
+	const searchQuery = new State<string>('')
 
 	let mainElRef: HTMLElement | undefined
 	const handleScroll = (_loc: BrLocation, action: BrHistoryAction): void => {
@@ -124,54 +164,110 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	const createBrand = () => el('div', [
 		new BrIcon(Palette),
 		new BrHeading([new BrText('Biru UI')], { level: BrHeading.Level.H5 }),
-		codeTag('UI'),
+		codeTag('Docs'),
 	], {
 		attrs: { 'data-demo': 'brand' },
 	})
 
-	const createNav = (onSelect?: () => void) => {
-		const groups = DEMO_CATEGORIES
-			.map(category => {
-				const catPages = pages.filter(p => p.category === category)
-				if (catPages.length === 0) {
-					return undefined
-				}
-
-				const links = catPages.map(page => (
-					new BrLinkButton([
-						new BrIcon(page.icon),
-						new BrText(page.title),
-					], {
-						router,
-						href: demoPagePath(page.id),
-						variant: [BrLinkButton.Variant.Transparent],
-						size: BrLinkButton.Size.Medium,
-						events: onSelect
-							? {
-								click: (ev) => {
-									if (_isPrimaryNavClick(ev)) {
-										onSelect()
-									}
-								},
-							}
-							: undefined,
+	const createSearchBox = (idPrefix: string) => {
+		const input = new BrInput({
+			id: `${idPrefix}-docs-search`,
+			name: `${idPrefix}-docs-search`,
+			type: BrInput.Type.Search,
+			size: BrInput.Size.Small,
+			value: searchQuery,
+			placeholder: 'Search docs... (/)',
+			ariaLabel: 'Search documentation',
+			leading: new BrIcon(Search),
+			trailing: State.merge<BrComponent<any> | undefined>(() => (
+				searchQuery.value !== ''
+					? new BrButton([new BrIcon(Close)], {
+						variant: [BrButton.Variant.Icon],
+						size: BrButton.Size.Small,
+						onCreate: (ref) => ref.setAttribute('aria-label', 'Clear search'),
+						events: {
+							click: () => {
+								searchQuery.set('')
+								input.focus()
+							},
+						},
 					})
-				))
+					: undefined
+			)),
+		})
 
-				return el('div', [
-					el('div', [new BrText(category)], {
-						attrs: { 'data-demo': 'nav-label' },
+		const box = el('div', [input], {
+			attrs: { 'data-demo': 'sidebar-search' },
+		})
+
+		return { box, input }
+	}
+
+	const createNav = (onSelect?: () => void) => {
+		const navChildren = State.merge<StateData<BrComponent<any>>[]>(() => {
+			const query = searchQuery.value
+			const matched = pages.filter(p => _matchesSearch(p, query))
+
+			if (matched.length === 0) {
+				return [
+					el('div', [
+						new BrParagraph([
+							new BrText(`No docs match "${query.trim()}".`),
+						]),
+						new BrButton([new BrText('Clear search')], {
+							variant: [BrButton.Variant.Outlined],
+							size: BrButton.Size.Small,
+							events: { click: () => searchQuery.set('') },
+						}),
+					], {
+						attrs: { 'data-demo': 'nav-empty' },
 					}),
-					el('div', links, {
-						attrs: { 'data-demo': 'nav-list' },
-					}),
-				], {
-					attrs: { 'data-demo': 'nav-group' },
+				]
+			}
+
+			return DEMO_CATEGORIES
+				.map(category => {
+					const catPages = matched.filter(p => p.category === category)
+					if (catPages.length === 0) {
+						return undefined
+					}
+
+					const links = catPages.map(page => (
+						new BrLinkButton([
+							new BrIcon(page.icon),
+							new BrText(page.title),
+						], {
+							router,
+							href: demoPagePath(page.id),
+							variant: [BrLinkButton.Variant.Transparent],
+							size: BrLinkButton.Size.Medium,
+							events: onSelect
+								? {
+									click: (ev) => {
+										if (_isPrimaryNavClick(ev)) {
+											onSelect()
+										}
+									},
+								}
+								: undefined,
+						})
+					))
+
+					return el('div', [
+						el('div', [new BrText(category)], {
+							attrs: { 'data-demo': 'nav-label' },
+						}),
+						el('div', links, {
+							attrs: { 'data-demo': 'nav-list' },
+						}),
+					], {
+						attrs: { 'data-demo': 'nav-group' },
+					})
 				})
-			})
-			.filter((g): g is BrComponent<HTMLDivElement> => g !== undefined)
+				.filter((g): g is BrComponent<HTMLDivElement> => g !== undefined)
+		})
 
-		return el('nav', groups, {
+		return el('nav', navChildren, {
 			attrs: {
 				'aria-label': 'Component navigation',
 				'data-demo': 'nav',
@@ -220,7 +316,9 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		})
 	}
 
+	const drawerSearch = createSearchBox('drawer')
 	const mobileDrawer: BrDrawer = new BrDrawer([
+		drawerSearch.box,
 		createNav(() => mobileDrawer.close()),
 	], {
 		side: BrDrawer.Side.Left,
@@ -272,17 +370,19 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		attrs: { 'data-demo': 'topbar' },
 	})
 
+	const desktopSearch = createSearchBox('desktop')
 	const desktopSidebar = el('aside', [
 		el('div', [createBrand()], {
 			attrs: { 'data-demo': 'sidebar-header' },
 		}),
+		desktopSearch.box,
 		createNav(),
 		createSidebarFooter('desktop'),
 	], {
 		attrs: { 'data-demo': 'sidebar' },
 	})
 
-	const buildPageView = (page: DemoPage): BrComponent<HTMLElement> => {
+	const buildPageView = (page: DemoPage): BrComponent<any> => {
 		const index = pages.findIndex(p => p.id === page.id)
 		const prevPage = index > 0 ? pages[index - 1] : undefined
 		const nextPage = index >= 0 && index < pages.length - 1 ? pages[index + 1] : undefined
@@ -296,6 +396,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			metaChildren.push(codeTag(page.subtitle))
 		}
 
+		const tocEntries: DemoTocEntry[] = []
 		const articleChildren: BrComponent<any>[] = [
 			el('header', [
 				el('div', metaChildren, { attrs: { 'data-demo': 'page-meta' } }),
@@ -304,15 +405,110 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			], {
 				attrs: { 'data-demo': 'page-header' },
 			}),
-			page.render(router),
 		]
 
+		const addSection = <T extends HTMLElement>(
+			id: string,
+			title: string,
+			comp: BrComponent<T>
+		) => {
+			let elRef: HTMLElement | undefined
+			comp.onCreate(ref => {
+				elRef = ref
+			})
+			comp.onRemove(() => {
+				elRef = undefined
+			})
+			tocEntries.push({ id, title, getEl: () => elRef })
+			articleChildren.push(comp)
+		}
+
+		if (page.api) {
+			addSection('api-summary', 'API Summary', apiSummaryCard(page.api, router, 'api-summary'))
+		}
+
+		const playgroundWrap = el('div', [page.render(router)], {
+			attrs: {
+				id: 'playground',
+				'data-demo': 'playground-wrap',
+			},
+		})
+		addSection(
+			'playground',
+			page.id === 'overview' ? 'Directory' : 'Interactive Demo',
+			playgroundWrap
+		)
+
 		if (page.example && (!Array.isArray(page.example) || page.example.length > 0)) {
-			articleChildren.push(exampleSection(page.example))
+			addSection(
+				'examples',
+				'Implementation Example',
+				exampleSection(page.example, 'Implementation Example', 'examples')
+			)
+		}
+
+		if (page.guides) {
+			for (const guide of page.guides) {
+				const secId = guide.id ?? slugify(guide.title)
+				addSection(secId, guide.title, guideSection(guide))
+			}
 		}
 
 		if (page.options && page.options.length > 0) {
-			articleChildren.push(optionsSection(page.options))
+			addSection(
+				'options',
+				'Options',
+				optionsSection(page.options, {
+					id: 'options',
+					inherits: page.inheritsArgs,
+					router,
+				})
+			)
+		}
+
+		if (page.optionGroups) {
+			for (const grp of page.optionGroups) {
+				const grpId = grp.id ?? slugify(grp.title)
+				addSection(
+					grpId,
+					grp.title,
+					optionsSection(grp.options, {
+						title: grp.title,
+						id: grpId,
+						inherits: grp.inherits,
+						description: grp.description,
+						router,
+					})
+				)
+			}
+		}
+
+		if (page.methods && page.methods.length > 0) {
+			addSection('methods', 'Methods & Getters', methodsSection(page.methods, 'methods'))
+		}
+
+		if (page.constants && page.constants.length > 0) {
+			addSection(
+				'constants',
+				'Static Constants & Tokens',
+				constantsSection(page.constants, 'constants')
+			)
+		}
+
+		if (page.accessibility) {
+			addSection(
+				'accessibility',
+				'Accessibility & Keyboard',
+				accessibilitySection(page.accessibility, 'accessibility')
+			)
+		}
+
+		if (page.related && page.related.length > 0) {
+			addSection(
+				'related',
+				'Related Documentation',
+				relatedSection(page.related, pages, router, 'related')
+			)
 		}
 
 		const footerChildren: BrComponent<any>[] = [
@@ -347,8 +543,87 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			})
 		)
 
-		return el('article', articleChildren, {
+		const article = el('article', articleChildren, {
 			attrs: { 'data-demo': 'page' },
+		})
+
+		if (tocEntries.length <= 1) {
+			return article
+		}
+
+		const activeTocId = new State(tocEntries[0]!.id)
+		const tocItems = tocEntries.map(entry => (
+			new BrButton([new BrText(entry.title)], {
+				variant: [BrButton.Variant.Transparent],
+				size: BrButton.Size.Small,
+				effect: (ref) => {
+					if (activeTocId.value === entry.id) {
+						ref.setAttribute('aria-current', 'location')
+					}
+					else {
+						ref.removeAttribute('aria-current')
+					}
+				},
+				events: {
+					click: () => {
+						activeTocId.set(entry.id)
+						const target = entry.getEl()
+						if (target && typeof target.scrollIntoView === 'function') {
+							target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+						}
+					},
+				},
+			})
+		))
+
+		const tocAside = el('aside', [
+			el('div', [new BrText('On this page')], {
+				attrs: { 'data-demo': 'toc-title' },
+			}),
+			el('nav', tocItems, {
+				attrs: {
+					'aria-label': 'On this page',
+					'data-demo': 'toc-list',
+				},
+			}),
+		], {
+			attrs: {
+				'aria-label': 'On this page',
+				'data-demo': 'toc',
+			},
+		})
+
+		let observer: IntersectionObserver | undefined
+		return el('div', [article, tocAside], {
+			attrs: { 'data-demo': 'page-layout' },
+			onCreate: () => {
+				if (typeof IntersectionObserver !== 'function') {
+					return
+				}
+
+				observer = new IntersectionObserver((entries) => {
+					for (const item of entries) {
+						if (item.isIntersecting && item.target.id) {
+							activeTocId.set(item.target.id)
+							break
+						}
+					}
+				}, {
+					rootMargin: '-12% 0px -70% 0px',
+					threshold: 0,
+				})
+
+				for (const entry of tocEntries) {
+					const target = entry.getEl()
+					if (target) {
+						observer.observe(target)
+					}
+				}
+			},
+			onRemove: () => {
+				observer?.disconnect()
+				observer = undefined
+			},
 		})
 	}
 
@@ -435,6 +710,34 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				mobileDrawer.close()
 			}
 		}, true))
+
+		if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+			const onKeyDown = (ev: Event) => {
+				const keyEv = ev as KeyboardEvent
+				const key = keyEv.key
+				const isShortcut = (key === 'k' || key === 'K') && (keyEv.ctrlKey || keyEv.metaKey)
+				const isSlash = key === '/' && !keyEv.ctrlKey && !keyEv.metaKey && !keyEv.altKey
+				if (!isShortcut && !isSlash) {
+					return
+				}
+
+				const activeEl = (document as Document & { activeElement?: Element | null }).activeElement
+				const tag = activeEl?.tagName?.toUpperCase()
+				const isEditable = tag === 'INPUT'
+					|| tag === 'TEXTAREA'
+					|| tag === 'SELECT'
+					|| activeEl?.getAttribute?.('contenteditable') === 'true'
+				if (isSlash && isEditable) {
+					return
+				}
+
+				keyEv.preventDefault?.()
+				desktopSearch.input.focus()
+			}
+
+			document.addEventListener('keydown', onKeyDown)
+			cleanups.push(() => document.removeEventListener('keydown', onKeyDown))
+		}
 	})
 
 	shell.onRemove(() => {

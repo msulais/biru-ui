@@ -15,8 +15,21 @@ export const radioButtonPage: DemoPage = {
 	title: 'Radio Button',
 	subtitle: 'BrRadioButton',
 	icon: FormatListBulleted,
+	keywords: ['radio', 'group', 'exclusive', 'name', 'form', 'select'],
 	description: 'Mutually exclusive radio control scoped by its required name attribute '
 		+ 'and ancestor form/root, automatically syncing peer checked States.',
+	api: {
+		importFrom: './components/radio-button',
+		exports: ['BrRadioButton', 'type BrRadioButtonOptions'],
+		signatures: [
+			'new BrRadioButton(children: OptionalStateData<StateData<BrComponent<any>>[]>, options: BrRadioButtonOptions)',
+		],
+		extends: 'BrComponent<HTMLLabelElement>',
+		extendsPageId: 'component',
+		domElement: '<label class="br:radio-button"> > <input type="radio" name> + <span aria-hidden="true">',
+		rootClass: 'br:radio-button',
+		stylesheet: 'src/components/radio-button.scss',
+	},
 	example: [
 		"import { State } from './utils/state'",
 		"import { BrRadioButton } from './components/radio-button'",
@@ -39,11 +52,37 @@ export const radioButtonPage: DemoPage = {
 		'document.body.append(lightOpt.element(), darkOpt.element())',
 		'// Imperative select: darkOpt.select()',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Group Scoping & Mutual Exclusion',
+			paragraphs: [
+				'`BrRadioButton` matches native HTML radio grouping: peers share mutual exclusion '
+					+ 'when they have the same non-empty `name` inside the same ancestor `<form>`, '
+					+ 'or the same root tree (`getRootNode()`) when outside a `<form>`.',
+				'Selecting an option via click, `.select()`, or reactive `checked.set(true)` '
+					+ 'unchecks all active peers and updates their `checked` `State`s inside `State.batch()`.',
+			],
+			callouts: [
+				{
+					variant: 'warning',
+					title: 'Non-empty name is required',
+					text: 'Constructing `BrRadioButton` without a valid `name` (or updating a reactive '
+						+ '`name` State to an empty/whitespace string) throws a `TypeError`.',
+				},
+			],
+		},
+	],
+	inheritsArgs: 'ComponentArgs<HTMLLabelElement>',
 	options: [
+		{
+			name: 'children',
+			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			description: 'Label component array rendered inside the trailing <span>.',
+		},
 		{
 			name: 'name (required)',
 			type: 'StateData<string>',
-			description: 'Non-empty group identifier; throws TypeError if empty.',
+			description: 'Non-empty group identifier; throws TypeError if empty or whitespace-only.',
 		},
 		{
 			name: 'checked',
@@ -58,18 +97,55 @@ export const radioButtonPage: DemoPage = {
 			description: 'Submitted form value when selected.',
 		},
 		{
+			name: 'id',
+			type: 'OptionalStateData<string>',
+			description: 'Input id attribute (removed when empty or undefined).',
+		},
+		{
 			name: 'disabled',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
 			description: 'Disables this individual radio option.',
 		},
 		{
+			name: 'required',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'false',
+			description: 'Marks the radio group control as required.',
+		},
+		{
+			name: 'ariaLabel / ariaLabelledBy / ariaDescribedBy',
+			type: 'OptionalStateData<string>',
+			description: 'ARIA labeling attributes applied directly to <input type="radio">.',
+		},
+		{
 			name: 'ariaInvalid',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
-			description: 'Applies error styling via aria-invalid="true".',
+			description: 'Applies error styling via aria-invalid="true" on <input>.',
 		},
 	],
+	methods: [
+		{ name: 'input', signature: 'radio.input', returns: 'HTMLInputElement | undefined', description: 'Underlying `<input type="radio">` element when instantiated.' },
+		{ name: 'checked', signature: 'radio.checked (get / set)', returns: 'boolean', description: 'Gets or sets selection; `true` unchecks same-group peers inside `State.batch()`.' },
+		{ name: 'name', signature: 'radio.name', returns: 'string', description: 'Required non-empty form control `name`.' },
+		{ name: 'value', signature: 'radio.value', returns: 'string', description: 'Configured form `value` (defaults to `\'on\'` when unset).' },
+		{ name: 'select', signature: 'radio.select()', returns: 'void', description: 'Selects this option (`this.checked = true`) and unchecks same-group peers.' },
+	],
+	constants: [
+		{
+			name: 'BrRadioButton.Classes',
+			entries: [{ key: 'RadioButton', value: "'br:radio-button'" }],
+		},
+	],
+	accessibility: {
+		keyboard: [
+			{ keys: ['ArrowUp', 'ArrowLeft'], description: 'Moves selection to the previous radio button in the same `name` group.' },
+			{ keys: ['ArrowDown', 'ArrowRight'], description: 'Moves selection to the next radio button in the same `name` group.' },
+			{ keys: ['Space'], description: 'Selects the focused radio button if unselected.' },
+		],
+	},
+	related: ['checkbox', 'switch', 'combobox', 'state'],
 	render: () => {
 		const optLight = new State(true)
 		const optDark = new State(false)

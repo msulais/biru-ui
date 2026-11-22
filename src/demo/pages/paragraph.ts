@@ -29,8 +29,21 @@ export const paragraphPage: DemoPage = {
 	title: 'Paragraph',
 	subtitle: 'BrParagraph',
 	icon: Docs,
+	keywords: ['paragraph', 'p', 'text', 'copy', 'typography', 'children'],
 	description: 'Reactive <p> container component supporting mixed child primitives '
 		+ 'such as BrText, BrSpan, and BrLink.',
+	api: {
+		importFrom: './components/paragraph',
+		exports: ['BrParagraph', 'type BrParagraphOptions'],
+		signatures: [
+			'new BrParagraph(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrParagraphOptions)',
+		],
+		extends: 'BrComponent<HTMLParagraphElement>',
+		extendsPageId: 'component',
+		domElement: '<p>',
+		rootClass: 'br:paragraph',
+		stylesheet: 'src/components/paragraph.scss',
+	},
 	example: [
 		"import { Colors } from './enums/css-variables'",
 		"import { State } from './utils/state'",
@@ -50,33 +63,40 @@ export const paragraphPage: DemoPage = {
 		'\t}),',
 		'\tnew BrText(text),',
 		"\tnew BrText(' '),",
-		"\tnew BrLink([new BrText('Learn more')], { href: '/router' }),",
+		"\tnew BrLink([new BrText('Learn more')], { href: '/theming' }),",
 		'])',
 		'',
 		'document.body.append(intro.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Fine-Grained Child Updates',
+			paragraphs: [
+				'When a child `BrText` wraps a `State<string>`, updating that state mutates '
+					+ 'only the `Text.nodeValue` in place while sibling `BrSpan` and `BrLink` '
+					+ 'nodes remain mounted and keep their DOM state.',
+				'Passing a `State`-wrapped array to `children` or `State<BrComponent>` slots '
+					+ 'uses `manageChildren()` to clean up displaced child components automatically.',
+			],
+		},
+	],
+	inheritsArgs: 'ComponentArgs<HTMLParagraphElement>',
 	options: [
 		{
 			name: 'children',
 			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
-			description: 'Static or reactive array of child BrComponent instances.',
-		},
-		{
-			name: 'style',
-			type: 'OptionalStateData<Record<string, OptionalStateData<string>>>',
-			description: 'Static or reactive inline CSS style bindings.',
-		},
-		{
-			name: 'effect',
-			type: '(ref: HTMLParagraphElement) => unknown',
-			description: 'Auto-tracked State.effect() run while mounted.',
-		},
-		{
-			name: 'events',
-			type: 'GlobalEventHandlersEventMap',
-			description: 'Declarative DOM event listeners attached on mount.',
+			description: 'Static or reactive array of child BrComponent instances or State slots.',
 		},
 	],
+	constants: [
+		{
+			name: 'BrParagraph.Classes',
+			entries: [
+				{ key: 'Paragraph', value: "'br:paragraph'", note: 'Applies --g-font-size-xxs, --g-color-on-surface, line-height: 1.5' },
+			],
+		},
+	],
+	related: ['heading', 'text-span', 'link', 'component'],
 	render: (router) => {
 		const sampleIndex = new State(0)
 		const muted = new State(false)
@@ -98,7 +118,7 @@ export const paragraphPage: DemoPage = {
 			new BrText(' Learn more in '),
 			new BrLink([new BrText('Theming tokens')], {
 				router,
-				href: '/',
+				href: '/theming',
 			}),
 			new BrText('.'),
 		], {

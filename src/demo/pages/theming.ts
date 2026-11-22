@@ -1,0 +1,343 @@
+import type { DemoPage } from '../types'
+import { Animation, Palette } from '../../enums/icons.enum'
+import {
+	Colors,
+	FontFamilies,
+	FontSizes,
+	Shadows,
+	Transitions,
+} from '../../enums/css-variables'
+import { State } from '../../utils/state'
+import { BrButton } from '../../components/button'
+import { BrIcon } from '../../components/icon'
+import { BrParagraph } from '../../components/paragraph'
+import { BrSlider } from '../../components/slider'
+import { BrText } from '../../components/text'
+import { codeTag, controlField, el, playground, sectionBlock } from '../helpers'
+
+const COLOR_SWATCHES: {
+	name : string
+	token: string
+	css  : string
+	text : string
+}[] = [
+	{ name: 'Background', token: 'Colors.Background', css: Colors.Background, text: Colors.OnSurface },
+	{ name: 'Surface', token: 'Colors.Surface', css: Colors.Surface, text: Colors.OnSurface },
+	{ name: 'OnSurface', token: 'Colors.OnSurface', css: Colors.OnSurface, text: Colors.Surface },
+	{ name: 'Accent', token: 'Colors.Accent', css: Colors.Accent, text: Colors.OnAccent },
+	{ name: 'OnAccent', token: 'Colors.OnAccent', css: Colors.OnAccent, text: Colors.Accent },
+	{ name: 'Error', token: 'Colors.Error', css: Colors.Error, text: Colors.OnError },
+	{ name: 'OnError', token: 'Colors.OnError', css: Colors.OnError, text: Colors.Error },
+]
+
+const FONT_SCALE: { name: string, token: string, css: string, rem: string }[] = [
+	{ name: 'S', token: 'FontSizes.S', css: FontSizes.S, rem: '0.75rem' },
+	{ name: 'XS', token: 'FontSizes.XS', css: FontSizes.XS, rem: '0.875rem' },
+	{ name: 'XXS', token: 'FontSizes.XXS', css: FontSizes.XXS, rem: '1rem' },
+	{ name: 'M', token: 'FontSizes.M', css: FontSizes.M, rem: '1.125rem' },
+	{ name: 'XM', token: 'FontSizes.XM', css: FontSizes.XM, rem: '1.25rem' },
+	{ name: 'XXM', token: 'FontSizes.XXM', css: FontSizes.XXM, rem: '1.5rem' },
+	{ name: 'L', token: 'FontSizes.L', css: FontSizes.L, rem: '1.75rem' },
+	{ name: 'XL', token: 'FontSizes.XL', css: FontSizes.XL, rem: '2rem' },
+	{ name: 'XXL', token: 'FontSizes.XXL', css: FontSizes.XXL, rem: '2.25rem' },
+	{ name: 'D', token: 'FontSizes.D', css: FontSizes.D, rem: '2.75rem' },
+	{ name: 'XD', token: 'FontSizes.XD', css: FontSizes.XD, rem: '3.25rem' },
+	{ name: 'XXD', token: 'FontSizes.XXD', css: FontSizes.XXD, rem: '3.75rem' },
+]
+
+const SHADOW_CARDS: { name: string, css: string }[] = [
+	{ name: 'Shadow1', css: Shadows.Shadow1 },
+	{ name: 'Shadow2', css: Shadows.Shadow2 },
+	{ name: 'Shadow3', css: Shadows.Shadow3 },
+	{ name: 'Shadow4', css: Shadows.Shadow4 },
+	{ name: 'Shadow5', css: Shadows.Shadow5 },
+]
+
+const EASING_TRACKS: { label: string, curve: string }[] = [
+	{ label: 'Spring', curve: Transitions.Spring },
+	{ label: 'SpringBounce', curve: Transitions.SpringBounce },
+	{ label: 'SpringInverse', curve: Transitions.SpringInverse },
+	{ label: 'SpringBounceInverse', curve: Transitions.SpringBounceInverse },
+]
+
+/** Documentation and live design-token visualizer page for Biru UI theming. */
+export const themingPage: DemoPage = {
+	id: 'theming',
+	category: 'Foundations',
+	title: 'Theming & Tokens',
+	subtitle: 'variables.scss · css-variables.ts',
+	icon: Palette,
+	keywords: [
+		'theme',
+		'dark',
+		'light',
+		'system',
+		'tokens',
+		'css',
+		'variables',
+		'Colors',
+		'FontSizes',
+		'FontFamilies',
+		'Shadows',
+		'Transitions',
+		'Durations',
+		'animation',
+		'reduced-motion',
+		'data-theme',
+		'data-animation',
+	],
+	description: 'Global :root CSS custom properties for light/dark themes, RGB channel '
+		+ 'color tokens, typography scale, elevation shadows, motion curves, and matching '
+		+ 'TypeScript constants.',
+	api: {
+		importFrom: './enums/css-variables',
+		exports: [
+			'Colors',
+			'Durations',
+			'FontFamilies',
+			'FontSizes',
+			'Shadows',
+			'Transitions',
+		],
+		signatures: [
+			"import './styles/variables.scss'",
+			"import { Colors, FontSizes, Shadows, Transitions } from './enums/css-variables'",
+		],
+		stylesheet: 'src/styles/variables.scss',
+	},
+	example: [
+		{
+			title: 'Using RGB Channel Tokens in SCSS & CSS',
+			description: 'All color variables store comma-separated RGB triplets so callers '
+				+ 'can compose solid `rgb(...)` colors or translucent `rgba(..., alpha)` borders.',
+			code: [
+				'.card {',
+				'\tbackground-color: rgb(var(--g-color-surface));',
+				'\tcolor: rgb(var(--g-color-on-surface));',
+				'\tborder: 1px solid rgba(var(--g-color-accent), 0.25);',
+				'\tbox-shadow: var(--g-shadow-2);',
+				'\ttransition: transform var(--g-duration-transition) var(--g-transition-spring);',
+				'}',
+			].join('\n'),
+		},
+		{
+			title: 'Composing Tokens in TypeScript',
+			code: [
+				"import { Colors, FontSizes, Transitions } from './enums/css-variables'",
+				"import { BrSpan } from './components/span'",
+				'',
+				"const badge = new BrSpan('Active', {",
+				'\tstyle: {',
+				'\t\t\'background-color\': `rgba(${Colors.Accent}, 0.14)`,',
+				'\t\tcolor: `rgb(${Colors.Accent})`,',
+				"\t\t'font-size': FontSizes.S,",
+				'\t\t\'transition-timing-function\': Transitions.SpringBounce,',
+				'\t},',
+				'})',
+			].join('\n'),
+		},
+	],
+	guides: [
+		{
+			title: 'Root Attributes (`data-theme` & `data-animation`)',
+			paragraphs: [
+				'Theme and motion modes are controlled on `<html>` (`:root`). Use the Theme '
+					+ 'and Animations controls in the left sidebar at any time to see every token '
+					+ 'below update live.',
+			],
+			bullets: [
+				{
+					term: 'data-theme="system | light | dark"',
+					text: 'Defaults to `-light` tokens and switches colors plus `--g-shadow-1..5` '
+						+ 'to `-dark` when `"dark"` is set or when `"system"` matches `@media '
+						+ '(prefers-color-scheme: dark)`.',
+				},
+				{
+					term: 'data-animation="system | on | off"',
+					text: 'Sets `--g-duration-transition` to `.2s` by default, or `0s` when `"off"` '
+						+ 'is set or `"system"` matches `@media (prefers-reduced-motion: reduce)`.',
+				},
+			],
+		},
+	],
+	options: [
+		{
+			name: 'data-theme',
+			type: "'system' | 'light' | 'dark'",
+			defaultValue: "'system'",
+			description: 'Attribute on `<html>` selecting light, dark, or OS-matched color and shadow tokens.',
+		},
+		{
+			name: 'data-animation',
+			type: "'system' | 'on' | 'off'",
+			defaultValue: "'system'",
+			description: 'Attribute on `<html>` toggling `--g-duration-transition` between `.2s` and `0s`.',
+		},
+	],
+	constants: [
+		{
+			name: 'Colors (src/enums/css-variables.ts)',
+			description: 'RGB triplet custom properties used inside `rgb(...)` or `rgba(..., alpha)`.',
+			entries: [
+				{ key: 'Colors.Background', value: 'var(--g-color-background)', note: 'Light: 243,243,243 · Dark: 32,32,32' },
+				{ key: 'Colors.Surface', value: 'var(--g-color-surface)', note: 'Light: 255,255,255 · Dark: 43,43,43' },
+				{ key: 'Colors.OnSurface', value: 'var(--g-color-on-surface)', note: 'Light: 15,23,42 · Dark: 250,250,250' },
+				{ key: 'Colors.Accent', value: 'var(--g-color-accent)', note: 'Light: 1,66,127 · Dark: 110,185,255' },
+				{ key: 'Colors.OnAccent', value: 'var(--g-color-on-accent)', note: 'Light: 255,255,255 · Dark: 0,1,2' },
+				{ key: 'Colors.Error', value: 'var(--g-color-error)', note: 'Light: 220,38,38 · Dark: 248,113,113' },
+				{ key: 'Colors.OnError', value: 'var(--g-color-on-error)', note: 'Light: 255,255,255 · Dark: 15,23,42' },
+			],
+		},
+		{
+			name: 'FontSizes & FontFamilies',
+			entries: [
+				{ key: 'FontSizes.S .. XXS', value: '0.75rem / 0.875rem / 1rem', note: 'S, XS, XXS' },
+				{ key: 'FontSizes.M .. XXM', value: '1.125rem / 1.25rem / 1.5rem', note: 'M, XM, XXM' },
+				{ key: 'FontSizes.L .. XXL', value: '1.75rem / 2rem / 2.25rem', note: 'L, XL, XXL' },
+				{ key: 'FontSizes.D .. XXD', value: '2.75rem / 3.25rem / 3.75rem', note: 'Display D, XD, XXD' },
+				{ key: 'FontFamilies.SansSerif', value: 'var(--g-font-family-sans-serif)', note: "'Figtree', sans-serif stack" },
+				{ key: 'FontFamilies.Monospace', value: 'var(--g-font-family-monospace)', note: "'Google Sans Code', monospace stack" },
+			],
+		},
+		{
+			name: 'Shadows, Transitions & Durations',
+			entries: [
+				{ key: 'Shadows.Shadow1..5', value: 'var(--g-shadow-1..5)', note: 'Adaptive light/dark elevation' },
+				{ key: 'Transitions.Spring', value: 'cubic-bezier(.25, 0, 0, 1)' },
+				{ key: 'Transitions.SpringBounce', value: 'cubic-bezier(.25, 0, 0, 2)' },
+				{ key: 'Transitions.SpringInverse', value: 'cubic-bezier(1, 0, 0.75, 1)' },
+				{ key: 'Transitions.SpringBounceInverse', value: 'cubic-bezier(1, -1, 0.75, 1)' },
+				{ key: 'Durations.Transition', value: 'var(--g-duration-transition)', note: '.2s (or 0s when animations off)' },
+			],
+		},
+	],
+	related: ['getting-started', 'heading', 'button', 'component'],
+	render: () => {
+		const alpha = new State(0.25)
+		const motionToggled = new State(false)
+
+		const swatchCards = COLOR_SWATCHES.map(swatch => (
+			el('div', [
+				el('div', [
+					el('span', [new BrText(swatch.name)], {
+						style: { color: `rgb(${swatch.text})` },
+					}),
+				], {
+					attrs: { 'data-demo': 'swatch-chip' },
+					style: { 'background-color': `rgb(${swatch.css})` },
+				}),
+				el('div', [
+					codeTag(swatch.token),
+				], {
+					attrs: { 'data-demo': 'swatch-meta' },
+				}),
+			], {
+				attrs: { 'data-demo': 'swatch-card' },
+			})
+		))
+
+		const alphaDemo = el('div', [
+			new BrText(State.merge(() => `rgba(${Colors.Accent}, ${alpha.value.toFixed(2)})`)),
+		], {
+			attrs: { 'data-demo': 'swatch-chip' },
+			style: {
+				'background-color': State.merge(() => (
+					`rgba(${Colors.Accent}, ${alpha.value.toFixed(2)})`
+				)),
+				padding: '0.75rem 1rem',
+				width: '100%',
+			},
+		})
+
+		const typographyRows = FONT_SCALE.map(item => (
+			el('div', [
+				codeTag(`${item.token} (${item.rem})`),
+				el('span', [new BrText(`Biru UI ${item.name}`)], {
+					style: {
+						'font-size': item.css,
+						'font-family': FontFamilies.SansSerif,
+					},
+				}),
+			], {
+				attrs: { 'data-demo': 'scale-row' },
+			})
+		))
+
+		const shadowBoxes = SHADOW_CARDS.map(item => (
+			el('div', [
+				codeTag(item.name),
+			], {
+				attrs: { 'data-demo': 'shadow-card' },
+				style: { 'box-shadow': item.css },
+			})
+		))
+
+		const motionRows = EASING_TRACKS.map(track => (
+			el('div', [
+				codeTag(track.label),
+				el('div', [
+					el('div', [], {
+						attrs: { 'data-demo': 'motion-bar' },
+						style: {
+							transform: State.merge<string>(() => (
+								motionToggled.value ? 'translateX(8rem)' : 'translateX(0)'
+							)),
+							'transition-timing-function': track.curve,
+						},
+					}),
+				], {
+					attrs: { 'data-demo': 'motion-track' },
+				}),
+			], {
+				attrs: { 'data-demo': 'motion-row' },
+			})
+		))
+
+		return el('div', [
+			playground({
+				preview: [
+					el('div', swatchCards, { attrs: { 'data-demo': 'swatch-grid' } }),
+					alphaDemo,
+				],
+				status: [
+					new BrParagraph([
+						new BrText(State.merge(() => (
+							`Accent alpha=${alpha.value.toFixed(2)} • `
+							+ 'Toggle Theme & Animations in the sidebar to see live updates.'
+						))),
+					]),
+				],
+				controls: [
+					controlField('Dynamic Alpha Composition', [
+						new BrSlider({
+							name: 'demo-token-alpha',
+							min: 0.1,
+							max: 1,
+							step: 0.05,
+							value: alpha,
+							ariaLabel: 'Accent opacity alpha',
+						}),
+					]),
+				],
+			}),
+			sectionBlock('Typography Scale', [
+				el('div', typographyRows, { attrs: { 'data-demo': 'scale-list' } }),
+			], 'Twelve modular scale steps from FontSizes.S (0.75rem) to FontSizes.XXD (3.75rem).'),
+			sectionBlock('Elevation Shadows', [
+				el('div', shadowBoxes, { attrs: { 'data-demo': 'shadow-grid' } }),
+			], 'Theme-adaptive box shadows (`--g-shadow-1` through `--g-shadow-5`).'),
+			sectionBlock('Motion & Spring Curves', [
+				el('div', [
+					new BrButton([new BrIcon(Animation), new BrText('Toggle Motion Preview')], {
+						variant: [BrButton.Variant.Tonal, BrButton.Variant.Colored],
+						size: BrButton.Size.Small,
+						events: { click: () => motionToggled.set(v => !v) },
+					}),
+				]),
+				el('div', motionRows, { attrs: { 'data-demo': 'motion-list' } }),
+			], 'Spring cubic-bezier curves driven by `--g-duration-transition`.'),
+		], {
+			attrs: { 'data-demo': 'stack' },
+		})
+	},
+}

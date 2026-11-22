@@ -28,8 +28,27 @@ export const drawerPage: DemoPage = {
 	title: 'Drawer',
 	subtitle: 'BrDrawer',
 	icon: ViewColumn,
+	keywords: ['drawer', 'sheet', 'sidebar', 'slide', 'dialog', 'modal', 'side'],
 	description: 'Slide-over modal drawer anchored to left, right, top, or bottom viewport '
-		+ 'edges. Powers the responsive mobile sidebar in this demo app.',
+		+ 'edges. Powers the responsive mobile sidebar in this documentation app.',
+	api: {
+		importFrom: './components/drawer',
+		exports: [
+			'BrDrawer',
+			'type BrDrawerOptions',
+			'type BrDrawerOpenOptions',
+			'type BrDrawerSide',
+		],
+		signatures: [
+			'new BrDrawer(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrDrawerOptions)',
+			'BrDrawer.open(drawer: BrDrawer, options?: BrDrawerOpenOptions): Promise<string>',
+		],
+		extends: 'BrComponent<HTMLDialogElement>',
+		extendsPageId: 'component',
+		domElement: '<dialog class="br:drawer" br:side="..."> > [<header>] + <section> + [<footer>]',
+		rootClass: 'br:drawer',
+		stylesheet: 'src/components/drawer.scss',
+	},
 	example: [
 		"import { BrButton } from './components/button'",
 		"import { BrDrawer } from './components/drawer'",
@@ -59,23 +78,48 @@ export const drawerPage: DemoPage = {
 		'\t},',
 		'})',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Edge Placement, Sizing & Drag-Safe Backdrop Dismissal',
+			paragraphs: [
+				'`BrDrawer` renders a native modal `<dialog>` with `br:side` set to `left`, `right`, '
+					+ '`top`, or `bottom`. Override the panel width or height using `--br-drawer-size` '
+					+ 'via inline `style` or CSS.',
+				'When `dismissible: true` (default), both `Escape` and clicking outside on the '
+					+ 'backdrop close the drawer. Pointer drags that start inside the drawer and '
+					+ 'release on the backdrop are tracked and ignored so text selection never '
+					+ 'accidentally closes the panel.',
+			],
+		},
+	],
+	inheritsArgs: 'ComponentArgs<HTMLDialogElement>',
 	options: [
+		{
+			name: 'children',
+			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			description: 'Body components rendered inside the scrollable <section>.',
+		},
 		{
 			name: 'side',
 			type: "OptionalStateData<'left' | 'right' | 'top' | 'bottom'>",
 			defaultValue: "'left'",
-			description: 'Viewport edge from which the drawer slides in.',
+			description: 'Viewport edge from which the drawer slides in (br:side attribute).',
 		},
 		{
 			name: 'header / footer',
 			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
-			description: 'Optional sticky header and footer slot component lists.',
+			description: 'Optional sticky header and right-aligned footer slot component lists.',
+		},
+		{
+			name: 'id',
+			type: 'OptionalStateData<string>',
+			description: 'Optional element id attribute.',
 		},
 		{
 			name: 'open',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
-			description: 'Two-way reactive open state synchronized with show()/close().',
+			description: 'Two-way reactive open state synchronized with show()/close()/toggle().',
 		},
 		{
 			name: 'dismissible',
@@ -88,7 +132,43 @@ export const drawerPage: DemoPage = {
 			type: "OptionalStateData<'dialog' | 'alertdialog'>",
 			description: 'Optional WAI-ARIA role attribute.',
 		},
+		{
+			name: 'ariaLabel / ariaLabelledBy / ariaDescribedBy',
+			type: 'OptionalStateData<string>',
+			description: 'Accessible naming and description attributes on <dialog>.',
+		},
 	],
+	methods: [
+		{ name: 'isOpen', signature: 'drawer.isOpen', returns: 'boolean', description: 'Whether the drawer `<dialog>` is currently open.' },
+		{ name: 'returnValue', signature: 'drawer.returnValue', returns: 'string', description: 'Value passed to the most recent `close(returnValue)` call.' },
+		{ name: 'side', signature: 'drawer.side', returns: 'BrDrawerSide', description: 'Resolved edge placement (`\'left\'`, `\'right\'`, `\'top\'`, or `\'bottom\'`).' },
+		{ name: 'show', signature: 'drawer.show()', returns: 'void', description: 'Opens modally via `showModal()` and syncs reactive `open`.' },
+		{ name: 'close', signature: 'drawer.close(returnValue?: string)', returns: 'void', description: 'Closes via `close(returnValue)` and syncs reactive `open`.' },
+		{ name: 'toggle', signature: 'drawer.toggle(force?: boolean)', returns: 'boolean', description: 'Toggles the drawer open/closed (or forces `force`) and returns resulting state.' },
+		{ name: 'open', signature: 'BrDrawer.open(drawer: BrDrawer, options?: BrDrawerOpenOptions)', returns: 'Promise<string>', isStatic: true, description: 'Lazily mounts if disconnected, opens modally, waits for closing animations, tears down, and resolves `returnValue`.' },
+	],
+	constants: [
+		{
+			name: 'BrDrawer Constants',
+			entries: [
+				{ key: 'Classes.Drawer', value: "'br:drawer'" },
+				{ key: 'Attributes.Side', value: "'br:side'" },
+				{ key: 'CSSVars.Size', value: "'--br-drawer-size'" },
+				{ key: 'Side', value: "Left ('left'), Right ('right'), Top ('top'), Bottom ('bottom')" },
+				{ key: 'Role', value: "Dialog ('dialog'), AlertDialog ('alertdialog')" },
+			],
+		},
+	],
+	accessibility: {
+		aria: [
+			{ attr: 'aria-modal="true"', description: 'Applied automatically on `<dialog>` via native `showModal()`.' },
+		],
+		keyboard: [
+			{ keys: ['Escape'], description: 'Closes the drawer when `dismissible` is `true`.' },
+			{ keys: ['Tab'], description: 'Traps focus inside the open modal drawer.' },
+		],
+	},
+	related: ['dialog', 'popover', 'router', 'link-button'],
 	render: () => {
 		const side = new State<BrDrawerSide>(BrDrawer.Side.Right)
 		const dismissible = new State(true)

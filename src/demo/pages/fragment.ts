@@ -17,8 +17,19 @@ export const fragmentPage: DemoPage = {
 	title: 'Fragment',
 	subtitle: 'BrFragment',
 	icon: ViewColumn,
+	keywords: ['fragment', 'comment', 'DocumentFragment', 'markers', 'slot', 'nodes', 'zero-wrapper'],
 	description: 'Zero-wrapper multi-node grouping primitive anchored by Comment '
 		+ 'boundary markers, preserving CSS combinators and supporting reactive child slots.',
+	api: {
+		importFrom: './components/fragment',
+		exports: ['BrFragment', 'type BrFragmentOptions'],
+		signatures: [
+			'new BrFragment(children?: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrFragmentOptions)',
+		],
+		extends: 'BrComponent<DocumentFragment>',
+		extendsPageId: 'component',
+		domElement: '<!-- br:fragment --> ... <!-- /br:fragment -->',
+	},
 	example: [
 		"import type { BrComponent } from './components/component'",
 		"import { State } from './utils/state'",
@@ -44,29 +55,51 @@ export const fragmentPage: DemoPage = {
 		'// Update a slot in place or swap the child array reactively',
 		"statusSlot.set(new BrSpan('Published'))",
 	].join('\n'),
+	guides: [
+		{
+			title: 'Comment Boundary Markers & Preserving CSS Selectors',
+			paragraphs: [
+				'When `.element()` returns a `DocumentFragment` populated with `[startMarker, '
+					+ '...childNodes, endMarker]`, appending it moves those live nodes directly into '
+					+ 'the parent without creating an intermediate wrapper element. CSS direct-child '
+					+ 'combinators (`>`), `:first-child`, `:last-child`, and adjacent sibling (`+`) '
+					+ 'selectors continue to match child elements naturally.',
+				'Nested `BrFragment`, `BrIf`, `BrFor`, `BrView`, and `BrViews` primitives compose '
+					+ 'inside each other because `.nodes()` flattens multi-node children recursively.',
+			],
+			callouts: [
+				{
+					variant: 'info',
+					title: '.element() vs .nodes()',
+					text: 'Standard DOM empties a `DocumentFragment` when appended. Use '
+						+ '`fragment.nodes()` when inspecting or moving currently mounted boundary '
+						+ 'markers and child nodes after initial creation.',
+				},
+			],
+		},
+	],
+	inheritsArgs: "Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'>",
 	options: [
 		{
 			name: 'children',
 			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
-			description: 'Static or State-wrapped array of components (and State<BrComponent> slots).',
+			description: 'Static or State-wrapped array of components (and reactive State<BrComponent> slots).',
 		},
 		{
 			name: 'label',
 			type: 'string',
-			defaultValue: 'br:fragment',
-			description: 'Text used for the opening and closing Comment boundary markers.',
-		},
-		{
-			name: 'onCreate / onRemove',
-			type: '(ref: DocumentFragment) => unknown',
-			description: 'Lifecycle callbacks invoked when fragment nodes are created or removed.',
-		},
-		{
-			name: 'effect',
-			type: '(ref: DocumentFragment) => unknown',
-			description: 'Auto-tracked reactive effect tied to the fragment mount lifecycle.',
+			defaultValue: "'br:fragment'",
+			description: 'Text used for the opening (`<!-- label -->`) and closing (`<!-- /label -->`) Comment markers.',
 		},
 	],
+	methods: [
+		{ name: 'element', signature: 'fragment.element()', returns: 'DocumentFragment', description: 'Lazily creates the `DocumentFragment` containing `[startMarker, ...childNodes, endMarker]`.' },
+		{ name: 'nodes', signature: 'fragment.nodes()', returns: 'Node[]', description: 'Lazily instantiates if needed and returns `[startMarker, ...childNodes, endMarker]` (flattened).' },
+		{ name: 'startMarker', signature: 'fragment.startMarker', returns: 'Comment | undefined', description: 'Opening `Comment` boundary marker when mounted, or `undefined`.' },
+		{ name: 'endMarker', signature: 'fragment.endMarker', returns: 'Comment | undefined', description: 'Closing `Comment` boundary marker when mounted, or `undefined`.' },
+		{ name: 'remove', signature: 'fragment.remove()', returns: 'void', description: 'Unsubscribes child/slot listeners, removes child components and boundary markers, and stops effects so `.element()` can reopen cleanly.' },
+	],
+	related: ['if', 'for', 'component', 'router'],
 	render: () => {
 		const slotVersion = new State(1)
 		const extraCount = new State(1)

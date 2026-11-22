@@ -1,22 +1,24 @@
-# Component Showcase Demo (`src/demo/`)
+# Interactive Documentation & Showcase (`src/demo/`)
 
-The Biru UI interactive showcase mounted by `src/main.ts` organizes every UI primitive into a responsive, router-driven gallery with descriptions, live playgrounds, copy-to-clipboard implementation examples, and option tables.
+The Biru UI interactive documentation site mounted by `src/main.ts` covers setup, reactivity (`State`), component lifecycle (`BrComponent`), theming tokens, and every UI/control-flow/routing primitive in a responsive, router-driven portal with live playgrounds, API summaries, guides, option/method/constant/keyboard tables, sidebar search, and an On-This-Page table of contents.
 
 ## Architecture
 
-- **`src/demo/app.ts` (`createDemoApp`, `demoPagePath`)** — Renders `.demo:shell` powered by `BrRouter`, `BrViews`, `BrView`, `BrLinkButton`, and `createMediaQuery`:
-	- Desktop left `<aside data-demo="sidebar">` (visible at `>= 48rem`), grouping `BrLinkButton` navigation links by `DEMO_CATEGORIES` with active state tracked via `aria-current="page"`, theme switcher (`system` / `light` / `dark`), and animation toggle (`data-animation`).
-	- Mobile sticky `<header data-demo="topbar">` (visible below `48rem`) whose menu button lazily opens a left `BrDrawer` containing independent navigation and footer controls backed by the same shared reactive `State` instances.
-	- `<main data-demo="main">` hosting `BrViews` across clean URL routes (`/` and `/overview` for Overview, `/<page-id>` for every component page, plus a `*` 404 Not Found view) with automatic `document.title` updates (`<Page> · Biru UI`), rendering each page's playground, `Implementation Example` section, and options table.
+- **`src/demo/app.ts` (`createDemoApp`, `demoPagePath`)** — Renders `.demo:shell` powered by `BrRouter`, `BrViews`, `BrView`, `BrInput`, `BrLinkButton`, and `createMediaQuery`:
+	- Desktop left `<aside data-demo="sidebar">` (visible at `>= 48rem`) and mobile `BrDrawer` both embed a shared `BrInput` search bar (`Search docs... (/)`, keyboard shortcuts `/` and `Ctrl+K` / `Cmd+K`) that reactively filters pages across titles, descriptions, keywords, exports, options, methods, and constants, showing an empty-state reset button when zero results match.
+	- Sidebar navigation groups `BrLinkButton` links by `DEMO_CATEGORIES` with active state tracked via `aria-current="page"`, alongside theme switcher (`system` / `light` / `dark`) and animation toggle (`data-animation`) controls.
+	- Mobile sticky `<header data-demo="topbar">` (visible below `48rem`) whose menu button lazily opens a left `BrDrawer` containing synced search, navigation, and footer controls.
+	- `<main data-demo="main">` hosts `BrViews` across clean URL routes (`/` and `/overview` for Overview, `/<page-id>` for all 25 additional doc pages, plus a `*` 404 Not Found view) with automatic `document.title` updates (`<Page> · Biru UI`).
+	- `[data-demo="page-layout"]` pairs each page `<article data-demo="page">` with a sticky right `<aside data-demo="toc">` (`On this page`, visible at `>= 74rem`) tracking section visibility with `IntersectionObserver` and `aria-current="location"`.
 	- Browser history mode (`BrRouter.Mode.Browser` with `import.meta.env.BASE_URL`, falling back to `Memory` when `syncUrl: false` or `window.location` is unavailable), `<main>` scroll-to-top on push navigation, and automatic `BrDrawer` dismissal via `createMediaQuery('(min-width: 48rem)')`.
-- **`src/demo/demo.scss`** — Responsive layout (`flex` column below `48rem`, `16rem` + `1fr` CSS grid at `>= 48rem`), attribute selectors (`[data-demo]`, `[aria-current="page"]`, `[aria-pressed="true"]`), mini-router preview styling, formatted code blocks (`[data-demo="code-block"]`), and design-token styling.
-- **`src/demo/helpers.ts`** — Reopen-safe `el()` wrapper (`manageChildren` + `renderChildren` + cleanup on `.remove()`), `codeTag()`, `codeBlock()`, `exampleSection()`, `controlField()`, `playground()`, `sectionBlock()`, and `optionsSection()`.
-- **`src/demo/types.ts`** — `DemoCategory`, `DemoExampleDoc`, `DemoOptionDoc`, and `DemoPage` definitions (including `example?: string | DemoExampleDoc | DemoExampleDoc[]`).
-- **`src/demo/pages/*.ts`** — 22 modular page definitions across 7 categories (`Overview`, `Typography`, `Actions`, `Form Controls`, `Overlays`, `Control Flow`, and `Routing`), including copy-pasteable TypeScript implementation examples and interactive playgrounds for `BrFragment`, `BrIf`, `BrFor`, and `BrRouter` / `BrView` / `BrViews`, aggregated in `src/demo/pages/index.ts`.
+- **`src/demo/demo.scss`** — Responsive two- and three-column grid layout (`flex` column below `48rem`, `16rem` + `1fr` at `>= 48rem`, sticky `13rem` TOC rail at `>= 74rem`), attribute selectors (`[data-demo]`, `[aria-current="page"]`, `[aria-current="location"]`, `[aria-pressed="true"]`), API cards, callouts, `<kbd>` chips, token swatch/shadow/motion grids, and formatted code blocks.
+- **`src/demo/helpers.ts`** — Reopen-safe `el()` wrapper (`manageChildren` + `renderChildren` + cleanup on `.remove()`), `slugify()`, `kbd()`, `codeTag()`, `codeBlock()`, `exampleSection()`, `controlField()`, `playground()`, `sectionBlock()`, `optionsSection()`, `calloutBox()`, `apiSummaryCard()`, `guideSection()`, `methodsSection()`, `constantsSection()`, `accessibilitySection()`, and `relatedSection()`.
+- **`src/demo/types.ts`** — `DemoCategory`, `DemoOptionDoc`, `DemoOptionGroup`, `DemoExampleDoc`, `DemoApiSummary`, `DemoCallout`, `DemoGuideSection`, `DemoMethodDoc`, `DemoConstantGroup`, `DemoKeyboardDoc`, `DemoAccessibilityDoc`, `DemoTocEntry`, and `DemoPage`.
+- **`src/demo/pages/*.ts`** — 26 modular documentation pages across 8 categories (`Overview`, `Foundations`, `Typography`, `Actions`, `Form Controls`, `Overlays`, `Control Flow`, and `Routing`), covering `Overview`, `Getting Started`, `Reactivity` (`State`), `Component Base` (`BrComponent`), `Theming & Tokens`, and all UI, control-flow, and routing primitives, aggregated in `src/demo/pages/index.ts`.
 
-## Adding a New Component Page
+## Adding a New Documentation Page
 
-1. Create `src/demo/pages/<component>.ts` exporting a `DemoPage` object:
-	- Set `id`, `category`, `title`, optional `subtitle`, `icon` (from `src/enums/icons.enum.ts`), `description`, `example` (code string or `DemoExampleDoc` list rendered via `exampleSection()`), `options`, and `render(router?)`.
-	- Build the live preview using `playground()` and `controlField()`, and clean up any overlays (`BrPopover`, `BrDialog`, `BrDrawer`) or isolated sub-routers inside the root component's `onRemove` hook.
+1. Create `src/demo/pages/<page>.ts` exporting a `DemoPage` object:
+	- Set `id`, `category`, `title`, optional `subtitle`, `icon` (from `src/enums/icons.enum.ts`), `keywords`, `description`, `api`, `example`, `guides`, `options` (and optional `optionGroups`, `inheritsArgs`), `methods`, `constants`, `accessibility`, `related`, and `render(router?)`.
+	- Build the live preview using `playground()` and `controlField()`, and clean up any overlays (`BrPopover`, `BrDialog`, `BrDrawer`), manual `State.effect()` handles, or isolated sub-routers inside the root component's `onRemove` hook.
 2. Add the page to `createDemoPages()` in `src/demo/pages/index.ts`.

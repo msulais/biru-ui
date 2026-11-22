@@ -1,0 +1,334 @@
+import type { DemoPage } from '../types'
+import { Add, Autorenew, RestartAlt } from '../../enums/icons.enum'
+import { State } from '../../utils/state'
+import { BrButton } from '../../components/button'
+import { BrIcon } from '../../components/icon'
+import { BrParagraph } from '../../components/paragraph'
+import { BrSwitch } from '../../components/switch'
+import { BrText } from '../../components/text'
+import { codeTag, controlField, el, playground } from '../helpers'
+
+/** Documentation and interactive playground page for `State` reactivity primitives. */
+export const statePage: DemoPage = {
+	id: 'state',
+	category: 'Foundations',
+	title: 'Reactivity',
+	subtitle: 'State · batch · effect · merge',
+	icon: Autorenew,
+	keywords: [
+		'state',
+		'signal',
+		'reactive',
+		'batch',
+		'effect',
+		'merge',
+		'computed',
+		'derived',
+		'subscribe',
+		'unsubscribe',
+		'StateData',
+		'OptionalStateData',
+		'Object.is',
+	],
+	description: 'Fine-grained reactive container with Object.is equality checks, '
+		+ 'batched notifications (State.batch), auto-tracked side effects (State.effect), '
+		+ 'and lazily activated derived states (State.merge).',
+	api: {
+		importFrom: './utils/state',
+		exports: ['State', 'type StateData', 'type OptionalStateData'],
+		signatures: [
+			'new State<T>(defaultValue: T)',
+			'State.batch(callback: () => unknown): void',
+			'State.effect(callback: () => unknown): () => void',
+			'State.merge<T>(callback: () => T): State<T>',
+		],
+	},
+	example: [
+		{
+			title: 'Creating, Updating & Subscribing',
+			code: [
+				"import { State } from './utils/state'",
+				'',
+				'const count = new State(0)',
+				'',
+				'const stop = count.subscribe((value) => {',
+				'\tconsole.log(`Count changed: ${value}`)',
+				'}, true)',
+				'',
+				'count.set(1)',
+				'count.set(prev => prev + 1)',
+				'stop()',
+			].join('\n'),
+		},
+		{
+			title: 'State.batch(), State.effect() & Lazy State.merge()',
+			code: [
+				"import { State } from './utils/state'",
+				'',
+				"const first = new State('Biru')",
+				"const last = new State('UI')",
+				'',
+				'// Sleeps (0 upstream listeners) until subscribed to',
+				'const fullName = State.merge(() => `${first.value} ${last.value}`)',
+				'',
+				'// Auto-tracks every .value accessed during execution',
+				'const stopEffect = State.effect(() => {',
+				'\tconsole.log(fullName.value)',
+				'})',
+				'',
+				'// Flushes subscribers once when the outermost batch exits',
+				'State.batch(() => {',
+				"\tfirst.set('Hello')",
+				"\tlast.set('World')",
+				'})',
+				'',
+				'stopEffect()',
+			].join('\n'),
+		},
+	],
+	guides: [
+		{
+			title: 'StateData<T> & OptionalStateData<T>',
+			paragraphs: [
+				'Component props and options accept both static literals and reactive `State<T>` '
+					+ 'containers through two shared type helpers exported from `src/utils/state.ts`.',
+			],
+			code: {
+				title: 'Type Aliases',
+				code: [
+					'export type StateData<T> = T | State<T>',
+					'export type OptionalStateData<T> = StateData<T> | StateData<T | undefined>',
+				].join('\n'),
+			},
+			callouts: [
+				{
+					variant: 'info',
+					title: 'Object.is change detection',
+					text: '`.set(next)` compares `Object.is(newValue, current)` and skips '
+						+ 'notifications completely when the value has not changed (handling '
+						+ '`NaN` and `-0`/`+0` accurately).',
+				},
+			],
+		},
+		{
+			title: 'Auto-Tracked Effects & Dependency Cleanup',
+			paragraphs: [
+				'`State.effect(callback)` invokes `callback` immediately while recording every '
+					+ '`State` read via `.value`. When any dependency updates, the effect re-runs '
+					+ 'and dynamically subscribes to newly read states while unsubscribing from '
+					+ 'stale dependencies no longer read on the latest pass.',
+			],
+			callouts: [
+				{
+					variant: 'tip',
+					title: 'Untracked subscriber reads',
+					text: 'During `.notify()`, the dependency tracking stack pauses (`undefined`) '
+						+ 'so reading other states inside a subscriber callback will not '
+						+ 'accidentally attach them to an enclosing `State.effect()` or `State.merge()`.',
+				},
+			],
+		},
+		{
+			title: 'Lazy Derived States (State.merge)',
+			paragraphs: [
+				'`State.merge(callback)` returns a derived `State<T>` that stays asleep with '
+					+ 'zero upstream subscriptions when nobody listens to it. Reading `.value` '
+					+ 'while asleep computes a fresh value on demand; attaching the first '
+					+ 'subscriber wakes its internal `State.effect()`, and unsubscribing the last '
+					+ 'listener puts it back to sleep so temporary derived states can be garbage-collected.',
+			],
+		},
+	],
+	options: [
+		{
+			name: 'defaultValue',
+			type: 'T',
+			description: 'Initial value stored inside `new State<T>(defaultValue)`.',
+		},
+		{
+			name: 'StateData<T>',
+			type: 'T | State<T>',
+			description: 'Allows component parameters to receive either a plain value or `State<T>`.',
+		},
+		{
+			name: 'OptionalStateData<T>',
+			type: 'StateData<T> | StateData<T | undefined>',
+			description: 'Extends `StateData<T>` for optional fields that may hold or emit `undefined`.',
+		},
+	],
+	methods: [
+		{
+			name: 'value',
+			signature: 'state.value (getter)',
+			returns: 'T',
+			description: 'Returns the current value, tracks inside `State.effect()`, or computes on demand for sleeping `State.merge()`.',
+		},
+		{
+			name: 'set',
+			signature: 'state.set(v: T | ((v: T) => T), notify = true)',
+			returns: 'void',
+			description: 'Updates value directly or from updater callback; skips if `Object.is` unchanged.',
+		},
+		{
+			name: 'notify',
+			signature: 'state.notify()',
+			returns: 'void',
+			description: 'Notifies a snapshot of subscribers untracked, or queues until outermost `State.batch()` exits.',
+		},
+		{
+			name: 'subscribe',
+			signature: 'state.subscribe(fn: (value: T) => unknown, immediate = false)',
+			returns: '() => void',
+			description: 'Registers a listener (optionally firing immediately) and wakes `State.merge()` on first listener.',
+		},
+		{
+			name: 'unsubscribe',
+			signature: 'state.unsubscribe(fn: (value: T) => unknown)',
+			returns: 'void',
+			description: 'Removes a listener and puts `State.merge()` back to sleep when count drops to `0`.',
+		},
+		{
+			name: 'batch',
+			signature: 'State.batch(callback: () => unknown)',
+			returns: 'void',
+			isStatic: true,
+			description: 'Coalesces nested `.set()` calls so modified states notify subscribers once at the outermost exit.',
+		},
+		{
+			name: 'effect',
+			signature: 'State.effect(callback: () => unknown)',
+			returns: '() => void',
+			isStatic: true,
+			description: 'Runs `callback` now and on dependency `.value` changes, returning a stop/cleanup function.',
+		},
+		{
+			name: 'merge',
+			signature: 'State.merge<T>(callback: () => T)',
+			returns: 'State<T>',
+			isStatic: true,
+			description: 'Creates a lazily activated derived `State<T>` backed by `State.effect()` only while subscribed.',
+		},
+	],
+	related: ['component', 'if', 'for', 'router'],
+	render: () => {
+		const price = new State(20)
+		const qty = new State(2)
+		const effectRuns = new State(0)
+		const mergeWatched = new State(false)
+		const mergeComputes = new State(0)
+
+		const lazyDouble = State.merge(() => {
+			mergeComputes.set(c => c + 1)
+			return price.value * 2
+		})
+
+		const total = State.merge(() => price.value * qty.value)
+
+		let stopEffect: (() => void) | undefined
+		let stopLazy: (() => void) | undefined
+		let stopWatchSwitch: (() => void) | undefined
+
+		const updateUnbatched = () => {
+			price.set(p => p + 5)
+			price.set(p => p + 5)
+		}
+
+		const updateBatched = () => {
+			State.batch(() => {
+				price.set(p => p + 5)
+				price.set(p => p + 5)
+			})
+		}
+
+		const triggerNoop = () => {
+			price.set(price.value)
+			qty.set(qty.value)
+		}
+
+		const reset = () => {
+			State.batch(() => {
+				price.set(20)
+				qty.set(2)
+			})
+		}
+
+		const stageContent = el('div', [
+			codeTag(State.merge(() => `price=${price.value}`)),
+			codeTag(State.merge(() => `qty=${qty.value}`)),
+			codeTag(State.merge(() => `total=${total.value}`)),
+			codeTag(State.merge(() => `effectRuns=${effectRuns.value}`)),
+			codeTag(State.merge(() => `lazyDouble computes=${mergeComputes.value}`)),
+		], {
+			attrs: { 'data-demo': 'pill-row' },
+		})
+
+		return el('div', [
+			playground({
+				preview: [stageContent],
+				status: [
+					new BrParagraph([
+						new BrText(State.merge(() => (
+							`effectRuns=${effectRuns.value} • `
+							+ `lazyDouble (${mergeWatched.value ? 'awake' : 'sleeping'}) `
+							+ `computed=${mergeComputes.value} time(s)`
+						))),
+					]),
+				],
+				controls: [
+					controlField('Batching & Equality', [
+						new BrButton([new BrIcon(Add), new BrText('Update +10 (unbatched)')], {
+							variant: [BrButton.Variant.Outlined],
+							size: BrButton.Size.Small,
+							events: { click: updateUnbatched },
+						}),
+						new BrButton([new BrIcon(Autorenew), new BrText('Update +10 (State.batch)')], {
+							variant: [BrButton.Variant.Filled],
+							size: BrButton.Size.Small,
+							events: { click: updateBatched },
+						}),
+						new BrButton([new BrText('Set same value (Object.is skip)')], {
+							variant: [BrButton.Variant.Tonal],
+							size: BrButton.Size.Small,
+							events: { click: triggerNoop },
+						}),
+						new BrButton([new BrIcon(RestartAlt), new BrText('Reset')], {
+							variant: [BrButton.Variant.Outlined],
+							size: BrButton.Size.Small,
+							events: { click: reset },
+						}),
+					]),
+					controlField('Lazy State.merge()', [
+						new BrSwitch([new BrText('Subscribe to lazyDouble')], {
+							name: 'demo-state-lazy',
+							checked: mergeWatched,
+						}),
+					]),
+				],
+			}),
+		], {
+			attrs: { 'data-demo': 'stack' },
+			onCreate: () => {
+				stopEffect = State.effect(() => {
+					void price.value
+					void qty.value
+					effectRuns.set(r => r + 1)
+				})
+				stopWatchSwitch = mergeWatched.subscribe((active) => {
+					stopLazy?.()
+					stopLazy = undefined
+					if (active) {
+						stopLazy = lazyDouble.subscribe(() => undefined, true)
+					}
+				}, true)
+			},
+			onRemove: () => {
+				stopEffect?.()
+				stopEffect = undefined
+				stopLazy?.()
+				stopLazy = undefined
+				stopWatchSwitch?.()
+				stopWatchSwitch = undefined
+			},
+		})
+	},
+}

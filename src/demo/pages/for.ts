@@ -34,8 +34,26 @@ export const forPage: DemoPage = {
 	title: 'Keyed List',
 	subtitle: 'BrFor',
 	icon: FormatListBulleted,
+	keywords: ['for', 'list', 'each', 'key', 'keyed', 'array', 'loop', 'fallback', 'reorder'],
 	description: 'Keyed reactive list primitive that reuses DOM subtrees across additions, '
 		+ 'removals, and reorders while updating reactive item and index states in batches.',
+	api: {
+		importFrom: './components/for',
+		exports: [
+			'BrFor',
+			'type BrForEach',
+			'type BrForItem',
+			'type BrForRender',
+			'type BrForFallback',
+			'type BrForOptions',
+		],
+		signatures: [
+			'new BrFor<T>(each: BrForEach<T>, render: BrForRender<T>, options?: BrForOptions<T>)',
+		],
+		extends: 'BrComponent<DocumentFragment>',
+		extendsPageId: 'component',
+		domElement: '<!-- br:for --> ... <!-- /br:for -->',
+	},
 	example: [
 		"import { State } from './utils/state'",
 		"import { BrFor } from './components/for'",
@@ -59,11 +77,35 @@ export const forPage: DemoPage = {
 		'',
 		'document.body.append(list.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Keyed Subtree Reuse & Multi-Node Rows',
+			paragraphs: [
+				'When `each` updates, `BrFor` pools mounted entries by key (using per-key FIFO '
+					+ 'queues so duplicate keys reuse cleanly in order), reorders DOM nodes via '
+					+ '`syncRange()`, unmounts removed rows, and updates reused rows\' reactive '
+					+ '`item` and `index` `State`s inside a single `State.batch()`.',
+				'`render(item, index)` may return either a single `BrComponent` (or `State<BrComponent>`) '
+					+ 'or an array `[termComp, defComp]` to render multiple sibling nodes per entry without '
+					+ 'an extra wrapper DOM element.',
+			],
+			callouts: [
+				{
+					variant: 'tip',
+					title: 'Immutable object updates need a key function',
+					text: 'By default, `BrFor` keys entries by item identity (`Object.is`). When '
+						+ 'updating immutable objects (`{ ...row, label }`), pass `key: row => row.id` '
+						+ '(or `(_, i) => i` for index keying) so rows update in place instead of remounting.',
+				},
+			],
+		},
+	],
+	inheritsArgs: "Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'>",
 	options: [
 		{
 			name: 'each',
 			type: 'BrForEach<T>',
-			description: 'Static or State-wrapped array (mutable, readonly, or undefined).',
+			description: 'Static or State-wrapped array (T[], readonly T[], or undefined).',
 		},
 		{
 			name: 'render',
@@ -79,15 +121,22 @@ export const forPage: DemoPage = {
 		{
 			name: 'fallback',
 			type: 'BrForFallback',
-			description: 'Static component list or factory rendered when each is empty or undefined.',
+			description: 'Static component list or factory rendered when each is [] or undefined.',
 		},
 		{
 			name: 'label',
 			type: 'string',
-			defaultValue: 'br:for',
+			defaultValue: "'br:for'",
 			description: 'Text used for the opening and closing Comment boundary markers.',
 		},
 	],
+	methods: [
+		{ name: 'element', signature: 'list.element()', returns: 'DocumentFragment', description: 'Lazily creates the fragment populated with `[startMarker, ...activeChildNodes, endMarker]`.' },
+		{ name: 'nodes', signature: 'list.nodes()', returns: 'Node[]', description: 'Lazily reconciles and returns `[startMarker, ...activeChildNodes, endMarker]`.' },
+		{ name: 'startMarker / endMarker', signature: 'list.startMarker / list.endMarker', returns: 'Comment | undefined', description: 'Opening and closing `Comment` boundary markers when mounted.' },
+		{ name: 'remove', signature: 'list.remove()', returns: 'void', description: 'Unsubscribes `each`, tears down entries, fallback, and markers cleanly for later reopening.' },
+	],
+	related: ['fragment', 'if', 'state', 'component'],
 	render: () => {
 		let nextId = INITIAL_ITEMS.length + 1
 		let edits = 0

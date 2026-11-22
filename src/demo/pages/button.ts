@@ -37,8 +37,21 @@ export const buttonPage: DemoPage = {
 	title: 'Button',
 	subtitle: 'BrButton',
 	icon: AddCircle,
+	keywords: ['button', 'click', 'submit', 'reset', 'variant', 'filled', 'tonal', 'outlined', 'icon'],
 	description: 'Interactive <button> component with composable br:variant attributes, '
 		+ 'size presets, disabled states, and reactive child lists.',
+	api: {
+		importFrom: './components/button',
+		exports: ['BrButton', 'type BrButtonOptions'],
+		signatures: [
+			'new BrButton(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrButtonOptions)',
+		],
+		extends: 'BrComponent<HTMLButtonElement>',
+		extendsPageId: 'component',
+		domElement: '<button>',
+		rootClass: 'br:button',
+		stylesheet: 'src/components/button.scss',
+	},
 	example: [
 		"import { AddCircle } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
@@ -63,31 +76,90 @@ export const buttonPage: DemoPage = {
 		'',
 		'document.body.append(saveBtn.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Composable Variant Tokens & Square Icon Buttons',
+			paragraphs: [
+				'Pass multiple `BrButton.Variant` tokens together in `options.variant` — they are '
+					+ 'joined by spaces into `br:variant`, allowing combinations such as '
+					+ '`[BrButton.Variant.Tonal, BrButton.Variant.Colored]` or '
+					+ '`[BrButton.Variant.Icon, BrButton.Variant.Filled]`.',
+				'Unlike native `<button>`, `BrButton` defaults `type` to `\'button\'` when '
+					+ 'omitted so buttons placed inside forms never trigger accidental submits.',
+			],
+		},
+	],
+	inheritsArgs: 'ComponentArgs<HTMLButtonElement>',
 	options: [
 		{
+			name: 'children',
+			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			description: 'Static or reactive list of child components (icons, text, reactive slots).',
+		},
+		{
 			name: 'variant',
-			type: 'OptionalStateData<Variant[]>',
-			description: 'Combinable presets: filled, tonal, colored, transparent, outlined, icon.',
+			type: 'OptionalStateData<_Variant[]>',
+			description: 'Combinable presets joined into br:variant: filled, tonal, colored, transparent, outlined, icon.',
 		},
 		{
 			name: 'size',
-			type: 'OptionalStateData<Size>',
-			defaultValue: 'medium',
-			description: 'Height and icon scale preset: small, medium, or large.',
+			type: 'OptionalStateData<_Size>',
+			defaultValue: "'medium'",
+			description: 'Height and icon scale preset written to br:size: small, medium, or large.',
 		},
 		{
 			name: 'type',
-			type: 'OptionalStateData<Type>',
-			defaultValue: 'button',
+			type: 'OptionalStateData<_Type>',
+			defaultValue: "'button'",
 			description: 'Native HTML button type: button, submit, or reset.',
 		},
 		{
 			name: 'disabled',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
-			description: 'Disables pointer interaction and applies muted styling.',
+			description: 'Disables pointer and keyboard activation and applies muted styling.',
 		},
 	],
+	constants: [
+		{
+			name: 'BrButton.Classes & Attributes',
+			entries: [
+				{ key: 'Classes.Button', value: "'br:button'" },
+				{ key: 'Attributes.Variant', value: "'br:variant'" },
+				{ key: 'Attributes.Size', value: "'br:size'" },
+			],
+		},
+		{
+			name: 'BrButton.Variant',
+			entries: [
+				{ key: 'Filled', value: "'filled'" },
+				{ key: 'Tonal', value: "'tonal'" },
+				{ key: 'Colored', value: "'colored'" },
+				{ key: 'Transparent', value: "'transparent'" },
+				{ key: 'Outlined', value: "'outlined'" },
+				{ key: 'Icon', value: "'icon'", note: '1:1 square ratio matching active Size' },
+			],
+		},
+		{
+			name: 'BrButton.Size & BrButton.Type',
+			entries: [
+				{ key: 'Size.Small / Medium / Large', value: "'small' / 'medium' / 'large'" },
+				{ key: 'Type.Button / Submit / Reset', value: "'button' / 'submit' / 'reset'" },
+			],
+		},
+	],
+	accessibility: {
+		summary: 'Uses native `<button>` semantics for focusability, disabled state, and keyboard activation.',
+		aria: [
+			{ attr: 'disabled', description: 'Native HTML disabled attribute preventing focus and click dispatch.' },
+			{ attr: 'aria-label', description: 'Recommended via `onCreate` when using `BrButton.Variant.Icon` without visible text.' },
+		],
+		keyboard: [
+			{ keys: ['Enter'], description: 'Activates the button (`click` event).' },
+			{ keys: ['Space'], description: 'Activates the button on keyup.' },
+		],
+	},
+	related: ['link-button', 'icon', 'dialog', 'component'],
 	render: () => {
 		const count = new State(0)
 		const disabled = new State(false)

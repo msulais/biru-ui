@@ -15,8 +15,21 @@ export const checkboxPage: DemoPage = {
 	title: 'CheckBox',
 	subtitle: 'BrCheckBox',
 	icon: CheckBox,
+	keywords: ['checkbox', 'checked', 'indeterminate', 'toggle', 'form', 'input'],
 	description: 'Accessible <label>-wrapped checkbox control with custom indicator '
 		+ 'icon, indeterminate state, validation styling, and two-way checked binding.',
+	api: {
+		importFrom: './components/checkbox',
+		exports: ['BrCheckBox', 'type BrCheckBoxOptions'],
+		signatures: [
+			'new BrCheckBox(children?: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrCheckBoxOptions)',
+		],
+		extends: 'BrComponent<HTMLLabelElement>',
+		extendsPageId: 'component',
+		domElement: '<label class="br:checkbox"> > <input type="checkbox"> + <span aria-hidden="true">',
+		rootClass: 'br:checkbox',
+		stylesheet: 'src/components/checkbox.scss',
+	},
 	example: [
 		"import { State } from './utils/state'",
 		"import { BrCheckBox } from './components/checkbox'",
@@ -37,7 +50,26 @@ export const checkboxPage: DemoPage = {
 		'document.body.append(acceptBox.element())',
 		'// Imperative toggle: acceptBox.toggle()',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Permanent Input Mounting & Two-Way Sync',
+			paragraphs: [
+				'`BrCheckBox` keeps the inner `<input type="checkbox">` and indicator `<span '
+					+ 'aria-hidden="true">` (hosting `Icons.Check`) permanently mounted inside `<label>`. '
+					+ 'Updating reactive label `children` only swaps the trailing label `<span>` without '
+					+ 'losing focus or breaking native `<label>` click association.',
+				'Native `change` events sync both `checked` and `indeterminate` inside a single '
+					+ '`State.batch()`, and `.toggle(force?)` explicitly clears `indeterminate`.',
+			],
+		},
+	],
+	inheritsArgs: 'ComponentArgs<HTMLLabelElement>',
 	options: [
+		{
+			name: 'children',
+			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			description: 'Optional trailing label components rendered inside a <span>.',
+		},
 		{
 			name: 'checked',
 			type: 'OptionalStateData<boolean>',
@@ -54,7 +86,7 @@ export const checkboxPage: DemoPage = {
 			name: 'disabled',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
-			description: 'Disables interaction and applies grayscale opacity styling.',
+			description: 'Disables interaction and applies muted styling via :has(:disabled).',
 		},
 		{
 			name: 'required',
@@ -63,17 +95,46 @@ export const checkboxPage: DemoPage = {
 			description: 'Marks the underlying <input type="checkbox"> as required.',
 		},
 		{
+			name: 'id / name / value',
+			type: 'OptionalStateData<string>',
+			description: 'Form submission and label association attributes on <input> (value defaults to "on").',
+		},
+		{
+			name: 'ariaLabel / ariaLabelledBy / ariaDescribedBy',
+			type: 'OptionalStateData<string>',
+			description: 'ARIA labeling and description attributes applied directly to <input>.',
+		},
+		{
 			name: 'ariaInvalid',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
-			description: 'Applies aria-invalid="true" error colors when true.',
-		},
-		{
-			name: 'name / value / id',
-			type: 'OptionalStateData<string>',
-			description: 'Form submission and label association attributes on <input>.',
+			description: 'Applies aria-invalid="true" error colors on <input> when true.',
 		},
 	],
+	methods: [
+		{ name: 'input', signature: 'cb.input', returns: 'HTMLInputElement | undefined', description: 'Underlying `<input type="checkbox">` element when instantiated.' },
+		{ name: 'checked', signature: 'cb.checked (get / set)', returns: 'boolean', description: 'Gets or sets checked state and syncs reactive `options.checked`.' },
+		{ name: 'indeterminate', signature: 'cb.indeterminate (get / set)', returns: 'boolean', description: 'Gets or sets indeterminate state and syncs reactive `options.indeterminate`.' },
+		{ name: 'name', signature: 'cb.name', returns: 'string', description: 'Configured form control `name` attribute.' },
+		{ name: 'value', signature: 'cb.value', returns: 'string', description: 'Configured form `value` (defaults to `\'on\'` when unset).' },
+		{ name: 'toggle', signature: 'cb.toggle(force?: boolean)', returns: 'boolean', description: 'Toggles `checked` (or forces `force`), clears `indeterminate` in `State.batch()`, and returns it.' },
+	],
+	constants: [
+		{
+			name: 'BrCheckBox.Classes',
+			entries: [{ key: 'CheckBox', value: "'br:checkbox'" }],
+		},
+	],
+	accessibility: {
+		aria: [
+			{ attr: 'aria-hidden="true"', description: 'Set on the visual indicator box so screen readers announce only the `<input>` and label text.' },
+			{ attr: 'aria-invalid="true"', description: 'Applied to `<input>` when `ariaInvalid` is `true`.' },
+		],
+		keyboard: [
+			{ keys: ['Space'], description: 'Toggles checkbox state while `<input type="checkbox">` is focused.' },
+		],
+	},
+	related: ['switch', 'radio-button', 'input', 'state'],
 	render: () => {
 		const checked = new State(false)
 		const indeterminate = new State(true)

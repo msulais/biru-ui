@@ -62,9 +62,41 @@ export const comboboxPage: DemoPage = {
 	title: 'ComboBox',
 	subtitle: 'BrComboBox',
 	icon: ExpandAll,
+	keywords: [
+		'combobox',
+		'select',
+		'dropdown',
+		'autocomplete',
+		'listbox',
+		'option',
+		'searchable',
+		'BrComboBoxItem',
+		'BrComboBoxGroup',
+	],
 	description: 'Custom single-select combobox built on BrPopover and small BrButton '
 		+ 'options (BrComboBoxItem), with full WAI-ARIA keyboard navigation and optional '
 		+ 'popover search filtering.',
+	api: {
+		importFrom: './components/combobox',
+		exports: [
+			'BrComboBox',
+			'BrComboBoxItem',
+			'BrComboBoxGroup',
+			'type BrComboBoxOptions',
+			'type BrComboBoxItemOptions',
+			'type BrComboBoxGroupOptions',
+		],
+		signatures: [
+			'new BrComboBox<T extends string = string>(children: BrComboBoxChildren, options?: BrComboBoxOptions<T>)',
+			'new BrComboBoxItem<T extends string = string>(children: BrComboBoxChildren, options: BrComboBoxItemOptions<T>)',
+			'new BrComboBoxGroup(label: StateData<string>, children: BrComboBoxChildren, options?: BrComboBoxGroupOptions)',
+		],
+		extends: 'BrComponent<HTMLDivElement>',
+		extendsPageId: 'component',
+		domElement: '<div class="br:combobox"> > <button role="combobox"> + <BrPopover role="listbox">',
+		rootClass: 'br:combobox',
+		stylesheet: 'src/components/combobox.scss',
+	},
 	example: [
 		"import { Home, Palette, Settings } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
@@ -96,17 +128,38 @@ export const comboboxPage: DemoPage = {
 		'',
 		'document.body.append(combo.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Architecture Without <select>',
+			paragraphs: [
+				'`BrComboBox` avoids native `<select>` limitations by pairing a `BrInput`-styled '
+					+ '`<button role="combobox">` trigger with an embedded `BrPopover` (`mode: \'auto\'`). '
+					+ 'The popover hosts a scrollable `[role="listbox"]` of small `BrButton`-styled '
+					+ '`BrComboBoxItem` options (`br:size="small"`, `role="option"`, `tabindex="-1"`, '
+					+ 'and trailing `Check` icon) plus an optional sticky small `BrInput` search bar.',
+				'When `options.name` is non-empty, `BrComboBox` syncs an `<input type="hidden">` '
+					+ 'with the selected string value for standard HTML `<form>` submission, and '
+					+ 'sets `--br-combobox-width` automatically so the popover matches trigger width.',
+			],
+		},
+	],
+	inheritsArgs: 'ComponentArgs<HTMLDivElement>',
 	options: [
 		{
 			name: 'value',
 			type: 'OptionalStateData<T>',
-			description: 'Initial or two-way reactive selected value synchronized on selection.',
+			description: 'Initial or two-way reactive selected string value synchronized on selection.',
 		},
 		{
 			name: 'open',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
 			description: 'Initial or two-way reactive popover open state.',
+		},
+		{
+			name: 'placeholder',
+			type: 'OptionalStateData<string>',
+			description: 'Trigger display text when no option matches the current value.',
 		},
 		{
 			name: 'variant',
@@ -121,26 +174,54 @@ export const comboboxPage: DemoPage = {
 			description: 'Trigger height and typography scale: small, medium, or large.',
 		},
 		{
+			name: 'leading',
+			type: 'BrInputSlot',
+			description: 'Static or reactive leading adornment displayed inside the trigger button.',
+		},
+		{
+			name: 'renderSelected',
+			type: '(item: BrComboBoxItem<T>) => StateData<BrComponent<any>>[]',
+			description: 'Custom renderer controlling how the selected item appears inside the trigger.',
+		},
+		{
 			name: 'searchable',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
 			description: 'Renders a sticky small BrInput search field at the top of the popover.',
 		},
 		{
-			name: 'searchQuery / filter',
-			type: 'OptionalStateData<string> / (item, query) => boolean',
-			description: 'Reactive search text binding and custom match predicate.',
+			name: 'searchPlaceholder',
+			type: 'OptionalStateData<string>',
+			defaultValue: "'Search...'",
+			description: 'Placeholder text shown inside the popover search input.',
 		},
 		{
-			name: 'leading / renderSelected',
-			type: 'BrInputSlot / (item) => BrComponent[]',
-			description: 'Leading trigger adornment and custom selected-value renderer.',
+			name: 'searchQuery',
+			type: 'OptionalStateData<string>',
+			defaultValue: "''",
+			description: 'Controlled or two-way reactive search query string.',
 		},
 		{
-			name: 'disabled / required / ariaInvalid',
-			type: 'OptionalStateData<boolean>',
-			defaultValue: 'false',
-			description: 'Disables interaction, marks required, or applies error styling.',
+			name: 'filter',
+			type: '(item: BrComboBoxItem<T>, query: string) => boolean',
+			description: 'Custom option matching predicate (defaults to substring match on label & keywords).',
+		},
+		{
+			name: 'emptyText',
+			type: 'OptionalStateData<string>',
+			defaultValue: "'No results found'",
+			description: 'Status message rendered in [role="status"] when search matches zero options.',
+		},
+		{
+			name: 'position / gap',
+			type: 'BrPopoverPosition / number',
+			defaultValue: "'center-bottom-to-right' / 4",
+			description: 'Placement preset and gap passed to the embedded BrPopover.',
+		},
+		{
+			name: 'id / name / disabled / required / ariaLabel / ariaLabelledBy / ariaDescribedBy / ariaInvalid',
+			type: 'OptionalStateData<string | boolean>',
+			description: 'Control identification, form submission name, validation flags, and ARIA attributes.',
 		},
 		{
 			name: 'onChange',
@@ -148,6 +229,71 @@ export const comboboxPage: DemoPage = {
 			description: 'Callback invoked when user interaction changes the selected value.',
 		},
 	],
+	optionGroups: [
+		{
+			title: 'BrComboBoxItemOptions<T> & BrComboBoxGroupOptions',
+			options: [
+				{ name: 'value (Item, required)', type: 'StateData<T>', description: 'Unique string value associated with this option.' },
+				{ name: 'label (Item)', type: 'OptionalStateData<string>', description: 'Explicit search/display label (falls back to item text content).' },
+				{ name: 'keywords (Item)', type: 'OptionalStateData<readonly string[]>', description: 'Additional search terms matched by default filter.' },
+				{ name: 'disabled (Item)', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Disables selection and skips option during keyboard navigation.' },
+				{ name: 'id (Item / Group)', type: 'OptionalStateData<string>', description: 'Optional custom DOM id (auto-generated for aria-activedescendant when omitted).' },
+			],
+		},
+	],
+	methods: [
+		{ name: 'trigger', signature: 'combo.trigger', returns: 'HTMLButtonElement | undefined', description: 'Underlying trigger `<button role="combobox">` element.' },
+		{ name: 'popover', signature: 'combo.popover', returns: 'BrPopover | undefined', description: 'Embedded `BrPopover` instance hosting the listbox.' },
+		{ name: 'searchInput', signature: 'combo.searchInput', returns: 'BrInput | undefined', description: 'Inner small `BrInput` search bar while `searchable` is active.' },
+		{ name: 'value', signature: 'combo.value (get / set)', returns: 'T | undefined', description: 'Gets or sets the selected option value (syncing `options.value` and hidden `<input>`).' },
+		{ name: 'selectedItem', signature: 'combo.selectedItem', returns: 'BrComboBoxItem<T> | undefined', description: 'Currently selected `BrComboBoxItem` matching `.value`.' },
+		{ name: 'items', signature: 'combo.items', returns: 'BrComboBoxItem<T>[]', description: 'All mounted `BrComboBoxItem` instances in DOM order.' },
+		{ name: 'isOpen / disabled / searchable / name', signature: 'combo.isOpen / disabled / searchable / name', returns: 'boolean | string', description: 'Live read-only getters reflecting combobox state.' },
+		{ name: 'open / close / toggle', signature: 'combo.open() / close() / toggle(force?)', returns: 'void | boolean', description: 'Imperatively opens, closes, or toggles the combobox popover.' },
+		{ name: 'focus / blur', signature: 'combo.focus(opts?) / blur()', returns: 'void', description: 'Focuses/blurs the search input while open and searchable, or the trigger otherwise.' },
+		{ name: 'BrComboBoxItem getters', signature: 'item.value / label / keywords / disabled / selected / active / itemId', returns: 'various', description: 'Read-only metadata and state getters on each option item.' },
+		{ name: 'BrComboBoxGroup.label', signature: 'group.label', returns: 'string', description: 'Resolved heading string of the option group.' },
+	],
+	constants: [
+		{
+			name: 'BrComboBox.Classes, Attributes & CSSVars',
+			entries: [
+				{ key: 'Classes.ComboBox', value: "'br:combobox'" },
+				{ key: 'Attributes.Variant / Size / Placeholder', value: "'br:variant' / 'br:size' / 'br:placeholder'" },
+				{ key: 'CSSVars.Width', value: "'--br-combobox-width'" },
+				{ key: 'Variant / Size', value: 'Outlined/Tonal/Transparent · Small/Medium/Large' },
+			],
+		},
+		{
+			name: 'BrComboBoxItem Constants',
+			entries: [
+				{ key: 'Classes.Button', value: "'br:button'" },
+				{ key: 'Attributes.Active / Size', value: "'br:active' / 'br:size'" },
+			],
+		},
+	],
+	accessibility: {
+		summary: 'Follows the WAI-ARIA Combobox pattern with `aria-haspopup="listbox"`, `aria-activedescendant`, `role="group"`, and polite live-region empty status.',
+		aria: [
+			{ attr: 'role="combobox"', description: 'Applied to the `<button>` trigger (and the inner `<input>` while searchable popover is open) with `aria-expanded` and `aria-controls`.' },
+			{ attr: 'role="listbox" / role="option"', description: 'Listbox container and option buttons (`tabindex="-1"`, `aria-selected`, `aria-disabled`).' },
+			{ attr: 'role="group" + aria-labelledby', description: 'Applied to each `BrComboBoxGroup` pointing to its heading element.' },
+			{ attr: 'role="status" + aria-live="polite"', description: 'Announces `emptyText` when filtering yields zero visible items.' },
+		],
+		keyboard: [
+			{ keys: ['Enter', 'Space', 'ArrowDown'], context: 'Closed', description: 'Opens popover and highlights selected (or first enabled) option.' },
+			{ keys: ['ArrowUp'], context: 'Closed', description: 'Opens popover and highlights selected (or last enabled) option.' },
+			{ keys: ['Home', 'End'], context: 'Closed', description: 'Opens popover to first or last enabled option.' },
+			{ keys: ['ArrowDown', 'ArrowUp'], context: 'Open', description: 'Moves active highlight across visible enabled options (wrapping around bounds).' },
+			{ keys: ['PageDown', 'PageUp'], context: 'Open', description: 'Jumps active highlight by 10 items clamped to visible list bounds.' },
+			{ keys: ['Home', 'End'], context: 'Open', description: 'Jumps to first/last enabled item (when `searchable: false` or search query is empty).' },
+			{ keys: ['Enter'], context: 'Open', description: 'Selects active option, closes popover, and restores focus to trigger.' },
+			{ keys: ['Alt', 'ArrowUp'], context: 'Open', description: 'Commits active option (or closes) and returns focus to trigger.' },
+			{ keys: ['Escape'], context: 'Open', description: 'Closes popover without changing selection and restores trigger focus.' },
+			{ keys: ['Tab'], context: 'Open', description: 'Closes popover and continues natural focus traversal.' },
+		],
+	},
+	related: ['popover', 'input', 'button', 'radio-button'],
 	render: () => {
 		const value = new State<string | undefined>('overview')
 		const open = new State(false)

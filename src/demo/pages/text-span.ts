@@ -17,8 +17,22 @@ export const textSpanPage: DemoPage = {
 	title: 'Text & Span',
 	subtitle: 'BrText · BrSpan',
 	icon: ConvertToText,
+	keywords: ['text', 'span', 'Text', 'nodeValue', 'inline', 'BrText', 'BrSpan'],
 	description: 'BrText wraps a bare DOM Text node for zero-overhead reactive strings, '
 		+ 'while BrSpan renders a styleable <span> element supporting inline CSS and events.',
+	api: {
+		importFrom: './components/span',
+		exports: ['BrSpan', 'type BrSpanOptions'],
+		signatures: [
+			"new BrText(text: StateData<string>, options?: Omit<ComponentArgs<Text>, 'style'>)",
+			'new BrSpan(text: StateData<string>, options?: BrSpanOptions)',
+		],
+		extends: 'BrComponent<Text | HTMLSpanElement>',
+		extendsPageId: 'component',
+		domElement: 'Text node (BrText) / <span> (BrSpan)',
+		rootClass: 'br:span (BrSpan)',
+		stylesheet: 'src/components/span.scss',
+	},
 	example: [
 		"import { Colors, FontSizes } from './enums/css-variables'",
 		"import { State } from './utils/state'",
@@ -43,23 +57,41 @@ export const textSpanPage: DemoPage = {
 		'',
 		'document.body.append(paragraph.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'BrText vs BrSpan',
+			paragraphs: [
+				'Choose `BrText` (`src/components/text.ts`) when a string lives directly inside '
+					+ 'another element such as `BrButton` or `BrParagraph` and needs no inline CSS. '
+					+ 'Choose `BrSpan` (`src/components/span.ts`) whenever inline `style` bindings, '
+					+ 'CSS classes, or DOM `events` are needed.',
+			],
+			table: {
+				headers: ['Primitive', 'DOM Node', 'Supports style / CSS', 'Use Case'],
+				rows: [
+					['BrText', 'DOM Text node', 'No (`Omit<ComponentArgs<Text>, "style">`)', 'Zero-wrapper reactive copy in buttons, headings, and paragraphs'],
+					['BrSpan', '<span class="br:span">', 'Yes (`ComponentArgs<HTMLSpanElement>`)', 'Highlighted inline badges, colored text, and interactive inline spans'],
+				],
+			},
+		},
+	],
+	inheritsArgs: 'ComponentArgs<HTMLSpanElement> (BrSpan) / Omit<ComponentArgs<Text>, "style"> (BrText)',
 	options: [
 		{
 			name: 'text',
 			type: 'StateData<string>',
-			description: 'Static string or State<string> bound directly to nodeValue/textContent.',
-		},
-		{
-			name: 'style (BrSpan)',
-			type: 'OptionalStateData<Record<string, OptionalStateData<string>>>',
-			description: 'Reactive CSS properties on BrSpan (omitted on BrText).',
-		},
-		{
-			name: 'events (BrSpan)',
-			type: 'GlobalEventHandlersEventMap',
-			description: 'DOM event handlers on BrSpan <span> element.',
+			description: 'Static string or State<string> bound directly to nodeValue (BrText) or textContent (BrSpan).',
 		},
 	],
+	constants: [
+		{
+			name: 'BrSpan.Classes',
+			entries: [
+				{ key: 'Span', value: "'br:span'", note: 'Sets color: inherit' },
+			],
+		},
+	],
+	related: ['paragraph', 'heading', 'component', 'state'],
 	render: () => {
 		const count = new State(1)
 		const accent = new State(true)

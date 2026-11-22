@@ -24,8 +24,27 @@ export const ifPage: DemoPage = {
 	title: 'Conditional',
 	subtitle: 'BrIf',
 	icon: Visibility,
+	keywords: ['if', 'conditional', 'show', 'hide', 'fallback', 'keyed', 'truthy', 'narrowing'],
 	description: 'Lazy conditional control-flow fragment with truthy type narrowing, '
 		+ 'optional fallback branches, and keyed vs. reactive in-place updates.',
+	api: {
+		importFrom: './components/if',
+		exports: [
+			'BrIf',
+			'type Truthy',
+			'type BrIfChildren',
+			'type BrIfKeyedChildren',
+			'type BrIfFallback',
+			'type BrIfOptions',
+		],
+		signatures: [
+			'new BrIf<T>(when: StateData<T>, children: BrIfChildren<T>, options?: BrIfOptions & { keyed?: false })',
+			'new BrIf<T>(when: StateData<T>, children: BrIfKeyedChildren<T>, options: BrIfOptions & { keyed: true })',
+		],
+		extends: 'BrFragment',
+		extendsPageId: 'fragment',
+		domElement: '<!-- br:if --> ... <!-- /br:if -->',
+	},
 	example: [
 		{
 			title: 'Reactive (default)',
@@ -75,6 +94,22 @@ export const ifPage: DemoPage = {
 			].join('\n'),
 		},
 	],
+	guides: [
+		{
+			title: 'Truthy<T> Narrowing & Branch Modes',
+			paragraphs: [
+				'`Truthy<T>` (`Exclude<T, false | 0 | \'\' | null | undefined>`) guarantees '
+					+ 'inside factory callbacks that falsy states are excluded. While falsy, the '
+					+ 'truthy branch is unmounted cleanly (calling `.remove()` on its components) and '
+					+ 'replaced by `options.fallback` if provided.',
+				'In default non-keyed mode (`keyed: false`), transitioning from one truthy value '
+					+ 'to another updates the factory\'s narrowed `State<Truthy<T>>` in place without '
+					+ 'destroying DOM nodes. With `keyed: true`, any change where `!Object.is(prev, '
+					+ 'next)` tears down and recreates the truthy branch fresh.',
+			],
+		},
+	],
+	inheritsArgs: 'BrFragmentOptions',
 	options: [
 		{
 			name: 'when',
@@ -100,10 +135,15 @@ export const ifPage: DemoPage = {
 		{
 			name: 'label',
 			type: 'string',
-			defaultValue: 'br:if',
+			defaultValue: "'br:if'",
 			description: 'Text used for the opening and closing Comment boundary markers.',
 		},
 	],
+	methods: [
+		{ name: 'element / nodes', signature: 'ifFrag.element() / nodes()', returns: 'DocumentFragment / Node[]', description: 'Inherited from `BrFragment`; lazily mounts active truthy or fallback branch.' },
+		{ name: 'remove', signature: 'ifFrag.remove()', returns: 'void', description: 'Unsubscribes `when` before tearing down mounted branches so nested `onRemove` hooks cannot re-mount mid-teardown.' },
+	],
+	related: ['fragment', 'for', 'router', 'state'],
 	render: () => {
 		const user = new State<_DemoUser | undefined>(ALICE)
 		const keyedMode = new State(false)

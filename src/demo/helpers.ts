@@ -1,13 +1,32 @@
 import type { OptionalStateData, StateData } from '../utils/state'
+import type { BrRouter } from '../router'
 import type { ComponentArgs } from '../components/component'
-import type { DemoExampleDoc, DemoOptionDoc } from './types'
-import { Check, FileCopy } from '../enums/icons.enum'
+import type {
+	DemoAccessibilityDoc,
+	DemoApiSummary,
+	DemoCallout,
+	DemoConstantGroup,
+	DemoExampleDoc,
+	DemoGuideSection,
+	DemoMethodDoc,
+	DemoOptionDoc,
+	DemoPage,
+} from './types'
+import {
+	Check,
+	FileCopy,
+	Info,
+	NotificationsActive,
+	StarShine,
+} from '../enums/icons.enum'
 import { State } from '../utils/state'
 import { manageChildren, renderChildren } from '../components/_utils'
 import { BrButton } from '../components/button'
 import { BrComponent } from '../components/component'
 import { BrHeading } from '../components/heading'
 import { BrIcon } from '../components/icon'
+import { BrLink } from '../components/link'
+import { BrLinkButton } from '../components/link-button'
 import { BrParagraph } from '../components/paragraph'
 import { BrText } from '../components/text'
 
@@ -145,11 +164,25 @@ export function playground(opts: {
 	})
 }
 
-/** Renders a titled content section with optional lead description. */
+/** Converts section headings into clean anchor IDs. */
+export function slugify(text: string): string {
+	return text
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '')
+}
+
+/** Creates an inline `<kbd>` keyboard key cap component. */
+export function kbd(key: string): BrComponent<HTMLElement> {
+	return el('kbd', [new BrText(key)])
+}
+
+/** Renders a titled content section with optional lead description and anchor `id`. */
 export function sectionBlock(
 	title: string,
 	children: BrComponent<any>[],
-	description?: string
+	description?: string,
+	id?: string
 ): BrComponent<HTMLElement> {
 	const items: BrComponent<any>[] = [
 		new BrHeading([new BrText(title)], { level: BrHeading.Level.H3 }),
@@ -160,13 +193,27 @@ export function sectionBlock(
 	}
 
 	items.push(...children)
-	return el('section', items, {
-		attrs: { 'data-demo': 'section' },
-	})
+	const attrs: Record<string, OptionalStateData<string | undefined>> = {
+		'data-demo': 'section',
+		...(id ? { id } : {}),
+	}
+	return el('section', items, { attrs })
 }
 
-/** Renders a responsive options reference table for a component demo page. */
-export function optionsSection(options: DemoOptionDoc[]): BrComponent<HTMLElement> {
+/** Options accepted by `optionsSection()` for customizing heading, anchor, and inheritance. */
+export type OptionsSectionConfig = {
+	title      ?: string
+	id         ?: string
+	inherits   ?: string
+	description?: string
+	router     ?: BrRouter
+}
+
+/** Renders a responsive options reference table for a component or API page. */
+export function optionsSection(
+	options: DemoOptionDoc[],
+	config?: OptionsSectionConfig
+): BrComponent<HTMLElement> {
 	const rows = options.map(opt => (
 		el('tr', [
 			el('td', [codeTag(opt.name)]),
@@ -194,9 +241,26 @@ export function optionsSection(options: DemoOptionDoc[]): BrComponent<HTMLElemen
 		attrs: { 'data-demo': 'options-table' },
 	})
 
-	return sectionBlock('Options', [
-		el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }),
-	])
+	const body: BrComponent<any>[] = []
+	if (config?.inherits) {
+		body.push(
+			new BrParagraph([
+				new BrText('Extends '),
+				codeTag(config.inherits),
+				new BrText(' — see '),
+				new BrLink([new BrText('Component Base')], {
+					router: config.router,
+					href: '/component',
+				}),
+				new BrText(' for base lifecycle, reactive styles, effects, and DOM events.'),
+			])
+		)
+	}
+
+	body.push(el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }))
+
+	const title = config?.title ?? 'Options'
+	return sectionBlock(title, body, config?.description, config?.id ?? slugify(title))
 }
 
 type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
@@ -229,13 +293,10 @@ function _dedent(raw: string): string {
 		.join('\n')
 }
 
-/** Renders a formatted `<pre><code>` snippet block with a Copy to clipboard button. */
-export function codeBlock(
-	code: string,
-	options?: { title?: string, language?: string }
-): BrComponent<HTMLDivElement> {
-	const source = _dedent(code)
-	const label = options?.title ?? options?.language ?? 'TypeScript'
+function _createCopyButton(source: string): {
+	button : BrButton
+	cleanup: () => void
+} {
 	const copied = new State(false)
 	let resetTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -276,7 +337,7 @@ export function codeBlock(
 		}
 	}
 
-	const copyBtn = new BrButton([
+	const button = new BrButton([
 		new BrIcon(State.merge<string>(() => copied.value ? Check : FileCopy)),
 		new BrText(State.merge<string>(() => copied.value ? 'Copied' : 'Copy')),
 	], {
@@ -291,12 +352,32 @@ export function codeBlock(
 		},
 	})
 
+	const cleanup = () => {
+		if (resetTimer !== undefined) {
+			clearTimeout(resetTimer)
+			resetTimer = undefined
+		}
+		copied.set(false)
+	}
+
+	return { button, cleanup }
+}
+
+/** Renders a formatted `<pre><code>` snippet block with a Copy to clipboard button. */
+export function codeBlock(
+	code: string,
+	options?: { title?: string, language?: string }
+): BrComponent<HTMLDivElement> {
+	const source = _dedent(code)
+	const label = options?.title ?? options?.language ?? 'TypeScript'
+	const { button, cleanup } = _createCopyButton(source)
+
 	return el('div', [
 		el('div', [
 			el('span', [new BrText(label)], {
 				attrs: { 'data-demo': 'code-label' },
 			}),
-			copyBtn,
+			button,
 		], {
 			attrs: { 'data-demo': 'code-header' },
 		}),
@@ -305,20 +386,15 @@ export function codeBlock(
 		]),
 	], {
 		attrs: { 'data-demo': 'code-block' },
-		onRemove: () => {
-			if (resetTimer !== undefined) {
-				clearTimeout(resetTimer)
-				resetTimer = undefined
-			}
-			copied.set(false)
-		},
+		onRemove: cleanup,
 	})
 }
 
 /** Renders the Implementation Example section for one or more code snippets. */
 export function exampleSection(
 	example: string | DemoExampleDoc | DemoExampleDoc[],
-	heading = 'Implementation Example'
+	heading = 'Implementation Example',
+	id = 'examples'
 ): BrComponent<HTMLElement> {
 	const items: DemoExampleDoc[] = typeof example === 'string'
 		? [{ code: example }]
@@ -334,5 +410,362 @@ export function exampleSection(
 		children.push(codeBlock(item.code, { title: item.title }))
 	}
 
-	return sectionBlock(heading, children)
+	return sectionBlock(heading, children, undefined, id)
+}
+
+const CALLOUT_ICONS: Record<DemoCallout['variant'], string> = {
+	info: Info,
+	tip: StarShine,
+	warning: NotificationsActive,
+}
+
+/** Renders a documentation callout (`info`, `tip`, or `warning`) with icon and title. */
+export function calloutBox(callout: DemoCallout): BrComponent<HTMLElement> {
+	return el('aside', [
+		el('div', [
+			new BrIcon(CALLOUT_ICONS[callout.variant]),
+			el('strong', [new BrText(callout.title)]),
+		], {
+			attrs: { 'data-demo': 'callout-head' },
+		}),
+		new BrParagraph([new BrText(callout.text)]),
+	], {
+		attrs: {
+			'data-demo': 'callout',
+			'data-variant': callout.variant,
+		},
+	})
+}
+
+/** Renders a compact API summary card with import statement, signatures, and DOM anatomy. */
+export function apiSummaryCard(
+	api: DemoApiSummary,
+	router?: BrRouter,
+	id = 'api-summary'
+): BrComponent<HTMLElement> {
+	const importLine = api.exports.length > 0
+		? `import { ${api.exports.join(', ')} } from '${api.importFrom}'`
+		: `import '${api.importFrom}'`
+	const { button, cleanup } = _createCopyButton(importLine)
+
+	const cardItems: BrComponent<any>[] = [
+		el('div', [
+			el('pre', [el('code', [new BrText(importLine)])]),
+			button,
+		], {
+			attrs: { 'data-demo': 'api-import' },
+		}),
+	]
+
+	if (api.signatures.length > 0) {
+		cardItems.push(
+			el('pre', [
+				el('code', [new BrText(api.signatures.join('\n'))]),
+			], {
+				attrs: { 'data-demo': 'api-signatures' },
+			})
+		)
+	}
+
+	const metaPairs: [string, BrComponent<any>][] = []
+	if (api.extends) {
+		const extValue = api.extendsPageId
+			? new BrLink([new BrText(api.extends)], {
+				router,
+				href: `/${api.extendsPageId}`,
+			})
+			: codeTag(api.extends)
+		metaPairs.push(['Extends', extValue])
+	}
+	if (api.domElement) {
+		metaPairs.push(['DOM Node', codeTag(api.domElement)])
+	}
+	if (api.rootClass) {
+		metaPairs.push(['Root Class', codeTag(api.rootClass)])
+	}
+	if (api.stylesheet) {
+		metaPairs.push(['Stylesheet', codeTag(api.stylesheet)])
+	}
+
+	if (metaPairs.length > 0) {
+		const metaRows = metaPairs.map(([label, val]) => (
+			el('div', [
+				el('dt', [new BrText(label)]),
+				el('dd', [val]),
+			], {
+				attrs: { 'data-demo': 'api-meta-item' },
+			})
+		))
+		cardItems.push(
+			el('dl', metaRows, {
+				attrs: { 'data-demo': 'api-meta' },
+			})
+		)
+	}
+
+	return el('section', [
+		el('div', cardItems, {
+			attrs: { 'data-demo': 'api-card' },
+			onRemove: cleanup,
+		}),
+	], {
+		attrs: {
+			id,
+			'data-demo': 'section',
+		},
+	})
+}
+
+function _buildDocTable(headers: string[], rows: string[][]): BrComponent<HTMLDivElement> {
+	const table = el('table', [
+		el('thead', [
+			el('tr', headers.map(h => (
+				el('th', [new BrText(h)], { attrs: { scope: 'col' } })
+			))),
+		]),
+		el('tbody', rows.map(row => (
+			el('tr', row.map((cell, idx) => (
+				el('td', [idx === 0 ? codeTag(cell) : new BrText(cell)])
+			)))
+		))),
+	], {
+		attrs: { 'data-demo': 'doc-table' },
+	})
+
+	return el('div', [table], { attrs: { 'data-demo': 'table-wrap' } })
+}
+
+/** Renders a structured guide section containing prose, bullets, callouts, tables, and code. */
+export function guideSection(guide: DemoGuideSection): BrComponent<HTMLElement> {
+	const children: BrComponent<any>[] = []
+
+	if (guide.paragraphs) {
+		for (const p of guide.paragraphs) {
+			children.push(new BrParagraph([new BrText(p)]))
+		}
+	}
+
+	if (guide.bullets && guide.bullets.length > 0) {
+		const listItems = guide.bullets.map(item => (
+			item.term
+				? el('li', [codeTag(item.term), new BrText(` — ${item.text}`)])
+				: el('li', [new BrText(item.text)])
+		))
+		children.push(el('ul', listItems, { attrs: { 'data-demo': 'doc-list' } }))
+	}
+
+	if (guide.callouts) {
+		for (const c of guide.callouts) {
+			children.push(calloutBox(c))
+		}
+	}
+
+	if (guide.table) {
+		children.push(_buildDocTable(guide.table.headers, guide.table.rows))
+	}
+
+	if (guide.code) {
+		const snippets = Array.isArray(guide.code) ? guide.code : [guide.code]
+		for (const snippet of snippets) {
+			if (snippet.description) {
+				children.push(new BrParagraph([new BrText(snippet.description)]))
+			}
+			children.push(codeBlock(snippet.code, { title: snippet.title }))
+		}
+	}
+
+	return sectionBlock(
+		guide.title,
+		children,
+		undefined,
+		guide.id ?? slugify(guide.title)
+	)
+}
+
+/** Renders a Methods & Getters reference table section. */
+export function methodsSection(
+	methods: DemoMethodDoc[],
+	id = 'methods'
+): BrComponent<HTMLElement> {
+	const rows = methods.map(m => {
+		const memberChildren: BrComponent<any>[] = []
+		if (m.isStatic) {
+			memberChildren.push(
+				el('span', [new BrText('static')], {
+					attrs: { 'data-demo': 'static-badge' },
+				})
+			)
+		}
+		memberChildren.push(codeTag(m.signature))
+
+		return el('tr', [
+			el('td', [
+				el('div', memberChildren, { attrs: { 'data-demo': 'method-sig' } }),
+			]),
+			el('td', [m.returns ? codeTag(m.returns) : new BrText('—')]),
+			el('td', [new BrText(m.description)]),
+		])
+	})
+
+	const table = el('table', [
+		el('thead', [
+			el('tr', [
+				el('th', [new BrText('Member')], { attrs: { scope: 'col' } }),
+				el('th', [new BrText('Returns')], { attrs: { scope: 'col' } }),
+				el('th', [new BrText('Description')], { attrs: { scope: 'col' } }),
+			]),
+		]),
+		el('tbody', rows),
+	], {
+		attrs: { 'data-demo': 'methods-table' },
+	})
+
+	return sectionBlock('Methods & Getters', [
+		el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }),
+	], undefined, id)
+}
+
+/** Renders static constant and CSS design-token reference cards. */
+export function constantsSection(
+	groups: DemoConstantGroup[],
+	id = 'constants'
+): BrComponent<HTMLElement> {
+	const cards = groups.map(group => {
+		const cardBody: BrComponent<any>[] = [
+			new BrHeading([new BrText(group.name)], { level: BrHeading.Level.H5 }),
+		]
+		if (group.description) {
+			cardBody.push(new BrParagraph([new BrText(group.description)]))
+		}
+
+		const hasNotes = group.entries.some(e => e.note !== undefined)
+		const headerCells = [
+			el('th', [new BrText('Key')], { attrs: { scope: 'col' } }),
+			el('th', [new BrText('Value')], { attrs: { scope: 'col' } }),
+		]
+		if (hasNotes) {
+			headerCells.push(el('th', [new BrText('Note')], { attrs: { scope: 'col' } }))
+		}
+
+		const rows = group.entries.map(entry => {
+			const cells = [
+				el('td', [codeTag(entry.key)]),
+				el('td', [codeTag(entry.value)]),
+			]
+			if (hasNotes) {
+				cells.push(el('td', [new BrText(entry.note ?? '—')]))
+			}
+			return el('tr', cells)
+		})
+
+		const table = el('table', [
+			el('thead', [el('tr', headerCells)]),
+			el('tbody', rows),
+		], {
+			attrs: { 'data-demo': 'doc-table' },
+		})
+
+		cardBody.push(el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }))
+		return el('div', cardBody, { attrs: { 'data-demo': 'constant-card' } })
+	})
+
+	return sectionBlock('Static Constants & Tokens', [
+		el('div', cards, { attrs: { 'data-demo': 'constants-grid' } }),
+	], undefined, id)
+}
+
+/** Renders Accessibility & Keyboard reference tables. */
+export function accessibilitySection(
+	a11y: DemoAccessibilityDoc,
+	id = 'accessibility'
+): BrComponent<HTMLElement> {
+	const children: BrComponent<any>[] = []
+
+	if (a11y.aria && a11y.aria.length > 0) {
+		const rows = a11y.aria.map(item => (
+			el('tr', [
+				el('td', [codeTag(item.attr)]),
+				el('td', [new BrText(item.description)]),
+			])
+		))
+		const table = el('table', [
+			el('thead', [
+				el('tr', [
+					el('th', [new BrText('Attribute / Role')], { attrs: { scope: 'col' } }),
+					el('th', [new BrText('Behavior')], { attrs: { scope: 'col' } }),
+				]),
+			]),
+			el('tbody', rows),
+		], {
+			attrs: { 'data-demo': 'doc-table' },
+		})
+		children.push(el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }))
+	}
+
+	if (a11y.keyboard && a11y.keyboard.length > 0) {
+		const hasContext = a11y.keyboard.some(k => k.context !== undefined)
+		const headers = [
+			el('th', [new BrText('Key(s)')], { attrs: { scope: 'col' } }),
+		]
+		if (hasContext) {
+			headers.push(el('th', [new BrText('Context')], { attrs: { scope: 'col' } }))
+		}
+		headers.push(el('th', [new BrText('Action')], { attrs: { scope: 'col' } }))
+
+		const rows = a11y.keyboard.map(item => {
+			const keyEls: BrComponent<any>[] = []
+			item.keys.forEach((k, idx) => {
+				if (idx > 0) {
+					keyEls.push(new BrText(' + '))
+				}
+				keyEls.push(kbd(k))
+			})
+
+			const cells = [
+				el('td', [el('span', keyEls, { attrs: { 'data-demo': 'kbd-combo' } })]),
+			]
+			if (hasContext) {
+				cells.push(el('td', [item.context ? codeTag(item.context) : new BrText('—')]))
+			}
+			cells.push(el('td', [new BrText(item.description)]))
+			return el('tr', cells)
+		})
+
+		const table = el('table', [
+			el('thead', [el('tr', headers)]),
+			el('tbody', rows),
+		], {
+			attrs: { 'data-demo': 'kbd-table' },
+		})
+		children.push(el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }))
+	}
+
+	return sectionBlock('Accessibility & Keyboard', children, a11y.summary, id)
+}
+
+/** Renders cross-links to related documentation pages via `BrLinkButton`. */
+export function relatedSection(
+	relatedIds: string[],
+	pages: DemoPage[],
+	router?: BrRouter,
+	id = 'related'
+): BrComponent<HTMLElement> {
+	const links = relatedIds
+		.map(targetId => pages.find(p => p.id === targetId))
+		.filter((p): p is DemoPage => p !== undefined)
+		.map(page => (
+			new BrLinkButton([
+				new BrIcon(page.icon),
+				new BrText(page.title),
+			], {
+				router,
+				href: page.id === 'overview' ? '/' : `/${page.id}`,
+				variant: [BrLinkButton.Variant.Outlined],
+				size: BrLinkButton.Size.Small,
+			})
+		))
+
+	return sectionBlock('Related Documentation', [
+		el('div', links, { attrs: { 'data-demo': 'related-list' } }),
+	], undefined, id)
 }

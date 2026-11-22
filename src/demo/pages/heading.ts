@@ -26,8 +26,21 @@ export const headingPage: DemoPage = {
 	title: 'Heading',
 	subtitle: 'BrHeading',
 	icon: Description,
+	keywords: ['heading', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'typography', 'title'],
 	description: 'Semantic <h1>–<h6> heading component with reactive children and '
 		+ 'typography scale presets mapped from --g-font-size-xxl down to --g-font-size-m.',
+	api: {
+		importFrom: './components/heading',
+		exports: ['BrHeading', 'type BrHeadingOptions'],
+		signatures: [
+			'new BrHeading(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrHeadingOptions)',
+		],
+		extends: 'BrComponent<HTMLHeadingElement>',
+		extendsPageId: 'component',
+		domElement: '<h1> – <h6>',
+		rootClass: 'br:heading',
+		stylesheet: 'src/components/heading.scss',
+	},
 	example: [
 		"import { State } from './utils/state'",
 		"import { BrHeading } from './components/heading'",
@@ -43,29 +56,61 @@ export const headingPage: DemoPage = {
 		'',
 		'document.body.append(heading.element())',
 	].join('\n'),
+	guides: [
+		{
+			title: 'Semantic Tag & Typography Scale',
+			paragraphs: [
+				'`BrHeading` checks `options.level` against `BrHeading.Level` at element '
+					+ 'creation time via `isValidEnumValue()`, falling back to `<h1>` when omitted '
+					+ 'or invalid. Styling uses `&:is(h1)`–`&:is(h6)` selectors in `heading.scss`.',
+			],
+			table: {
+				headers: ['Level Constant', 'Element', 'Font Size Token'],
+				rows: [
+					['BrHeading.Level.H1 (1)', '<h1>', '--g-font-size-xxl (2.25rem)'],
+					['BrHeading.Level.H2 (2)', '<h2>', '--g-font-size-xl (2rem)'],
+					['BrHeading.Level.H3 (3)', '<h3>', '--g-font-size-l (1.75rem)'],
+					['BrHeading.Level.H4 (4)', '<h4>', '--g-font-size-xxm (1.5rem)'],
+					['BrHeading.Level.H5 (5)', '<h5>', '--g-font-size-xm (1.25rem)'],
+					['BrHeading.Level.H6 (6)', '<h6>', '--g-font-size-m (1.125rem)'],
+				],
+			},
+		},
+	],
+	inheritsArgs: 'ComponentArgs<HTMLHeadingElement>',
 	options: [
+		{
+			name: 'children',
+			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			description: 'Static or reactive array of child BrComponent instances or State slots.',
+		},
 		{
 			name: 'level',
 			type: '1 | 2 | 3 | 4 | 5 | 6',
 			defaultValue: 'BrHeading.Level.H1 (1)',
 			description: 'Semantic HTML heading tag level (<h1> through <h6>).',
 		},
+	],
+	constants: [
 		{
-			name: 'style',
-			type: 'OptionalStateData<Record<string, OptionalStateData<string>>>',
-			description: 'Static or reactive inline CSS styles applied to the heading.',
+			name: 'BrHeading.Classes',
+			entries: [
+				{ key: 'Heading', value: "'br:heading'" },
+			],
 		},
 		{
-			name: 'events',
-			type: 'GlobalEventHandlersEventMap',
-			description: 'Declarative DOM event listener map cleaned up on .remove().',
-		},
-		{
-			name: 'effect',
-			type: '(ref: HTMLHeadingElement) => unknown',
-			description: 'Auto-tracked State.effect() callback bound to component lifetime.',
+			name: 'BrHeading.Level',
+			entries: [
+				{ key: 'H1', value: '1' },
+				{ key: 'H2', value: '2' },
+				{ key: 'H3', value: '3' },
+				{ key: 'H4', value: '4' },
+				{ key: 'H5', value: '5' },
+				{ key: 'H6', value: '6' },
+			],
 		},
 	],
+	related: ['paragraph', 'text-span', 'theming', 'component'],
 	render: () => {
 		const activeLevel = new State<_HeadingLevel>(BrHeading.Level.H1)
 		const makeHeading = (lvl: _HeadingLevel) => (
