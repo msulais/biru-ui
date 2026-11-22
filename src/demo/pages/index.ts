@@ -2,6 +2,7 @@ import type { BrRouter } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
 import { buttonPage } from './button'
 import { checkboxPage } from './checkbox'
+import { comboboxPage } from './combobox'
 import { dialogPage } from './dialog'
 import { drawerPage } from './drawer'
 import { forPage } from './for'
@@ -52,6 +53,7 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		sliderPage,
 		inputPage,
 		multiLineInputPage,
+		comboboxPage,
 		popoverPage,
 		dialogPage,
 		drawerPage,

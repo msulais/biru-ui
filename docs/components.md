@@ -1135,3 +1135,77 @@ Extends `BrBaseInputOptions` (`src/components/_input.ts`, sharing `value`, `vari
 - **`BrMultiLineInput.Size`**: `Small`, `Medium`, `Large`
 - **`BrMultiLineInput.Align`**: `Top` (`'top'`), `Center` (`'center'`), `Bottom` (`'bottom'`)
 - **`BrMultiLineInput.Wrap`**: `Soft` (`'soft'`), `Hard` (`'hard'`)
+
+## `BrComboBox`, `BrComboBoxItem`, & `BrComboBoxGroup` (`src/components/combobox.ts`)
+
+```ts
+new BrComboBox<T>(
+	children: BrComboBoxChildren,
+	options?: BrComboBoxOptions<T>
+)
+new BrComboBoxItem<T>(
+	children: BrComboBoxChildren,
+	options: BrComboBoxItemOptions<T>
+)
+new BrComboBoxGroup(
+	label: StateData<string>,
+	children: BrComboBoxChildren,
+	options?: BrComboBoxGroupOptions
+)
+```
+
+Custom single-select combobox built without `<select>`. Combines a `BrInput`-styled `<button role="combobox">` trigger (with optional `leading` slot, placeholder support, rotating `ArrowKeyboardDown` indicator, and optional `<input type="hidden">` form value sync) with an embedded `BrPopover` (`mode: 'auto'`) hosting a scrollable `[role="listbox"]` of small `BrButton`-styled `BrComboBoxItem` options (`br:size="small"`, `role="option"`, `tabindex="-1"`, and trailing `Check` icon) and an optional sticky small `BrInput` search bar at the top of the popover when `searchable: true`. Styles are loaded from `src/components/combobox.scss` using `.br:combobox`, `button[role="combobox"]`, `.br:popover`, `[role="listbox"]`, `[role="group"]`, `.br:button[role="option"]`, `[br\:active]`, `[aria-selected="true"]`, and `[role="status"]`.
+
+```ts
+import { Home, Settings } from '../enums/icons.enum'
+import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from '../components/combobox'
+import { BrIcon } from '../components/icon'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const selected = new State<string | undefined>('home')
+const combo = new BrComboBox([
+	new BrComboBoxGroup('General', [
+		new BrComboBoxItem([new BrIcon(Home), new BrText('Home')], { value: 'home' }),
+		new BrComboBoxItem([new BrIcon(Settings), new BrText('Settings')], {
+			value: 'settings',
+			keywords: ['preferences'],
+		}),
+	]),
+], {
+	name: 'page',
+	value: selected,
+	searchable: true,
+	placeholder: 'Select a page...',
+})
+```
+
+### Keyboard Behavior
+
+- **Closed (trigger focused)**: `Enter`, `Space`, `ArrowDown`, and `Alt+ArrowDown` open the popover and highlight the selected (or first enabled) item; `ArrowUp` opens to the selected (or last enabled) item; `Home`/`End` open to the first/last enabled item; printable characters open and seed search (`searchable: true`) or run type-ahead (`searchable: false`).
+- **Open (`searchable: false`)**: `ArrowDown`/`ArrowUp` wrap across visible enabled items (skipping disabled), `PageUp`/`PageDown` jump by `10` clamped to bounds, `Home`/`End` jump to first/last enabled item, `Enter`/`Space` select and return focus to trigger, `Escape` closes without changing value and restores focus, `Tab` closes and advances focus, and printable characters run 500ms type-ahead with repeated-char cycling.
+- **Open (`searchable: true`)**: Focus moves into the search `<input>` (`role="combobox"`, `aria-autocomplete="list"`); `ArrowDown`/`ArrowUp`/`PageUp`/`PageDown`/`Alt+ArrowUp`/`Enter`/`Escape`/`Tab` manage navigation, selection, and focus return while `Space` and character keys type directly into the search bar (`Home`/`End` navigate items only when the search query is empty).
+
+### Methods & Getters
+
+- **`BrComboBox`**:
+	- `.trigger: HTMLButtonElement | undefined` — Underlying trigger `<button role="combobox">` element.
+	- `.popover: BrPopover | undefined` — Embedded `BrPopover` instance hosting the listbox.
+	- `.searchInput: BrInput | undefined` — Inner small `BrInput` when `searchable` is active and mounted.
+	- `.value: T | undefined` — Gets or sets the selected value (syncing `options.value` and hidden `<input>`).
+	- `.selectedItem: BrComboBoxItem<T> | undefined` — Currently selected `BrComboBoxItem` matching `.value`.
+	- `.items: BrComboBoxItem<T>[]` — All mounted `BrComboBoxItem` instances in DOM order.
+	- `.isOpen: boolean` / `.disabled: boolean` / `.searchable: boolean` / `.name: string`
+	- `.open(): void` / `.close(): void` / `.toggle(force?: boolean): boolean` / `.focus(options?: FocusOptions): void` / `.blur(): void`
+- **`BrComboBoxItem`**: `.value: T`, `.label: string`, `.keywords: readonly string[]`, `.disabled: boolean`, `.selected: boolean`, `.active: boolean`, `.itemId: string`.
+- **`BrComboBoxGroup`**: `.label: string`.
+
+### Static Constants
+
+- **`BrComboBox.Classes`**: `ComboBox` (`'br:combobox'`)
+- **`BrComboBox.Attributes`**: `Variant` (`'br:variant'`), `Size` (`'br:size'`), `Placeholder` (`'br:placeholder'`)
+- **`BrComboBox.CSSVars`**: `Width` (`'--br-combobox-width'`)
+- **`BrComboBox.Variant`**: `Outlined`, `Tonal`, `Transparent`
+- **`BrComboBox.Size`**: `Small`, `Medium`, `Large`
+- **`BrComboBoxItem.Classes`**: `Button` (`'br:button'`)
+- **`BrComboBoxItem.Attributes`**: `Active` (`'br:active'`), `Size` (`'br:size'`)
