@@ -10,16 +10,15 @@ import { BrText } from '../../components/text'
 import { Colors } from '../../enums/css-variables'
 import { controlField, el, playground } from '../helpers'
 
-const COPY_SAMPLES = [
+const TEXT_SAMPLES = [
 	{
-		label: 'Reactive Copy',
+		label: 'Default',
 		text: 'Compose static text, reactive State strings, styled BrSpan highlights, '
 			+ 'and inline BrLink anchors inside a single paragraph.',
 	},
 	{
-		label: 'Zero VDOM',
-		text: 'Updates flow directly to the affected DOM text nodes and attributes '
-			+ 'without diffing a virtual component tree.',
+		label: 'Short',
+		text: 'Only this reactive text updates while the span and link stay intact.',
 	},
 ] as const
 
@@ -40,7 +39,7 @@ export const paragraphPage: DemoPage = {
 		"import { BrSpan } from './components/span'",
 		"import { BrText } from './components/text'",
 		'',
-		"const copy = new State('Zero-VDOM updates reach the DOM directly.')",
+		"const text = new State('Compose inline spans, reactive text, and links.')",
 		'',
 		'const intro = new BrParagraph([',
 		"\tnew BrSpan('Biru UI: ', {",
@@ -49,7 +48,7 @@ export const paragraphPage: DemoPage = {
 		"\t\t\t'font-weight': '600',",
 		'\t\t},',
 		'\t}),',
-		'\tnew BrText(copy),',
+		'\tnew BrText(text),',
 		"\tnew BrText(' '),",
 		"\tnew BrLink([new BrText('Learn more')], { href: '/router' }),",
 		'])',
@@ -79,14 +78,14 @@ export const paragraphPage: DemoPage = {
 		},
 	],
 	render: (router) => {
-		const copyIndex = new State(0)
+		const sampleIndex = new State(0)
 		const muted = new State(false)
-		const copyText = State.merge(() => COPY_SAMPLES[copyIndex.value]?.text ?? '')
+		const sampleText = State.merge(() => TEXT_SAMPLES[sampleIndex.value]?.text ?? '')
 
 		const opt0 = new State(true)
 		const opt1 = new State(false)
-		opt0.subscribe(v => v && copyIndex.set(0))
-		opt1.subscribe(v => v && copyIndex.set(1))
+		opt0.subscribe(v => v && sampleIndex.set(0))
+		opt1.subscribe(v => v && sampleIndex.set(1))
 
 		const previewParagraph = new BrParagraph([
 			new BrSpan('Biru UI: ', {
@@ -95,7 +94,7 @@ export const paragraphPage: DemoPage = {
 					'font-weight': '600',
 				},
 			}),
-			new BrText(copyText),
+			new BrText(sampleText),
 			new BrText(' Learn more in '),
 			new BrLink([new BrText('Theming tokens')], {
 				router,
@@ -112,14 +111,14 @@ export const paragraphPage: DemoPage = {
 			playground({
 				preview: [previewParagraph],
 				controls: [
-					controlField('Copy Preset', [
-						new BrRadioButton([new BrText(COPY_SAMPLES[0].label)], {
-							name: 'demo-paragraph-copy',
+					controlField('Sample Text', [
+						new BrRadioButton([new BrText(TEXT_SAMPLES[0].label)], {
+							name: 'demo-paragraph-text',
 							value: '0',
 							checked: opt0,
 						}),
-						new BrRadioButton([new BrText(COPY_SAMPLES[1].label)], {
-							name: 'demo-paragraph-copy',
+						new BrRadioButton([new BrText(TEXT_SAMPLES[1].label)], {
+							name: 'demo-paragraph-text',
 							value: '1',
 							checked: opt1,
 						}),

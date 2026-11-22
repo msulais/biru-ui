@@ -520,4 +520,63 @@ describe("Biru UI Demo", () => {
 			vi.useRealTimers()
 		}
 	})
+
+	it("updates BrParagraph preview text and opacity from Paragraph demo controls", () => {
+		const app = createDemoApp({ initialPage: "paragraph", syncUrl: false })
+		const shell = app.element() as unknown as MockElement
+		document.body.append(shell as unknown as Node)
+
+		const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")!
+		const stage = findFirst(main, el => el.getAttribute("data-demo") === "stage")!
+		const previewP = findFirst(stage, el => el.classList.contains("br:paragraph"))!
+		const spanEl = findFirst(previewP, el => el.tagName === "SPAN")!
+		const linkEl = findFirst(previewP, el => el.tagName === "A")!
+
+		expect(spanEl.textContent).toBe("Biru UI: ")
+		expect(linkEl.textContent).toBe("Theming tokens")
+		expect(previewP.textContent).toContain("Compose static text")
+
+		const sampleField = findFirst(
+			main,
+			el => el.tagName === "FIELDSET"
+				&& findFirst(el, child => child.tagName === "LEGEND")?.textContent === "Sample Text"
+		)
+		expect(sampleField).toBeDefined()
+
+		const radios = findAll(
+			sampleField!,
+			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-paragraph-text"
+		)
+		expect(radios.length).toBe(2)
+		const defaultRadio = radios[0]!
+		const shortRadio = radios[1]!
+		expect((defaultRadio.parentNode as MockElement).textContent).toBe("Default")
+		expect((shortRadio.parentNode as MockElement).textContent).toBe("Short")
+
+		shortRadio.checked = true
+		defaultRadio.checked = false
+		shortRadio.dispatchEvent({ type: "change" })
+
+		expect(previewP.textContent).toContain(
+			"Only this reactive text updates while the span and link stay intact."
+		)
+		expect(findFirst(previewP, el => el.tagName === "SPAN")).toBe(spanEl)
+		expect(findFirst(previewP, el => el.tagName === "A")).toBe(linkEl)
+
+		const mutedSwitch = findFirst(
+			main,
+			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-paragraph-muted"
+		)!
+		expect(mutedSwitch).toBeDefined()
+
+		mutedSwitch.checked = true
+		mutedSwitch.dispatchEvent({ type: "change" })
+		expect(previewP.style.getPropertyValue("opacity")).toBe("0.65")
+
+		mutedSwitch.checked = false
+		mutedSwitch.dispatchEvent({ type: "change" })
+		expect(previewP.style.getPropertyValue("opacity")).toBe("1")
+
+		app.remove()
+	})
 })
