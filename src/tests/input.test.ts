@@ -101,7 +101,7 @@ describe("BrInput", () => {
 		const innerTrailing = new State<BrComponent<any>>(new BrSpan("USD"))
 		const trailing = new State<StateData<BrComponent<any>>[] | undefined>([
 			innerTrailing,
-			new BrButton([new BrIcon(Close)], { variant: [BrButton.Variant.Icon] }),
+			new BrButton({ variant: [BrButton.Variant.Icon] }, [new BrIcon(Close)]),
 		])
 
 		const field = new BrInput({ leading, trailing })
@@ -397,7 +397,7 @@ describe("BrInput", () => {
 
 	it("forwards primary mousedown on wrapper or static slots to input.focus() while skipping interactive targets", () => {
 		const disabled = new State(false)
-		const btn = new BrButton([new BrText("Clear")])
+		const btn = new BrButton({}, [new BrText("Clear")])
 		const span = new BrSpan("USD")
 		const roleSpan = new BrSpan("Action", {
 			onCreate: (el) => el.setAttribute("role", "button"),

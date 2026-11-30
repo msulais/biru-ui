@@ -54,8 +54,8 @@ export const routerPage: DemoPage = {
 		exports: ['BrRouter', 'BrView', 'BrViews', 'createMediaQuery'],
 		signatures: [
 			'new BrRouter(options?: BrRouterOptions)',
-			'new BrView(condition: BrViewCondition, children?: BrViewChildren, options?: BrViewOptions)',
-			'new BrViews(views: BrView[], options?: BrViewsOptions)',
+			'new BrView(condition: BrViewCondition, options: BrViewOptions, children: BrViewChildren = [])',
+			'new BrViews(options: BrViewsOptions, views: BrView[])',
 			'createMediaQuery(query: string): State<boolean>',
 		],
 		domElement: '<!-- br:view --> / <!-- br:views -->',
@@ -74,27 +74,27 @@ export const routerPage: DemoPage = {
 				'',
 				'const router = new BrRouter({ mode: BrRouter.Mode.Browser })',
 				'',
-				'const outlet = new BrViews([',
-				"\tnew BrView('/', [new BrParagraph([new BrText('Home')])], {",
+				'const outlet = new BrViews({ router }, [',
+				"\tnew BrView('/', {",
 				"\t\ttitle: 'Home · App',",
-				'\t}),',
-				"\tnew BrView('/users/new', [",
-				"\t\tnew BrParagraph([new BrText('Create user')]),",
+				"\t}, [new BrParagraph({}, [new BrText('Home')])]),",
+				"\tnew BrView('/users/new', {}, [",
+				"\t\tnew BrParagraph({}, [new BrText('Create user')]),",
 				'\t]),',
-				"\tnew BrView('/users/:id', (ctx) => [",
-				'\t\tnew BrParagraph([',
+				"\tnew BrView('/users/:id', {}, (ctx) => [",
+				'\t\tnew BrParagraph({}, [',
 				'\t\t\tnew BrText(State.computed(() => `User #${ctx.params.value.id}`)),',
 				'\t\t]),',
 				'\t]),',
-				"\tnew BrView('/legacy', [], { redirect: '/' }),",
-				"\tnew BrView('*', [new BrParagraph([new BrText('404 Not Found')])]),",
-				'], { router })',
+				"\tnew BrView('/legacy', { redirect: '/' }, []),",
+				"\tnew BrView('*', {}, [new BrParagraph({}, [new BrText('404 Not Found')])]),",
+				'])',
 				'',
-				"const userLink = new BrLinkButton([new BrText('User 42')], {",
+				"const userLink = new BrLinkButton({",
 				'\trouter,',
 				"\thref: '/users/42',",
 				'\tvariant: [BrLinkButton.Variant.Tonal],',
-				'})',
+				"}, [new BrText('User 42')])",
 				'',
 				'document.body.append(userLink.element(), outlet.element())',
 			].join('\n'),
@@ -114,9 +114,9 @@ export const routerPage: DemoPage = {
 				"\tquery: 'debug & !silent',",
 				"\thash: '#details',",
 				"\tmedia: '(min-width: 48rem)',",
-				'}, [',
-				"\tnew BrParagraph([new BrText('Inspector panel active')]),",
-				'], { router })',
+				'}, { router }, [',
+				"\tnew BrParagraph({}, [new BrText('Inspector panel active')]),",
+				'])',
 				'',
 				'document.body.append(inspector.element())',
 			].join('\n'),
@@ -171,15 +171,15 @@ export const routerPage: DemoPage = {
 			code: {
 				title: 'Nested Prefix Shell Example',
 				code: [
-					"new BrView('/docs/*', () => [",
+					"new BrView('/docs/*', { router }, () => [",
 					'\t// Nested BrViews inherits the enclosing router automatically',
-					'\tnew BrViews([',
-					"\t\tnew BrView('/docs', () => [new BrText('Intro')]),",
-					"\t\tnew BrView('/docs/:slug', ctx => [",
+					'\tnew BrViews({}, [',
+					"\t\tnew BrView('/docs', {}, () => [new BrText('Intro')]),",
+					"\t\tnew BrView('/docs/:slug', {}, ctx => [",
 					'\t\t\tnew BrText(State.computed(() => ctx.params.value.slug)),',
 					'\t\t]),',
 					'\t]),',
-					'], { router })',
+					']),',
 				].join('\n'),
 			},
 		},
@@ -288,75 +288,75 @@ export const routerPage: DemoPage = {
 			})
 		})
 
-		const debugSwitch = new BrSwitch([new BrText('Toggle ?debug query')], {
+		const debugSwitch = new BrSwitch({
 			name: 'demo-router-debug',
 			checked: debugActive,
-		})
+		}, [new BrText('Toggle ?debug query')])
 
 		const miniNavLinks = MINI_LINKS.map(item => (
-			new BrLinkButton([new BrText(item.label)], {
+			new BrLinkButton({
 				router: miniRouter,
 				href: item.href,
 				variant: [BrLinkButton.Variant.Transparent],
 				size: BrLinkButton.Size.Small,
-			})
+			}, [new BrText(item.label)])
 		))
 
 		const miniOutlet = el('div', [
-			new BrViews([
-				new BrView('/home', () => [
-					new BrParagraph([new BrText('Matched /home.')]),
+			new BrViews({
+				router: miniRouter,
+			}, [
+				new BrView('/home', {}, () => [
+					new BrParagraph({}, [new BrText('Matched /home.')]),
 					el('div', [
-						new BrView('?id=10', [codeTag('Nested BrView("?id=10") active')]),
-						new BrView('#abc', [codeTag('Nested BrView("#abc") active')]),
+						new BrView('?id=10', {}, [codeTag('Nested BrView("?id=10") active')]),
+						new BrView('#abc', {}, [codeTag('Nested BrView("#abc") active')]),
 					], {
 						attrs: { 'data-demo': 'pill-row' },
 					}),
 				]),
-				new BrView('/users/new', () => [
-					new BrParagraph([
+				new BrView('/users/new', {}, () => [
+					new BrParagraph({}, [
 						new BrText('Static /users/new outranks /users/:id regardless of order.'),
 					]),
 				]),
-				new BrView('/users/:id', (ctx) => {
+				new BrView('/users/:id', {}, (ctx) => {
 					userViewMounts++
 					const mountNum = userViewMounts
 					return [
-						new BrParagraph([
+						new BrParagraph({}, [
 							new BrText(State.computed(() => (
 								`Param id=${ctx.params.value.id} (view mount #${mountNum})`
 							))),
 						]),
 					]
 				}),
-				new BrView('/old', [], { redirect: '/home' }),
-				new BrView('*', () => [
-					new BrParagraph([new BrText('404: Catch-all * route matched.')]),
+				new BrView('/old', { redirect: '/home' }, []),
+				new BrView('*', {}, () => [
+					new BrParagraph({}, [new BrText('404: Catch-all * route matched.')]),
 				]),
-			], {
+			]),
+			new BrView('?debug', {
 				router: miniRouter,
-			}),
-			new BrView('?debug', [
+			}, [
 				codeTag('Additive standalone BrView("?debug") mounted!'),
-			], {
-				router: miniRouter,
-			}),
+			]),
 		], {
 			attrs: { 'data-demo': 'mini-outlet' },
 		})
 
 		const miniBrowser = el('div', [
 			el('div', [
-				new BrButton([new BrIcon(ArrowBack), new BrText('Back')], {
+				new BrButton({
 					variant: [BrButton.Variant.Outlined],
 					size: BrButton.Size.Small,
 					events: { click: () => miniRouter.back() },
-				}),
-				new BrButton([new BrText('Forward'), new BrIcon(ArrowForward)], {
+				}, [new BrIcon(ArrowBack), new BrText('Back')]),
+				new BrButton({
 					variant: [BrButton.Variant.Outlined],
 					size: BrButton.Size.Small,
 					events: { click: () => miniRouter.forward() },
-				}),
+				}, [new BrText('Forward'), new BrIcon(ArrowForward)]),
 				codeTag(State.computed(() => formatUrl(miniRouter.location.value))),
 			], {
 				attrs: { 'data-demo': 'mini-bar' },
@@ -373,7 +373,7 @@ export const routerPage: DemoPage = {
 			playground({
 				preview: [miniBrowser],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => {
 							const loc = miniRouter.location.value
 							return `pathname=${loc.pathname} • search=${loc.search || 'none'}`

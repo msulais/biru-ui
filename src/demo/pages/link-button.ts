@@ -43,7 +43,7 @@ export const linkButtonPage: DemoPage = {
 		importFrom: './components/link-button',
 		exports: ['BrLinkButton', 'type BrLinkButtonOptions'],
 		signatures: [
-			'new BrLinkButton(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrLinkButtonOptions)',
+			'new BrLinkButton(options: BrLinkButtonOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
 		extends: 'BrComponent<HTMLAnchorElement>',
 		extendsPageId: 'component',
@@ -62,16 +62,16 @@ export const linkButtonPage: DemoPage = {
 		'const router = new BrRouter()',
 		'const disabled = new State(false)',
 		'',
-		'const navBtn = new BrLinkButton([',
-		'\tnew BrIcon(OpenInFull),',
-		"\tnew BrText('Open Dialog Docs'),",
-		'], {',
+		'const navBtn = new BrLinkButton({',
 		'\trouter,',
 		"\thref: '/dialog',",
 		'\tvariant: [BrLinkButton.Variant.Tonal, BrLinkButton.Variant.Colored],',
 		'\tsize: BrLinkButton.Size.Medium,',
 		'\tdisabled,',
-		'})',
+		'}, [',
+		'\tnew BrIcon(OpenInFull),',
+		"\tnew BrText('Open Dialog Docs'),",
+		'])',
 		'',
 		'document.body.append(navBtn.element())',
 	].join('\n'),
@@ -161,10 +161,7 @@ export const linkButtonPage: DemoPage = {
 				.map(v => v.value)
 		))
 
-		const preview = new BrLinkButton([
-			new BrIcon(OpenInFull),
-			new BrText('Jump to Overview'),
-		], {
+		const preview = new BrLinkButton({
 			router,
 			href: '/',
 			target: State.computed<_Target>(() => (
@@ -176,30 +173,33 @@ export const linkButtonPage: DemoPage = {
 			variant: activeVariants,
 			size: activeSize,
 			disabled,
-		})
+		}, [
+			new BrIcon(OpenInFull),
+			new BrText('Jump to Overview'),
+		])
 
 		const variantChecks = VARIANTS.map(v => (
-			new BrCheckBox([new BrText(v.label)], {
+			new BrCheckBox({
 				name: `demo-lbtn-var-${v.value}`,
 				checked: variantStates.get(v.value),
-			})
+			}, [new BrText(v.label)])
 		))
 
 		const sizeRadios = SIZES.map(s => {
 			const checked = new State(s.value === BrLinkButton.Size.Medium)
 			checked.subscribe(v => v && activeSize.set(s.value))
-			return new BrRadioButton([new BrText(s.label)], {
+			return new BrRadioButton({
 				name: 'demo-link-button-size',
 				value: s.value,
 				checked,
-			})
+			}, [new BrText(s.label)])
 		})
 
 		return el('div', [
 			playground({
 				preview: [preview],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`Variants: [${activeVariants.value.join(', ') || 'none'}] • `
 							+ `Disabled: ${disabled.value}`
@@ -210,14 +210,14 @@ export const linkButtonPage: DemoPage = {
 					controlField('Variants', variantChecks),
 					controlField('Size', sizeRadios),
 					controlField('Navigation', [
-						new BrSwitch([new BrText('Open in _blank')], {
+						new BrSwitch({
 							name: 'demo-lbtn-blank',
 							checked: blank,
-						}),
-						new BrSwitch([new BrText('Disabled (removes href)')], {
+						}, [new BrText('Open in _blank')]),
+						new BrSwitch({
 							name: 'demo-lbtn-disabled',
 							checked: disabled,
-						}),
+						}, [new BrText('Disabled (removes href)')]),
 					]),
 				],
 			}),

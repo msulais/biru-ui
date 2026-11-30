@@ -45,18 +45,18 @@ export class BrViews extends BrComponent<DocumentFragment> {
 	#isFallback    = false
 	#fallbackGroup?: SlotGroup
 
-	/** Creates an exclusive view switch over `views` with optional `BrViewsOptions`. */
-	constructor(views: BrView[], options?: BrViewsOptions) {
+	/** Creates an exclusive view switch with `BrViewsOptions` over `views`. */
+	constructor(options: BrViewsOptions, views: BrView[]) {
 		super(() => document.createDocumentFragment(), {
-			effect: options?.effect,
-			onCreate: options?.onCreate,
-			onRemove: options?.onRemove,
+			effect: options.effect,
+			onCreate: options.onCreate,
+			onRemove: options.onRemove,
 		})
 
 		this.#views = views
-		this.#routerOption = options?.router ?? currentActiveRouter()
-		this.#fallback = options?.fallback
-		this.#label = options?.label?.trim() || 'br:views'
+		this.#routerOption = options.router ?? currentActiveRouter()
+		this.#fallback = options.fallback
+		this.#label = options.label?.trim() || 'br:views'
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}

@@ -19,7 +19,7 @@ describe("BrHeading", () => {
 	})
 
 	it("defaults to h1 with class br:heading when level is omitted", () => {
-		const heading = new BrHeading([new BrText("Title")])
+		const heading = new BrHeading({}, [new BrText("Title")])
 		const el = heading.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("H1")
@@ -31,7 +31,7 @@ describe("BrHeading", () => {
 	it("renders h1 through h6 for numeric levels and BrHeading.Level constants", () => {
 		const numericLevels = [1, 2, 3, 4, 5, 6] as const
 		for (const level of numericLevels) {
-			const heading = new BrHeading([new BrText(`Heading ${level}`)], { level })
+			const heading = new BrHeading({ level }, [new BrText(`Heading ${level}`)])
 			const el = heading.element() as unknown as MockElement
 			expect(el.tagName).toBe(`H${level}`)
 			expect(el.classList.contains("br:heading")).toBe(true)
@@ -46,7 +46,7 @@ describe("BrHeading", () => {
 			BrHeading.Level.H6,
 		] as const
 		for (const level of enumLevels) {
-			const heading = new BrHeading([new BrText("Enum")], { level })
+			const heading = new BrHeading({ level }, [new BrText("Enum")])
 			const el = heading.element() as unknown as MockElement
 			expect(el.tagName).toBe(`H${level}`)
 		}
@@ -56,7 +56,7 @@ describe("BrHeading", () => {
 		const title = new State("Section")
 		const child = new BrText(title)
 		const list = new State<StateData<BrComponent<any>>[]>([child])
-		const heading = new BrHeading(list, { level: BrHeading.Level.H3 })
+		const heading = new BrHeading({ level: BrHeading.Level.H3 }, list)
 		const el = heading.element() as unknown as MockElement
 		const textNode = el.children[0] as MockTextNode
 

@@ -163,7 +163,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 	const createBrand = () => el('div', [
 		new BrIcon(Palette),
-		new BrHeading([new BrText('Biru UI')], { level: BrHeading.Level.H5 }),
+		new BrHeading({ level: BrHeading.Level.H5 }, [new BrText('Biru UI')]),
 		codeTag('Docs'),
 	], {
 		attrs: { 'data-demo': 'brand' },
@@ -181,7 +181,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			leading: new BrIcon(Search),
 			trailing: State.computed<BrComponent<any> | undefined>(() => (
 				searchQuery.value !== ''
-					? new BrButton([new BrIcon(Close)], {
+					? new BrButton({
 						variant: [BrButton.Variant.Icon],
 						size: BrButton.Size.Small,
 						onCreate: (ref) => ref.setAttribute('aria-label', 'Clear search'),
@@ -191,7 +191,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 								input.focus()
 							},
 						},
-					})
+					}, [new BrIcon(Close)])
 					: undefined
 			)),
 		})
@@ -211,14 +211,14 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			if (matched.length === 0) {
 				return [
 					el('div', [
-						new BrParagraph([
+						new BrParagraph({}, [
 							new BrText(`No docs match "${query.trim()}".`),
 						]),
-						new BrButton([new BrText('Clear search')], {
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => searchQuery.set('') },
-						}),
+						}, [new BrText('Clear search')]),
 					], {
 						attrs: { 'data-demo': 'nav-empty' },
 					}),
@@ -233,10 +233,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					}
 
 					const links = catPages.map(page => (
-						new BrLinkButton([
-							new BrIcon(page.icon),
-							new BrText(page.title),
-						], {
+						new BrLinkButton({
 							router,
 							href: demoPagePath(page.id),
 							variant: [BrLinkButton.Variant.Transparent],
@@ -250,7 +247,10 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 									},
 								}
 								: undefined,
-						})
+						}, [
+							new BrIcon(page.icon),
+							new BrText(page.title),
+						])
 					))
 
 					return el('div', [
@@ -277,7 +277,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 	const createSidebarFooter = (idPrefix: string) => {
 		const themeButtons = THEME_MODES.map(mode => (
-			new BrButton([new BrText(mode.label)], {
+			new BrButton({
 				variant: [BrButton.Variant.Outlined],
 				size: BrButton.Size.Small,
 				effect: (ref) => {
@@ -289,7 +289,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				events: {
 					click: () => theme.set(mode.value),
 				},
-			})
+			}, [new BrText(mode.label)])
 		))
 
 		return el('div', [
@@ -307,40 +307,40 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			], {
 				attrs: { 'data-demo': 'footer-block' },
 			}),
-			new BrSwitch([new BrText('Animations')], {
+			new BrSwitch({
 				name: `${idPrefix}-animations`,
 				checked: animationsEnabled,
-			}),
+			}, [new BrText('Animations')]),
 		], {
 			attrs: { 'data-demo': 'sidebar-footer' },
 		})
 	}
 
 	const drawerSearch = createSearchBox('drawer')
-	const mobileDrawer: BrDrawer = new BrDrawer([
-		drawerSearch.box,
-		createNav(() => mobileDrawer.close()),
-	], {
+	const mobileDrawer: BrDrawer = new BrDrawer({
 		side: BrDrawer.Side.Left,
 		open: drawerOpen,
 		ariaLabel: 'Component navigation',
 		header: [
 			createBrand(),
-			new BrButton([new BrIcon(Close)], {
+			new BrButton({
 				variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
 				size: BrButton.Size.Small,
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Close navigation'),
 				events: {
 					click: () => mobileDrawer.close(),
 				},
-			}),
+			}, [new BrIcon(Close)]),
 		],
 		footer: [
 			createSidebarFooter('drawer'),
 		],
-	})
+	}, [
+		drawerSearch.box,
+		createNav(() => mobileDrawer.close()),
+	])
 
-	const menuButton = new BrButton([new BrIcon(Menu)], {
+	const menuButton = new BrButton({
 		variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
 		size: BrButton.Size.Medium,
 		onCreate: (ref) => ref.setAttribute('aria-label', 'Open navigation'),
@@ -350,7 +350,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		events: {
 			click: () => BrDrawer.open(mobileDrawer),
 		},
-	})
+	}, [new BrIcon(Menu)])
 
 	const activePageTitle = State.computed(() => {
 		const path = router.pathname.value
@@ -400,8 +400,8 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		const articleChildren: BrComponent<any>[] = [
 			el('header', [
 				el('div', metaChildren, { attrs: { 'data-demo': 'page-meta' } }),
-				new BrHeading([new BrText(page.title)], { level: BrHeading.Level.H1 }),
-				new BrParagraph([new BrText(page.description)]),
+				new BrHeading({ level: BrHeading.Level.H1 }, [new BrText(page.title)]),
+				new BrParagraph({}, [new BrText(page.description)]),
 			], {
 				attrs: { 'data-demo': 'page-header' },
 			}),
@@ -513,27 +513,27 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 		const footerChildren: BrComponent<any>[] = [
 			prevPage
-				? new BrLinkButton([
-					new BrIcon(ChevronLeft),
-					new BrText(prevPage.title),
-				], {
+				? new BrLinkButton({
 					router,
 					href: demoPagePath(prevPage.id),
 					variant: [BrLinkButton.Variant.Outlined],
-				})
+				}, [
+					new BrIcon(ChevronLeft),
+					new BrText(prevPage.title),
+				])
 				: el('span'),
 		]
 
 		if (nextPage) {
 			footerChildren.push(
-				new BrLinkButton([
-					new BrText(nextPage.title),
-					new BrIcon(ChevronRight),
-				], {
+				new BrLinkButton({
 					router,
 					href: demoPagePath(nextPage.id),
 					variant: [BrLinkButton.Variant.Tonal],
-				})
+				}, [
+					new BrText(nextPage.title),
+					new BrIcon(ChevronRight),
+				])
 			)
 		}
 
@@ -553,7 +553,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 		const activeTocId = new State(tocEntries[0]!.id)
 		const tocItems = tocEntries.map(entry => (
-			new BrButton([new BrText(entry.title)], {
+			new BrButton({
 				variant: [BrButton.Variant.Transparent],
 				size: BrButton.Size.Small,
 				effect: (ref) => {
@@ -573,7 +573,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 						}
 					},
 				},
-			})
+			}, [new BrText(entry.title)])
 		))
 
 		const tocAside = el('aside', [
@@ -638,22 +638,22 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				], {
 					attrs: { 'data-demo': 'page-meta' },
 				}),
-				new BrHeading([new BrText('Page Not Found')], { level: BrHeading.Level.H1 }),
-				new BrParagraph([
+				new BrHeading({ level: BrHeading.Level.H1 }, [new BrText('Page Not Found')]),
+				new BrParagraph({}, [
 					new BrText(State.computed(() => `No demo page matches "${router.pathname.value}".`)),
 				]),
 			], {
 				attrs: { 'data-demo': 'page-header' },
 			}),
 			el('div', [
-				new BrLinkButton([
-					new BrIcon(ChevronLeft),
-					new BrText('Back to Overview'),
-				], {
+				new BrLinkButton({
 					router,
 					href: '/',
 					variant: [BrLinkButton.Variant.Filled],
-				}),
+				}, [
+					new BrIcon(ChevronLeft),
+					new BrText('Back to Overview'),
+				]),
 			]),
 		], {
 			attrs: { 'data-demo': 'page' },
@@ -665,17 +665,17 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			page.id === 'overview'
 				? { path: ['/', '/overview'] }
 				: demoPagePath(page.id),
-			() => [buildPageView(page)],
 			{
 				title: `${page.title} · Biru UI`,
-			}
+			},
+			() => [buildPageView(page)]
 		)
 	))
-	const notFoundView = new BrView('*', () => [buildNotFoundView()], {
+	const notFoundView = new BrView('*', {
 		title: 'Page Not Found · Biru UI',
-	})
+	}, () => [buildNotFoundView()])
 
-	const mainViews = new BrViews([...pageViews, notFoundView], { router })
+	const mainViews = new BrViews({ router }, [...pageViews, notFoundView])
 	const mainHost = el('main', [mainViews], {
 		attrs: { 'data-demo': 'main' },
 	})

@@ -30,7 +30,7 @@ describe("BrButton", () => {
 	})
 
 	it("renders button element with class br:button and child components", () => {
-		const btn = new BrButton([new BrText("Click me")])
+		const btn = new BrButton({}, [new BrText("Click me")])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("BUTTON")
@@ -43,21 +43,21 @@ describe("BrButton", () => {
 	})
 
 	it("applies static variant array, size, and type options", () => {
-		const btn = new BrButton([new BrText("Multi")], {
+		const btn = new BrButton({
 			variant: [BrButton.Variant.Outlined, BrButton.Variant.Colored],
 			size: BrButton.Size.Large,
 			type: BrButton.Type.Submit,
-		})
+		}, [new BrText("Multi")])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.getAttribute("br:variant")).toBe("outlined colored")
 		expect(el.getAttribute("br:size")).toBe("large")
 		expect(el.type).toBe("submit")
 
-		const iconBtn = new BrButton([], {
+		const iconBtn = new BrButton({
 			variant: [BrButton.Variant.Icon, BrButton.Variant.Filled],
 			size: BrButton.Size.Small,
-		})
+		}, [])
 		const iconEl = iconBtn.element() as unknown as MockElement
 
 		expect(iconEl.getAttribute("br:variant")).toBe("icon filled")
@@ -67,7 +67,7 @@ describe("BrButton", () => {
 	it("reactively updates type via State and cleans up on remove()", () => {
 		type ButtonType = (typeof BrButton.Type)[keyof typeof BrButton.Type]
 		const type = new State<ButtonType | undefined>(BrButton.Type.Submit)
-		const btn = new BrButton([new BrText("Submit")], { type })
+		const btn = new BrButton({ type }, [new BrText("Submit")])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.type).toBe("submit")
@@ -88,7 +88,7 @@ describe("BrButton", () => {
 		type SizeValue = (typeof BrButton.Size)[keyof typeof BrButton.Size]
 		const variant = new State<VariantValue[]>([BrButton.Variant.Tonal])
 		const size = new State<SizeValue | undefined>(BrButton.Size.Small)
-		const btn = new BrButton([new BrText("Reactive")], { variant, size })
+		const btn = new BrButton({ variant, size }, [new BrText("Reactive")])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.getAttribute("br:variant")).toBe("tonal")
@@ -114,7 +114,7 @@ describe("BrButton", () => {
 		})
 		const second = new BrText("Second")
 		const childState = new State<BrComponent<any>>(first)
-		const btn = new BrButton([childState])
+		const btn = new BrButton({}, [childState])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.children.length).toBe(1)
@@ -139,7 +139,7 @@ describe("BrButton", () => {
 			dynamicSlot,
 		])
 
-		const btn = new BrButton(childrenState)
+		const btn = new BrButton({}, childrenState)
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.children.length).toBe(1)
@@ -181,7 +181,7 @@ describe("BrButton", () => {
 		const label = new State("Active")
 		const variant = new State<VariantValue[]>([BrButton.Variant.Filled])
 		const child = new BrText(label)
-		const btn = new BrButton([child], { variant })
+		const btn = new BrButton({ variant }, [child])
 		const el = btn.element() as unknown as MockElement
 		const textNode = el.children[0] as MockTextNode
 

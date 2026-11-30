@@ -35,18 +35,21 @@ const _buttonDefault = createDefaultScope<BrButtonDefaultOptions>('br:button:def
  */
 export class BrButton extends BrComponent<HTMLButtonElement> {
 	#ref             ?: HTMLButtonElement
-	#options         ?: BrButtonOptions
+	#options          : BrButtonOptions
 	#resolvedOptions ?: BrButtonOptions
 	#children         : OptionalStateData<StateData<BrComponent<any>>[]>
 	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
 	#childSubscribers   = new Map<State<BrComponent<any>>, () => void>()
 
-	/** Creates a button component with static or reactive `children` and optional `BrButtonOptions`. */
-	constructor(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrButtonOptions) {
+	/** Creates a button component with `BrButtonOptions` and static or reactive `children`. */
+	constructor(
+		options: BrButtonOptions,
+		children: OptionalStateData<StateData<BrComponent<any>>[]>
+	) {
 		super(() => document.createElement('button'), options, _buttonDefault.key)
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}

@@ -34,7 +34,7 @@ describe("BrDrawer", () => {
 	})
 
 	it("renders modal drawer element with br:drawer, br:side=left, aria-modal=true, and children", () => {
-		const drawer = new BrDrawer([new BrText("Navigation")])
+		const drawer = new BrDrawer({}, [new BrText("Navigation")])
 		const el = drawer.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("DIALOG")
@@ -65,14 +65,14 @@ describe("BrDrawer", () => {
 		const ariaLabelledBy = new State<string | undefined>("drawer-title")
 		const ariaDescribedBy = new State<string | undefined>("drawer-desc")
 
-		const drawer = new BrDrawer([new BrText("Body")], {
+		const drawer = new BrDrawer({
 			side,
 			id,
 			role,
 			ariaLabel,
 			ariaLabelledBy,
 			ariaDescribedBy,
-		})
+		}, [new BrText("Body")])
 		const el = drawer.element() as unknown as MockElement
 
 		expect(el.getAttribute("br:side")).toBe("right")
@@ -112,7 +112,7 @@ describe("BrDrawer", () => {
 	})
 
 	it("supports show(), close(returnValue), toggle(force?), and getters", () => {
-		const drawer = new BrDrawer([new BrText("Panel")])
+		const drawer = new BrDrawer({}, [new BrText("Panel")])
 		const el = drawer.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
 
@@ -141,7 +141,7 @@ describe("BrDrawer", () => {
 
 	it("two-way syncs reactive open state with methods and native close events", () => {
 		const open = new State(false)
-		const drawer = new BrDrawer([new BrText("Sync")], { open })
+		const drawer = new BrDrawer({ open }, [new BrText("Sync")])
 		const el = drawer.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
 
@@ -167,10 +167,10 @@ describe("BrDrawer", () => {
 
 	it("respects dismissible on cancel events", async () => {
 		const dismissible = new State(false)
-		const drawer = new BrDrawer([new BrText("Locked")], {
+		const drawer = new BrDrawer({
 			open: true,
 			dismissible,
-		})
+		}, [new BrText("Locked")])
 		const el = drawer.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
 		await Promise.resolve()
@@ -190,10 +190,10 @@ describe("BrDrawer", () => {
 
 	it("dismisses on outside backdrop click only when dismissible, not inside, drag, or synthetic", async () => {
 		const dismissible = new State(true)
-		const drawer = new BrDrawer([new BrText("Backdrop")], {
+		const drawer = new BrDrawer({
 			open: true,
 			dismissible,
-		})
+		}, [new BrText("Backdrop")])
 		const el = drawer.element() as unknown as MockElement
 		el.rect = { left: 0, right: 280, top: 0, bottom: 768 }
 		document.body.append(el as unknown as Node)
@@ -279,7 +279,7 @@ describe("BrDrawer", () => {
 	})
 
 	it("defers showModal() via microtask when created disconnected and open is true", async () => {
-		const drawer = new BrDrawer([new BrText("Deferred")], { open: true })
+		const drawer = new BrDrawer({ open: true }, [new BrText("Deferred")])
 		const el = drawer.element() as unknown as MockElement
 
 		expect(el.isConnected).toBe(false)
@@ -305,7 +305,7 @@ describe("BrDrawer", () => {
 		})
 
 		const list = new State<StateData<BrComponent<any>>[]>([child])
-		const drawer = new BrDrawer(list, { open, side })
+		const drawer = new BrDrawer({ open, side }, list)
 		const el = drawer.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
 		await Promise.resolve()
@@ -369,10 +369,10 @@ describe("BrDrawer", () => {
 		const headerState = new State<StateData<BrComponent<any>>[] | undefined>([headerChild])
 		const footerState = new State<StateData<BrComponent<any>>[] | undefined>(undefined)
 
-		const drawer = new BrDrawer([bodyChild], {
+		const drawer = new BrDrawer({
 			header: headerState,
 			footer: footerState,
-		})
+		}, [bodyChild])
 		const el = drawer.element() as unknown as MockElement
 
 		expect(el.children.length).toBe(2)
@@ -421,7 +421,7 @@ describe("BrDrawer", () => {
 				childRemoves++
 			},
 		})
-		const drawer = new BrDrawer([child])
+		const drawer = new BrDrawer({}, [child])
 
 		expect(childCreates).toBe(0)
 
@@ -465,7 +465,7 @@ describe("BrDrawer", () => {
 	})
 
 	it("BrDrawer.open() keeps pre-mounted drawers in DOM and is idempotent while open", async () => {
-		const drawer = new BrDrawer([new BrText("Pre-mounted")])
+		const drawer = new BrDrawer({}, [new BrText("Pre-mounted")])
 		const el = drawer.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
 
@@ -487,7 +487,7 @@ describe("BrDrawer", () => {
 
 	it("BrDrawer.open() waits for closing animations and cancels removal if reopened", async () => {
 		const anim1 = deferredPromise()
-		const drawer = new BrDrawer([new BrText("Animated")])
+		const drawer = new BrDrawer({}, [new BrText("Animated")])
 		const p1 = BrDrawer.open(drawer)
 		const el = drawer.element() as unknown as MockElement
 
@@ -518,7 +518,7 @@ describe("BrDrawer", () => {
 	})
 
 	it("BrDrawer.open() resolves cleanly if drawer.remove() is called externally", async () => {
-		const drawer = new BrDrawer([new BrText("External")])
+		const drawer = new BrDrawer({}, [new BrText("External")])
 		const openPromise = BrDrawer.open(drawer)
 
 		expect(drawer.isOpen).toBe(true)

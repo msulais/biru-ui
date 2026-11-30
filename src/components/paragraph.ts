@@ -23,10 +23,10 @@ export class BrParagraph extends BrComponent<HTMLParagraphElement> {
 	#subscribers      : (() => void)[] = []
 	#childSubscribers   = new Map<State<BrComponent<any>>, () => void>()
 
-	/** Creates a paragraph component with `children` and optional `BrParagraphOptions`. */
+	/** Creates a paragraph component with `BrParagraphOptions` and `children`. */
 	constructor(
-		children: OptionalStateData<StateData<BrComponent<any>>[]>,
-		options?: BrParagraphOptions
+		options: BrParagraphOptions,
+		children: OptionalStateData<StateData<BrComponent<any>>[]>
 	) {
 		super(() => document.createElement('p'), options, _paragraphDefault.key)
 		this.#children = children

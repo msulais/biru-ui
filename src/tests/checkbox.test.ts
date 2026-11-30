@@ -18,7 +18,7 @@ describe("BrCheckBox", () => {
 	})
 
 	it("renders label, checkbox input, and indicator box with Icons.Check", () => {
-		const cb = new BrCheckBox()
+		const cb = new BrCheckBox({})
 		const el = cb.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("LABEL")
@@ -48,7 +48,7 @@ describe("BrCheckBox", () => {
 		expect(path.tagName).toBe("PATH")
 		expect(path.getAttribute("d")).toBe(Check)
 
-		const emptyChildrenCb = new BrCheckBox([])
+		const emptyChildrenCb = new BrCheckBox({}, [])
 		const emptyEl = emptyChildrenCb.element() as unknown as MockElement
 		expect(emptyEl.children.length).toBe(2)
 	})
@@ -57,7 +57,7 @@ describe("BrCheckBox", () => {
 		const text = new State("Subscribe")
 		const child1 = new BrText(text)
 		const children = new State<StateData<BrComponent<any>>[] | undefined>([child1])
-		const cb = new BrCheckBox(children)
+		const cb = new BrCheckBox({}, children)
 		const el = cb.element() as unknown as MockElement
 
 		expect(el.children.length).toBe(3)
@@ -112,7 +112,7 @@ describe("BrCheckBox", () => {
 		const ariaDescribedBy = new State<string | undefined>("agree-desc")
 		const ariaInvalid = new State<boolean | undefined>(false)
 
-		const cb = new BrCheckBox([new BrText("Agree")], {
+		const cb = new BrCheckBox({
 			id,
 			name,
 			value,
@@ -122,7 +122,7 @@ describe("BrCheckBox", () => {
 			ariaLabelledBy,
 			ariaDescribedBy,
 			ariaInvalid,
-		})
+		}, [new BrText("Agree")])
 		const el = cb.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -170,11 +170,11 @@ describe("BrCheckBox", () => {
 		const checked = new State(false)
 		const indeterminate = new State(true)
 		const disabled = new State(false)
-		const cb = new BrCheckBox([new BrText("Select all")], {
+		const cb = new BrCheckBox({
 			checked,
 			indeterminate,
 			disabled,
-		})
+		}, [new BrText("Select all")])
 		const el = cb.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -197,11 +197,11 @@ describe("BrCheckBox", () => {
 
 		// Unmanaged checked/indeterminate must survive unrelated attribute State updates
 		const unmanagedDisabled = new State(false)
-		const unmanaged = new BrCheckBox([new BrText("Unmanaged")], {
+		const unmanaged = new BrCheckBox({
 			checked: false,
 			indeterminate: false,
 			disabled: unmanagedDisabled,
-		})
+		}, [new BrText("Unmanaged")])
 		const unmanagedEl = unmanaged.element() as unknown as MockElement
 		const unmanagedInput = unmanagedEl.children[0] as MockElement
 		unmanagedInput.checked = true
@@ -212,7 +212,7 @@ describe("BrCheckBox", () => {
 	})
 
 	it("supports public getters/setters and toggle() before and after mount", () => {
-		const pre = new BrCheckBox(undefined, { name: "pre", value: "v1" })
+		const pre = new BrCheckBox({ name: "pre", value: "v1" })
 		expect(pre.input).toBeUndefined()
 		expect(pre.name).toBe("pre")
 		expect(pre.value).toBe("v1")
@@ -242,7 +242,7 @@ describe("BrCheckBox", () => {
 		checked.subscribe(v => events.push(`checked:${v}`))
 		indeterminate.subscribe(v => events.push(`indet:${v}`))
 
-		const synced = new BrCheckBox(undefined, { checked, indeterminate })
+		const synced = new BrCheckBox({ checked, indeterminate })
 		synced.element()
 		const res = synced.toggle(true)
 		expect(res).toBe(true)
@@ -254,14 +254,14 @@ describe("BrCheckBox", () => {
 	it("bubbles change events from input to label events listener", () => {
 		let receivedTarget: unknown
 		let receivedCurrentTarget: unknown
-		const cb = new BrCheckBox([new BrText("Notify")], {
+		const cb = new BrCheckBox({
 			events: {
 				change: (ev) => {
 					receivedTarget = ev.target
 					receivedCurrentTarget = ev.currentTarget
 				},
 			},
-		})
+		}, [new BrText("Notify")])
 		const el = cb.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -284,11 +284,11 @@ describe("BrCheckBox", () => {
 				childRemoved = true
 			},
 		})
-		const cb = new BrCheckBox([textComp], {
+		const cb = new BrCheckBox({
 			checked,
 			indeterminate,
 			disabled,
-		})
+		}, [textComp])
 		const el1 = cb.element() as unknown as MockElement
 		const input1 = el1.children[0] as MockElement
 		const box1 = el1.children[1] as MockElement

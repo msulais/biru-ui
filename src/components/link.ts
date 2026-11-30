@@ -36,7 +36,7 @@ const _linkDefault = createDefaultScope<BrLinkDefaultOptions>('br:link:default')
  */
 export class BrLink extends BrComponent<HTMLAnchorElement> {
 	#ref             ?: HTMLAnchorElement
-	#options         ?: BrLinkOptions
+	#options          : BrLinkOptions
 	#resolvedOptions ?: BrLinkOptions
 	#children         : OptionalStateData<StateData<BrComponent<any>>[]>
 	#ref_children     : BrComponent<any>[] = []
@@ -44,14 +44,14 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 	#childSubscribers   = new Map<State<BrComponent<any>>, () => void>()
 	#routerBinding   ?: BrRouterLinkBinding
 
-	/** Creates an anchor component with `children` and optional `BrLinkOptions`. */
+	/** Creates an anchor component with `BrLinkOptions` and `children`. */
 	constructor(
-		children: OptionalStateData<StateData<BrComponent<any>>[]>,
-		options?: BrLinkOptions
+		options: BrLinkOptions,
+		children: OptionalStateData<StateData<BrComponent<any>>[]>
 	) {
 		super(() => document.createElement('a'), options, _linkDefault.key)
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}

@@ -52,7 +52,7 @@ export const defaultPage: DemoPage = {
 			'type BrDefaultProviderOptions',
 		],
 		signatures: [
-			'new <Component>.Default(defaults: T, children?: BrDefaultChildren, options?: BrDefaultProviderOptions)',
+			'new <Component>.Default(defaults: T, options: BrDefaultProviderOptions, children?: BrDefaultChildren)',
 			'createDefaultScope<T extends { style?: StyleOption }>(defaultLabel?: string): BrDefaultScope<T>',
 		],
 		extends: 'BrFragment',
@@ -71,24 +71,24 @@ export const defaultPage: DemoPage = {
 				'const disabled = new State(false)',
 				'',
 				'// Uses built-in medium size outside any Default provider',
-				"const standalone = new BrButton([new BrText('Medium (default)')])",
+				"const standalone = new BrButton({}, [new BrText('Medium (default)')])",
 				'',
 				'// All descendant BrButtons inherit small + tonal unless overridden',
 				'const toolbar = new BrButton.Default({',
 				'\tsize: BrButton.Size.Small,',
 				'\tvariant: [BrButton.Variant.Tonal],',
 				'\tdisabled,',
-				'}, [',
-				"\tnew BrButton([new BrText('Inherited Small')]),",
-				"\tnew BrButton([new BrText('Explicit Large')], {",
+				'}, {}, [',
+				"\tnew BrButton({}, [new BrText('Inherited Small')]),",
+				'\tnew BrButton({',
 				'\t\tsize: BrButton.Size.Large,',
-				'\t}),',
+				"\t}, [new BrText('Explicit Large')]),",
 				'])',
 				'',
 				'const formInputs = new BrInput.Default({',
 				'\tsize: BrInput.Size.Small,',
 				'\tvariant: BrInput.Variant.Tonal,',
-				'}, [',
+				'}, {}, [',
 				"\tnew BrInput({ placeholder: 'First name' }),",
 				"\tnew BrInput({ placeholder: 'Last name' }),",
 				'])',
@@ -247,36 +247,36 @@ export const defaultPage: DemoPage = {
 		const sizeRadios = SIZES.map(s => {
 			const checked = new State(s.value === BrButton.Size.Small)
 			checked.subscribe(v => v && scopeSize.set(s.value))
-			return new BrRadioButton([new BrText(s.label)], {
+			return new BrRadioButton({
 				name: 'demo-default-size',
 				value: s.value,
 				checked,
-			})
+			}, [new BrText(s.label)])
 		})
 
-		const outsideBtn = new BrButton([new BrText('Outside (Medium)')])
+		const outsideBtn = new BrButton({}, [new BrText('Outside (Medium)')])
 
 		const scopedGroup = new BrButton.Default({
 			size: scopeSize,
 			variant: scopeVariant,
 			disabled: scopeDisabled,
-		}, [
-			new BrButton([new BrText('Inherited #1')]),
-			new BrButton([new BrText('Inherited #2')]),
-			new BrIf(showExtra, () => [
-				new BrButton([new BrText('Dynamic (BrIf)')]),
+		}, {}, [
+			new BrButton({}, [new BrText('Inherited #1')]),
+			new BrButton({}, [new BrText('Inherited #2')]),
+			new BrIf(showExtra, {}, () => [
+				new BrButton({}, [new BrText('Dynamic (BrIf)')]),
 			]),
-			new BrButton([new BrText('Override (Filled Large)')], {
+			new BrButton({
 				size: BrButton.Size.Large,
 				variant: [BrButton.Variant.Filled],
-			}),
+			}, [new BrText('Override (Filled Large)')]),
 		])
 
 		const nestedInputs = new BrInput.Default({
 			size: BrInput.Size.Small,
 			variant: BrInput.Variant.Tonal,
 			disabled: scopeDisabled,
-		}, [
+		}, {}, [
 			new BrInput({ placeholder: 'Inherited small tonal #1' }),
 			new BrInput({ placeholder: 'Inherited small tonal #2' }),
 			new BrInput({
@@ -294,7 +294,7 @@ export const defaultPage: DemoPage = {
 					}),
 				],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`BrButton.Default -> size=${scopeSize.value} • `
 							+ `variant=[${scopeVariant.value.join(', ') || 'none'}] • `
@@ -305,24 +305,24 @@ export const defaultPage: DemoPage = {
 				controls: [
 					controlField('Scoped Default Size', sizeRadios),
 					controlField('Scoped Default Variant', [
-						new BrCheckBox([new BrText('Tonal')], {
+						new BrCheckBox({
 							name: 'demo-default-tonal',
 							checked: tonal,
-						}),
-						new BrCheckBox([new BrText('Outlined')], {
+						}, [new BrText('Tonal')]),
+						new BrCheckBox({
 							name: 'demo-default-outlined',
 							checked: outlined,
-						}),
+						}, [new BrText('Outlined')]),
 					]),
 					controlField('Scope Behavior', [
-						new BrSwitch([new BrText('Disable scope')], {
+						new BrSwitch({
 							name: 'demo-default-disabled',
 							checked: scopeDisabled,
-						}),
-						new BrSwitch([new BrText('Mount dynamic BrIf button')], {
+						}, [new BrText('Disable scope')]),
+						new BrSwitch({
 							name: 'demo-default-dynamic',
 							checked: showExtra,
-						}),
+						}, [new BrText('Mount dynamic BrIf button')]),
 					]),
 				],
 			}),

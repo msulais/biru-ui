@@ -96,26 +96,26 @@ export class BrView extends BrComponent<DocumentFragment> {
 	#matchedGroup?: SlotGroup
 	#fallbackGroup?: SlotGroup
 
-	/** Creates a route/condition view matching `condition` and rendering `children`. */
+	/** Creates a route/condition view matching `condition` with `BrViewOptions` and `children`. */
 	constructor(
 		condition: BrViewCondition,
-		children: BrViewChildren = [],
-		options?: BrViewOptions
+		options: BrViewOptions,
+		children: BrViewChildren = []
 	) {
 		super(() => document.createDocumentFragment(), {
-			effect: options?.effect,
-			onCreate: options?.onCreate,
-			onRemove: options?.onRemove,
+			effect: options.effect,
+			onCreate: options.onCreate,
+			onRemove: options.onRemove,
 		})
 
 		this.#compiled = compileCondition(condition)
 		this.#children = children
-		this.#routerOption = options?.router ?? currentActiveRouter()
-		this.#fallback = options?.fallback
-		this.keyed = options?.keyed ?? false
-		this.redirect = options?.redirect
-		this.title = options?.title
-		this.#label = options?.label?.trim() || 'br:view'
+		this.#routerOption = options.router ?? currentActiveRouter()
+		this.#fallback = options.fallback
+		this.keyed = options.keyed ?? false
+		this.redirect = options.redirect
+		this.title = options.title
+		this.#label = options.label?.trim() || 'br:view'
 
 		if (this.#compiled.mediaQuery) {
 			this.mediaState = createMediaQuery(this.#compiled.mediaQuery)

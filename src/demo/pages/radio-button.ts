@@ -22,7 +22,7 @@ export const radioButtonPage: DemoPage = {
 		importFrom: './components/radio-button',
 		exports: ['BrRadioButton', 'type BrRadioButtonOptions'],
 		signatures: [
-			'new BrRadioButton(children: OptionalStateData<StateData<BrComponent<any>>[]>, options: BrRadioButtonOptions)',
+			'new BrRadioButton(options: BrRadioButtonOptions, children?: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
 		extends: 'BrComponent<HTMLLabelElement>',
 		extendsPageId: 'component',
@@ -38,16 +38,16 @@ export const radioButtonPage: DemoPage = {
 		'const isLight = new State(true)',
 		'const isDark = new State(false)',
 		'',
-		"const lightOpt = new BrRadioButton([new BrText('Light')], {",
+		"const lightOpt = new BrRadioButton({",
 		"\tname: 'theme',",
 		"\tvalue: 'light',",
 		'\tchecked: isLight,',
-		'})',
-		"const darkOpt = new BrRadioButton([new BrText('Dark')], {",
+		"}, [new BrText('Light')])",
+		"const darkOpt = new BrRadioButton({",
 		"\tname: 'theme',",
 		"\tvalue: 'dark',",
 		'\tchecked: isDark,',
-		'})',
+		"}, [new BrText('Dark')])",
 		'',
 		'document.body.append(lightOpt.element(), darkOpt.element())',
 		'// Imperative select: darkOpt.select()',
@@ -153,27 +153,27 @@ export const radioButtonPage: DemoPage = {
 		const disabled = new State(false)
 		const invalid = new State(false)
 
-		const radioLight = new BrRadioButton([new BrText('Light')], {
+		const radioLight = new BrRadioButton({
 			name: 'demo-radio-choice',
 			value: 'light',
 			checked: optLight,
 			disabled,
 			ariaInvalid: invalid,
-		})
-		const radioDark = new BrRadioButton([new BrText('Dark')], {
+		}, [new BrText('Light')])
+		const radioDark = new BrRadioButton({
 			name: 'demo-radio-choice',
 			value: 'dark',
 			checked: optDark,
 			disabled,
 			ariaInvalid: invalid,
-		})
-		const radioSystem = new BrRadioButton([new BrText('System')], {
+		}, [new BrText('Dark')])
+		const radioSystem = new BrRadioButton({
 			name: 'demo-radio-choice',
 			value: 'system',
 			checked: optSystem,
 			disabled,
 			ariaInvalid: invalid,
-		})
+		}, [new BrText('System')])
 
 		const selectedLabel = State.computed(() => {
 			if (optLight.value) {
@@ -196,37 +196,37 @@ export const radioButtonPage: DemoPage = {
 					}),
 				],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => `Selected option: ${selectedLabel.value}`)),
 					]),
 				],
 				controls: [
 					controlField('Imperative .select()', [
-						new BrButton([new BrText('Select Light')], {
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => radioLight.select() },
-						}),
-						new BrButton([new BrText('Select Dark')], {
+						}, [new BrText('Select Light')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => radioDark.select() },
-						}),
-						new BrButton([new BrText('Select System')], {
+						}, [new BrText('Select Dark')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => radioSystem.select() },
-						}),
+						}, [new BrText('Select System')]),
 					]),
 					controlField('Validation & State', [
-						new BrSwitch([new BrText('Disabled')], {
+						new BrSwitch({
 							name: 'demo-radio-disabled',
 							checked: disabled,
-						}),
-						new BrSwitch([new BrText('Invalid (error)')], {
+						}, [new BrText('Disabled')]),
+						new BrSwitch({
 							name: 'demo-radio-invalid',
 							checked: invalid,
-						}),
+						}, [new BrText('Invalid (error)')]),
 					]),
 				],
 			}),

@@ -18,7 +18,7 @@ describe("BrLink", () => {
 	})
 
 	it("renders anchor element with class br:link, children, and omitted unset attrs", () => {
-		const link = new BrLink([new BrText("Visit")])
+		const link = new BrLink({}, [new BrText("Visit")])
 		const el = link.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("A")
@@ -32,12 +32,12 @@ describe("BrLink", () => {
 	})
 
 	it("applies static href, target, rel, and download options", () => {
-		const linkBool = new BrLink([new BrText("Docs")], {
+		const linkBool = new BrLink({
 			href: "/docs",
 			target: BrLink.Target.Blank,
 			rel: "noopener noreferrer",
 			download: true,
-		})
+		}, [new BrText("Docs")])
 		const elBool = linkBool.element() as unknown as MockElement
 
 		expect(elBool.getAttribute("href")).toBe("/docs")
@@ -45,10 +45,10 @@ describe("BrLink", () => {
 		expect(elBool.getAttribute("rel")).toBe("noopener noreferrer")
 		expect(elBool.getAttribute("download")).toBe("")
 
-		const linkNamed = new BrLink([new BrText("File")], {
+		const linkNamed = new BrLink({
 			href: "/report.pdf",
 			download: "annual-report.pdf",
-		})
+		}, [new BrText("File")])
 		const elNamed = linkNamed.element() as unknown as MockElement
 
 		expect(elNamed.getAttribute("download")).toBe("annual-report.pdf")
@@ -62,7 +62,7 @@ describe("BrLink", () => {
 		const download = new State<boolean | string | undefined>(true)
 		const children = new State<StateData<BrComponent<any>>[]>([new BrText(label)])
 
-		const link = new BrLink(children, { href, target, rel, download })
+		const link = new BrLink({ href, target, rel, download }, children)
 		const el = link.element() as unknown as MockElement
 
 		expect(el.getAttribute("href")).toBe("/start")
@@ -109,7 +109,7 @@ describe("BrLink", () => {
 			childRemoved = true
 		})
 
-		const link = new BrLink([child], { href })
+		const link = new BrLink({ href }, [child])
 		const el = link.element() as unknown as MockElement
 		const textNode = el.children[0] as MockTextNode
 
@@ -129,22 +129,22 @@ describe("BrLink", () => {
 
 	it("integrates with BrRouter for resolved hrefs, SPA click interception, aria-current, and cleanup", () => {
 		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/home"] })
-		const docsLink = new BrLink([new BrText("Docs")], {
+		const docsLink = new BrLink({
 			router,
 			href: "/docs",
 			exact: false,
-		})
-		const buttonLink = new BrLink([new BrText("Button")], {
+		}, [new BrText("Docs")])
+		const buttonLink = new BrLink({
 			router,
 			href: "/docs/button",
 			replace: true,
 			ariaCurrent: "step",
-		})
-		const noAriaLink = new BrLink([new BrText("About")], {
+		}, [new BrText("Button")])
+		const noAriaLink = new BrLink({
 			router,
 			href: "/about",
 			ariaCurrent: false,
-		})
+		}, [new BrText("About")])
 
 		const docsEl = docsLink.element() as unknown as MockElement
 		const buttonEl = buttonLink.element() as unknown as MockElement
@@ -192,20 +192,20 @@ describe("BrLink", () => {
 			expect(router.pathname.value).toBe("/about")
 		}
 
-		const blankLink = new BrLink([new BrText("Blank")], {
+		const blankLink = new BrLink({
 			router,
 			href: "/docs",
 			target: BrLink.Target.Blank,
-		})
-		const downloadLink = new BrLink([new BrText("File")], {
+		}, [new BrText("Blank")])
+		const downloadLink = new BrLink({
 			router,
 			href: "/file.zip",
 			download: true,
-		})
-		const externalLink = new BrLink([new BrText("Ext")], {
+		}, [new BrText("File")])
+		const externalLink = new BrLink({
 			router,
 			href: "https://example.com",
-		})
+		}, [new BrText("Ext")])
 		;(blankLink.element() as unknown as MockElement).dispatchEvent({ type: "click" })
 		;(downloadLink.element() as unknown as MockElement).dispatchEvent({ type: "click" })
 		;(externalLink.element() as unknown as MockElement).dispatchEvent({ type: "click" })
@@ -236,16 +236,16 @@ describe("BrLink", () => {
 
 		try {
 			const hashRouter = new BrRouter({ history: createHashHistory() })
-			const hashLink = new BrLink([new BrText("Hash")], { router: hashRouter, href: "/docs" })
+			const hashLink = new BrLink({ router: hashRouter, href: "/docs" }, [new BrText("Hash")])
 			expect((hashLink.element() as unknown as MockElement).getAttribute("href")).toBe("#/docs")
 			hashLink.remove()
 			hashRouter.destroy()
 
 			const browserRouter = new BrRouter({ history: createBrowserHistory("/app") })
-			const baseLink = new BrLink([new BrText("Base")], {
+			const baseLink = new BrLink({
 				router: browserRouter,
 				href: "/users/1",
-			})
+			}, [new BrText("Base")])
 			expect((baseLink.element() as unknown as MockElement).getAttribute("href")).toBe(
 				"/app/users/1"
 			)

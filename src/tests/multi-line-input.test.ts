@@ -221,7 +221,7 @@ describe("BrMultiLineInput", () => {
 	it("mounts leading and trailing slots without detaching <textarea>", () => {
 		const leading = new State<BrComponent<any> | undefined>(new BrIcon(EditNote))
 		const trailing = new State<StateData<BrComponent<any>>[] | undefined>([
-			new BrButton([new BrIcon(Add)], { variant: [BrButton.Variant.Icon] }),
+			new BrButton({ variant: [BrButton.Variant.Icon] }, [new BrIcon(Add)]),
 		])
 
 		const field = new BrMultiLineInput({ leading, trailing })
@@ -274,7 +274,7 @@ describe("BrMultiLineInput", () => {
 		const disabled = new State(false)
 		const eventsLog: string[] = []
 		const inputEventsLog: string[] = []
-		const btn = new BrButton([new BrText("Send")])
+		const btn = new BrButton({}, [new BrText("Send")])
 
 		const field = new BrMultiLineInput({
 			value,

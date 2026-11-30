@@ -28,7 +28,7 @@ export const dialogPage: DemoPage = {
 		importFrom: './components/dialog',
 		exports: ['BrDialog', 'type BrDialogOptions', 'type BrDialogOpenOptions'],
 		signatures: [
-			'new BrDialog(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrDialogOptions)',
+			'new BrDialog(options: BrDialogOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 			'BrDialog.open(dialog: BrDialog, options?: BrDialogOpenOptions): Promise<string>',
 		],
 		extends: 'BrComponent<HTMLDialogElement>',
@@ -44,33 +44,33 @@ export const dialogPage: DemoPage = {
 		"import { BrParagraph } from './components/paragraph'",
 		"import { BrText } from './components/text'",
 		'',
-		'const dialog: BrDialog = new BrDialog([',
-		"\tnew BrParagraph([new BrText('Proceed with this action?')]),",
-		'], {',
+		'const dialog: BrDialog = new BrDialog({',
 		'\tdismissible: true,',
 		'\theader: [',
-		"\t\tnew BrHeading([new BrText('Confirm')], { level: BrHeading.Level.H5 }),",
+		"\t\tnew BrHeading({ level: BrHeading.Level.H5 }, [new BrText('Confirm')]),",
 		'\t],',
 		'\tfooter: [',
-		"\t\tnew BrButton([new BrText('Cancel')], {",
+		'\t\tnew BrButton({',
 		'\t\t\tvariant: [BrButton.Variant.Outlined],',
 		"\t\t\tevents: { click: () => dialog.close('cancel') },",
-		'\t\t}),',
-		"\t\tnew BrButton([new BrText('Confirm')], {",
+		"\t\t}, [new BrText('Cancel')]),",
+		'\t\tnew BrButton({',
 		'\t\t\tvariant: [BrButton.Variant.Filled],',
 		"\t\t\tevents: { click: () => dialog.close('confirm') },",
-		'\t\t}),',
+		"\t\t}, [new BrText('Confirm')]),",
 		'\t],',
-		'})',
+		'}, [',
+		"\tnew BrParagraph({}, [new BrText('Proceed with this action?')]),",
+		'])',
 		'',
-		"const openBtn = new BrButton([new BrText('Open Dialog')], {",
+		'const openBtn = new BrButton({',
 		'\tevents: {',
 		'\t\tclick: async () => {',
 		'\t\t\tconst result = await BrDialog.open(dialog)',
 		'\t\t\tconsole.log(result)',
 		'\t\t},',
 		'\t},',
-		'})',
+		"}, [new BrText('Open Dialog')])",
 	].join('\n'),
 	guides: [
 		{
@@ -169,35 +169,35 @@ export const dialogPage: DemoPage = {
 		const showFooter = new State(true)
 		const lastResult = new State('none')
 
-		const dialog: BrDialog = new BrDialog([
-			new BrParagraph([
-				new BrText('This modal dialog mounts lazily via BrDialog.open() '
-					+ 'and resolves its Promise with your chosen returnValue.'),
-			]),
-		], {
+		const dialog: BrDialog = new BrDialog({
 			header: State.computed<StateData<BrComponent<any>>[]>(() => (
 				showHeader.value
-					? [new BrHeading([new BrText('Confirm Action')], { level: BrHeading.Level.H5 })]
+					? [new BrHeading({ level: BrHeading.Level.H5 }, [new BrText('Confirm Action')])]
 					: []
 			)),
 			footer: State.computed<StateData<BrComponent<any>>[]>(() => (
 				showFooter.value
 					? [
-						new BrButton([new BrText('Cancel')], {
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => dialog.close('cancel') },
-						}),
-						new BrButton([new BrText('Confirm')], {
+						}, [new BrText('Cancel')]),
+						new BrButton({
 							variant: [BrButton.Variant.Filled],
 							events: { click: () => dialog.close('confirm') },
-						}),
+						}, [new BrText('Confirm')]),
 					]
 					: []
 			)),
 			role,
 			dismissible,
 			ariaLabel: 'Confirm action dialog',
-		})
+		}, [
+			new BrParagraph({}, [
+				new BrText('This modal dialog mounts lazily via BrDialog.open() '
+					+ 'and resolves its Promise with your chosen returnValue.'),
+			]),
+		])
 
 		const roleDialog = new State(true)
 		const roleAlert = new State(false)
@@ -207,7 +207,7 @@ export const dialogPage: DemoPage = {
 		return el('div', [
 			playground({
 				preview: [
-					new BrButton([new BrText('Open Dialog')], {
+					new BrButton({
 						variant: [BrButton.Variant.Filled],
 						events: {
 							click: async () => {
@@ -215,10 +215,10 @@ export const dialogPage: DemoPage = {
 								lastResult.set(result || 'dismissed')
 							},
 						},
-					}),
+					}, [new BrText('Open Dialog')]),
 				],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`Last result: ${lastResult.value} • role=${role.value}`
 							+ ` • dismissible=${dismissible.value}`
@@ -227,30 +227,30 @@ export const dialogPage: DemoPage = {
 				],
 				controls: [
 					controlField('Role', [
-						new BrRadioButton([new BrText('dialog')], {
+						new BrRadioButton({
 							name: 'demo-dialog-role',
 							value: 'dialog',
 							checked: roleDialog,
-						}),
-						new BrRadioButton([new BrText('alertdialog')], {
+						}, [new BrText('dialog')]),
+						new BrRadioButton({
 							name: 'demo-dialog-role',
 							value: 'alertdialog',
 							checked: roleAlert,
-						}),
+						}, [new BrText('alertdialog')]),
 					]),
 					controlField('Slots & Behavior', [
-						new BrSwitch([new BrText('Show header')], {
+						new BrSwitch({
 							name: 'demo-dialog-header',
 							checked: showHeader,
-						}),
-						new BrSwitch([new BrText('Show footer')], {
+						}, [new BrText('Show header')]),
+						new BrSwitch({
 							name: 'demo-dialog-footer',
 							checked: showFooter,
-						}),
-						new BrSwitch([new BrText('Escape dismissible')], {
+						}, [new BrText('Show footer')]),
+						new BrSwitch({
 							name: 'demo-dialog-dismissible',
 							checked: dismissible,
-						}),
+						}, [new BrText('Escape dismissible')]),
 					]),
 				],
 			}),

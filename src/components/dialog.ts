@@ -48,7 +48,7 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 	#ref_header_el        ?: HTMLElement
 	#ref_body_el          ?: HTMLElement
 	#ref_footer_el        ?: HTMLElement
-	#options              ?: BrDialogOptions
+	#options               : BrDialogOptions
 	#resolvedOptions      ?: BrDialogOptions
 	#children              : _Children
 	#ref_header            : BrComponent<any>[] = []
@@ -64,11 +64,11 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 	#openPromise          ?: Promise<string>
 	#resolveOpen          ?: (returnValue: string) => void
 
-	/** Creates a modal dialog component with `children` and optional `BrDialogOptions`. */
-	constructor(children: _Children, options?: BrDialogOptions) {
+	/** Creates a modal dialog component with `BrDialogOptions` and `children`. */
+	constructor(options: BrDialogOptions, children: _Children) {
 		super(() => document.createElement('dialog'), options, _dialogDefault.key)
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}

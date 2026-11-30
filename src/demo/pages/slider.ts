@@ -170,18 +170,18 @@ export const sliderPage: DemoPage = {
 		const stepRadios = STEP_OPTIONS.map(opt => {
 			const checked = new State(opt.value === 5)
 			checked.subscribe(v => v && step.set(opt.value))
-			return new BrRadioButton([new BrText(opt.label)], {
+			return new BrRadioButton({
 				name: 'demo-slider-step',
 				value: String(opt.value),
 				checked,
-			})
+			}, [new BrText(opt.label)])
 		})
 
 		return el('div', [
 			playground({
 				preview: [slider],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => {
 							const pct = Math.round((volume.value / 100) * 100)
 							const formatted = step.value === 'any'
@@ -194,26 +194,26 @@ export const sliderPage: DemoPage = {
 				controls: [
 					controlField('Step Increment', stepRadios),
 					controlField('Imperative Stepping', [
-						new BrButton([new BrText('stepDown()')], {
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => slider.stepDown() },
-						}),
-						new BrButton([new BrText('stepUp()')], {
+						}, [new BrText('stepDown()')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => slider.stepUp() },
-						}),
+						}, [new BrText('stepUp()')]),
 					]),
 					controlField('Flags', [
-						new BrSwitch([new BrText('Disabled')], {
+						new BrSwitch({
 							name: 'demo-slider-disabled',
 							checked: disabled,
-						}),
-						new BrSwitch([new BrText('Invalid (error)')], {
+						}, [new BrText('Disabled')]),
+						new BrSwitch({
 							name: 'demo-slider-invalid',
 							checked: invalid,
-						}),
+						}, [new BrText('Invalid (error)')]),
 					]),
 				],
 			}),

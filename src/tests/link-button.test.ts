@@ -20,7 +20,7 @@ describe("BrLinkButton", () => {
 	})
 
 	it("renders anchor element with class br:button and child components", () => {
-		const btn = new BrLinkButton([new BrText("Continue")])
+		const btn = new BrLinkButton({}, [new BrText("Continue")])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("A")
@@ -35,7 +35,7 @@ describe("BrLinkButton", () => {
 	})
 
 	it("applies static link and button options and omits href when disabled", () => {
-		const btn = new BrLinkButton([new BrText("Download")], {
+		const btn = new BrLinkButton({
 			href: "/file.zip",
 			target: BrLinkButton.Target.Blank,
 			rel: "noopener",
@@ -43,7 +43,7 @@ describe("BrLinkButton", () => {
 			variant: [BrLinkButton.Variant.Filled, BrLinkButton.Variant.Colored],
 			size: BrLinkButton.Size.Large,
 			disabled: true,
-		})
+		}, [new BrText("Download")])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.getAttribute("aria-disabled")).toBe("true")
@@ -67,7 +67,7 @@ describe("BrLinkButton", () => {
 		const download = new State<boolean | string | undefined>(true)
 		const disabled = new State<boolean | undefined>(false)
 
-		const btn = new BrLinkButton([new BrText("Pricing")], {
+		const btn = new BrLinkButton({
 			variant,
 			size,
 			href,
@@ -75,7 +75,7 @@ describe("BrLinkButton", () => {
 			rel,
 			download,
 			disabled,
-		})
+		}, [new BrText("Pricing")])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.getAttribute("br:variant")).toBe("tonal")
@@ -124,7 +124,7 @@ describe("BrLinkButton", () => {
 		const list = new State<StateData<BrComponent<any>>[]>([new BrText(label)])
 		const href = new State<string | undefined>("/go")
 
-		const btn = new BrLinkButton(list, { href })
+		const btn = new BrLinkButton({ href }, list)
 		const el = btn.element() as unknown as MockElement
 		const firstNode = el.children[0] as MockTextNode
 
@@ -155,11 +155,11 @@ describe("BrLinkButton", () => {
 	it("supports BrRouter navigation, active aria-current state, and disabled bypass", () => {
 		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/pricing"] })
 		const disabled = new State(false)
-		const cta = new BrLinkButton([new BrText("Pricing")], {
+		const cta = new BrLinkButton({
 			router,
 			href: "/pricing",
 			disabled,
-		})
+		}, [new BrText("Pricing")])
 		const el = cta.element() as unknown as MockElement
 
 		expect(el.getAttribute("href")).toBe("/pricing")

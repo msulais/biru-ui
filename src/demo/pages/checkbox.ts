@@ -22,7 +22,7 @@ export const checkboxPage: DemoPage = {
 		importFrom: './components/checkbox',
 		exports: ['BrCheckBox', 'type BrCheckBoxOptions'],
 		signatures: [
-			'new BrCheckBox(children?: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrCheckBoxOptions)',
+			'new BrCheckBox(options: BrCheckBoxOptions, children?: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
 		extends: 'BrComponent<HTMLLabelElement>',
 		extendsPageId: 'component',
@@ -39,13 +39,13 @@ export const checkboxPage: DemoPage = {
 		'const indeterminate = new State(true)',
 		'const hasError = State.computed(() => !checked.value && !indeterminate.value)',
 		'',
-		"const acceptBox = new BrCheckBox([new BrText('Accept terms')], {",
+		'const acceptBox = new BrCheckBox({',
 		"\tname: 'terms',",
 		"\tvalue: 'accepted',",
 		'\tchecked,',
 		'\tindeterminate,',
 		'\tariaInvalid: hasError,',
-		'})',
+		"}, [new BrText('Accept terms')])",
 		'',
 		'document.body.append(acceptBox.element())',
 		'// Imperative toggle: acceptBox.toggle()',
@@ -141,14 +141,14 @@ export const checkboxPage: DemoPage = {
 		const disabled = new State(false)
 		const invalid = new State(false)
 
-		const mainBox = new BrCheckBox([new BrText('Accept terms & conditions')], {
+		const mainBox = new BrCheckBox({
 			name: 'demo-terms',
 			value: 'accepted',
 			checked,
 			indeterminate,
 			disabled,
 			ariaInvalid: invalid,
-		})
+		}, [new BrText('Accept terms & conditions')])
 
 		const itemA = new State(true)
 		const itemB = new State(false)
@@ -184,24 +184,24 @@ export const checkboxPage: DemoPage = {
 		})
 
 		const groupDemo = el('div', [
-			new BrCheckBox([new BrText('Select all notifications')], {
+			new BrCheckBox({
 				name: 'demo-group-all',
 				checked: parentChecked,
 				indeterminate: parentIndet,
-			}),
+			}, [new BrText('Select all notifications')]),
 			el('div', [
-				new BrCheckBox([new BrText('Email digests')], {
+				new BrCheckBox({
 					name: 'demo-group-email',
 					checked: itemA,
-				}),
-				new BrCheckBox([new BrText('Release alerts')], {
+				}, [new BrText('Email digests')]),
+				new BrCheckBox({
 					name: 'demo-group-release',
 					checked: itemB,
-				}),
-				new BrCheckBox([new BrText('Security notices')], {
+				}, [new BrText('Release alerts')]),
+				new BrCheckBox({
 					name: 'demo-group-security',
 					checked: itemC,
-				}),
+				}, [new BrText('Security notices')]),
 			], {
 				attrs: { 'data-demo': 'nested-list' },
 			}),
@@ -213,7 +213,7 @@ export const checkboxPage: DemoPage = {
 			playground({
 				preview: [mainBox],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`checked=${checked.value} • indeterminate=${indeterminate.value}`
 							+ ` • invalid=${invalid.value}`
@@ -222,25 +222,25 @@ export const checkboxPage: DemoPage = {
 				],
 				controls: [
 					controlField('Interactive Flags', [
-						new BrSwitch([new BrText('Indeterminate')], {
+						new BrSwitch({
 							name: 'demo-cb-indet',
 							checked: indeterminate,
-						}),
-						new BrSwitch([new BrText('Disabled')], {
+						}, [new BrText('Indeterminate')]),
+						new BrSwitch({
 							name: 'demo-cb-disabled',
 							checked: disabled,
-						}),
-						new BrSwitch([new BrText('Invalid (error)')], {
+						}, [new BrText('Disabled')]),
+						new BrSwitch({
 							name: 'demo-cb-invalid',
 							checked: invalid,
-						}),
+						}, [new BrText('Invalid (error)')]),
 					]),
 					controlField('Imperative API', [
-						new BrButton([new BrText('mainBox.toggle()')], {
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => mainBox.toggle() },
-						}),
+						}, [new BrText('mainBox.toggle()')]),
 					]),
 				],
 			}),

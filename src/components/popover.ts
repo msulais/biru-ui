@@ -519,7 +519,7 @@ function _calculatePosition(
  */
 export class BrPopover extends BrComponent<HTMLDivElement> {
 	#ref             ?: HTMLDivElement
-	#options         ?: BrPopoverOptions
+	#options          : BrPopoverOptions
 	#resolvedOptions ?: BrPopoverOptions
 	#children         : OptionalStateData<StateData<BrComponent<any>>[]>
 	#ref_children     : BrComponent<any>[] = []
@@ -536,15 +536,15 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 	#snapshotPointer   ?: BrPopoverPoint
 	#programmaticOpen   = false
 
-	/** Creates a popover component with `children` and optional `BrPopoverOptions`. */
+	/** Creates a popover component with `BrPopoverOptions` and `children`. */
 	constructor(
-		children: OptionalStateData<StateData<BrComponent<any>>[]>,
-		options?: BrPopoverOptions
+		options: BrPopoverOptions,
+		children: OptionalStateData<StateData<BrComponent<any>>[]>
 	) {
 		super(() => document.createElement('div'), options, _popoverDefault.key)
 		_ensurePointerTracking()
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}

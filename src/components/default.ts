@@ -19,8 +19,8 @@ export type BrDefaultProviderOptions = BrFragmentOptions
 export type BrDefaultProvider<T extends { style?: StyleOption }> = {
 	new (
 		defaults: T,
-		children?: BrDefaultChildren,
-		options?: BrDefaultProviderOptions
+		options: BrDefaultProviderOptions,
+		children?: BrDefaultChildren
 	): BrDefault<T>
 }
 
@@ -62,17 +62,17 @@ function _extendDefaultsMap<T extends { style?: StyleOption }>(
 export class BrDefault<T extends { style?: StyleOption }> extends BrFragment {
 	#activeMap?: DefaultsMap
 
-	/** Creates a scoped default provider for `key` with `defaults` and `children`. */
+	/** Creates a scoped default provider for `key` with `defaults`, `options`, and `children`. */
 	constructor(
 		key: symbol,
 		defaults: T,
-		children?: BrDefaultChildren,
-		options?: BrDefaultProviderOptions
+		options: BrDefaultProviderOptions,
+		children?: BrDefaultChildren
 	) {
-		super(children, {
+		super({
 			...options,
-			label: options?.label?.trim() || 'br:default',
-		})
+			label: options.label?.trim() || 'br:default',
+		}, children)
 		setComponentDefaultsTransformer(this, (parent) => {
 			const next = _extendDefaultsMap(parent, key, defaults)
 			this.#activeMap = next
@@ -107,13 +107,13 @@ export function createDefaultScope<T extends { style?: StyleOption }>(
 	class ScopedDefault extends BrDefault<T> {
 		constructor(
 			defaults: T,
-			children?: BrDefaultChildren,
-			options?: BrDefaultProviderOptions
+			options: BrDefaultProviderOptions,
+			children?: BrDefaultChildren
 		) {
-			super(key, defaults, children, {
+			super(key, defaults, {
 				...options,
-				label: options?.label?.trim() || defaultLabel,
-			})
+				label: options.label?.trim() || defaultLabel,
+			}, children)
 		}
 	}
 

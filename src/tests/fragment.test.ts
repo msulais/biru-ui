@@ -21,7 +21,7 @@ describe("BrFragment", () => {
 			childCreations++
 			return document.createElement("span")
 		})
-		const fragment = new BrFragment([child])
+		const fragment = new BrFragment({}, [child])
 
 		expect(childCreations).toBe(0)
 		expect(fragment.startMarker).toBeUndefined()
@@ -41,7 +41,7 @@ describe("BrFragment", () => {
 		expect((docFrag.children[1] as MockElement).tagName).toBe("SPAN")
 		expect(docFrag.children[2]).toBe(end)
 
-		const empty = new BrFragment(undefined, { label: "  custom:view  " })
+		const empty = new BrFragment({ label: "  custom:view  " })
 		const emptyNodes = empty.nodes()
 		expect(emptyNodes.length).toBe(2)
 		expect((empty.startMarker as unknown as MockComment).data).toBe("custom:view")
@@ -49,7 +49,7 @@ describe("BrFragment", () => {
 	})
 
 	it("mounts synchronously via element() or nodes() without adding wrapper elements", () => {
-		const fragViaElement = new BrFragment([
+		const fragViaElement = new BrFragment({}, [
 			new BrText("One"),
 			new BrComponent(() => document.createElement("strong")),
 		])
@@ -65,7 +65,7 @@ describe("BrFragment", () => {
 		expect((hostA.children[2] as MockElement).tagName).toBe("STRONG")
 		expect(hostA.children[3]).toBe(fragViaElement.endMarker)
 
-		const fragViaNodes = new BrFragment([new BrText("Two")])
+		const fragViaNodes = new BrFragment({}, [new BrText("Two")])
 		const hostElB = document.createElement("div")
 		const hostB = hostElB as unknown as MockElement
 		hostElB.append(...fragViaNodes.nodes())
@@ -79,7 +79,7 @@ describe("BrFragment", () => {
 		const list = new State<StateData<BrComponent<any>>[] | undefined>([
 			new BrText("Initial"),
 		])
-		const fragment = new BrFragment(list)
+		const fragment = new BrFragment({}, list)
 
 		// Update before mounting while nodes still live inside DocumentFragment
 		const docFrag = fragment.element() as unknown as MockDocumentFragment
@@ -130,7 +130,7 @@ describe("BrFragment", () => {
 		const last = new BrText("Last")
 
 		const midSlot = new State<BrComponent<any>>(oldMid)
-		const fragment = new BrFragment([first, midSlot, last])
+		const fragment = new BrFragment({}, [first, midSlot, last])
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
 		hostEl.append(...fragment.nodes())
@@ -156,18 +156,18 @@ describe("BrFragment", () => {
 
 	it("supports nested BrFragments with reactive updates and cascading remove()", () => {
 		const innerList = new State<StateData<BrComponent<any>>[]>([new BrText("Inner1")])
-		const inner = new BrFragment(innerList, { label: "inner" })
+		const inner = new BrFragment({ label: "inner" }, innerList)
 		let innerRemoved = false
 		inner.onRemove(() => {
 			innerRemoved = true
 		})
 
 		const middleSlot = new State<BrComponent<any>>(inner)
-		const outer = new BrFragment([
+		const outer = new BrFragment({ label: "outer" }, [
 			new BrText("["),
 			middleSlot,
 			new BrText("]"),
-		], { label: "outer" })
+		])
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -177,7 +177,7 @@ describe("BrFragment", () => {
 		innerList.set([new BrText("InnerA"), new BrText("InnerB")])
 		expect(host.textContent).toBe("[InnerAInnerB]")
 
-		const replacement = new BrFragment([new BrText("Swapped")], { label: "inner2" })
+		const replacement = new BrFragment({ label: "inner2" }, [new BrText("Swapped")])
 		middleSlot.set(replacement)
 		expect(innerRemoved).toBe(true)
 		expect(host.textContent).toBe("[Swapped]")
@@ -194,9 +194,9 @@ describe("BrFragment", () => {
 
 	it("renders inside Biru UI containers and stays intact across sibling re-renders", () => {
 		const fragList = new State<StateData<BrComponent<any>>[]>([new BrText("FragA")])
-		const fragment = new BrFragment(fragList, { label: "btn-frag" })
+		const fragment = new BrFragment({ label: "btn-frag" }, fragList)
 		const siblingSlot = new State<BrComponent<any>>(new BrText("|Sib1"))
-		const button = new BrButton([fragment, siblingSlot])
+		const button = new BrButton({}, [fragment, siblingSlot])
 
 		const btnEl = button.element() as unknown as MockElement
 		expect(btnEl.textContent).toBe("FragA|Sib1")
@@ -212,14 +212,14 @@ describe("BrFragment", () => {
 		expect(btnEl.textContent).toBe("FragB!|Sib2")
 
 		// Works inside BrDialog and el()
-		const dialogFrag = new BrFragment([new BrText("BodyFrag")])
-		const dialog = new BrDialog([dialogFrag], {
-			header: [new BrFragment([new BrText("HeaderFrag")])],
-		})
+		const dialogFrag = new BrFragment({}, [new BrText("BodyFrag")])
+		const dialog = new BrDialog({
+			header: [new BrFragment({}, [new BrText("HeaderFrag")])],
+		}, [dialogFrag])
 		const dialogEl = dialog.element() as unknown as MockElement
 		expect(dialogEl.textContent).toBe("HeaderFragBodyFrag")
 
-		const box = el("div", [new BrFragment([new BrText("ElFrag")])])
+		const box = el("div", [new BrFragment({}, [new BrText("ElFrag")])])
 		expect((box.element() as unknown as MockElement).textContent).toBe("ElFrag")
 
 		button.remove()
@@ -232,12 +232,12 @@ describe("BrFragment", () => {
 		const list = new State<StateData<BrComponent<any>>[]>([new BrText(label)])
 		let effectRuns = 0
 		const active = new State(true)
-		const fragment = new BrFragment(list, {
+		const fragment = new BrFragment({
 			effect: () => {
 				effectRuns++
 				void active.value
 			},
-		})
+		}, list)
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -249,7 +249,7 @@ describe("BrFragment", () => {
 		expect(host.textContent).toBe("Initial")
 
 		// Also verify remove() when still unmounted in DocumentFragment never throws
-		const unmounted = new BrFragment([new BrText("Detached")])
+		const unmounted = new BrFragment({}, [new BrText("Detached")])
 		unmounted.element()
 		expect(() => unmounted.remove()).not.toThrow()
 		expect((unmounted.startMarker as unknown as MockComment | undefined)).toBeUndefined()

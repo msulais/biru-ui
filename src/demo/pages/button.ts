@@ -44,8 +44,8 @@ export const buttonPage: DemoPage = {
 		importFrom: './components/button',
 		exports: ['BrButton', 'type BrButtonOptions', 'type BrButtonDefaultOptions'],
 		signatures: [
-			'new BrButton(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrButtonOptions)',
-			'new BrButton.Default(defaults: BrButtonDefaultOptions, children?: BrDefaultChildren, options?: BrDefaultProviderOptions)',
+			'new BrButton(options: BrButtonOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrButton.Default(defaults: BrButtonDefaultOptions, options: BrDefaultProviderOptions, children?: BrDefaultChildren)',
 		],
 		extends: 'BrComponent<HTMLButtonElement>',
 		extendsPageId: 'component',
@@ -63,17 +63,17 @@ export const buttonPage: DemoPage = {
 		'const count = new State(0)',
 		'const disabled = new State(false)',
 		'',
-		'const saveBtn = new BrButton([',
-		'\tnew BrIcon(AddCircle),',
-		'\tnew BrText(State.computed(() => `Save (${count.value})`)),',
-		'], {',
+		'const saveBtn = new BrButton({',
 		'\tvariant: [BrButton.Variant.Filled],',
 		'\tsize: BrButton.Size.Medium,',
 		'\tdisabled,',
 		'\tevents: {',
 		'\t\tclick: () => count.set(v => v + 1),',
 		'\t},',
-		'})',
+		'}, [',
+		'\tnew BrIcon(AddCircle),',
+		'\tnew BrText(State.computed(() => `Save (${count.value})`)),',
+		'])',
 		'',
 		'document.body.append(saveBtn.element())',
 	].join('\n'),
@@ -194,7 +194,7 @@ export const buttonPage: DemoPage = {
 			return items
 		})
 
-		const previewBtn = new BrButton(previewChildren, {
+		const previewBtn = new BrButton({
 			variant: activeVariants,
 			size: activeSize,
 			disabled,
@@ -202,48 +202,48 @@ export const buttonPage: DemoPage = {
 			events: {
 				click: () => count.set(v => v + 1),
 			},
-		})
+		}, previewChildren)
 
 		const variantChecks = VARIANTS.map(v => (
-			new BrCheckBox([new BrText(v.label)], {
+			new BrCheckBox({
 				name: `demo-btn-var-${v.value}`,
 				checked: variantStates.get(v.value),
-			})
+			}, [new BrText(v.label)])
 		))
 
 		const sizeRadios = SIZES.map(s => {
 			const checked = new State(s.value === BrButton.Size.Medium)
 			checked.subscribe(v => v && activeSize.set(s.value))
-			return new BrRadioButton([new BrText(s.label)], {
+			return new BrRadioButton({
 				name: 'demo-button-size',
 				value: s.value,
 				checked,
-			})
+			}, [new BrText(s.label)])
 		})
 
 		const matrixButtons = VARIANTS.map(v => (
 			v.value === BrButton.Variant.Icon
-				? new BrButton([
-					new BrIcon(AccountBalance),
-				], {
+				? new BrButton({
 					variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
 					size: BrButton.Size.Medium,
 					onCreate: (ref) => ref.setAttribute('aria-label', 'Icon variant'),
-				})
-				: new BrButton([
+				}, [
 					new BrIcon(AccountBalance),
-					new BrText(v.label),
-				], {
+				])
+				: new BrButton({
 					variant: [v.value],
 					size: BrButton.Size.Medium,
-				})
+				}, [
+					new BrIcon(AccountBalance),
+					new BrText(v.label),
+				])
 		))
 
 		return el('div', [
 			playground({
 				preview: [previewBtn],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`Variants: [${activeVariants.value.join(', ') || 'none'}] • `
 							+ `Size: ${activeSize.value} • Clicks: ${count.value}`
@@ -254,18 +254,18 @@ export const buttonPage: DemoPage = {
 					controlField('Variants (composable)', variantChecks),
 					controlField('Size', sizeRadios),
 					controlField('State & Content', [
-						new BrSwitch([new BrText('Leading icon')], {
+						new BrSwitch({
 							name: 'demo-btn-icon',
 							checked: withIcon,
-						}),
-						new BrSwitch([new BrText('Show label')], {
+						}, [new BrText('Leading icon')]),
+						new BrSwitch({
 							name: 'demo-btn-label',
 							checked: withLabel,
-						}),
-						new BrSwitch([new BrText('Disabled')], {
+						}, [new BrText('Show label')]),
+						new BrSwitch({
 							name: 'demo-btn-disabled',
 							checked: disabled,
-						}),
+						}, [new BrText('Disabled')]),
 					]),
 				],
 			}),

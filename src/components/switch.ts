@@ -43,7 +43,7 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 	#ref_input      ?: HTMLInputElement
 	#ref_track      ?: HTMLSpanElement
 	#ref_label      ?: HTMLSpanElement
-	#options        ?: BrSwitchOptions
+	#options        : BrSwitchOptions
 	#resolvedOptions?: BrSwitchOptions
 	#children       ?: _Children
 	#ref_children    : BrComponent<any>[] = []
@@ -51,11 +51,11 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
 	#pendingChecked ?: boolean
 
-	/** Creates a switch component with optional label `children` and `BrSwitchOptions`. */
-	constructor(children?: _Children, options?: BrSwitchOptions) {
+	/** Creates a switch component with `BrSwitchOptions` and optional label `children`. */
+	constructor(options: BrSwitchOptions, children?: _Children) {
 		super(() => document.createElement('label'), options, _switchDefault.key)
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}

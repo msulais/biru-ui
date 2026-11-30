@@ -27,7 +27,7 @@ describe("BrFor", () => {
 	})
 
 	it("renders static single and multi-node lists with default or custom markers", () => {
-		const single = new BrFor(["A", "B"] as const, (item, index) => (
+		const single = new BrFor(["A", "B"] as const, {}, (item, index) => (
 			el("li", [
 				new BrText(State.computed(() => `${index.value}:${item.value}`)),
 			])
@@ -46,12 +46,12 @@ describe("BrFor", () => {
 			{ term: "HTML", def: "Markup" },
 			{ term: "CSS", def: "Styles" },
 		]
-		const multi = new BrFor(defs, (entry) => [
+		const multi = new BrFor(defs, {
+			label: "  glossary  ",
+		}, (entry) => [
 			el("dt", [new BrText(State.computed(() => entry.value.term))]),
 			el("dd", [new BrText(State.computed(() => entry.value.def))]),
-		], {
-			label: "  glossary  ",
-		})
+		])
 		const hostElB = document.createElement("dl")
 		const hostB = hostElB as unknown as MockElement
 		hostElB.append(...multi.nodes())
@@ -64,7 +64,7 @@ describe("BrFor", () => {
 
 		// Also accepts State<readonly T[]>
 		const readonlyItems = new State<readonly string[]>(["R1", "R2"])
-		const readonlyList = new BrFor(readonlyItems, (item) => new BrText(item))
+		const readonlyList = new BrFor(readonlyItems, {}, (item) => new BrText(item))
 		const hostElC = document.createElement("div")
 		const hostC = hostElC as unknown as MockElement
 		hostElC.append(readonlyList.element())
@@ -79,7 +79,7 @@ describe("BrFor", () => {
 		let fallbackCreates = 0
 		let fallbackRemoves = 0
 
-		const list = new BrFor(items, (item) => new BrText(item), {
+		const list = new BrFor(items, {
 			fallback: () => {
 				fallbackCreates++
 				return [
@@ -90,7 +90,7 @@ describe("BrFor", () => {
 					}),
 				]
 			},
-		})
+		}, (item) => new BrText(item))
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -118,7 +118,7 @@ describe("BrFor", () => {
 		list.remove()
 
 		// Without fallback renders only start/end comment markers
-		const bare = new BrFor<string>(undefined, (item) => new BrText(item))
+		const bare = new BrFor<string>(undefined, {}, (item) => new BrText(item))
 		const bareHostEl = document.createElement("div")
 		const bareHost = bareHostEl as unknown as MockElement
 		bareHostEl.append(...bare.nodes())
@@ -137,14 +137,14 @@ describe("BrFor", () => {
 
 		let renderCalls = 0
 		let fallbackCalls = 0
-		const list = new BrFor(derived, (n) => {
-			renderCalls++
-			return new BrText(State.computed(() => `${n.value}`))
-		}, {
+		const list = new BrFor(derived, {
 			fallback: () => {
 				fallbackCalls++
 				return [new BrText("None")]
 			},
+		}, (n) => {
+			renderCalls++
+			return new BrText(State.computed(() => `${n.value}`))
 		})
 
 		multiplier.set(2)
@@ -176,7 +176,7 @@ describe("BrFor", () => {
 		const removed: string[] = []
 		const renderedNodes = new Map<string, Node>()
 
-		const list = new BrFor(items, (item, index) => {
+		const list = new BrFor(items, {}, (item, index) => {
 			const initial = item.value
 			created.push(initial)
 			const span = el("span", [
@@ -241,7 +241,7 @@ describe("BrFor", () => {
 		let removeCount = 0
 		const rowRefs: Node[] = []
 
-		const list = new BrFor(items, (item, index) => {
+		const list = new BrFor(items, {}, (item, index) => {
 			renderCount++
 			const row = el("span", [
 				new BrText(State.computed(() => `${index.value}:${item.value}`)),
@@ -288,7 +288,9 @@ describe("BrFor", () => {
 		const labelEmissions = new Map<number, string[]>()
 		const rowNodes = new Map<number, Node>()
 
-		const list = new BrFor(users, (user, index) => {
+		const list = new BrFor(users, {
+			key: (u) => u.id,
+		}, (user, index) => {
 			rowCreations++
 			const id = user.value.id
 			const seen: string[] = []
@@ -303,8 +305,6 @@ describe("BrFor", () => {
 			})
 			rowNodes.set(id, row.element())
 			return row
-		}, {
-			key: (u) => u.id,
 		})
 
 		const hostEl = document.createElement("div")
@@ -340,15 +340,15 @@ describe("BrFor", () => {
 		let creates = 0
 		let removes = 0
 
-		const list = new BrFor(values, (item) => {
+		const list = new BrFor(values, {
+			key: (_, i) => i,
+		}, (item) => {
 			creates++
 			return new BrText(item, {
 				onRemove: () => {
 					removes++
 				},
 			})
-		}, {
-			key: (_, i) => i,
 		})
 
 		const hostEl = document.createElement("div")
@@ -373,27 +373,27 @@ describe("BrFor", () => {
 			{ id: 1, showDetail: new State(false) },
 		])
 		const fallbackSlot = new State<BrComponent<any>>(new BrText("EmptyA"))
-		const list = new BrFor(items, (entry) => {
+		const list = new BrFor(items, {
+			key: (item) => item.id,
+			fallback: [fallbackSlot],
+		}, (entry) => {
 			const badgeSlot = new State<BrComponent<any>>(new BrText("B1"))
 			return [
 				new BrText(State.computed(() => `${entry.value.id}:`)),
 				badgeSlot,
-				new BrIf(State.computed(() => entry.value.showDetail.value), [
+				new BrIf(State.computed(() => entry.value.showDetail.value), {}, [
 					new BrText("(Detail)"),
 				]),
-				new BrFragment([
-					new BrButton([new BrText("Swap")], {
+				new BrFragment({}, [
+					new BrButton({
 						events: {
 							click: () => {
 								badgeSlot.set(new BrText("B2"))
 							},
 						},
-					}),
+					}, [new BrText("Swap")]),
 				]),
 			]
-		}, {
-			key: (item) => item.id,
-			fallback: [fallbackSlot],
 		})
 
 		const hostEl = document.createElement("div")
@@ -425,17 +425,17 @@ describe("BrFor", () => {
 			{ id: "r2", cells: new State(["c"]) },
 		])
 
-		const nested = new BrFor(matrix, (row) => (
+		const nested = new BrFor(matrix, {
+			key: (r) => r.id,
+		}, (row) => (
 			el("div", [
 				new BrText(State.computed(() => `${row.value.id}[`)),
-				new BrFor(State.computed(() => row.value.cells.value), (cell) => (
+				new BrFor(State.computed(() => row.value.cells.value), {}, (cell) => (
 					new BrText(cell)
 				)),
 				new BrText("]"),
 			])
-		), {
-			key: (r) => r.id,
-		})
+		))
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -449,8 +449,8 @@ describe("BrFor", () => {
 		// Works inside BrButton (surviving sibling re-renders), BrDialog, BrFragment, BrIf, el()
 		const tags = new State(["t1", "t2"])
 		const sibling = new State<BrComponent<any>>(new BrText("|End1"))
-		const button = new BrButton([
-			new BrFor(tags, (t) => new BrText(t)),
+		const button = new BrButton({}, [
+			new BrFor(tags, {}, (t) => new BrText(t)),
 			sibling,
 		])
 		const btnEl = button.element() as unknown as MockElement
@@ -461,10 +461,10 @@ describe("BrFor", () => {
 		tags.set(["t1", "t3"])
 		expect(btnEl.textContent).toBe("t1t3|End2")
 
-		const dialog = new BrDialog([
-			new BrIf(true, () => [
-				new BrFragment([
-					new BrFor(["D1", "D2"], (d) => new BrText(d)),
+		const dialog = new BrDialog({}, [
+			new BrIf(true, {}, () => [
+				new BrFragment({}, [
+					new BrFor(["D1", "D2"], {}, (d) => new BrText(d)),
 				]),
 			]),
 		])
@@ -480,7 +480,13 @@ describe("BrFor", () => {
 		let effectRuns = 0
 		let creates = 0
 
-		const list = new BrFor(items, (item) => {
+		const list = new BrFor(items, {
+			fallback: [new BrText("Fallback")],
+			effect: () => {
+				effectRuns++
+				void watched.value
+			},
+		}, (item) => {
 			creates++
 			return new BrText(item, {
 				onRemove: () => {
@@ -489,12 +495,6 @@ describe("BrFor", () => {
 					items.set(["re-entrant"])
 				},
 			})
-		}, {
-			fallback: [new BrText("Fallback")],
-			effect: () => {
-				effectRuns++
-				void watched.value
-			},
 		})
 
 		const hostEl = document.createElement("div")

@@ -305,7 +305,7 @@ export const componentPage: DemoPage = {
 			playground({
 				preview: [slotContainer, logView],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`mounted=${mounted.value} • clicks=${clicks.value} • `
 							+ `highlighted=${highlighted.value}`
@@ -314,27 +314,27 @@ export const componentPage: DemoPage = {
 				],
 				controls: [
 					controlField('Lifecycle', [
-						new BrButton([new BrIcon(Refresh), new BrText('Mount / Reopen')], {
+						new BrButton({
 							variant: [BrButton.Variant.Filled],
 							size: BrButton.Size.Small,
 							events: { click: mountOrReopen },
-						}),
-						new BrButton([new BrIcon(Delete), new BrText('Remove (.remove())')], {
+						}, [new BrIcon(Refresh), new BrText('Mount / Reopen')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: unmountBox },
-						}),
+						}, [new BrIcon(Delete), new BrText('Remove (.remove())')]),
 					]),
 					controlField('Reactive Args', [
-						new BrButton([new BrIcon(Add), new BrText('Increment state')], {
+						new BrButton({
 							variant: [BrButton.Variant.Tonal],
 							size: BrButton.Size.Small,
 							events: { click: () => clicks.set(c => c + 1) },
-						}),
-						new BrSwitch([new BrText('Accent reactive style')], {
+						}, [new BrIcon(Add), new BrText('Increment state')]),
+						new BrSwitch({
 							name: 'demo-comp-style',
 							checked: highlighted,
-						}),
+						}, [new BrText('Accent reactive style')]),
 					]),
 				],
 			}),

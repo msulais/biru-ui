@@ -61,8 +61,8 @@ export class BrIf<T = unknown> extends BrFragment {
 	 */
 	constructor(
 		when: StateData<T>,
-		children: BrIfKeyedChildren<T>,
-		options: BrIfOptions & { keyed: true }
+		options: BrIfOptions & { keyed: true },
+		children: BrIfKeyedChildren<T>
 	)
 	/**
 	 * Creates a reactive conditional fragment that keeps the truthy branch
@@ -70,8 +70,8 @@ export class BrIf<T = unknown> extends BrFragment {
 	 */
 	constructor(
 		when: StateData<T>,
-		children: BrIfChildren<T>,
-		options?: BrIfOptions & { keyed?: false }
+		options: BrIfOptions & { keyed?: false },
+		children: BrIfChildren<T>
 	)
 	/**
 	 * Creates a conditional fragment with a static child list or zero-argument
@@ -79,27 +79,27 @@ export class BrIf<T = unknown> extends BrFragment {
 	 */
 	constructor(
 		when: StateData<T>,
-		children: StateData<BrComponent<any>>[] | (() => StateData<BrComponent<any>>[]),
-		options?: BrIfOptions
+		options: BrIfOptions,
+		children: StateData<BrComponent<any>>[] | (() => StateData<BrComponent<any>>[])
 	)
 	constructor(
 		when: StateData<T>,
-		children: BrIfChildren<T> | BrIfKeyedChildren<T>,
-		options?: BrIfOptions
+		options: BrIfOptions,
+		children: BrIfChildren<T> | BrIfKeyedChildren<T>
 	) {
 		const activeChildren = new State<StateData<BrComponent<any>>[] | undefined>(undefined)
-		super(activeChildren, {
-			effect: options?.effect,
-			onCreate: options?.onCreate,
-			onRemove: options?.onRemove,
-			label: options?.label?.trim() || 'br:if',
-		})
+		super({
+			effect: options.effect,
+			onCreate: options.onCreate,
+			onRemove: options.onRemove,
+			label: options.label?.trim() || 'br:if',
+		}, activeChildren)
 
 		this.#activeChildren = activeChildren
 		this.#when = when
 		this.#children = children
-		this.#fallback = options?.fallback
-		this.#keyed = options?.keyed ?? false
+		this.#fallback = options.fallback
+		this.#keyed = options.keyed ?? false
 		super.onCreate(() => this.#onIfCreate())
 	}
 

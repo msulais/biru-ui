@@ -100,14 +100,14 @@ export const multiLineInputPage: DemoPage = {
 		'\tautoResize: true,',
 		'\talign: BrMultiLineInput.Align.Bottom,',
 		"\tplaceholder: 'Write a message...',",
-		'\tleading: new BrButton([new BrIcon(AddCircle)], {',
+		'\tleading: new BrButton({',
 		'\t\tvariant: [BrButton.Variant.Icon],',
 		'\t\tsize: BrButton.Size.Small,',
-		'\t}),',
-		'\ttrailing: new BrButton([new BrIcon(ArrowForward)], {',
+		'\t}, [new BrIcon(AddCircle)]),',
+		'\ttrailing: new BrButton({',
 		'\t\tvariant: [BrButton.Variant.Icon, BrButton.Variant.Filled],',
 		'\t\tsize: BrButton.Size.Small,',
-		'\t}),',
+		'\t}, [new BrIcon(ArrowForward)]),',
 		'})',
 		'',
 		'document.body.append(composer.element())',
@@ -276,61 +276,61 @@ export const multiLineInputPage: DemoPage = {
 		const variantRadios = VARIANT_OPTIONS.map(opt => {
 			const checked = new State(opt.value === BrMultiLineInput.Variant.Outlined)
 			checked.subscribe(v => v && variant.set(opt.value))
-			return new BrRadioButton([new BrText(opt.label)], {
+			return new BrRadioButton({
 				name: 'demo-multiline-variant',
 				value: opt.value,
 				checked,
-			})
+			}, [new BrText(opt.label)])
 		})
 
 		const sizeRadios = SIZE_OPTIONS.map(opt => {
 			const checked = new State(opt.value === BrMultiLineInput.Size.Medium)
 			checked.subscribe(v => v && size.set(opt.value))
-			return new BrRadioButton([new BrText(opt.label)], {
+			return new BrRadioButton({
 				name: 'demo-multiline-size',
 				value: opt.value,
 				checked,
-			})
+			}, [new BrText(opt.label)])
 		})
 
 		const alignRadios = ALIGN_OPTIONS.map(opt => {
 			const checked = new State(opt.value === BrMultiLineInput.Align.Top)
 			checked.subscribe(v => v && align.set(opt.value))
-			return new BrRadioButton([new BrText(opt.label)], {
+			return new BrRadioButton({
 				name: 'demo-multiline-align',
 				value: opt.value,
 				checked,
-			})
+			}, [new BrText(opt.label)])
 		})
 
 		const linesRadios = LINES_OPTIONS.map(opt => {
 			const checked = new State(opt.value === 3)
 			checked.subscribe(v => v && lines.set(opt.value))
-			return new BrRadioButton([new BrText(opt.label)], {
+			return new BrRadioButton({
 				name: 'demo-multiline-lines',
 				value: String(opt.value),
 				checked,
-			})
+			}, [new BrText(opt.label)])
 		})
 
 		const minLinesRadios = MIN_LINES_OPTIONS.map(opt => {
 			const checked = new State(opt.value === undefined)
 			checked.subscribe(v => v && minLines.set(opt.value))
-			return new BrRadioButton([new BrText(opt.label)], {
+			return new BrRadioButton({
 				name: 'demo-multiline-min-lines',
 				value: String(opt.value ?? 'none'),
 				checked,
-			})
+			}, [new BrText(opt.label)])
 		})
 
 		const maxLinesRadios = MAX_LINES_OPTIONS.map(opt => {
 			const checked = new State(opt.value === 6)
 			checked.subscribe(v => v && maxLines.set(opt.value))
-			return new BrRadioButton([new BrText(opt.label)], {
+			return new BrRadioButton({
 				name: 'demo-multiline-max-lines',
 				value: String(opt.value ?? 'none'),
 				checked,
-			})
+			}, [new BrText(opt.label)])
 		})
 
 		// Chat Composer Showcase
@@ -358,18 +358,18 @@ export const multiLineInputPage: DemoPage = {
 			autoResize: true,
 			align: BrMultiLineInput.Align.Bottom,
 			placeholder: 'Write a message...',
-			leading: new BrButton([new BrIcon(AddCircle)], {
+			leading: new BrButton({
 				variant: [BrButton.Variant.Icon],
 				size: BrButton.Size.Small,
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Attach item'),
-			}),
-			trailing: new BrButton([new BrIcon(ArrowForward)], {
+			}, [new BrIcon(AddCircle)]),
+			trailing: new BrButton({
 				variant: [BrButton.Variant.Icon, BrButton.Variant.Filled],
 				size: BrButton.Size.Small,
 				disabled: State.computed(() => draft.value.trim() === ''),
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Send message'),
 				events: { click: sendMessage },
-			}),
+			}, [new BrIcon(ArrowForward)]),
 			style: {
 				width: '100%',
 				'max-width': '26rem',
@@ -380,7 +380,7 @@ export const multiLineInputPage: DemoPage = {
 			playground({
 				preview: [previewTextarea],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => {
 							const text = value.value
 							const lineCount = text === '' ? 0 : text.split('\n').length
@@ -402,36 +402,36 @@ export const multiLineInputPage: DemoPage = {
 					controlField('Min Lines', minLinesRadios),
 					controlField('Max Lines', maxLinesRadios),
 					controlField('Slots & Flags', [
-						new BrSwitch([new BrText('Auto-resize (field-sizing)')], {
+						new BrSwitch({
 							name: 'demo-multiline-autoresize',
 							checked: autoResize,
-						}),
-						new BrSwitch([new BrText('Leading icon')], {
+						}, [new BrText('Auto-resize (field-sizing)')]),
+						new BrSwitch({
 							name: 'demo-multiline-leading',
 							checked: showLeading,
-						}),
-						new BrSwitch([new BrText('Trailing counter')], {
+						}, [new BrText('Leading icon')]),
+						new BrSwitch({
 							name: 'demo-multiline-trailing',
 							checked: showTrailing,
-						}),
-						new BrSwitch([new BrText('Disabled')], {
+						}, [new BrText('Trailing counter')]),
+						new BrSwitch({
 							name: 'demo-multiline-disabled',
 							checked: disabled,
-						}),
-						new BrSwitch([new BrText('Read-only')], {
+						}, [new BrText('Disabled')]),
+						new BrSwitch({
 							name: 'demo-multiline-readonly',
 							checked: readOnly,
-						}),
-						new BrSwitch([new BrText('Invalid (error)')], {
+						}, [new BrText('Read-only')]),
+						new BrSwitch({
 							name: 'demo-multiline-invalid',
 							checked: invalid,
-						}),
+						}, [new BrText('Invalid (error)')]),
 					]),
 				],
 			}),
 			sectionBlock('Chat Composer Example', [
 				composer,
-				new BrParagraph([
+				new BrParagraph({}, [
 					new BrText(State.computed(() => (
 						`Sent: ${sentCount.value} • Last message: "${lastSent.value}"`
 					))),

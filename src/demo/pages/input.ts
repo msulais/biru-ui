@@ -79,11 +79,11 @@ export const inputPage: DemoPage = {
 		'\tleading: new BrIcon(Search),',
 		'\ttrailing: State.computed(() => (',
 		'\t\tquery.value',
-		'\t\t\t? new BrButton([new BrIcon(Close)], {',
+		'\t\t\t? new BrButton({',
 		'\t\t\t\tvariant: [BrButton.Variant.Icon],',
 		'\t\t\t\tsize: BrButton.Size.Small,',
 		"\t\t\t\tevents: { click: () => query.set('') },",
-		'\t\t\t})',
+		'\t\t\t}, [new BrIcon(Close)])',
 		'\t\t\t: undefined',
 		'\t)),',
 		'})',
@@ -241,7 +241,7 @@ export const inputPage: DemoPage = {
 				return undefined
 			}
 
-			return new BrButton([new BrIcon(Close)], {
+			return new BrButton({
 				variant: [BrButton.Variant.Icon],
 				size: BrButton.Size.Small,
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Clear input'),
@@ -251,7 +251,7 @@ export const inputPage: DemoPage = {
 						previewInput.focus()
 					},
 				},
-			})
+			}, [new BrIcon(Close)])
 		})
 
 		const previewInput = new BrInput({
@@ -280,31 +280,31 @@ export const inputPage: DemoPage = {
 		const variantRadios = VARIANT_OPTIONS.map(opt => {
 			const checked = new State(opt.value === BrInput.Variant.Outlined)
 			checked.subscribe(v => v && variant.set(opt.value))
-			return new BrRadioButton([new BrText(opt.label)], {
+			return new BrRadioButton({
 				name: 'demo-input-variant',
 				value: opt.value,
 				checked,
-			})
+			}, [new BrText(opt.label)])
 		})
 
 		const sizeRadios = SIZE_OPTIONS.map(opt => {
 			const checked = new State(opt.value === BrInput.Size.Medium)
 			checked.subscribe(v => v && size.set(opt.value))
-			return new BrRadioButton([new BrText(opt.label)], {
+			return new BrRadioButton({
 				name: 'demo-input-size',
 				value: opt.value,
 				checked,
-			})
+			}, [new BrText(opt.label)])
 		})
 
 		const typeRadios = TYPE_OPTIONS.map(opt => {
 			const checked = new State(opt.value === BrInput.Type.Text)
 			checked.subscribe(v => v && type.set(opt.value))
-			return new BrRadioButton([new BrText(opt.label)], {
+			return new BrRadioButton({
 				name: 'demo-input-type',
 				value: opt.value,
 				checked,
-			})
+			}, [new BrText(opt.label)])
 		})
 
 		// Adornment Gallery
@@ -317,12 +317,12 @@ export const inputPage: DemoPage = {
 			leading: new BrIcon(Search),
 			trailing: State.computed<BrComponent<any> | undefined>(() => (
 				searchQuery.value
-					? new BrButton([new BrIcon(Close)], {
+					? new BrButton({
 						variant: [BrButton.Variant.Icon],
 						size: BrButton.Size.Small,
 						onCreate: (ref) => ref.setAttribute('aria-label', 'Clear search'),
 						events: { click: () => searchQuery.set('') },
-					})
+					}, [new BrIcon(Close)])
 					: undefined
 			)),
 			style: { width: '16rem' },
@@ -337,7 +337,7 @@ export const inputPage: DemoPage = {
 			)),
 			value: 's3cr3t-pass',
 			placeholder: 'Password',
-			trailing: new BrButton([new BrIcon(Visibility)], {
+			trailing: new BrButton({
 				variant: State.computed<_ButtonVariant[]>(() => (
 					showPassword.value
 						? [BrButton.Variant.Icon, BrButton.Variant.Colored]
@@ -346,7 +346,7 @@ export const inputPage: DemoPage = {
 				size: BrButton.Size.Small,
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Toggle password visibility'),
 				events: { click: () => showPassword.set(v => !v) },
-			}),
+			}, [new BrIcon(Visibility)]),
 			style: { width: '16rem' },
 		})
 
@@ -365,7 +365,7 @@ export const inputPage: DemoPage = {
 			playground({
 				preview: [previewInput],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`value="${value.value}" (${value.value.length}) • `
 							+ `variant=${variant.value} • size=${size.value} • `
@@ -378,26 +378,26 @@ export const inputPage: DemoPage = {
 					controlField('Size', sizeRadios),
 					controlField('Type', typeRadios),
 					controlField('Slots & Flags', [
-						new BrSwitch([new BrText('Leading icon')], {
+						new BrSwitch({
 							name: 'demo-input-leading',
 							checked: showLeading,
-						}),
-						new BrSwitch([new BrText('Trailing clear button')], {
+						}, [new BrText('Leading icon')]),
+						new BrSwitch({
 							name: 'demo-input-clear',
 							checked: showClear,
-						}),
-						new BrSwitch([new BrText('Disabled')], {
+						}, [new BrText('Trailing clear button')]),
+						new BrSwitch({
 							name: 'demo-input-disabled',
 							checked: disabled,
-						}),
-						new BrSwitch([new BrText('Read-only')], {
+						}, [new BrText('Disabled')]),
+						new BrSwitch({
 							name: 'demo-input-readonly',
 							checked: readOnly,
-						}),
-						new BrSwitch([new BrText('Invalid (error)')], {
+						}, [new BrText('Read-only')]),
+						new BrSwitch({
 							name: 'demo-input-invalid',
 							checked: invalid,
-						}),
+						}, [new BrText('Invalid (error)')]),
 					]),
 				],
 			}),

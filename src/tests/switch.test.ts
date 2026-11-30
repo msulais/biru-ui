@@ -17,7 +17,7 @@ describe("BrSwitch", () => {
 	})
 
 	it("renders label, switch checkbox input, and empty track span", () => {
-		const sw = new BrSwitch()
+		const sw = new BrSwitch({})
 		const el = sw.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("LABEL")
@@ -40,7 +40,7 @@ describe("BrSwitch", () => {
 		expect(track.getAttribute("aria-hidden")).toBe("true")
 		expect(track.children.length).toBe(0)
 
-		const emptyChildrenSw = new BrSwitch([])
+		const emptyChildrenSw = new BrSwitch({}, [])
 		const emptyEl = emptyChildrenSw.element() as unknown as MockElement
 		expect(emptyEl.children.length).toBe(2)
 	})
@@ -49,7 +49,7 @@ describe("BrSwitch", () => {
 		const text = new State("Notifications")
 		const child1 = new BrText(text)
 		const children = new State<StateData<BrComponent<any>>[] | undefined>([child1])
-		const sw = new BrSwitch(children)
+		const sw = new BrSwitch({}, children)
 		const el = sw.element() as unknown as MockElement
 
 		expect(el.children.length).toBe(3)
@@ -104,7 +104,7 @@ describe("BrSwitch", () => {
 		const ariaDescribedBy = new State<string | undefined>("notif-desc")
 		const ariaInvalid = new State<boolean | undefined>(false)
 
-		const sw = new BrSwitch([new BrText("Enable")], {
+		const sw = new BrSwitch({
 			id,
 			name,
 			value,
@@ -114,7 +114,7 @@ describe("BrSwitch", () => {
 			ariaLabelledBy,
 			ariaDescribedBy,
 			ariaInvalid,
-		})
+		}, [new BrText("Enable")])
 		const el = sw.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -161,7 +161,7 @@ describe("BrSwitch", () => {
 	it("two-way syncs reactive checked without clobbering on attr updates", () => {
 		const checked = new State(false)
 		const disabled = new State(false)
-		const sw = new BrSwitch([new BrText("Auto-save")], { checked, disabled })
+		const sw = new BrSwitch({ checked, disabled }, [new BrText("Auto-save")])
 		const el = sw.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -176,10 +176,10 @@ describe("BrSwitch", () => {
 
 		// Unmanaged checked must survive unrelated attribute State updates
 		const unmanagedDisabled = new State(false)
-		const unmanaged = new BrSwitch([new BrText("Unmanaged")], {
+		const unmanaged = new BrSwitch({
 			checked: false,
 			disabled: unmanagedDisabled,
-		})
+		}, [new BrText("Unmanaged")])
 		const unmanagedEl = unmanaged.element() as unknown as MockElement
 		const unmanagedInput = unmanagedEl.children[0] as MockElement
 		unmanagedInput.checked = true
@@ -188,7 +188,7 @@ describe("BrSwitch", () => {
 	})
 
 	it("supports public getters/setters and toggle() before and after mount", () => {
-		const pre = new BrSwitch(undefined, { name: "pre", value: "v1" })
+		const pre = new BrSwitch({ name: "pre", value: "v1" })
 		expect(pre.input).toBeUndefined()
 		expect(pre.name).toBe("pre")
 		expect(pre.value).toBe("v1")
@@ -213,7 +213,7 @@ describe("BrSwitch", () => {
 		const events: boolean[] = []
 		checked.subscribe(v => events.push(v))
 
-		const synced = new BrSwitch(undefined, { checked })
+		const synced = new BrSwitch({ checked })
 		synced.element()
 		expect(synced.toggle()).toBe(true)
 		expect(synced.toggle(true)).toBe(true)
@@ -225,14 +225,14 @@ describe("BrSwitch", () => {
 	it("bubbles change events from input to label events listener", () => {
 		let receivedTarget: unknown
 		let receivedCurrentTarget: unknown
-		const sw = new BrSwitch([new BrText("Notify")], {
+		const sw = new BrSwitch({
 			events: {
 				change: (ev) => {
 					receivedTarget = ev.target
 					receivedCurrentTarget = ev.currentTarget
 				},
 			},
-		})
+		}, [new BrText("Notify")])
 		const el = sw.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -254,7 +254,7 @@ describe("BrSwitch", () => {
 				childRemoved = true
 			},
 		})
-		const sw = new BrSwitch([textComp], { checked, disabled })
+		const sw = new BrSwitch({ checked, disabled }, [textComp])
 		const el1 = sw.element() as unknown as MockElement
 		const input1 = el1.children[0] as MockElement
 		const labelSpan1 = el1.children[2] as MockElement

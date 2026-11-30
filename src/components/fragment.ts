@@ -23,14 +23,14 @@ export class BrFragment extends BrComponent<DocumentFragment> {
 	#subscribers       : (() => void)[] = []
 	#childSubscribers    = new Map<State<BrComponent<any>>, () => void>()
 
-	/** Creates a fragment wrapping static or reactive `children` and optional `BrFragmentOptions`. */
+	/** Creates a fragment wrapping `BrFragmentOptions` and optional static or reactive `children`. */
 	constructor(
-		children?: OptionalStateData<StateData<BrComponent<any>>[]>,
-		options?: BrFragmentOptions
+		options: BrFragmentOptions,
+		children?: OptionalStateData<StateData<BrComponent<any>>[]>
 	) {
 		super(() => document.createDocumentFragment(), options)
 		this.#children = children
-		this.#label = options?.label?.trim() || 'br:fragment'
+		this.#label = options.label?.trim() || 'br:fragment'
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}

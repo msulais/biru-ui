@@ -43,7 +43,7 @@ export const textSpanPage: DemoPage = {
 		'const count = new State(0)',
 		'const label = State.computed(() => `Clicked ${count.value} time(s)`)',
 		'',
-		'const paragraph = new BrParagraph([',
+		'const paragraph = new BrParagraph({}, [',
 		'\tnew BrText(label),',
 		"\tnew BrText(' · '),",
 		'\tnew BrSpan(label, {',
@@ -113,11 +113,11 @@ export const textSpanPage: DemoPage = {
 		})
 
 		const comparison = el('div', [
-			new BrParagraph([
+			new BrParagraph({}, [
 				new BrText('BrText node: '),
 				new BrText(counterText),
 			]),
-			new BrParagraph([
+			new BrParagraph({}, [
 				new BrText('BrSpan element: '),
 				spanPreview,
 			]),
@@ -130,37 +130,37 @@ export const textSpanPage: DemoPage = {
 				preview: [comparison],
 				controls: [
 					controlField('Reactive Value', [
-						new BrButton([new BrIcon(Add), new BrText('Increment')], {
+						new BrButton({
 							variant: [BrButton.Variant.Filled],
 							size: BrButton.Size.Small,
 							events: { click: () => count.set(v => v + 1) },
-						}),
-						new BrButton([new BrIcon(RestartAlt), new BrText('Reset')], {
+						}, [new BrIcon(Add), new BrText('Increment')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => count.set(0) },
-						}),
+						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
 					]),
 					controlField('BrSpan Styles', [
-						new BrSwitch([new BrText('Accent color')], {
+						new BrSwitch({
 							name: 'demo-span-accent',
 							checked: accent,
-						}),
-						new BrSwitch([new BrText('Bold weight')], {
+						}, [new BrText('Accent color')]),
+						new BrSwitch({
 							name: 'demo-span-bold',
 							checked: bold,
-						}),
-						new BrSwitch([new BrText('Larger size')], {
+						}, [new BrText('Bold weight')]),
+						new BrSwitch({
 							name: 'demo-span-large',
 							checked: large,
-						}),
+						}, [new BrText('Larger size')]),
 					]),
 				],
 			}),
 			sectionBlock(
 				'When to Choose Each',
 				[
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText('Use BrText inside headings, buttons, or paragraphs when no '
 							+ 'wrapper element is needed. Use BrSpan when inline CSS styles, '
 							+ 'classes, or DOM events are required.'),

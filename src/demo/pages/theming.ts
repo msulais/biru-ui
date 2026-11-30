@@ -300,7 +300,7 @@ export const themingPage: DemoPage = {
 					alphaDemo,
 				],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`Accent alpha=${alpha.value.toFixed(2)} • `
 							+ 'Toggle Theme & Animations in the sidebar to see live updates.'
@@ -328,11 +328,11 @@ export const themingPage: DemoPage = {
 			], 'Theme-adaptive box shadows (`--g-shadow-1` through `--g-shadow-5`).'),
 			sectionBlock('Motion & Spring Curves', [
 				el('div', [
-					new BrButton([new BrIcon(Animation), new BrText('Toggle Motion Preview')], {
+					new BrButton({
 						variant: [BrButton.Variant.Tonal, BrButton.Variant.Colored],
 						size: BrButton.Size.Small,
 						events: { click: () => motionToggled.set(v => !v) },
-					}),
+					}, [new BrIcon(Animation), new BrText('Toggle Motion Preview')]),
 				]),
 				el('div', motionRows, { attrs: { 'data-demo': 'motion-list' } }),
 			], 'Spring cubic-bezier curves driven by `--g-duration-transition`.'),

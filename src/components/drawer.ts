@@ -62,7 +62,7 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 	#ref_header_el        ?: HTMLElement
 	#ref_body_el          ?: HTMLElement
 	#ref_footer_el        ?: HTMLElement
-	#options              ?: BrDrawerOptions
+	#options               : BrDrawerOptions
 	#resolvedOptions      ?: BrDrawerOptions
 	#children              : _Children
 	#ref_header            : BrComponent<any>[] = []
@@ -79,11 +79,11 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 	#resolveOpen          ?: (returnValue: string) => void
 	#pointerDownInside     = false
 
-	/** Creates a slide-over drawer component with `children` and optional `BrDrawerOptions`. */
-	constructor(children: _Children, options?: BrDrawerOptions) {
+	/** Creates a slide-over drawer component with `BrDrawerOptions` and `children`. */
+	constructor(options: BrDrawerOptions, children: _Children) {
 		super(() => document.createElement('dialog'), options, _drawerDefault.key)
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}

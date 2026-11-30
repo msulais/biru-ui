@@ -23,9 +23,9 @@ describe("BrIf", () => {
 	it("renders static truthy/falsy values with optional fallback and custom markers", () => {
 		const truthyValues = [true, 1, "yes", {}, []] as const
 		for (const val of truthyValues) {
-			const comp = new BrIf(val, [new BrText("Shown")], {
+			const comp = new BrIf(val, {
 				fallback: [new BrText("Hidden")],
-			})
+			}, [new BrText("Shown")])
 			const hostEl = document.createElement("div")
 			const host = hostEl as unknown as MockElement
 			hostEl.append(comp.element())
@@ -37,10 +37,10 @@ describe("BrIf", () => {
 
 		const falsyValues = [false, 0, "", null, undefined, Number.NaN] as const
 		for (const val of falsyValues) {
-			const withFallback = new BrIf(val, [new BrText("Shown")], {
+			const withFallback = new BrIf(val, {
 				fallback: [new BrText("Fallback")],
 				label: "  auth-gate  ",
-			})
+			}, [new BrText("Shown")])
 			const hostElA = document.createElement("div")
 			const hostA = hostElA as unknown as MockElement
 			hostElA.append(...withFallback.nodes())
@@ -49,7 +49,7 @@ describe("BrIf", () => {
 			expect((withFallback.endMarker as unknown as MockComment).data).toBe("/auth-gate")
 			withFallback.remove()
 
-			const noFallback = new BrIf(val, [new BrText("Shown")])
+			const noFallback = new BrIf(val, {}, [new BrText("Shown")])
 			const hostElB = document.createElement("div")
 			const hostB = hostElB as unknown as MockElement
 			hostElB.append(...noFallback.nodes())
@@ -64,14 +64,14 @@ describe("BrIf", () => {
 		let fallbackCalls = 0
 		const show = new State(false)
 
-		const comp = new BrIf(show, () => {
-			truthyCalls++
-			return [new BrText("Truthy")]
-		}, {
+		const comp = new BrIf(show, {
 			fallback: () => {
 				fallbackCalls++
 				return [new BrText("Fallback")]
 			},
+		}, () => {
+			truthyCalls++
+			return [new BrText("Truthy")]
 		})
 
 		expect(truthyCalls).toBe(0)
@@ -98,7 +98,15 @@ describe("BrIf", () => {
 		let truthyRemoves = 0
 		let fallbackRemoves = 0
 
-		const comp = new BrIf(show, () => {
+		const comp = new BrIf(show, {
+			fallback: () => [
+				new BrText("Empty", {
+					onRemove: () => {
+						fallbackRemoves++
+					},
+				}),
+			],
+		}, () => {
 			truthyCreates++
 			const label = new State(`Mount#${truthyCreates}`)
 			return [
@@ -108,14 +116,6 @@ describe("BrIf", () => {
 					},
 				}),
 			]
-		}, {
-			fallback: () => [
-				new BrText("Empty", {
-					onRemove: () => {
-						fallbackRemoves++
-					},
-				}),
-			],
 		})
 
 		const hostEl = document.createElement("div")
@@ -154,7 +154,12 @@ describe("BrIf", () => {
 		let observedName: string | undefined
 		const capturedStates: State<_User>[] = []
 
-		const comp = new BrIf(user, (currentUser) => {
+		const comp = new BrIf(user, {
+			fallback: () => {
+				fallbackFactoryRuns++
+				return [new BrText("Guest")]
+			},
+		}, (currentUser) => {
 			truthyFactoryRuns++
 			capturedStates.push(currentUser)
 			const label = State.computed(() => {
@@ -168,11 +173,6 @@ describe("BrIf", () => {
 					},
 				}),
 			]
-		}, {
-			fallback: () => {
-				fallbackFactoryRuns++
-				return [new BrText("Guest")]
-			},
 		})
 
 		const hostEl = document.createElement("div")
@@ -232,7 +232,9 @@ describe("BrIf", () => {
 		let removals = 0
 		const receivedUsers: _User[] = []
 
-		const comp = new BrIf(user, (u) => {
+		const comp = new BrIf(user, {
+			keyed: true,
+		}, (u) => {
 			factoryRuns++
 			receivedUsers.push(u)
 			return [
@@ -242,8 +244,6 @@ describe("BrIf", () => {
 					},
 				}),
 			]
-		}, {
-			keyed: true,
 		})
 
 		const hostEl = document.createElement("div")
@@ -278,7 +278,7 @@ describe("BrIf", () => {
 				staticRemoves++
 			},
 		})
-		const keyedStatic = new BrIf(count, [staticChild], { keyed: true })
+		const keyedStatic = new BrIf(count, { keyed: true }, [staticChild])
 		const hostElB = document.createElement("div")
 		hostElB.append(...keyedStatic.nodes())
 		expect(staticCreates).toBe(1)
@@ -298,7 +298,7 @@ describe("BrIf", () => {
 			return base.value > 0
 		})
 
-		const comp = new BrIf(isPositive, [new BrText("Positive")])
+		const comp = new BrIf(isPositive, {}, [new BrText("Positive")])
 		expect(computeCount).toBe(0)
 
 		base.set(1)
@@ -324,12 +324,12 @@ describe("BrIf", () => {
 		const outer = new State(true)
 		const inner = new State(false)
 
-		const nested = new BrIf(outer, () => [
+		const nested = new BrIf(outer, {}, () => [
 			new BrText("Outer:"),
-			new BrIf(inner, [new BrText("On")], {
+			new BrIf(inner, {
 				fallback: [new BrText("Off")],
 				label: "inner-if",
-			}),
+			}, [new BrText("On")]),
 		])
 
 		const hostEl = document.createElement("div")
@@ -352,8 +352,8 @@ describe("BrIf", () => {
 		// Integrates with BrButton, BrFragment, BrDialog, and el()
 		const showBadge = new State(true)
 		const sibling = new State<BrComponent<any>>(new BrText("Btn1"))
-		const button = new BrButton([
-			new BrIf(showBadge, [new BrText("*")], { label: "btn-if" }),
+		const button = new BrButton({}, [
+			new BrIf(showBadge, { label: "btn-if" }, [new BrText("*")]),
 			sibling,
 		])
 		const btnEl = button.element() as unknown as MockElement
@@ -364,11 +364,11 @@ describe("BrIf", () => {
 		showBadge.set(false)
 		expect(btnEl.textContent).toBe("Btn2")
 
-		const frag = new BrFragment([
-			new BrIf(true, [new BrText("FragIf")]),
+		const frag = new BrFragment({}, [
+			new BrIf(true, {}, [new BrText("FragIf")]),
 		])
-		const dialog = new BrDialog([
-			new BrIf(true, [new BrText("DialogIf")]),
+		const dialog = new BrDialog({}, [
+			new BrIf(true, {}, [new BrText("DialogIf")]),
 		])
 		const box = el("div", [frag])
 
@@ -386,7 +386,13 @@ describe("BrIf", () => {
 		let effectRuns = 0
 		let childCreates = 0
 
-		const comp = new BrIf(when, () => {
+		const comp = new BrIf(when, {
+			fallback: [new BrText("Fallback")],
+			effect: () => {
+				effectRuns++
+				void watched.value
+			},
+		}, () => {
 			childCreates++
 			return [
 				new BrText("Active", {
@@ -397,12 +403,6 @@ describe("BrIf", () => {
 					},
 				}),
 			]
-		}, {
-			fallback: [new BrText("Fallback")],
-			effect: () => {
-				effectRuns++
-				void watched.value
-			},
 		})
 
 		const hostEl = document.createElement("div")

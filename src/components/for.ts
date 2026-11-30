@@ -60,22 +60,22 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 	#entries        : _Entry<T>[] = []
 	#fallbackGroup ?: SlotGroup
 
-	/** Creates a keyed list primitive iterating `each` with `render` and optional `BrForOptions`. */
+	/** Creates a keyed list primitive iterating `each` with `BrForOptions` and `render`. */
 	constructor(
 		each: BrForEach<T>,
-		render: BrForRender<T>,
-		options?: BrForOptions<T>
+		options: BrForOptions<T>,
+		render: BrForRender<T>
 	) {
 		super(() => document.createDocumentFragment(), {
-			effect: options?.effect,
-			onCreate: options?.onCreate,
-			onRemove: options?.onRemove,
+			effect: options.effect,
+			onCreate: options.onCreate,
+			onRemove: options.onRemove,
 		})
 		this.#each = each
 		this.#render = render
-		this.#key = options?.key
-		this.#fallback = options?.fallback
-		this.#label = options?.label?.trim() || 'br:for'
+		this.#key = options.key
+		this.#fallback = options.fallback
+		this.#label = options.label?.trim() || 'br:for'
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}

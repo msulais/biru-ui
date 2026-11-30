@@ -66,15 +66,15 @@ describe("BrView (standalone)", () => {
 		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/home"] })
 		cleanups.push(() => router.destroy())
 
-		const homeView = new BrView("/home", () => [
-			new BrText("Home:"),
-			new BrView("?id=10", [new BrText("Item10")], { label: "q10" }),
-			new BrView("#abc", [new BrText("HashABC")], { label: "hash" }),
-		], {
+		const homeView = new BrView("/home", {
 			router,
 			label: "home",
-		})
-		const aboutView = new BrView("/about", [new BrText("About")], { router })
+		}, () => [
+			new BrText("Home:"),
+			new BrView("?id=10", { label: "q10" }, [new BrText("Item10")]),
+			new BrView("#abc", { label: "hash" }, [new BrText("HashABC")]),
+		])
+		const aboutView = new BrView("/about", { router }, [new BrText("About")])
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -105,7 +105,7 @@ describe("BrView (standalone)", () => {
 		const gate = new State(false)
 		let fallbackCreates = 0
 
-		const redirectView = new BrView("/old", [], {
+		const redirectView = new BrView("/old", {
 			router,
 			redirect: "/a?tab=api#one",
 		})
@@ -116,14 +116,14 @@ describe("BrView (standalone)", () => {
 			hash: ["#one", "two"],
 			media: "(min-width: 48rem)",
 			when: gate,
-		}, [new BrText("Matched")], {
+		}, {
 			router,
 			title: "Matched Page",
 			fallback: () => {
 				fallbackCreates++
 				return [new BrText("NoMatch")]
 			},
-		})
+		}, [new BrText("Matched")])
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -160,7 +160,10 @@ describe("BrView (standalone)", () => {
 
 		let nonKeyedBuilds = 0
 		let nonKeyedRemoves = 0
-		const nonKeyed = new BrView("/users/:id", (ctx) => {
+		const nonKeyed = new BrView("/users/:id", {
+			router,
+			title: (p) => `User ${p.id}`,
+		}, (ctx) => {
 			nonKeyedBuilds++
 			return [
 				el("span", [new BrText(State.computed(() => `U:${ctx.params.value.id}`))], {
@@ -169,14 +172,14 @@ describe("BrView (standalone)", () => {
 					},
 				}),
 			]
-		}, {
-			router,
-			title: (p) => `User ${p.id}`,
 		})
 
 		let keyedBuilds = 0
 		let keyedRemoves = 0
-		const keyed = new BrView("/users/:id", (ctx) => {
+		const keyed = new BrView("/users/:id", {
+			router,
+			keyed: true,
+		}, (ctx) => {
 			keyedBuilds++
 			return [
 				el("em", [new BrText(ctx.params.value.id)], {
@@ -185,9 +188,6 @@ describe("BrView (standalone)", () => {
 					},
 				}),
 			]
-		}, {
-			router,
-			keyed: true,
 		})
 
 		const hostEl = document.createElement("div")
@@ -224,15 +224,15 @@ describe("BrView (standalone)", () => {
 		cleanups.push(() => router.destroy())
 
 		let creates = 0
-		const view = new BrView("/home", () => {
+		const view = new BrView("/home", { router }, () => {
 			creates++
 			return [new BrText("Inside")]
-		}, { router })
+		})
 
 		expect(creates).toBe(0)
 
 		const sibling = new State<BrComponent<any>>(new BrText("|S1"))
-		const button = new BrButton([view, sibling])
+		const button = new BrButton({}, [view, sibling])
 		const btnEl = button.element() as unknown as MockElement
 		expect(creates).toBe(1)
 		expect(btnEl.textContent).toBe("Inside|S1")
@@ -240,8 +240,8 @@ describe("BrView (standalone)", () => {
 		sibling.set(new BrText("|S2"))
 		expect(btnEl.textContent).toBe("Inside|S2")
 
-		const dialog = new BrDialog([
-			new BrView("/home", [new BrText("DialogHome")], { router }),
+		const dialog = new BrDialog({}, [
+			new BrView("/home", { router }, [new BrText("DialogHome")]),
 		])
 		expect((dialog.element() as unknown as MockElement).textContent).toBe("DialogHome")
 
@@ -283,17 +283,17 @@ describe("BrViews (exclusive scored switch)", () => {
 		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/users/new"] })
 		cleanups.push(() => router.destroy())
 
-		const views = new BrViews([
-			new BrView("*", () => [new BrText("404")]),
-			new BrView("/users/:id", (ctx) => [
+		const views = new BrViews({
+			router,
+		}, [
+			new BrView("*", {}, () => [new BrText("404")]),
+			new BrView("/users/:id", {}, (ctx) => [
 				new BrText(State.computed(() => `User:${ctx.params.value.id}`)),
 			]),
-			new BrView("/users/new", () => [new BrText("NewUser")]),
-			new BrView("/home", () => [new BrText("Home")]),
-			new BrView("/home?id=10", () => [new BrText("Home10")]),
-		], {
-			router,
-		})
+			new BrView("/users/new", {}, () => [new BrText("NewUser")]),
+			new BrView("/home", {}, () => [new BrText("Home")]),
+			new BrView("/home?id=10", {}, () => [new BrText("Home10")]),
+		])
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -318,15 +318,15 @@ describe("BrViews (exclusive scored switch)", () => {
 
 		// Without "*" route, BrViews uses its own fallback without remounting on repeated misses
 		let fallbackRuns = 0
-		const withFallback = new BrViews([
-			new BrView("/home", () => [new BrText("Home")]),
-		], {
+		const withFallback = new BrViews({
 			router,
 			fallback: () => {
 				fallbackRuns++
 				return [new BrText("SwitchFallback")]
 			},
-		})
+		}, [
+			new BrView("/home", {}, () => [new BrText("Home")]),
+		])
 		const fbHostEl = document.createElement("div")
 		fbHostEl.append(withFallback.element())
 		expect((fbHostEl as unknown as MockElement).textContent).toBe("SwitchFallback")
@@ -344,16 +344,16 @@ describe("BrViews (exclusive scored switch)", () => {
 		let layoutMounts = 0
 		let layoutRemoves = 0
 
-		const routes = new BrViews([
-			new BrView("/docs/*", () => {
+		const routes = new BrViews({ router }, [
+			new BrView("/docs/*", {}, () => {
 				layoutMounts++
 				return [
 					el("section", [
 						new BrText("DocsShell["),
-						new BrViews([
-							new BrView("/docs", () => [new BrText("Intro")]),
-							new BrView("/docs/button", () => [new BrText("ButtonDoc")]),
-							new BrView("/docs/slider", () => [new BrText("SliderDoc")]),
+						new BrViews({}, [
+							new BrView("/docs", {}, () => [new BrText("Intro")]),
+							new BrView("/docs/button", {}, () => [new BrText("ButtonDoc")]),
+							new BrView("/docs/slider", {}, () => [new BrText("SliderDoc")]),
 						]),
 						new BrText("]"),
 					], {
@@ -363,8 +363,8 @@ describe("BrViews (exclusive scored switch)", () => {
 					}),
 				]
 			}),
-			new BrView("/about", () => [new BrText("About")]),
-		], { router })
+			new BrView("/about", {}, () => [new BrText("About")]),
+		])
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -400,25 +400,25 @@ describe("BrViews (exclusive scored switch)", () => {
 		const mobileEnabled = new State(true)
 		let itemBuilds = 0
 
-		const routes = new BrViews([
-			new BrView("/legacy", [], { redirect: "/items/1" }),
+		const routes = new BrViews({ router }, [
+			new BrView("/legacy", { redirect: "/items/1" }),
 			new BrView({
 				path: "/items/:id",
 				media: "(max-width: 40rem)",
 				when: mobileEnabled,
+			}, {
+				title: (p) => `Mobile ${p.id}`,
 			}, (ctx) => [
 				new BrText(`MobileItem:${ctx.params.value.id}`),
-			], {
-				title: (p) => `Mobile ${p.id}`,
-			}),
-			new BrView("/items/:id", (ctx) => {
-				itemBuilds++
-				return [new BrText(`DesktopItem:${ctx.params.value.id}`)]
-			}, {
+			]),
+			new BrView("/items/:id", {
 				keyed: true,
 				title: (p) => `Desktop ${p.id}`,
+			}, (ctx) => {
+				itemBuilds++
+				return [new BrText(`DesktopItem:${ctx.params.value.id}`)]
 			}),
-		], { router })
+		])
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement

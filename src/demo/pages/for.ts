@@ -48,7 +48,7 @@ export const forPage: DemoPage = {
 			'type BrForOptions',
 		],
 		signatures: [
-			'new BrFor<T>(each: BrForEach<T>, render: BrForRender<T>, options?: BrForOptions<T>)',
+			'new BrFor<T>(each: BrForEach<T>, options: BrForOptions<T>, render: BrForRender<T>)',
 		],
 		extends: 'BrComponent<DocumentFragment>',
 		extendsPageId: 'component',
@@ -66,14 +66,14 @@ export const forPage: DemoPage = {
 		"\t{ id: 2, label: 'Ship release' },",
 		'])',
 		'',
-		'const list = new BrFor(todos, (item, index) => (',
-		'\tnew BrParagraph([',
+		'const list = new BrFor(todos, {',
+		'\tkey: todo => todo.id,',
+		"\tfallback: () => [new BrParagraph({}, [new BrText('No items yet.')])],",
+		'}, (item, index) => (',
+		'\tnew BrParagraph({}, [',
 		'\t\tnew BrText(State.computed(() => `#${index.value + 1}: ${item.value.label}`)),',
 		'\t])',
-		'), {',
-		'\tkey: todo => todo.id,',
-		"\tfallback: () => [new BrParagraph([new BrText('No items yet.')])],",
-		'})',
+		'))',
 		'',
 		'document.body.append(list.element())',
 	].join('\n'),
@@ -157,7 +157,16 @@ export const forPage: DemoPage = {
 		}
 
 		const listView = el('div', [
-			new BrFor(items, (item, index) => {
+			new BrFor(items, {
+				key: it => it.id,
+				fallback: () => [
+					el('div', [
+						new BrParagraph({}, [new BrText('List is empty (fallback mounted).')]),
+					], {
+						attrs: { 'data-demo': 'scale-row' },
+					}),
+				],
+			}, (item, index) => {
 				const mountId = rowCreations.value + 1
 				rowCreations.set(mountId)
 				const rowId = item.value.id
@@ -171,33 +180,24 @@ export const forPage: DemoPage = {
 					}),
 					el('div', [
 						codeTag(`mount #${mountId}`),
-						new BrButton([new BrIcon(Edit)], {
+						new BrButton({
 							variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							onCreate: ref => ref.setAttribute('aria-label', `Rename ${item.value.label}`),
 							events: { click: () => renameItem(rowId) },
-						}),
-						new BrButton([new BrIcon(Delete)], {
+						}, [new BrIcon(Edit)]),
+						new BrButton({
 							variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							onCreate: ref => ref.setAttribute('aria-label', `Remove ${item.value.label}`),
 							events: { click: () => removeItem(rowId) },
-						}),
+						}, [new BrIcon(Delete)]),
 					], {
 						attrs: { 'data-demo': 'row-wrap' },
 					}),
 				], {
 					attrs: { 'data-demo': 'scale-row' },
 				})
-			}, {
-				key: it => it.id,
-				fallback: () => [
-					el('div', [
-						new BrParagraph([new BrText('List is empty (fallback mounted).')]),
-					], {
-						attrs: { 'data-demo': 'scale-row' },
-					}),
-				],
 			}),
 		], {
 			attrs: { 'data-demo': 'scale-list for-list' },
@@ -227,7 +227,7 @@ export const forPage: DemoPage = {
 			playground({
 				preview: [listView],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`items=${items.value.length} • total row mounts=${rowCreations.value}`
 						))),
@@ -235,31 +235,31 @@ export const forPage: DemoPage = {
 				],
 				controls: [
 					controlField('List Mutations', [
-						new BrButton([new BrIcon(Add), new BrText('Append')], {
+						new BrButton({
 							variant: [BrButton.Variant.Filled],
 							size: BrButton.Size.Small,
 							events: { click: appendItem },
-						}),
-						new BrButton([new BrIcon(Add), new BrText('Prepend')], {
+						}, [new BrIcon(Add), new BrText('Append')]),
+						new BrButton({
 							variant: [BrButton.Variant.Tonal],
 							size: BrButton.Size.Small,
 							events: { click: prependItem },
-						}),
-						new BrButton([new BrIcon(SwapVert), new BrText('Reverse')], {
+						}, [new BrIcon(Add), new BrText('Prepend')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: reverseItems },
-						}),
-						new BrButton([new BrIcon(DeleteSweep), new BrText('Clear (fallback)')], {
+						}, [new BrIcon(SwapVert), new BrText('Reverse')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => items.set([]) },
-						}),
-						new BrButton([new BrIcon(RestartAlt), new BrText('Reset')], {
+						}, [new BrIcon(DeleteSweep), new BrText('Clear (fallback)')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: resetItems },
-						}),
+						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
 					]),
 				],
 			}),

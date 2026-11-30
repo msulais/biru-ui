@@ -48,17 +48,17 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 	#ref_label      ?: HTMLSpanElement
 	#options         : BrRadioButtonOptions
 	#resolvedOptions?: BrRadioButtonOptions
-	#children        : _Children
+	#children       ?: _Children
 	#ref_children    : BrComponent<any>[] = []
 	#subscribers     : (() => void)[] = []
 	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
 	#pendingChecked ?: boolean
 
-	/** Creates a radio button with label `children` and required `BrRadioButtonOptions` (`name`). */
-	constructor(children: _Children, options: BrRadioButtonOptions) {
+	/** Creates a radio button with required `BrRadioButtonOptions` (`name`) and optional label `children`. */
+	constructor(options: BrRadioButtonOptions, children?: _Children) {
 		super(() => document.createElement('label'), options, _radioButtonDefault.key)
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		this.#resolveName()
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())

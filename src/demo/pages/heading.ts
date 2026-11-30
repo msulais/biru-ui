@@ -33,7 +33,7 @@ export const headingPage: DemoPage = {
 		importFrom: './components/heading',
 		exports: ['BrHeading', 'type BrHeadingOptions'],
 		signatures: [
-			'new BrHeading(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrHeadingOptions)',
+			'new BrHeading(options: BrHeadingOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
 		extends: 'BrComponent<HTMLHeadingElement>',
 		extendsPageId: 'component',
@@ -47,12 +47,12 @@ export const headingPage: DemoPage = {
 		"import { BrText } from './components/text'",
 		'',
 		"const title = new State('Biru UI')",
-		'const heading = new BrHeading([new BrText(title)], {',
+		'const heading = new BrHeading({',
 		'\tlevel: BrHeading.Level.H2,',
 		'\tstyle: {',
 		"\t\t'letter-spacing': '-0.02em',",
 		'\t},',
-		'})',
+		'}, [new BrText(title)])',
 		'',
 		'document.body.append(heading.element())',
 	].join('\n'),
@@ -114,7 +114,7 @@ export const headingPage: DemoPage = {
 	render: () => {
 		const activeLevel = new State<_HeadingLevel>(BrHeading.Level.H1)
 		const makeHeading = (lvl: _HeadingLevel) => (
-			new BrHeading([new BrText(`Heading Level ${lvl}`)], { level: lvl })
+			new BrHeading({ level: lvl }, [new BrText(`Heading Level ${lvl}`)])
 		)
 		const headingSlot = new State<BrComponent<any>>(makeHeading(activeLevel.value))
 		let unsub: (() => void) | undefined
@@ -126,19 +126,19 @@ export const headingPage: DemoPage = {
 					activeLevel.set(item.level)
 				}
 			})
-			return new BrRadioButton([new BrText(item.label)], {
+			return new BrRadioButton({
 				name: 'demo-heading-level',
 				value: String(item.level),
 				checked,
-			})
+			}, [new BrText(item.label)])
 		})
 
 		const scaleRows = LEVELS.map(item => (
 			el('div', [
 				codeTag(`${item.label} (${item.token})`),
-				new BrHeading([new BrText(`Biru UI ${item.label} Sample`)], {
+				new BrHeading({
 					level: item.level,
-				}),
+				}, [new BrText(`Biru UI ${item.label} Sample`)]),
 			], {
 				attrs: { 'data-demo': 'scale-row' },
 			})
@@ -148,7 +148,7 @@ export const headingPage: DemoPage = {
 			playground({
 				preview: [headingSlot],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => {
 							const info = LEVELS.find(l => l.level === activeLevel.value)
 							return `Tag: <h${activeLevel.value}> • Token: ${info?.token ?? ''}`

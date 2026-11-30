@@ -32,10 +32,10 @@ export class BrHeading extends BrComponent<HTMLHeadingElement> {
 	#subscribers      : (() => void)[] = []
 	#childSubscribers   = new Map<State<BrComponent<any>>, () => void>()
 
-	/** Creates a heading component with `children` and optional `BrHeadingOptions`. */
+	/** Creates a heading component with `BrHeadingOptions` and `children`. */
 	constructor(
-		children: OptionalStateData<StateData<BrComponent<any>>[]>,
-		options?: BrHeadingOptions
+		options: BrHeadingOptions,
+		children: OptionalStateData<StateData<BrComponent<any>>[]>
 	) {
 		super(() => {
 			const opt = _headingDefault.resolve(options)

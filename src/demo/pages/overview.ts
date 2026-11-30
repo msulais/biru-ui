@@ -52,13 +52,13 @@ export function createOverviewPage(
 				'const count = new State(0)',
 				'const label = State.computed(() => `Count: ${count.value}`)',
 				'',
-				'const btn = new BrButton([new BrText(label)], {',
+				'const btn = new BrButton({',
 				'\tvariant: [BrButton.Variant.Filled],',
 				'\tsize: BrButton.Size.Medium,',
 				'\tevents: {',
 				'\t\tclick: () => count.set(v => v + 1),',
 				'\t},',
-				'})',
+				'}, [new BrText(label)])',
 				'',
 				"const root = document.querySelector('#app') ?? document.body",
 				'root.append(btn.element())',
@@ -101,9 +101,9 @@ export function createOverviewPage(
 						el('div', [
 							new BrIcon(page.icon),
 							el('div', [
-								new BrHeading([new BrText(page.title)], {
+								new BrHeading({
 									level: BrHeading.Level.H5,
-								}),
+								}, [new BrText(page.title)]),
 								...(page.subtitle ? [codeTag(page.subtitle)] : []),
 							], {
 								attrs: { 'data-demo': 'card-title' },
@@ -111,17 +111,17 @@ export function createOverviewPage(
 						], {
 							attrs: { 'data-demo': 'card-head' },
 						}),
-						new BrParagraph([new BrText(page.description)]),
+						new BrParagraph({}, [new BrText(page.description)]),
 						el('div', [
-							new BrLinkButton([
-								new BrText('Explore'),
-								new BrIcon(ChevronRight),
-							], {
+							new BrLinkButton({
 								router,
 								href: `/${page.id}`,
 								variant: [BrLinkButton.Variant.Tonal, BrLinkButton.Variant.Colored],
 								size: BrLinkButton.Size.Small,
-							}),
+							}, [
+								new BrText('Explore'),
+								new BrIcon(ChevronRight),
+							]),
 						], {
 							attrs: { 'data-demo': 'card-actions' },
 						}),
@@ -147,32 +147,32 @@ export function createOverviewPage(
 						attrs: { 'data-demo': 'pill-row' },
 					}),
 					el('div', [
-						new BrLinkButton([
-							new BrIcon(RocketLaunch),
-							new BrText('Getting Started Guide'),
-							new BrIcon(ChevronRight),
-						], {
+						new BrLinkButton({
 							router,
 							href: '/getting-started',
 							variant: [BrLinkButton.Variant.Filled, BrLinkButton.Variant.Colored],
 							size: BrLinkButton.Size.Small,
-						}),
-						new BrLinkButton([
-							new BrText('Reactivity (State)'),
-						], {
+						}, [
+							new BrIcon(RocketLaunch),
+							new BrText('Getting Started Guide'),
+							new BrIcon(ChevronRight),
+						]),
+						new BrLinkButton({
 							router,
 							href: '/state',
 							variant: [BrLinkButton.Variant.Outlined],
 							size: BrLinkButton.Size.Small,
-						}),
-						new BrLinkButton([
-							new BrText('Theming & Tokens'),
-						], {
+						}, [
+							new BrText('Reactivity (State)'),
+						]),
+						new BrLinkButton({
 							router,
 							href: '/theming',
 							variant: [BrLinkButton.Variant.Outlined],
 							size: BrLinkButton.Size.Small,
-						}),
+						}, [
+							new BrText('Theming & Tokens'),
+						]),
 					], {
 						attrs: { 'data-demo': 'row-wrap' },
 					}),

@@ -57,7 +57,7 @@ export const gettingStartedPage: DemoPage = {
 				'\tconst count = new State(0)',
 				'\tconst label = State.computed(() => `Count: ${count.value}`)',
 				'',
-				'\tconst btn = new BrButton([new BrText(label)], {',
+				'\tconst btn = new BrButton({',
 				'\t\tvariant: [BrButton.Variant.Colored],',
 				'\t\tsize: BrButton.Size.Medium,',
 				'\t\tstyle: {',
@@ -66,7 +66,7 @@ export const gettingStartedPage: DemoPage = {
 				'\t\tevents: {',
 				'\t\t\tclick: () => count.set(v => v + 1),',
 				'\t\t},',
-				'\t})',
+				'\t}, [new BrText(label)])',
 				'',
 				'\troot.append(btn.element())',
 				'}',
@@ -202,10 +202,7 @@ export const gettingStartedPage: DemoPage = {
 		const label = State.computed(() => `Clicked ${count.value} time(s)`)
 		const fontSize = State.computed(() => `${Math.min(24, 14 + count.value)}px`)
 
-		const counterBtn = new BrButton([
-			new BrIcon(Add),
-			new BrText(label),
-		], {
+		const counterBtn = new BrButton({
 			variant: [BrButton.Variant.Colored, BrButton.Variant.Filled],
 			size: BrButton.Size.Medium,
 			style: {
@@ -214,7 +211,10 @@ export const gettingStartedPage: DemoPage = {
 			events: {
 				click: () => count.set(v => v + 1),
 			},
-		})
+		}, [
+			new BrIcon(Add),
+			new BrText(label),
+		])
 
 		const badge = new BrSpan(State.computed(() => `count=${count.value}`), {
 			style: {
@@ -228,7 +228,7 @@ export const gettingStartedPage: DemoPage = {
 			playground({
 				preview: [counterBtn, badge],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`count=${count.value} • derived font-size=${fontSize.value} `
 							+ '(only the text node and inline font-size property update)'
@@ -237,21 +237,21 @@ export const gettingStartedPage: DemoPage = {
 				],
 				controls: [
 					controlField('Quick Start Actions', [
-						new BrButton([new BrIcon(Add), new BrText('Increment')], {
+						new BrButton({
 							variant: [BrButton.Variant.Tonal],
 							size: BrButton.Size.Small,
 							events: { click: () => count.set(v => v + 1) },
-						}),
-						new BrButton([new BrText('Decrement')], {
+						}, [new BrIcon(Add), new BrText('Increment')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => count.set(v => Math.max(0, v - 1)) },
-						}),
-						new BrButton([new BrIcon(RestartAlt), new BrText('Reset')], {
+						}, [new BrText('Decrement')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => count.set(0) },
-						}),
+						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
 					]),
 				],
 			}),

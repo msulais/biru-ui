@@ -38,8 +38,8 @@ export const ifPage: DemoPage = {
 			'type BrIfOptions',
 		],
 		signatures: [
-			'new BrIf<T>(when: StateData<T>, children: BrIfChildren<T>, options?: BrIfOptions & { keyed?: false })',
-			'new BrIf<T>(when: StateData<T>, children: BrIfKeyedChildren<T>, options: BrIfOptions & { keyed: true })',
+			'new BrIf<T>(when: StateData<T>, options: BrIfOptions & { keyed?: false }, children: BrIfChildren<T>)',
+			'new BrIf<T>(when: StateData<T>, options: BrIfOptions & { keyed: true }, children: BrIfKeyedChildren<T>)',
 		],
 		extends: 'BrFragment',
 		extendsPageId: 'fragment',
@@ -59,13 +59,13 @@ export const ifPage: DemoPage = {
 				'type User = { name: string }',
 				"const user = new State<User | undefined>({ name: 'Alice' })",
 				'',
-				'const greeting = new BrIf(user, (u) => [',
-				'\tnew BrParagraph([',
+				'const greeting = new BrIf(user, {',
+				"\tfallback: () => [new BrParagraph({}, [new BrText('Signed out')])],",
+				'}, (u) => [',
+				'\tnew BrParagraph({}, [',
 				'\t\tnew BrText(State.computed(() => `Hello, ${u.value.name}`)),',
 				'\t]),',
-				'], {',
-				"\tfallback: () => [new BrParagraph([new BrText('Signed out')])],",
-				'})',
+				'])',
 				'',
 				'document.body.append(greeting.element())',
 			].join('\n'),
@@ -83,12 +83,12 @@ export const ifPage: DemoPage = {
 				'type User = { id: number, name: string }',
 				"const user = new State<User | undefined>({ id: 1, name: 'Alice' })",
 				'',
-				'const profile = new BrIf(user, (u) => [',
-				'\tnew BrParagraph([new BrText(`${u.name} (#${u.id})`)]),',
-				'], {',
+				'const profile = new BrIf(user, {',
 				'\tkeyed: true,',
-				"\tfallback: () => [new BrParagraph([new BrText('No user')])],",
-				'})',
+				"\tfallback: () => [new BrParagraph({}, [new BrText('No user')])],",
+				'}, (u) => [',
+				'\tnew BrParagraph({}, [new BrText(`${u.name} (#${u.id})`)]),',
+				'])',
 				'',
 				'document.body.append(profile.element())',
 			].join('\n'),
@@ -164,21 +164,14 @@ export const ifPage: DemoPage = {
 		)
 
 		const renderFallback = () => [
-			new BrParagraph([new BrText('Signed out (fallback branch active).')]),
+			new BrParagraph({}, [new BrText('Signed out (fallback branch active).')]),
 		]
 
-		const conditionalPreview = new BrIf(keyedMode, () => [
-			new BrIf(user, (u) => {
-				const nextMount = mountCount.value + 1
-				mountCount.set(nextMount)
-				return [renderUserCard(u.name, u.role, nextMount)]
-			}, {
-				keyed: true,
-				fallback: renderFallback,
-			}),
-		], {
+		const conditionalPreview = new BrIf(keyedMode, {
 			fallback: () => [
-				new BrIf(user, (u) => {
+				new BrIf(user, {
+					fallback: renderFallback,
+				}, (u) => {
 					const nextMount = mountCount.value + 1
 					mountCount.set(nextMount)
 					return [
@@ -188,11 +181,18 @@ export const ifPage: DemoPage = {
 							nextMount
 						),
 					]
-				}, {
-					fallback: renderFallback,
 				}),
 			],
-		})
+		}, () => [
+			new BrIf(user, {
+				keyed: true,
+				fallback: renderFallback,
+			}, (u) => {
+				const nextMount = mountCount.value + 1
+				mountCount.set(nextMount)
+				return [renderUserCard(u.name, u.role, nextMount)]
+			}),
+		])
 
 		const userChoices: { label: string, value: _DemoUser | undefined }[] = [
 			{ label: 'Signed out', value: undefined },
@@ -201,7 +201,7 @@ export const ifPage: DemoPage = {
 		]
 
 		const userButtons = userChoices.map(choice => (
-			new BrButton([new BrText(choice.label)], {
+			new BrButton({
 				variant: [BrButton.Variant.Outlined],
 				size: BrButton.Size.Small,
 				effect: (ref) => {
@@ -211,14 +211,14 @@ export const ifPage: DemoPage = {
 				events: {
 					click: () => user.set(choice.value),
 				},
-			})
+			}, [new BrText(choice.label)])
 		))
 
 		return el('div', [
 			playground({
 				preview: [conditionalPreview],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`user=${user.value ? `${user.value.name} (${user.value.role})` : 'undefined'}`
 							+ ` • keyed=${keyedMode.value} • mounts=${mountCount.value}`
@@ -228,10 +228,10 @@ export const ifPage: DemoPage = {
 				controls: [
 					controlField('Condition (when)', userButtons),
 					controlField('Reconciliation Mode', [
-						new BrSwitch([new BrText('Keyed remount')], {
+						new BrSwitch({
 							name: 'demo-if-keyed',
 							checked: keyedMode,
-						}),
+						}, [new BrText('Keyed remount')]),
 					]),
 				],
 			}),

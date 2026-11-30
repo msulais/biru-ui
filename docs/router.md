@@ -21,23 +21,23 @@ import { BrText } from '../components/text'
 
 const router = new BrRouter({ mode: BrRouter.Mode.Browser })
 
-const homeLink = new BrLink([new BrText('Home')], { router, href: '/' })
-const userLink = new BrLink([new BrText('User 42')], { router, href: '/users/42' })
-const helpLink = new BrLink([new BrText('Help')], { router, href: '?help' })
+const homeLink = new BrLink({ router, href: '/' }, [new BrText('Home')])
+const userLink = new BrLink({ router, href: '/users/42' }, [new BrText('User 42')])
+const helpLink = new BrLink({ router, href: '?help' }, [new BrText('Help')])
 
-const pages = new BrViews([
-	new BrView('/', [new BrParagraph([new BrText('Home')])], { title: 'Home' }),
-	new BrView('/users/:id', (ctx) => [
-		new BrParagraph([
+const pages = new BrViews({ router }, [
+	new BrView('/', { title: 'Home' }, [new BrParagraph({}, [new BrText('Home')])]),
+	new BrView('/users/:id', {}, (ctx) => [
+		new BrParagraph({}, [
 			new BrText(State.computed(() => `User #${ctx.params.value.id}`)),
 		]),
 	]),
-	new BrView('*', [new BrParagraph([new BrText('404 Not Found')])]),
-], { router })
+	new BrView('*', {}, [new BrParagraph({}, [new BrText('404 Not Found')])]),
+])
 
-const helpBanner = new BrView('?help', [
-	new BrParagraph([new BrText('Help panel open')]),
-], { router })
+const helpBanner = new BrView('?help', { router }, [
+	new BrParagraph({}, [new BrText('Help panel open')]),
+])
 
 document.body.append(
 	homeLink.element(),
@@ -106,11 +106,11 @@ When to pass vs omit `{ router }`:
 BrRouter.setDefault(new BrRouter({ mode: BrRouter.Mode.Hash }))
 
 // Uses BrRouter.default without passing { router }
-const pages = new BrViews([
-	new BrView('/', [new BrText('Home')]),
+const pages = new BrViews({}, [
+	new BrView('/', {}, [new BrText('Home')]),
 ])
-const helpBanner = new BrView('?help', [new BrText('Help')])
-const homeLink = new BrLink([new BrText('Home')], { router: true, href: '/' })
+const helpBanner = new BrView('?help', {}, [new BrText('Help')])
+const homeLink = new BrLink({ router: true, href: '/' }, [new BrText('Home')])
 ```
 
 ## Condition Matching (`src/router/matcher.ts`)
@@ -168,11 +168,11 @@ Standalone `BrView`s evaluate independently—ideal for query drawers (`?modal=e
 
 ```ts
 document.body.append(
-	new BrView('/home', () => [
-		new BrHeading([new BrText('Home')]),
-		new BrView('?id=10', [new BrText('Detail panel')]),
-		new BrView('#abc', [new BrText('Anchor note')]),
-	], { router }).element()
+	new BrView('/home', { router }, () => [
+		new BrHeading({}, [new BrText('Home')]),
+		new BrView('?id=10', {}, [new BrText('Detail panel')]),
+		new BrView('#abc', {}, [new BrText('Anchor note')]),
+	]).element()
 )
 ```
 
@@ -181,11 +181,11 @@ document.body.append(
 `BrView`s can be nested directly inside other `BrView`s with no wrapper DOM elements. Nesting acts as a logical **AND**: inner views only exist while the outer `BrView` matches and automatically unmount and unsubscribe when the outer condition stops matching.
 
 ```ts
-new BrView('/docs/*', () => [
-	new BrHeading([new BrText('Docs')]),
-	new BrView('/docs', [new BrText('Intro')]),
-	new BrView('/docs/button', [new BrText('Button Docs')]),
-], { router })
+new BrView('/docs/*', { router }, () => [
+	new BrHeading({}, [new BrText('Docs')]),
+	new BrView('/docs', {}, [new BrText('Intro')]),
+	new BrView('/docs/button', {}, [new BrText('Button Docs')]),
+])
 ```
 
 Three rules apply when nesting views:
@@ -199,21 +199,21 @@ Three rules apply when nesting views:
 
 ```ts
 document.body.append(
-	...new BrViews([
-		new BrView('/users/new', () => [new BrText('Create user')]),
-		new BrView('/users/:id', (ctx) => [
+	...new BrViews({ router }, [
+		new BrView('/users/new', {}, () => [new BrText('Create user')]),
+		new BrView('/users/:id', {}, (ctx) => [
 			new BrText(State.computed(() => `User #${ctx.params.value.id}`)),
 		]),
-		new BrView('/docs/*', () => [
+		new BrView('/docs/*', {}, () => [
 			docsShell([
-				new BrViews([
-					new BrView('/docs', () => [docsIntro()]),
-					new BrView('/docs/button', () => [buttonDocs()]),
+				new BrViews({}, [
+					new BrView('/docs', {}, () => [docsIntro()]),
+					new BrView('/docs/button', {}, () => [buttonDocs()]),
 				]),
 			]),
 		]),
-		new BrView('*', () => [new BrText('Not found')]),
-	], { router }).nodes()
+		new BrView('*', {}, () => [new BrText('Not found')]),
+	]).nodes()
 )
 ```
 
@@ -236,11 +236,11 @@ Router integration on `BrLink` and `BrLinkButton` is opt-in:
 When enabled, it resolves adapter-aware `href` values, intercepts unmodified primary clicks for SPA navigation, and toggles `aria-current="page"` reactively:
 
 ```ts
-new BrLink([new BrText('Button Docs')], {
+new BrLink({
 	router,
 	href: '/docs/button',
 	exact: false,       // optional prefix active matching (default true)
 	replace: false,     // optional replace navigation
 	ariaCurrent: 'page', // string or false to disable (default 'page')
-})
+}, [new BrText('Button Docs')])
 ```

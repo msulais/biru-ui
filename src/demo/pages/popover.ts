@@ -46,7 +46,7 @@ export const popoverPage: DemoPage = {
 			'type BrPopoverPosition',
 		],
 		signatures: [
-			'new BrPopover(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrPopoverOptions)',
+			'new BrPopover(options: BrPopoverOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 			'BrPopover.open(popover: BrPopover, options?: BrPopoverOpenOptions): Promise<void>',
 		],
 		extends: 'BrComponent<HTMLDivElement>',
@@ -61,28 +61,28 @@ export const popoverPage: DemoPage = {
 		"import { BrPopover } from './components/popover'",
 		"import { BrText } from './components/text'",
 		'',
-		'const popover: BrPopover = new BrPopover([',
-		"\tnew BrParagraph([new BrText('Mounted only while open.')]),",
-		"\tnew BrButton([new BrText('Close')], {",
-		'\t\tvariant: [BrButton.Variant.Outlined],',
-		'\t\tsize: BrButton.Size.Small,',
-		'\t\tevents: { click: () => popover.hide() },',
-		'\t}),',
-		'], {',
+		'const popover: BrPopover = new BrPopover({',
 		'\tmode: BrPopover.Mode.Auto,',
 		'\tposition: BrPopover.Position.CenterBottomToRight,',
 		'\tgap: 8,',
 		'\trole: BrPopover.Role.Dialog,',
-		'})',
+		'}, [',
+		"\tnew BrParagraph({}, [new BrText('Mounted only while open.')]),",
+		"\tnew BrButton({",
+		'\t\tvariant: [BrButton.Variant.Outlined],',
+		'\t\tsize: BrButton.Size.Small,',
+		'\t\tevents: { click: () => popover.hide() },',
+		"\t}, [new BrText('Close')]),",
+		'])',
 		'',
-		"const trigger = new BrButton([new BrText('Open Popover')], {",
+		"const trigger = new BrButton({",
 		'\tvariant: [BrButton.Variant.Filled],',
 		'\tevents: {',
 		'\t\tclick: (ev) => BrPopover.open(popover, {',
 		'\t\t\tanchor: ev.currentTarget as HTMLElement,',
 		'\t\t}),',
 		'\t},',
-		'})',
+		"}, [new BrText('Open Popover')])",
 		'',
 		'document.body.append(trigger.element())',
 	].join('\n'),
@@ -217,33 +217,33 @@ export const popoverPage: DemoPage = {
 		const position = new State<BrPopoverPosition>(BrPopover.Position.CenterBottomToRight)
 		const gap = new State(8)
 
-		const anchoredPopover = new BrPopover([
-			new BrHeading([new BrText('Anchored Popover')], { level: BrHeading.Level.H5 }),
-			new BrParagraph([new BrText('Mounted lazily into document.body only while open.')]),
-			new BrButton([new BrIcon(Close), new BrText('Close')], {
-				variant: [BrButton.Variant.Filled],
-				size: BrButton.Size.Small,
-				style: { 'margin-top': '0.5rem' },
-				events: { click: () => anchoredPopover.hide() },
-			}),
-		], {
+		const anchoredPopover = new BrPopover({
 			mode,
 			position,
 			gap,
 			role: BrPopover.Role.Dialog,
 			ariaLabel: 'Anchored popover demo',
-		})
+		}, [
+			new BrHeading({ level: BrHeading.Level.H5 }, [new BrText('Anchored Popover')]),
+			new BrParagraph({}, [new BrText('Mounted lazily into document.body only while open.')]),
+			new BrButton({
+				variant: [BrButton.Variant.Filled],
+				size: BrButton.Size.Small,
+				style: { 'margin-top': '0.5rem' },
+				events: { click: () => anchoredPopover.hide() },
+			}, [new BrIcon(Close), new BrText('Close')]),
+		])
 
-		const pointerPopover = new BrPopover([
-			new BrHeading([new BrText('Pointer Popover')], { level: BrHeading.Level.H5 }),
-			new BrParagraph([new BrText('Positioned at the pointer when no anchor is given.')]),
-		], {
+		const pointerPopover = new BrPopover({
 			mode,
 			position,
 			gap,
 			role: BrPopover.Role.Dialog,
 			ariaLabel: 'Pointer popover demo',
-		})
+		}, [
+			new BrHeading({ level: BrHeading.Level.H5 }, [new BrText('Pointer Popover')]),
+			new BrParagraph({}, [new BrText('Positioned at the pointer when no anchor is given.')]),
+		])
 
 		const modeAuto = new State(true)
 		const modeManual = new State(false)
@@ -253,33 +253,33 @@ export const popoverPage: DemoPage = {
 		const posRadios = POSITIONS.map(p => {
 			const checked = new State(p.value === BrPopover.Position.CenterBottomToRight)
 			checked.subscribe(v => v && position.set(p.value))
-			return new BrRadioButton([new BrText(p.label)], {
+			return new BrRadioButton({
 				name: 'demo-popover-position',
 				value: p.value,
 				checked,
-			})
+			}, [new BrText(p.label)])
 		})
 
 		return el('div', [
 			playground({
 				preview: [
-					new BrButton([new BrText('Open Anchored Popover')], {
+					new BrButton({
 						variant: [BrButton.Variant.Filled],
 						events: {
 							click: (ev) => BrPopover.open(anchoredPopover, {
 								anchor: ev.currentTarget as HTMLElement,
 							}),
 						},
-					}),
-					new BrButton([new BrText('Open Pointer Popover')], {
+					}, [new BrText('Open Anchored Popover')]),
+					new BrButton({
 						variant: [BrButton.Variant.Outlined],
 						events: {
 							click: () => BrPopover.open(pointerPopover),
 						},
-					}),
+					}, [new BrText('Open Pointer Popover')]),
 				],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`mode=${mode.value} • position=${position.value} • gap=${gap.value}px`
 						))),
@@ -287,16 +287,16 @@ export const popoverPage: DemoPage = {
 				],
 				controls: [
 					controlField('Mode', [
-						new BrRadioButton([new BrText('auto (light dismiss)')], {
+						new BrRadioButton({
 							name: 'demo-popover-mode',
 							value: 'auto',
 							checked: modeAuto,
-						}),
-						new BrRadioButton([new BrText('manual')], {
+						}, [new BrText('auto (light dismiss)')]),
+						new BrRadioButton({
 							name: 'demo-popover-mode',
 							value: 'manual',
 							checked: modeManual,
-						}),
+						}, [new BrText('manual')]),
 					]),
 					controlField('Position Preset', posRadios),
 					controlField('Gap (px)', [

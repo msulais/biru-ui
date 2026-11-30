@@ -24,7 +24,7 @@ export const linkPage: DemoPage = {
 		importFrom: './components/link',
 		exports: ['BrLink', 'type BrLinkOptions'],
 		signatures: [
-			'new BrLink(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrLinkOptions)',
+			'new BrLink(options: BrLinkOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
 		extends: 'BrComponent<HTMLAnchorElement>',
 		extendsPageId: 'component',
@@ -39,16 +39,16 @@ export const linkPage: DemoPage = {
 		'',
 		'const router = new BrRouter()',
 		'',
-		"const docsLink = new BrLink([new BrText('Documentation')], {",
+		"const docsLink = new BrLink({",
 		"\thref: 'https://example.com',",
 		'\ttarget: BrLink.Target.Blank,',
 		"\trel: 'noopener noreferrer',",
-		'})',
+		"}, [new BrText('Documentation')])",
 		'',
-		"const spaLink = new BrLink([new BrText('Buttons')], {",
+		"const spaLink = new BrLink({",
 		'\trouter,',
 		"\thref: '/button',",
-		'})',
+		"}, [new BrText('Buttons')])",
 		'',
 		'document.body.append(docsLink.element(), spaLink.element())',
 	].join('\n'),
@@ -164,19 +164,19 @@ export const linkPage: DemoPage = {
 		optSelf.subscribe(v => v && blankTarget.set(false))
 		optBlank.subscribe(v => v && blankTarget.set(true))
 
-		const link = new BrLink([new BrText('Explore Biru UI Overview')], {
+		const link = new BrLink({
 			router,
 			href: hrefState,
 			target: targetState,
 			rel: relState,
 			download: downloadState,
-		})
+		}, [new BrText('Explore Biru UI Overview')])
 
 		return el('div', [
 			playground({
 				preview: [link],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`href=${hrefState.value ?? 'none'} • target=${targetState.value}`
 							+ (download.value ? ' • download' : '')
@@ -185,26 +185,26 @@ export const linkPage: DemoPage = {
 				],
 				controls: [
 					controlField('Target', [
-						new BrRadioButton([new BrText('_self')], {
+						new BrRadioButton({
 							name: 'demo-link-target',
 							value: '_self',
 							checked: optSelf,
-						}),
-						new BrRadioButton([new BrText('_blank')], {
+						}, [new BrText('_self')]),
+						new BrRadioButton({
 							name: 'demo-link-target',
 							value: '_blank',
 							checked: optBlank,
-						}),
+						}, [new BrText('_blank')]),
 					]),
 					controlField('Attributes', [
-						new BrSwitch([new BrText('Provide href')], {
+						new BrSwitch({
 							name: 'demo-link-href',
 							checked: hasHref,
-						}),
-						new BrSwitch([new BrText('Download attribute')], {
+						}, [new BrText('Provide href')]),
+						new BrSwitch({
 							name: 'demo-link-download',
 							checked: download,
-						}),
+						}, [new BrText('Download attribute')]),
 					]),
 				],
 			}),

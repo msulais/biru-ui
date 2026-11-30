@@ -185,11 +185,11 @@ export function sectionBlock(
 	id?: string
 ): BrComponent<HTMLElement> {
 	const items: BrComponent<any>[] = [
-		new BrHeading([new BrText(title)], { level: BrHeading.Level.H3 }),
+		new BrHeading({ level: BrHeading.Level.H3 }, [new BrText(title)]),
 	]
 
 	if (description) {
-		items.push(new BrParagraph([new BrText(description)]))
+		items.push(new BrParagraph({}, [new BrText(description)]))
 	}
 
 	items.push(...children)
@@ -244,14 +244,14 @@ export function optionsSection(
 	const body: BrComponent<any>[] = []
 	if (config?.inherits) {
 		body.push(
-			new BrParagraph([
+			new BrParagraph({}, [
 				new BrText('Extends '),
 				codeTag(config.inherits),
 				new BrText(' — see '),
-				new BrLink([new BrText('Component Base')], {
+				new BrLink({
 					router: config.router,
 					href: '/component',
-				}),
+				}, [new BrText('Component Base')]),
 				new BrText(' for base lifecycle, reactive styles, effects, and DOM events.'),
 			])
 		)
@@ -337,10 +337,7 @@ function _createCopyButton(source: string): {
 		}
 	}
 
-	const button = new BrButton([
-		new BrIcon(State.computed<string>(() => copied.value ? Check : FileCopy)),
-		new BrText(State.computed<string>(() => copied.value ? 'Copied' : 'Copy')),
-	], {
+	const button = new BrButton({
 		variant: State.computed<_ButtonVariant[]>(() => (
 			copied.value
 				? [BrButton.Variant.Tonal, BrButton.Variant.Colored]
@@ -350,7 +347,10 @@ function _createCopyButton(source: string): {
 		events: {
 			click: handleCopy,
 		},
-	})
+	}, [
+		new BrIcon(State.computed<string>(() => copied.value ? Check : FileCopy)),
+		new BrText(State.computed<string>(() => copied.value ? 'Copied' : 'Copy')),
+	])
 
 	const cleanup = () => {
 		if (resetTimer !== undefined) {
@@ -405,7 +405,7 @@ export function exampleSection(
 	const children: BrComponent<any>[] = []
 	for (const item of items) {
 		if (item.description) {
-			children.push(new BrParagraph([new BrText(item.description)]))
+			children.push(new BrParagraph({}, [new BrText(item.description)]))
 		}
 		children.push(codeBlock(item.code, { title: item.title }))
 	}
@@ -428,7 +428,7 @@ export function calloutBox(callout: DemoCallout): BrComponent<HTMLElement> {
 		], {
 			attrs: { 'data-demo': 'callout-head' },
 		}),
-		new BrParagraph([new BrText(callout.text)]),
+		new BrParagraph({}, [new BrText(callout.text)]),
 	], {
 		attrs: {
 			'data-demo': 'callout',
@@ -470,10 +470,10 @@ export function apiSummaryCard(
 	const metaPairs: [string, BrComponent<any>][] = []
 	if (api.extends) {
 		const extValue = api.extendsPageId
-			? new BrLink([new BrText(api.extends)], {
+			? new BrLink({
 				router,
 				href: `/${api.extendsPageId}`,
-			})
+			}, [new BrText(api.extends)])
 			: codeTag(api.extends)
 		metaPairs.push(['Extends', extValue])
 	}
@@ -541,7 +541,7 @@ export function guideSection(guide: DemoGuideSection): BrComponent<HTMLElement> 
 
 	if (guide.paragraphs) {
 		for (const p of guide.paragraphs) {
-			children.push(new BrParagraph([new BrText(p)]))
+			children.push(new BrParagraph({}, [new BrText(p)]))
 		}
 	}
 
@@ -568,7 +568,7 @@ export function guideSection(guide: DemoGuideSection): BrComponent<HTMLElement> 
 		const snippets = Array.isArray(guide.code) ? guide.code : [guide.code]
 		for (const snippet of snippets) {
 			if (snippet.description) {
-				children.push(new BrParagraph([new BrText(snippet.description)]))
+				children.push(new BrParagraph({}, [new BrText(snippet.description)]))
 			}
 			children.push(codeBlock(snippet.code, { title: snippet.title }))
 		}
@@ -632,10 +632,10 @@ export function constantsSection(
 ): BrComponent<HTMLElement> {
 	const cards = groups.map(group => {
 		const cardBody: BrComponent<any>[] = [
-			new BrHeading([new BrText(group.name)], { level: BrHeading.Level.H5 }),
+			new BrHeading({ level: BrHeading.Level.H5 }, [new BrText(group.name)]),
 		]
 		if (group.description) {
-			cardBody.push(new BrParagraph([new BrText(group.description)]))
+			cardBody.push(new BrParagraph({}, [new BrText(group.description)]))
 		}
 
 		const hasNotes = group.entries.some(e => e.note !== undefined)
@@ -754,15 +754,15 @@ export function relatedSection(
 		.map(targetId => pages.find(p => p.id === targetId))
 		.filter((p): p is DemoPage => p !== undefined)
 		.map(page => (
-			new BrLinkButton([
-				new BrIcon(page.icon),
-				new BrText(page.title),
-			], {
+			new BrLinkButton({
 				router,
 				href: page.id === 'overview' ? '/' : `/${page.id}`,
 				variant: [BrLinkButton.Variant.Outlined],
 				size: BrLinkButton.Size.Small,
-			})
+			}, [
+				new BrIcon(page.icon),
+				new BrText(page.title),
+			])
 		))
 
 	return sectionBlock('Related Documentation', [

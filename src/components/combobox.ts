@@ -264,11 +264,11 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 	#active          = false
 	#hidden          = false
 
-	/** Creates an option item displaying `children` and bound to `options.value`. */
-	constructor(children: BrComboBoxChildren, options: BrComboBoxItemOptions<T>) {
+	/** Creates an option item bound to `options.value` and displaying `children`. */
+	constructor(options: BrComboBoxItemOptions<T>, children: BrComboBoxChildren) {
 		super(() => document.createElement('button'), options, _comboBoxItemDefault.key)
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		this.#autoId = `br-combobox-item-${++_nextId}`
 
 		_itemControllers.set(this, {
@@ -540,23 +540,23 @@ export class BrComboBoxGroup extends BrComponent<HTMLDivElement> {
 	#ref_body        ?: HTMLDivElement
 	#label            : StateData<string>
 	#children         : BrComboBoxChildren
-	#options         ?: BrComboBoxGroupOptions
+	#options          : BrComboBoxGroupOptions
 	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
 	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
 	#headingId        : string
 	#hidden           = false
 
-	/** Creates an option group labeled `label` containing `children`. */
+	/** Creates an option group labeled `label` with `BrComboBoxGroupOptions` and `children`. */
 	constructor(
 		label: StateData<string>,
-		children: BrComboBoxChildren,
-		options?: BrComboBoxGroupOptions
+		options: BrComboBoxGroupOptions,
+		children: BrComboBoxChildren
 	) {
 		super(() => document.createElement('div'), options, _comboBoxGroupDefault.key)
 		this.#label = label
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		this.#headingId = `br-combobox-group-${++_nextId}`
 
 		_groupControllers.set(this, {
@@ -697,7 +697,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 	#ref_empty             ?: HTMLParagraphElement
 	#ref_search_input      ?: BrInput
 	#popover               ?: BrPopover
-	#options               ?: BrComboBoxOptions<T>
+	#options               : BrComboBoxOptions<T>
 	#resolvedOptions       ?: BrComboBoxOptions<T>
 	#capturedDefaults      ?: DefaultsMap
 	#children               : BrComboBoxChildren
@@ -724,11 +724,11 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 	#typeAheadBuffer        = ''
 	#typeAheadTimer        ?: ReturnType<typeof setTimeout>
 
-	/** Creates a single-select combobox wrapping option `children` and optional options. */
-	constructor(children: BrComboBoxChildren, options?: BrComboBoxOptions<T>) {
+	/** Creates a single-select combobox with `BrComboBoxOptions` and option `children`. */
+	constructor(options: BrComboBoxOptions<T>, children: BrComboBoxChildren) {
 		super(() => document.createElement('div'), options, _comboBoxDefault.key)
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		this.#listboxId = `br-combobox-listbox-${++_nextId}`
 
 		_comboControllers.set(this, {
@@ -968,7 +968,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 			? State.computed(() => Boolean((opt.searchable as State<boolean | undefined>).value))
 			: Boolean(opt?.searchable)
 
-		const searchBranch = new BrIf(searchableWhen, () => [this.#buildSearchHeader()])
+		const searchBranch = new BrIf(searchableWhen, {}, () => [this.#buildSearchHeader()])
 
 		const listboxComp = new BrComponent(() => document.createElement('div'), {
 			onCreate: (listboxEl) => {
@@ -1026,12 +1026,12 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 				? opt.gap
 				: DEFAULT_POPOVER_GAP)
 
-		const popover = new BrPopover([searchBranch, listboxComp, emptyComp], {
+		const popover = new BrPopover({
 			mode: BrPopover.Mode.Auto,
 			anchor: trigger,
 			position: positionOpt,
 			gap: gapOpt,
-		})
+		}, [searchBranch, listboxComp, emptyComp])
 		this.#popover = popover
 
 		manageSlot(
@@ -1310,7 +1310,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 			leading: new BrIcon(Search),
 			trailing: State.computed<BrComponent<any> | undefined>(() => (
 				(queryState.value ?? '') !== ''
-					? new BrButton([new BrIcon(Close)], {
+					? new BrButton({
 						variant: [BrButton.Variant.Icon],
 						size: BrButton.Size.Small,
 						onCreate: (btn) => {
@@ -1324,7 +1324,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 								searchInput.focus()
 							},
 						},
-					})
+					}, [new BrIcon(Close)])
 					: undefined
 			)),
 			inputEvents: {

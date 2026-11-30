@@ -36,7 +36,7 @@ export const paragraphPage: DemoPage = {
 		importFrom: './components/paragraph',
 		exports: ['BrParagraph', 'type BrParagraphOptions'],
 		signatures: [
-			'new BrParagraph(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrParagraphOptions)',
+			'new BrParagraph(options: BrParagraphOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
 		extends: 'BrComponent<HTMLParagraphElement>',
 		extendsPageId: 'component',
@@ -54,7 +54,7 @@ export const paragraphPage: DemoPage = {
 		'',
 		"const text = new State('Compose inline spans, reactive text, and links.')",
 		'',
-		'const intro = new BrParagraph([',
+		'const intro = new BrParagraph({}, [',
 		"\tnew BrSpan('Biru UI: ', {",
 		'\t\tstyle: {',
 		'\t\t\tcolor: `rgb(${Colors.Accent})`,',
@@ -63,7 +63,7 @@ export const paragraphPage: DemoPage = {
 		'\t}),',
 		'\tnew BrText(text),',
 		"\tnew BrText(' '),",
-		"\tnew BrLink([new BrText('Learn more')], { href: '/theming' }),",
+		"\tnew BrLink({ href: '/theming' }, [new BrText('Learn more')]),",
 		'])',
 		'',
 		'document.body.append(intro.element())',
@@ -107,7 +107,11 @@ export const paragraphPage: DemoPage = {
 		opt0.subscribe(v => v && sampleIndex.set(0))
 		opt1.subscribe(v => v && sampleIndex.set(1))
 
-		const previewParagraph = new BrParagraph([
+		const previewParagraph = new BrParagraph({
+			style: {
+				opacity: State.computed<string>(() => muted.value ? '0.65' : '1'),
+			},
+		}, [
 			new BrSpan('Biru UI: ', {
 				style: {
 					color: `rgb(${Colors.Accent})`,
@@ -116,38 +120,34 @@ export const paragraphPage: DemoPage = {
 			}),
 			new BrText(sampleText),
 			new BrText(' Learn more in '),
-			new BrLink([new BrText('Theming tokens')], {
+			new BrLink({
 				router,
 				href: '/theming',
-			}),
+			}, [new BrText('Theming tokens')]),
 			new BrText('.'),
-		], {
-			style: {
-				opacity: State.computed<string>(() => muted.value ? '0.65' : '1'),
-			},
-		})
+		])
 
 		return el('div', [
 			playground({
 				preview: [previewParagraph],
 				controls: [
 					controlField('Sample Text', [
-						new BrRadioButton([new BrText(TEXT_SAMPLES[0].label)], {
+						new BrRadioButton({
 							name: 'demo-paragraph-text',
 							value: '0',
 							checked: opt0,
-						}),
-						new BrRadioButton([new BrText(TEXT_SAMPLES[1].label)], {
+						}, [new BrText(TEXT_SAMPLES[0].label)]),
+						new BrRadioButton({
 							name: 'demo-paragraph-text',
 							value: '1',
 							checked: opt1,
-						}),
+						}, [new BrText(TEXT_SAMPLES[1].label)]),
 					]),
 					controlField('Appearance', [
-						new BrSwitch([new BrText('Muted opacity (0.65)')], {
+						new BrSwitch({
 							name: 'demo-paragraph-muted',
 							checked: muted,
-						}),
+						}, [new BrText('Muted opacity (0.65)')]),
 					]),
 				],
 			}),

@@ -152,10 +152,7 @@ export const iconPage: DemoPage = {
 		})
 
 		const gallery = ICON_SAMPLES.map(sample => (
-			new BrButton([
-				new BrIcon(sample.path),
-				new BrText(sample.name),
-			], {
+			new BrButton({
 				variant: State.computed<_ButtonVariant[]>(() => (
 					selected.value.name === sample.name
 						? [BrButton.Variant.Tonal, BrButton.Variant.Colored]
@@ -165,7 +162,10 @@ export const iconPage: DemoPage = {
 				events: {
 					click: () => selected.set(sample),
 				},
-			})
+			}, [
+				new BrIcon(sample.path),
+				new BrText(sample.name),
+			])
 		))
 
 		return el('div', [
@@ -179,7 +179,7 @@ export const iconPage: DemoPage = {
 					}),
 				],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`Icon: ${selected.value.name} • Size: ${sizeRem.value}`
 						))),
@@ -197,10 +197,10 @@ export const iconPage: DemoPage = {
 						}),
 					]),
 					controlField('Color', [
-						new BrSwitch([new BrText('Accent fill')], {
+						new BrSwitch({
 							name: 'demo-icon-accent',
 							checked: useAccent,
-						}),
+						}, [new BrText('Accent fill')]),
 					]),
 				],
 			}),

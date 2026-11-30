@@ -42,9 +42,7 @@ function main(): void {
 	const count = new State(0)
 	const label = State.computed(() => `Count: ${count.value}`)
 
-	const btn = new BrButton([
-		new BrText(label)
-	], {
+	const btn = new BrButton({
 		style: {
 			'font-size': State.computed(() => Math.max(14, count.value) + 'px')
 		},
@@ -53,7 +51,9 @@ function main(): void {
 		events: {
 			click: () => count.set(v => v + 1),
 		}
-	})
+	}, [
+		new BrText(label)
+	])
 
 	const heading = document.createElement('h1')
 	count.subscribe(v => {

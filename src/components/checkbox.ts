@@ -48,7 +48,7 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 	#ref_box             ?: HTMLSpanElement
 	#ref_icon            ?: BrIcon
 	#ref_label           ?: HTMLSpanElement
-	#options             ?: BrCheckBoxOptions
+	#options             : BrCheckBoxOptions
 	#resolvedOptions     ?: BrCheckBoxOptions
 	#children            ?: _Children
 	#ref_children         : BrComponent<any>[] = []
@@ -57,11 +57,11 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 	#pendingChecked      ?: boolean
 	#pendingIndeterminate?: boolean
 
-	/** Creates a checkbox component with optional label `children` and `BrCheckBoxOptions`. */
-	constructor(children?: _Children, options?: BrCheckBoxOptions) {
+	/** Creates a checkbox component with `BrCheckBoxOptions` and optional label `children`. */
+	constructor(options: BrCheckBoxOptions, children?: _Children) {
 		super(() => document.createElement('label'), options, _checkBoxDefault.key)
-		this.#children = children
 		this.#options = options
+		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}

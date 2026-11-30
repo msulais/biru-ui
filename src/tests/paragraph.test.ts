@@ -13,7 +13,7 @@ describe("BrParagraph", () => {
 	})
 
 	it("renders p element with class br:paragraph and child components", () => {
-		const paragraph = new BrParagraph([new BrText("Hello world")])
+		const paragraph = new BrParagraph({}, [new BrText("Hello world")])
 		const el = paragraph.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("P")
@@ -32,7 +32,7 @@ describe("BrParagraph", () => {
 		}))
 		const list = new State<StateData<BrComponent<any>>[] | undefined>([slot])
 
-		const paragraph = new BrParagraph(list)
+		const paragraph = new BrParagraph({}, list)
 		const el = paragraph.element() as unknown as MockElement
 
 		expect((el.children[0] as MockTextNode).nodeValue).toBe("Initial")

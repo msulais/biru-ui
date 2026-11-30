@@ -24,7 +24,7 @@ export const fragmentPage: DemoPage = {
 		importFrom: './components/fragment',
 		exports: ['BrFragment', 'type BrFragmentOptions'],
 		signatures: [
-			'new BrFragment(children?: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrFragmentOptions)',
+			'new BrFragment(options: BrFragmentOptions, children?: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
 		extends: 'BrComponent<DocumentFragment>',
 		extendsPageId: 'component',
@@ -43,7 +43,7 @@ export const fragmentPage: DemoPage = {
 		'\tstatusSlot,',
 		'])',
 		'',
-		"const fragment = new BrFragment(items, { label: 'chips' })",
+		"const fragment = new BrFragment({ label: 'chips' }, items)",
 		'',
 		"const container = document.createElement('div')",
 		'container.append(',
@@ -111,7 +111,7 @@ export const fragmentPage: DemoPage = {
 		]
 		const children = new State<StateData<BrComponent<any>>[] | undefined>(initialList())
 
-		const fragment = new BrFragment(children, { label: 'demo-chips' })
+		const fragment = new BrFragment({ label: 'demo-chips' }, children)
 
 		const addChip = () => {
 			const next = extraCount.value + 1
@@ -145,7 +145,7 @@ export const fragmentPage: DemoPage = {
 			playground({
 				preview: [stageContent],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`marker=<!-- demo-chips --> • fragment children=${
 								children.value?.length ?? 0
@@ -155,26 +155,26 @@ export const fragmentPage: DemoPage = {
 				],
 				controls: [
 					controlField('Fragment Children', [
-						new BrButton([new BrIcon(Add), new BrText('Add chip')], {
+						new BrButton({
 							variant: [BrButton.Variant.Filled],
 							size: BrButton.Size.Small,
 							events: { click: addChip },
-						}),
-						new BrButton([new BrIcon(SwapVert), new BrText('Swap reactive slot')], {
+						}, [new BrIcon(Add), new BrText('Add chip')]),
+						new BrButton({
 							variant: [BrButton.Variant.Tonal],
 							size: BrButton.Size.Small,
 							events: { click: swapSlot },
-						}),
-						new BrButton([new BrIcon(DeleteSweep), new BrText('Clear (undefined)')], {
+						}, [new BrIcon(SwapVert), new BrText('Swap reactive slot')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => children.set(undefined) },
-						}),
-						new BrButton([new BrIcon(RestartAlt), new BrText('Reset')], {
+						}, [new BrIcon(DeleteSweep), new BrText('Clear (undefined)')]),
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: reset },
-						}),
+						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
 					]),
 				],
 			}),

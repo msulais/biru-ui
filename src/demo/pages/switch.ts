@@ -21,7 +21,7 @@ export const switchPage: DemoPage = {
 		importFrom: './components/switch',
 		exports: ['BrSwitch', 'type BrSwitchOptions'],
 		signatures: [
-			'new BrSwitch(children?: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrSwitchOptions)',
+			'new BrSwitch(options: BrSwitchOptions, children?: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
 		extends: 'BrComponent<HTMLLabelElement>',
 		extendsPageId: 'component',
@@ -37,11 +37,11 @@ export const switchPage: DemoPage = {
 		'const notifications = new State(true)',
 		'const disabled = new State(false)',
 		'',
-		"const notifySwitch = new BrSwitch([new BrText('Enable notifications')], {",
+		"const notifySwitch = new BrSwitch({",
 		"\tname: 'notifications',",
 		'\tchecked: notifications,',
 		'\tdisabled,',
-		'})',
+		"}, [new BrText('Enable notifications')])",
 		'',
 		'document.body.append(notifySwitch.element())',
 		'// Imperative toggle: notifySwitch.toggle()',
@@ -128,12 +128,12 @@ export const switchPage: DemoPage = {
 		const disabled = new State(false)
 		const invalid = new State(false)
 
-		const mainSwitch = new BrSwitch([new BrText('Enable notifications')], {
+		const mainSwitch = new BrSwitch({
 			name: 'demo-notifications',
 			checked: enabled,
 			disabled,
 			ariaInvalid: invalid,
-		})
+		}, [new BrText('Enable notifications')])
 
 		const autoSave = new State(true)
 		const telemetry = new State(false)
@@ -143,7 +143,7 @@ export const switchPage: DemoPage = {
 			playground({
 				preview: [mainSwitch],
 				status: [
-					new BrParagraph([
+					new BrParagraph({}, [
 						new BrText(State.computed(() => (
 							`checked=${enabled.value} • disabled=${disabled.value}`
 							+ ` • invalid=${invalid.value}`
@@ -152,38 +152,38 @@ export const switchPage: DemoPage = {
 				],
 				controls: [
 					controlField('Options', [
-						new BrSwitch([new BrText('Disabled')], {
+						new BrSwitch({
 							name: 'demo-sw-disabled',
 							checked: disabled,
-						}),
-						new BrSwitch([new BrText('Invalid (error)')], {
+						}, [new BrText('Disabled')]),
+						new BrSwitch({
 							name: 'demo-sw-invalid',
 							checked: invalid,
-						}),
+						}, [new BrText('Invalid (error)')]),
 					]),
 					controlField('Imperative API', [
-						new BrButton([new BrText('mainSwitch.toggle()')], {
+						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							size: BrButton.Size.Small,
 							events: { click: () => mainSwitch.toggle() },
-						}),
+						}, [new BrText('mainSwitch.toggle()')]),
 					]),
 				],
 			}),
 			sectionBlock('Preferences Panel Example', [
 				el('div', [
-					new BrSwitch([new BrText('Auto-save changes')], {
+					new BrSwitch({
 						name: 'demo-pref-autosave',
 						checked: autoSave,
-					}),
-					new BrSwitch([new BrText('Share anonymous metrics')], {
+					}, [new BrText('Auto-save changes')]),
+					new BrSwitch({
 						name: 'demo-pref-telemetry',
 						checked: telemetry,
-					}),
-					new BrSwitch([new BrText('Compact density')], {
+					}, [new BrText('Share anonymous metrics')]),
+					new BrSwitch({
 						name: 'demo-pref-compact',
 						checked: compact,
-					}),
+					}, [new BrText('Compact density')]),
 				], {
 					attrs: { 'data-demo': 'stack-tight' },
 				}),

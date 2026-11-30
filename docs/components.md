@@ -56,8 +56,8 @@ document.body.append(box.element())
 
 ```ts
 new BrFragment(
-	children?: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrFragmentOptions
+	options: BrFragmentOptions,
+	children?: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -69,7 +69,7 @@ import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const items = new State([new BrText('First'), new BrText('Second')])
-const fragment = new BrFragment(items, { label: 'items' })
+const fragment = new BrFragment({ label: 'items' }, items)
 
 document.body.append(fragment.element())
 // Or mount explicitly via live nodes:
@@ -94,8 +94,8 @@ Extends `Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'>` with:
 ```ts
 new BrButton.Default(
 	defaults: BrButtonDefaultOptions,
-	children?: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrFragmentOptions
+	options: BrFragmentOptions,
+	children?: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -109,17 +109,17 @@ import { State } from '../utils/state'
 const size = new State(BrButton.Size.Small)
 
 // Uses built-in medium size outside BrButton.Default
-const mediumBtn = new BrButton([new BrText('Medium')])
+const mediumBtn = new BrButton({}, [new BrText('Medium')])
 
 // Descendant BrButtons inherit small + tonal unless overridden explicitly
 const toolbar = new BrButton.Default({
 	size,
 	variant: [BrButton.Variant.Tonal],
-}, [
-	new BrButton([new BrText('Small + Tonal')]),
-	new BrButton([new BrText('Explicit Large + Tonal')], {
+}, {}, [
+	new BrButton({}, [new BrText('Small + Tonal')]),
+	new BrButton({
 		size: BrButton.Size.Large,
-	}),
+	}, [new BrText('Explicit Large + Tonal')]),
 ])
 ```
 
@@ -138,8 +138,8 @@ const toolbar = new BrButton.Default({
 ```ts
 new BrIf<T>(
 	when: StateData<T>,
-	children: BrIfChildren<T> | BrIfKeyedChildren<T>,
-	options?: BrIfOptions
+	options: BrIfOptions,
+	children: BrIfChildren<T> | BrIfKeyedChildren<T>
 )
 ```
 
@@ -154,18 +154,18 @@ type User = { name: string }
 const user = new State<User | undefined>(undefined)
 
 // Non-keyed (default): keeps DOM mounted across truthy changes and updates `u` reactively
-const greeting = new BrIf(user, (u) => [
-	new BrText(State.computed(() => `Hi, ${u.value.name}`)),
-], {
+const greeting = new BrIf(user, {
 	fallback: () => [new BrText('Guest')],
-})
+}, (u) => [
+	new BrText(State.computed(() => `Hi, ${u.value.name}`)),
+])
 
 // Keyed: remounts whenever `user` changes to a different truthy value
-const keyedGreeting = new BrIf(user, (u) => [
-	new BrText(`Hi, ${u.name}`),
-], {
+const keyedGreeting = new BrIf(user, {
 	keyed: true,
-})
+}, (u) => [
+	new BrText(`Hi, ${u.name}`),
+])
 ```
 
 ### Types & Options
@@ -184,8 +184,8 @@ const keyedGreeting = new BrIf(user, (u) => [
 ```ts
 new BrFor<T>(
 	each: BrForEach<T>,
-	render: BrForRender<T>,
-	options?: BrForOptions<T>
+	options: BrForOptions<T>,
+	render: BrForRender<T>
 )
 ```
 
@@ -200,7 +200,7 @@ import { State } from '../utils/state'
 
 // Primitive list (default: keyed by item identity via Object.is)
 const names = new State(['Alice', 'Bob'])
-const list = new BrFor(names, (name, index) => (
+const list = new BrFor(names, {}, (name, index) => (
 	new BrComponent(() => document.createElement('li'), {
 		onCreate: (el) => {
 			el.append(
@@ -214,22 +214,22 @@ const list = new BrFor(names, (name, index) => (
 // Immutable object list keyed by stable ID with empty fallback
 type User = { id: number, name: string }
 const users = new State<User[]>([{ id: 1, name: 'Alice' }])
-const userRows = new BrFor(users, (user) => (
-	new BrText(State.computed(() => user.value.name))
-), {
+const userRows = new BrFor(users, {
 	key: (u) => u.id,
-	fallback: () => [new BrParagraph([new BrText('No users yet.')])],
-})
+	fallback: () => [new BrParagraph({}, [new BrText('No users yet.')])],
+}, (user) => (
+	new BrText(State.computed(() => user.value.name))
+))
 
 // Multi-node items (array return without wrapper element)
 type Entry = { term: string, def: string }
 const entries = new State<Entry[]>([])
-const defs = new BrFor(entries, (entry) => [
+const defs = new BrFor(entries, {
+	key: (e) => e.term,
+}, (entry) => [
 	new BrText(State.computed(() => `${entry.value.term}: `)),
 	new BrText(State.computed(() => entry.value.def)),
-], {
-	key: (e) => e.term,
-})
+])
 ```
 
 ### Methods & Getters
@@ -351,8 +351,8 @@ Shared `Comment`-boundary DOM reconciliation helpers used by `BrFragment` and `B
 
 ```ts
 new BrButton(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrButtonOptions
+	options: BrButtonOptions,
+	children: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -364,7 +364,7 @@ import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const label = new State('Save')
-const button = new BrButton([new BrText(label)], {
+const button = new BrButton({
 	variant: [BrButton.Variant.Colored],
 	size: BrButton.Size.Medium,
 	events: {
@@ -372,7 +372,7 @@ const button = new BrButton([new BrText(label)], {
 			label.set('Saved')
 		}
 	}
-})
+}, [new BrText(label)])
 ```
 
 ### `BrButtonOptions`
@@ -410,8 +410,8 @@ Extends `ComponentArgs<HTMLButtonElement>` with optional reactive fields:
 
 ```ts
 new BrParagraph(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrParagraphOptions
+	options: BrParagraphOptions,
+	children: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -423,7 +423,7 @@ import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const copy = new State('Hello from Biru UI.')
-const paragraph = new BrParagraph([new BrText(copy)])
+const paragraph = new BrParagraph({}, [new BrText(copy)])
 ```
 
 ### `BrParagraphOptions`
@@ -439,8 +439,8 @@ Alias of `ComponentArgs<HTMLParagraphElement>`.
 
 ```ts
 new BrHeading(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrHeadingOptions
+	options: BrHeadingOptions,
+	children: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -450,10 +450,10 @@ Extends `BrComponent<HTMLHeadingElement>` to render a semantic `<h1>`–`<h6>` h
 import { BrHeading } from '../components/heading'
 import { BrText } from '../components/text'
 
-const title = new BrHeading([new BrText('Page Title')])
-const subtitle = new BrHeading([new BrText('Section')], {
+const title = new BrHeading({}, [new BrText('Page Title')])
+const subtitle = new BrHeading({
 	level: BrHeading.Level.H2,
-})
+}, [new BrText('Section')])
 ```
 
 ### `BrHeadingOptions`
@@ -477,8 +477,8 @@ Extends `ComponentArgs<HTMLHeadingElement>` with optional heading level:
 
 ```ts
 new BrLink(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrLinkOptions
+	options: BrLinkOptions,
+	children: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -488,11 +488,11 @@ Extends `BrComponent<HTMLAnchorElement>` to render a simple `<a>` anchor element
 import { BrLink } from '../components/link'
 import { BrText } from '../components/text'
 
-const link = new BrLink([new BrText('Documentation')], {
+const link = new BrLink({
 	href: 'https://example.com/docs',
 	target: BrLink.Target.Blank,
 	rel: 'noopener noreferrer',
-})
+}, [new BrText('Documentation')])
 ```
 
 ### `BrLinkOptions`
@@ -521,8 +521,8 @@ Extends `ComponentArgs<HTMLAnchorElement>` and `BrLinkRouterOptions` with option
 
 ```ts
 new BrLinkButton(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrLinkButtonOptions
+	options: BrLinkButtonOptions,
+	children: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -532,11 +532,11 @@ Extends `BrComponent<HTMLAnchorElement>` to render an `<a>` element styled ident
 import { BrLinkButton } from '../components/link-button'
 import { BrText } from '../components/text'
 
-const cta = new BrLinkButton([new BrText('Get Started')], {
+const cta = new BrLinkButton({
 	href: '/getting-started',
 	variant: [BrLinkButton.Variant.Filled],
 	size: BrLinkButton.Size.Medium,
-})
+}, [new BrText('Get Started')])
 ```
 
 ### `BrLinkButtonOptions`
@@ -558,8 +558,8 @@ Extends `BrLinkOptions` with optional reactive button fields:
 
 ```ts
 new BrPopover(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrPopoverOptions
+	options: BrPopoverOptions,
+	children: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -571,7 +571,7 @@ import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const open = new State(false)
-const popover = new BrPopover([new BrText('Popover content')], {
+const popover = new BrPopover({
 	id: 'info-popover',
 	mode: BrPopover.Mode.Auto,
 	open,
@@ -579,7 +579,7 @@ const popover = new BrPopover([new BrText('Popover content')], {
 	ariaLabel: 'Information',
 	position: BrPopover.Position.CenterBottomToRight,
 	gap: 8,
-})
+}, [new BrText('Popover content')])
 
 // Anchor to a clicked element (or omit anchor/source to position at the pointer)
 popover.show({ anchor: triggerElement })
@@ -669,8 +669,8 @@ Extends `ComponentArgs<HTMLDivElement>` with optional reactive fields:
 
 ```ts
 new BrDialog(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrDialogOptions
+	options: BrDialogOptions,
+	children: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -685,24 +685,24 @@ import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const open = new State(false)
-const dialog = new BrDialog([
-	new BrParagraph([new BrText('This action cannot be undone.')]),
-], {
-	header: [new BrHeading([new BrText('Delete item')], { level: BrHeading.Level.H3 })],
+const dialog = new BrDialog({
+	header: [new BrHeading({ level: BrHeading.Level.H3 }, [new BrText('Delete item')])],
 	footer: [
-		new BrButton([new BrText('Cancel')], {
+		new BrButton({
 			variant: [BrButton.Variant.Outlined],
 			events: { click: () => dialog.close('cancel') },
-		}),
-		new BrButton([new BrText('Delete')], {
+		}, [new BrText('Cancel')]),
+		new BrButton({
 			variant: [BrButton.Variant.Filled],
 			events: { click: () => dialog.close('delete') },
-		}),
+		}, [new BrText('Delete')]),
 	],
 	open,
 	role: BrDialog.Role.AlertDialog,
 	ariaLabel: 'Delete confirmation',
-})
+}, [
+	new BrParagraph({}, [new BrText('This action cannot be undone.')]),
+])
 
 dialog.show()
 ```
@@ -744,8 +744,8 @@ Extends `ComponentArgs<HTMLDialogElement>` with optional reactive fields:
 
 ```ts
 new BrDrawer(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrDrawerOptions
+	options: BrDrawerOptions,
+	children: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -760,21 +760,21 @@ import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const open = new State(false)
-const drawer = new BrDrawer([
-	new BrParagraph([new BrText('Slide-over navigation or detail panel.')]),
-], {
+const drawer = new BrDrawer({
 	side: BrDrawer.Side.Left,
-	header: [new BrHeading([new BrText('Menu')], { level: BrHeading.Level.H5 })],
+	header: [new BrHeading({ level: BrHeading.Level.H5 }, [new BrText('Menu')])],
 	footer: [
-		new BrButton([new BrText('Close')], {
+		new BrButton({
 			variant: [BrButton.Variant.Outlined],
 			events: { click: () => drawer.close('close') },
-		}),
+		}, [new BrText('Close')]),
 	],
 	open,
 	role: BrDrawer.Role.Dialog,
 	ariaLabel: 'Navigation menu',
-})
+}, [
+	new BrParagraph({}, [new BrText('Slide-over navigation or detail panel.')]),
+])
 
 BrDrawer.open(drawer)
 ```
@@ -828,8 +828,8 @@ Extends `ComponentArgs<HTMLDialogElement>` with optional reactive fields:
 
 ```ts
 new BrCheckBox(
-	children?: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrCheckBoxOptions
+	options: BrCheckBoxOptions,
+	children?: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -841,12 +841,12 @@ import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const accepted = new State(false)
-const checkbox = new BrCheckBox([new BrText('Accept terms')], {
+const checkbox = new BrCheckBox({
 	name: 'terms',
 	value: 'yes',
 	checked: accepted,
 	required: true,
-})
+}, [new BrText('Accept terms')])
 ```
 
 ### Methods & Getters
@@ -882,8 +882,8 @@ Extends `ComponentArgs<HTMLLabelElement>` with optional reactive fields applied 
 
 ```ts
 new BrRadioButton(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options: BrRadioButtonOptions
+	options: BrRadioButtonOptions,
+	children?: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -897,16 +897,16 @@ import { State } from '../utils/state'
 const isMonthly = new State(true)
 const isYearly = new State(false)
 
-const monthly = new BrRadioButton([new BrText('Monthly')], {
+const monthly = new BrRadioButton({
 	name: 'billing',
 	value: 'monthly',
 	checked: isMonthly,
-})
-const yearly = new BrRadioButton([new BrText('Yearly')], {
+}, [new BrText('Monthly')])
+const yearly = new BrRadioButton({
 	name: 'billing',
 	value: 'yearly',
 	checked: isYearly,
-})
+}, [new BrText('Yearly')])
 ```
 
 ### Methods & Getters
@@ -940,8 +940,8 @@ Extends `ComponentArgs<HTMLLabelElement>` with a required `name` and optional re
 
 ```ts
 new BrSwitch(
-	children?: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: BrSwitchOptions
+	options: BrSwitchOptions,
+	children?: OptionalStateData<StateData<BrComponent<any>>[]>
 )
 ```
 
@@ -953,10 +953,10 @@ import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const darkMode = new State(false)
-const toggle = new BrSwitch([new BrText('Dark mode')], {
+const toggle = new BrSwitch({
 	name: 'dark-mode',
 	checked: darkMode,
-})
+}, [new BrText('Dark mode')])
 ```
 
 ### Methods & Getters
@@ -1064,11 +1064,11 @@ const searchInput = new BrInput({
 	leading: new BrIcon(Search),
 	trailing: State.computed(() => (
 		query.value
-			? new BrButton([new BrIcon(Close)], {
+			? new BrButton({
 				variant: [BrButton.Variant.Icon],
 				size: BrButton.Size.Small,
 				events: { click: () => query.set('') },
-			})
+			}, [new BrIcon(Close)])
 			: undefined
 	)),
 })
@@ -1136,14 +1136,14 @@ const composer = new BrMultiLineInput({
 	autoResize: true,
 	align: BrMultiLineInput.Align.Bottom,
 	placeholder: 'Write a message...',
-	leading: new BrButton([new BrIcon(AddCircle)], {
+	leading: new BrButton({
 		variant: [BrButton.Variant.Icon],
 		size: BrButton.Size.Small,
-	}),
-	trailing: new BrButton([new BrIcon(ArrowForward)], {
+	}, [new BrIcon(AddCircle)]),
+	trailing: new BrButton({
 		variant: [BrButton.Variant.Icon, BrButton.Variant.Filled],
 		size: BrButton.Size.Small,
-	}),
+	}, [new BrIcon(ArrowForward)]),
 })
 ```
 
@@ -1184,17 +1184,17 @@ Extends `BrBaseInputOptions` (`src/components/_input.ts`, sharing `value`, `vari
 
 ```ts
 new BrComboBox<T>(
-	children: BrComboBoxChildren,
-	options?: BrComboBoxOptions<T>
+	options: BrComboBoxOptions<T>,
+	children: BrComboBoxChildren
 )
 new BrComboBoxItem<T>(
-	children: BrComboBoxChildren,
-	options: BrComboBoxItemOptions<T>
+	options: BrComboBoxItemOptions<T>,
+	children: BrComboBoxChildren
 )
 new BrComboBoxGroup(
 	label: StateData<string>,
-	children: BrComboBoxChildren,
-	options?: BrComboBoxGroupOptions
+	options: BrComboBoxGroupOptions,
+	children: BrComboBoxChildren
 )
 ```
 
@@ -1208,20 +1208,20 @@ import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const selected = new State<string | undefined>('home')
-const combo = new BrComboBox([
-	new BrComboBoxGroup('General', [
-		new BrComboBoxItem([new BrIcon(Home), new BrText('Home')], { value: 'home' }),
-		new BrComboBoxItem([new BrIcon(Settings), new BrText('Settings')], {
-			value: 'settings',
-			keywords: ['preferences'],
-		}),
-	]),
-], {
+const combo = new BrComboBox({
 	name: 'page',
 	value: selected,
 	searchable: true,
 	placeholder: 'Select a page...',
-})
+}, [
+	new BrComboBoxGroup('General', {}, [
+		new BrComboBoxItem({ value: 'home' }, [new BrIcon(Home), new BrText('Home')]),
+		new BrComboBoxItem({
+			value: 'settings',
+			keywords: ['preferences'],
+		}, [new BrIcon(Settings), new BrText('Settings')]),
+	]),
+])
 ```
 
 ### Keyboard Behavior
