@@ -2,10 +2,16 @@ import type { StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import './icon.scss'
 
 /** Configuration options for `BrIcon`. */
 export type BrIconOptions = ComponentArgs<SVGSVGElement>
+
+/** Scoped default options inherited by descendant `BrIcon` instances via `BrIcon.Default`. */
+export type BrIconDefaultOptions = Pick<BrIconOptions, 'style'>
+
+const _iconDefault = createDefaultScope<BrIconDefaultOptions>('br:icon:default')
 
 /**
  * Reactive 16x16 `<svg>` icon component rendering a `<path>` from
@@ -19,7 +25,11 @@ export class BrIcon extends BrComponent<SVGSVGElement> {
 
 	/** Creates an SVG icon component bound to static or reactive SVG path data `icon`. */
 	constructor(icon: StateData<string>, options?: BrIconOptions) {
-		super(() => document.createElementNS('http://www.w3.org/2000/svg', 'svg'), options)
+		super(
+			() => document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
+			options,
+			_iconDefault.key
+		)
 		this.#icon = icon
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -54,6 +64,9 @@ export class BrIcon extends BrComponent<SVGSVGElement> {
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 	}
+
+	/** Scoped default provider propagating `BrIconDefaultOptions` to descendant `BrIcon` components. */
+	static Default = _iconDefault.Default
 
 	/** CSS class names applied by `BrIcon`. */
 	static Classes = {

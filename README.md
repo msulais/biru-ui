@@ -6,6 +6,7 @@ Biru UI is a lightweight, zero-VDOM reactive UI library built with vanilla TypeS
 
 - **Fine-grained reactivity (`State`)**: Minimal reactive containers with `State.batch()`, auto-tracked `State.effect()`, and lazily activated derived states (`State.merge()`).
 - **Lazy DOM lifecycle (`BrComponent`)**: Components instantiate DOM nodes on demand via `.element()`, support reactive inline `style` bindings and declarative `events` maps, and clean up listeners and subscriptions on `.remove()`.
+- **Scoped Defaults (`<Component>.Default`)**: Every stylable component exposes a comment-anchored `.Default` provider (`BrButton.Default`, `BrInput.Default`, `BrHeading.Default`, etc.) that propagates static or reactive default options down its subtree without wrapper DOM elements.
 - **Design Tokens & Component Styles**: Global `:root` CSS variables for themes and motion preferences alongside TypeScript token constants (`src/enums/css-variables.ts`) and modular component `.scss` stylesheets.
 - **Zero runtime dependencies**: Pure TypeScript and browser standards.
 

@@ -2,6 +2,7 @@ import type { OptionalStateData, State, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import { manageChildren, renderChildren } from "./_utils"
 import './heading.scss'
 
@@ -14,6 +15,11 @@ type _Level = (typeof BrHeading.Level)[keyof typeof BrHeading.Level]
 export type BrHeadingOptions = ComponentArgs<HTMLHeadingElement> & {
 	level?: _Level
 }
+
+/** Scoped default options inherited by descendant `BrHeading` instances via `BrHeading.Default`. */
+export type BrHeadingDefaultOptions = Pick<BrHeadingOptions, 'style' | 'level'>
+
+const _headingDefault = createDefaultScope<BrHeadingDefaultOptions>('br:heading:default')
 
 /**
  * Reactive `<h1>`–`<h6>` heading component supporting static or reactive child
@@ -32,12 +38,13 @@ export class BrHeading extends BrComponent<HTMLHeadingElement> {
 		options?: BrHeadingOptions
 	) {
 		super(() => {
-			const raw = options?.level
+			const opt = _headingDefault.resolve(options)
+			const raw = opt?.level
 			const level = isValidEnumValue(raw, BrHeading.Level)
 				? raw
 				: BrHeading.Level.H1
 			return document.createElement(`h${level}`)
-		}, options)
+		}, options, _headingDefault.key)
 		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -81,6 +88,9 @@ export class BrHeading extends BrComponent<HTMLHeadingElement> {
 
 		renderChildren(this.#ref, this.#ref_children)
 	}
+
+	/** Scoped default provider propagating `BrHeadingDefaultOptions` to descendant `BrHeading` components. */
+	static Default = _headingDefault.Default
 
 	/** CSS class names applied by `BrHeading`. */
 	static Classes = {

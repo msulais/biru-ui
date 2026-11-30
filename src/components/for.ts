@@ -2,7 +2,7 @@ import type { OptionalStateData, StateData } from "../utils/state"
 import type { BrFragmentOptions } from "./fragment"
 import type { SlotGroup } from "./_utils"
 import { State } from "../utils/state"
-import { BrComponent } from "./component"
+import { BrComponent, currentDefaultsMap, withDefaultsMap } from "./component"
 import {
 	clearRange,
 	collectSlotNodes,
@@ -117,16 +117,21 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 	}
 
 	#onCreate(ref: DocumentFragment): void {
+		const capturedDefaults = currentDefaultsMap()
+		const each = this.#each
 		this.#start = document.createComment(this.#label)
 		this.#end = document.createComment(`/${this.#label}`)
 		ref.append(this.#start, this.#end)
 		this.#mounted = true
 
-		if (this.#each instanceof State) {
-			this.#eachSubscriber = this.#each.subscribe((list) => this.#reconcile(list), true)
+		if (each instanceof State) {
+			this.#eachSubscriber = each.subscribe(
+				(list) => withDefaultsMap(capturedDefaults, () => this.#reconcile(list)),
+				true
+			)
 		}
 		else {
-			this.#reconcile(this.#each)
+			withDefaultsMap(capturedDefaults, () => this.#reconcile(each))
 		}
 	}
 

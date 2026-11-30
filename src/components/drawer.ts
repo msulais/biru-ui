@@ -3,6 +3,7 @@ import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import { afterAnimations, manageChildren, renderChildren } from "./_utils"
 import './drawer.scss'
 
@@ -35,6 +36,14 @@ export type BrDrawerOptions = ComponentArgs<HTMLDialogElement> & {
 	footer         ?: _Children
 }
 
+/** Scoped default options inherited by descendant `BrDrawer` instances via `BrDrawer.Default`. */
+export type BrDrawerDefaultOptions = Pick<
+	BrDrawerOptions,
+	'style' | 'side' | 'dismissible' | 'role'
+>
+
+const _drawerDefault = createDefaultScope<BrDrawerDefaultOptions>('br:drawer:default')
+
 function _isPointInsideRect(ev: MouseEvent, rect: DOMRect): boolean {
 	return (
 		ev.clientX >= rect.left
@@ -54,6 +63,7 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 	#ref_body_el          ?: HTMLElement
 	#ref_footer_el        ?: HTMLElement
 	#options              ?: BrDrawerOptions
+	#resolvedOptions      ?: BrDrawerOptions
 	#children              : _Children
 	#ref_header            : BrComponent<any>[] = []
 	#ref_children          : BrComponent<any>[] = []
@@ -71,7 +81,7 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 
 	/** Creates a slide-over drawer component with `children` and optional `BrDrawerOptions`. */
 	constructor(children: _Children, options?: BrDrawerOptions) {
-		super(() => document.createElement('dialog'), options)
+		super(() => document.createElement('dialog'), options, _drawerDefault.key)
 		this.#children = children
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -90,7 +100,8 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 
 	/** Resolved edge placement (`'left'`, `'right'`, `'top'`, or `'bottom'`). */
 	public get side(): BrDrawerSide {
-		const raw = this.#options?.side
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.side
 		const value = raw instanceof State ? raw.value : raw
 		return isValidEnumValue(value, BrDrawer.Side)
 			? value
@@ -132,12 +143,14 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 	}
 
 	#isDismissible(): boolean {
-		const dismissible = this.#options?.dismissible
+		const opt = this.#resolvedOptions ?? this.#options
+		const dismissible = opt?.dismissible
 		return (dismissible instanceof State ? dismissible.value : dismissible) ?? true
 	}
 
 	#onCreate(ref: HTMLDialogElement): void {
-		const opt = this.#options
+		const opt = _drawerDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#pointerDownInside = false
 		this.#ref_body_el = document.createElement('section')
@@ -257,6 +270,7 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 		const ref = this.#ref
 		const resolveOpen = this.#resolveOpen
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#ref_header_el = undefined
 		this.#ref_body_el = undefined
 		this.#ref_footer_el = undefined
@@ -329,7 +343,7 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 
 		this.#ref.setAttribute(BrDrawer.Attributes.Side, this.side)
 
@@ -452,6 +466,9 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 		drawer.show()
 		return drawer.#openPromise
 	}
+
+	/** Scoped default provider propagating `BrDrawerDefaultOptions` to descendant `BrDrawer` components. */
+	static Default = _drawerDefault.Default
 
 	/** Attribute names managed by `BrDrawer`. */
 	static Attributes = {

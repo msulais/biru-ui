@@ -45,7 +45,7 @@ describe("Biru UI Demo", () => {
 		const pages = createDemoPages(router)
 		const ids = new Set<string>()
 
-		expect(pages.length).toBe(26)
+		expect(pages.length).toBe(27)
 		expect(DEMO_CATEGORIES.length).toBe(8)
 
 		for (const page of pages) {
@@ -632,7 +632,7 @@ describe("Biru UI Demo", () => {
 		)!
 		clearEmptyBtn.dispatchEvent({ type: "click" })
 		expect(searchInput.value).toBe("")
-		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(26)
+		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(27)
 
 		app.remove()
 	})
@@ -754,7 +754,31 @@ describe("Biru UI Demo", () => {
 		expect(findFirst(main, el => el.getAttribute("data-demo") === "event-log")!.textContent)
 			.toContain("onCreate #2")
 
-		// 4. Theming & Tokens visualizers
+		// 4. Scoped Defaults interactive playground
+		router.navigate("/default")
+		const defaultStatus = () => findFirst(main, el => el.getAttribute("data-demo") === "status")!.textContent
+		expect(defaultStatus()).toContain("size=small")
+		const inheritedBtn = findFirst(
+			main,
+			el => el.tagName === "BUTTON" && el.textContent === "Inherited #1"
+		)!
+		const overrideBtn = findFirst(
+			main,
+			el => el.tagName === "BUTTON" && el.textContent === "Override (Filled Large)"
+		)!
+		expect(inheritedBtn.getAttribute("br:size")).toBe("small")
+		expect(overrideBtn.getAttribute("br:size")).toBe("large")
+
+		const disableScopeSwitch = findFirst(
+			main,
+			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-default-disabled"
+		)!
+		disableScopeSwitch.checked = true
+		disableScopeSwitch.dispatchEvent({ type: "change" })
+		expect(inheritedBtn.disabled).toBe(true)
+		expect(overrideBtn.disabled).toBe(true)
+
+		// 5. Theming & Tokens visualizers
 		router.navigate("/theming")
 		expect(findAll(main, el => el.getAttribute("data-demo") === "swatch-card").length).toBe(7)
 		expect(findAll(main, el => el.getAttribute("data-demo") === "scale-row").length).toBe(12)

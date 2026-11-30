@@ -89,6 +89,50 @@ document.body.append(fragment.element())
 Extends `Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'>` with:
 - `label?: string` — Optional marker text for the start/end `Comment` nodes (defaults to `'br:fragment'`).
 
+## Scoped Defaults — `BrDefault` & `<Component>.Default` (`src/components/default.ts`)
+
+```ts
+new BrButton.Default(
+	defaults: BrButtonDefaultOptions,
+	children?: OptionalStateData<StateData<BrComponent<any>>[]>,
+	options?: BrFragmentOptions
+)
+```
+
+Extends `BrFragment` to propagate scoped default options down a static or reactive component subtree between comment boundary markers (`<!-- br:button:default -->` / `<!-- /br:button:default -->`) without adding a wrapper DOM element.
+
+```ts
+import { BrButton } from '../components/button'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const size = new State(BrButton.Size.Small)
+
+// Uses built-in medium size outside BrButton.Default
+const mediumBtn = new BrButton([new BrText('Medium')])
+
+// Descendant BrButtons inherit small + tonal unless overridden explicitly
+const toolbar = new BrButton.Default({
+	size,
+	variant: [BrButton.Variant.Tonal],
+}, [
+	new BrButton([new BrText('Small + Tonal')]),
+	new BrButton([new BrText('Explicit Large + Tonal')], {
+		size: BrButton.Size.Large,
+	}),
+])
+```
+
+### Resolution Rules & Helpers
+
+- **Precedence**: Explicit option on the component instance > nearest `<Component>.Default` > outer `<Component>.Default` > built-in component fallback.
+- **Reactive `State` support**: Inherited `State` defaults update descendants reactively; an instance `State` override whose value becomes `undefined` falls back to the inherited default.
+- **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
+- **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
+- **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrParagraph.Default`, `BrSpan.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrPopover.Default`, `BrDialog.Default`, and `BrDrawer.Default`.
+- **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
+
 ## `BrIf<T>` (`src/components/if.ts`)
 
 ```ts

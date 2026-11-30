@@ -3,6 +3,7 @@ import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import { afterAnimations, manageChildren, renderChildren } from "./_utils"
 import './dialog.scss'
 
@@ -30,6 +31,14 @@ export type BrDialogOptions = ComponentArgs<HTMLDialogElement> & {
 	footer         ?: _Children
 }
 
+/** Scoped default options inherited by descendant `BrDialog` instances via `BrDialog.Default`. */
+export type BrDialogDefaultOptions = Pick<
+	BrDialogOptions,
+	'style' | 'dismissible' | 'role'
+>
+
+const _dialogDefault = createDefaultScope<BrDialogDefaultOptions>('br:dialog:default')
+
 /**
  * Reactive modal `<dialog>` component opening via `showModal()`, structured into
  * optional `<header>`, scrollable `<section>`, and optional `<footer>` slots.
@@ -40,6 +49,7 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 	#ref_body_el          ?: HTMLElement
 	#ref_footer_el        ?: HTMLElement
 	#options              ?: BrDialogOptions
+	#resolvedOptions      ?: BrDialogOptions
 	#children              : _Children
 	#ref_header            : BrComponent<any>[] = []
 	#ref_children          : BrComponent<any>[] = []
@@ -56,7 +66,7 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 
 	/** Creates a modal dialog component with `children` and optional `BrDialogOptions`. */
 	constructor(children: _Children, options?: BrDialogOptions) {
-		super(() => document.createElement('dialog'), options)
+		super(() => document.createElement('dialog'), options, _dialogDefault.key)
 		this.#children = children
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -92,12 +102,14 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 	}
 
 	#isDismissible(): boolean {
-		const dismissible = this.#options?.dismissible
+		const opt = this.#resolvedOptions ?? this.#options
+		const dismissible = opt?.dismissible
 		return (dismissible instanceof State ? dismissible.value : dismissible) ?? true
 	}
 
 	#onCreate(ref: HTMLDialogElement): void {
-		const opt = this.#options
+		const opt = _dialogDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref_body_el = document.createElement('section')
 		this.#ref.classList.add(BrDialog.Classes.Dialog)
@@ -181,6 +193,7 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 		const ref = this.#ref
 		const resolveOpen = this.#resolveOpen
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#ref_header_el = undefined
 		this.#ref_body_el = undefined
 		this.#ref_footer_el = undefined
@@ -252,7 +265,7 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 
 		{ // role
 			const role = opt?.role
@@ -373,6 +386,9 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 		dialog.show()
 		return dialog.#openPromise
 	}
+
+	/** Scoped default provider propagating `BrDialogDefaultOptions` to descendant `BrDialog` components. */
+	static Default = _dialogDefault.Default
 
 	/** CSS class names applied by `BrDialog`. */
 	static Classes = {

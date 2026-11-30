@@ -4,6 +4,7 @@ import { buttonPage } from './button'
 import { checkboxPage } from './checkbox'
 import { comboboxPage } from './combobox'
 import { componentPage } from './component'
+import { defaultPage } from './default'
 import { dialogPage } from './dialog'
 import { drawerPage } from './drawer'
 import { forPage } from './for'
@@ -48,6 +49,7 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		gettingStartedPage,
 		statePage,
 		componentPage,
+		defaultPage,
 		themingPage,
 		headingPage,
 		paragraphPage,

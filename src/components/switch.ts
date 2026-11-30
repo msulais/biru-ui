@@ -2,6 +2,7 @@ import type { OptionalStateData, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import { manageChildren, renderChildren } from "./_utils"
 import './switch.scss'
 
@@ -24,6 +25,14 @@ export type BrSwitchOptions = ComponentArgs<HTMLLabelElement> & {
 	ariaInvalid    ?: OptionalStateData<boolean>
 }
 
+/** Scoped default options inherited by descendant `BrSwitch` instances via `BrSwitch.Default`. */
+export type BrSwitchDefaultOptions = Pick<
+	BrSwitchOptions,
+	'style' | 'name' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
+>
+
+const _switchDefault = createDefaultScope<BrSwitchDefaultOptions>('br:switch:default')
+
 /**
  * Reactive toggle switch `<label>` component wrapping `<input type="checkbox" role="switch">`
  * and a CSS-styled pill track/thumb, supporting optional label children and two-way
@@ -35,6 +44,7 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 	#ref_track      ?: HTMLSpanElement
 	#ref_label      ?: HTMLSpanElement
 	#options        ?: BrSwitchOptions
+	#resolvedOptions?: BrSwitchOptions
 	#children       ?: _Children
 	#ref_children    : BrComponent<any>[] = []
 	#subscribers     : (() => void)[] = []
@@ -43,7 +53,7 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 
 	/** Creates a switch component with optional label `children` and `BrSwitchOptions`. */
 	constructor(children?: _Children, options?: BrSwitchOptions) {
-		super(() => document.createElement('label'), options)
+		super(() => document.createElement('label'), options, _switchDefault.key)
 		this.#children = children
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -93,7 +103,8 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 			return this.#ref_input.name
 		}
 
-		const name = this.#options?.name
+		const opt = this.#resolvedOptions ?? this.#options
+		const name = opt?.name
 		return (name instanceof State ? name.value : name) ?? ''
 	}
 
@@ -115,7 +126,8 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 	}
 
 	#onCreate(ref: HTMLLabelElement): void {
-		const opt = this.#options
+		const opt = _switchDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrSwitch.Classes.Switch)
 
@@ -188,6 +200,7 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 
 	#onRemove(): void {
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#ref_input = undefined
 		this.#ref_track = undefined
 		this.#ref_label = undefined
@@ -215,7 +228,7 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 
 		{ // name
 			const name = opt?.name
@@ -295,6 +308,9 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 
 		renderChildren(this.#ref_label, this.#ref_children)
 	}
+
+	/** Scoped default provider propagating `BrSwitchDefaultOptions` to descendant `BrSwitch` components. */
+	static Default = _switchDefault.Default
 
 	/** CSS class names applied by `BrSwitch`. */
 	static Classes = {

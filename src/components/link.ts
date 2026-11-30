@@ -4,6 +4,7 @@ import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { bindRouterLink } from "../router/link"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import { manageChildren, renderChildren } from "./_utils"
 import './link.scss'
 
@@ -21,6 +22,14 @@ export type BrLinkOptions = ComponentArgs<HTMLAnchorElement> & BrLinkRouterOptio
 	download?: OptionalStateData<boolean | string>
 }
 
+/** Scoped default options inherited by descendant `BrLink` instances via `BrLink.Default`. */
+export type BrLinkDefaultOptions = Pick<
+	BrLinkOptions,
+	'style' | 'target' | 'rel' | 'download' | 'router' | 'replace' | 'exact' | 'ariaCurrent'
+>
+
+const _linkDefault = createDefaultScope<BrLinkDefaultOptions>('br:link:default')
+
 /**
  * Reactive `<a>` anchor component supporting static or reactive child
  * component lists and reactive link attributes.
@@ -28,6 +37,7 @@ export type BrLinkOptions = ComponentArgs<HTMLAnchorElement> & BrLinkRouterOptio
 export class BrLink extends BrComponent<HTMLAnchorElement> {
 	#ref             ?: HTMLAnchorElement
 	#options         ?: BrLinkOptions
+	#resolvedOptions ?: BrLinkOptions
 	#children         : OptionalStateData<StateData<BrComponent<any>>[]>
 	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
@@ -39,7 +49,7 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 		children: OptionalStateData<StateData<BrComponent<any>>[]>,
 		options?: BrLinkOptions
 	) {
-		super(() => document.createElement('a'), options)
+		super(() => document.createElement('a'), options, _linkDefault.key)
 		this.#children = children
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -47,7 +57,8 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 	}
 
 	#onCreate(ref: HTMLAnchorElement): void {
-		const opt = this.#options
+		const opt = _linkDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrLink.Classes.Link)
 
@@ -93,12 +104,14 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 	#readOpt<K extends 'href' | 'target' | 'rel' | 'download'>(
 		key: K
 	): (BrLinkOptions[K] extends OptionalStateData<infer V> ? V | undefined : never) {
-		const raw = this.#options?.[key]
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.[key]
 		return (raw instanceof State ? raw.value : raw) as any
 	}
 
 	#onRemove(): void {
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#routerBinding?.cleanup()
 		this.#routerBinding = undefined
 		this.#subscribers.forEach(fn => fn())
@@ -120,7 +133,7 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 
 		{ // href
 			const href = opt?.href
@@ -180,6 +193,9 @@ export class BrLink extends BrComponent<HTMLAnchorElement> {
 
 		renderChildren(this.#ref, this.#ref_children)
 	}
+
+	/** Scoped default provider propagating `BrLinkDefaultOptions` to descendant `BrLink` components. */
+	static Default = _linkDefault.Default
 
 	/** CSS class names applied by `BrLink`. */
 	static Classes = {

@@ -2,10 +2,16 @@ import type { StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import './span.scss'
 
 /** Configuration options for `BrSpan`. */
 export type BrSpanOptions = ComponentArgs<HTMLSpanElement>
+
+/** Scoped default options inherited by descendant `BrSpan` instances via `BrSpan.Default`. */
+export type BrSpanDefaultOptions = Pick<BrSpanOptions, 'style'>
+
+const _spanDefault = createDefaultScope<BrSpanDefaultOptions>('br:span:default')
 
 /** Reactive `<span>` element component bound to a static or `State`-wrapped string. */
 export class BrSpan extends BrComponent<HTMLSpanElement> {
@@ -15,7 +21,7 @@ export class BrSpan extends BrComponent<HTMLSpanElement> {
 
 	/** Creates a span element component bound to `text` and optional `BrSpanOptions`. */
 	constructor(text: StateData<string>, options?: BrSpanOptions) {
-		super(() => document.createElement('span'), options)
+		super(() => document.createElement('span'), options, _spanDefault.key)
 		this.#text = text
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -44,6 +50,9 @@ export class BrSpan extends BrComponent<HTMLSpanElement> {
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 	}
+
+	/** Scoped default provider propagating `BrSpanDefaultOptions` to descendant `BrSpan` components. */
+	static Default = _spanDefault.Default
 
 	/** CSS class names applied by `BrSpan`. */
 	static Classes = {

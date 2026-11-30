@@ -2,6 +2,7 @@ import type { OptionalStateData, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import { manageChildren, renderChildren } from "./_utils"
 import './button.scss'
 
@@ -20,6 +21,14 @@ export type BrButtonOptions = ComponentArgs<HTMLButtonElement> & {
 	disabled?: OptionalStateData<boolean>
 }
 
+/** Scoped default options inherited by descendant `BrButton` instances via `BrButton.Default`. */
+export type BrButtonDefaultOptions = Pick<
+	BrButtonOptions,
+	'style' | 'size' | 'variant' | 'type' | 'disabled'
+>
+
+const _buttonDefault = createDefaultScope<BrButtonDefaultOptions>('br:button:default')
+
 /**
  * Reactive `<button>` component supporting static or reactive child component lists,
  * visual `br:variant` attributes, and `br:size` presets.
@@ -27,6 +36,7 @@ export type BrButtonOptions = ComponentArgs<HTMLButtonElement> & {
 export class BrButton extends BrComponent<HTMLButtonElement> {
 	#ref             ?: HTMLButtonElement
 	#options         ?: BrButtonOptions
+	#resolvedOptions ?: BrButtonOptions
 	#children         : OptionalStateData<StateData<BrComponent<any>>[]>
 	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
@@ -34,7 +44,7 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 
 	/** Creates a button component with static or reactive `children` and optional `BrButtonOptions`. */
 	constructor(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrButtonOptions) {
-		super(() => document.createElement('button'), options)
+		super(() => document.createElement('button'), options, _buttonDefault.key)
 		this.#children = children
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -42,7 +52,8 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 	}
 
 	#onCreate(ref: HTMLButtonElement): void {
-		const opt = this.#options
+		const opt = _buttonDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrButton.Classes.Button)
 
@@ -79,6 +90,7 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 
 	#onRemove(): void {
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 		if (this.#ref_children) {
@@ -98,8 +110,10 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 			return
 		}
 
+		const opt = this.#resolvedOptions ?? this.#options
+
 		{ // variant
-			const variant = this.#options?.variant
+			const variant = opt?.variant
 			const value = (variant instanceof State
 				? variant.value?.join(' ')
 				: variant?.join(' ')
@@ -113,8 +127,8 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 		}
 
 		{ // size
-			const size = this.#options?.size
-			const value = (size instanceof State? size.value : size) ?? ''
+			const size = opt?.size
+			const value = (size instanceof State ? size.value : size) ?? ''
 			if (value === '') {
 				this.#ref.removeAttribute(BrButton.Attributes.Size)
 			}
@@ -124,14 +138,14 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 		}
 
 		{ // disabled
-			const disabled = this.#options?.disabled
-			const value = (disabled instanceof State? disabled.value : disabled) ?? false
+			const disabled = opt?.disabled
+			const value = (disabled instanceof State ? disabled.value : disabled) ?? false
 			this.#ref.disabled = value
 		}
 
 		{ // type
-			const type = this.#options?.type
-			const value = (type instanceof State? type.value : type) ?? BrButton.Type.Button
+			const type = opt?.type
+			const value = (type instanceof State ? type.value : type) ?? BrButton.Type.Button
 			this.#ref.type = value
 		}
 	}
@@ -143,6 +157,9 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 
 		renderChildren(this.#ref, this.#ref_children)
 	}
+
+	/** Scoped default provider propagating `BrButtonDefaultOptions` to descendant `BrButton` components. */
+	static Default = _buttonDefault.Default
 
 	/** Attribute names managed by `BrButton`. */
 	static Attributes = {

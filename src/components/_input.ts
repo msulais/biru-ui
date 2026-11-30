@@ -1,8 +1,8 @@
 import type { OptionalStateData, StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { BrComponent, ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
-import type { BrComponent } from "./component"
+import { currentDefaultsMap, withDefaultsMap } from "./component"
 import { renderChildren } from "./_utils"
 
 /** Visual container variants shared by `BrInput` and `BrMultiLineInput`. */
@@ -137,6 +137,8 @@ export function manageSlot(
 	childSubscribers: Map<State<BrComponent<any>>, () => void>,
 	onUpdate: () => unknown
 ): void {
+	const capturedDefaults = currentDefaultsMap()
+
 	function clearSlot(): void {
 		childSubscribers.forEach(fn => fn())
 		childSubscribers.clear()
@@ -154,7 +156,7 @@ export function manageSlot(
 				const sb = child.subscribe(v => {
 					refs[i]?.remove()
 					refs[i] = v
-					onUpdate()
+					withDefaultsMap(capturedDefaults, () => onUpdate())
 				})
 				childSubscribers.get(child)?.()
 				childSubscribers.set(child, sb)
@@ -180,8 +182,10 @@ export function manageSlot(
 	if (slot instanceof State) {
 		applyRaw(slot.value)
 		const sb = slot.subscribe(raw => {
-			applyRaw(raw)
-			onUpdate()
+			withDefaultsMap(capturedDefaults, () => {
+				applyRaw(raw)
+				onUpdate()
+			})
 		})
 		subscribers.push(sb)
 	}

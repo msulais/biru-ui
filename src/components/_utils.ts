@@ -1,5 +1,9 @@
 import { State, type OptionalStateData, type StateData } from "../utils/state"
-import type { BrComponent } from "./component"
+import {
+	currentDefaultsMap,
+	withDefaultsMap,
+	type BrComponent,
+} from "./component"
 
 /**
  * Synchronizes a parent component's child `BrComponent` list and reactive subscriptions
@@ -12,6 +16,8 @@ export function manageChildren(
 	childSubscribers: Map<State<BrComponent<any>>, () => void>,
 	updateHTMLStructure: () => unknown
 ): void {
+	const capturedDefaults = currentDefaultsMap()
+
 	function clearChildren(): void {
 		childSubscribers.forEach(fn => fn())
 		childSubscribers.clear()
@@ -29,7 +35,7 @@ export function manageChildren(
 				const sb = child.subscribe(v => {
 					refs[i]?.remove()
 					refs[i] = v
-					updateHTMLStructure()
+					withDefaultsMap(capturedDefaults, () => updateHTMLStructure())
 				})
 				childSubscribers.get(child)?.()
 				childSubscribers.set(child, sb)
@@ -49,14 +55,16 @@ export function manageChildren(
 		}
 
 		const sb = children.subscribe(components => {
-			if (components === undefined) {
-				clearChildren()
-			}
-			else if (Array.isArray(components)) {
-				updateChildren(components)
-			}
+			withDefaultsMap(capturedDefaults, () => {
+				if (components === undefined) {
+					clearChildren()
+				}
+				else if (Array.isArray(components)) {
+					updateChildren(components)
+				}
 
-			updateHTMLStructure()
+				updateHTMLStructure()
+			})
 		})
 
 		subscribers.push(sb)
@@ -172,6 +180,7 @@ export function mountSlotGroup(
 	raw: StateData<BrComponent<any>>[],
 	onSlotChange: () => void
 ): SlotGroup {
+	const capturedDefaults = currentDefaultsMap()
 	const components: BrComponent<any>[] = []
 	const subscribers: (() => void)[] = []
 
@@ -182,7 +191,7 @@ export function mountSlotGroup(
 			const sb = slot.subscribe((next) => {
 				components[i]?.remove()
 				components[i] = next
-				onSlotChange()
+				withDefaultsMap(capturedDefaults, () => onSlotChange())
 			})
 			subscribers.push(sb)
 		}

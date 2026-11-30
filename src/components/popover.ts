@@ -3,6 +3,7 @@ import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import { afterAnimations, manageChildren, renderChildren } from "./_utils"
 import './popover.scss'
 
@@ -85,6 +86,14 @@ export type BrPopoverOptions = ComponentArgs<HTMLDivElement> & {
 	padding        ?: OptionalStateData<number>
 	margin         ?: OptionalStateData<number>
 }
+
+/** Scoped default options inherited by descendant `BrPopover` instances via `BrPopover.Default`. */
+export type BrPopoverDefaultOptions = Pick<
+	BrPopoverOptions,
+	'style' | 'mode' | 'role' | 'position' | 'gap' | 'padding' | 'margin'
+>
+
+const _popoverDefault = createDefaultScope<BrPopoverDefaultOptions>('br:popover:default')
 
 const DEFAULT_POPOVER_GAP = 8
 const DEFAULT_POPOVER_PADDING = 0
@@ -511,6 +520,7 @@ function _calculatePosition(
 export class BrPopover extends BrComponent<HTMLDivElement> {
 	#ref             ?: HTMLDivElement
 	#options         ?: BrPopoverOptions
+	#resolvedOptions ?: BrPopoverOptions
 	#children         : OptionalStateData<StateData<BrComponent<any>>[]>
 	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
@@ -531,7 +541,7 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 		children: OptionalStateData<StateData<BrComponent<any>>[]>,
 		options?: BrPopoverOptions
 	) {
-		super(() => document.createElement('div'), options)
+		super(() => document.createElement('div'), options, _popoverDefault.key)
 		_ensurePointerTracking()
 		this.#children = children
 		this.#options = options
@@ -623,21 +633,22 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 			return
 		}
 
+		const opt = this.#resolvedOptions ?? this.#options
 		const target = this.#resolvePlacementTarget()
 		const position = this.#resolvePosition()
 		const gap = this.#resolveNumericOption(
 			this.#activeOpenOptions?.gap,
-			this.#options?.gap,
+			opt?.gap,
 			DEFAULT_POPOVER_GAP
 		)
 		const padding = this.#resolveNumericOption(
 			this.#activeOpenOptions?.padding,
-			this.#options?.padding,
+			opt?.padding,
 			DEFAULT_POPOVER_PADDING
 		)
 		const margin = this.#resolveNumericOption(
 			this.#activeOpenOptions?.margin,
-			this.#options?.margin,
+			opt?.margin,
 			DEFAULT_POPOVER_MARGIN
 		)
 
@@ -665,7 +676,8 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 	}
 
 	#onCreate(ref: HTMLDivElement): void {
-		const opt = this.#options
+		const opt = _popoverDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrPopover.Classes.Popover)
 
@@ -802,6 +814,7 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 		const resolveOpen = this.#resolveOpen
 		this.#clearOpenState()
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#isOpen = false
 		this.#wantOpen = false
 		this.#autoMounted = false
@@ -956,8 +969,9 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 	}
 
 	#resolvePosition(): BrPopoverPosition {
+		const opt = this.#resolvedOptions ?? this.#options
 		const raw = this.#activeOpenOptions?.position
-			?? this.#unwrapOption(this.#options?.position)
+			?? this.#unwrapOption(opt?.position)
 		return isValidEnumValue(raw, BrPopover.Position)
 			? raw
 			: DEFAULT_POPOVER_POSITION
@@ -1044,7 +1058,7 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 
 		{ // popover mode
 			const mode = opt?.mode
@@ -1140,6 +1154,9 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 		popover.show(showOptions)
 		return popover.#openPromise
 	}
+
+	/** Scoped default provider propagating `BrPopoverDefaultOptions` to descendant `BrPopover` components. */
+	static Default = _popoverDefault.Default
 
 	/** CSS class names applied by `BrPopover`. */
 	static Classes = {

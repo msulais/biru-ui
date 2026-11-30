@@ -2,6 +2,7 @@ import type { StateData } from "../utils/state"
 import type { BrComponent } from "./component"
 import type { BrFragmentOptions } from "./fragment"
 import { State } from "../utils/state"
+import { currentDefaultsMap, withDefaultsMap } from "./component"
 import { BrFragment } from "./fragment"
 
 /** Removes JavaScript falsy types from `T`. */
@@ -120,12 +121,17 @@ export class BrIf<T = unknown> extends BrFragment {
 	}
 
 	#onIfCreate(): void {
+		const capturedDefaults = currentDefaultsMap()
+		const when = this.#when
 		this.#mounted = true
-		if (this.#when instanceof State) {
-			this.#whenSubscriber = this.#when.subscribe((v) => this.#sync(v), true)
+		if (when instanceof State) {
+			this.#whenSubscriber = when.subscribe(
+				(v) => withDefaultsMap(capturedDefaults, () => this.#sync(v)),
+				true
+			)
 		}
 		else {
-			this.#sync(this.#when)
+			withDefaultsMap(capturedDefaults, () => this.#sync(when))
 		}
 	}
 

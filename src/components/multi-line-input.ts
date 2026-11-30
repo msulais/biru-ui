@@ -9,6 +9,7 @@ import type {
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import {
 	InputSize,
 	InputVariant,
@@ -48,6 +49,35 @@ export type BrMultiLineInputOptions = BrBaseInputOptions & {
 	autoResize?: OptionalStateData<boolean>
 }
 
+/** Scoped default options inherited by descendant `BrMultiLineInput` instances via `BrMultiLineInput.Default`. */
+export type BrMultiLineInputDefaultOptions = Pick<
+	BrMultiLineInputOptions,
+	| 'style'
+	| 'size'
+	| 'variant'
+	| 'placeholder'
+	| 'lines'
+	| 'minLines'
+	| 'maxLines'
+	| 'cols'
+	| 'wrap'
+	| 'align'
+	| 'autoResize'
+	| 'disabled'
+	| 'readOnly'
+	| 'required'
+	| 'minLength'
+	| 'maxLength'
+	| 'autocomplete'
+	| 'spellcheck'
+	| 'ariaDescribedBy'
+	| 'ariaInvalid'
+>
+
+const _multiLineInputDefault = createDefaultScope<BrMultiLineInputDefaultOptions>(
+	'br:multi-line-input:default'
+)
+
 function _normalizeLines(raw: unknown): number | undefined {
 	if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 1) {
 		return Math.floor(raw)
@@ -68,6 +98,7 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 	#ref_leading_el     ?: HTMLDivElement
 	#ref_trailing_el    ?: HTMLDivElement
 	#options            ?: BrMultiLineInputOptions
+	#resolvedOptions    ?: BrMultiLineInputOptions
 	#ref_leading         : BrComponent<any>[] = []
 	#ref_trailing        : BrComponent<any>[] = []
 	#subscribers         : (() => void)[] = []
@@ -77,7 +108,7 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 
 	/** Creates a multi-line input component with optional `BrMultiLineInputOptions`. */
 	constructor(options?: BrMultiLineInputOptions) {
-		super(() => document.createElement('div'), options)
+		super(() => document.createElement('div'), options, _multiLineInputDefault.key)
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -134,7 +165,8 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 
 	/** Resolved vertical slot alignment preset (defaults to `'top'`). */
 	public get align(): BrMultiLineInputAlign {
-		const raw = this.#options?.align
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.align
 		const resolved = raw instanceof State ? raw.value : raw
 		return isValidEnumValue(resolved, BrMultiLineInput.Align)
 			? resolved
@@ -143,7 +175,8 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 
 	/** Normalized minimum visible line count when configured, or `undefined`. */
 	public get minLines(): number | undefined {
-		const raw = this.#options?.minLines
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.minLines
 		return _normalizeLines(raw instanceof State ? raw.value : raw)
 	}
 
@@ -152,7 +185,8 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 	 * `minLines` if both are specified, or `undefined`.
 	 */
 	public get maxLines(): number | undefined {
-		const raw = this.#options?.maxLines
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.maxLines
 		const max = _normalizeLines(raw instanceof State ? raw.value : raw)
 		if (max === undefined) {
 			return undefined
@@ -171,7 +205,8 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 	 * `[minLines, maxLines]` when bounds are configured.
 	 */
 	public get lines(): number {
-		const raw = this.#options?.lines
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.lines
 		let resolved = _normalizeLines(raw instanceof State ? raw.value : raw) ?? 3
 		const min = this.minLines
 		const max = this.maxLines
@@ -187,7 +222,8 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 
 	/** Whether pure-CSS `field-sizing: content` auto-resize is enabled (defaults to `false`). */
 	public get autoResize(): boolean {
-		const raw = this.#options?.autoResize
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.autoResize
 		return (raw instanceof State ? raw.value : raw) ?? false
 	}
 
@@ -217,7 +253,8 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 	}
 
 	#onCreate(ref: HTMLDivElement): void {
-		const opt = this.#options
+		const opt = _multiLineInputDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrMultiLineInput.Classes.MultiLineInput)
 
@@ -297,6 +334,7 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 
 	#onRemove(): void {
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#ref_textarea = undefined
 		this.#ref_leading_el = undefined
 		this.#ref_trailing_el = undefined
@@ -326,7 +364,7 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 		syncWrapperAttributes(ref, opt, BrMultiLineInput.Attributes)
 		syncCommonControlAttributes(textarea, opt)
 
@@ -405,6 +443,9 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 			this.#ref_trailing
 		)
 	}
+
+	/** Scoped default provider propagating `BrMultiLineInputDefaultOptions` to descendant `BrMultiLineInput` components. */
+	static Default = _multiLineInputDefault.Default
 
 	/** Attribute names managed by `BrMultiLineInput`. */
 	static Attributes = {

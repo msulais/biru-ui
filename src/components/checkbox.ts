@@ -2,7 +2,8 @@ import type { OptionalStateData, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { Check } from "../enums/icons.enum"
-import { BrComponent } from "./component"
+import { BrComponent, withoutDefaults } from "./component"
+import { createDefaultScope } from "./default"
 import { BrIcon } from "./icon"
 import { manageChildren, renderChildren } from "./_utils"
 import './checkbox.scss'
@@ -28,6 +29,14 @@ export type BrCheckBoxOptions = ComponentArgs<HTMLLabelElement> & {
 	ariaInvalid    ?: OptionalStateData<boolean>
 }
 
+/** Scoped default options inherited by descendant `BrCheckBox` instances via `BrCheckBox.Default`. */
+export type BrCheckBoxDefaultOptions = Pick<
+	BrCheckBoxOptions,
+	'style' | 'name' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
+>
+
+const _checkBoxDefault = createDefaultScope<BrCheckBoxDefaultOptions>('br:checkbox:default')
+
 /**
  * Reactive checkbox `<label>` component wrapping `<input type="checkbox">` and a
  * styled indicator box using `Icons.Check`, supporting optional label children and
@@ -40,6 +49,7 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 	#ref_icon            ?: BrIcon
 	#ref_label           ?: HTMLSpanElement
 	#options             ?: BrCheckBoxOptions
+	#resolvedOptions     ?: BrCheckBoxOptions
 	#children            ?: _Children
 	#ref_children         : BrComponent<any>[] = []
 	#subscribers          : (() => void)[] = []
@@ -49,7 +59,7 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 
 	/** Creates a checkbox component with optional label `children` and `BrCheckBoxOptions`. */
 	constructor(children?: _Children, options?: BrCheckBoxOptions) {
-		super(() => document.createElement('label'), options)
+		super(() => document.createElement('label'), options, _checkBoxDefault.key)
 		this.#children = children
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -131,7 +141,8 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 			return this.#ref_input.name
 		}
 
-		const name = this.#options?.name
+		const opt = this.#resolvedOptions ?? this.#options
+		const name = opt?.name
 		return (name instanceof State ? name.value : name) ?? ''
 	}
 
@@ -156,7 +167,8 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 	}
 
 	#onCreate(ref: HTMLLabelElement): void {
-		const opt = this.#options
+		const opt = _checkBoxDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrCheckBox.Classes.CheckBox)
 
@@ -170,7 +182,7 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 
 		const box = document.createElement('span')
 		box.setAttribute('aria-hidden', 'true')
-		box.replaceChildren(icon.element())
+		box.replaceChildren(withoutDefaults(() => icon.element()))
 		this.#ref_box = box
 
 		// Keep <input> and indicator box permanently mounted so label updates never detach them
@@ -253,6 +265,7 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 	#onRemove(): void {
 		const icon = this.#ref_icon
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#ref_input = undefined
 		this.#ref_box = undefined
 		this.#ref_label = undefined
@@ -284,7 +297,7 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 
 		{ // name
 			const name = opt?.name
@@ -364,6 +377,9 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 
 		renderChildren(this.#ref_label, this.#ref_children)
 	}
+
+	/** Scoped default provider propagating `BrCheckBoxDefaultOptions` to descendant `BrCheckBox` components. */
+	static Default = _checkBoxDefault.Default
 
 	/** CSS class names applied by `BrCheckBox`. */
 	static Classes = {

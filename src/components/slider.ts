@@ -2,6 +2,7 @@ import type { OptionalStateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import './slider.scss'
 
 /** Numeric step increment or `'any'` for continuous slider values. */
@@ -26,6 +27,14 @@ export type BrSliderOptions = ComponentArgs<HTMLInputElement> & {
 	ariaValueText  ?: OptionalStateData<string>
 	ariaInvalid    ?: OptionalStateData<boolean>
 }
+
+/** Scoped default options inherited by descendant `BrSlider` instances via `BrSlider.Default`. */
+export type BrSliderDefaultOptions = Pick<
+	BrSliderOptions,
+	'style' | 'min' | 'max' | 'step' | 'disabled' | 'ariaDescribedBy' | 'ariaInvalid'
+>
+
+const _sliderDefault = createDefaultScope<BrSliderDefaultOptions>('br:slider:default')
 
 function _normalizeMin(raw: unknown): number {
 	return typeof raw === 'number' && Number.isFinite(raw) ? raw : 0
@@ -96,15 +105,16 @@ function _computeProgress(value: number, min: number, max: number): number {
  * styling, two-way `value` `State` binding, and reactive `min`/`max`/`step` bounds.
  */
 export class BrSlider extends BrComponent<HTMLInputElement> {
-	#ref          ?: HTMLInputElement
-	#options      ?: BrSliderOptions
-	#subscribers   : (() => void)[] = []
-	#currentValue ?: number
-	#pendingValue ?: number
+	#ref            ?: HTMLInputElement
+	#options        ?: BrSliderOptions
+	#resolvedOptions?: BrSliderOptions
+	#subscribers     : (() => void)[] = []
+	#currentValue   ?: number
+	#pendingValue   ?: number
 
 	/** Creates a slider component with optional `BrSliderOptions`. */
 	constructor(options?: BrSliderOptions) {
-		super(() => document.createElement('input'), options)
+		super(() => document.createElement('input'), options, _sliderDefault.key)
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -112,19 +122,22 @@ export class BrSlider extends BrComponent<HTMLInputElement> {
 
 	/** Effective lower bound (`min`, defaulting to `0`). */
 	public get min(): number {
-		const raw = this.#options?.min
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.min
 		return _normalizeMin(raw instanceof State ? raw.value : raw)
 	}
 
 	/** Effective upper bound (`max`, defaulting to `100`). */
 	public get max(): number {
-		const raw = this.#options?.max
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.max
 		return _normalizeMax(raw instanceof State ? raw.value : raw)
 	}
 
 	/** Effective step increment (`step`, defaulting to `1`). */
 	public get step(): BrSliderStep {
-		const raw = this.#options?.step
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.step
 		return _normalizeStep(raw instanceof State ? raw.value : raw)
 	}
 
@@ -252,7 +265,8 @@ export class BrSlider extends BrComponent<HTMLInputElement> {
 	}
 
 	#onCreate(ref: HTMLInputElement): void {
-		const opt = this.#options
+		const opt = _sliderDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrSlider.Classes.Slider)
 		this.#ref.setAttribute('type', 'range')
@@ -323,6 +337,7 @@ export class BrSlider extends BrComponent<HTMLInputElement> {
 
 	#onRemove(): void {
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#currentValue = undefined
 		this.#pendingValue = undefined
 
@@ -337,7 +352,7 @@ export class BrSlider extends BrComponent<HTMLInputElement> {
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 
 		{ // disabled
 			const disabled = opt?.disabled
@@ -373,6 +388,9 @@ export class BrSlider extends BrComponent<HTMLInputElement> {
 			}
 		}
 	}
+
+	/** Scoped default provider propagating `BrSliderDefaultOptions` to descendant `BrSlider` components. */
+	static Default = _sliderDefault.Default
 
 	/** CSS class names applied by `BrSlider`. */
 	static Classes = {

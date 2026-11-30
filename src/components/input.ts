@@ -9,6 +9,7 @@ import type {
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import {
 	InputSize,
 	InputVariant,
@@ -45,6 +46,32 @@ export type BrInputOptions = BrBaseInputOptions & {
 	list     ?: OptionalStateData<string>
 }
 
+/** Scoped default options inherited by descendant `BrInput` instances via `BrInput.Default`. */
+export type BrInputDefaultOptions = Pick<
+	BrInputOptions,
+	| 'style'
+	| 'type'
+	| 'inputMode'
+	| 'size'
+	| 'variant'
+	| 'placeholder'
+	| 'disabled'
+	| 'readOnly'
+	| 'required'
+	| 'minLength'
+	| 'maxLength'
+	| 'pattern'
+	| 'min'
+	| 'max'
+	| 'step'
+	| 'autocomplete'
+	| 'spellcheck'
+	| 'ariaDescribedBy'
+	| 'ariaInvalid'
+>
+
+const _inputDefault = createDefaultScope<BrInputDefaultOptions>('br:input:default')
+
 /**
  * Reactive single-line `<input>` wrapper component with optional `leading` and
  * `trailing` adornment slots, `outlined`/`tonal`/`transparent` variants, and
@@ -56,6 +83,7 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 	#ref_leading_el     ?: HTMLDivElement
 	#ref_trailing_el    ?: HTMLDivElement
 	#options            ?: BrInputOptions
+	#resolvedOptions    ?: BrInputOptions
 	#ref_leading         : BrComponent<any>[] = []
 	#ref_trailing        : BrComponent<any>[] = []
 	#subscribers         : (() => void)[] = []
@@ -65,7 +93,7 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 
 	/** Creates a single-line input component with optional `BrInputOptions`. */
 	constructor(options?: BrInputOptions) {
-		super(() => document.createElement('div'), options)
+		super(() => document.createElement('div'), options, _inputDefault.key)
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -122,7 +150,8 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 
 	/** Resolved `<input>` `type` preset (defaults to `'text'`). */
 	public get type(): BrInputType {
-		const raw = this.#options?.type
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.type
 		const resolved = raw instanceof State ? raw.value : raw
 		return isValidEnumValue(resolved, BrInput.Type)
 			? resolved
@@ -155,7 +184,8 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 	}
 
 	#onCreate(ref: HTMLDivElement): void {
-		const opt = this.#options
+		const opt = _inputDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrInput.Classes.Input)
 
@@ -235,6 +265,7 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 
 	#onRemove(): void {
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#ref_input = undefined
 		this.#ref_leading_el = undefined
 		this.#ref_trailing_el = undefined
@@ -264,7 +295,7 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 		syncWrapperAttributes(ref, opt, BrInput.Attributes)
 		syncCommonControlAttributes(input, opt)
 
@@ -341,6 +372,9 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 			this.#ref_trailing
 		)
 	}
+
+	/** Scoped default provider propagating `BrInputDefaultOptions` to descendant `BrInput` components. */
+	static Default = _inputDefault.Default
 
 	/** Attribute names managed by `BrInput`. */
 	static Attributes = {

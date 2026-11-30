@@ -1,11 +1,17 @@
 import type { OptionalStateData, State, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import { manageChildren, renderChildren } from "./_utils"
 import './paragraph.scss'
 
 /** Configuration options for `BrParagraph`. */
 export type BrParagraphOptions = ComponentArgs<HTMLParagraphElement>
+
+/** Scoped default options inherited by descendant `BrParagraph` instances via `BrParagraph.Default`. */
+export type BrParagraphDefaultOptions = Pick<BrParagraphOptions, 'style'>
+
+const _paragraphDefault = createDefaultScope<BrParagraphDefaultOptions>('br:paragraph:default')
 
 /**
  * Reactive `<p>` component supporting static or reactive child component lists.
@@ -22,7 +28,7 @@ export class BrParagraph extends BrComponent<HTMLParagraphElement> {
 		children: OptionalStateData<StateData<BrComponent<any>>[]>,
 		options?: BrParagraphOptions
 	) {
-		super(() => document.createElement('p'), options)
+		super(() => document.createElement('p'), options, _paragraphDefault.key)
 		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -66,6 +72,9 @@ export class BrParagraph extends BrComponent<HTMLParagraphElement> {
 
 		renderChildren(this.#ref, this.#ref_children)
 	}
+
+	/** Scoped default provider propagating `BrParagraphDefaultOptions` to descendant `BrParagraph` components. */
+	static Default = _paragraphDefault.Default
 
 	/** CSS class names applied by `BrParagraph`. */
 	static Classes = {

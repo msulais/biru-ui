@@ -42,9 +42,10 @@ export const buttonPage: DemoPage = {
 		+ 'size presets, disabled states, and reactive child lists.',
 	api: {
 		importFrom: './components/button',
-		exports: ['BrButton', 'type BrButtonOptions'],
+		exports: ['BrButton', 'type BrButtonOptions', 'type BrButtonDefaultOptions'],
 		signatures: [
 			'new BrButton(children: OptionalStateData<StateData<BrComponent<any>>[]>, options?: BrButtonOptions)',
+			'new BrButton.Default(defaults: BrButtonDefaultOptions, children?: BrDefaultChildren, options?: BrDefaultProviderOptions)',
 		],
 		extends: 'BrComponent<HTMLButtonElement>',
 		extendsPageId: 'component',
@@ -159,7 +160,7 @@ export const buttonPage: DemoPage = {
 			{ keys: ['Space'], description: 'Activates the button on keyup.' },
 		],
 	},
-	related: ['link-button', 'icon', 'dialog', 'component'],
+	related: ['default', 'link-button', 'icon', 'dialog', 'component'],
 	render: () => {
 		const count = new State(0)
 		const disabled = new State(false)

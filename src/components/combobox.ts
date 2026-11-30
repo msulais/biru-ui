@@ -1,13 +1,19 @@
 import type { OptionalStateData, StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { ComponentArgs, DefaultsMap } from "./component"
 import type { BrInputSize, BrInputSlot, BrInputVariant } from "./_input"
 import type { BrPopoverPosition } from "./popover"
 import type { SlotGroup } from "./_utils"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { ArrowKeyboardDown, Check, Close, Search } from "../enums/icons.enum"
-import { BrComponent } from "./component"
+import {
+	BrComponent,
+	currentDefaultsMap,
+	withDefaultsMap,
+	withoutDefaults,
+} from "./component"
 import { BrButton } from "./button"
+import { createDefaultScope } from "./default"
 import { BrIf } from "./if"
 import { BrInput } from "./input"
 import { BrIcon } from "./icon"
@@ -48,10 +54,19 @@ export type BrComboBoxItemOptions<T extends string = string> =
 		id      ?: OptionalStateData<string>
 	}
 
+/** Scoped default options inherited by descendant `BrComboBoxItem` instances via `BrComboBoxItem.Default`. */
+export type BrComboBoxItemDefaultOptions = Pick<
+	BrComboBoxItemOptions<string>,
+	'style' | 'disabled'
+>
+
 /** Configuration options for `BrComboBoxGroup`. */
 export type BrComboBoxGroupOptions = ComponentArgs<HTMLDivElement> & {
 	id?: OptionalStateData<string>
 }
+
+/** Scoped default options inherited by descendant `BrComboBoxGroup` instances via `BrComboBoxGroup.Default`. */
+export type BrComboBoxGroupDefaultOptions = Pick<BrComboBoxGroupOptions, 'style'>
 
 /**
  * Configuration options for `BrComboBox`, supporting reactive `value`, `open`,
@@ -83,6 +98,34 @@ export type BrComboBoxOptions<T extends string = string> = ComponentArgs<HTMLDiv
 	ariaInvalid      ?: OptionalStateData<boolean>
 	onChange         ?: (value: T | undefined, item: BrComboBoxItem<T> | undefined) => unknown
 }
+
+/** Scoped default options inherited by descendant `BrComboBox` instances via `BrComboBox.Default`. */
+export type BrComboBoxDefaultOptions = Pick<
+	BrComboBoxOptions<string>,
+	| 'style'
+	| 'variant'
+	| 'size'
+	| 'placeholder'
+	| 'disabled'
+	| 'required'
+	| 'searchable'
+	| 'searchPlaceholder'
+	| 'emptyText'
+	| 'position'
+	| 'gap'
+	| 'ariaDescribedBy'
+	| 'ariaInvalid'
+>
+
+const _comboBoxDefault = createDefaultScope<BrComboBoxDefaultOptions>(
+	'br:combobox:default'
+)
+const _comboBoxItemDefault = createDefaultScope<BrComboBoxItemDefaultOptions>(
+	'br:combobox-item:default'
+)
+const _comboBoxGroupDefault = createDefaultScope<BrComboBoxGroupDefaultOptions>(
+	'br:combobox-group:default'
+)
 
 type _InitialFocusMode = 'selected-or-first' | 'selected-or-last' | 'first' | 'last'
 type _MoveDirection = 'next' | 'prev' | 'first' | 'last' | 'page-up' | 'page-down'
@@ -211,6 +254,7 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 	#ref_content    ?: HTMLSpanElement
 	#ref_check      ?: BrIcon
 	#options         : BrComboBoxItemOptions<T>
+	#resolvedOptions?: BrComboBoxItemOptions<T>
 	#children        : BrComboBoxChildren
 	#ref_children    : BrComponent<any>[] = []
 	#subscribers     : (() => void)[] = []
@@ -222,7 +266,7 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 
 	/** Creates an option item displaying `children` and bound to `options.value`. */
 	constructor(children: BrComboBoxChildren, options: BrComboBoxItemOptions<T>) {
-		super(() => document.createElement('button'), options)
+		super(() => document.createElement('button'), options, _comboBoxItemDefault.key)
 		this.#children = children
 		this.#options = options
 		this.#autoId = `br-combobox-item-${++_nextId}`
@@ -282,7 +326,8 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 
 	/** Whether this option item is disabled. */
 	public get disabled(): boolean {
-		const raw = this.#options.disabled
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt.disabled
 		return (raw instanceof State ? raw.value : raw) ?? false
 	}
 
@@ -318,7 +363,8 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 	}
 
 	#onCreate(ref: HTMLButtonElement): void {
-		const opt = this.#options
+		const opt = _comboBoxItemDefault.resolve(this.#options)!
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		ref.classList.add(BrButton.Classes.Button)
 		ref.setAttribute(BrButton.Attributes.Size, BrButton.Size.Small)
@@ -331,7 +377,7 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 		this.#ref_content = content
 
 		const check = new BrIcon(Check)
-		const checkEl = check.element()
+		const checkEl = withoutDefaults(() => check.element())
 		checkEl.setAttribute('aria-hidden', 'true')
 		this.#ref_check = check
 
@@ -398,6 +444,7 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 
 		_itemOwner.delete(this)
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#ref_content = undefined
 		this.#ref_check = undefined
 
@@ -470,6 +517,9 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 		this.#notifyOwner()
 	}
 
+	/** Scoped default provider propagating `BrComboBoxItemDefaultOptions` to descendant `BrComboBoxItem` components. */
+	static Default = _comboBoxItemDefault.Default
+
 	/** Attribute names managed by `BrComboBoxItem`. */
 	static Attributes = {
 		Active: 'br:active',
@@ -503,7 +553,7 @@ export class BrComboBoxGroup extends BrComponent<HTMLDivElement> {
 		children: BrComboBoxChildren,
 		options?: BrComboBoxGroupOptions
 	) {
-		super(() => document.createElement('div'), options)
+		super(() => document.createElement('div'), options, _comboBoxGroupDefault.key)
 		this.#label = label
 		this.#children = children
 		this.#options = options
@@ -625,6 +675,9 @@ export class BrComboBoxGroup extends BrComponent<HTMLDivElement> {
 
 		renderChildren(this.#ref_body, this.#ref_children)
 	}
+
+	/** Scoped default provider propagating `BrComboBoxGroupDefaultOptions` to descendant `BrComboBoxGroup` components. */
+	static Default = _comboBoxGroupDefault.Default
 }
 
 /**
@@ -645,6 +698,8 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 	#ref_search_input      ?: BrInput
 	#popover               ?: BrPopover
 	#options               ?: BrComboBoxOptions<T>
+	#resolvedOptions       ?: BrComboBoxOptions<T>
+	#capturedDefaults      ?: DefaultsMap
 	#children               : BrComboBoxChildren
 	#ref_children           : BrComponent<any>[] = []
 	#ref_leading            : BrComponent<any>[] = []
@@ -671,7 +726,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 
 	/** Creates a single-select combobox wrapping option `children` and optional options. */
 	constructor(children: BrComboBoxChildren, options?: BrComboBoxOptions<T>) {
-		super(() => document.createElement('div'), options)
+		super(() => document.createElement('div'), options, _comboBoxDefault.key)
 		this.#children = children
 		this.#options = options
 		this.#listboxId = `br-combobox-listbox-${++_nextId}`
@@ -778,13 +833,15 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 
 	/** Whether the combobox control is disabled. */
 	public get disabled(): boolean {
-		const raw = this.#options?.disabled
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.disabled
 		return (raw instanceof State ? raw.value : raw) ?? false
 	}
 
 	/** Whether the popover displays the search `BrInput`. */
 	public get searchable(): boolean {
-		const raw = this.#options?.searchable
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = opt?.searchable
 		return (raw instanceof State ? raw.value : raw) ?? false
 	}
 
@@ -869,7 +926,10 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 	}
 
 	#onCreate(ref: HTMLDivElement): void {
-		const opt = this.#options
+		const capturedDefaults = currentDefaultsMap()
+		const opt = _comboBoxDefault.resolve(this.#options)
+		this.#capturedDefaults = capturedDefaults
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		ref.classList.add(BrComboBox.Classes.ComboBox)
 
@@ -886,7 +946,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 		this.#ref_value = valueEl
 
 		const chevron = new BrIcon(ArrowKeyboardDown)
-		const chevronEl = chevron.element()
+		const chevronEl = withoutDefaults(() => chevron.element())
 		chevronEl.setAttribute('aria-hidden', 'true')
 		this.#ref_chevron = chevron
 
@@ -916,7 +976,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 				listboxEl.setAttribute('id', this.#listboxId)
 				listboxEl.setAttribute('role', 'listbox')
 				_listboxByElement.set(listboxEl, this)
-				this.#updateListbox()
+				withDefaultsMap(capturedDefaults, () => this.#updateListbox())
 			},
 			onRemove: (listboxEl) => {
 				_listboxByElement.delete(listboxEl)
@@ -990,7 +1050,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 			() => this.#updateListbox()
 		)
 
-		const popoverEl = popover.element()
+		const popoverEl = withoutDefaults(() => popover.element())
 
 		ref.replaceChildren(trigger, popoverEl)
 
@@ -1198,6 +1258,8 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 
 		this.#popover = undefined
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
+		this.#capturedDefaults = undefined
 		this.#ref_trigger = undefined
 		this.#ref_leading_el = undefined
 		this.#ref_value = undefined
@@ -1226,7 +1288,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 	}
 
 	#buildSearchHeader(): BrComponent<HTMLDivElement> {
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 		const queryState = this.#queryState!
 		const searchPlaceholder = opt?.searchPlaceholder instanceof State
 			? State.merge(() => (
@@ -1388,7 +1450,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 
 		const variantOpt = opt?.variant
 		const rawVariant = variantOpt instanceof State ? variantOpt.value : variantOpt
@@ -1527,11 +1589,14 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 
 		if (selected && this.#options?.renderSelected) {
 			valueEl.removeAttribute(BrComboBox.Attributes.Placeholder)
-			this.#selectedGroup = mountSlotGroup(
-				this.#options.renderSelected(selected),
-				() => this.#syncSelectedNodes()
-			)
-			this.#syncSelectedNodes()
+			const defaults = this.#capturedDefaults ?? currentDefaultsMap()
+			this.#selectedGroup = withDefaultsMap(defaults, () => (
+				mountSlotGroup(
+					this.#options!.renderSelected!(selected),
+					() => this.#syncSelectedNodes()
+				)
+			))
+			withDefaultsMap(defaults, () => this.#syncSelectedNodes())
 			return
 		}
 
@@ -1547,7 +1612,8 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 			return
 		}
 
-		const phOpt = this.#options?.placeholder
+		const opt = this.#resolvedOptions ?? this.#options
+		const phOpt = opt?.placeholder
 		const placeholder = (phOpt instanceof State ? phOpt.value : phOpt) ?? ''
 		valueEl.setAttribute(BrComboBox.Attributes.Placeholder, '')
 		valueEl.textContent = placeholder
@@ -2052,6 +2118,9 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 			return
 		}
 	}
+
+	/** Scoped default provider propagating `BrComboBoxDefaultOptions` to descendant `BrComboBox` components. */
+	static Default = _comboBoxDefault.Default
 
 	/** Attribute names managed by `BrComboBox`. */
 	static Attributes = {

@@ -2,6 +2,7 @@ import type { OptionalStateData, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
+import { createDefaultScope } from "./default"
 import { manageChildren, renderChildren } from "./_utils"
 import './radio-button.scss'
 
@@ -26,6 +27,16 @@ export type BrRadioButtonOptions = ComponentArgs<HTMLLabelElement> & {
 	ariaInvalid    ?: OptionalStateData<boolean>
 }
 
+/** Scoped default options inherited by descendant `BrRadioButton` instances via `BrRadioButton.Default`. */
+export type BrRadioButtonDefaultOptions = Pick<
+	BrRadioButtonOptions,
+	'style' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
+>
+
+const _radioButtonDefault = createDefaultScope<BrRadioButtonDefaultOptions>(
+	'br:radio-button:default'
+)
+
 /**
  * Reactive radio button `<label>` component wrapping `<input type="radio" name="...">`
  * and a CSS-styled indicator circle, with same-group mutual exclusion.
@@ -36,6 +47,7 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 	#ref_circle     ?: HTMLSpanElement
 	#ref_label      ?: HTMLSpanElement
 	#options         : BrRadioButtonOptions
+	#resolvedOptions?: BrRadioButtonOptions
 	#children        : _Children
 	#ref_children    : BrComponent<any>[] = []
 	#subscribers     : (() => void)[] = []
@@ -44,7 +56,7 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 
 	/** Creates a radio button with label `children` and required `BrRadioButtonOptions` (`name`). */
 	constructor(children: _Children, options: BrRadioButtonOptions) {
-		super(() => document.createElement('label'), options)
+		super(() => document.createElement('label'), options, _radioButtonDefault.key)
 		this.#children = children
 		this.#options = options
 		this.#resolveName()
@@ -165,7 +177,8 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 	}
 
 	#onCreate(ref: HTMLLabelElement): void {
-		const opt = this.#options
+		const opt = _radioButtonDefault.resolve(this.#options)!
+		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrRadioButton.Classes.RadioButton)
 
@@ -260,6 +273,7 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 	#onRemove(): void {
 		_activeRadioButtons.delete(this)
 		this.#ref = undefined
+		this.#resolvedOptions = undefined
 		this.#ref_input = undefined
 		this.#ref_circle = undefined
 		this.#ref_label = undefined
@@ -287,7 +301,7 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 			return
 		}
 
-		const opt = this.#options
+		const opt = this.#resolvedOptions ?? this.#options
 		const name = this.#resolveName()
 		input.setAttribute('name', name)
 		input.name = name
@@ -359,6 +373,9 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 
 		renderChildren(this.#ref_label, this.#ref_children)
 	}
+
+	/** Scoped default provider propagating `BrRadioButtonDefaultOptions` to descendant `BrRadioButton` components. */
+	static Default = _radioButtonDefault.Default
 
 	/** CSS class names applied by `BrRadioButton`. */
 	static Classes = {

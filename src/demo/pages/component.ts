@@ -222,7 +222,7 @@ export const componentPage: DemoPage = {
 			description: 'Registers an additional teardown hook and returns an unsubscribe callback.',
 		},
 	],
-	related: ['state', 'fragment', 'theming', 'button'],
+	related: ['state', 'default', 'fragment', 'theming', 'button'],
 	render: () => {
 		const mounted = new State(true)
 		const highlighted = new State(true)

@@ -3,9 +3,165 @@ import { State, type OptionalStateData } from "../utils/state"
 type _CSSProperty = string
 type _CSSValue = string
 
+/** Map of CSS property names to static or `State`-wrapped string values. */
+export type StyleRecord = Record<_CSSProperty, OptionalStateData<_CSSValue>>
+
+/** Static or reactive inline style map accepted by `ComponentArgs.style` and `.Default`. */
+export type StyleOption = OptionalStateData<StyleRecord>
+
+/** Immutable snapshot of active scoped default option records keyed by scope symbol. */
+export type DefaultsMap = ReadonlyMap<symbol, Record<string, unknown>>
+
+const _EMPTY_DEFAULTS: DefaultsMap = new Map()
+const _defaultsStack: DefaultsMap[] = []
+const _defaultTransformers = new WeakMap<
+	BrComponent<any>,
+	(parent: DefaultsMap) => DefaultsMap
+>()
+
+/** Returns the currently active `DefaultsMap` during component mounting and updates. */
+export function currentDefaultsMap(): DefaultsMap {
+	return _defaultsStack[_defaultsStack.length - 1] ?? _EMPTY_DEFAULTS
+}
+
+/** Runs `fn` with `map` pushed as the active `DefaultsMap`. */
+export function withDefaultsMap<R>(map: DefaultsMap, fn: () => R): R {
+	_defaultsStack.push(map)
+	try {
+		return fn()
+	}
+	finally {
+		_defaultsStack.pop()
+	}
+}
+
+/** Runs `fn` with an empty `DefaultsMap` so internal widget chrome ignores outer defaults. */
+export function withoutDefaults<R>(fn: () => R): R {
+	return withDefaultsMap(_EMPTY_DEFAULTS, fn)
+}
+
+/** Registers a `DefaultsMap` transformer applied to children mounted inside `component`. */
+export function setComponentDefaultsTransformer(
+	component: BrComponent<any>,
+	transform: (parent: DefaultsMap) => DefaultsMap
+): void {
+	_defaultTransformers.set(component, transform)
+}
+
+function _mergeStyleRecords(base: StyleRecord, override: StyleRecord): StyleRecord {
+	const merged: StyleRecord = { ...base }
+	for (const [key, overVal] of Object.entries(override)) {
+		if (overVal === undefined) {
+			continue
+		}
+
+		const baseVal = base[key]
+		if (overVal instanceof State && baseVal !== undefined) {
+			merged[key] = State.merge<_CSSValue | undefined>(() => {
+				const ov = overVal.value
+				if (ov !== undefined) {
+					return ov
+				}
+
+				return baseVal instanceof State ? baseVal.value : baseVal
+			})
+		}
+		else {
+			merged[key] = overVal
+		}
+	}
+
+	return merged
+}
+
+/**
+ * Merges an inherited default `style` option with an explicit `override` `style` option,
+ * preserving per-property reactivity and falling back to `base` when an override unsets.
+ */
+export function mergeStyleOptions(
+	base: StyleOption | undefined,
+	override: StyleOption | undefined
+): StyleOption | undefined {
+	if (base === undefined) {
+		return override
+	}
+
+	if (override === undefined) {
+		return base
+	}
+
+	if (base instanceof State || override instanceof State) {
+		return State.merge<StyleRecord | undefined>(() => {
+			const b = base instanceof State ? base.value : base
+			const o = override instanceof State ? override.value : override
+			if (b === undefined) {
+				return o
+			}
+
+			if (o === undefined) {
+				return b
+			}
+
+			return _mergeStyleRecords(b, o)
+		})
+	}
+
+	return _mergeStyleRecords(base, override)
+}
+
+/**
+ * Merges inherited `base` default options with `override` options.
+ * Defined `override` properties win; `State` overrides fall back to `base` when `undefined`;
+ * `style` records merge per CSS property.
+ */
+export function mergeDefaultOptions<T extends Record<string, unknown>>(
+	base: Record<string, unknown> | undefined,
+	override: T | undefined
+): T | undefined {
+	if (!base) {
+		return override
+	}
+
+	if (!override) {
+		return { ...base } as T
+	}
+
+	const merged: Record<string, unknown> = { ...base }
+	for (const [key, overVal] of Object.entries(override)) {
+		if (key === 'style' || overVal === undefined) {
+			continue
+		}
+
+		const baseVal = base[key]
+		if (overVal instanceof State && baseVal !== undefined) {
+			merged[key] = State.merge(() => {
+				const ov = overVal.value
+				if (ov !== undefined) {
+					return ov
+				}
+
+				return baseVal instanceof State ? baseVal.value : baseVal
+			})
+		}
+		else {
+			merged[key] = overVal
+		}
+	}
+
+	const style = mergeStyleOptions(
+		base.style as StyleOption | undefined,
+		override.style as StyleOption | undefined
+	)
+	if (style !== undefined) {
+		merged.style = style
+	}
+
+	return merged as T
+}
+
 /** Base configuration options for `BrComponent`, supporting reactive inline styles, auto-tracked effects, lifecycle hooks, and DOM event listeners. */
 export type ComponentArgs<T extends Element | Text | Comment | DocumentFragment = Element> = {
-	style?: OptionalStateData<Record<_CSSProperty, OptionalStateData<_CSSValue>>>
+	style?: StyleOption
 	effect?: (ref: T) => unknown
 	onCreate?: (ref: T) => unknown
 	onRemove?: (ref: T) => unknown
@@ -23,6 +179,7 @@ export type ComponentArgs<T extends Element | Text | Comment | DocumentFragment 
 export class BrComponent<T extends Element | Text | Comment | DocumentFragment = Element> {
 	#element: () => T
 	#args: ComponentArgs<T> | undefined
+	#defaultKey: symbol | undefined
 	#ref: T | undefined
 	#existedStyles = new Set<_CSSProperty>()
 	#onCreateListeners = new Set<(v: T) => unknown>()
@@ -31,9 +188,10 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 	#styleSubscribers = new Map<_CSSProperty, () => unknown>()
 
 	/** Creates a component wrapping a lazy DOM node `element` factory and optional `ComponentArgs`. */
-	constructor(element: () => T, args?: ComponentArgs<T>) {
+	constructor(element: () => T, args?: ComponentArgs<T>, defaultKey?: symbol) {
 		this.#element = element
 		this.#args = args
+		this.#defaultKey = defaultKey
 		if (args?.onCreate) {
 			this.onCreate((ref) => args.onCreate!(ref))
 		}
@@ -43,7 +201,7 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 		}
 	}
 
-	#updateStyle(style: Record<_CSSProperty, OptionalStateData<_CSSValue>>) {
+	#updateStyle(style: StyleRecord) {
 		for (const [key, value] of Object.entries(style)) {
 			if (value instanceof State) {
 				const sb = value.subscribe(v => {
@@ -88,20 +246,30 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 			return this.#ref
 		}
 
-		this.#ref = this.#element()
+		const parentDefaults = currentDefaultsMap()
+		const transform = _defaultTransformers.get(this)
+		const childDefaults = transform ? transform(parentDefaults) : parentDefaults
+
+		this.#ref = withDefaultsMap(parentDefaults, () => this.#element())
 
 		if (this.#ref instanceof Element) {
-			const style = this.#args?.style
+			const scopedDefaults = this.#defaultKey
+				? parentDefaults.get(this.#defaultKey)
+				: undefined
+			const style = mergeStyleOptions(
+				scopedDefaults?.style as StyleOption | undefined,
+				this.#args?.style
+			)
 			if (style instanceof State) {
-				const sb = style.subscribe((style) => {
+				const sb = style.subscribe((nextStyle) => {
 					this.#existedStyles.forEach(key =>
 						(this.#ref as HTMLElement)?.style?.removeProperty(key)
 					)
 					this.#styleSubscribers.forEach((fn) => fn())
 					this.#existedStyles.clear()
 					this.#styleSubscribers.clear()
-					if (style !== undefined) {
-						this.#updateStyle(style)
+					if (nextStyle !== undefined) {
+						this.#updateStyle(nextStyle)
 					}
 				}, true)
 				this.#cleanups.push(sb)
@@ -120,14 +288,18 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 			}
 		}
 
-		for (const listener of this.#onCreateListeners) {
-			listener(this.#ref)
-		}
+		withDefaultsMap(childDefaults, () => {
+			for (const listener of this.#onCreateListeners) {
+				listener(this.#ref!)
+			}
+		})
 
 		if (this.#args?.effect) {
 			const ref = this.#ref
 			const effect = this.#args.effect
-			this.#cleanups.push(State.effect(() => effect(ref)))
+			this.#cleanups.push(
+				State.effect(() => withDefaultsMap(childDefaults, () => effect(ref)))
+			)
 		}
 
 		return this.#ref

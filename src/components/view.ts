@@ -18,7 +18,7 @@ import {
 	popActiveRouter,
 	pushActiveRouter,
 } from "../router/router"
-import { BrComponent } from "./component"
+import { BrComponent, currentDefaultsMap, withDefaultsMap } from "./component"
 import {
 	clearRange,
 	collectSlotNodes,
@@ -190,13 +190,14 @@ export class BrView extends BrComponent<DocumentFragment> {
 	}
 
 	#onCreate(ref: DocumentFragment): void {
+		const capturedDefaults = currentDefaultsMap()
 		this.#start = document.createComment(this.#label)
 		this.#end = document.createComment(`/${this.#label}`)
 		ref.append(this.#start, this.#end)
 		this.#mounted = true
 
 		const router = this.#routerOption ?? _BrRouter.default
-		const resync = () => this.#sync(router)
+		const resync = () => withDefaultsMap(capturedDefaults, () => this.#sync(router))
 
 		this.#subscribers.push(router.location.subscribe(resync))
 		if (this.mediaState) {
@@ -207,7 +208,7 @@ export class BrView extends BrComponent<DocumentFragment> {
 			this.#subscribers.push(this.whenState.subscribe(resync))
 		}
 
-		this.#sync(router)
+		resync()
 	}
 
 	#onRemove(): void {
