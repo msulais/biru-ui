@@ -195,7 +195,9 @@ export const linkButtonPage: DemoPage = {
 			}, [new BrText(s.label)])
 		})
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [preview],
 				status: [
@@ -221,8 +223,6 @@ export const linkButtonPage: DemoPage = {
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

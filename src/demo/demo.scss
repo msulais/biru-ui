@@ -606,7 +606,6 @@ aside[data-demo="toc"] {
 		flex-direction: column;
 		gap: 0.5rem;
 		max-height: calc(100dvh - 4rem);
-		overflow: auto;
 		padding-left: 1rem;
 		position: sticky;
 		top: 2rem;
@@ -634,6 +633,7 @@ nav[data-demo="toc-list"] {
 		padding: 0.25rem 0.5rem;
 		text-align: left;
 		width: 100%;
+
 
 		&[aria-current="location"] {
 			background-color: rgba(var(--g-color-accent), 0.12);

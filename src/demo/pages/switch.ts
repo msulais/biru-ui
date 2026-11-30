@@ -139,7 +139,9 @@ export const switchPage: DemoPage = {
 		const telemetry = new State(false)
 		const compact = new State(false)
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [mainSwitch],
 				status: [
@@ -164,14 +166,15 @@ export const switchPage: DemoPage = {
 					controlField('Imperative API', [
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => mainSwitch.toggle() },
 						}, [new BrText('mainSwitch.toggle()')]),
 					]),
 				],
 			}),
 			sectionBlock('Preferences Panel Example', [
-				el('div', [
+				el('div', {
+					attrs: { 'data-demo': 'stack-tight' },
+				}, [
 					new BrSwitch({
 						name: 'demo-pref-autosave',
 						checked: autoSave,
@@ -184,12 +187,8 @@ export const switchPage: DemoPage = {
 						name: 'demo-pref-compact',
 						checked: compact,
 					}, [new BrText('Compact density')]),
-				], {
-					attrs: { 'data-demo': 'stack-tight' },
-				}),
+				]),
 			]),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

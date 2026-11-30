@@ -183,13 +183,17 @@ export const checkboxPage: DemoPage = {
 			}
 		})
 
-		const groupDemo = el('div', [
+		const groupDemo = el('div', {
+			attrs: { 'data-demo': 'stack-tight' },
+		}, [
 			new BrCheckBox({
 				name: 'demo-group-all',
 				checked: parentChecked,
 				indeterminate: parentIndet,
 			}, [new BrText('Select all notifications')]),
-			el('div', [
+			el('div', {
+				attrs: { 'data-demo': 'nested-list' },
+			}, [
 				new BrCheckBox({
 					name: 'demo-group-email',
 					checked: itemA,
@@ -202,14 +206,12 @@ export const checkboxPage: DemoPage = {
 					name: 'demo-group-security',
 					checked: itemC,
 				}, [new BrText('Security notices')]),
-			], {
-				attrs: { 'data-demo': 'nested-list' },
-			}),
-		], {
-			attrs: { 'data-demo': 'stack-tight' },
-		})
+			]),
+		])
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [mainBox],
 				status: [
@@ -238,7 +240,6 @@ export const checkboxPage: DemoPage = {
 					controlField('Imperative API', [
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => mainBox.toggle() },
 						}, [new BrText('mainBox.toggle()')]),
 					]),
@@ -246,8 +247,6 @@ export const checkboxPage: DemoPage = {
 			}),
 			sectionBlock('Parent / Child Indeterminate Group', [groupDemo],
 				'Parent checkbox reflects partial selection automatically using State.batch().'),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

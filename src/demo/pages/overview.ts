@@ -97,22 +97,26 @@ export function createOverviewPage(
 			const sections = COMPONENT_CATEGORIES.map(cat => {
 				const items = pages.filter(p => p.category === cat)
 				const cards = items.map(page => (
-					el('article', [
-						el('div', [
+					el('article', {
+						attrs: { 'data-demo': 'overview-card' },
+					}, [
+						el('div', {
+							attrs: { 'data-demo': 'card-head' },
+						}, [
 							new BrIcon(page.icon),
-							el('div', [
+							el('div', {
+								attrs: { 'data-demo': 'card-title' },
+							}, [
 								new BrHeading({
 									level: BrHeading.Level.H5,
 								}, [new BrText(page.title)]),
 								...(page.subtitle ? [codeTag(page.subtitle)] : []),
-							], {
-								attrs: { 'data-demo': 'card-title' },
-							}),
-						], {
-							attrs: { 'data-demo': 'card-head' },
-						}),
+							]),
+						]),
 						new BrParagraph({}, [new BrText(page.description)]),
-						el('div', [
+						el('div', {
+							attrs: { 'data-demo': 'card-actions' },
+						}, [
 							new BrLinkButton({
 								router,
 								href: `/${page.id}`,
@@ -122,31 +126,33 @@ export function createOverviewPage(
 								new BrText('Explore'),
 								new BrIcon(ChevronRight),
 							]),
-						], {
-							attrs: { 'data-demo': 'card-actions' },
-						}),
-					], {
-						attrs: { 'data-demo': 'overview-card' },
-					})
+						]),
+					])
 				))
 
 				return sectionBlock(cat, [
-					el('div', cards, { attrs: { 'data-demo': 'overview-grid' } }),
+					el('div', { attrs: { 'data-demo': 'overview-grid' } }, cards),
 				])
 			})
 
-			return el('div', [
-				el('div', [
-					el('div', [
+			return el('div', {
+				attrs: { 'data-demo': 'stack' },
+			}, [
+				el('div', {
+					attrs: { 'data-demo': 'stack-tight' },
+				}, [
+					el('div', {
+						attrs: { 'data-demo': 'pill-row' },
+					}, [
 						codeTag(`${pages.length} Documented Modules`),
 						codeTag('State / Effect / Batch'),
 						codeTag('BrFragment / BrIf / BrFor'),
 						codeTag('BrRouter / BrView / BrViews'),
 						codeTag('Light / Dark / System'),
-					], {
-						attrs: { 'data-demo': 'pill-row' },
-					}),
-					el('div', [
+					]),
+					el('div', {
+						attrs: { 'data-demo': 'row-wrap' },
+					}, [
 						new BrLinkButton({
 							router,
 							href: '/getting-started',
@@ -173,16 +179,10 @@ export function createOverviewPage(
 						}, [
 							new BrText('Theming & Tokens'),
 						]),
-					], {
-						attrs: { 'data-demo': 'row-wrap' },
-					}),
-				], {
-					attrs: { 'data-demo': 'stack-tight' },
-				}),
+					]),
+				]),
 				...sections,
-			], {
-				attrs: { 'data-demo': 'stack' },
-			})
+			])
 		},
 	}
 }

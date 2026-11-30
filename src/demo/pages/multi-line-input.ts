@@ -360,12 +360,10 @@ export const multiLineInputPage: DemoPage = {
 			placeholder: 'Write a message...',
 			leading: new BrButton({
 				variant: [BrButton.Variant.Icon],
-				size: BrButton.Size.Small,
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Attach item'),
 			}, [new BrIcon(AddCircle)]),
 			trailing: new BrButton({
 				variant: [BrButton.Variant.Icon, BrButton.Variant.Filled],
-				size: BrButton.Size.Small,
 				disabled: State.computed(() => draft.value.trim() === ''),
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Send message'),
 				events: { click: sendMessage },
@@ -376,7 +374,9 @@ export const multiLineInputPage: DemoPage = {
 			},
 		})
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [previewTextarea],
 				status: [
@@ -437,8 +437,6 @@ export const multiLineInputPage: DemoPage = {
 					))),
 				]),
 			], 'Single-line auto-growing composer (lines: 1, maxLines: 6) with bottom-aligned action buttons.'),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

@@ -204,7 +204,12 @@ export const dialogPage: DemoPage = {
 		roleDialog.subscribe(v => v && role.set(BrDialog.Role.Dialog))
 		roleAlert.subscribe(v => v && role.set(BrDialog.Role.AlertDialog))
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+			onRemove: () => {
+				dialog.remove()
+			},
+		}, [
 			playground({
 				preview: [
 					new BrButton({
@@ -254,11 +259,6 @@ export const dialogPage: DemoPage = {
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-			onRemove: () => {
-				dialog.remove()
-			},
-		})
+		])
 	},
 }

@@ -134,17 +134,28 @@ export const headingPage: DemoPage = {
 		})
 
 		const scaleRows = LEVELS.map(item => (
-			el('div', [
+			el('div', {
+				attrs: { 'data-demo': 'scale-row' },
+			}, [
 				codeTag(`${item.label} (${item.token})`),
 				new BrHeading({
 					level: item.level,
 				}, [new BrText(`Biru UI ${item.label} Sample`)]),
-			], {
-				attrs: { 'data-demo': 'scale-row' },
-			})
+			])
 		))
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+			onCreate: () => {
+				unsub = activeLevel.subscribe(lvl => {
+					headingSlot.set(makeHeading(lvl))
+				})
+			},
+			onRemove: () => {
+				unsub?.()
+				unsub = undefined
+			},
+		}, [
 			playground({
 				preview: [headingSlot],
 				status: [
@@ -160,19 +171,8 @@ export const headingPage: DemoPage = {
 				],
 			}),
 			sectionBlock('Typography Scale', [
-				el('div', scaleRows, { attrs: { 'data-demo': 'scale-list' } }),
+				el('div', { attrs: { 'data-demo': 'scale-list' } }, scaleRows),
 			], 'All six semantic levels from BrHeading.Level.H1 to BrHeading.Level.H6.'),
-		], {
-			attrs: { 'data-demo': 'stack' },
-			onCreate: () => {
-				unsub = activeLevel.subscribe(lvl => {
-					headingSlot.set(makeHeading(lvl))
-				})
-			},
-			onRemove: () => {
-				unsub?.()
-				unsub = undefined
-			},
-		})
+		])
 	},
 }

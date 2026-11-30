@@ -166,11 +166,11 @@ describe("BrView (standalone)", () => {
 		}, (ctx) => {
 			nonKeyedBuilds++
 			return [
-				el("span", [new BrText(State.computed(() => `U:${ctx.params.value.id}`))], {
+				el("span", {
 					onRemove: () => {
 						nonKeyedRemoves++
 					},
-				}),
+				}, [new BrText(State.computed(() => `U:${ctx.params.value.id}`))]),
 			]
 		})
 
@@ -182,11 +182,11 @@ describe("BrView (standalone)", () => {
 		}, (ctx) => {
 			keyedBuilds++
 			return [
-				el("em", [new BrText(ctx.params.value.id)], {
+				el("em", {
 					onRemove: () => {
 						keyedRemoves++
 					},
-				}),
+				}, [new BrText(ctx.params.value.id)]),
 			]
 		})
 
@@ -348,7 +348,11 @@ describe("BrViews (exclusive scored switch)", () => {
 			new BrView("/docs/*", {}, () => {
 				layoutMounts++
 				return [
-					el("section", [
+					el("section", {
+						onRemove: () => {
+							layoutRemoves++
+						},
+					}, [
 						new BrText("DocsShell["),
 						new BrViews({}, [
 							new BrView("/docs", {}, () => [new BrText("Intro")]),
@@ -356,11 +360,7 @@ describe("BrViews (exclusive scored switch)", () => {
 							new BrView("/docs/slider", {}, () => [new BrText("SliderDoc")]),
 						]),
 						new BrText("]"),
-					], {
-						onRemove: () => {
-							layoutRemoves++
-						},
-					}),
+					]),
 				]
 			}),
 			new BrView("/about", {}, () => [new BrText("About")]),

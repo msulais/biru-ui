@@ -161,20 +161,19 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 	const pages = createDemoPages(router)
 
-	const createBrand = () => el('div', [
+	const createBrand = () => el('div', {
+		attrs: { 'data-demo': 'brand' },
+	}, [
 		new BrIcon(Palette),
 		new BrHeading({ level: BrHeading.Level.H5 }, [new BrText('Biru UI')]),
 		codeTag('Docs'),
-	], {
-		attrs: { 'data-demo': 'brand' },
-	})
+	])
 
 	const createSearchBox = (idPrefix: string) => {
 		const input = new BrInput({
 			id: `${idPrefix}-docs-search`,
 			name: `${idPrefix}-docs-search`,
 			type: BrInput.Type.Search,
-			size: BrInput.Size.Small,
 			value: searchQuery,
 			placeholder: 'Search docs... (/)',
 			ariaLabel: 'Search documentation',
@@ -183,7 +182,6 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				searchQuery.value !== ''
 					? new BrButton({
 						variant: [BrButton.Variant.Icon],
-						size: BrButton.Size.Small,
 						onCreate: (ref) => ref.setAttribute('aria-label', 'Clear search'),
 						events: {
 							click: () => {
@@ -196,9 +194,9 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			)),
 		})
 
-		const box = el('div', [input], {
+		const box = el('div', {
 			attrs: { 'data-demo': 'sidebar-search' },
-		})
+		}, [input])
 
 		return { box, input }
 	}
@@ -210,18 +208,17 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 			if (matched.length === 0) {
 				return [
-					el('div', [
+					el('div', {
+						attrs: { 'data-demo': 'nav-empty' },
+					}, [
 						new BrParagraph({}, [
 							new BrText(`No docs match "${query.trim()}".`),
 						]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => searchQuery.set('') },
 						}, [new BrText('Clear search')]),
-					], {
-						attrs: { 'data-demo': 'nav-empty' },
-					}),
+					]),
 				]
 			}
 
@@ -253,33 +250,32 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 						])
 					))
 
-					return el('div', [
-						el('div', [new BrText(category)], {
-							attrs: { 'data-demo': 'nav-label' },
-						}),
-						el('div', links, {
-							attrs: { 'data-demo': 'nav-list' },
-						}),
-					], {
+					return el('div', {
 						attrs: { 'data-demo': 'nav-group' },
-					})
+					}, [
+						el('div', {
+							attrs: { 'data-demo': 'nav-label' },
+						}, [new BrText(category)]),
+						el('div', {
+							attrs: { 'data-demo': 'nav-list' },
+						}, links),
+					])
 				})
 				.filter((g): g is BrComponent<HTMLDivElement> => g !== undefined)
 		})
 
-		return el('nav', navChildren, {
+		return el('nav', {
 			attrs: {
 				'aria-label': 'Component navigation',
 				'data-demo': 'nav',
 			},
-		})
+		}, navChildren)
 	}
 
 	const createSidebarFooter = (idPrefix: string) => {
 		const themeButtons = THEME_MODES.map(mode => (
 			new BrButton({
 				variant: [BrButton.Variant.Outlined],
-				size: BrButton.Size.Small,
 				effect: (ref) => {
 					ref.setAttribute(
 						'aria-pressed',
@@ -292,28 +288,28 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			}, [new BrText(mode.label)])
 		))
 
-		return el('div', [
-			el('div', [
-				el('span', [new BrText('Theme')], {
+		return el('div', {
+			attrs: { 'data-demo': 'sidebar-footer' },
+		}, [
+			el('div', {
+				attrs: { 'data-demo': 'footer-block' },
+			}, [
+				el('span', {
 					attrs: { 'data-demo': 'footer-label' },
-				}),
-				el('div', themeButtons, {
+				}, [new BrText('Theme')]),
+				el('div', {
 					attrs: {
 						role: 'group',
 						'aria-label': 'Theme mode',
 						'data-demo': 'theme-group',
 					},
-				}),
-			], {
-				attrs: { 'data-demo': 'footer-block' },
-			}),
+				}, themeButtons),
+			]),
 			new BrSwitch({
 				name: `${idPrefix}-animations`,
 				checked: animationsEnabled,
 			}, [new BrText('Animations')]),
-		], {
-			attrs: { 'data-demo': 'sidebar-footer' },
-		})
+		])
 	}
 
 	const drawerSearch = createSearchBox('drawer')
@@ -325,7 +321,6 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			createBrand(),
 			new BrButton({
 				variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
-				size: BrButton.Size.Small,
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Close navigation'),
 				events: {
 					click: () => mobileDrawer.close(),
@@ -342,7 +337,6 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 	const menuButton = new BrButton({
 		variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
-		size: BrButton.Size.Medium,
 		onCreate: (ref) => ref.setAttribute('aria-label', 'Open navigation'),
 		effect: (ref) => {
 			ref.setAttribute('aria-expanded', drawerOpen.value ? 'true' : 'false')
@@ -362,25 +356,25 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		return found ? found.title : 'Not Found'
 	})
 
-	const topbar = el('header', [
+	const topbar = el('header', {
+		attrs: { 'data-demo': 'topbar' },
+	}, [
 		menuButton,
 		createBrand(),
 		codeTag(activePageTitle),
-	], {
-		attrs: { 'data-demo': 'topbar' },
-	})
+	])
 
 	const desktopSearch = createSearchBox('desktop')
-	const desktopSidebar = el('aside', [
-		el('div', [createBrand()], {
+	const desktopSidebar = el('aside', {
+		attrs: { 'data-demo': 'sidebar' },
+	}, [
+		el('div', {
 			attrs: { 'data-demo': 'sidebar-header' },
-		}),
+		}, [createBrand()]),
 		desktopSearch.box,
 		createNav(),
 		createSidebarFooter('desktop'),
-	], {
-		attrs: { 'data-demo': 'sidebar' },
-	})
+	])
 
 	const buildPageView = (page: DemoPage): BrComponent<any> => {
 		const index = pages.findIndex(p => p.id === page.id)
@@ -388,9 +382,9 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		const nextPage = index >= 0 && index < pages.length - 1 ? pages[index + 1] : undefined
 
 		const metaChildren: BrComponent<any>[] = [
-			el('span', [new BrText(page.category)], {
+			el('span', {
 				attrs: { 'data-demo': 'category-badge' },
-			}),
+			}, [new BrText(page.category)]),
 		]
 		if (page.subtitle) {
 			metaChildren.push(codeTag(page.subtitle))
@@ -398,13 +392,13 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 		const tocEntries: DemoTocEntry[] = []
 		const articleChildren: BrComponent<any>[] = [
-			el('header', [
-				el('div', metaChildren, { attrs: { 'data-demo': 'page-meta' } }),
+			el('header', {
+				attrs: { 'data-demo': 'page-header' },
+			}, [
+				el('div', { attrs: { 'data-demo': 'page-meta' } }, metaChildren),
 				new BrHeading({ level: BrHeading.Level.H1 }, [new BrText(page.title)]),
 				new BrParagraph({}, [new BrText(page.description)]),
-			], {
-				attrs: { 'data-demo': 'page-header' },
-			}),
+			]),
 		]
 
 		const addSection = <T extends HTMLElement>(
@@ -427,12 +421,12 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			addSection('api-summary', 'API Summary', apiSummaryCard(page.api, router, 'api-summary'))
 		}
 
-		const playgroundWrap = el('div', [page.render(router)], {
+		const playgroundWrap = el('div', {
 			attrs: {
 				id: 'playground',
 				'data-demo': 'playground-wrap',
 			},
-		})
+		}, [page.render(router)])
 		addSection(
 			'playground',
 			page.id === 'overview' ? 'Directory' : 'Interactive Demo',
@@ -538,14 +532,14 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		}
 
 		articleChildren.push(
-			el('footer', footerChildren, {
+			el('footer', {
 				attrs: { 'data-demo': 'page-footer' },
-			})
+			}, footerChildren)
 		)
 
-		const article = el('article', articleChildren, {
+		const article = el('article', {
 			attrs: { 'data-demo': 'page' },
-		})
+		}, articleChildren)
 
 		if (tocEntries.length <= 1) {
 			return article
@@ -555,7 +549,6 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		const tocItems = tocEntries.map(entry => (
 			new BrButton({
 				variant: [BrButton.Variant.Transparent],
-				size: BrButton.Size.Small,
 				effect: (ref) => {
 					if (activeTocId.value === entry.id) {
 						ref.setAttribute('aria-current', 'location')
@@ -576,25 +569,25 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			}, [new BrText(entry.title)])
 		))
 
-		const tocAside = el('aside', [
-			el('div', [new BrText('On this page')], {
-				attrs: { 'data-demo': 'toc-title' },
-			}),
-			el('nav', tocItems, {
-				attrs: {
-					'aria-label': 'On this page',
-					'data-demo': 'toc-list',
-				},
-			}),
-		], {
+		const tocAside = el('aside', {
 			attrs: {
 				'aria-label': 'On this page',
 				'data-demo': 'toc',
 			},
-		})
+		}, [
+			el('div', {
+				attrs: { 'data-demo': 'toc-title' },
+			}, [new BrText('On this page')]),
+			el('nav', {
+				attrs: {
+					'aria-label': 'On this page',
+					'data-demo': 'toc-list',
+				},
+			}, tocItems),
+		])
 
 		let observer: IntersectionObserver | undefined
-		return el('div', [article, tocAside], {
+		return el('div', {
 			attrs: { 'data-demo': 'page-layout' },
 			onCreate: () => {
 				if (typeof IntersectionObserver !== 'function') {
@@ -624,28 +617,30 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				observer?.disconnect()
 				observer = undefined
 			},
-		})
+		}, [article, tocAside])
 	}
 
 	const buildNotFoundView = (): BrComponent<HTMLElement> => (
-		el('article', [
-			el('header', [
-				el('div', [
-					el('span', [new BrText('Routing')], {
-						attrs: { 'data-demo': 'category-badge' },
-					}),
-					codeTag('404'),
-				], {
+		el('article', {
+			attrs: { 'data-demo': 'page' },
+		}, [
+			el('header', {
+				attrs: { 'data-demo': 'page-header' },
+			}, [
+				el('div', {
 					attrs: { 'data-demo': 'page-meta' },
-				}),
+				}, [
+					el('span', {
+						attrs: { 'data-demo': 'category-badge' },
+					}, [new BrText('Routing')]),
+					codeTag('404'),
+				]),
 				new BrHeading({ level: BrHeading.Level.H1 }, [new BrText('Page Not Found')]),
 				new BrParagraph({}, [
 					new BrText(State.computed(() => `No demo page matches "${router.pathname.value}".`)),
 				]),
-			], {
-				attrs: { 'data-demo': 'page-header' },
-			}),
-			el('div', [
+			]),
+			el('div', {}, [
 				new BrLinkButton({
 					router,
 					href: '/',
@@ -655,9 +650,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					new BrText('Back to Overview'),
 				]),
 			]),
-		], {
-			attrs: { 'data-demo': 'page' },
-		})
+		])
 	)
 
 	const pageViews = pages.map(page => (
@@ -676,17 +669,17 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	}, () => [buildNotFoundView()])
 
 	const mainViews = new BrViews({ router }, [...pageViews, notFoundView])
-	const mainHost = el('main', [mainViews], {
+	const mainHost = el('main', {
 		attrs: { 'data-demo': 'main' },
-	})
+	}, [mainViews])
 
-	const shell = el('div', [
+	const shell = el('div', {
+		className: 'demo:shell',
+	}, [
 		topbar,
 		desktopSidebar,
 		mainHost,
-	], {
-		className: 'demo:shell',
-	})
+	])
 
 	const isDesktop = createMediaQuery('(min-width: 48rem)')
 	let cleanups: (() => void)[] = []

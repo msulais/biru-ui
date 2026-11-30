@@ -112,7 +112,9 @@ export const textSpanPage: DemoPage = {
 			},
 		})
 
-		const comparison = el('div', [
+		const comparison = el('div', {
+			attrs: { 'data-demo': 'stack-tight' },
+		}, [
 			new BrParagraph({}, [
 				new BrText('BrText node: '),
 				new BrText(counterText),
@@ -121,23 +123,21 @@ export const textSpanPage: DemoPage = {
 				new BrText('BrSpan element: '),
 				spanPreview,
 			]),
-		], {
-			attrs: { 'data-demo': 'stack-tight' },
-		})
+		])
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [comparison],
 				controls: [
 					controlField('Reactive Value', [
 						new BrButton({
 							variant: [BrButton.Variant.Filled],
-							size: BrButton.Size.Small,
 							events: { click: () => count.set(v => v + 1) },
 						}, [new BrIcon(Add), new BrText('Increment')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => count.set(0) },
 						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
 					]),
@@ -167,8 +167,6 @@ export const textSpanPage: DemoPage = {
 					]),
 				]
 			),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

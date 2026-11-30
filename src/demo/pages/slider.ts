@@ -177,7 +177,9 @@ export const sliderPage: DemoPage = {
 			}, [new BrText(opt.label)])
 		})
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [slider],
 				status: [
@@ -196,12 +198,10 @@ export const sliderPage: DemoPage = {
 					controlField('Imperative Stepping', [
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => slider.stepDown() },
 						}, [new BrText('stepDown()')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => slider.stepUp() },
 						}, [new BrText('stepUp()')]),
 					]),
@@ -217,8 +217,6 @@ export const sliderPage: DemoPage = {
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

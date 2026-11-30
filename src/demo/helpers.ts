@@ -43,8 +43,8 @@ export type DemoElementOptions<K extends keyof HTMLElementTagNameMap> =
  */
 export function el<K extends keyof HTMLElementTagNameMap>(
 	tag: K,
+	options?: DemoElementOptions<K>,
 	children?: OptionalStateData<StateData<BrComponent<any>>[]>,
-	options?: DemoElementOptions<K>
 ): BrComponent<HTMLElementTagNameMap[K]> {
 	const refChildren: BrComponent<any>[] = []
 	const subscribers: (() => void)[] = []
@@ -125,7 +125,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 
 /** Creates an inline `<code>` badge component. */
 export function codeTag(text: StateData<string>): BrComponent<HTMLElement> {
-	return el('code', [new BrText(text)])
+	return el('code', {}, [new BrText(text)])
 }
 
 /** Creates a labeled `<fieldset>` group for interactive playground controls. */
@@ -133,12 +133,10 @@ export function controlField(
 	label: string,
 	controls: BrComponent<any>[]
 ): BrComponent<HTMLFieldSetElement> {
-	return el('fieldset', [
-		el('legend', [new BrText(label)]),
-		el('div', controls, { attrs: { 'data-demo': 'field-items' } }),
-	], {
-		attrs: { 'data-demo': 'field' },
-	})
+	return el('fieldset', {attrs: { 'data-demo': 'field' }}, [
+		el('legend', {}, [new BrText(label)]),
+		el('div', { attrs: { 'data-demo': 'field-items' } }, controls),
+	])
 }
 
 /** Renders an interactive playground card with preview stage, status bar, and controls. */
@@ -148,20 +146,20 @@ export function playground(opts: {
 	status  ?: BrComponent<any>[]
 }): BrComponent<HTMLElement> {
 	const items: BrComponent<any>[] = [
-		el('div', opts.preview, { attrs: { 'data-demo': 'stage' } }),
+		el('div', {attrs: { 'data-demo': 'stage' }}, opts.preview),
 	]
 
 	if (opts.status && opts.status.length > 0) {
-		items.push(el('div', opts.status, { attrs: { 'data-demo': 'status' } }))
+		items.push(el('div', { attrs: { 'data-demo': 'status' } }, opts.status))
 	}
 
 	if (opts.controls && opts.controls.length > 0) {
-		items.push(el('div', opts.controls, { attrs: { 'data-demo': 'controls' } }))
+		items.push(el('div', { attrs: { 'data-demo': 'controls' } }, opts.controls))
 	}
 
-	return el('section', items, {
+	return el('section', {
 		attrs: { 'data-demo': 'playground' },
-	})
+	}, items)
 }
 
 /** Converts section headings into clean anchor IDs. */
@@ -174,7 +172,7 @@ export function slugify(text: string): string {
 
 /** Creates an inline `<kbd>` keyboard key cap component. */
 export function kbd(key: string): BrComponent<HTMLElement> {
-	return el('kbd', [new BrText(key)])
+	return el('kbd', {}, [new BrText(key)])
 }
 
 /** Renders a titled content section with optional lead description and anchor `id`. */
@@ -197,7 +195,7 @@ export function sectionBlock(
 		'data-demo': 'section',
 		...(id ? { id } : {}),
 	}
-	return el('section', items, { attrs })
+	return el('section', { attrs }, items)
 }
 
 /** Options accepted by `optionsSection()` for customizing heading, anchor, and inheritance. */
@@ -215,31 +213,31 @@ export function optionsSection(
 	config?: OptionsSectionConfig
 ): BrComponent<HTMLElement> {
 	const rows = options.map(opt => (
-		el('tr', [
-			el('td', [codeTag(opt.name)]),
-			el('td', [codeTag(opt.type)]),
-			el('td', [
+		el('tr', {}, [
+			el('td', {}, [codeTag(opt.name)]),
+			el('td', {}, [codeTag(opt.type)]),
+			el('td', {}, [
 				opt.defaultValue !== undefined
 					? codeTag(opt.defaultValue)
 					: new BrText('—'),
 			]),
-			el('td', [new BrText(opt.description)]),
+			el('td', {}, [new BrText(opt.description)]),
 		])
 	))
 
-	const table = el('table', [
-		el('thead', [
-			el('tr', [
-				el('th', [new BrText('Option')], { attrs: { scope: 'col' } }),
-				el('th', [new BrText('Type')], { attrs: { scope: 'col' } }),
-				el('th', [new BrText('Default')], { attrs: { scope: 'col' } }),
-				el('th', [new BrText('Description')], { attrs: { scope: 'col' } }),
+	const table = el('table', {
+		attrs: { 'data-demo': 'options-table' },
+	}, [
+		el('thead', {}, [
+			el('tr', {}, [
+				el('th', { attrs: { scope: 'col' } }, [new BrText('Option')]),
+				el('th', { attrs: { scope: 'col' } }, [new BrText('Type')]),
+				el('th', { attrs: { scope: 'col' } }, [new BrText('Default')]),
+				el('th', { attrs: { scope: 'col' } }, [new BrText('Description')]),
 			]),
 		]),
-		el('tbody', rows),
-	], {
-		attrs: { 'data-demo': 'options-table' },
-	})
+		el('tbody', {}, rows),
+	])
 
 	const body: BrComponent<any>[] = []
 	if (config?.inherits) {
@@ -257,7 +255,7 @@ export function optionsSection(
 		)
 	}
 
-	body.push(el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }))
+	body.push(el('div', { attrs: { 'data-demo': 'table-wrap' } }, [table]))
 
 	const title = config?.title ?? 'Options'
 	return sectionBlock(title, body, config?.description, config?.id ?? slugify(title))
@@ -343,7 +341,6 @@ function _createCopyButton(source: string): {
 				? [BrButton.Variant.Tonal, BrButton.Variant.Colored]
 				: [BrButton.Variant.Outlined]
 		)),
-		size: BrButton.Size.Small,
 		events: {
 			click: handleCopy,
 		},
@@ -372,22 +369,22 @@ export function codeBlock(
 	const label = options?.title ?? options?.language ?? 'TypeScript'
 	const { button, cleanup } = _createCopyButton(source)
 
-	return el('div', [
-		el('div', [
-			el('span', [new BrText(label)], {
-				attrs: { 'data-demo': 'code-label' },
-			}),
-			button,
-		], {
-			attrs: { 'data-demo': 'code-header' },
-		}),
-		el('pre', [
-			el('code', [new BrText(source)]),
-		]),
-	], {
+	return el('div', {
 		attrs: { 'data-demo': 'code-block' },
 		onRemove: cleanup,
-	})
+	}, [
+		el('div', {
+			attrs: { 'data-demo': 'code-header' },
+		}, [
+			el('span', {
+				attrs: { 'data-demo': 'code-label' },
+			}, [new BrText(label)]),
+			button,
+		]),
+		el('pre', {}, [
+			el('code', {}, [new BrText(source)]),
+		]),
+	])
 }
 
 /** Renders the Implementation Example section for one or more code snippets. */
@@ -421,20 +418,20 @@ const CALLOUT_ICONS: Record<DemoCallout['variant'], string> = {
 
 /** Renders a documentation callout (`info`, `tip`, or `warning`) with icon and title. */
 export function calloutBox(callout: DemoCallout): BrComponent<HTMLElement> {
-	return el('aside', [
-		el('div', [
-			new BrIcon(CALLOUT_ICONS[callout.variant]),
-			el('strong', [new BrText(callout.title)]),
-		], {
-			attrs: { 'data-demo': 'callout-head' },
-		}),
-		new BrParagraph({}, [new BrText(callout.text)]),
-	], {
+	return el('aside', {
 		attrs: {
 			'data-demo': 'callout',
 			'data-variant': callout.variant,
 		},
-	})
+	}, [
+		el('div', {
+			attrs: { 'data-demo': 'callout-head' },
+		}, [
+			new BrIcon(CALLOUT_ICONS[callout.variant]),
+			el('strong', {}, [new BrText(callout.title)]),
+		]),
+		new BrParagraph({}, [new BrText(callout.text)]),
+	])
 }
 
 /** Renders a compact API summary card with import statement, signatures, and DOM anatomy. */
@@ -449,21 +446,21 @@ export function apiSummaryCard(
 	const { button, cleanup } = _createCopyButton(importLine)
 
 	const cardItems: BrComponent<any>[] = [
-		el('div', [
-			el('pre', [el('code', [new BrText(importLine)])]),
-			button,
-		], {
+		el('div', {
 			attrs: { 'data-demo': 'api-import' },
-		}),
+		}, [
+			el('pre', {}, [el('code', {}, [new BrText(importLine)])]),
+			button,
+		]),
 	]
 
 	if (api.signatures.length > 0) {
 		cardItems.push(
-			el('pre', [
-				el('code', [new BrText(api.signatures.join('\n'))]),
-			], {
+			el('pre', {
 				attrs: { 'data-demo': 'api-signatures' },
-			})
+			}, [
+				el('code', {}, [new BrText(api.signatures.join('\n'))]),
+			])
 		)
 	}
 
@@ -489,50 +486,50 @@ export function apiSummaryCard(
 
 	if (metaPairs.length > 0) {
 		const metaRows = metaPairs.map(([label, val]) => (
-			el('div', [
-				el('dt', [new BrText(label)]),
-				el('dd', [val]),
-			], {
+			el('div', {
 				attrs: { 'data-demo': 'api-meta-item' },
-			})
+			}, [
+				el('dt', {}, [new BrText(label)]),
+				el('dd', {}, [val]),
+			])
 		))
 		cardItems.push(
-			el('dl', metaRows, {
+			el('dl', {
 				attrs: { 'data-demo': 'api-meta' },
-			})
+			}, metaRows)
 		)
 	}
 
-	return el('section', [
-		el('div', cardItems, {
-			attrs: { 'data-demo': 'api-card' },
-			onRemove: cleanup,
-		}),
-	], {
+	return el('section', {
 		attrs: {
 			id,
 			'data-demo': 'section',
 		},
-	})
+	}, [
+		el('div', {
+			attrs: { 'data-demo': 'api-card' },
+			onRemove: cleanup,
+		}, cardItems),
+	])
 }
 
 function _buildDocTable(headers: string[], rows: string[][]): BrComponent<HTMLDivElement> {
-	const table = el('table', [
-		el('thead', [
-			el('tr', headers.map(h => (
-				el('th', [new BrText(h)], { attrs: { scope: 'col' } })
+	const table = el('table', {
+		attrs: { 'data-demo': 'doc-table' },
+	}, [
+		el('thead', {}, [
+			el('tr', {}, headers.map(h => (
+				el('th', { attrs: { scope: 'col' } }, [new BrText(h)])
 			))),
 		]),
-		el('tbody', rows.map(row => (
-			el('tr', row.map((cell, idx) => (
-				el('td', [idx === 0 ? codeTag(cell) : new BrText(cell)])
+		el('tbody', {}, rows.map(row => (
+			el('tr', {}, row.map((cell, idx) => (
+				el('td', {}, [idx === 0 ? codeTag(cell) : new BrText(cell)])
 			)))
 		))),
-	], {
-		attrs: { 'data-demo': 'doc-table' },
-	})
+	])
 
-	return el('div', [table], { attrs: { 'data-demo': 'table-wrap' } })
+	return el('div', { attrs: { 'data-demo': 'table-wrap' } }, [table])
 }
 
 /** Renders a structured guide section containing prose, bullets, callouts, tables, and code. */
@@ -548,10 +545,10 @@ export function guideSection(guide: DemoGuideSection): BrComponent<HTMLElement> 
 	if (guide.bullets && guide.bullets.length > 0) {
 		const listItems = guide.bullets.map(item => (
 			item.term
-				? el('li', [codeTag(item.term), new BrText(` — ${item.text}`)])
-				: el('li', [new BrText(item.text)])
+				? el('li', {}, [codeTag(item.term), new BrText(` — ${item.text}`)])
+				: el('li', {}, [new BrText(item.text)])
 		))
-		children.push(el('ul', listItems, { attrs: { 'data-demo': 'doc-list' } }))
+		children.push(el('ul', { attrs: { 'data-demo': 'doc-list' } }, listItems))
 	}
 
 	if (guide.callouts) {
@@ -591,37 +588,37 @@ export function methodsSection(
 		const memberChildren: BrComponent<any>[] = []
 		if (m.isStatic) {
 			memberChildren.push(
-				el('span', [new BrText('static')], {
+				el('span', {
 					attrs: { 'data-demo': 'static-badge' },
-				})
+				}, [new BrText('static')])
 			)
 		}
 		memberChildren.push(codeTag(m.signature))
 
-		return el('tr', [
-			el('td', [
-				el('div', memberChildren, { attrs: { 'data-demo': 'method-sig' } }),
+		return el('tr', {}, [
+			el('td', {}, [
+				el('div', { attrs: { 'data-demo': 'method-sig' } }, memberChildren),
 			]),
-			el('td', [m.returns ? codeTag(m.returns) : new BrText('—')]),
-			el('td', [new BrText(m.description)]),
+			el('td', {}, [m.returns ? codeTag(m.returns) : new BrText('—')]),
+			el('td', {}, [new BrText(m.description)]),
 		])
 	})
 
-	const table = el('table', [
-		el('thead', [
-			el('tr', [
-				el('th', [new BrText('Member')], { attrs: { scope: 'col' } }),
-				el('th', [new BrText('Returns')], { attrs: { scope: 'col' } }),
-				el('th', [new BrText('Description')], { attrs: { scope: 'col' } }),
+	const table = el('table', {
+		attrs: { 'data-demo': 'methods-table' },
+	}, [
+		el('thead', {}, [
+			el('tr', {}, [
+				el('th', { attrs: { scope: 'col' } }, [new BrText('Member')]),
+				el('th', { attrs: { scope: 'col' } }, [new BrText('Returns')]),
+				el('th', { attrs: { scope: 'col' } }, [new BrText('Description')]),
 			]),
 		]),
-		el('tbody', rows),
-	], {
-		attrs: { 'data-demo': 'methods-table' },
-	})
+		el('tbody', {}, rows),
+	])
 
 	return sectionBlock('Methods & Getters', [
-		el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }),
+		el('div', { attrs: { 'data-demo': 'table-wrap' } }, [table]),
 	], undefined, id)
 }
 
@@ -640,37 +637,37 @@ export function constantsSection(
 
 		const hasNotes = group.entries.some(e => e.note !== undefined)
 		const headerCells = [
-			el('th', [new BrText('Key')], { attrs: { scope: 'col' } }),
-			el('th', [new BrText('Value')], { attrs: { scope: 'col' } }),
+			el('th', { attrs: { scope: 'col' } }, [new BrText('Key')]),
+			el('th', { attrs: { scope: 'col' } }, [new BrText('Value')]),
 		]
 		if (hasNotes) {
-			headerCells.push(el('th', [new BrText('Note')], { attrs: { scope: 'col' } }))
+			headerCells.push(el('th', { attrs: { scope: 'col' } }, [new BrText('Note')]))
 		}
 
 		const rows = group.entries.map(entry => {
 			const cells = [
-				el('td', [codeTag(entry.key)]),
-				el('td', [codeTag(entry.value)]),
+				el('td', {}, [codeTag(entry.key)]),
+				el('td', {}, [codeTag(entry.value)]),
 			]
 			if (hasNotes) {
-				cells.push(el('td', [new BrText(entry.note ?? '—')]))
+				cells.push(el('td', {}, [new BrText(entry.note ?? '—')]))
 			}
-			return el('tr', cells)
+			return el('tr', {}, cells)
 		})
 
-		const table = el('table', [
-			el('thead', [el('tr', headerCells)]),
-			el('tbody', rows),
-		], {
+		const table = el('table', {
 			attrs: { 'data-demo': 'doc-table' },
-		})
+		}, [
+			el('thead', {}, [el('tr', {}, headerCells)]),
+			el('tbody', {}, rows),
+		])
 
-		cardBody.push(el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }))
-		return el('div', cardBody, { attrs: { 'data-demo': 'constant-card' } })
+		cardBody.push(el('div', { attrs: { 'data-demo': 'table-wrap' } }, [table]))
+		return el('div', { attrs: { 'data-demo': 'constant-card' } }, cardBody)
 	})
 
 	return sectionBlock('Static Constants & Tokens', [
-		el('div', cards, { attrs: { 'data-demo': 'constants-grid' } }),
+		el('div', { attrs: { 'data-demo': 'constants-grid' } }, cards),
 	], undefined, id)
 }
 
@@ -683,34 +680,34 @@ export function accessibilitySection(
 
 	if (a11y.aria && a11y.aria.length > 0) {
 		const rows = a11y.aria.map(item => (
-			el('tr', [
-				el('td', [codeTag(item.attr)]),
-				el('td', [new BrText(item.description)]),
+			el('tr', {}, [
+				el('td', {}, [codeTag(item.attr)]),
+				el('td', {}, [new BrText(item.description)]),
 			])
 		))
-		const table = el('table', [
-			el('thead', [
-				el('tr', [
-					el('th', [new BrText('Attribute / Role')], { attrs: { scope: 'col' } }),
-					el('th', [new BrText('Behavior')], { attrs: { scope: 'col' } }),
+		const table = el('table', {
+			attrs: { 'data-demo': 'doc-table' },
+		}, [
+			el('thead', {}, [
+				el('tr', {}, [
+					el('th', { attrs: { scope: 'col' } }, [new BrText('Attribute / Role')]),
+					el('th', { attrs: { scope: 'col' } }, [new BrText('Behavior')]),
 				]),
 			]),
-			el('tbody', rows),
-		], {
-			attrs: { 'data-demo': 'doc-table' },
-		})
-		children.push(el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }))
+			el('tbody', {}, rows),
+		])
+		children.push(el('div', { attrs: { 'data-demo': 'table-wrap' } }, [table]))
 	}
 
 	if (a11y.keyboard && a11y.keyboard.length > 0) {
 		const hasContext = a11y.keyboard.some(k => k.context !== undefined)
 		const headers = [
-			el('th', [new BrText('Key(s)')], { attrs: { scope: 'col' } }),
+			el('th', { attrs: { scope: 'col' } }, [new BrText('Key(s)')]),
 		]
 		if (hasContext) {
-			headers.push(el('th', [new BrText('Context')], { attrs: { scope: 'col' } }))
+			headers.push(el('th', { attrs: { scope: 'col' } }, [new BrText('Context')]))
 		}
-		headers.push(el('th', [new BrText('Action')], { attrs: { scope: 'col' } }))
+		headers.push(el('th', { attrs: { scope: 'col' } }, [new BrText('Action')]))
 
 		const rows = a11y.keyboard.map(item => {
 			const keyEls: BrComponent<any>[] = []
@@ -722,22 +719,22 @@ export function accessibilitySection(
 			})
 
 			const cells = [
-				el('td', [el('span', keyEls, { attrs: { 'data-demo': 'kbd-combo' } })]),
+				el('td', {}, [el('span', { attrs: { 'data-demo': 'kbd-combo' } }, keyEls)]),
 			]
 			if (hasContext) {
-				cells.push(el('td', [item.context ? codeTag(item.context) : new BrText('—')]))
+				cells.push(el('td', {}, [item.context ? codeTag(item.context) : new BrText('—')]))
 			}
-			cells.push(el('td', [new BrText(item.description)]))
-			return el('tr', cells)
+			cells.push(el('td', {}, [new BrText(item.description)]))
+			return el('tr', {}, cells)
 		})
 
-		const table = el('table', [
-			el('thead', [el('tr', headers)]),
-			el('tbody', rows),
-		], {
+		const table = el('table', {
 			attrs: { 'data-demo': 'kbd-table' },
-		})
-		children.push(el('div', [table], { attrs: { 'data-demo': 'table-wrap' } }))
+		}, [
+			el('thead', {}, [el('tr', {}, headers)]),
+			el('tbody', {}, rows),
+		])
+		children.push(el('div', { attrs: { 'data-demo': 'table-wrap' } }, [table]))
 	}
 
 	return sectionBlock('Accessibility & Keyboard', children, a11y.summary, id)
@@ -766,6 +763,6 @@ export function relatedSection(
 		))
 
 	return sectionBlock('Related Documentation', [
-		el('div', links, { attrs: { 'data-demo': 'related-list' } }),
+		el('div', { attrs: { 'data-demo': 'related-list' } }, links),
 	], undefined, id)
 }

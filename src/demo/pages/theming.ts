@@ -217,28 +217,26 @@ export const themingPage: DemoPage = {
 		const motionToggled = new State(false)
 
 		const swatchCards = COLOR_SWATCHES.map(swatch => (
-			el('div', [
-				el('div', [
-					el('span', [new BrText(swatch.name)], {
-						style: { color: `rgb(${swatch.text})` },
-					}),
-				], {
+			el('div', {
+				attrs: { 'data-demo': 'swatch-card' },
+			}, [
+				el('div', {
 					attrs: { 'data-demo': 'swatch-chip' },
 					style: { 'background-color': `rgb(${swatch.css})` },
-				}),
-				el('div', [
-					codeTag(swatch.token),
-				], {
+				}, [
+					el('span', {
+						style: { color: `rgb(${swatch.text})` },
+					}, [new BrText(swatch.name)]),
+				]),
+				el('div', {
 					attrs: { 'data-demo': 'swatch-meta' },
-				}),
-			], {
-				attrs: { 'data-demo': 'swatch-card' },
-			})
+				}, [
+					codeTag(swatch.token),
+				]),
+			])
 		))
 
-		const alphaDemo = el('div', [
-			new BrText(State.computed(() => `rgba(${Colors.Accent}, ${alpha.value.toFixed(2)})`)),
-		], {
+		const alphaDemo = el('div', {
 			attrs: { 'data-demo': 'swatch-chip' },
 			style: {
 				'background-color': State.computed(() => (
@@ -247,36 +245,42 @@ export const themingPage: DemoPage = {
 				padding: '0.75rem 1rem',
 				width: '100%',
 			},
-		})
+		}, [
+			new BrText(State.computed(() => `rgba(${Colors.Accent}, ${alpha.value.toFixed(2)})`)),
+		])
 
 		const typographyRows = FONT_SCALE.map(item => (
-			el('div', [
+			el('div', {
+				attrs: { 'data-demo': 'scale-row' },
+			}, [
 				codeTag(`${item.token} (${item.rem})`),
-				el('span', [new BrText(`Biru UI ${item.name}`)], {
+				el('span', {
 					style: {
 						'font-size': item.css,
 						'font-family': FontFamilies.SansSerif,
 					},
-				}),
-			], {
-				attrs: { 'data-demo': 'scale-row' },
-			})
+				}, [new BrText(`Biru UI ${item.name}`)]),
+			])
 		))
 
 		const shadowBoxes = SHADOW_CARDS.map(item => (
-			el('div', [
-				codeTag(item.name),
-			], {
+			el('div', {
 				attrs: { 'data-demo': 'shadow-card' },
 				style: { 'box-shadow': item.css },
-			})
+			}, [
+				codeTag(item.name),
+			])
 		))
 
 		const motionRows = EASING_TRACKS.map(track => (
-			el('div', [
+			el('div', {
+				attrs: { 'data-demo': 'motion-row' },
+			}, [
 				codeTag(track.label),
-				el('div', [
-					el('div', [], {
+				el('div', {
+					attrs: { 'data-demo': 'motion-track' },
+				}, [
+					el('div', {
 						attrs: { 'data-demo': 'motion-bar' },
 						style: {
 							transform: State.computed<string>(() => (
@@ -284,19 +288,17 @@ export const themingPage: DemoPage = {
 							)),
 							'transition-timing-function': track.curve,
 						},
-					}),
-				], {
-					attrs: { 'data-demo': 'motion-track' },
-				}),
-			], {
-				attrs: { 'data-demo': 'motion-row' },
-			})
+					}, []),
+				]),
+			])
 		))
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [
-					el('div', swatchCards, { attrs: { 'data-demo': 'swatch-grid' } }),
+					el('div', { attrs: { 'data-demo': 'swatch-grid' } }, swatchCards),
 					alphaDemo,
 				],
 				status: [
@@ -321,23 +323,20 @@ export const themingPage: DemoPage = {
 				],
 			}),
 			sectionBlock('Typography Scale', [
-				el('div', typographyRows, { attrs: { 'data-demo': 'scale-list' } }),
+				el('div', { attrs: { 'data-demo': 'scale-list' } }, typographyRows),
 			], 'Twelve modular scale steps from FontSizes.S (0.75rem) to FontSizes.XXD (3.75rem).'),
 			sectionBlock('Elevation Shadows', [
-				el('div', shadowBoxes, { attrs: { 'data-demo': 'shadow-grid' } }),
+				el('div', { attrs: { 'data-demo': 'shadow-grid' } }, shadowBoxes),
 			], 'Theme-adaptive box shadows (`--g-shadow-1` through `--g-shadow-5`).'),
 			sectionBlock('Motion & Spring Curves', [
-				el('div', [
+				el('div', {}, [
 					new BrButton({
 						variant: [BrButton.Variant.Tonal, BrButton.Variant.Colored],
-						size: BrButton.Size.Small,
 						events: { click: () => motionToggled.set(v => !v) },
 					}, [new BrIcon(Animation), new BrText('Toggle Motion Preview')]),
 				]),
-				el('div', motionRows, { attrs: { 'data-demo': 'motion-list' } }),
+				el('div', { attrs: { 'data-demo': 'motion-list' } }, motionRows),
 			], 'Spring cubic-bezier curves driven by `--g-duration-transition`.'),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

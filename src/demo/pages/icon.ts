@@ -158,7 +158,6 @@ export const iconPage: DemoPage = {
 						? [BrButton.Variant.Tonal, BrButton.Variant.Colored]
 						: [BrButton.Variant.Outlined]
 				)),
-				size: BrButton.Size.Small,
 				events: {
 					click: () => selected.set(sample),
 				},
@@ -168,15 +167,17 @@ export const iconPage: DemoPage = {
 			])
 		))
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [
-					el('div', [
+					el('div', {
+						attrs: { 'data-demo': 'icon-stage' },
+					}, [
 						iconPreview,
 						codeTag(State.computed(() => selected.value.name)),
-					], {
-						attrs: { 'data-demo': 'icon-stage' },
-					}),
+					]),
 				],
 				status: [
 					new BrParagraph({}, [
@@ -205,10 +206,8 @@ export const iconPage: DemoPage = {
 				],
 			}),
 			sectionBlock('Icon Catalog Sample', [
-				el('div', gallery, { attrs: { 'data-demo': 'icon-grid' } }),
+				el('div', { attrs: { 'data-demo': 'icon-grid' } }, gallery),
 			], 'Click any icon button to inspect it reactively in the stage above.'),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

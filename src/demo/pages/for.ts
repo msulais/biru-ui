@@ -156,52 +156,50 @@ export const forPage: DemoPage = {
 			items.set(prev => prev.filter(it => it.id !== id))
 		}
 
-		const listView = el('div', [
+		const listView = el('div', {
+			attrs: { 'data-demo': 'scale-list for-list' },
+		}, [
 			new BrFor(items, {
 				key: it => it.id,
 				fallback: () => [
-					el('div', [
-						new BrParagraph({}, [new BrText('List is empty (fallback mounted).')]),
-					], {
+					el('div', {
 						attrs: { 'data-demo': 'scale-row' },
-					}),
+					}, [
+						new BrParagraph({}, [new BrText('List is empty (fallback mounted).')]),
+					]),
 				],
 			}, (item, index) => {
 				const mountId = rowCreations.value + 1
 				rowCreations.set(mountId)
 				const rowId = item.value.id
 
-				return el('div', [
-					el('div', [
+				return el('div', {
+					attrs: { 'data-demo': 'scale-row' },
+				}, [
+					el('div', {
+						attrs: { 'data-demo': 'row-wrap' },
+					}, [
 						codeTag(State.computed(() => `#${index.value + 1}`)),
 						new BrText(State.computed(() => item.value.label)),
-					], {
+					]),
+					el('div', {
 						attrs: { 'data-demo': 'row-wrap' },
-					}),
-					el('div', [
+					}, [
 						codeTag(`mount #${mountId}`),
 						new BrButton({
 							variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							onCreate: ref => ref.setAttribute('aria-label', `Rename ${item.value.label}`),
 							events: { click: () => renameItem(rowId) },
 						}, [new BrIcon(Edit)]),
 						new BrButton({
 							variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							onCreate: ref => ref.setAttribute('aria-label', `Remove ${item.value.label}`),
 							events: { click: () => removeItem(rowId) },
 						}, [new BrIcon(Delete)]),
-					], {
-						attrs: { 'data-demo': 'row-wrap' },
-					}),
-				], {
-					attrs: { 'data-demo': 'scale-row' },
-				})
+					]),
+				])
 			}),
-		], {
-			attrs: { 'data-demo': 'scale-list for-list' },
-		})
+		])
 
 		const appendItem = () => {
 			const id = nextId++
@@ -223,7 +221,9 @@ export const forPage: DemoPage = {
 			items.set([...INITIAL_ITEMS])
 		}
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [listView],
 				status: [
@@ -237,34 +237,27 @@ export const forPage: DemoPage = {
 					controlField('List Mutations', [
 						new BrButton({
 							variant: [BrButton.Variant.Filled],
-							size: BrButton.Size.Small,
 							events: { click: appendItem },
 						}, [new BrIcon(Add), new BrText('Append')]),
 						new BrButton({
 							variant: [BrButton.Variant.Tonal],
-							size: BrButton.Size.Small,
 							events: { click: prependItem },
 						}, [new BrIcon(Add), new BrText('Prepend')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: reverseItems },
 						}, [new BrIcon(SwapVert), new BrText('Reverse')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => items.set([]) },
 						}, [new BrIcon(DeleteSweep), new BrText('Clear (fallback)')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: resetItems },
 						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

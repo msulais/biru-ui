@@ -225,21 +225,21 @@ export const buttonPage: DemoPage = {
 			v.value === BrButton.Variant.Icon
 				? new BrButton({
 					variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
-					size: BrButton.Size.Medium,
 					onCreate: (ref) => ref.setAttribute('aria-label', 'Icon variant'),
 				}, [
 					new BrIcon(AccountBalance),
 				])
 				: new BrButton({
 					variant: [v.value],
-					size: BrButton.Size.Medium,
 				}, [
 					new BrIcon(AccountBalance),
 					new BrText(v.label),
 				])
 		))
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [previewBtn],
 				status: [
@@ -270,10 +270,8 @@ export const buttonPage: DemoPage = {
 				],
 			}),
 			sectionBlock('Variant Gallery', [
-				el('div', matrixButtons, { attrs: { 'data-demo': 'row-wrap' } }),
+				el('div', { attrs: { 'data-demo': 'row-wrap' } }, matrixButtons),
 			], 'Single-variant presets rendered side by side for quick contrast.'),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

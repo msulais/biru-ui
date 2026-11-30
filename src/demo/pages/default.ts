@@ -286,12 +286,14 @@ export const defaultPage: DemoPage = {
 			}),
 		])
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [
-					el('div', [outsideBtn, scopedGroup], {
+					el('div', {
 						attrs: { 'data-demo': 'row-wrap' },
-					}),
+					}, [outsideBtn, scopedGroup]),
 				],
 				status: [
 					new BrParagraph({}, [
@@ -327,10 +329,8 @@ export const defaultPage: DemoPage = {
 				],
 			}),
 			sectionBlock('Scoped Form Inputs (BrInput.Default)', [
-				el('div', [nestedInputs], { attrs: { 'data-demo': 'row-wrap' } }),
+				el('div', { attrs: { 'data-demo': 'row-wrap' } }, [nestedInputs]),
 			], 'Descendant BrInput controls inherit small tonal styling unless overridden locally.'),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

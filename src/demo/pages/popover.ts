@@ -217,7 +217,7 @@ export const popoverPage: DemoPage = {
 		const position = new State<BrPopoverPosition>(BrPopover.Position.CenterBottomToRight)
 		const gap = new State(8)
 
-		const anchoredPopover = new BrPopover({
+		const anchoredPopover: BrPopover = new BrPopover({
 			mode,
 			position,
 			gap,
@@ -228,9 +228,10 @@ export const popoverPage: DemoPage = {
 			new BrParagraph({}, [new BrText('Mounted lazily into document.body only while open.')]),
 			new BrButton({
 				variant: [BrButton.Variant.Filled],
-				size: BrButton.Size.Small,
 				style: { 'margin-top': '0.5rem' },
-				events: { click: () => anchoredPopover.hide() },
+				events: {
+					click: () => anchoredPopover.hide()
+				}
 			}, [new BrIcon(Close), new BrText('Close')]),
 		])
 
@@ -260,7 +261,13 @@ export const popoverPage: DemoPage = {
 			}, [new BrText(p.label)])
 		})
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+			onRemove: () => {
+				anchoredPopover.remove()
+				pointerPopover.remove()
+			},
+		}, [
 			playground({
 				preview: [
 					new BrButton({
@@ -311,12 +318,6 @@ export const popoverPage: DemoPage = {
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-			onRemove: () => {
-				anchoredPopover.remove()
-				pointerPopover.remove()
-			},
-		})
+		])
 	},
 }

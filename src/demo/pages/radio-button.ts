@@ -188,12 +188,14 @@ export const radioButtonPage: DemoPage = {
 			return 'None'
 		})
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [
-					el('div', [radioLight, radioDark, radioSystem], {
+					el('div', {
 						attrs: { 'data-demo': 'stack-tight' },
-					}),
+					}, [radioLight, radioDark, radioSystem]),
 				],
 				status: [
 					new BrParagraph({}, [
@@ -204,17 +206,14 @@ export const radioButtonPage: DemoPage = {
 					controlField('Imperative .select()', [
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => radioLight.select() },
 						}, [new BrText('Select Light')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => radioDark.select() },
 						}, [new BrText('Select Dark')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => radioSystem.select() },
 						}, [new BrText('Select System')]),
 					]),
@@ -230,8 +229,6 @@ export const radioButtonPage: DemoPage = {
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

@@ -243,7 +243,6 @@ export const inputPage: DemoPage = {
 
 			return new BrButton({
 				variant: [BrButton.Variant.Icon],
-				size: BrButton.Size.Small,
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Clear input'),
 				events: {
 					click: () => {
@@ -319,7 +318,6 @@ export const inputPage: DemoPage = {
 				searchQuery.value
 					? new BrButton({
 						variant: [BrButton.Variant.Icon],
-						size: BrButton.Size.Small,
 						onCreate: (ref) => ref.setAttribute('aria-label', 'Clear search'),
 						events: { click: () => searchQuery.set('') },
 					}, [new BrIcon(Close)])
@@ -343,7 +341,6 @@ export const inputPage: DemoPage = {
 						? [BrButton.Variant.Icon, BrButton.Variant.Colored]
 						: [BrButton.Variant.Icon]
 				)),
-				size: BrButton.Size.Small,
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Toggle password visibility'),
 				events: { click: () => showPassword.set(v => !v) },
 			}, [new BrIcon(Visibility)]),
@@ -361,7 +358,9 @@ export const inputPage: DemoPage = {
 			style: { width: '14rem' },
 		})
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [previewInput],
 				status: [
@@ -402,12 +401,10 @@ export const inputPage: DemoPage = {
 				],
 			}),
 			sectionBlock('Adornment Examples', [
-				el('div', [searchExample, passwordExample, currencyExample], {
+				el('div', {
 					attrs: { 'data-demo': 'row-wrap' },
-				}),
+				}, [searchExample, passwordExample, currencyExample]),
 			], 'Common leading and trailing combinations: reactive clear, password toggle, and units.'),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

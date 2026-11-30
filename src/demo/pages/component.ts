@@ -277,12 +277,12 @@ export const componentPage: DemoPage = {
 
 		const slotContainer = el(
 			'div',
-			State.computed<StateData<BrComponent<any>>[]>(() => (
-				mounted.value ? [targetBox] : []
-			)),
 			{
 				attrs: { 'data-demo': 'row-wrap' },
-			}
+			},
+			State.computed<StateData<BrComponent<any>>[]>(() => (
+				mounted.value ? [targetBox] : []
+			))
 		)
 
 		const mountOrReopen = () => {
@@ -293,15 +293,20 @@ export const componentPage: DemoPage = {
 			mounted.set(false)
 		}
 
-		const logView = el('div', [
+		const logView = el('div', {
+			attrs: { 'data-demo': 'event-log' },
+		}, [
 			codeTag(State.computed(() => (
 				logEntries.value.join(' → ') || 'No events yet'
 			))),
-		], {
-			attrs: { 'data-demo': 'event-log' },
-		})
+		])
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+			onRemove: () => {
+				targetBox.remove()
+			},
+		}, [
 			playground({
 				preview: [slotContainer, logView],
 				status: [
@@ -316,19 +321,16 @@ export const componentPage: DemoPage = {
 					controlField('Lifecycle', [
 						new BrButton({
 							variant: [BrButton.Variant.Filled],
-							size: BrButton.Size.Small,
 							events: { click: mountOrReopen },
 						}, [new BrIcon(Refresh), new BrText('Mount / Reopen')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: unmountBox },
 						}, [new BrIcon(Delete), new BrText('Remove (.remove())')]),
 					]),
 					controlField('Reactive Args', [
 						new BrButton({
 							variant: [BrButton.Variant.Tonal],
-							size: BrButton.Size.Small,
 							events: { click: () => clicks.set(c => c + 1) },
 						}, [new BrIcon(Add), new BrText('Increment state')]),
 						new BrSwitch({
@@ -338,11 +340,6 @@ export const componentPage: DemoPage = {
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-			onRemove: () => {
-				targetBox.remove()
-			},
-		})
+		])
 	},
 }

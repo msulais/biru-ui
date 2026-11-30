@@ -188,7 +188,6 @@ export const drawerPage: DemoPage = {
 						}, [new BrText('Drawer Panel')]),
 						new BrButton({
 							variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
-							size: BrButton.Size.Small,
 							events: { click: () => drawer.close('close-button') },
 						}, [new BrIcon(Close)]),
 					]
@@ -225,7 +224,12 @@ export const drawerPage: DemoPage = {
 			}, [new BrText(s.label)])
 		})
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+			onRemove: () => {
+				drawer.remove()
+			},
+		}, [
 			playground({
 				preview: [
 					new BrButton({
@@ -264,11 +268,6 @@ export const drawerPage: DemoPage = {
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-			onRemove: () => {
-				drawer.remove()
-			},
-		})
+		])
 	},
 }

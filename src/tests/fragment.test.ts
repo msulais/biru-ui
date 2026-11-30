@@ -219,7 +219,7 @@ describe("BrFragment", () => {
 		const dialogEl = dialog.element() as unknown as MockElement
 		expect(dialogEl.textContent).toBe("HeaderFragBodyFrag")
 
-		const box = el("div", [new BrFragment({}, [new BrText("ElFrag")])])
+		const box = el("div", {}, [new BrFragment({}, [new BrText("ElFrag")])])
 		expect((box.element() as unknown as MockElement).textContent).toBe("ElFrag")
 
 		button.remove()

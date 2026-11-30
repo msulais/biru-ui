@@ -154,13 +154,13 @@ export const ifPage: DemoPage = {
 			roleText: State<string> | string,
 			mountId: number
 		) => (
-			el('div', [
+			el('div', {
+				attrs: { 'data-demo': 'pill-row' },
+			}, [
 				codeTag(nameText),
 				codeTag(roleText),
 				codeTag(`mount #${mountId}`),
-			], {
-				attrs: { 'data-demo': 'pill-row' },
-			})
+			])
 		)
 
 		const renderFallback = () => [
@@ -203,7 +203,6 @@ export const ifPage: DemoPage = {
 		const userButtons = userChoices.map(choice => (
 			new BrButton({
 				variant: [BrButton.Variant.Outlined],
-				size: BrButton.Size.Small,
 				effect: (ref) => {
 					const isSelected = user.value?.id === choice.value?.id
 					ref.setAttribute('aria-pressed', isSelected ? 'true' : 'false')
@@ -214,7 +213,9 @@ export const ifPage: DemoPage = {
 			}, [new BrText(choice.label)])
 		))
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [conditionalPreview],
 				status: [
@@ -235,8 +236,6 @@ export const ifPage: DemoPage = {
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

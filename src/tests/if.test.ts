@@ -370,7 +370,7 @@ describe("BrIf", () => {
 		const dialog = new BrDialog({}, [
 			new BrIf(true, {}, [new BrText("DialogIf")]),
 		])
-		const box = el("div", [frag])
+		const box = el("div", {}, [frag])
 
 		expect((box.element() as unknown as MockElement).textContent).toBe("FragIf")
 		expect((dialog.element() as unknown as MockElement).textContent).toBe("DialogIf")

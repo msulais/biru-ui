@@ -224,7 +224,9 @@ export const gettingStartedPage: DemoPage = {
 			},
 		})
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [counterBtn, badge],
 				status: [
@@ -239,24 +241,19 @@ export const gettingStartedPage: DemoPage = {
 					controlField('Quick Start Actions', [
 						new BrButton({
 							variant: [BrButton.Variant.Tonal],
-							size: BrButton.Size.Small,
 							events: { click: () => count.set(v => v + 1) },
 						}, [new BrIcon(Add), new BrText('Increment')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => count.set(v => Math.max(0, v - 1)) },
 						}, [new BrText('Decrement')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => count.set(0) },
 						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

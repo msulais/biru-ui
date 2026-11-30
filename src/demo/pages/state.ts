@@ -251,60 +251,17 @@ export const statePage: DemoPage = {
 			})
 		}
 
-		const stageContent = el('div', [
+		const stageContent = el('div', {
+			attrs: { 'data-demo': 'pill-row' },
+		}, [
 			codeTag(State.computed(() => `price=${price.value}`)),
 			codeTag(State.computed(() => `qty=${qty.value}`)),
 			codeTag(State.computed(() => `total=${total.value}`)),
 			codeTag(State.computed(() => `effectRuns=${effectRuns.value}`)),
 			codeTag(State.computed(() => `lazyDouble computes=${mergeComputes.value}`)),
-		], {
-			attrs: { 'data-demo': 'pill-row' },
-		})
+		])
 
-		return el('div', [
-			playground({
-				preview: [stageContent],
-				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
-							`effectRuns=${effectRuns.value} • `
-							+ `lazyDouble (${mergeWatched.value ? 'awake' : 'sleeping'}) `
-							+ `computed=${mergeComputes.value} time(s)`
-						))),
-					]),
-				],
-				controls: [
-					controlField('Batching & Equality', [
-						new BrButton({
-							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
-							events: { click: updateUnbatched },
-						}, [new BrIcon(Add), new BrText('Update +10 (unbatched)')]),
-						new BrButton({
-							variant: [BrButton.Variant.Filled],
-							size: BrButton.Size.Small,
-							events: { click: updateBatched },
-						}, [new BrIcon(Autorenew), new BrText('Update +10 (State.batch)')]),
-						new BrButton({
-							variant: [BrButton.Variant.Tonal],
-							size: BrButton.Size.Small,
-							events: { click: triggerNoop },
-						}, [new BrText('Set same value (Object.is skip)')]),
-						new BrButton({
-							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
-							events: { click: reset },
-						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
-					]),
-					controlField('Lazy State.computed()', [
-						new BrSwitch({
-							name: 'demo-state-lazy',
-							checked: mergeWatched,
-						}, [new BrText('Subscribe to lazyDouble')]),
-					]),
-				],
-			}),
-		], {
+		return el('div', {
 			attrs: { 'data-demo': 'stack' },
 			onCreate: () => {
 				stopEffect = State.effect(() => {
@@ -328,6 +285,45 @@ export const statePage: DemoPage = {
 				stopWatchSwitch?.()
 				stopWatchSwitch = undefined
 			},
-		})
+		}, [
+			playground({
+				preview: [stageContent],
+				status: [
+					new BrParagraph({}, [
+						new BrText(State.computed(() => (
+							`effectRuns=${effectRuns.value} • `
+							+ `lazyDouble (${mergeWatched.value ? 'awake' : 'sleeping'}) `
+							+ `computed=${mergeComputes.value} time(s)`
+						))),
+					]),
+				],
+				controls: [
+					controlField('Batching & Equality', [
+						new BrButton({
+							variant: [BrButton.Variant.Outlined],
+							events: { click: updateUnbatched },
+						}, [new BrIcon(Add), new BrText('Update +10 (unbatched)')]),
+						new BrButton({
+							variant: [BrButton.Variant.Filled],
+							events: { click: updateBatched },
+						}, [new BrIcon(Autorenew), new BrText('Update +10 (State.batch)')]),
+						new BrButton({
+							variant: [BrButton.Variant.Tonal],
+							events: { click: triggerNoop },
+						}, [new BrText('Set same value (Object.is skip)')]),
+						new BrButton({
+							variant: [BrButton.Variant.Outlined],
+							events: { click: reset },
+						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
+					]),
+					controlField('Lazy State.computed()', [
+						new BrSwitch({
+							name: 'demo-state-lazy',
+							checked: mergeWatched,
+						}, [new BrText('Subscribe to lazyDouble')]),
+					]),
+				],
+			}),
+		])
 	},
 }

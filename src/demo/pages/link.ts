@@ -172,7 +172,9 @@ export const linkPage: DemoPage = {
 			download: downloadState,
 		}, [new BrText('Explore Biru UI Overview')])
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [link],
 				status: [
@@ -208,8 +210,6 @@ export const linkPage: DemoPage = {
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

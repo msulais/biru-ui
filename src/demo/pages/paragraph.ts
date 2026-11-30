@@ -127,7 +127,9 @@ export const paragraphPage: DemoPage = {
 			new BrText('.'),
 		])
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [previewParagraph],
 				controls: [
@@ -151,8 +153,6 @@ export const paragraphPage: DemoPage = {
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

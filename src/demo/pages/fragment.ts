@@ -133,15 +133,17 @@ export const fragmentPage: DemoPage = {
 			children.set(initialList())
 		}
 
-		const stageContent = el('div', [
+		const stageContent = el('div', {
+			attrs: { 'data-demo': 'pill-row' },
+		}, [
 			codeTag('Before'),
 			fragment,
 			codeTag('After'),
-		], {
-			attrs: { 'data-demo': 'pill-row' },
-		})
+		])
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
 			playground({
 				preview: [stageContent],
 				status: [
@@ -157,29 +159,23 @@ export const fragmentPage: DemoPage = {
 					controlField('Fragment Children', [
 						new BrButton({
 							variant: [BrButton.Variant.Filled],
-							size: BrButton.Size.Small,
 							events: { click: addChip },
 						}, [new BrIcon(Add), new BrText('Add chip')]),
 						new BrButton({
 							variant: [BrButton.Variant.Tonal],
-							size: BrButton.Size.Small,
 							events: { click: swapSlot },
 						}, [new BrIcon(SwapVert), new BrText('Swap reactive slot')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: () => children.set(undefined) },
 						}, [new BrIcon(DeleteSweep), new BrText('Clear (undefined)')]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
-							size: BrButton.Size.Small,
 							events: { click: reset },
 						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
 					]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }

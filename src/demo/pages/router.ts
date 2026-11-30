@@ -302,18 +302,20 @@ export const routerPage: DemoPage = {
 			}, [new BrText(item.label)])
 		))
 
-		const miniOutlet = el('div', [
+		const miniOutlet = el('div', {
+			attrs: { 'data-demo': 'mini-outlet' },
+		}, [
 			new BrViews({
 				router: miniRouter,
 			}, [
 				new BrView('/home', {}, () => [
 					new BrParagraph({}, [new BrText('Matched /home.')]),
-					el('div', [
+					el('div', {
+						attrs: { 'data-demo': 'pill-row' },
+					}, [
 						new BrView('?id=10', {}, [codeTag('Nested BrView("?id=10") active')]),
 						new BrView('#abc', {}, [codeTag('Nested BrView("#abc") active')]),
-					], {
-						attrs: { 'data-demo': 'pill-row' },
-					}),
+					]),
 				]),
 				new BrView('/users/new', {}, () => [
 					new BrParagraph({}, [
@@ -341,35 +343,38 @@ export const routerPage: DemoPage = {
 			}, [
 				codeTag('Additive standalone BrView("?debug") mounted!'),
 			]),
-		], {
-			attrs: { 'data-demo': 'mini-outlet' },
-		})
+		])
 
-		const miniBrowser = el('div', [
-			el('div', [
+		const miniBrowser = el('div', {
+			attrs: { 'data-demo': 'mini-router' },
+		}, [
+			el('div', {
+				attrs: { 'data-demo': 'mini-bar' },
+			}, [
 				new BrButton({
 					variant: [BrButton.Variant.Outlined],
-					size: BrButton.Size.Small,
 					events: { click: () => miniRouter.back() },
 				}, [new BrIcon(ArrowBack), new BrText('Back')]),
 				new BrButton({
 					variant: [BrButton.Variant.Outlined],
-					size: BrButton.Size.Small,
 					events: { click: () => miniRouter.forward() },
 				}, [new BrText('Forward'), new BrIcon(ArrowForward)]),
 				codeTag(State.computed(() => formatUrl(miniRouter.location.value))),
-			], {
-				attrs: { 'data-demo': 'mini-bar' },
-			}),
-			el('div', miniNavLinks, {
+			]),
+			el('div', {
 				attrs: { 'data-demo': 'mini-nav' },
-			}),
+			}, miniNavLinks),
 			miniOutlet,
-		], {
-			attrs: { 'data-demo': 'mini-router' },
-		})
+		])
 
-		return el('div', [
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+			onRemove: () => {
+				stopDebugSync()
+				stopDebugState()
+				miniRouter.destroy()
+			},
+		}, [
 			playground({
 				preview: [miniBrowser],
 				status: [
@@ -385,13 +390,6 @@ export const routerPage: DemoPage = {
 					controlField('Additive Query View', [debugSwitch]),
 				],
 			}),
-		], {
-			attrs: { 'data-demo': 'stack' },
-			onRemove: () => {
-				stopDebugSync()
-				stopDebugState()
-				miniRouter.destroy()
-			},
-		})
+		])
 	},
 }

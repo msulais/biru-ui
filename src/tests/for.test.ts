@@ -28,7 +28,7 @@ describe("BrFor", () => {
 
 	it("renders static single and multi-node lists with default or custom markers", () => {
 		const single = new BrFor(["A", "B"] as const, {}, (item, index) => (
-			el("li", [
+			el("li", {}, [
 				new BrText(State.computed(() => `${index.value}:${item.value}`)),
 			])
 		))
@@ -49,8 +49,8 @@ describe("BrFor", () => {
 		const multi = new BrFor(defs, {
 			label: "  glossary  ",
 		}, (entry) => [
-			el("dt", [new BrText(State.computed(() => entry.value.term))]),
-			el("dd", [new BrText(State.computed(() => entry.value.def))]),
+			el("dt", {}, [new BrText(State.computed(() => entry.value.term))]),
+			el("dd", {}, [new BrText(State.computed(() => entry.value.def))]),
 		])
 		const hostElB = document.createElement("dl")
 		const hostB = hostElB as unknown as MockElement
@@ -179,13 +179,13 @@ describe("BrFor", () => {
 		const list = new BrFor(items, {}, (item, index) => {
 			const initial = item.value
 			created.push(initial)
-			const span = el("span", [
-				new BrText(State.computed(() => `${index.value}:${item.value}`)),
-			], {
+			const span = el("span", {
 				onRemove: () => {
 					removed.push(initial)
 				},
-			})
+			}, [
+				new BrText(State.computed(() => `${index.value}:${item.value}`)),
+			])
 			renderedNodes.set(initial, span.element())
 			return span
 		})
@@ -243,13 +243,13 @@ describe("BrFor", () => {
 
 		const list = new BrFor(items, {}, (item, index) => {
 			renderCount++
-			const row = el("span", [
-				new BrText(State.computed(() => `${index.value}:${item.value}`)),
-			], {
+			const row = el("span", {
 				onRemove: () => {
 					removeCount++
 				},
-			})
+			}, [
+				new BrText(State.computed(() => `${index.value}:${item.value}`)),
+			])
 			rowRefs.push(row.element())
 			return row
 		})
@@ -297,12 +297,12 @@ describe("BrFor", () => {
 			labelEmissions.set(id, seen)
 			const label = State.computed(() => `#${index.value}:${user.value.name}`)
 			const stop = label.subscribe(v => seen.push(v), true)
-			const row = el("div", [new BrText(label)], {
+			const row = el("div", {
 				onRemove: () => {
 					rowRemovals++
 					stop()
 				},
-			})
+			}, [new BrText(label)])
 			rowNodes.set(id, row.element())
 			return row
 		})
@@ -428,7 +428,7 @@ describe("BrFor", () => {
 		const nested = new BrFor(matrix, {
 			key: (r) => r.id,
 		}, (row) => (
-			el("div", [
+			el("div", {}, [
 				new BrText(State.computed(() => `${row.value.id}[`)),
 				new BrFor(State.computed(() => row.value.cells.value), {}, (cell) => (
 					new BrText(cell)

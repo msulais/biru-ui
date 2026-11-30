@@ -418,7 +418,7 @@ export const comboboxPage: DemoPage = {
 			]),
 		])
 
-		return el('div', [
+		return el('div', {attrs: { 'data-demo': 'stack' }}, [
 			playground({
 				preview: [previewCombo],
 				status: [
@@ -454,13 +454,9 @@ export const comboboxPage: DemoPage = {
 				],
 			}),
 			sectionBlock('Grouped Search & Custom Trigger', [
-				el('div', [groupedExample, richTriggerExample], {
-					attrs: { 'data-demo': 'row-wrap' },
-				}),
+				el('div', {attrs: { 'data-demo': 'row-wrap' }}, [groupedExample, richTriggerExample]),
 			], 'Searchable BrComboBoxGroup sections with keyword matching alongside '
 				+ 'renderSelected trigger customization.'),
-		], {
-			attrs: { 'data-demo': 'stack' },
-		})
+		])
 	},
 }
