@@ -41,7 +41,7 @@ export const textSpanPage: DemoPage = {
 		"import { BrText } from './components/text'",
 		'',
 		'const count = new State(0)',
-		'const label = State.merge(() => `Clicked ${count.value} time(s)`)',
+		'const label = State.computed(() => `Clicked ${count.value} time(s)`)',
 		'',
 		'const paragraph = new BrParagraph([',
 		'\tnew BrText(label),',
@@ -98,17 +98,17 @@ export const textSpanPage: DemoPage = {
 		const bold = new State(true)
 		const large = new State(false)
 
-		const counterText = State.merge(() => `Clicked ${count.value} time(s)`)
+		const counterText = State.computed(() => `Clicked ${count.value} time(s)`)
 
 		const spanPreview = new BrSpan(counterText, {
 			style: {
-				color: State.merge<string>(() => (
+				color: State.computed<string>(() => (
 					accent.value ? `rgb(${Colors.Accent})` : `rgb(${Colors.OnSurface})`
 				)),
-				'font-size': State.merge<string>(() => (
+				'font-size': State.computed<string>(() => (
 					large.value ? FontSizes.XM : FontSizes.XS
 				)),
-				'font-weight': State.merge<string>(() => bold.value ? '700' : '400'),
+				'font-weight': State.computed<string>(() => bold.value ? '700' : '400'),
 			},
 		})
 

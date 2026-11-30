@@ -23,12 +23,12 @@ console.log(count.value)
 ```
 
 - `new State<T>(defaultValue: T)` — Initializes a reactive state container with `defaultValue`.
-- `.value` — Returns the current value. If accessed inside an active `State.effect()` callback, automatically registers this state as a dependency. If accessed on a sleeping `State.merge()` state, computes a fresh value on demand.
+- `.value` — Returns the current value. If accessed inside an active `State.effect()` callback, automatically registers this state as a dependency. If accessed on a sleeping `State.computed()` state, computes a fresh value on demand.
 
 ### Updating & Notifying
 
 - `.set(v: T | ((v: T) => T), notify = true): void` — Updates the value directly or via an updater function. Uses `Object.is` to skip notification if the value did not change.
-- `.notify(): void` — Notifies a snapshot of current subscribers untracked (so reads inside subscribers do not attach to any enclosing `State.effect()` or `State.merge()`), or queues notification if inside a `State.batch()` call.
+- `.notify(): void` — Notifies a snapshot of current subscribers untracked (so reads inside subscribers do not attach to any enclosing `State.effect()` or `State.computed()`), or queues notification if inside a `State.batch()` call.
 
 ```ts
 count.set(1)
@@ -37,8 +37,8 @@ count.set(prev => prev + 1)
 
 ### Subscribing
 
-- `.subscribe(fn: (value: T) => unknown, immediate = false): () => void` — Registers a listener and returns an unsubscribe function. Passing `immediate = true` invokes `fn` right away with the current value. For a `State.merge()` state, the first subscriber activates its upstream effect.
-- `.unsubscribe(fn: (value: T) => unknown): void` — Removes a listener. For a `State.merge()` state, removing the last subscriber stops its upstream effect so it sleeps until subscribed to again.
+- `.subscribe(fn: (value: T) => unknown, immediate = false): () => void` — Registers a listener and returns an unsubscribe function. Passing `immediate = true` invokes `fn` right away with the current value. For a `State.computed()` state, the first subscriber activates its upstream effect.
+- `.unsubscribe(fn: (value: T) => unknown): void` — Removes a listener. For a `State.computed()` state, removing the last subscriber stops its upstream effect so it sleeps until subscribed to again.
 
 ```ts
 const stop = count.subscribe(value => {
@@ -74,10 +74,10 @@ const stop = State.effect(() => {
 stop()
 ```
 
-### `State.merge(callback)`
+### `State.computed(callback)`
 
 Creates a lazily activated derived `State<T>`. It stays unsubscribed from upstream states while it has no subscribers, wakes up when the first subscriber attaches, and returns to sleep once all subscribers unsubscribe.
 
 ```ts
-const doubled = State.merge(() => count.value * 2)
+const doubled = State.computed(() => count.value * 2)
 ```

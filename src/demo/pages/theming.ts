@@ -237,11 +237,11 @@ export const themingPage: DemoPage = {
 		))
 
 		const alphaDemo = el('div', [
-			new BrText(State.merge(() => `rgba(${Colors.Accent}, ${alpha.value.toFixed(2)})`)),
+			new BrText(State.computed(() => `rgba(${Colors.Accent}, ${alpha.value.toFixed(2)})`)),
 		], {
 			attrs: { 'data-demo': 'swatch-chip' },
 			style: {
-				'background-color': State.merge(() => (
+				'background-color': State.computed(() => (
 					`rgba(${Colors.Accent}, ${alpha.value.toFixed(2)})`
 				)),
 				padding: '0.75rem 1rem',
@@ -279,7 +279,7 @@ export const themingPage: DemoPage = {
 					el('div', [], {
 						attrs: { 'data-demo': 'motion-bar' },
 						style: {
-							transform: State.merge<string>(() => (
+							transform: State.computed<string>(() => (
 								motionToggled.value ? 'translateX(8rem)' : 'translateX(0)'
 							)),
 							'transition-timing-function': track.curve,
@@ -301,7 +301,7 @@ export const themingPage: DemoPage = {
 				],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`Accent alpha=${alpha.value.toFixed(2)} • `
 							+ 'Toggle Theme & Animations in the sidebar to see live updates.'
 						))),

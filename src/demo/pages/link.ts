@@ -148,16 +148,16 @@ export const linkPage: DemoPage = {
 		const blankTarget = new State(false)
 		const download = new State(false)
 
-		const hrefState = State.merge<string | undefined>(() => (
+		const hrefState = State.computed<string | undefined>(() => (
 			hasHref.value ? '/' : undefined
 		))
-		const targetState = State.merge<_Target>(() => (
+		const targetState = State.computed<_Target>(() => (
 			blankTarget.value ? BrLink.Target.Blank : BrLink.Target.Self
 		))
-		const relState = State.merge<string | undefined>(() => (
+		const relState = State.computed<string | undefined>(() => (
 			blankTarget.value ? 'noopener noreferrer' : undefined
 		))
-		const downloadState = State.merge<string | boolean>(() => download.value)
+		const downloadState = State.computed<string | boolean>(() => download.value)
 
 		const optSelf = new State(true)
 		const optBlank = new State(false)
@@ -177,7 +177,7 @@ export const linkPage: DemoPage = {
 				preview: [link],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`href=${hrefState.value ?? 'none'} • target=${targetState.value}`
 							+ (download.value ? ' • download' : '')
 						))),

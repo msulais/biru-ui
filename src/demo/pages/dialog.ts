@@ -175,12 +175,12 @@ export const dialogPage: DemoPage = {
 					+ 'and resolves its Promise with your chosen returnValue.'),
 			]),
 		], {
-			header: State.merge<StateData<BrComponent<any>>[]>(() => (
+			header: State.computed<StateData<BrComponent<any>>[]>(() => (
 				showHeader.value
 					? [new BrHeading([new BrText('Confirm Action')], { level: BrHeading.Level.H5 })]
 					: []
 			)),
-			footer: State.merge<StateData<BrComponent<any>>[]>(() => (
+			footer: State.computed<StateData<BrComponent<any>>[]>(() => (
 				showFooter.value
 					? [
 						new BrButton([new BrText('Cancel')], {
@@ -219,7 +219,7 @@ export const dialogPage: DemoPage = {
 				],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`Last result: ${lastResult.value} • role=${role.value}`
 							+ ` • dismissible=${dismissible.value}`
 						))),

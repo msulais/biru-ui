@@ -77,7 +77,7 @@ export const inputPage: DemoPage = {
 		'\ttype: BrInput.Type.Search,',
 		"\tplaceholder: 'Search components...',",
 		'\tleading: new BrIcon(Search),',
-		'\ttrailing: State.merge(() => (',
+		'\ttrailing: State.computed(() => (',
 		'\t\tquery.value',
 		'\t\t\t? new BrButton([new BrIcon(Close)], {',
 		'\t\t\t\tvariant: [BrButton.Variant.Icon],',
@@ -233,10 +233,10 @@ export const inputPage: DemoPage = {
 		const invalid = new State(false)
 		const focused = new State(false)
 
-		const leadingSlot = State.merge<BrComponent<any> | undefined>(() => (
+		const leadingSlot = State.computed<BrComponent<any> | undefined>(() => (
 			showLeading.value ? new BrIcon(Search) : undefined
 		))
-		const trailingSlot = State.merge<BrComponent<any> | undefined>(() => {
+		const trailingSlot = State.computed<BrComponent<any> | undefined>(() => {
 			if (!showClear.value || value.value === '') {
 				return undefined
 			}
@@ -315,7 +315,7 @@ export const inputPage: DemoPage = {
 			placeholder: 'Search docs...',
 			value: searchQuery,
 			leading: new BrIcon(Search),
-			trailing: State.merge<BrComponent<any> | undefined>(() => (
+			trailing: State.computed<BrComponent<any> | undefined>(() => (
 				searchQuery.value
 					? new BrButton([new BrIcon(Close)], {
 						variant: [BrButton.Variant.Icon],
@@ -332,13 +332,13 @@ export const inputPage: DemoPage = {
 		type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 		const passwordExample = new BrInput({
 			name: 'demo-password',
-			type: State.merge<BrInputType>(() => (
+			type: State.computed<BrInputType>(() => (
 				showPassword.value ? BrInput.Type.Text : BrInput.Type.Password
 			)),
 			value: 's3cr3t-pass',
 			placeholder: 'Password',
 			trailing: new BrButton([new BrIcon(Visibility)], {
-				variant: State.merge<_ButtonVariant[]>(() => (
+				variant: State.computed<_ButtonVariant[]>(() => (
 					showPassword.value
 						? [BrButton.Variant.Icon, BrButton.Variant.Colored]
 						: [BrButton.Variant.Icon]
@@ -366,7 +366,7 @@ export const inputPage: DemoPage = {
 				preview: [previewInput],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`value="${value.value}" (${value.value.length}) • `
 							+ `variant=${variant.value} • size=${size.value} • `
 							+ `type=${type.value} • focused=${focused.value}`

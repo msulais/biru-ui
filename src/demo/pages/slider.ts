@@ -50,7 +50,7 @@ export const sliderPage: DemoPage = {
 		'\tstep: 5,',
 		'\tvalue: volume,',
 		"\tariaLabel: 'Volume',",
-		'\tariaValueText: State.merge(() => `${volume.value}%`),',
+		'\tariaValueText: State.computed(() => `${volume.value}%`),',
 		'})',
 		'',
 		'document.body.append(slider.element())',
@@ -160,7 +160,7 @@ export const sliderPage: DemoPage = {
 			disabled,
 			ariaInvalid: invalid,
 			ariaLabel: 'Volume',
-			ariaValueText: State.merge(() => `${Math.round(volume.value)}%`),
+			ariaValueText: State.computed(() => `${Math.round(volume.value)}%`),
 			style: {
 				width: '100%',
 				'max-width': '20rem',
@@ -182,7 +182,7 @@ export const sliderPage: DemoPage = {
 				preview: [slider],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => {
+						new BrText(State.computed(() => {
 							const pct = Math.round((volume.value / 100) * 100)
 							const formatted = step.value === 'any'
 								? volume.value.toFixed(1)

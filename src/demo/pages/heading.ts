@@ -149,7 +149,7 @@ export const headingPage: DemoPage = {
 				preview: [headingSlot],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => {
+						new BrText(State.computed(() => {
 							const info = LEVELS.find(l => l.level === activeLevel.value)
 							return `Tag: <h${activeLevel.value}> • Token: ${info?.token ?? ''}`
 						})),

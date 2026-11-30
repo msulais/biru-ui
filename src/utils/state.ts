@@ -11,13 +11,13 @@ export type OptionalStateData<T> = StateData<T> | StateData<T | undefined>
 /**
  * Fine-grained reactive container that notifies subscribers when its value changes.
  * Supports batched updates, auto-tracked side effects (`State.effect`), and
- * lazily activated derived values (`State.merge`).
+ * lazily activated derived values (`State.computed`).
  */
 export class State<T = any> {
 	#value: T
 	#subscribers = new Set<(value: T) => unknown>()
 
-	/** Compute callback for derived states created via `State.merge()`; undefined for plain states. */
+	/** Compute callback for derived states created via `State.computed()`; undefined for plain states. */
 	#compute?: () => T
 
 	/** Cleanup handle for the active `State.effect()` backing a derived state; defined only while subscribed to. */
@@ -31,7 +31,7 @@ export class State<T = any> {
 	/**
 	 * Reads the current value.
 	 * Registers this state as a dependency if called inside an active `State.effect()` run,
-	 * and computes a fresh value on demand for sleeping `State.merge()` states.
+	 * and computes a fresh value on demand for sleeping `State.computed()` states.
 	 */
 	get value(): T {
 		const current = _trackingStack[_trackingStack.length - 1]
@@ -89,7 +89,7 @@ export class State<T = any> {
 	/**
 	 * Registers a listener for future changes and returns an unsubscribe function.
 	 * Pass `immediate = true` to invoke `fn` right away with the current value.
-	 * For a `State.merge()` state, the first subscriber wakes up its upstream effect.
+	 * For a `State.computed()` state, the first subscriber wakes up its upstream effect.
 	 */
 	public subscribe(fn: (value: T) => unknown, immediate = false): () => void {
 		if (this.#compute && !this.#stopEffect) {
@@ -109,13 +109,13 @@ export class State<T = any> {
 
 	/**
 	 * Removes a previously registered listener.
-	 * For a `State.merge()` state, removing the last subscriber stops its upstream effect
+	 * For a `State.computed()` state, removing the last subscriber stops its upstream effect
 	 * so it goes back to sleep and can be garbage-collected if unused.
 	 */
 	public unsubscribe(fn: (value: T) => unknown): void {
 		this.#subscribers.delete(fn)
 
-		// Sleep merged state (1 -> 0 subscribers): release upstream subscriptions
+		// Sleep computed state (1 -> 0 subscribers): release upstream subscriptions
 		if (this.#subscribers.size === 0 && this.#stopEffect) {
 			this.#stopEffect()
 			this.#stopEffect = undefined
@@ -200,7 +200,7 @@ export class State<T = any> {
 	 * Stays asleep (unsubscribed from upstream states) until at least one subscriber attaches,
 	 * and sleeps again automatically once all subscribers unsubscribe.
 	 */
-	static merge<T>(callback: () => T): State<T> {
+	static computed<T>(callback: () => T): State<T> {
 		const state = new State<T>(undefined as T)
 		state.#compute = callback
 		return state

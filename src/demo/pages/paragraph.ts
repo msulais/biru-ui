@@ -100,7 +100,7 @@ export const paragraphPage: DemoPage = {
 	render: (router) => {
 		const sampleIndex = new State(0)
 		const muted = new State(false)
-		const sampleText = State.merge(() => TEXT_SAMPLES[sampleIndex.value]?.text ?? '')
+		const sampleText = State.computed(() => TEXT_SAMPLES[sampleIndex.value]?.text ?? '')
 
 		const opt0 = new State(true)
 		const opt1 = new State(false)
@@ -123,7 +123,7 @@ export const paragraphPage: DemoPage = {
 			new BrText('.'),
 		], {
 			style: {
-				opacity: State.merge<string>(() => muted.value ? '0.65' : '1'),
+				opacity: State.computed<string>(() => muted.value ? '0.65' : '1'),
 			},
 		})
 

@@ -338,10 +338,10 @@ function _createCopyButton(source: string): {
 	}
 
 	const button = new BrButton([
-		new BrIcon(State.merge<string>(() => copied.value ? Check : FileCopy)),
-		new BrText(State.merge<string>(() => copied.value ? 'Copied' : 'Copy')),
+		new BrIcon(State.computed<string>(() => copied.value ? Check : FileCopy)),
+		new BrText(State.computed<string>(() => copied.value ? 'Copied' : 'Copy')),
 	], {
-		variant: State.merge<_ButtonVariant[]>(() => (
+		variant: State.computed<_ButtonVariant[]>(() => (
 			copied.value
 				? [BrButton.Variant.Tonal, BrButton.Variant.Colored]
 				: [BrButton.Variant.Outlined]

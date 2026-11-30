@@ -37,7 +37,7 @@ export const checkboxPage: DemoPage = {
 		'',
 		'const checked = new State(false)',
 		'const indeterminate = new State(true)',
-		'const hasError = State.merge(() => !checked.value && !indeterminate.value)',
+		'const hasError = State.computed(() => !checked.value && !indeterminate.value)',
 		'',
 		"const acceptBox = new BrCheckBox([new BrText('Accept terms')], {",
 		"\tname: 'terms',",
@@ -214,7 +214,7 @@ export const checkboxPage: DemoPage = {
 				preview: [mainBox],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`checked=${checked.value} • indeterminate=${indeterminate.value}`
 							+ ` • invalid=${invalid.value}`
 						))),

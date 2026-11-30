@@ -258,7 +258,7 @@ export class BrRouter {
 			? createMediaQuery(compiled.mediaQuery)
 			: undefined
 
-		return State.merge(() => (
+		return State.computed(() => (
 			compiled.match(this.location.value, media?.value) !== null
 		))
 	}

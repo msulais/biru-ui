@@ -29,7 +29,7 @@ describe("BrFor", () => {
 	it("renders static single and multi-node lists with default or custom markers", () => {
 		const single = new BrFor(["A", "B"] as const, (item, index) => (
 			el("li", [
-				new BrText(State.merge(() => `${index.value}:${item.value}`)),
+				new BrText(State.computed(() => `${index.value}:${item.value}`)),
 			])
 		))
 		const hostElA = document.createElement("ul")
@@ -47,8 +47,8 @@ describe("BrFor", () => {
 			{ term: "CSS", def: "Styles" },
 		]
 		const multi = new BrFor(defs, (entry) => [
-			el("dt", [new BrText(State.merge(() => entry.value.term))]),
-			el("dd", [new BrText(State.merge(() => entry.value.def))]),
+			el("dt", [new BrText(State.computed(() => entry.value.term))]),
+			el("dd", [new BrText(State.computed(() => entry.value.def))]),
 		], {
 			label: "  glossary  ",
 		})
@@ -127,10 +127,10 @@ describe("BrFor", () => {
 		bare.remove()
 	})
 
-	it("evaluates lazily and wakes/sleeps State.merge() sources on mount/remove", () => {
+	it("evaluates lazily and wakes/sleeps State.computed() sources on mount/remove", () => {
 		const multiplier = new State(1)
 		let sourceComputes = 0
-		const derived = State.merge(() => {
+		const derived = State.computed(() => {
 			sourceComputes++
 			return multiplier.value > 0 ? [multiplier.value, multiplier.value * 10] : []
 		})
@@ -139,7 +139,7 @@ describe("BrFor", () => {
 		let fallbackCalls = 0
 		const list = new BrFor(derived, (n) => {
 			renderCalls++
-			return new BrText(State.merge(() => `${n.value}`))
+			return new BrText(State.computed(() => `${n.value}`))
 		}, {
 			fallback: () => {
 				fallbackCalls++
@@ -180,7 +180,7 @@ describe("BrFor", () => {
 			const initial = item.value
 			created.push(initial)
 			const span = el("span", [
-				new BrText(State.merge(() => `${index.value}:${item.value}`)),
+				new BrText(State.computed(() => `${index.value}:${item.value}`)),
 			], {
 				onRemove: () => {
 					removed.push(initial)
@@ -244,7 +244,7 @@ describe("BrFor", () => {
 		const list = new BrFor(items, (item, index) => {
 			renderCount++
 			const row = el("span", [
-				new BrText(State.merge(() => `${index.value}:${item.value}`)),
+				new BrText(State.computed(() => `${index.value}:${item.value}`)),
 			], {
 				onRemove: () => {
 					removeCount++
@@ -293,7 +293,7 @@ describe("BrFor", () => {
 			const id = user.value.id
 			const seen: string[] = []
 			labelEmissions.set(id, seen)
-			const label = State.merge(() => `#${index.value}:${user.value.name}`)
+			const label = State.computed(() => `#${index.value}:${user.value.name}`)
 			const stop = label.subscribe(v => seen.push(v), true)
 			const row = el("div", [new BrText(label)], {
 				onRemove: () => {
@@ -376,9 +376,9 @@ describe("BrFor", () => {
 		const list = new BrFor(items, (entry) => {
 			const badgeSlot = new State<BrComponent<any>>(new BrText("B1"))
 			return [
-				new BrText(State.merge(() => `${entry.value.id}:`)),
+				new BrText(State.computed(() => `${entry.value.id}:`)),
 				badgeSlot,
-				new BrIf(State.merge(() => entry.value.showDetail.value), [
+				new BrIf(State.computed(() => entry.value.showDetail.value), [
 					new BrText("(Detail)"),
 				]),
 				new BrFragment([
@@ -427,8 +427,8 @@ describe("BrFor", () => {
 
 		const nested = new BrFor(matrix, (row) => (
 			el("div", [
-				new BrText(State.merge(() => `${row.value.id}[`)),
-				new BrFor(State.merge(() => row.value.cells.value), (cell) => (
+				new BrText(State.computed(() => `${row.value.id}[`)),
+				new BrFor(State.computed(() => row.value.cells.value), (cell) => (
 					new BrText(cell)
 				)),
 				new BrText("]"),

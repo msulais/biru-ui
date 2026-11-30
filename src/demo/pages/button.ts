@@ -65,7 +65,7 @@ export const buttonPage: DemoPage = {
 		'',
 		'const saveBtn = new BrButton([',
 		'\tnew BrIcon(AddCircle),',
-		'\tnew BrText(State.merge(() => `Save (${count.value})`)),',
+		'\tnew BrText(State.computed(() => `Save (${count.value})`)),',
 		'], {',
 		'\tvariant: [BrButton.Variant.Filled],',
 		'\tsize: BrButton.Size.Medium,',
@@ -176,14 +176,14 @@ export const buttonPage: DemoPage = {
 			[BrButton.Variant.Icon, new State(false)],
 		])
 
-		const activeVariants = State.merge(() => (
+		const activeVariants = State.computed(() => (
 			VARIANTS
 				.filter(v => variantStates.get(v.value)?.value)
 				.map(v => v.value)
 		))
 
-		const labelText = State.merge(() => `Action (${count.value})`)
-		const previewChildren = State.merge<StateData<BrComponent<any>>[]>(() => {
+		const labelText = State.computed(() => `Action (${count.value})`)
+		const previewChildren = State.computed<StateData<BrComponent<any>>[]>(() => {
 			const items: BrComponent<any>[] = []
 			if (withIcon.value) {
 				items.push(new BrIcon(AccountBalance))
@@ -244,7 +244,7 @@ export const buttonPage: DemoPage = {
 				preview: [previewBtn],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`Variants: [${activeVariants.value.join(', ') || 'none'}] • `
 							+ `Size: ${activeSize.value} • Clicks: ${count.value}`
 						))),

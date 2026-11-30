@@ -179,7 +179,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			placeholder: 'Search docs... (/)',
 			ariaLabel: 'Search documentation',
 			leading: new BrIcon(Search),
-			trailing: State.merge<BrComponent<any> | undefined>(() => (
+			trailing: State.computed<BrComponent<any> | undefined>(() => (
 				searchQuery.value !== ''
 					? new BrButton([new BrIcon(Close)], {
 						variant: [BrButton.Variant.Icon],
@@ -204,7 +204,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	}
 
 	const createNav = (onSelect?: () => void) => {
-		const navChildren = State.merge<StateData<BrComponent<any>>[]>(() => {
+		const navChildren = State.computed<StateData<BrComponent<any>>[]>(() => {
 			const query = searchQuery.value
 			const matched = pages.filter(p => _matchesSearch(p, query))
 
@@ -352,7 +352,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		},
 	})
 
-	const activePageTitle = State.merge(() => {
+	const activePageTitle = State.computed(() => {
 		const path = router.pathname.value
 		const found = pages.find(p => (
 			p.id === 'overview'
@@ -640,7 +640,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				}),
 				new BrHeading([new BrText('Page Not Found')], { level: BrHeading.Level.H1 }),
 				new BrParagraph([
-					new BrText(State.merge(() => `No demo page matches "${router.pathname.value}".`)),
+					new BrText(State.computed(() => `No demo page matches "${router.pathname.value}".`)),
 				]),
 			], {
 				attrs: { 'data-demo': 'page-header' },

@@ -163,7 +163,7 @@ describe("BrView (standalone)", () => {
 		const nonKeyed = new BrView("/users/:id", (ctx) => {
 			nonKeyedBuilds++
 			return [
-				el("span", [new BrText(State.merge(() => `U:${ctx.params.value.id}`))], {
+				el("span", [new BrText(State.computed(() => `U:${ctx.params.value.id}`))], {
 					onRemove: () => {
 						nonKeyedRemoves++
 					},
@@ -286,7 +286,7 @@ describe("BrViews (exclusive scored switch)", () => {
 		const views = new BrViews([
 			new BrView("*", () => [new BrText("404")]),
 			new BrView("/users/:id", (ctx) => [
-				new BrText(State.merge(() => `User:${ctx.params.value.id}`)),
+				new BrText(State.computed(() => `User:${ctx.params.value.id}`)),
 			]),
 			new BrView("/users/new", () => [new BrText("NewUser")]),
 			new BrView("/home", () => [new BrText("Home")]),

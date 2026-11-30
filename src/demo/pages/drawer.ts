@@ -185,7 +185,7 @@ export const drawerPage: DemoPage = {
 			side,
 			dismissible,
 			ariaLabel: 'Example drawer',
-			header: State.merge<StateData<BrComponent<any>>[]>(() => (
+			header: State.computed<StateData<BrComponent<any>>[]>(() => (
 				showHeader.value
 					? [
 						new BrHeading([new BrText('Drawer Panel')], {
@@ -199,7 +199,7 @@ export const drawerPage: DemoPage = {
 					]
 					: []
 			)),
-			footer: State.merge<StateData<BrComponent<any>>[]>(() => (
+			footer: State.computed<StateData<BrComponent<any>>[]>(() => (
 				showFooter.value
 					? [
 						new BrButton([new BrText('Dismiss')], {
@@ -240,7 +240,7 @@ export const drawerPage: DemoPage = {
 				],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`Last result: ${lastResult.value} • side=${side.value}`
 							+ ` • dismissible=${dismissible.value}`
 						))),

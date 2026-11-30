@@ -88,7 +88,7 @@ export const iconPage: DemoPage = {
 		'\tstyle: {',
 		"\t\twidth: '2rem',",
 		"\t\theight: '2rem',",
-		'\t\tfill: State.merge(() => (',
+		'\t\tfill: State.computed(() => (',
 		'\t\t\thighlighted.value',
 		'\t\t\t\t? `rgb(${Colors.Accent})`',
 		'\t\t\t\t: `rgb(${Colors.OnSurface})`',
@@ -140,12 +140,12 @@ export const iconPage: DemoPage = {
 		const sizeScale = new State(4)
 		const useAccent = new State(true)
 
-		const sizeRem = State.merge(() => `${sizeScale.value * 0.5}rem`)
-		const iconPreview = new BrIcon(State.merge(() => selected.value.path), {
+		const sizeRem = State.computed(() => `${sizeScale.value * 0.5}rem`)
+		const iconPreview = new BrIcon(State.computed(() => selected.value.path), {
 			style: {
 				width: sizeRem,
 				height: sizeRem,
-				fill: State.merge(() => (
+				fill: State.computed(() => (
 					useAccent.value ? `rgb(${Colors.Accent})` : `rgb(${Colors.OnSurface})`
 				)),
 			},
@@ -156,7 +156,7 @@ export const iconPage: DemoPage = {
 				new BrIcon(sample.path),
 				new BrText(sample.name),
 			], {
-				variant: State.merge<_ButtonVariant[]>(() => (
+				variant: State.computed<_ButtonVariant[]>(() => (
 					selected.value.name === sample.name
 						? [BrButton.Variant.Tonal, BrButton.Variant.Colored]
 						: [BrButton.Variant.Outlined]
@@ -173,14 +173,14 @@ export const iconPage: DemoPage = {
 				preview: [
 					el('div', [
 						iconPreview,
-						codeTag(State.merge(() => selected.value.name)),
+						codeTag(State.computed(() => selected.value.name)),
 					], {
 						attrs: { 'data-demo': 'icon-stage' },
 					}),
 				],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`Icon: ${selected.value.name} • Size: ${sizeRem.value}`
 						))),
 					]),

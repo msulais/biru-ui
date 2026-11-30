@@ -29,7 +29,7 @@ const pages = new BrViews([
 	new BrView('/', [new BrParagraph([new BrText('Home')])], { title: 'Home' }),
 	new BrView('/users/:id', (ctx) => [
 		new BrParagraph([
-			new BrText(State.merge(() => `User #${ctx.params.value.id}`)),
+			new BrText(State.computed(() => `User #${ctx.params.value.id}`)),
 		]),
 	]),
 	new BrView('*', [new BrParagraph([new BrText('404 Not Found')])]),
@@ -202,7 +202,7 @@ document.body.append(
 	...new BrViews([
 		new BrView('/users/new', () => [new BrText('Create user')]),
 		new BrView('/users/:id', (ctx) => [
-			new BrText(State.merge(() => `User #${ctx.params.value.id}`)),
+			new BrText(State.computed(() => `User #${ctx.params.value.id}`)),
 		]),
 		new BrView('/docs/*', () => [
 			docsShell([

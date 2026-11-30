@@ -64,9 +64,9 @@ describe("BrSpan", () => {
 		expect(clicks).toBe(1)
 	})
 
-	it("updates reactively with State and State.merge(), unsubscribes, and re-creates", () => {
+	it("updates reactively with State and State.computed(), unsubscribes, and re-creates", () => {
 		const count = new State(1)
-		const label = State.merge(() => `Count: ${count.value}`)
+		const label = State.computed(() => `Count: ${count.value}`)
 		const span = new BrSpan(label)
 		const el1 = span.element() as unknown as MockElement
 

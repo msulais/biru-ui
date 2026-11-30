@@ -280,7 +280,7 @@ export const popoverPage: DemoPage = {
 				],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`mode=${mode.value} • position=${position.value} • gap=${gap.value}px`
 						))),
 					]),

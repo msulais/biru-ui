@@ -965,7 +965,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 		this.#subscribers.push(querySb)
 
 		const searchableWhen: StateData<boolean> = opt?.searchable instanceof State
-			? State.merge(() => Boolean((opt.searchable as State<boolean | undefined>).value))
+			? State.computed(() => Boolean((opt.searchable as State<boolean | undefined>).value))
 			: Boolean(opt?.searchable)
 
 		const searchBranch = new BrIf(searchableWhen, () => [this.#buildSearchHeader()])
@@ -986,7 +986,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 
 		const emptyTextOpt = opt?.emptyText
 		const emptyText = emptyTextOpt instanceof State
-			? State.merge(() => (
+			? State.computed(() => (
 				(emptyTextOpt as State<string | undefined>).value ?? DEFAULT_EMPTY_TEXT
 			))
 			: (emptyTextOpt ?? DEFAULT_EMPTY_TEXT)
@@ -1005,7 +1005,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 		})
 
 		const positionOpt = opt?.position instanceof State
-			? State.merge(() => {
+			? State.computed(() => {
 				const raw = (opt.position as State<BrPopoverPosition | undefined>).value
 				return isValidEnumValue(raw, BrPopover.Position)
 					? raw
@@ -1016,7 +1016,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 				: DEFAULT_POPOVER_POSITION)
 
 		const gapOpt = opt?.gap instanceof State
-			? State.merge(() => {
+			? State.computed(() => {
 				const raw = (opt.gap as State<number | undefined>).value
 				return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0
 					? raw
@@ -1291,7 +1291,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 		const opt = this.#resolvedOptions ?? this.#options
 		const queryState = this.#queryState!
 		const searchPlaceholder = opt?.searchPlaceholder instanceof State
-			? State.merge(() => (
+			? State.computed(() => (
 				(opt.searchPlaceholder as State<string | undefined>).value
 					?? DEFAULT_SEARCH_PLACEHOLDER
 			))
@@ -1308,7 +1308,7 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 			spellcheck: false,
 			ariaLabel: 'Search options',
 			leading: new BrIcon(Search),
-			trailing: State.merge<BrComponent<any> | undefined>(() => (
+			trailing: State.computed<BrComponent<any> | undefined>(() => (
 				(queryState.value ?? '') !== ''
 					? new BrButton([new BrIcon(Close)], {
 						variant: [BrButton.Variant.Icon],

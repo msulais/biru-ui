@@ -68,7 +68,7 @@ export const forPage: DemoPage = {
 		'',
 		'const list = new BrFor(todos, (item, index) => (',
 		'\tnew BrParagraph([',
-		'\t\tnew BrText(State.merge(() => `#${index.value + 1}: ${item.value.label}`)),',
+		'\t\tnew BrText(State.computed(() => `#${index.value + 1}: ${item.value.label}`)),',
 		'\t])',
 		'), {',
 		'\tkey: todo => todo.id,',
@@ -164,8 +164,8 @@ export const forPage: DemoPage = {
 
 				return el('div', [
 					el('div', [
-						codeTag(State.merge(() => `#${index.value + 1}`)),
-						new BrText(State.merge(() => item.value.label)),
+						codeTag(State.computed(() => `#${index.value + 1}`)),
+						new BrText(State.computed(() => item.value.label)),
 					], {
 						attrs: { 'data-demo': 'row-wrap' },
 					}),
@@ -228,7 +228,7 @@ export const forPage: DemoPage = {
 				preview: [listView],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`items=${items.value.length} • total row mounts=${rowCreations.value}`
 						))),
 					]),

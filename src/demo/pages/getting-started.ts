@@ -55,13 +55,13 @@ export const gettingStartedPage: DemoPage = {
 				'function main(): void {',
 				"\tconst root = document.querySelector('#app') ?? document.body",
 				'\tconst count = new State(0)',
-				'\tconst label = State.merge(() => `Count: ${count.value}`)',
+				'\tconst label = State.computed(() => `Count: ${count.value}`)',
 				'',
 				'\tconst btn = new BrButton([new BrText(label)], {',
 				'\t\tvariant: [BrButton.Variant.Colored],',
 				'\t\tsize: BrButton.Size.Medium,',
 				'\t\tstyle: {',
-				"\t\t\t'font-size': State.merge(() => `${Math.max(14, 14 + count.value)}px`),",
+				"\t\t\t'font-size': State.computed(() => `${Math.max(14, 14 + count.value)}px`),",
 				'\t\t},',
 				'\t\tevents: {',
 				'\t\t\tclick: () => count.set(v => v + 1),',
@@ -105,7 +105,7 @@ export const gettingStartedPage: DemoPage = {
 				{
 					term: 'Fine-grained State',
 					text: 'Signals with `State.batch()`, auto-tracked `State.effect()`, and '
-						+ 'lazily activated derived `State.merge()` values.',
+						+ 'lazily activated derived `State.computed()` values.',
 				},
 				{
 					term: 'Lazy BrComponent lifecycle',
@@ -199,8 +199,8 @@ export const gettingStartedPage: DemoPage = {
 	related: ['state', 'component', 'theming', 'button', 'router'],
 	render: () => {
 		const count = new State(0)
-		const label = State.merge(() => `Clicked ${count.value} time(s)`)
-		const fontSize = State.merge(() => `${Math.min(24, 14 + count.value)}px`)
+		const label = State.computed(() => `Clicked ${count.value} time(s)`)
+		const fontSize = State.computed(() => `${Math.min(24, 14 + count.value)}px`)
 
 		const counterBtn = new BrButton([
 			new BrIcon(Add),
@@ -216,7 +216,7 @@ export const gettingStartedPage: DemoPage = {
 			},
 		})
 
-		const badge = new BrSpan(State.merge(() => `count=${count.value}`), {
+		const badge = new BrSpan(State.computed(() => `count=${count.value}`), {
 			style: {
 				color: `rgb(${Colors.Accent})`,
 				'font-size': FontSizes.M,
@@ -229,7 +229,7 @@ export const gettingStartedPage: DemoPage = {
 				preview: [counterBtn, badge],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`count=${count.value} • derived font-size=${fontSize.value} `
 							+ '(only the text node and inline font-size property update)'
 						))),

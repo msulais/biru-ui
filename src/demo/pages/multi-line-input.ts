@@ -241,12 +241,12 @@ export const multiLineInputPage: DemoPage = {
 		const readOnly = new State(false)
 		const invalid = new State(false)
 
-		const leadingSlot = State.merge<BrComponent<any> | undefined>(() => (
+		const leadingSlot = State.computed<BrComponent<any> | undefined>(() => (
 			showLeading.value ? new BrIcon(EditNote) : undefined
 		))
-		const trailingSlot = State.merge<BrComponent<any> | undefined>(() => (
+		const trailingSlot = State.computed<BrComponent<any> | undefined>(() => (
 			showTrailing.value
-				? new BrSpan(State.merge(() => `${value.value.length}`))
+				? new BrSpan(State.computed(() => `${value.value.length}`))
 				: undefined
 		))
 
@@ -366,7 +366,7 @@ export const multiLineInputPage: DemoPage = {
 			trailing: new BrButton([new BrIcon(ArrowForward)], {
 				variant: [BrButton.Variant.Icon, BrButton.Variant.Filled],
 				size: BrButton.Size.Small,
-				disabled: State.merge(() => draft.value.trim() === ''),
+				disabled: State.computed(() => draft.value.trim() === ''),
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Send message'),
 				events: { click: sendMessage },
 			}),
@@ -381,7 +381,7 @@ export const multiLineInputPage: DemoPage = {
 				preview: [previewTextarea],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => {
+						new BrText(State.computed(() => {
 							const text = value.value
 							const lineCount = text === '' ? 0 : text.split('\n').length
 							const minStr = minLines.value ?? 'none'
@@ -432,7 +432,7 @@ export const multiLineInputPage: DemoPage = {
 			sectionBlock('Chat Composer Example', [
 				composer,
 				new BrParagraph([
-					new BrText(State.merge(() => (
+					new BrText(State.computed(() => (
 						`Sent: ${sentCount.value} • Last message: "${lastSent.value}"`
 					))),
 				]),

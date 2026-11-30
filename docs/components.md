@@ -155,7 +155,7 @@ const user = new State<User | undefined>(undefined)
 
 // Non-keyed (default): keeps DOM mounted across truthy changes and updates `u` reactively
 const greeting = new BrIf(user, (u) => [
-	new BrText(State.merge(() => `Hi, ${u.value.name}`)),
+	new BrText(State.computed(() => `Hi, ${u.value.name}`)),
 ], {
 	fallback: () => [new BrText('Guest')],
 })
@@ -204,7 +204,7 @@ const list = new BrFor(names, (name, index) => (
 	new BrComponent(() => document.createElement('li'), {
 		onCreate: (el) => {
 			el.append(
-				new BrText(State.merge(() => `${index.value + 1}. `)).element(),
+				new BrText(State.computed(() => `${index.value + 1}. `)).element(),
 				new BrText(name).element()
 			)
 		},
@@ -215,7 +215,7 @@ const list = new BrFor(names, (name, index) => (
 type User = { id: number, name: string }
 const users = new State<User[]>([{ id: 1, name: 'Alice' }])
 const userRows = new BrFor(users, (user) => (
-	new BrText(State.merge(() => user.value.name))
+	new BrText(State.computed(() => user.value.name))
 ), {
 	key: (u) => u.id,
 	fallback: () => [new BrParagraph([new BrText('No users yet.')])],
@@ -225,8 +225,8 @@ const userRows = new BrFor(users, (user) => (
 type Entry = { term: string, def: string }
 const entries = new State<Entry[]>([])
 const defs = new BrFor(entries, (entry) => [
-	new BrText(State.merge(() => `${entry.value.term}: `)),
-	new BrText(State.merge(() => entry.value.def)),
+	new BrText(State.computed(() => `${entry.value.term}: `)),
+	new BrText(State.computed(() => entry.value.def)),
 ], {
 	key: (e) => e.term,
 })
@@ -1005,7 +1005,7 @@ const slider = new BrSlider({
 	step: 5,
 	value: volume,
 	ariaLabel: 'Volume',
-	ariaValueText: State.merge(() => `${volume.value}%`),
+	ariaValueText: State.computed(() => `${volume.value}%`),
 })
 ```
 
@@ -1062,7 +1062,7 @@ const searchInput = new BrInput({
 	type: BrInput.Type.Search,
 	placeholder: 'Search...',
 	leading: new BrIcon(Search),
-	trailing: State.merge(() => (
+	trailing: State.computed(() => (
 		query.value
 			? new BrButton([new BrIcon(Close)], {
 				variant: [BrButton.Variant.Icon],

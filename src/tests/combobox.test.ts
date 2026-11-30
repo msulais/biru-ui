@@ -650,9 +650,9 @@ describe("BrComboBox", () => {
 		const combo = new BrComboBox([
 			new BrFor(list, (entry) => (
 				new BrComboBoxItem([
-					new BrText(State.merge(() => entry.value.label)),
+					new BrText(State.computed(() => entry.value.label)),
 				], {
-					value: State.merge(() => entry.value.id),
+					value: State.computed(() => entry.value.id),
 					onRemove: () => {
 						if (entry.value.id === "us") {
 							childRemoved = true

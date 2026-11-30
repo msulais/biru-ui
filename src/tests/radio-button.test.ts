@@ -173,7 +173,7 @@ describe("BrRadioButton", () => {
 		const c2 = new State(false)
 		const c3 = new State(false)
 		const notifications: string[] = []
-		const selected = State.merge(() => {
+		const selected = State.computed(() => {
 			if (c1.value) {
 				return "one"
 			}

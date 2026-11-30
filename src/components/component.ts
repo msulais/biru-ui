@@ -57,7 +57,7 @@ function _mergeStyleRecords(base: StyleRecord, override: StyleRecord): StyleReco
 
 		const baseVal = base[key]
 		if (overVal instanceof State && baseVal !== undefined) {
-			merged[key] = State.merge<_CSSValue | undefined>(() => {
+			merged[key] = State.computed<_CSSValue | undefined>(() => {
 				const ov = overVal.value
 				if (ov !== undefined) {
 					return ov
@@ -91,7 +91,7 @@ export function mergeStyleOptions(
 	}
 
 	if (base instanceof State || override instanceof State) {
-		return State.merge<StyleRecord | undefined>(() => {
+		return State.computed<StyleRecord | undefined>(() => {
 			const b = base instanceof State ? base.value : base
 			const o = override instanceof State ? override.value : override
 			if (b === undefined) {
@@ -134,7 +134,7 @@ export function mergeDefaultOptions<T extends Record<string, unknown>>(
 
 		const baseVal = base[key]
 		if (overVal instanceof State && baseVal !== undefined) {
-			merged[key] = State.merge(() => {
+			merged[key] = State.computed(() => {
 				const ov = overVal.value
 				if (ov !== undefined) {
 					return ov

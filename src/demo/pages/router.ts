@@ -83,7 +83,7 @@ export const routerPage: DemoPage = {
 				'\t]),',
 				"\tnew BrView('/users/:id', (ctx) => [",
 				'\t\tnew BrParagraph([',
-				'\t\t\tnew BrText(State.merge(() => `User #${ctx.params.value.id}`)),',
+				'\t\t\tnew BrText(State.computed(() => `User #${ctx.params.value.id}`)),',
 				'\t\t]),',
 				'\t]),',
 				"\tnew BrView('/legacy', [], { redirect: '/' }),",
@@ -176,7 +176,7 @@ export const routerPage: DemoPage = {
 					'\tnew BrViews([',
 					"\t\tnew BrView('/docs', () => [new BrText('Intro')]),",
 					"\t\tnew BrView('/docs/:slug', ctx => [",
-					'\t\t\tnew BrText(State.merge(() => ctx.params.value.slug)),',
+					'\t\t\tnew BrText(State.computed(() => ctx.params.value.slug)),',
 					'\t\t]),',
 					'\t]),',
 					'], { router })',
@@ -323,7 +323,7 @@ export const routerPage: DemoPage = {
 					const mountNum = userViewMounts
 					return [
 						new BrParagraph([
-							new BrText(State.merge(() => (
+							new BrText(State.computed(() => (
 								`Param id=${ctx.params.value.id} (view mount #${mountNum})`
 							))),
 						]),
@@ -357,7 +357,7 @@ export const routerPage: DemoPage = {
 					size: BrButton.Size.Small,
 					events: { click: () => miniRouter.forward() },
 				}),
-				codeTag(State.merge(() => formatUrl(miniRouter.location.value))),
+				codeTag(State.computed(() => formatUrl(miniRouter.location.value))),
 			], {
 				attrs: { 'data-demo': 'mini-bar' },
 			}),
@@ -374,7 +374,7 @@ export const routerPage: DemoPage = {
 				preview: [miniBrowser],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => {
+						new BrText(State.computed(() => {
 							const loc = miniRouter.location.value
 							return `pathname=${loc.pathname} • search=${loc.search || 'none'}`
 								+ ` • hash=${loc.hash || 'none'}`

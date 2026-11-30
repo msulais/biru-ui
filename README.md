@@ -4,7 +4,7 @@ Biru UI is a lightweight, zero-VDOM reactive UI library built with vanilla TypeS
 
 ## Features
 
-- **Fine-grained reactivity (`State`)**: Minimal reactive containers with `State.batch()`, auto-tracked `State.effect()`, and lazily activated derived states (`State.merge()`).
+- **Fine-grained reactivity (`State`)**: Minimal reactive containers with `State.batch()`, auto-tracked `State.effect()`, and lazily activated derived states (`State.computed()`).
 - **Lazy DOM lifecycle (`BrComponent`)**: Components instantiate DOM nodes on demand via `.element()`, support reactive inline `style` bindings and declarative `events` maps, and clean up listeners and subscriptions on `.remove()`.
 - **Scoped Defaults (`<Component>.Default`)**: Every stylable component exposes a comment-anchored `.Default` provider (`BrButton.Default`, `BrInput.Default`, `BrHeading.Default`, etc.) that propagates static or reactive default options down its subtree without wrapper DOM elements.
 - **Design Tokens & Component Styles**: Global `:root` CSS variables for themes and motion preferences alongside TypeScript token constants (`src/enums/css-variables.ts`) and modular component `.scss` stylesheets.
@@ -40,13 +40,13 @@ import { State } from './utils/state'
 function main(): void {
 	const root = document.querySelector('#app') ?? document.body
 	const count = new State(0)
-	const label = State.merge(() => `Count: ${count.value}`)
+	const label = State.computed(() => `Count: ${count.value}`)
 
 	const btn = new BrButton([
 		new BrText(label)
 	], {
 		style: {
-			'font-size': State.merge(() => Math.max(14, count.value) + 'px')
+			'font-size': State.computed(() => Math.max(14, count.value) + 'px')
 		},
 		variant: [BrButton.Variant.Colored],
 		size: BrButton.Size.Small,
@@ -68,7 +68,7 @@ main()
 
 ## Documentation
 
-- [Reactivity (`State`)](docs/state.md) — Reactive containers, `State.batch()`, `State.effect()`, and lazy `State.merge()`.
+- [Reactivity (`State`)](docs/state.md) — Reactive containers, `State.batch()`, `State.effect()`, and lazy `State.computed()`.
 - [Routing (`BrRouter`, `BrView`, `BrViews`, `createMediaQuery`)](docs/router.md) — History adapters (`browser`, `hash`, `memory`), shorthand & boolean query matching, additive/exclusive views, and `BrLink` SPA integration.
 - [Components (`BrComponent`, `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, `BrText`, `BrSpan`, `BrIcon`, `BrButton`, `BrParagraph`, `BrHeading`, `BrLink`, `BrLinkButton`, `BrPopover`, `BrDialog`, `BrDrawer`, `BrCheckBox`, `BrRadioButton`, `BrSwitch`, `BrSlider`, `BrInput`, `BrMultiLineInput`)](docs/components.md) — Lazy DOM lifecycle, multi-node fragments, conditionals, keyed lists, routing views, reactive styles, events, child management, overlays, form controls, variants, and sizes.
 - [Interactive Documentation & Showcase](docs/demo.md) — Full interactive docs site (`src/demo/`) with Getting Started, Reactivity (`State`), `BrComponent`, Theming visualizers, searchable sidebar, On-This-Page TOC, live component playgrounds, and API references.

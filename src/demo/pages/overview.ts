@@ -50,7 +50,7 @@ export function createOverviewPage(
 				"import { BrText } from './components/text'",
 				'',
 				'const count = new State(0)',
-				'const label = State.merge(() => `Count: ${count.value}`)',
+				'const label = State.computed(() => `Count: ${count.value}`)',
 				'',
 				'const btn = new BrButton([new BrText(label)], {',
 				'\tvariant: [BrButton.Variant.Filled],',
@@ -71,7 +71,7 @@ export function createOverviewPage(
 					{
 						term: 'Fine-grained reactivity',
 						text: '`State<T>` containers with `State.batch()`, auto-tracked `State.effect()`, '
-							+ 'and lazy sleep/wake `State.merge()` derived values.',
+							+ 'and lazy sleep/wake `State.computed()` derived values.',
 					},
 					{
 						term: 'Lazy DOM lifecycle',

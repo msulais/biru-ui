@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest"
 import { State } from "../utils/state"
 
 describe("State", () => {
-	it("runs notify() untracked so subscriber reads do not leak into enclosing State.merge()", () => {
+	it("runs notify() untracked so subscriber reads do not leak into enclosing State.computed()", () => {
 		const trigger = new State(true)
 		const inner = new State(0)
 		let outerRuns = 0
 
-		const outer = State.merge(() => {
+		const outer = State.computed(() => {
 			outerRuns++
 			return trigger.value ? "on" : "off"
 		})
@@ -27,18 +27,18 @@ describe("State", () => {
 		expect(outerRuns).toBe(2)
 	})
 
-	it("prunes stale dependencies in State.effect() so unused State.merge() returns to sleep", () => {
+	it("prunes stale dependencies in State.effect() so unused State.computed() returns to sleep", () => {
 		const useA = new State(true)
 		const a = new State(1)
 		const b = new State(10)
 
 		let aComputeCount = 0
 		let bComputeCount = 0
-		const mergedA = State.merge(() => {
+		const mergedA = State.computed(() => {
 			aComputeCount++
 			return a.value * 2
 		})
-		const mergedB = State.merge(() => {
+		const mergedB = State.computed(() => {
 			bComputeCount++
 			return b.value * 2
 		})
@@ -87,16 +87,16 @@ describe("State", () => {
 		expect(lateCalls).toBe(1)
 	})
 
-	it("computes chained sleeping State.merge() once per upstream update without duplicate runs", () => {
+	it("computes chained sleeping State.computed() once per upstream update without duplicate runs", () => {
 		const a = new State(1)
 		let bRuns = 0
 		let cRuns = 0
 
-		const b = State.merge(() => {
+		const b = State.computed(() => {
 			bRuns++
 			return a.value + 1
 		})
-		const c = State.merge(() => {
+		const c = State.computed(() => {
 			cRuns++
 			return b.value * 10
 		})

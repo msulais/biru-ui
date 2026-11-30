@@ -13,7 +13,7 @@ export const statePage: DemoPage = {
 	id: 'state',
 	category: 'Foundations',
 	title: 'Reactivity',
-	subtitle: 'State · batch · effect · merge',
+	subtitle: 'State · batch · effect · computed',
 	icon: Autorenew,
 	keywords: [
 		'state',
@@ -21,7 +21,6 @@ export const statePage: DemoPage = {
 		'reactive',
 		'batch',
 		'effect',
-		'merge',
 		'computed',
 		'derived',
 		'subscribe',
@@ -32,7 +31,7 @@ export const statePage: DemoPage = {
 	],
 	description: 'Fine-grained reactive container with Object.is equality checks, '
 		+ 'batched notifications (State.batch), auto-tracked side effects (State.effect), '
-		+ 'and lazily activated derived states (State.merge).',
+		+ 'and lazily activated derived states (State.computed).',
 	api: {
 		importFrom: './utils/state',
 		exports: ['State', 'type StateData', 'type OptionalStateData'],
@@ -40,7 +39,7 @@ export const statePage: DemoPage = {
 			'new State<T>(defaultValue: T)',
 			'State.batch(callback: () => unknown): void',
 			'State.effect(callback: () => unknown): () => void',
-			'State.merge<T>(callback: () => T): State<T>',
+			'State.computed<T>(callback: () => T): State<T>',
 		],
 	},
 	example: [
@@ -61,7 +60,7 @@ export const statePage: DemoPage = {
 			].join('\n'),
 		},
 		{
-			title: 'State.batch(), State.effect() & Lazy State.merge()',
+			title: 'State.batch(), State.effect() & Lazy State.computed()',
 			code: [
 				"import { State } from './utils/state'",
 				'',
@@ -69,7 +68,7 @@ export const statePage: DemoPage = {
 				"const last = new State('UI')",
 				'',
 				'// Sleeps (0 upstream listeners) until subscribed to',
-				'const fullName = State.merge(() => `${first.value} ${last.value}`)',
+				'const fullName = State.computed(() => `${first.value} ${last.value}`)',
 				'',
 				'// Auto-tracks every .value accessed during execution',
 				'const stopEffect = State.effect(() => {',
@@ -124,14 +123,14 @@ export const statePage: DemoPage = {
 					title: 'Untracked subscriber reads',
 					text: 'During `.notify()`, the dependency tracking stack pauses (`undefined`) '
 						+ 'so reading other states inside a subscriber callback will not '
-						+ 'accidentally attach them to an enclosing `State.effect()` or `State.merge()`.',
+						+ 'accidentally attach them to an enclosing `State.effect()` or `State.computed()`.',
 				},
 			],
 		},
 		{
-			title: 'Lazy Derived States (State.merge)',
+			title: 'Lazy Derived States (State.computed)',
 			paragraphs: [
-				'`State.merge(callback)` returns a derived `State<T>` that stays asleep with '
+				'`State.computed(callback)` returns a derived `State<T>` that stays asleep with '
 					+ 'zero upstream subscriptions when nobody listens to it. Reading `.value` '
 					+ 'while asleep computes a fresh value on demand; attaching the first '
 					+ 'subscriber wakes its internal `State.effect()`, and unsubscribing the last '
@@ -161,7 +160,7 @@ export const statePage: DemoPage = {
 			name: 'value',
 			signature: 'state.value (getter)',
 			returns: 'T',
-			description: 'Returns the current value, tracks inside `State.effect()`, or computes on demand for sleeping `State.merge()`.',
+			description: 'Returns the current value, tracks inside `State.effect()`, or computes on demand for sleeping `State.computed()`.',
 		},
 		{
 			name: 'set',
@@ -179,13 +178,13 @@ export const statePage: DemoPage = {
 			name: 'subscribe',
 			signature: 'state.subscribe(fn: (value: T) => unknown, immediate = false)',
 			returns: '() => void',
-			description: 'Registers a listener (optionally firing immediately) and wakes `State.merge()` on first listener.',
+			description: 'Registers a listener (optionally firing immediately) and wakes `State.computed()` on first listener.',
 		},
 		{
 			name: 'unsubscribe',
 			signature: 'state.unsubscribe(fn: (value: T) => unknown)',
 			returns: 'void',
-			description: 'Removes a listener and puts `State.merge()` back to sleep when count drops to `0`.',
+			description: 'Removes a listener and puts `State.computed()` back to sleep when count drops to `0`.',
 		},
 		{
 			name: 'batch',
@@ -202,8 +201,8 @@ export const statePage: DemoPage = {
 			description: 'Runs `callback` now and on dependency `.value` changes, returning a stop/cleanup function.',
 		},
 		{
-			name: 'merge',
-			signature: 'State.merge<T>(callback: () => T)',
+			name: 'computed',
+			signature: 'State.computed<T>(callback: () => T)',
 			returns: 'State<T>',
 			isStatic: true,
 			description: 'Creates a lazily activated derived `State<T>` backed by `State.effect()` only while subscribed.',
@@ -217,12 +216,12 @@ export const statePage: DemoPage = {
 		const mergeWatched = new State(false)
 		const mergeComputes = new State(0)
 
-		const lazyDouble = State.merge(() => {
+		const lazyDouble = State.computed(() => {
 			mergeComputes.set(c => c + 1)
 			return price.value * 2
 		})
 
-		const total = State.merge(() => price.value * qty.value)
+		const total = State.computed(() => price.value * qty.value)
 
 		let stopEffect: (() => void) | undefined
 		let stopLazy: (() => void) | undefined
@@ -253,11 +252,11 @@ export const statePage: DemoPage = {
 		}
 
 		const stageContent = el('div', [
-			codeTag(State.merge(() => `price=${price.value}`)),
-			codeTag(State.merge(() => `qty=${qty.value}`)),
-			codeTag(State.merge(() => `total=${total.value}`)),
-			codeTag(State.merge(() => `effectRuns=${effectRuns.value}`)),
-			codeTag(State.merge(() => `lazyDouble computes=${mergeComputes.value}`)),
+			codeTag(State.computed(() => `price=${price.value}`)),
+			codeTag(State.computed(() => `qty=${qty.value}`)),
+			codeTag(State.computed(() => `total=${total.value}`)),
+			codeTag(State.computed(() => `effectRuns=${effectRuns.value}`)),
+			codeTag(State.computed(() => `lazyDouble computes=${mergeComputes.value}`)),
 		], {
 			attrs: { 'data-demo': 'pill-row' },
 		})
@@ -267,7 +266,7 @@ export const statePage: DemoPage = {
 				preview: [stageContent],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`effectRuns=${effectRuns.value} • `
 							+ `lazyDouble (${mergeWatched.value ? 'awake' : 'sleeping'}) `
 							+ `computed=${mergeComputes.value} time(s)`
@@ -297,7 +296,7 @@ export const statePage: DemoPage = {
 							events: { click: reset },
 						}),
 					]),
-					controlField('Lazy State.merge()', [
+					controlField('Lazy State.computed()', [
 						new BrSwitch([new BrText('Subscribe to lazyDouble')], {
 							name: 'demo-state-lazy',
 							checked: mergeWatched,

@@ -61,7 +61,7 @@ export const ifPage: DemoPage = {
 				'',
 				'const greeting = new BrIf(user, (u) => [',
 				'\tnew BrParagraph([',
-				'\t\tnew BrText(State.merge(() => `Hello, ${u.value.name}`)),',
+				'\t\tnew BrText(State.computed(() => `Hello, ${u.value.name}`)),',
 				'\t]),',
 				'], {',
 				"\tfallback: () => [new BrParagraph([new BrText('Signed out')])],",
@@ -183,8 +183,8 @@ export const ifPage: DemoPage = {
 					mountCount.set(nextMount)
 					return [
 						renderUserCard(
-							State.merge(() => u.value.name),
-							State.merge(() => u.value.role),
+							State.computed(() => u.value.name),
+							State.computed(() => u.value.role),
 							nextMount
 						),
 					]
@@ -219,7 +219,7 @@ export const ifPage: DemoPage = {
 				preview: [conditionalPreview],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`user=${user.value ? `${user.value.name} (${user.value.role})` : 'undefined'}`
 							+ ` • keyed=${keyedMode.value} • mounts=${mountCount.value}`
 						))),

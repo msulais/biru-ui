@@ -62,7 +62,7 @@ export const componentPage: DemoPage = {
 				"\t\tpadding: '0.75rem 1rem',",
 				'\t\tborder: `1px solid rgb(${Colors.Accent})`,',
 				"\t\t'border-radius': '0.25rem',",
-				'\t\topacity: State.merge(() => count.value > 0 ? "1" : "0.75"),',
+				'\t\topacity: State.computed(() => count.value > 0 ? "1" : "0.75"),',
 				'\t},',
 				'\teffect: (ref) => {',
 				'\t\tref.textContent = `Clicks: ${count.value}`',
@@ -239,7 +239,7 @@ export const componentPage: DemoPage = {
 			logEntries.set([...logs])
 		}
 
-		const sampleStyle = State.merge<Record<string, OptionalStateData<string>>>(() => (
+		const sampleStyle = State.computed<Record<string, OptionalStateData<string>>>(() => (
 			highlighted.value
 				? {
 					border: `2px solid rgb(${Colors.Accent})`,
@@ -277,7 +277,7 @@ export const componentPage: DemoPage = {
 
 		const slotContainer = el(
 			'div',
-			State.merge<StateData<BrComponent<any>>[]>(() => (
+			State.computed<StateData<BrComponent<any>>[]>(() => (
 				mounted.value ? [targetBox] : []
 			)),
 			{
@@ -294,7 +294,7 @@ export const componentPage: DemoPage = {
 		}
 
 		const logView = el('div', [
-			codeTag(State.merge(() => (
+			codeTag(State.computed(() => (
 				logEntries.value.join(' → ') || 'No events yet'
 			))),
 		], {
@@ -306,7 +306,7 @@ export const componentPage: DemoPage = {
 				preview: [slotContainer, logView],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`mounted=${mounted.value} • clicks=${clicks.value} • `
 							+ `highlighted=${highlighted.value}`
 						))),

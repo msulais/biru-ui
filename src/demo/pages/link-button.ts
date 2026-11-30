@@ -155,7 +155,7 @@ export const linkButtonPage: DemoPage = {
 			[BrLinkButton.Variant.Icon, new State(false)],
 		])
 
-		const activeVariants = State.merge(() => (
+		const activeVariants = State.computed(() => (
 			VARIANTS
 				.filter(v => variantStates.get(v.value)?.value)
 				.map(v => v.value)
@@ -167,10 +167,10 @@ export const linkButtonPage: DemoPage = {
 		], {
 			router,
 			href: '/',
-			target: State.merge<_Target>(() => (
+			target: State.computed<_Target>(() => (
 				blank.value ? BrLinkButton.Target.Blank : BrLinkButton.Target.Self
 			)),
-			rel: State.merge<string | undefined>(() => (
+			rel: State.computed<string | undefined>(() => (
 				blank.value ? 'noopener noreferrer' : undefined
 			)),
 			variant: activeVariants,
@@ -200,7 +200,7 @@ export const linkButtonPage: DemoPage = {
 				preview: [preview],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`Variants: [${activeVariants.value.join(', ') || 'none'}] • `
 							+ `Disabled: ${disabled.value}`
 						))),

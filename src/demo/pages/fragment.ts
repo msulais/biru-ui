@@ -146,7 +146,7 @@ export const fragmentPage: DemoPage = {
 				preview: [stageContent],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`marker=<!-- demo-chips --> • fragment children=${
 								children.value?.length ?? 0
 							} • slot=#${slotVersion.value}`

@@ -175,7 +175,7 @@ export const radioButtonPage: DemoPage = {
 			ariaInvalid: invalid,
 		})
 
-		const selectedLabel = State.merge(() => {
+		const selectedLabel = State.computed(() => {
 			if (optLight.value) {
 				return 'Light'
 			}
@@ -197,7 +197,7 @@ export const radioButtonPage: DemoPage = {
 				],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => `Selected option: ${selectedLabel.value}`)),
+						new BrText(State.computed(() => `Selected option: ${selectedLabel.value}`)),
 					]),
 				],
 				controls: [

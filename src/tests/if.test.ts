@@ -157,7 +157,7 @@ describe("BrIf", () => {
 		const comp = new BrIf(user, (currentUser) => {
 			truthyFactoryRuns++
 			capturedStates.push(currentUser)
-			const label = State.merge(() => {
+			const label = State.computed(() => {
 				observedName = currentUser.value.name
 				return `Hi, ${currentUser.value.name}`
 			})
@@ -290,10 +290,10 @@ describe("BrIf", () => {
 		keyedStatic.remove()
 	})
 
-	it("wakes a sleeping State.merge condition on mount and sleeps it on remove()", () => {
+	it("wakes a sleeping State.computed condition on mount and sleeps it on remove()", () => {
 		const base = new State(0)
 		let computeCount = 0
-		const isPositive = State.merge(() => {
+		const isPositive = State.computed(() => {
 			computeCount++
 			return base.value > 0
 		})

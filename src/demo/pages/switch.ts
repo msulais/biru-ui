@@ -144,7 +144,7 @@ export const switchPage: DemoPage = {
 				preview: [mainSwitch],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`checked=${enabled.value} • disabled=${disabled.value}`
 							+ ` • invalid=${invalid.value}`
 						))),

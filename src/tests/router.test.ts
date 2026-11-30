@@ -423,7 +423,7 @@ describe("createMediaQuery() and BrRouter", () => {
 		cleanups.push(() => router.destroy())
 
 		const mergedSnapshot: string[] = []
-		const combined = State.merge(() => (
+		const combined = State.computed(() => (
 			`${router.pathname.value}|${router.searchParams.value.get("id") ?? ""}|${router.hash.value}`
 		))
 		const stopMerged = combined.subscribe(v => mergedSnapshot.push(v), true)

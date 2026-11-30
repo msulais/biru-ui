@@ -606,8 +606,8 @@ describe("Biru UI Demo", () => {
 		document.dispatchEvent({ type: "keydown", key: "/" } as unknown as Event)
 		expect(searchInput.focusCalls).toBe(1)
 
-		// Search by API keyword ("merge" -> Reactivity / State)
-		searchInput.value = "merge"
+		// Search by API keyword ("computed" -> Reactivity / State)
+		searchInput.value = "computed"
 		searchInput.dispatchEvent({ type: "input" })
 		const navLinks1 = findAll(sidebar, el => el.tagName === "A")
 		expect(navLinks1.some(a => a.textContent === "Reactivity")).toBe(true)
@@ -708,7 +708,7 @@ describe("Biru UI Demo", () => {
 			.dispatchEvent({ type: "click" })
 		expect(gsStatus()).toContain("count=0")
 
-		// 2. Reactivity (State) batching & lazy State.merge
+		// 2. Reactivity (State) batching & lazy State.computed
 		router.navigate("/state")
 		const stateStatus = () => findFirst(main, el => el.getAttribute("data-demo") === "status")!.textContent
 		expect(stateStatus()).toContain("effectRuns=1")

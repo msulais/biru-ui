@@ -304,7 +304,7 @@ export const comboboxPage: DemoPage = {
 		const disabled = new State(false)
 		const invalid = new State(false)
 
-		const leadingSlot = State.merge<BrComponent<any> | undefined>(() => (
+		const leadingSlot = State.computed<BrComponent<any> | undefined>(() => (
 			showLeading.value ? new BrIcon(Filter) : undefined
 		))
 
@@ -423,7 +423,7 @@ export const comboboxPage: DemoPage = {
 				preview: [previewCombo],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`value=${value.value ?? 'undefined'} • open=${open.value} • `
 							+ `variant=${variant.value} • size=${size.value} • `
 							+ `searchable=${searchable.value}`

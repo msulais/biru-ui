@@ -233,7 +233,7 @@ export const defaultPage: DemoPage = {
 		const scopeDisabled = new State(false)
 		const showExtra = new State(true)
 
-		const scopeVariant = State.merge<_Variant[]>(() => {
+		const scopeVariant = State.computed<_Variant[]>(() => {
 			const list: _Variant[] = []
 			if (tonal.value) {
 				list.push(BrButton.Variant.Tonal)
@@ -295,7 +295,7 @@ export const defaultPage: DemoPage = {
 				],
 				status: [
 					new BrParagraph([
-						new BrText(State.merge(() => (
+						new BrText(State.computed(() => (
 							`BrButton.Default -> size=${scopeSize.value} • `
 							+ `variant=[${scopeVariant.value.join(', ') || 'none'}] • `
 							+ `disabled=${scopeDisabled.value}`
