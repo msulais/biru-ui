@@ -52,6 +52,62 @@ document.body.append(box.element())
 - `.onCreate(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked after `.element()` creates the node; returns an unsubscribe callback.
 - `.onRemove(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked when `.remove()` tears down the component; returns an unsubscribe callback.
 
+## `BrElement<K extends BrElementTag>` (`src/components/element.ts`)
+
+```ts
+new BrElement<K extends BrElementTag = keyof HTMLElementTagNameMap>(
+	tag: BrElementTagInput<K>,
+	options?: BrElementOptions<K>,
+	children?: BrElementChildren,
+	defaultKey?: symbol
+)
+```
+
+Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrButton`, `BrLink`, `BrLinkButton`, `BrHeading`, `BrParagraph`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`.
+
+```ts
+import { BrElement } from '../components/element'
+import { BrText } from '../components/text'
+import { State } from '../utils/state'
+
+const active = new State(false)
+const items = new State([
+	new BrElement('li', {}, [new BrText('First')]),
+	new BrElement('li', {}, [new BrText('Second')]),
+])
+
+const panel = new BrElement('section', {
+	id: 'feature-panel',
+	className: State.computed(() => ['card', active.value && 'is-active']),
+	attributes: {
+		'data-panel': 'summary',
+		'aria-expanded': active,
+	},
+	style: {
+		padding: '1rem',
+	},
+}, [
+	new BrElement('h2', {}, [new BrText('Items')]),
+	new BrElement('ul', {}, items),
+])
+```
+
+### `BrElementOptions<K>`
+
+Extends `ComponentArgs<BrElementTarget<K>>` with optional reactive fields:
+- `id?: BrElementIdOption` — Static or reactive `id` attribute (`string | undefined | State<string | undefined>`). Empty strings or `undefined` remove `id`. Takes precedence over `attributes.id`.
+- `className?: BrElementClassNameOption` — Space-separated string or array of class tokens (`string | readonly (string | undefined | null | false)[]`, or a `State` wrapping one). Diffs only managed tokens on updates so classes added manually via `classList` are preserved.
+- `attributes?: BrElementAttributesOption` — Static or reactive `Record<string, BrElementAttributeEntry>` where each entry may be `string`, `number`, `boolean`, `undefined`, or a `State`. Boolean `true` sets `""` (empty attribute), while `false` and `undefined` remove the attribute. Replacing an outer `State` attribute record removes stale managed attributes and unsubscribes stale inner attribute states.
+- `children?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional static or reactive child component list managed via `manageChildren()` / `renderChildren()` (supports `State<BrComponent>` slots and multi-node components such as `BrFragment`). Omitting `children` preserves DOM content written inside `onCreate`.
+
+### Properties & Inherited / Subclass Methods
+
+- `.tag: K` — Tag name passed to `document.createElement` (or resolved from a lazy tag factory).
+- `.element(): BrElementTarget<K>` — Lazily creates and caches the typed DOM element, applying `attributes`, `id`, `className`, `children`, `style`, `events`, `onCreate`, and `effect`.
+- `.nodes(): Node[]` — Returns `[this.element()]`, creating the DOM element on first call.
+- `.remove(): void` — Removes child components, detaches the element, and unsubscribes all attribute, class, id, style, event, effect, and child listeners cleanly so `.element()` can reopen later.
+- `protected onChildrenUpdate(): void` — Optional subclass hook invoked after reactive child updates re-render into the element (used by `BrPopover` to reposition when open).
+
 ## `BrFragment` (`src/components/fragment.ts`)
 
 ```ts
@@ -130,7 +186,7 @@ const toolbar = new BrButton.Default({
 - **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
 - **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
 - **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
-- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrParagraph.Default`, `BrSpan.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrPopover.Default`, `BrDialog.Default`, and `BrDrawer.Default`.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrParagraph.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrPopover.Default`, `BrDialog.Default`, and `BrDrawer.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
 ## `BrIf<T>` (`src/components/if.ts`)
@@ -259,36 +315,6 @@ new BrText(text: StateData<string>, options?: ComponentArgs<Text>)
 
 Extends `BrComponent<Text>` to wrap a reactive DOM `Text` node (`document.createTextNode('')`). When `text` is a `State<string>`, `.nodeValue` updates automatically on change and unsubscribes on `.remove()`.
 
-## `BrSpan` (`src/components/span.ts`)
-
-```ts
-new BrSpan(text: StateData<string>, options?: BrSpanOptions)
-```
-
-Extends `BrComponent<HTMLSpanElement>` to wrap a reactive `<span>` element bound to a static or `State`-wrapped string. Unlike `BrText` (which wraps a bare DOM `Text` node and cannot carry inline CSS or classes), `BrSpan` renders an `HTMLSpanElement` so `style`, `events`, and CSS classes work directly. Styles are loaded from `src/components/span.scss` using `.br:span` (`color: inherit`).
-
-```ts
-import { BrSpan } from '../components/span'
-import { State } from '../utils/state'
-
-const label = new State('Highlight')
-const span = new BrSpan(label, {
-	style: {
-		color: 'rgb(var(--g-color-accent))',
-		'font-weight': '600',
-	}
-})
-```
-
-### `BrSpanOptions`
-
-Alias of `ComponentArgs<HTMLSpanElement>`.
-
-### Static Constants
-
-- **`BrSpan.Classes`**:
-	- `Span`: `'br:span'`
-
 ## `BrIcon` (`src/components/icon.ts`)
 
 ```ts
@@ -356,7 +382,7 @@ new BrButton(
 )
 ```
 
-Extends `BrComponent<HTMLButtonElement>` with support for static or reactive child component arrays, visual `br:variant` attributes, and `br:size` presets. Styles are loaded from `src/components/button.scss` using the `.br:button` class selector.
+Extends `BrElement<'button'>` with support for static or reactive child component arrays, `id`, `className`, `attributes`, visual `br:variant` attributes, and `br:size` presets. Styles are loaded from `src/components/button.scss` using the `.br:button` class selector.
 
 ```ts
 import { BrButton } from '../components/button'
@@ -377,7 +403,7 @@ const button = new BrButton({
 
 ### `BrButtonOptions`
 
-Extends `ComponentArgs<HTMLButtonElement>` with optional reactive fields:
+Extends `BrElementOptions<'button'>` with optional reactive fields:
 - `variant?: OptionalStateData<_Variant[]>` — List of `BrButton.Variant` values joined by spaces into the `br:variant` attribute (removed when empty or `undefined`).
 - `size?: OptionalStateData<_Size>` — Single `BrButton.Size` preset written to the `br:size` attribute (removed when `undefined`).
 - `type?: OptionalStateData<_Type>` — HTML button `type` (`'button'`, `'submit'`, or `'reset'`), defaulting to `BrButton.Type.Button` (`'button'`) when omitted or `undefined`.
@@ -415,7 +441,7 @@ new BrParagraph(
 )
 ```
 
-Extends `BrComponent<HTMLParagraphElement>` to render a `<p>` element with static or reactive child component arrays. Styles are loaded from `src/components/paragraph.scss` using the `.br:paragraph` class selector (`--g-font-size-xxs`, `--g-color-on-surface`, `line-height: 1.5`).
+Extends `BrElement<'p'>` to render a `<p>` element with static or reactive child component arrays, `id`, `className`, and `attributes`. Styles are loaded from `src/components/paragraph.scss` using the `.br:paragraph` class selector (`--g-font-size-xxs`, `--g-color-on-surface`, `line-height: 1.5`).
 
 ```ts
 import { BrParagraph } from '../components/paragraph'
@@ -428,7 +454,7 @@ const paragraph = new BrParagraph({}, [new BrText(copy)])
 
 ### `BrParagraphOptions`
 
-Alias of `ComponentArgs<HTMLParagraphElement>`.
+Alias of `BrElementOptions<'p'>`.
 
 ### Static Constants
 
@@ -444,7 +470,7 @@ new BrHeading(
 )
 ```
 
-Extends `BrComponent<HTMLHeadingElement>` to render a semantic `<h1>`–`<h6>` heading element with static or reactive child component arrays. Styles are loaded from `src/components/heading.scss` using `.br:heading` with `&:is(h1)`–`&:is(h6)` tag selectors mapped to `--g-font-size-xxl` down to `--g-font-size-m`.
+Extends `BrElement<BrHeadingTag>` to render a semantic `<h1>`–`<h6>` heading element with static or reactive child component arrays, `id`, `className`, and `attributes`. Styles are loaded from `src/components/heading.scss` using `.br:heading` with `&:is(h1)`–`&:is(h6)` tag selectors mapped to `--g-font-size-xxl` down to `--g-font-size-m`.
 
 ```ts
 import { BrHeading } from '../components/heading'
@@ -458,7 +484,7 @@ const subtitle = new BrHeading({
 
 ### `BrHeadingOptions`
 
-Extends `ComponentArgs<HTMLHeadingElement>` with optional heading level:
+Extends `BrElementOptions<BrHeadingTag>` with optional heading level:
 - `level?: 1 | 2 | 3 | 4 | 5 | 6` — Heading level (`1`–`6`, or `BrHeading.Level.H1`–`BrHeading.Level.H6`) determining the created `<h1>`–`<h6>` tag; defaults to `BrHeading.Level.H1` (`1`) when omitted or invalid.
 
 ### Static Constants
@@ -482,7 +508,7 @@ new BrLink(
 )
 ```
 
-Extends `BrComponent<HTMLAnchorElement>` to render a simple `<a>` anchor element with static or reactive child component arrays and reactive link attributes. Styles are loaded from `src/components/link.scss` using the `.br:link` class selector.
+Extends `BrElement<'a'>` to render a simple `<a>` anchor element with static or reactive child component arrays, `id`, `className`, `attributes`, and reactive link attributes. Styles are loaded from `src/components/link.scss` using the `.br:link` class selector.
 
 ```ts
 import { BrLink } from '../components/link'
@@ -497,7 +523,7 @@ const link = new BrLink({
 
 ### `BrLinkOptions`
 
-Extends `ComponentArgs<HTMLAnchorElement>` and `BrLinkRouterOptions` with optional reactive fields:
+Extends `BrElementOptions<'a'>` and `BrLinkRouterOptions` with optional reactive fields:
 - `href?: OptionalStateData<string>` — Target URL for the `href` attribute (removed when `undefined`). Resolved through `router.resolve()` when `router` is configured.
 - `target?: OptionalStateData<BrLink.Target | string>` — Anchor browsing context (`_self`, `_blank`, `_parent`, `_top`, or a custom target name; removed when empty or `undefined`).
 - `rel?: OptionalStateData<string>` — Relationship string written to `rel` (removed when empty or `undefined`).
@@ -526,7 +552,7 @@ new BrLinkButton(
 )
 ```
 
-Extends `BrComponent<HTMLAnchorElement>` to render an `<a>` element styled identically to `BrButton` by reusing `src/components/button.scss` (`.br:button`). When `disabled` is `true`, `aria-disabled="true"` is set and `href` is removed to prevent navigation.
+Extends `BrElement<'a'>` to render an `<a>` element styled identically to `BrButton` by reusing `src/components/button.scss` (`.br:button`). When `disabled` is `true`, `aria-disabled="true"` is set and `href` is removed to prevent navigation.
 
 ```ts
 import { BrLinkButton } from '../components/link-button'
@@ -563,7 +589,7 @@ new BrPopover(
 )
 ```
 
-Extends `BrComponent<HTMLDivElement>` to wrap the native HTML Popover API (`<div popover>`). Automatically anchors to an element (`anchor`, `source`, or native `popovertarget` invoker), falls back to the last tracked pointer coordinate when no anchor is provided, and flips/clamps within the viewport using the 25-preset placement grid (`BrPopover.Position`). Supports imperative `.show(options?)`, `.hide()`, `.toggle(options?)`, and `.reposition()` methods alongside optional two-way `open: State<boolean>` synchronization via native `toggle` events. Styles are loaded from `src/components/popover.scss` using `.br:popover` (`left: var(--br-popover-x)`, `top: var(--br-popover-y)`, `inset: auto`, `margin: 0`), `&:popover-open`, `transition-behavior: allow-discrete`, and `@starting-style`. Custom `left`, `top`, or `inset` styles passed via `style` or CSS override the computed CSS variables.
+Extends `BrElement<'div'>` to wrap the native HTML Popover API (`<div popover>`). Automatically anchors to an element (`anchor`, `source`, or native `popovertarget` invoker), falls back to the last tracked pointer coordinate when no anchor is provided, and flips/clamps within the viewport using the 25-preset placement grid (`BrPopover.Position`). Supports imperative `.show(options?)`, `.hide()`, `.toggle(options?)`, and `.reposition()` methods alongside optional two-way `open: State<boolean>` synchronization via native `toggle` events. Styles are loaded from `src/components/popover.scss` using `.br:popover` (`left: var(--br-popover-x)`, `top: var(--br-popover-y)`, `inset: auto`, `margin: 0`), `&:popover-open`, `transition-behavior: allow-discrete`, and `@starting-style`. Custom `left`, `top`, or `inset` styles passed via `style` or CSS override the computed CSS variables.
 
 ```ts
 import { BrPopover } from '../components/popover'
@@ -625,8 +651,7 @@ While one or more popovers are open, `BrPopover` listens to `window` `resize` an
 
 ### `BrPopoverOptions`
 
-Extends `ComponentArgs<HTMLDivElement>` with optional reactive fields:
-- `id?: OptionalStateData<string>` — Element `id` attribute (e.g., for `popovertarget` association; removed when empty or `undefined`).
+Extends `BrElementOptions<'div'>` (inheriting reactive `id`, `className`, and `attributes`) with optional reactive fields:
 - `mode?: OptionalStateData<'auto' | 'manual' | 'hint'>` — Native `popover` attribute mode; invalid or `undefined` values fall back to `BrPopover.Mode.Auto` (`'auto'`).
 - `open?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling open state (syncs on native `toggle` events).
 - `role?: OptionalStateData<_Role>` — WAI-ARIA `role` attribute (`BrPopover.Role` or custom role string; removed when empty or `undefined`).
@@ -674,7 +699,7 @@ new BrDialog(
 )
 ```
 
-Extends `BrComponent<HTMLDialogElement>` to render a native modal `<dialog>` opened via `showModal()`, with `aria-modal="true"` applied automatically. Content is structured into an optional `<header>`, a scrollable `<section>` (body `children`), and an optional right-aligned `<footer>`. Supports imperative `.show()` / `.close(returnValue?)` alongside two-way `open: State<boolean>` synchronization and configurable Escape dismissal (`dismissible`); clicking outside the dialog backdrop does not close it. Styles are loaded from `src/components/dialog.scss` using `.br:dialog`, `& > header`, `& > section`, `& > footer`, `&::backdrop`, `&[open]`, and `@starting-style`.
+Extends `BrElement<'dialog'>` to render a native modal `<dialog>` opened via `showModal()`, with `aria-modal="true"` applied automatically. Content is structured into an optional `<header>`, a scrollable `<section>` (body `children`), and an optional right-aligned `<footer>`. Supports imperative `.show()` / `.close(returnValue?)` alongside two-way `open: State<boolean>` synchronization and configurable Escape dismissal (`dismissible`); clicking outside the dialog backdrop does not close it. Styles are loaded from `src/components/dialog.scss` using `.br:dialog`, `& > header`, `& > section`, `& > footer`, `&::backdrop`, `&[open]`, and `@starting-style`.
 
 ```ts
 import { BrButton } from '../components/button'
@@ -721,7 +746,7 @@ dialog.show()
 
 ### `BrDialogOptions`
 
-Extends `ComponentArgs<HTMLDialogElement>` with optional reactive fields:
+Extends `BrElementOptions<'dialog'>` with optional reactive fields (keeping `parts.*` attributes/IDs intact when top-level options are `undefined`):
 - `header?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional child components rendered inside `<header>` above `<section>` (omitted from DOM when empty or `undefined`).
 - `footer?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional right-aligned child components rendered inside `<footer>` below `<section>` (omitted from DOM when empty or `undefined`).
 - `id?: OptionalStateData<string>` — Element `id` attribute (removed when empty or `undefined`).
@@ -731,6 +756,7 @@ Extends `ComponentArgs<HTMLDialogElement>` with optional reactive fields:
 - `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` (removed when empty or `undefined`).
 - `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` (removed when empty or `undefined`).
 - `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` (removed when empty or `undefined`).
+- `parts?: BrDialogParts` — Optional `BrElementOptions` (`header`, `section`, `footer`) for the internal structural elements (never including the root `<dialog>` itself).
 
 ### Static Constants
 
@@ -749,7 +775,7 @@ new BrDrawer(
 )
 ```
 
-Extends `BrComponent<HTMLDialogElement>` to render a native modal slide-over `<dialog>` opened via `showModal()`, with `aria-modal="true"` and `br:side` (`'left'`, `'right'`, `'top'`, or `'bottom'`) applied automatically. Content is structured into an optional sticky `<header>`, a scrollable `<section>` (body `children`), and an optional right-aligned `<footer>`. Supports imperative `.show()`, `.close(returnValue?)`, and `.toggle(force?)` alongside two-way `open: State<boolean>` synchronization and configurable Escape + backdrop click dismissal (`dismissible`, ignoring drags that originate inside the drawer). Styles are loaded from `src/components/drawer.scss` using `.br:drawer`, `&[br\:side=left|right|top|bottom]`, `& > header`, `& > section`, `& > footer`, `&::backdrop`, `&[open]`, and `@starting-style`.
+Extends `BrElement<'dialog'>` to render a native modal slide-over `<dialog>` opened via `showModal()`, with `aria-modal="true"` and `br:side` (`'left'`, `'right'`, `'top'`, or `'bottom'`) applied automatically. Content is structured into an optional sticky `<header>`, a scrollable `<section>` (body `children`), and an optional right-aligned `<footer>`. Supports imperative `.show()`, `.close(returnValue?)`, and `.toggle(force?)` alongside two-way `open: State<boolean>` synchronization and configurable Escape + backdrop click dismissal (`dismissible`, ignoring drags that originate inside the drawer). Styles are loaded from `src/components/drawer.scss` using `.br:drawer`, `&[br\:side=left|right|top|bottom]`, `& > header`, `& > section`, `& > footer`, `&::backdrop`, `&[open]`, and `@starting-style`.
 
 ```ts
 import { BrButton } from '../components/button'
@@ -795,7 +821,7 @@ BrDrawer.open(drawer)
 
 ### `BrDrawerOptions`
 
-Extends `ComponentArgs<HTMLDialogElement>` with optional reactive fields:
+Extends `BrElementOptions<'dialog'>` with optional reactive fields (keeping `parts.*` attributes/IDs intact when top-level options are `undefined`):
 - `side?: OptionalStateData<'left' | 'right' | 'top' | 'bottom'>` — Viewport edge preset (`BrDrawer.Side.*`; invalid or `undefined` values fall back to `BrDrawer.Side.Left`).
 - `header?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional child components rendered inside `<header>` above `<section>` (omitted from DOM when empty or `undefined`).
 - `footer?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional right-aligned child components rendered inside `<footer>` below `<section>` (omitted from DOM when empty or `undefined`).
@@ -806,6 +832,7 @@ Extends `ComponentArgs<HTMLDialogElement>` with optional reactive fields:
 - `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` (removed when empty or `undefined`).
 - `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` (removed when empty or `undefined`).
 - `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` (removed when empty or `undefined`).
+- `parts?: BrDrawerParts` — Optional `BrElementOptions` (`header`, `section`, `footer`) for the internal structural elements (never including the root `<dialog>` itself).
 
 ### Static Constants
 
@@ -833,7 +860,7 @@ new BrCheckBox(
 )
 ```
 
-Extends `BrComponent<HTMLLabelElement>` to render a `<label>` wrapping an accessible `<input type="checkbox">`, a CSS-styled indicator box containing a `BrIcon` rendered with `Icons.Check` (`src/enums/icons.enum.ts`), and an optional trailing `<span>` for label `children`. Supports two-way reactive `checked` and `indeterminate` `State` bindings via native `change` events alongside `toggle()`. Styles are loaded from `src/components/checkbox.scss` using `.br:checkbox`, `&:has(> input[type="checkbox"]:disabled)`, `&:checked + span`, `&:indeterminate + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+Extends `BrElement<'label'>` to render a `<label>` wrapping an accessible `<input type="checkbox">` (`BrElement<'input'>`), a CSS-styled indicator box (`BrElement<'span'>`) containing a `BrIcon` rendered with `Icons.Check` (`src/enums/icons.enum.ts`), and an optional trailing `<span>` (`BrElement<'span'>`) for label `children`. Supports two-way reactive `checked` and `indeterminate` `State` bindings via native `change` events alongside `toggle()`. Styles are loaded from `src/components/checkbox.scss` using `.br:checkbox`, `&:has(> input[type="checkbox"]:disabled)`, `&:checked + span`, `&:indeterminate + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
 
 ```ts
 import { BrCheckBox } from '../components/checkbox'
@@ -860,7 +887,7 @@ const checkbox = new BrCheckBox({
 
 ### `BrCheckBoxOptions`
 
-Extends `ComponentArgs<HTMLLabelElement>` with optional reactive fields applied to the inner `<input>`:
+Extends `Omit<BrElementOptions<'label'>, 'id'>` (forwarding `className`, `attributes`, `style`, `events`, `effect`, `onCreate`, and `onRemove` to `<label>`) with optional reactive fields applied to the inner `<input>` and `parts`:
 - `id?: OptionalStateData<string>` — Input `id` attribute (removed when empty or `undefined`).
 - `name?: OptionalStateData<string>` — Input `name` attribute (removed when empty or `undefined`).
 - `value?: OptionalStateData<string>` — Input `value` attribute (removed when `undefined`, letting DOM default to `'on'`).
@@ -872,6 +899,10 @@ Extends `ComponentArgs<HTMLLabelElement>` with optional reactive fields applied 
 - `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` on `<input>` (removed when empty or `undefined`).
 - `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` on `<input>` (removed when empty or `undefined`).
 - `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` on `<input>` when `true` (removed otherwise).
+- `parts?: BrCheckBoxParts` — Optional `BrElementOptions` for internal child elements:
+	- `input?: BrElementOptions<'input'>`
+	- `indicator?: BrElementOptions<'span'>`
+	- `content?: BrElementOptions<'span'>`
 
 ### Static Constants
 
@@ -887,7 +918,7 @@ new BrRadioButton(
 )
 ```
 
-Extends `BrComponent<HTMLLabelElement>` to render a `<label>` wrapping an accessible `<input type="radio" name="...">`, a CSS-styled indicator circle `<span aria-hidden="true">` (with an animated `::after` center dot when checked), and an optional trailing `<span>` for label `children`. Requires a non-empty `[name]` attribute (throws `TypeError` when `name` is missing, empty, or whitespace-only) and maintains mutual exclusion across active `BrRadioButton` instances sharing the same `name` and `<form>` (or root node outside a `<form>`), syncing both peer DOM `checked` properties and reactive `checked` `State`s inside `State.batch()`. Styles are loaded from `src/components/radio-button.scss` using `.br:radio-button`, `&:has(> input[type="radio"][name]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+Extends `BrElement<'label'>` to render a `<label>` wrapping an accessible `<input type="radio" name="...">`, a CSS-styled indicator circle `<span aria-hidden="true">` (with an animated `::after` center dot when checked), and an optional trailing `<span>` for label `children`. Requires a non-empty `[name]` attribute (throws `TypeError` when `name` is missing, empty, or whitespace-only) and maintains mutual exclusion across active `BrRadioButton` instances sharing the same `name` and `<form>` (or root node outside a `<form>`), syncing both peer DOM `checked` properties and reactive `checked` `State`s inside `State.batch()`. Styles are loaded from `src/components/radio-button.scss` using `.br:radio-button`, `&:has(> input[type="radio"][name]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
 
 ```ts
 import { BrRadioButton } from '../components/radio-button'
@@ -919,7 +950,7 @@ const yearly = new BrRadioButton({
 
 ### `BrRadioButtonOptions`
 
-Extends `ComponentArgs<HTMLLabelElement>` with a required `name` and optional reactive fields applied to the inner `<input>`:
+Extends `BrElementOptions<'label'>` with a required `name` and optional reactive fields applied to the inner `<input>` (top-level `id` routes exclusively to `<input>`, and omitted top-level options leave `parts.input` intact):
 - `name: StateData<string>` — Required non-empty `[name]` attribute grouping radio buttons (throws `TypeError` if empty or whitespace-only).
 - `id?: OptionalStateData<string>` — Input `id` attribute (removed when empty or `undefined`).
 - `value?: OptionalStateData<string>` — Input `value` attribute (removed when `undefined`, letting DOM default to `'on'`).
@@ -930,6 +961,7 @@ Extends `ComponentArgs<HTMLLabelElement>` with a required `name` and optional re
 - `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` on `<input>` (removed when empty or `undefined`).
 - `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` on `<input>` (removed when empty or `undefined`).
 - `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` on `<input>` when `true` (removed otherwise).
+- `parts?: BrRadioButtonParts` — Optional `BrElementOptions` (`input`, `indicator`, `content`) for the internal `<input>`, indicator `<span>`, and label content `<span>` (never including the root `<label>`).
 
 ### Static Constants
 
@@ -945,7 +977,7 @@ new BrSwitch(
 )
 ```
 
-Extends `BrComponent<HTMLLabelElement>` to render a `<label>` wrapping an accessible `<input type="checkbox" role="switch">`, an empty CSS-styled pill track `<span aria-hidden="true">` with an animated `::after` sliding thumb, and an optional trailing `<span>` for label `children`. Supports two-way reactive `checked` `State` binding via native `change` events alongside `.toggle()`. Styles are loaded from `src/components/switch.scss` using `.br:switch`, `&:has(> input[type="checkbox"][role="switch"]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+Extends `BrElement<'label'>` to render a `<label>` wrapping an accessible `<input type="checkbox" role="switch">`, an empty CSS-styled pill track `<span aria-hidden="true">` with an animated `::after` sliding thumb, and an optional trailing `<span>` for label `children`. Supports two-way reactive `checked` `State` binding via native `change` events alongside `.toggle()`. Styles are loaded from `src/components/switch.scss` using `.br:switch`, `&:has(> input[type="checkbox"][role="switch"]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
 
 ```ts
 import { BrSwitch } from '../components/switch'
@@ -969,7 +1001,7 @@ const toggle = new BrSwitch({
 
 ### `BrSwitchOptions`
 
-Extends `ComponentArgs<HTMLLabelElement>` with optional reactive fields applied to the inner `<input>`:
+Extends `BrElementOptions<'label'>` with optional reactive fields applied to the inner `<input>` (top-level `id` routes exclusively to `<input>`, and omitted top-level options leave `parts.input` intact):
 - `id?: OptionalStateData<string>` — Input `id` attribute (removed when empty or `undefined`).
 - `name?: OptionalStateData<string>` — Input `name` attribute (removed when empty or `undefined`).
 - `value?: OptionalStateData<string>` — Input `value` attribute (removed when `undefined`, letting DOM default to `'on'`).
@@ -980,6 +1012,7 @@ Extends `ComponentArgs<HTMLLabelElement>` with optional reactive fields applied 
 - `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` on `<input>` (removed when empty or `undefined`).
 - `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` on `<input>` (removed when empty or `undefined`).
 - `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` on `<input>` when `true` (removed otherwise).
+- `parts?: BrSwitchParts` — Optional `BrElementOptions` (`input`, `indicator`, `content`) for the internal `<input>`, track `<span>`, and label content `<span>` (never including the root `<label>`).
 
 ### Static Constants
 
@@ -992,7 +1025,7 @@ Extends `ComponentArgs<HTMLLabelElement>` with optional reactive fields applied 
 new BrSlider(options?: BrSliderOptions)
 ```
 
-Extends `BrComponent<HTMLInputElement>` to render `<input type="range" class="br:slider">` styled with a hollow-ring thumb (`box-shadow` inset + `--g-color-background` fill) and a `border-image` track split with a gap (`--br-slider-gap`) and `color-mix()` hover/active accents. Automatically clamps and snaps values to `[min, max]` and `step` (including decimal steps without floating-point drift and `step="any"`), syncs on both `input` and `change` events, and re-clamps when reactive `min`, `max`, or `step` states change. Styles are loaded from `src/components/slider.scss` using `.br:slider`, `&:disabled`, `&[aria-invalid="true"]`, `&::-webkit-slider-thumb`, and `&::-moz-range-thumb`.
+Extends `BrElement<'input'>` to render `<input type="range" class="br:slider">` styled with a hollow-ring thumb (`box-shadow` inset + `--g-color-background` fill) and a `border-image` track split with a gap (`--br-slider-gap`) and `color-mix()` hover/active accents. Automatically clamps and snaps values to `[min, max]` and `step` (including decimal steps without floating-point drift and `step="any"`), syncs on both `input` and `change` events, and re-clamps when reactive `min`, `max`, or `step` states change. Styles are loaded from `src/components/slider.scss` using `.br:slider`, `&:disabled`, `&[aria-invalid="true"]`, `&::-webkit-slider-thumb`, and `&::-moz-range-thumb`.
 
 ```ts
 import { BrSlider } from '../components/slider'
@@ -1021,7 +1054,7 @@ const slider = new BrSlider({
 
 ### `BrSliderOptions`
 
-Extends `ComponentArgs<HTMLInputElement>` with optional reactive fields:
+Extends `BrElementOptions<'input'>` with optional reactive fields:
 - `id?: OptionalStateData<string>` — Element `id` attribute (removed when empty or `undefined`).
 - `name?: OptionalStateData<string>` — Input `name` attribute (removed when empty or `undefined`).
 - `min?: OptionalStateData<number>` — Minimum numeric value (defaults to `0`).
@@ -1046,7 +1079,7 @@ Extends `ComponentArgs<HTMLInputElement>` with optional reactive fields:
 new BrInput(options?: BrInputOptions)
 ```
 
-Extends `BrComponent<HTMLDivElement>` to render a pure single-line `<div class="br:input">` container wrapping a permanently mounted `<input>` alongside optional `leading` and `trailing` adornment slot `<div>`s (omitted when empty). Clicking empty wrapper space or non-interactive adornments forwards focus to `<input>`, while interactive slot children (such as `BrButton`) stay clickable without `<label>` conflict. Supports `outlined` (default), `tonal`, and `transparent` variants, `small`/`medium`/`large` sizes, two-way `value: State<string>` binding on `input` and `change` without resetting caret position, and `inputEvents` bound directly to `<input>`. Styles are loaded from `src/components/input.scss` (sharing `src/components/_input.scss`).
+Extends `BrElement<'div'>` to render a pure single-line `<div class="br:input">` container wrapping a permanently mounted `<input>` alongside optional `leading` and `trailing` adornment slot `<div>`s (omitted when empty). Clicking empty wrapper space or non-interactive adornments forwards focus to `<input>`, while interactive slot children (such as `BrButton`) stay clickable without `<label>` conflict. Supports `outlined` (default), `tonal`, and `transparent` variants, `small`/`medium`/`large` sizes, two-way `value: State<string>` binding on `input` and `change` without resetting caret position, and `inputEvents` bound directly to `<input>`. Styles are loaded from `src/components/input.scss` (sharing `src/components/_input.scss`).
 
 ```ts
 import { Close, Search } from '../enums/icons.enum'
@@ -1088,7 +1121,7 @@ const searchInput = new BrInput({
 
 ### `BrInputOptions`
 
-Extends `ComponentArgs<HTMLDivElement>` (via shared `BrBaseInputOptions` in `src/components/_input.ts`) with optional fields:
+Extends `BrElementOptions<'div'>` (via shared `BrBaseInputOptions` in `src/components/_input.ts`, routing top-level `id` exclusively to `<input>` and keeping `parts.*` attributes/IDs intact when top-level options are `undefined`) with optional fields:
 - `value?: OptionalStateData<string>` — Initial or two-way reactive `State<string>` value synced on `input` and `change`.
 - `type?: OptionalStateData<BrInputType>` — Text/data entry `<input>` type (`BrInput.Type.*`; defaults to `'text'`).
 - `variant?: OptionalStateData<BrInputVariant>` — Container variant (`'outlined'`, `'tonal'`, `'transparent'`; defaults to `'outlined'`).
@@ -1101,6 +1134,7 @@ Extends `ComponentArgs<HTMLDivElement>` (via shared `BrBaseInputOptions` in `src
 - `inputMode?: OptionalStateData<BrInputMode>` — Virtual keyboard hint (`BrInput.InputMode.*`).
 - `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` / `ariaInvalid?: OptionalStateData<boolean>` — Accessibility attributes on `<input>`.
 - `inputEvents?: BrInputEventMap` — Event listeners attached directly to the inner `<input>` (for non-bubbling events like `focus`, `blur`, `invalid`, `select`), keeping `events` on the outer wrapper `<div>`.
+- `parts?: BrInputParts` — Optional `BrElementOptions` (`leading`, `input`, `trailing`) for the internal slot containers and `<input>` element (never including the root wrapper `<div>`).
 
 ### Static Constants
 
@@ -1117,7 +1151,7 @@ Extends `ComponentArgs<HTMLDivElement>` (via shared `BrBaseInputOptions` in `src
 new BrMultiLineInput(options?: BrMultiLineInputOptions)
 ```
 
-Extends `BrComponent<HTMLDivElement>` to render a pure non-resizable multi-line `<div class="br:multi-line-input">` container (`resize: none`) wrapping a permanently mounted `<textarea>` alongside inline `leading` and `trailing` adornment slots with configurable vertical alignment (`align`), line limits (`lines`, `minLines`, `maxLines` driven by CSS custom properties and `lh` units), and optional pure-CSS `autoResize` (`field-sizing: content`). Styles are loaded from `src/components/multi-line-input.scss` (sharing `src/components/_input.scss`).
+Extends `BrElement<'div'>` to render a pure non-resizable multi-line `<div class="br:multi-line-input">` container (`resize: none`) wrapping a permanently mounted `<textarea>` alongside inline `leading` and `trailing` adornment slots with configurable vertical alignment (`align`), line limits (`lines`, `minLines`, `maxLines` driven by CSS custom properties and `lh` units), and optional pure-CSS `autoResize` (`field-sizing: content`). Styles are loaded from `src/components/multi-line-input.scss` (sharing `src/components/_input.scss`).
 
 ```ts
 import { AddCircle, ArrowForward } from '../enums/icons.enum'
@@ -1161,7 +1195,7 @@ const composer = new BrMultiLineInput({
 
 ### `BrMultiLineInputOptions`
 
-Extends `BrBaseInputOptions` (`src/components/_input.ts`, sharing `value`, `variant`, `size`, `leading`, `trailing`, `id`, `name`, `placeholder`, `disabled`, `readOnly`, `required`, `minLength`, `maxLength`, `autocomplete`, `spellcheck`, `autofocus`, ARIA fields, and `inputEvents`) with:
+Extends `BrBaseInputOptions` (`src/components/_input.ts`, extending `BrElementOptions<'div'>` while routing `id` to `<textarea>`, sharing `value`, `variant`, `size`, `leading`, `trailing`, `id`, `name`, `placeholder`, `disabled`, `readOnly`, `required`, `minLength`, `maxLength`, `autocomplete`, `spellcheck`, `autofocus`, ARIA fields, and `inputEvents`, and keeping `parts.*` attributes/IDs intact when top-level options are `undefined`) with:
 - `lines?: OptionalStateData<number>` — Default visible line count (`>= 1` integer; defaults to `3`) applied via `--br-multi-line-input-lines`.
 - `minLines?: OptionalStateData<number>` — Minimum visible line count (`>= 1` integer) applied via `--br-multi-line-input-min-lines`.
 - `maxLines?: OptionalStateData<number>` — Maximum visible line count (`>= 1` integer, clamped to at least `minLines`) applied via `--br-multi-line-input-max-lines`.
@@ -1169,6 +1203,7 @@ Extends `BrBaseInputOptions` (`src/components/_input.ts`, sharing `value`, `vari
 - `wrap?: OptionalStateData<BrMultiLineInputWrap>` — Text wrapping mode (`'soft'` or `'hard'`).
 - `align?: OptionalStateData<BrMultiLineInputAlign>` — Vertical slot alignment (`'top'`, `'center'`, `'bottom'`; defaults to `'top'`).
 - `autoResize?: OptionalStateData<boolean>` — Enables pure-CSS `field-sizing: content` growth bounded by `minLines`/`lines` and `maxLines` (defaults to `false`).
+- `parts?: BrMultiLineInputParts` — Optional `BrElementOptions` (`leading`, `textarea`, `trailing`) for the internal slot containers and `<textarea>` element (never including the root wrapper `<div>`).
 
 ### Static Constants
 
@@ -1198,7 +1233,7 @@ new BrComboBoxGroup(
 )
 ```
 
-Custom single-select combobox built without `<select>`. Combines a `BrInput`-styled `<button role="combobox">` trigger (with optional `leading` slot, placeholder support, rotating `ArrowKeyboardDown` indicator, and optional `<input type="hidden">` form value sync) with an embedded `BrPopover` (`mode: 'auto'`) hosting a scrollable `[role="listbox"]` of small `BrButton`-styled `BrComboBoxItem` options (`br:size="small"`, `role="option"`, `tabindex="-1"`, and trailing `Check` icon) and an optional sticky small `BrInput` search bar at the top of the popover when `searchable: true`. Styles are loaded from `src/components/combobox.scss` using `.br:combobox`, `button[role="combobox"]`, `.br:popover`, `[role="listbox"]`, `[role="group"]`, `.br:button[role="option"]`, `[br\:active]`, `[aria-selected="true"]`, and `[role="status"]`.
+Custom single-select combobox built without `<select>`. `BrComboBox` extends `BrElement<'div'>`, `BrComboBoxItem` extends `BrElement<'button'>`, and `BrComboBoxGroup` extends `BrElement<'div'>` (with `parts` supporting internal descendants without referencing each component's root element, and preserving `parts.*` attributes/IDs when top-level options are `undefined`). Combines a `BrInput`-styled `<button role="combobox">` trigger (with optional `leading` slot, placeholder support, rotating `ArrowKeyboardDown` indicator, and optional `<input type="hidden">` form value sync) with an embedded `BrPopover` (`mode: 'auto'`) hosting a scrollable `[role="listbox"]` of small `BrButton`-styled `BrComboBoxItem` options (`br:size="small"`, `role="option"`, `tabindex="-1"`, and trailing `Check` icon) and an optional sticky small `BrInput` search bar at the top of the popover when `searchable: true`. Styles are loaded from `src/components/combobox.scss` using `.br:combobox`, `button[role="combobox"]`, `.br:popover`, `[role="listbox"]`, `[role="group"]`, `.br:button[role="option"]`, `[br\:active]`, `[aria-selected="true"]`, and `[role="status"]`.
 
 ```ts
 import { Home, Settings } from '../enums/icons.enum'
@@ -1243,6 +1278,12 @@ const combo = new BrComboBox({
 	- `.open(): void` / `.close(): void` / `.toggle(force?: boolean): boolean` / `.focus(options?: FocusOptions): void` / `.blur(): void`
 - **`BrComboBoxItem`**: `.value: T`, `.label: string`, `.keywords: readonly string[]`, `.disabled: boolean`, `.selected: boolean`, `.active: boolean`, `.itemId: string`.
 - **`BrComboBoxGroup`**: `.label: string`.
+
+### Parts Types (`BrComboBoxParts`, `BrComboBoxItemParts`, `BrComboBoxGroupParts`)
+
+- `BrComboBoxOptions.parts?: BrComboBoxParts` — Optional `BrElementOptions` for internal `trigger`, `leading`, `value`, `listbox`, `empty`, and `hiddenInput` elements.
+- `BrComboBoxItemOptions.parts?: BrComboBoxItemParts` — Optional `BrElementOptions` for internal `content` (`<span>`).
+- `BrComboBoxGroupOptions.parts?: BrComboBoxGroupParts` — Optional `BrElementOptions` for internal `heading` and `body` elements.
 
 ### Static Constants
 

@@ -1,4 +1,6 @@
 import type { OptionalStateData } from "../utils/state"
+import type { BrComponent } from "./component"
+import type { BrElementOptions } from "./element"
 import type {
 	BrBaseInputOptions,
 	BrInputEventMap,
@@ -8,8 +10,8 @@ import type {
 } from "./_input"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
-import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
+import { BrElement } from "./element"
 import {
 	InputSize,
 	InputVariant,
@@ -25,6 +27,13 @@ import './input.scss'
 
 export type { BrInputSlot, BrInputVariant, BrInputSize, BrInputEventMap }
 
+/** Internal descendant element options accepted by `BrInputOptions.parts`. */
+export type BrInputParts = {
+	leading ?: BrElementOptions<'div'>
+	input   ?: BrElementOptions<'input'>
+	trailing?: BrElementOptions<'div'>
+}
+
 /** Supported `<input>` `type` presets on `BrInput`. */
 export type BrInputType = (typeof BrInput.Type)[keyof typeof BrInput.Type]
 
@@ -33,8 +42,8 @@ export type BrInputMode = (typeof BrInput.InputMode)[keyof typeof BrInput.InputM
 
 /**
  * Configuration options for `BrInput`, supporting reactive `value`, `type`,
- * `size`, `variant`, `leading`/`trailing` slots, HTML/ARIA attributes, and
- * `inputEvents`.
+ * `size`, `variant`, `leading`/`trailing` slots, HTML/ARIA attributes,
+ * `inputEvents`, and `parts`.
  */
 export type BrInputOptions = BrBaseInputOptions & {
 	type     ?: OptionalStateData<BrInputType>
@@ -44,6 +53,7 @@ export type BrInputOptions = BrBaseInputOptions & {
 	max      ?: OptionalStateData<string | number>
 	step     ?: OptionalStateData<string | number>
 	list     ?: OptionalStateData<string>
+	parts    ?: BrInputParts
 }
 
 /** Scoped default options inherited by descendant `BrInput` instances via `BrInput.Default`. */
@@ -77,11 +87,12 @@ const _inputDefault = createDefaultScope<BrInputDefaultOptions>('br:input:defaul
  * `trailing` adornment slots, `outlined`/`tonal`/`transparent` variants, and
  * two-way `value` `State` binding.
  */
-export class BrInput extends BrComponent<HTMLDivElement> {
+export class BrInput extends BrElement<'div'> {
 	#ref                ?: HTMLDivElement
 	#ref_input          ?: HTMLInputElement
-	#ref_leading_el     ?: HTMLDivElement
-	#ref_trailing_el    ?: HTMLDivElement
+	#ref_input_el       ?: BrElement<'input'>
+	#ref_leading_comp   ?: BrElement<'div'>
+	#ref_trailing_comp  ?: BrElement<'div'>
 	#options            ?: BrInputOptions
 	#resolvedOptions    ?: BrInputOptions
 	#ref_leading         : BrComponent<any>[] = []
@@ -93,7 +104,9 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 
 	/** Creates a single-line input component with optional `BrInputOptions`. */
 	constructor(options?: BrInputOptions) {
-		super(() => document.createElement('div'), options, _inputDefault.key)
+		// Strip `id` so the wrapper `<div>` does not duplicate the inner `<input>` id attribute
+		const { id: _id, ...wrapperOptions } = options ?? {}
+		super('div', options ? wrapperOptions : undefined, undefined, _inputDefault.key)
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -189,7 +202,9 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 		this.#ref = ref
 		this.#ref.classList.add(BrInput.Classes.Input)
 
-		const input = document.createElement('input')
+		const inputEl = new BrElement('input', opt?.parts?.input)
+		const input = inputEl.element()
+		this.#ref_input_el = inputEl
 		this.#ref_input = input
 		// Keep <input> permanently mounted so reactive slot updates preserve focus and caret
 		this.#ref.replaceChildren(input)
@@ -264,16 +279,25 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 	}
 
 	#onRemove(): void {
+		const inputEl = this.#ref_input_el
+		const leadingComp = this.#ref_leading_comp
+		const trailingComp = this.#ref_trailing_comp
+
 		this.#ref = undefined
 		this.#resolvedOptions = undefined
 		this.#ref_input = undefined
-		this.#ref_leading_el = undefined
-		this.#ref_trailing_el = undefined
+		this.#ref_input_el = undefined
+		this.#ref_leading_comp = undefined
+		this.#ref_trailing_comp = undefined
 		this.#pendingValue = undefined
 
 		// Detach listeners before removing slots so teardown leaves external States untouched
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
+
+		inputEl?.remove()
+		leadingComp?.remove()
+		trailingComp?.remove()
 
 		for (const refs of [this.#ref_leading, this.#ref_trailing]) {
 			refs.forEach(v => v.remove())
@@ -307,8 +331,8 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 			}
 		}
 
-		{ // inputmode
-			const inputModeOpt = opt?.inputMode
+		if (opt?.inputMode !== undefined) {
+			const inputModeOpt = opt.inputMode
 			const rawMode = inputModeOpt instanceof State ? inputModeOpt.value : inputModeOpt
 			if (rawMode !== undefined && isValidEnumValue(rawMode, BrInput.InputMode)) {
 				input.setAttribute('inputmode', rawMode)
@@ -323,6 +347,10 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 			['list', opt?.list],
 		]
 		for (const [attrName, attr] of strAttrs) {
+			if (attr === undefined) {
+				continue
+			}
+
 			const value = (attr instanceof State ? attr.value : attr) ?? ''
 			if (value === '') {
 				input.removeAttribute(attrName)
@@ -338,6 +366,10 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 			['step', opt?.step],
 		]
 		for (const [attrName, attr] of boundAttrs) {
+			if (attr === undefined) {
+				continue
+			}
+
 			const raw = attr instanceof State ? attr.value : attr
 			if (
 				raw === undefined
@@ -357,19 +389,22 @@ export class BrInput extends BrComponent<HTMLDivElement> {
 			return
 		}
 
-		this.#ref_leading_el = syncSlotElement(
+		const opt = this.#resolvedOptions ?? this.#options
+		this.#ref_leading_comp = syncSlotElement(
 			this.#ref,
 			this.#ref_input,
 			'leading',
-			this.#ref_leading_el,
-			this.#ref_leading
+			this.#ref_leading_comp,
+			this.#ref_leading,
+			opt?.parts?.leading
 		)
-		this.#ref_trailing_el = syncSlotElement(
+		this.#ref_trailing_comp = syncSlotElement(
 			this.#ref,
 			this.#ref_input,
 			'trailing',
-			this.#ref_trailing_el,
-			this.#ref_trailing
+			this.#ref_trailing_comp,
+			this.#ref_trailing,
+			opt?.parts?.trailing
 		)
 	}
 

@@ -26,8 +26,8 @@ export const linkPage: DemoPage = {
 		signatures: [
 			'new BrLink(options: BrLinkOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
-		extends: 'BrComponent<HTMLAnchorElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'a'>",
+		extendsPageId: 'element',
 		domElement: '<a>',
 		rootClass: 'br:link',
 		stylesheet: 'src/components/link.scss',
@@ -65,7 +65,7 @@ export const linkPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLAnchorElement> & BrLinkRouterOptions',
+	inheritsArgs: "BrElementOptions<'a'> & BrLinkRouterOptions",
 	options: [
 		{
 			name: 'children',

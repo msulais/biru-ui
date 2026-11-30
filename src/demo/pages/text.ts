@@ -1,43 +1,41 @@
+import type { StyleRecord } from '../../components/component'
 import type { DemoPage } from '../types'
 import { Add, ConvertToText, RestartAlt } from '../../enums/icons.enum'
 import { Colors, FontSizes } from '../../enums/css-variables'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
+import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
 import { BrParagraph } from '../../components/paragraph'
-import { BrSpan } from '../../components/span'
 import { BrSwitch } from '../../components/switch'
 import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
-/** Demo page definition for `BrText` and `BrSpan`. */
-export const textSpanPage: DemoPage = {
-	id: 'text-span',
+/** Demo page definition for `BrText`. */
+export const textPage: DemoPage = {
+	id: 'text',
 	category: 'Typography',
-	title: 'Text & Span',
-	subtitle: 'BrText · BrSpan',
+	title: 'Text',
+	subtitle: 'BrText',
 	icon: ConvertToText,
-	keywords: ['text', 'span', 'Text', 'nodeValue', 'inline', 'BrText', 'BrSpan'],
+	keywords: ['text', 'span', 'Text', 'nodeValue', 'inline', 'BrText'],
 	description: 'BrText wraps a bare DOM Text node for zero-overhead reactive strings, '
-		+ 'while BrSpan renders a styleable <span> element supporting inline CSS and events.',
+		+ 'updating Text.nodeValue in place without creating wrapper elements.',
 	api: {
-		importFrom: './components/span',
-		exports: ['BrSpan', 'type BrSpanOptions'],
+		importFrom: './components/text',
+		exports: ['BrText'],
 		signatures: [
 			"new BrText(text: StateData<string>, options?: Omit<ComponentArgs<Text>, 'style'>)",
-			'new BrSpan(text: StateData<string>, options?: BrSpanOptions)',
 		],
-		extends: 'BrComponent<Text | HTMLSpanElement>',
+		extends: 'BrComponent<Text>',
 		extendsPageId: 'component',
-		domElement: 'Text node (BrText) / <span> (BrSpan)',
-		rootClass: 'br:span (BrSpan)',
-		stylesheet: 'src/components/span.scss',
+		domElement: 'Text node',
 	},
 	example: [
 		"import { Colors, FontSizes } from './enums/css-variables'",
 		"import { State } from './utils/state'",
+		"import { BrElement } from './components/element'",
 		"import { BrParagraph } from './components/paragraph'",
-		"import { BrSpan } from './components/span'",
 		"import { BrText } from './components/text'",
 		'',
 		'const count = new State(0)',
@@ -46,52 +44,44 @@ export const textSpanPage: DemoPage = {
 		'const paragraph = new BrParagraph({}, [',
 		'\tnew BrText(label),',
 		"\tnew BrText(' · '),",
-		'\tnew BrSpan(label, {',
+		"\tnew BrElement('span', {",
 		'\t\tstyle: {',
 		'\t\t\tcolor: `rgb(${Colors.Accent})`,',
 		"\t\t\t'font-size': FontSizes.XM,",
 		"\t\t\t'font-weight': '700',",
 		'\t\t},',
-		'\t}),',
+		'\t}, [new BrText(label)]),',
 		'])',
 		'',
 		'document.body.append(paragraph.element())',
 	].join('\n'),
 	guides: [
 		{
-			title: 'BrText vs BrSpan',
+			title: 'BrText vs BrElement(\'span\')',
 			paragraphs: [
 				'Choose `BrText` (`src/components/text.ts`) when a string lives directly inside '
 					+ 'another element such as `BrButton` or `BrParagraph` and needs no inline CSS. '
-					+ 'Choose `BrSpan` (`src/components/span.ts`) whenever inline `style` bindings, '
-					+ 'CSS classes, or DOM `events` are needed.',
+					+ 'Wrap `BrText` inside `new BrElement(\'span\', ...)` whenever inline `style` '
+					+ 'bindings, CSS classes, attributes, or DOM `events` are needed.',
 			],
 			table: {
 				headers: ['Primitive', 'DOM Node', 'Supports style / CSS', 'Use Case'],
 				rows: [
 					['BrText', 'DOM Text node', 'No (`Omit<ComponentArgs<Text>, "style">`)', 'Zero-wrapper reactive copy in buttons, headings, and paragraphs'],
-					['BrSpan', '<span class="br:span">', 'Yes (`ComponentArgs<HTMLSpanElement>`)', 'Highlighted inline badges, colored text, and interactive inline spans'],
+					['BrElement(\'span\', ...)', '<span>', 'Yes (`BrElementOptions<\'span\'>`)', 'Highlighted inline badges, colored text, and interactive inline spans'],
 				],
 			},
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLSpanElement> (BrSpan) / Omit<ComponentArgs<Text>, "style"> (BrText)',
+	inheritsArgs: "Omit<ComponentArgs<Text>, 'style'>",
 	options: [
 		{
 			name: 'text',
 			type: 'StateData<string>',
-			description: 'Static string or State<string> bound directly to nodeValue (BrText) or textContent (BrSpan).',
+			description: 'Static string or State<string> bound directly to Text.nodeValue.',
 		},
 	],
-	constants: [
-		{
-			name: 'BrSpan.Classes',
-			entries: [
-				{ key: 'Span', value: "'br:span'", note: 'Sets color: inherit' },
-			],
-		},
-	],
-	related: ['paragraph', 'heading', 'component', 'state'],
+	related: ['element', 'paragraph', 'heading', 'component', 'state'],
 	render: () => {
 		const count = new State(1)
 		const accent = new State(true)
@@ -100,17 +90,13 @@ export const textSpanPage: DemoPage = {
 
 		const counterText = State.computed(() => `Clicked ${count.value} time(s)`)
 
-		const spanPreview = new BrSpan(counterText, {
-			style: {
-				color: State.computed<string>(() => (
-					accent.value ? `rgb(${Colors.Accent})` : `rgb(${Colors.OnSurface})`
-				)),
-				'font-size': State.computed<string>(() => (
-					large.value ? FontSizes.XM : FontSizes.XS
-				)),
-				'font-weight': State.computed<string>(() => bold.value ? '700' : '400'),
-			},
-		})
+		const spanPreview = new BrElement('span', {
+			style: State.computed<StyleRecord>(() => ({
+				color: accent.value ? `rgb(${Colors.Accent})` : `rgb(${Colors.OnSurface})`,
+				'font-size': large.value ? FontSizes.XM : FontSizes.XS,
+				'font-weight': bold.value ? '700' : '400',
+			})),
+		}, [new BrText(counterText)])
 
 		const comparison = el('div', {
 			attrs: { 'data-demo': 'stack-tight' },
@@ -120,7 +106,7 @@ export const textSpanPage: DemoPage = {
 				new BrText(counterText),
 			]),
 			new BrParagraph({}, [
-				new BrText('BrSpan element: '),
+				new BrText("BrElement('span') wrapper: "),
 				spanPreview,
 			]),
 		])
@@ -141,7 +127,7 @@ export const textSpanPage: DemoPage = {
 							events: { click: () => count.set(0) },
 						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
 					]),
-					controlField('BrSpan Styles', [
+					controlField('Inline Span Styles', [
 						new BrSwitch({
 							name: 'demo-span-accent',
 							checked: accent,
@@ -161,9 +147,9 @@ export const textSpanPage: DemoPage = {
 				'When to Choose Each',
 				[
 					new BrParagraph({}, [
-						new BrText('Use BrText inside headings, buttons, or paragraphs when no '
-							+ 'wrapper element is needed. Use BrSpan when inline CSS styles, '
-							+ 'classes, or DOM events are required.'),
+						new BrText("Use BrText inside headings, buttons, or paragraphs when no "
+							+ "wrapper element is needed. Wrap it with BrElement('span', ...) when "
+							+ 'inline CSS styles, classes, or DOM events are required.'),
 					]),
 				]
 			),

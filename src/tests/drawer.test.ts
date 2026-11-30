@@ -4,6 +4,7 @@ import type { BrDrawerSide } from "../components/drawer"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component"
+import { BrElement } from "../components/element"
 import { BrText } from "../components/text"
 import { BrDrawer } from "../components/drawer"
 import { State } from "../utils/state"
@@ -528,5 +529,48 @@ describe("BrDrawer", () => {
 		expect(result).toBe("")
 		expect(drawer.isOpen).toBe(false)
 		expect(document.body.children.length).toBe(0)
+	})
+
+	it("extends BrElement and supports root className/attributes plus header/section/footer parts", () => {
+		const footer = new State<StateData<BrComponent<any>>[]>([new BrText("Done")])
+		const secClass = new State<string | undefined>("drawer-body-a")
+		const drawer = new BrDrawer({
+			id: "nav-drawer",
+			className: "sheet-drawer",
+			attributes: { "data-variant": "nav" },
+			header: [new BrText("Menu")],
+			footer,
+			parts: {
+				header: { className: "drw-head", attributes: { "data-part": "header" } },
+				section: { className: secClass, attributes: { "data-part": "section" } },
+				footer: { className: "drw-foot", attributes: { "data-part": "footer" } },
+			},
+		}, [new BrText("Links")])
+
+		expect(drawer).toBeInstanceOf(BrElement)
+		const el = drawer.element() as unknown as MockElement
+		expect(el.classList.contains("br:drawer")).toBe(true)
+		expect(el.classList.contains("sheet-drawer")).toBe(true)
+		expect(el.getAttribute("id")).toBe("nav-drawer")
+		expect(el.getAttribute("data-variant")).toBe("nav")
+
+		const headerEl = el.children[0] as MockElement
+		const sectionEl = el.children[1] as MockElement
+		const footerEl = el.children[2] as MockElement
+		expect(headerEl.classList.contains("drw-head")).toBe(true)
+		expect(sectionEl.classList.contains("drawer-body-a")).toBe(true)
+		expect(footerEl.classList.contains("drw-foot")).toBe(true)
+
+		secClass.set("drawer-body-b")
+		expect(sectionEl.classList.contains("drawer-body-b")).toBe(true)
+
+		footer.set([])
+		expect(el.children.length).toBe(2)
+		footer.set([new BrText("Close")])
+		expect((el.children[2] as MockElement).classList.contains("drw-foot")).toBe(true)
+
+		drawer.remove()
+		secClass.set("after-remove")
+		expect(sectionEl.classList.contains("after-remove")).toBe(false)
 	})
 })

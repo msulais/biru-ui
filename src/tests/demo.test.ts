@@ -45,7 +45,7 @@ describe("Biru UI Demo", () => {
 		const pages = createDemoPages(router)
 		const ids = new Set<string>()
 
-		expect(pages.length).toBe(27)
+		expect(pages.length).toBe(28)
 		expect(DEMO_CATEGORIES.length).toBe(8)
 
 		for (const page of pages) {
@@ -632,7 +632,7 @@ describe("Biru UI Demo", () => {
 		)!
 		clearEmptyBtn.dispatchEvent({ type: "click" })
 		expect(searchInput.value).toBe("")
-		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(27)
+		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(28)
 
 		app.remove()
 	})
@@ -753,6 +753,35 @@ describe("Biru UI Demo", () => {
 		expect(compStatus()).toContain("mounted=true")
 		expect(findFirst(main, el => el.getAttribute("data-demo") === "event-log")!.textContent)
 			.toContain("onCreate #2")
+
+		// 3b. Element (BrElement) interactive controls
+		router.navigate("/element")
+		const previewEl = findFirst(main, el => el.getAttribute("id") === "demo-element-preview")!
+		expect(previewEl).toBeDefined()
+		expect(previewEl.tagName).toBe("SECTION")
+		expect(previewEl.classList.contains("is-highlighted")).toBe(true)
+		expect(previewEl.getAttribute("aria-busy")).toBeNull()
+
+		const busySwitch = findFirst(
+			main,
+			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-element-busy"
+		)!
+		busySwitch.checked = true
+		busySwitch.dispatchEvent({ type: "change" })
+		expect(previewEl.getAttribute("aria-busy")).toBe("")
+
+		const highlightSwitch = findFirst(
+			main,
+			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-element-highlight"
+		)!
+		highlightSwitch.checked = false
+		highlightSwitch.dispatchEvent({ type: "change" })
+		expect(previewEl.classList.contains("is-highlighted")).toBe(false)
+		expect(previewEl.getAttribute("data-tone")).toBe("neutral")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Add chip")!
+			.dispatchEvent({ type: "click" })
+		expect(previewEl.textContent).toContain("Item 3")
 
 		// 4. Scoped Defaults interactive playground
 		router.navigate("/default")

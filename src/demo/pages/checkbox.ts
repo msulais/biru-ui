@@ -20,12 +20,12 @@ export const checkboxPage: DemoPage = {
 		+ 'icon, indeterminate state, validation styling, and two-way checked binding.',
 	api: {
 		importFrom: './components/checkbox',
-		exports: ['BrCheckBox', 'type BrCheckBoxOptions'],
+		exports: ['BrCheckBox', 'type BrCheckBoxOptions', 'type BrCheckBoxParts'],
 		signatures: [
-			'new BrCheckBox(options: BrCheckBoxOptions, children?: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrCheckBox(options: BrCheckBoxOptions, children?: BrElementChildren)',
 		],
-		extends: 'BrComponent<HTMLLabelElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'label'>",
+		extendsPageId: 'element',
 		domElement: '<label class="br:checkbox"> > <input type="checkbox"> + <span aria-hidden="true">',
 		rootClass: 'br:checkbox',
 		stylesheet: 'src/components/checkbox.scss',
@@ -63,7 +63,7 @@ export const checkboxPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLLabelElement>',
+	inheritsArgs: "Omit<BrElementOptions<'label'>, 'id'>",
 	options: [
 		{
 			name: 'children',
@@ -110,6 +110,11 @@ export const checkboxPage: DemoPage = {
 			defaultValue: 'false',
 			description: 'Applies aria-invalid="true" error colors on <input> when true.',
 		},
+		{
+			name: 'parts',
+			type: '{ input?: BrElementOptions<\'input\'>, indicator?: BrElementOptions<\'span\'>, content?: BrElementOptions<\'span\'> }',
+			description: 'BrElementOptions forwarded to the internal <input>, indicator <span>, and trailing content <span>.',
+		},
 	],
 	methods: [
 		{ name: 'input', signature: 'cb.input', returns: 'HTMLInputElement | undefined', description: 'Underlying `<input type="checkbox">` element when instantiated.' },
@@ -134,7 +139,7 @@ export const checkboxPage: DemoPage = {
 			{ keys: ['Space'], description: 'Toggles checkbox state while `<input type="checkbox">` is focused.' },
 		],
 	},
-	related: ['switch', 'radio-button', 'input', 'state'],
+	related: ['switch', 'radio-button', 'input', 'element', 'state'],
 	render: () => {
 		const checked = new State(false)
 		const indeterminate = new State(true)

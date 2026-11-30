@@ -31,8 +31,8 @@ export const sliderPage: DemoPage = {
 		importFrom: './components/slider',
 		exports: ['BrSlider', 'type BrSliderOptions', 'type BrSliderStep'],
 		signatures: ['new BrSlider(options?: BrSliderOptions)'],
-		extends: 'BrComponent<HTMLInputElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'input'>",
+		extendsPageId: 'element',
 		domElement: '<input type="range">',
 		rootClass: 'br:slider',
 		stylesheet: 'src/components/slider.scss',
@@ -69,7 +69,7 @@ export const sliderPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLInputElement>',
+	inheritsArgs: "BrElementOptions<'input'>",
 	options: [
 		{
 			name: 'value',

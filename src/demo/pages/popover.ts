@@ -49,8 +49,8 @@ export const popoverPage: DemoPage = {
 			'new BrPopover(options: BrPopoverOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 			'BrPopover.open(popover: BrPopover, options?: BrPopoverOpenOptions): Promise<void>',
 		],
-		extends: 'BrComponent<HTMLDivElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'div'>",
+		extendsPageId: 'element',
 		domElement: '<div popover class="br:popover">',
 		rootClass: 'br:popover',
 		stylesheet: 'src/components/popover.scss',
@@ -117,7 +117,7 @@ export const popoverPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLDivElement>',
+	inheritsArgs: "BrElementOptions<'div'>",
 	options: [
 		{
 			name: 'children',

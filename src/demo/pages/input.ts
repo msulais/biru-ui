@@ -4,11 +4,11 @@ import { AttachMoney, Close, Edit, Search, Visibility } from '../../enums/icons.
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrComponent } from '../../components/component'
+import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
 import { BrInput } from '../../components/input'
 import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
-import { BrSpan } from '../../components/span'
 import { BrSwitch } from '../../components/switch'
 import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
@@ -48,6 +48,7 @@ export const inputPage: DemoPage = {
 		exports: [
 			'BrInput',
 			'type BrInputOptions',
+			'type BrInputParts',
 			'type BrInputVariant',
 			'type BrInputSize',
 			'type BrInputType',
@@ -56,8 +57,8 @@ export const inputPage: DemoPage = {
 			'type BrInputEventMap',
 		],
 		signatures: ['new BrInput(options?: BrInputOptions)'],
-		extends: 'BrComponent<HTMLDivElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'div'>",
+		extendsPageId: 'element',
 		domElement: '<div class="br:input"> > [leading] + <input> + [trailing]',
 		rootClass: 'br:input',
 		stylesheet: 'src/components/input.scss',
@@ -113,7 +114,7 @@ export const inputPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLDivElement> (via BrBaseInputOptions)',
+	inheritsArgs: "BrElementOptions<'div'> (via BrBaseInputOptions)",
 	options: [
 		{
 			name: 'value',
@@ -179,6 +180,11 @@ export const inputPage: DemoPage = {
 			name: 'inputEvents',
 			type: 'BrInputEventMap',
 			description: 'DOM event listeners bound directly to the inner <input> (e.g. focus, blur, invalid).',
+		},
+		{
+			name: 'parts',
+			type: 'BrInputParts',
+			description: 'Optional BrElementOptions for internal leading, input, and trailing elements.',
 		},
 	],
 	methods: [
@@ -354,7 +360,7 @@ export const inputPage: DemoPage = {
 			placeholder: '0.00',
 			value: '42.00',
 			leading: new BrIcon(AttachMoney),
-			trailing: new BrSpan('USD'),
+			trailing: new BrElement('span', {}, [new BrText('USD')]),
 			style: { width: '14rem' },
 		})
 

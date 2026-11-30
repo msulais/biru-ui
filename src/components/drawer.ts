@@ -1,17 +1,24 @@
-import type { OptionalStateData, StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { OptionalStateData } from "../utils/state"
+import type { BrElementChildren, BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
+import { BrElement } from "./element"
 import { afterAnimations, manageChildren, renderChildren } from "./_utils"
 import './drawer.scss'
 
 type _Role = (typeof BrDrawer.Role)[keyof typeof BrDrawer.Role]
-type _Children = OptionalStateData<StateData<BrComponent<any>>[]>
 
 /** Edge from which `BrDrawer` slides into the viewport. */
 export type BrDrawerSide = (typeof BrDrawer.Side)[keyof typeof BrDrawer.Side]
+
+/** Internal section element options accepted by `BrDrawerOptions.parts`. */
+export type BrDrawerParts = {
+	header ?: BrElementOptions<'header'>
+	section?: BrElementOptions<'section'>
+	footer ?: BrElementOptions<'footer'>
+}
 
 /** Options for `BrDrawer.open()`, specifying an optional mount `container`. */
 export type BrDrawerOpenOptions = {
@@ -21,10 +28,9 @@ export type BrDrawerOpenOptions = {
 /**
  * Configuration options for `BrDrawer`, supporting `side` placement, optional
  * `header` and `footer` slots, reactive modal `open` state, `dismissible`
- * Escape/backdrop handling, and ARIA attributes.
+ * Escape/backdrop handling, ARIA attributes, and `parts` alongside `BrElementOptions<'dialog'>`.
  */
-export type BrDrawerOptions = ComponentArgs<HTMLDialogElement> & {
-	id             ?: OptionalStateData<string>
+export type BrDrawerOptions = BrElementOptions<'dialog'> & {
 	side           ?: OptionalStateData<BrDrawerSide>
 	open           ?: OptionalStateData<boolean>
 	dismissible    ?: OptionalStateData<boolean>
@@ -32,8 +38,9 @@ export type BrDrawerOptions = ComponentArgs<HTMLDialogElement> & {
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
-	header         ?: _Children
-	footer         ?: _Children
+	header         ?: BrElementChildren
+	footer         ?: BrElementChildren
+	parts          ?: BrDrawerParts
 }
 
 /** Scoped default options inherited by descendant `BrDrawer` instances via `BrDrawer.Default`. */
@@ -57,14 +64,15 @@ function _isPointInsideRect(ev: MouseEvent, rect: DOMRect): boolean {
  * Reactive slide-over `<dialog>` drawer component opening via `showModal()`,
  * structured into optional `<header>`, scrollable `<section>`, and optional `<footer>` slots.
  */
-export class BrDrawer extends BrComponent<HTMLDialogElement> {
+export class BrDrawer extends BrElement<'dialog'> {
 	#ref                  ?: HTMLDialogElement
-	#ref_header_el        ?: HTMLElement
+	#ref_header_comp      ?: BrElement<'header'>
+	#ref_body_comp        ?: BrElement<'section'>
 	#ref_body_el          ?: HTMLElement
-	#ref_footer_el        ?: HTMLElement
+	#ref_footer_comp      ?: BrElement<'footer'>
 	#options               : BrDrawerOptions
 	#resolvedOptions      ?: BrDrawerOptions
-	#children              : _Children
+	#children              : BrElementChildren
 	#ref_header            : BrComponent<any>[] = []
 	#ref_children          : BrComponent<any>[] = []
 	#ref_footer            : BrComponent<any>[] = []
@@ -80,8 +88,8 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 	#pointerDownInside     = false
 
 	/** Creates a slide-over drawer component with `BrDrawerOptions` and `children`. */
-	constructor(options: BrDrawerOptions, children: _Children) {
-		super(() => document.createElement('dialog'), options, _drawerDefault.key)
+	constructor(options: BrDrawerOptions, children: BrElementChildren) {
+		super('dialog', options, undefined, _drawerDefault.key)
 		this.#options = options
 		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -153,7 +161,9 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#pointerDownInside = false
-		this.#ref_body_el = document.createElement('section')
+		const bodyComp = new BrElement('section', opt?.parts?.section)
+		this.#ref_body_comp = bodyComp
+		this.#ref_body_el = bodyComp.element()
 		this.#ref.classList.add(BrDrawer.Classes.Drawer)
 		this.#ref.setAttribute('aria-modal', 'true')
 
@@ -181,7 +191,6 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 		)
 
 		const attrStates = [
-			opt?.id,
 			opt?.side,
 			opt?.role,
 			opt?.ariaLabel,
@@ -269,11 +278,15 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 	#onRemove(): void {
 		const ref = this.#ref
 		const resolveOpen = this.#resolveOpen
+		const headerComp = this.#ref_header_comp
+		const bodyComp = this.#ref_body_comp
+		const footerComp = this.#ref_footer_comp
 		this.#ref = undefined
 		this.#resolvedOptions = undefined
-		this.#ref_header_el = undefined
+		this.#ref_header_comp = undefined
+		this.#ref_body_comp = undefined
 		this.#ref_body_el = undefined
-		this.#ref_footer_el = undefined
+		this.#ref_footer_comp = undefined
 		this.#wantOpen = false
 		this.#autoMounted = false
 		this.#openPromise = undefined
@@ -287,6 +300,10 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 		if (ref?.open) {
 			ref.close()
 		}
+
+		headerComp?.remove()
+		bodyComp?.remove()
+		footerComp?.remove()
 
 		for (const refs of [this.#ref_header, this.#ref_children, this.#ref_footer]) {
 			refs.forEach(v => v.remove())
@@ -347,8 +364,8 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 
 		this.#ref.setAttribute(BrDrawer.Attributes.Side, this.side)
 
-		{ // role
-			const role = opt?.role
+		if (opt?.role !== undefined) {
+			const role = opt.role
 			const raw = role instanceof State ? role.value : role
 			if (raw !== undefined && isValidEnumValue(raw, BrDrawer.Role)) {
 				this.#ref.setAttribute('role', raw)
@@ -359,12 +376,15 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 		}
 
 		const attrs: [string, OptionalStateData<string> | undefined][] = [
-			['id', opt?.id],
 			['aria-label', opt?.ariaLabel],
 			['aria-labelledby', opt?.ariaLabelledBy],
 			['aria-describedby', opt?.ariaDescribedBy],
 		]
 		for (const [name, attr] of attrs) {
+			if (attr === undefined) {
+				continue
+			}
+
 			const value = (attr instanceof State ? attr.value : attr) ?? ''
 			if (value === '') {
 				this.#ref.removeAttribute(name)
@@ -375,21 +395,23 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 		}
 	}
 
-	#syncOptionalSection(
-		tag: 'header' | 'footer',
-		existing: HTMLElement | undefined,
+	#syncOptionalSection<T extends 'header' | 'footer'>(
+		tag: T,
+		existing: BrElement<T> | undefined,
+		partOpts: BrElementOptions<T> | undefined,
 		refs: BrComponent<any>[],
 		sections: Node[]
-	): HTMLElement | undefined {
+	): BrElement<T> | undefined {
 		if (refs.length === 0) {
 			existing?.remove()
 			return undefined
 		}
 
-		const el = existing ?? document.createElement(tag)
+		const comp = existing ?? new BrElement(tag, partOpts)
+		const el = comp.element()
 		renderChildren(el, refs)
 		sections.push(el)
-		return el
+		return comp
 	}
 
 	#updateHTMLStructure(): void {
@@ -397,10 +419,12 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 			return
 		}
 
+		const opt = this.#resolvedOptions ?? this.#options
 		const sections: Node[] = []
-		this.#ref_header_el = this.#syncOptionalSection(
+		this.#ref_header_comp = this.#syncOptionalSection(
 			'header',
-			this.#ref_header_el,
+			this.#ref_header_comp,
+			opt?.parts?.header,
 			this.#ref_header,
 			sections
 		)
@@ -408,9 +432,10 @@ export class BrDrawer extends BrComponent<HTMLDialogElement> {
 		renderChildren(this.#ref_body_el, this.#ref_children)
 		sections.push(this.#ref_body_el)
 
-		this.#ref_footer_el = this.#syncOptionalSection(
+		this.#ref_footer_comp = this.#syncOptionalSection(
 			'footer',
-			this.#ref_footer_el,
+			this.#ref_footer_comp,
+			opt?.parts?.footer,
 			this.#ref_footer,
 			sections
 		)

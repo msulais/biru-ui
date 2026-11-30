@@ -19,12 +19,12 @@ export const switchPage: DemoPage = {
 		+ 'with a spring-animated pill track and two-way checked State synchronization.',
 	api: {
 		importFrom: './components/switch',
-		exports: ['BrSwitch', 'type BrSwitchOptions'],
+		exports: ['BrSwitch', 'type BrSwitchOptions', 'type BrSwitchParts'],
 		signatures: [
 			'new BrSwitch(options: BrSwitchOptions, children?: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
-		extends: 'BrComponent<HTMLLabelElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'label'>",
+		extendsPageId: 'element',
 		domElement: '<label class="br:switch"> > <input type="checkbox" role="switch"> + <span aria-hidden="true">',
 		rootClass: 'br:switch',
 		stylesheet: 'src/components/switch.scss',
@@ -58,7 +58,7 @@ export const switchPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLLabelElement>',
+	inheritsArgs: "BrElementOptions<'label'>",
 	options: [
 		{
 			name: 'children',
@@ -98,6 +98,11 @@ export const switchPage: DemoPage = {
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
 			description: 'Switches pill and thumb colors to error tokens when true.',
+		},
+		{
+			name: 'parts',
+			type: 'BrSwitchParts',
+			description: 'Optional BrElementOptions for internal input, indicator, and content elements.',
 		},
 	],
 	methods: [

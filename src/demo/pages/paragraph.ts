@@ -1,10 +1,10 @@
 import type { DemoPage } from '../types'
 import { Docs } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
+import { BrElement } from '../../components/element'
 import { BrLink } from '../../components/link'
 import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
-import { BrSpan } from '../../components/span'
 import { BrSwitch } from '../../components/switch'
 import { BrText } from '../../components/text'
 import { Colors } from '../../enums/css-variables'
@@ -13,7 +13,7 @@ import { controlField, el, playground } from '../helpers'
 const TEXT_SAMPLES = [
 	{
 		label: 'Default',
-		text: 'Compose static text, reactive State strings, styled BrSpan highlights, '
+		text: 'Compose static text, reactive State strings, styled BrElement(\'span\') highlights, '
 			+ 'and inline BrLink anchors inside a single paragraph.',
 	},
 	{
@@ -31,15 +31,15 @@ export const paragraphPage: DemoPage = {
 	icon: Docs,
 	keywords: ['paragraph', 'p', 'text', 'copy', 'typography', 'children'],
 	description: 'Reactive <p> container component supporting mixed child primitives '
-		+ 'such as BrText, BrSpan, and BrLink.',
+		+ 'such as BrText, BrElement, and BrLink.',
 	api: {
 		importFrom: './components/paragraph',
 		exports: ['BrParagraph', 'type BrParagraphOptions'],
 		signatures: [
-			'new BrParagraph(options: BrParagraphOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrParagraph(options: BrParagraphOptions, children: BrElementChildren)',
 		],
-		extends: 'BrComponent<HTMLParagraphElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'p'>",
+		extendsPageId: 'element',
 		domElement: '<p>',
 		rootClass: 'br:paragraph',
 		stylesheet: 'src/components/paragraph.scss',
@@ -47,20 +47,20 @@ export const paragraphPage: DemoPage = {
 	example: [
 		"import { Colors } from './enums/css-variables'",
 		"import { State } from './utils/state'",
+		"import { BrElement } from './components/element'",
 		"import { BrLink } from './components/link'",
 		"import { BrParagraph } from './components/paragraph'",
-		"import { BrSpan } from './components/span'",
 		"import { BrText } from './components/text'",
 		'',
 		"const text = new State('Compose inline spans, reactive text, and links.')",
 		'',
 		'const intro = new BrParagraph({}, [',
-		"\tnew BrSpan('Biru UI: ', {",
+		"\tnew BrElement('span', {",
 		'\t\tstyle: {',
 		'\t\t\tcolor: `rgb(${Colors.Accent})`,',
 		"\t\t\t'font-weight': '600',",
 		'\t\t},',
-		'\t}),',
+		"\t}, [new BrText('Biru UI: ')]),",
 		'\tnew BrText(text),',
 		"\tnew BrText(' '),",
 		"\tnew BrLink({ href: '/theming' }, [new BrText('Learn more')]),",
@@ -73,14 +73,14 @@ export const paragraphPage: DemoPage = {
 			title: 'Fine-Grained Child Updates',
 			paragraphs: [
 				'When a child `BrText` wraps a `State<string>`, updating that state mutates '
-					+ 'only the `Text.nodeValue` in place while sibling `BrSpan` and `BrLink` '
+					+ 'only the `Text.nodeValue` in place while sibling `BrElement` and `BrLink` '
 					+ 'nodes remain mounted and keep their DOM state.',
 				'Passing a `State`-wrapped array to `children` or `State<BrComponent>` slots '
 					+ 'uses `manageChildren()` to clean up displaced child components automatically.',
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLParagraphElement>',
+	inheritsArgs: "BrElementOptions<'p'>",
 	options: [
 		{
 			name: 'children',
@@ -96,7 +96,7 @@ export const paragraphPage: DemoPage = {
 			],
 		},
 	],
-	related: ['heading', 'text-span', 'link', 'component'],
+	related: ['heading', 'text', 'link', 'element', 'component'],
 	render: (router) => {
 		const sampleIndex = new State(0)
 		const muted = new State(false)
@@ -112,12 +112,12 @@ export const paragraphPage: DemoPage = {
 				opacity: State.computed<string>(() => muted.value ? '0.65' : '1'),
 			},
 		}, [
-			new BrSpan('Biru UI: ', {
+			new BrElement('span', {
 				style: {
 					color: `rgb(${Colors.Accent})`,
 					'font-weight': '600',
 				},
-			}),
+			}, [new BrText('Biru UI: ')]),
 			new BrText(sampleText),
 			new BrText(' Learn more in '),
 			new BrLink({

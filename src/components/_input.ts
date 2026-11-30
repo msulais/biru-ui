@@ -1,8 +1,10 @@
 import type { OptionalStateData, StateData } from "../utils/state"
-import type { BrComponent, ComponentArgs } from "./component"
+import type { BrComponent } from "./component"
+import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { currentDefaultsMap, withDefaultsMap } from "./component"
+import { BrElement } from "./element"
 import { renderChildren } from "./_utils"
 
 /** Visual container variants shared by `BrInput` and `BrMultiLineInput`. */
@@ -42,10 +44,10 @@ export type BrInputSlot =
 
 /**
  * Shared configuration options for `BrInput` and `BrMultiLineInput`,
- * combining wrapper `ComponentArgs` with inner control attributes,
+ * combining wrapper `BrElementOptions<'div'>` with inner control attributes,
  * `leading`/`trailing` slots, and `inputEvents`.
  */
-export type BrBaseInputOptions = ComponentArgs<HTMLDivElement> & {
+export type BrBaseInputOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	id             ?: OptionalStateData<string>
 	name           ?: OptionalStateData<string>
 	value          ?: OptionalStateData<string>
@@ -195,7 +197,7 @@ export function manageSlot(
 }
 
 /**
- * Renders `refs` inside an optional slot `<div>` anchored before (`leading`) or
+ * Renders `refs` inside an optional `BrElement<'div'>` slot anchored before (`leading`) or
  * after (`trailing`) `control`, keeping `control` mounted in `wrapper` so focus
  * and selection survive reactive slot updates.
  */
@@ -203,15 +205,17 @@ export function syncSlotElement(
 	wrapper: HTMLDivElement,
 	control: HTMLElement,
 	position: 'leading' | 'trailing',
-	existing: HTMLDivElement | undefined,
-	refs: BrComponent<any>[]
-): HTMLDivElement | undefined {
+	existing: BrElement<'div'> | undefined,
+	refs: BrComponent<any>[],
+	partOptions?: BrElementOptions<'div'>
+): BrElement<'div'> | undefined {
 	if (refs.length === 0) {
 		existing?.remove()
 		return undefined
 	}
 
-	const slotEl = existing ?? document.createElement('div')
+	const comp = existing ?? new BrElement('div', partOptions)
+	const slotEl = comp.element()
 	renderChildren(slotEl, refs)
 
 	if (position === 'leading') {
@@ -223,7 +227,7 @@ export function syncSlotElement(
 		wrapper.append(slotEl)
 	}
 
-	return slotEl
+	return comp
 }
 
 /** Attaches declarative `inputEvents` listeners directly to `control` with cleanup. */
@@ -342,13 +346,13 @@ export function syncCommonControlAttributes(
 	control: _TextControl,
 	opt: BrBaseInputOptions | undefined
 ): void {
-	{ // disabled
-		const disabled = opt?.disabled
+	if (opt?.disabled !== undefined) {
+		const disabled = opt.disabled
 		control.disabled = (disabled instanceof State ? disabled.value : disabled) ?? false
 	}
 
-	{ // readOnly
-		const readOnly = opt?.readOnly
+	if (opt?.readOnly !== undefined) {
+		const readOnly = opt.readOnly
 		const isReadOnly = (readOnly instanceof State ? readOnly.value : readOnly) ?? false
 		control.readOnly = isReadOnly
 		if (isReadOnly) {
@@ -359,16 +363,21 @@ export function syncCommonControlAttributes(
 		}
 	}
 
-	{ // required
-		const required = opt?.required
+	if (opt?.required !== undefined) {
+		const required = opt.required
 		control.required = (required instanceof State ? required.value : required) ?? false
 	}
 
-	syncIntAttribute(control, 'minlength', opt?.minLength, 0)
-	syncIntAttribute(control, 'maxlength', opt?.maxLength, 0)
+	if (opt?.minLength !== undefined) {
+		syncIntAttribute(control, 'minlength', opt.minLength, 0)
+	}
 
-	{ // spellcheck
-		const spellcheck = opt?.spellcheck
+	if (opt?.maxLength !== undefined) {
+		syncIntAttribute(control, 'maxlength', opt.maxLength, 0)
+	}
+
+	if (opt?.spellcheck !== undefined) {
+		const spellcheck = opt.spellcheck
 		const raw = spellcheck instanceof State ? spellcheck.value : spellcheck
 		if (typeof raw === 'boolean') {
 			control.setAttribute('spellcheck', String(raw))
@@ -378,8 +387,8 @@ export function syncCommonControlAttributes(
 		}
 	}
 
-	{ // autofocus
-		const autofocus = opt?.autofocus
+	if (opt?.autofocus !== undefined) {
+		const autofocus = opt.autofocus
 		const isAutoFocus = (autofocus instanceof State ? autofocus.value : autofocus) ?? false
 		if (isAutoFocus) {
 			control.setAttribute('autofocus', '')
@@ -389,8 +398,8 @@ export function syncCommonControlAttributes(
 		}
 	}
 
-	{ // aria-invalid
-		const ariaInvalid = opt?.ariaInvalid
+	if (opt?.ariaInvalid !== undefined) {
+		const ariaInvalid = opt.ariaInvalid
 		const invalid = (ariaInvalid instanceof State ? ariaInvalid.value : ariaInvalid) ?? false
 		if (invalid) {
 			control.setAttribute('aria-invalid', 'true')
@@ -410,6 +419,10 @@ export function syncCommonControlAttributes(
 		['aria-describedby', opt?.ariaDescribedBy],
 	]
 	for (const [attrName, attr] of attrs) {
+		if (attr === undefined) {
+			continue
+		}
+
 		const value = (attr instanceof State ? attr.value : attr) ?? ''
 		if (value === '') {
 			control.removeAttribute(attrName)

@@ -1,5 +1,6 @@
 import type { OptionalStateData, StateData } from "../utils/state"
-import type { ComponentArgs, DefaultsMap } from "./component"
+import type { DefaultsMap } from "./component"
+import type { BrElementOptions } from "./element"
 import type { BrInputSize, BrInputSlot, BrInputVariant } from "./_input"
 import type { BrPopoverPosition } from "./popover"
 import type { SlotGroup } from "./_utils"
@@ -14,6 +15,7 @@ import {
 } from "./component"
 import { BrButton } from "./button"
 import { createDefaultScope } from "./default"
+import { BrElement } from "./element"
 import { BrIf } from "./if"
 import { BrInput } from "./input"
 import { BrIcon } from "./icon"
@@ -41,17 +43,23 @@ export type BrComboBoxSize = BrInputSize
  */
 export type BrComboBoxChildren = OptionalStateData<StateData<BrComponent<any>>[]>
 
+/** Internal descendant element options accepted by `BrComboBoxItemOptions.parts`. */
+export type BrComboBoxItemParts = {
+	content?: BrElementOptions<'span'>
+}
+
 /**
  * Configuration options for `BrComboBoxItem`, requiring a `value` alongside
- * optional search `label`/`keywords`, `disabled`, `id`, and `ComponentArgs`.
+ * optional search `label`/`keywords`, `disabled`, `id`, `parts`, and `BrElementOptions<'button'>`.
  */
 export type BrComboBoxItemOptions<T extends string = string> =
-	ComponentArgs<HTMLButtonElement> & {
+	Omit<BrElementOptions<'button'>, 'id'> & {
 		value   : StateData<T>
 		label   ?: OptionalStateData<string>
 		keywords?: OptionalStateData<readonly string[]>
 		disabled?: OptionalStateData<boolean>
 		id      ?: OptionalStateData<string>
+		parts   ?: BrComboBoxItemParts
 	}
 
 /** Scoped default options inherited by descendant `BrComboBoxItem` instances via `BrComboBoxItem.Default`. */
@@ -60,44 +68,63 @@ export type BrComboBoxItemDefaultOptions = Pick<
 	'style' | 'disabled'
 >
 
+/** Internal descendant element options accepted by `BrComboBoxGroupOptions.parts`. */
+export type BrComboBoxGroupParts = {
+	heading?: BrElementOptions<'div'>
+	body   ?: BrElementOptions<'div'>
+}
+
 /** Configuration options for `BrComboBoxGroup`. */
-export type BrComboBoxGroupOptions = ComponentArgs<HTMLDivElement> & {
-	id?: OptionalStateData<string>
+export type BrComboBoxGroupOptions = BrElementOptions<'div'> & {
+	parts?: BrComboBoxGroupParts
 }
 
 /** Scoped default options inherited by descendant `BrComboBoxGroup` instances via `BrComboBoxGroup.Default`. */
 export type BrComboBoxGroupDefaultOptions = Pick<BrComboBoxGroupOptions, 'style'>
 
+/** Internal descendant element options accepted by `BrComboBoxOptions.parts`. */
+export type BrComboBoxParts = {
+	trigger    ?: BrElementOptions<'button'>
+	leading    ?: BrElementOptions<'span'>
+	value      ?: BrElementOptions<'span'>
+	listbox    ?: BrElementOptions<'div'>
+	empty      ?: BrElementOptions<'p'>
+	hiddenInput?: BrElementOptions<'input'>
+}
+
 /**
  * Configuration options for `BrComboBox`, supporting reactive `value`, `open`,
  * `variant`, `size`, `leading` adornment, popover `searchable` input, custom
- * filtering, `renderSelected`, popover placement, form `name`, and ARIA fields.
+ * filtering, `renderSelected`, popover placement, form `name`, ARIA fields,
+ * and `parts` alongside `BrElementOptions<'div'>` (with `id` routed to the trigger `<button>`).
  */
-export type BrComboBoxOptions<T extends string = string> = ComponentArgs<HTMLDivElement> & {
-	id               ?: OptionalStateData<string>
-	name             ?: OptionalStateData<string>
-	value            ?: NoInfer<T> | undefined | State<T> | State<T | undefined>
-	open             ?: OptionalStateData<boolean>
-	placeholder      ?: OptionalStateData<string>
-	variant          ?: OptionalStateData<BrComboBoxVariant>
-	size             ?: OptionalStateData<BrComboBoxSize>
-	leading          ?: BrInputSlot
-	disabled         ?: OptionalStateData<boolean>
-	required         ?: OptionalStateData<boolean>
-	searchable       ?: OptionalStateData<boolean>
-	searchPlaceholder?: OptionalStateData<string>
-	searchQuery      ?: OptionalStateData<string>
-	filter           ?: (item: BrComboBoxItem<T>, query: string) => boolean
-	emptyText        ?: OptionalStateData<string>
-	renderSelected   ?: (item: BrComboBoxItem<T>) => StateData<BrComponent<any>>[]
-	position         ?: OptionalStateData<BrPopoverPosition>
-	gap              ?: OptionalStateData<number>
-	ariaLabel        ?: OptionalStateData<string>
-	ariaLabelledBy   ?: OptionalStateData<string>
-	ariaDescribedBy  ?: OptionalStateData<string>
-	ariaInvalid      ?: OptionalStateData<boolean>
-	onChange         ?: (value: T | undefined, item: BrComboBoxItem<T> | undefined) => unknown
-}
+export type BrComboBoxOptions<T extends string = string> =
+	Omit<BrElementOptions<'div'>, 'id'> & {
+		id               ?: OptionalStateData<string>
+		name             ?: OptionalStateData<string>
+		value            ?: NoInfer<T> | undefined | State<T> | State<T | undefined>
+		open             ?: OptionalStateData<boolean>
+		placeholder      ?: OptionalStateData<string>
+		variant          ?: OptionalStateData<BrComboBoxVariant>
+		size             ?: OptionalStateData<BrComboBoxSize>
+		leading          ?: BrInputSlot
+		disabled         ?: OptionalStateData<boolean>
+		required         ?: OptionalStateData<boolean>
+		searchable       ?: OptionalStateData<boolean>
+		searchPlaceholder?: OptionalStateData<string>
+		searchQuery      ?: OptionalStateData<string>
+		filter           ?: (item: BrComboBoxItem<T>, query: string) => boolean
+		emptyText        ?: OptionalStateData<string>
+		renderSelected   ?: (item: BrComboBoxItem<T>) => StateData<BrComponent<any>>[]
+		position         ?: OptionalStateData<BrPopoverPosition>
+		gap              ?: OptionalStateData<number>
+		ariaLabel        ?: OptionalStateData<string>
+		ariaLabelledBy   ?: OptionalStateData<string>
+		ariaDescribedBy  ?: OptionalStateData<string>
+		ariaInvalid      ?: OptionalStateData<boolean>
+		onChange         ?: (value: T | undefined, item: BrComboBoxItem<T> | undefined) => unknown
+		parts            ?: BrComboBoxParts
+	}
 
 /** Scoped default options inherited by descendant `BrComboBox` instances via `BrComboBox.Default`. */
 export type BrComboBoxDefaultOptions = Pick<
@@ -249,9 +276,10 @@ function _isPrintableKey(ev: KeyboardEvent): boolean {
  * Option item component for `BrComboBox` wrapping arbitrary `BrComponent` children
  * inside a small `BrButton` (`role="option"`) with a selection checkmark indicator.
  */
-export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLButtonElement> {
+export class BrComboBoxItem<T extends string = string> extends BrElement<'button'> {
 	#ref            ?: HTMLButtonElement
 	#ref_content    ?: HTMLSpanElement
+	#ref_content_el ?: BrElement<'span'>
 	#ref_check      ?: BrIcon
 	#options         : BrComboBoxItemOptions<T>
 	#resolvedOptions?: BrComboBoxItemOptions<T>
@@ -266,7 +294,9 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 
 	/** Creates an option item bound to `options.value` and displaying `children`. */
 	constructor(options: BrComboBoxItemOptions<T>, children: BrComboBoxChildren) {
-		super(() => document.createElement('button'), options, _comboBoxItemDefault.key)
+		// Strip `id` so `itemId` manages the option's DOM id with `#autoId` fallback
+		const { id: _id, ...buttonOptions } = options
+		super('button', buttonOptions, undefined, _comboBoxItemDefault.key)
 		this.#options = options
 		this.#children = children
 		this.#autoId = `br-combobox-item-${++_nextId}`
@@ -373,7 +403,9 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 		ref.setAttribute('role', 'option')
 		ref.setAttribute('tabindex', '-1')
 
-		const content = document.createElement('span')
+		const contentEl = new BrElement('span', opt.parts?.content)
+		const content = contentEl.element()
+		this.#ref_content_el = contentEl
 		this.#ref_content = content
 
 		const check = new BrIcon(Check)
@@ -438,6 +470,7 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 	#onRemove(): void {
 		const ref = this.#ref
 		const check = this.#ref_check
+		const contentEl = this.#ref_content_el
 		if (ref) {
 			_itemByElement.delete(ref)
 		}
@@ -446,12 +479,14 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
 		this.#ref = undefined
 		this.#resolvedOptions = undefined
 		this.#ref_content = undefined
+		this.#ref_content_el = undefined
 		this.#ref_check = undefined
 
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 
 		check?.remove()
+		contentEl?.remove()
 
 		if (this.#ref_children) {
 			this.#ref_children.forEach(v => v.remove())
@@ -534,9 +569,10 @@ export class BrComboBoxItem<T extends string = string> extends BrComponent<HTMLB
  * Accessible option group container (`role="group"`) for organizing `BrComboBoxItem`
  * children under a shared heading inside a `BrComboBox`.
  */
-export class BrComboBoxGroup extends BrComponent<HTMLDivElement> {
+export class BrComboBoxGroup extends BrElement<'div'> {
 	#ref             ?: HTMLDivElement
-	#ref_heading_text?: BrText
+	#ref_heading_el  ?: BrElement<'div'>
+	#ref_body_el     ?: BrElement<'div'>
 	#ref_body        ?: HTMLDivElement
 	#label            : StateData<string>
 	#children         : BrComboBoxChildren
@@ -553,7 +589,7 @@ export class BrComboBoxGroup extends BrComponent<HTMLDivElement> {
 		options: BrComboBoxGroupOptions,
 		children: BrComboBoxChildren
 	) {
-		super(() => document.createElement('div'), options, _comboBoxGroupDefault.key)
+		super('div', options, undefined, _comboBoxGroupDefault.key)
 		this.#label = label
 		this.#options = options
 		this.#children = children
@@ -582,13 +618,15 @@ export class BrComboBoxGroup extends BrComponent<HTMLDivElement> {
 		ref.setAttribute('role', 'group')
 		ref.setAttribute('aria-labelledby', this.#headingId)
 
-		const heading = document.createElement('div')
-		heading.setAttribute('id', this.#headingId)
 		const headingText = new BrText(this.#label)
-		heading.replaceChildren(headingText.element())
-		this.#ref_heading_text = headingText
+		const headingEl = new BrElement('div', this.#options?.parts?.heading, [headingText])
+		const heading = headingEl.element()
+		heading.setAttribute('id', this.#headingId)
+		this.#ref_heading_el = headingEl
 
-		const body = document.createElement('div')
+		const bodyEl = new BrElement('div', this.#options?.parts?.body)
+		const body = bodyEl.element()
+		this.#ref_body_el = bodyEl
 		this.#ref_body = body
 
 		ref.replaceChildren(heading, body)
@@ -602,31 +640,28 @@ export class BrComboBoxGroup extends BrComponent<HTMLDivElement> {
 			() => this.#updateHTMLStructure()
 		)
 
-		if (this.#options?.id instanceof State) {
-			const sb = this.#options.id.subscribe(() => this.#updateAttributes())
-			this.#subscribers.push(sb)
-		}
-
-		this.#updateAttributes()
 		this.#syncHiddenAttribute()
 		this.#updateHTMLStructure()
 	}
 
 	#onRemove(): void {
 		const ref = this.#ref
-		const headingText = this.#ref_heading_text
+		const headingEl = this.#ref_heading_el
+		const bodyEl = this.#ref_body_el
 		if (ref) {
 			_groupByElement.delete(ref)
 		}
 
 		this.#ref = undefined
-		this.#ref_heading_text = undefined
+		this.#ref_heading_el = undefined
+		this.#ref_body_el = undefined
 		this.#ref_body = undefined
 
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 
-		headingText?.remove()
+		headingEl?.remove()
+		bodyEl?.remove()
 
 		if (this.#ref_children) {
 			this.#ref_children.forEach(v => v.remove())
@@ -638,21 +673,6 @@ export class BrComboBoxGroup extends BrComponent<HTMLDivElement> {
 		}
 
 		this.#childSubscribers.clear()
-	}
-
-	#updateAttributes(): void {
-		if (!this.#ref) {
-			return
-		}
-
-		const idOpt = this.#options?.id
-		const id = (idOpt instanceof State ? idOpt.value : idOpt) ?? ''
-		if (id === '') {
-			this.#ref.removeAttribute('id')
-		}
-		else {
-			this.#ref.setAttribute('id', id)
-		}
 	}
 
 	#syncHiddenAttribute(): void {
@@ -686,13 +706,16 @@ export class BrComboBoxGroup extends BrComponent<HTMLDivElement> {
  * options (`BrComboBoxItem`), optional sticky search input, and WAI-ARIA keyboard
  * navigation.
  */
-export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivElement> {
+export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#ref                   ?: HTMLDivElement
 	#ref_trigger           ?: HTMLButtonElement
-	#ref_leading_el        ?: HTMLSpanElement
+	#ref_trigger_el        ?: BrElement<'button'>
+	#ref_leading_comp      ?: BrElement<'span'>
 	#ref_value             ?: HTMLSpanElement
+	#ref_value_el          ?: BrElement<'span'>
 	#ref_chevron           ?: BrIcon
 	#ref_hidden_input      ?: HTMLInputElement
+	#ref_hidden_input_comp ?: BrElement<'input'>
 	#ref_listbox           ?: HTMLDivElement
 	#ref_empty             ?: HTMLParagraphElement
 	#ref_search_input      ?: BrInput
@@ -726,7 +749,9 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 
 	/** Creates a single-select combobox with `BrComboBoxOptions` and option `children`. */
 	constructor(options: BrComboBoxOptions<T>, children: BrComboBoxChildren) {
-		super(() => document.createElement('div'), options, _comboBoxDefault.key)
+		// Strip `id` so the wrapper `<div>` does not duplicate the trigger `<button>` id attribute
+		const { id: _id, ...wrapperOptions } = options
+		super('div', wrapperOptions, undefined, _comboBoxDefault.key)
 		this.#options = options
 		this.#children = children
 		this.#listboxId = `br-combobox-listbox-${++_nextId}`
@@ -933,16 +958,20 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 		this.#ref = ref
 		ref.classList.add(BrComboBox.Classes.ComboBox)
 
-		const trigger = document.createElement('button')
+		const triggerEl = new BrElement('button', opt?.parts?.trigger)
+		const trigger = triggerEl.element()
 		trigger.setAttribute('type', 'button')
 		trigger.type = 'button'
 		trigger.setAttribute('role', 'combobox')
 		trigger.setAttribute('aria-haspopup', 'listbox')
 		trigger.setAttribute('aria-expanded', 'false')
 		trigger.setAttribute('aria-controls', this.#listboxId)
+		this.#ref_trigger_el = triggerEl
 		this.#ref_trigger = trigger
 
-		const valueEl = document.createElement('span')
+		const valueComp = new BrElement('span', opt?.parts?.value)
+		const valueEl = valueComp.element()
+		this.#ref_value_el = valueComp
 		this.#ref_value = valueEl
 
 		const chevron = new BrIcon(ArrowKeyboardDown)
@@ -970,18 +999,17 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 
 		const searchBranch = new BrIf(searchableWhen, {}, () => [this.#buildSearchHeader()])
 
-		const listboxComp = new BrComponent(() => document.createElement('div'), {
-			onCreate: (listboxEl) => {
-				this.#ref_listbox = listboxEl
-				listboxEl.setAttribute('id', this.#listboxId)
-				listboxEl.setAttribute('role', 'listbox')
-				_listboxByElement.set(listboxEl, this)
-				withDefaultsMap(capturedDefaults, () => this.#updateListbox())
-			},
-			onRemove: (listboxEl) => {
-				_listboxByElement.delete(listboxEl)
-				this.#ref_listbox = undefined
-			},
+		const listboxComp = new BrElement('div', opt?.parts?.listbox)
+		listboxComp.onCreate((listboxEl) => {
+			this.#ref_listbox = listboxEl
+			listboxEl.setAttribute('id', this.#listboxId)
+			listboxEl.setAttribute('role', 'listbox')
+			_listboxByElement.set(listboxEl, this)
+			withDefaultsMap(capturedDefaults, () => this.#updateListbox())
+		})
+		listboxComp.onRemove((listboxEl) => {
+			_listboxByElement.delete(listboxEl)
+			this.#ref_listbox = undefined
 		})
 
 		const emptyTextOpt = opt?.emptyText
@@ -991,17 +1019,14 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 			))
 			: (emptyTextOpt ?? DEFAULT_EMPTY_TEXT)
 		const emptyTextComp = new BrText(emptyText)
-		const emptyComp = new BrComponent(() => document.createElement('p'), {
-			onCreate: (emptyEl) => {
-				this.#ref_empty = emptyEl
-				emptyEl.setAttribute('role', 'status')
-				emptyEl.setAttribute('aria-live', 'polite')
-				emptyEl.replaceChildren(emptyTextComp.element())
-			},
-			onRemove: () => {
-				emptyTextComp.remove()
-				this.#ref_empty = undefined
-			},
+		const emptyComp = new BrElement('p', opt?.parts?.empty, [emptyTextComp])
+		emptyComp.onCreate((emptyEl) => {
+			this.#ref_empty = emptyEl
+			emptyEl.setAttribute('role', 'status')
+			emptyEl.setAttribute('aria-live', 'polite')
+		})
+		emptyComp.onRemove(() => {
+			this.#ref_empty = undefined
 		})
 
 		const positionOpt = opt?.position instanceof State
@@ -1230,6 +1255,10 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 	#onRemove(): void {
 		const popover = this.#popover
 		const chevron = this.#ref_chevron
+		const triggerEl = this.#ref_trigger_el
+		const valueEl = this.#ref_value_el
+		const leadingComp = this.#ref_leading_comp
+		const hiddenInputComp = this.#ref_hidden_input_comp
 
 		this.#clearTypeAhead()
 		this.#detachResizeListener()
@@ -1261,16 +1290,23 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 		this.#resolvedOptions = undefined
 		this.#capturedDefaults = undefined
 		this.#ref_trigger = undefined
-		this.#ref_leading_el = undefined
+		this.#ref_trigger_el = undefined
+		this.#ref_leading_comp = undefined
 		this.#ref_value = undefined
+		this.#ref_value_el = undefined
 		this.#ref_chevron = undefined
 		this.#ref_hidden_input = undefined
+		this.#ref_hidden_input_comp = undefined
 		this.#ref_listbox = undefined
 		this.#ref_empty = undefined
 		this.#ref_search_input = undefined
 
 		popover?.remove()
 		chevron?.remove()
+		triggerEl?.remove()
+		valueEl?.remove()
+		leadingComp?.remove()
+		hiddenInputComp?.remove()
 
 		this.#ref_leading.forEach(v => v.remove())
 		this.#ref_leading.length = 0
@@ -1468,22 +1504,26 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 
 		trigger.disabled = this.disabled
 
-		const reqOpt = opt?.required
-		const isRequired = (reqOpt instanceof State ? reqOpt.value : reqOpt) ?? false
-		if (isRequired) {
-			trigger.setAttribute('aria-required', 'true')
-		}
-		else {
-			trigger.removeAttribute('aria-required')
+		if (opt?.required !== undefined) {
+			const reqOpt = opt.required
+			const isRequired = (reqOpt instanceof State ? reqOpt.value : reqOpt) ?? false
+			if (isRequired) {
+				trigger.setAttribute('aria-required', 'true')
+			}
+			else {
+				trigger.removeAttribute('aria-required')
+			}
 		}
 
-		const invalidOpt = opt?.ariaInvalid
-		const isInvalid = (invalidOpt instanceof State ? invalidOpt.value : invalidOpt) ?? false
-		if (isInvalid) {
-			trigger.setAttribute('aria-invalid', 'true')
-		}
-		else {
-			trigger.removeAttribute('aria-invalid')
+		if (opt?.ariaInvalid !== undefined) {
+			const invalidOpt = opt.ariaInvalid
+			const isInvalid = (invalidOpt instanceof State ? invalidOpt.value : invalidOpt) ?? false
+			if (isInvalid) {
+				trigger.setAttribute('aria-invalid', 'true')
+			}
+			else {
+				trigger.removeAttribute('aria-invalid')
+			}
 		}
 
 		const strAttrs: [string, OptionalStateData<string> | undefined][] = [
@@ -1493,6 +1533,10 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 			['aria-describedby', opt?.ariaDescribedBy],
 		]
 		for (const [attrName, attr] of strAttrs) {
+			if (attr === undefined) {
+				continue
+			}
+
 			const value = (attr instanceof State ? attr.value : attr) ?? ''
 			if (value === '') {
 				trigger.removeAttribute(attrName)
@@ -1511,18 +1555,20 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 		}
 
 		if (this.#ref_leading.length === 0) {
-			this.#ref_leading_el?.remove()
-			this.#ref_leading_el = undefined
+			this.#ref_leading_comp?.remove()
+			this.#ref_leading_comp = undefined
 			return
 		}
 
-		const slotEl = this.#ref_leading_el ?? document.createElement('span')
+		const opt = this.#resolvedOptions ?? this.#options
+		const comp = this.#ref_leading_comp ?? new BrElement('span', opt?.parts?.leading)
+		const slotEl = comp.element()
 		renderChildren(slotEl, this.#ref_leading)
 		if (slotEl.parentNode !== trigger || slotEl.nextSibling !== valueEl) {
 			trigger.insertBefore(slotEl, valueEl)
 		}
 
-		this.#ref_leading_el = slotEl
+		this.#ref_leading_comp = comp
 	}
 
 	#updateHiddenInput(): void {
@@ -1533,17 +1579,21 @@ export class BrComboBox<T extends string = string> extends BrComponent<HTMLDivEl
 		const rawName = this.#options?.name
 		const name = (rawName instanceof State ? rawName.value : rawName) ?? ''
 		if (name === '') {
-			this.#ref_hidden_input?.remove()
+			this.#ref_hidden_input_comp?.remove()
+			this.#ref_hidden_input_comp = undefined
 			this.#ref_hidden_input = undefined
 			return
 		}
 
 		let hidden = this.#ref_hidden_input
 		if (!hidden) {
-			hidden = document.createElement('input')
+			const opt = this.#resolvedOptions ?? this.#options
+			const hiddenComp = new BrElement('input', opt?.parts?.hiddenInput)
+			hidden = hiddenComp.element()
 			hidden.setAttribute('type', 'hidden')
 			hidden.type = 'hidden'
 			this.#ref.insertBefore(hidden, this.#popover?.element() ?? null)
+			this.#ref_hidden_input_comp = hiddenComp
 			this.#ref_hidden_input = hidden
 		}
 

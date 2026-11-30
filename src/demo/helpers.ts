@@ -1,6 +1,11 @@
 import type { OptionalStateData, StateData } from '../utils/state'
 import type { BrRouter } from '../router'
-import type { ComponentArgs } from '../components/component'
+import type { BrComponent } from '../components/component'
+import type {
+	BrElementAttributesOption,
+	BrElementChildren,
+	BrElementOptions,
+} from '../components/element'
 import type {
 	DemoAccessibilityDoc,
 	DemoApiSummary,
@@ -20,9 +25,8 @@ import {
 	StarShine,
 } from '../enums/icons.enum'
 import { State } from '../utils/state'
-import { manageChildren, renderChildren } from '../components/_utils'
 import { BrButton } from '../components/button'
-import { BrComponent } from '../components/component'
+import { BrElement } from '../components/element'
 import { BrHeading } from '../components/heading'
 import { BrIcon } from '../components/icon'
 import { BrLink } from '../components/link'
@@ -32,95 +36,25 @@ import { BrText } from '../components/text'
 
 /** Options accepted by the `el()` DOM wrapper helper. */
 export type DemoElementOptions<K extends keyof HTMLElementTagNameMap> =
-	ComponentArgs<HTMLElementTagNameMap[K]> & {
-		className?: string
-		attrs    ?: Record<string, OptionalStateData<string | undefined>>
+	BrElementOptions<K> & {
+		attrs?: BrElementAttributesOption
 	}
 
 /**
- * Wraps any HTML tag in a reopen-safe `BrComponent` supporting reactive child lists,
+ * Wraps any HTML tag in a reopen-safe `BrElement` supporting reactive child lists,
  * CSS class names, and reactive attributes.
  */
 export function el<K extends keyof HTMLElementTagNameMap>(
 	tag: K,
 	options?: DemoElementOptions<K>,
-	children?: OptionalStateData<StateData<BrComponent<any>>[]>,
+	children?: BrElementChildren,
 ): BrComponent<HTMLElementTagNameMap[K]> {
-	const refChildren: BrComponent<any>[] = []
-	const subscribers: (() => void)[] = []
-	const childSubscribers = new Map<State<BrComponent<any>>, () => void>()
-	let currentRef: HTMLElementTagNameMap[K] | undefined
-
-	const updateStructure = () => {
-		if (!currentRef) {
-			return
-		}
-
-		renderChildren(currentRef, refChildren)
-	}
-
-	const applyAttrs = () => {
-		if (!currentRef || !options?.attrs) {
-			return
-		}
-
-		for (const [name, attr] of Object.entries(options.attrs)) {
-			const val = attr instanceof State ? attr.value : attr
-			if (val === undefined) {
-				currentRef.removeAttribute(name)
-			}
-			else {
-				currentRef.setAttribute(name, val)
-			}
-		}
-	}
-
-	const comp = new BrComponent(() => document.createElement(tag), options)
-	comp.onCreate((ref) => {
-		currentRef = ref
-		if (options?.className) {
-			for (const cls of options.className.split(/\s+/)) {
-				if (cls) {
-					ref.classList.add(cls)
-				}
-			}
-		}
-
-		if (options?.attrs) {
-			for (const attr of Object.values(options.attrs)) {
-				if (attr instanceof State) {
-					subscribers.push(attr.subscribe(() => applyAttrs()))
-				}
-			}
-		}
-
-		if (children !== undefined) {
-			manageChildren(
-				children,
-				refChildren,
-				subscribers,
-				childSubscribers,
-				updateStructure
-			)
-		}
-
-		applyAttrs()
-		updateStructure()
-	})
-
-	comp.onRemove(() => {
-		currentRef = undefined
-		subscribers.forEach(fn => fn())
-		subscribers.length = 0
-		refChildren.forEach(c => c.remove())
-		refChildren.length = 0
-		for (const fn of childSubscribers.values()) {
-			fn()
-		}
-		childSubscribers.clear()
-	})
-
-	return comp
+	const { attrs, attributes, ...rest } = options ?? {}
+	return new BrElement(
+		tag,
+		options ? { ...rest, attributes: attributes ?? attrs } : undefined,
+		children
+	) as unknown as BrComponent<HTMLElementTagNameMap[K]>
 }
 
 /** Creates an inline `<code>` badge component. */

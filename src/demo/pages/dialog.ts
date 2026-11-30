@@ -26,13 +26,18 @@ export const dialogPage: DemoPage = {
 		+ 'and footer slots, Escape dismissibility, and promise-based return values.',
 	api: {
 		importFrom: './components/dialog',
-		exports: ['BrDialog', 'type BrDialogOptions', 'type BrDialogOpenOptions'],
+		exports: [
+			'BrDialog',
+			'type BrDialogOptions',
+			'type BrDialogParts',
+			'type BrDialogOpenOptions',
+		],
 		signatures: [
 			'new BrDialog(options: BrDialogOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 			'BrDialog.open(dialog: BrDialog, options?: BrDialogOpenOptions): Promise<string>',
 		],
-		extends: 'BrComponent<HTMLDialogElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'dialog'>",
+		extendsPageId: 'element',
 		domElement: '<dialog class="br:dialog"> > [<header>] + <section> + [<footer>]',
 		rootClass: 'br:dialog',
 		stylesheet: 'src/components/dialog.scss',
@@ -95,7 +100,7 @@ export const dialogPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLDialogElement>',
+	inheritsArgs: "BrElementOptions<'dialog'>",
 	options: [
 		{
 			name: 'children',
@@ -133,6 +138,11 @@ export const dialogPage: DemoPage = {
 			name: 'ariaLabel / ariaLabelledBy / ariaDescribedBy',
 			type: 'OptionalStateData<string>',
 			description: 'Accessible naming and description attributes on <dialog>.',
+		},
+		{
+			name: 'parts',
+			type: 'BrDialogParts',
+			description: 'Optional BrElementOptions for internal header, section, and footer elements.',
 		},
 	],
 	methods: [

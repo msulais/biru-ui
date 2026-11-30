@@ -1,4 +1,6 @@
 import type { OptionalStateData } from "../utils/state"
+import type { BrComponent } from "./component"
+import type { BrElementOptions } from "./element"
 import type {
 	BrBaseInputOptions,
 	BrInputEventMap,
@@ -8,8 +10,8 @@ import type {
 } from "./_input"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
-import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
+import { BrElement } from "./element"
 import {
 	InputSize,
 	InputVariant,
@@ -26,6 +28,13 @@ import './multi-line-input.scss'
 
 export type { BrInputSlot, BrInputVariant, BrInputSize, BrInputEventMap }
 
+/** Internal descendant element options accepted by `BrMultiLineInputOptions.parts`. */
+export type BrMultiLineInputParts = {
+	leading ?: BrElementOptions<'div'>
+	textarea?: BrElementOptions<'textarea'>
+	trailing?: BrElementOptions<'div'>
+}
+
 /** Vertical alignment presets for `leading`/`trailing` slots in `BrMultiLineInput`. */
 export type BrMultiLineInputAlign =
 	(typeof BrMultiLineInput.Align)[keyof typeof BrMultiLineInput.Align]
@@ -37,7 +46,7 @@ export type BrMultiLineInputWrap =
 /**
  * Configuration options for `BrMultiLineInput`, supporting reactive `value`,
  * `lines`, `minLines`, `maxLines`, `cols`, `wrap`, `align`, `autoResize`,
- * `leading`/`trailing` slots, HTML/ARIA attributes, and `inputEvents`.
+ * `leading`/`trailing` slots, HTML/ARIA attributes, `inputEvents`, and `parts`.
  */
 export type BrMultiLineInputOptions = BrBaseInputOptions & {
 	lines     ?: OptionalStateData<number>
@@ -47,6 +56,7 @@ export type BrMultiLineInputOptions = BrBaseInputOptions & {
 	wrap      ?: OptionalStateData<BrMultiLineInputWrap>
 	align     ?: OptionalStateData<BrMultiLineInputAlign>
 	autoResize?: OptionalStateData<boolean>
+	parts     ?: BrMultiLineInputParts
 }
 
 /** Scoped default options inherited by descendant `BrMultiLineInput` instances via `BrMultiLineInput.Default`. */
@@ -92,11 +102,12 @@ function _normalizeLines(raw: unknown): number | undefined {
  * (`lines`/`minLines`/`maxLines`), optional pure-CSS `autoResize` (`field-sizing: content`),
  * and two-way `value` `State` binding.
  */
-export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
+export class BrMultiLineInput extends BrElement<'div'> {
 	#ref                ?: HTMLDivElement
 	#ref_textarea       ?: HTMLTextAreaElement
-	#ref_leading_el     ?: HTMLDivElement
-	#ref_trailing_el    ?: HTMLDivElement
+	#ref_textarea_el    ?: BrElement<'textarea'>
+	#ref_leading_comp   ?: BrElement<'div'>
+	#ref_trailing_comp  ?: BrElement<'div'>
 	#options            ?: BrMultiLineInputOptions
 	#resolvedOptions    ?: BrMultiLineInputOptions
 	#ref_leading         : BrComponent<any>[] = []
@@ -108,7 +119,9 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 
 	/** Creates a multi-line input component with optional `BrMultiLineInputOptions`. */
 	constructor(options?: BrMultiLineInputOptions) {
-		super(() => document.createElement('div'), options, _multiLineInputDefault.key)
+		// Strip `id` so the wrapper `<div>` does not duplicate the inner `<textarea>` id attribute
+		const { id: _id, ...wrapperOptions } = options ?? {}
+		super('div', options ? wrapperOptions : undefined, undefined, _multiLineInputDefault.key)
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -258,7 +271,9 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 		this.#ref = ref
 		this.#ref.classList.add(BrMultiLineInput.Classes.MultiLineInput)
 
-		const textarea = document.createElement('textarea')
+		const textareaEl = new BrElement('textarea', opt?.parts?.textarea)
+		const textarea = textareaEl.element()
+		this.#ref_textarea_el = textareaEl
 		this.#ref_textarea = textarea
 		// Keep <textarea> permanently mounted so reactive slot updates preserve focus and caret
 		this.#ref.replaceChildren(textarea)
@@ -333,16 +348,25 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 	}
 
 	#onRemove(): void {
+		const textareaEl = this.#ref_textarea_el
+		const leadingComp = this.#ref_leading_comp
+		const trailingComp = this.#ref_trailing_comp
+
 		this.#ref = undefined
 		this.#resolvedOptions = undefined
 		this.#ref_textarea = undefined
-		this.#ref_leading_el = undefined
-		this.#ref_trailing_el = undefined
+		this.#ref_textarea_el = undefined
+		this.#ref_leading_comp = undefined
+		this.#ref_trailing_comp = undefined
 		this.#pendingValue = undefined
 
 		// Detach listeners before removing slots so teardown leaves external States untouched
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
+
+		textareaEl?.remove()
+		leadingComp?.remove()
+		trailingComp?.remove()
 
 		for (const refs of [this.#ref_leading, this.#ref_trailing]) {
 			refs.forEach(v => v.remove())
@@ -409,10 +433,12 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 			}
 		}
 
-		syncIntAttribute(textarea, 'cols', opt?.cols, 1)
+		if (opt?.cols !== undefined) {
+			syncIntAttribute(textarea, 'cols', opt.cols, 1)
+		}
 
-		{ // wrap
-			const wrapOpt = opt?.wrap
+		if (opt?.wrap !== undefined) {
+			const wrapOpt = opt.wrap
 			const rawWrap = wrapOpt instanceof State ? wrapOpt.value : wrapOpt
 			if (rawWrap !== undefined && isValidEnumValue(rawWrap, BrMultiLineInput.Wrap)) {
 				textarea.setAttribute('wrap', rawWrap)
@@ -428,19 +454,22 @@ export class BrMultiLineInput extends BrComponent<HTMLDivElement> {
 			return
 		}
 
-		this.#ref_leading_el = syncSlotElement(
+		const opt = this.#resolvedOptions ?? this.#options
+		this.#ref_leading_comp = syncSlotElement(
 			this.#ref,
 			this.#ref_textarea,
 			'leading',
-			this.#ref_leading_el,
-			this.#ref_leading
+			this.#ref_leading_comp,
+			this.#ref_leading,
+			opt?.parts?.leading
 		)
-		this.#ref_trailing_el = syncSlotElement(
+		this.#ref_trailing_comp = syncSlotElement(
 			this.#ref,
 			this.#ref_textarea,
 			'trailing',
-			this.#ref_trailing_el,
-			this.#ref_trailing
+			this.#ref_trailing_comp,
+			this.#ref_trailing,
+			opt?.parts?.trailing
 		)
 	}
 

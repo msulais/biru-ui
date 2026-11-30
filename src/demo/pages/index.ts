@@ -7,6 +7,7 @@ import { componentPage } from './component'
 import { defaultPage } from './default'
 import { dialogPage } from './dialog'
 import { drawerPage } from './drawer'
+import { elementPage } from './element'
 import { forPage } from './for'
 import { fragmentPage } from './fragment'
 import { gettingStartedPage } from './getting-started'
@@ -25,7 +26,7 @@ import { routerPage } from './router'
 import { sliderPage } from './slider'
 import { statePage } from './state'
 import { switchPage } from './switch'
-import { textSpanPage } from './text-span'
+import { textPage } from './text'
 import { themingPage } from './theming'
 
 /** Ordered sidebar navigation categories for the Biru UI documentation. */
@@ -49,11 +50,12 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		gettingStartedPage,
 		statePage,
 		componentPage,
+		elementPage,
 		defaultPage,
 		themingPage,
 		headingPage,
 		paragraphPage,
-		textSpanPage,
+		textPage,
 		iconPage,
 		buttonPage,
 		linkPage,

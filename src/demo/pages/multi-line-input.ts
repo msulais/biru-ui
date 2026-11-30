@@ -5,11 +5,11 @@ import { AddCircle, ArrowForward, EditNote } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrComponent } from '../../components/component'
+import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
 import { BrMultiLineInput } from '../../components/multi-line-input'
 import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
-import { BrSpan } from '../../components/span'
 import { BrSwitch } from '../../components/switch'
 import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
@@ -68,6 +68,7 @@ export const multiLineInputPage: DemoPage = {
 		exports: [
 			'BrMultiLineInput',
 			'type BrMultiLineInputOptions',
+			'type BrMultiLineInputParts',
 			'type BrMultiLineInputAlign',
 			'type BrMultiLineInputWrap',
 			'type BrInputSlot',
@@ -76,8 +77,8 @@ export const multiLineInputPage: DemoPage = {
 			'type BrInputEventMap',
 		],
 		signatures: ['new BrMultiLineInput(options?: BrMultiLineInputOptions)'],
-		extends: 'BrComponent<HTMLDivElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'div'>",
+		extendsPageId: 'element',
 		domElement: '<div class="br:multi-line-input"> > [leading] + <textarea> + [trailing]',
 		rootClass: 'br:multi-line-input',
 		stylesheet: 'src/components/multi-line-input.scss',
@@ -125,7 +126,7 @@ export const multiLineInputPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'BrBaseInputOptions & ComponentArgs<HTMLDivElement>',
+	inheritsArgs: "BrBaseInputOptions & BrElementOptions<'div'>",
 	options: [
 		{
 			name: 'value',
@@ -187,6 +188,11 @@ export const multiLineInputPage: DemoPage = {
 			type: 'BrInputEventMap',
 			description: 'DOM event listeners bound directly to the inner <textarea>.',
 		},
+		{
+			name: 'parts',
+			type: 'BrMultiLineInputParts',
+			description: 'Optional BrElementOptions for internal leading, textarea, and trailing elements.',
+		},
 	],
 	methods: [
 		{ name: 'textarea', signature: 'field.textarea', returns: 'HTMLTextAreaElement | undefined', description: 'Underlying `<textarea>` element when instantiated.' },
@@ -246,7 +252,7 @@ export const multiLineInputPage: DemoPage = {
 		))
 		const trailingSlot = State.computed<BrComponent<any> | undefined>(() => (
 			showTrailing.value
-				? new BrSpan(State.computed(() => `${value.value.length}`))
+				? new BrElement('span', {}, [new BrText(State.computed(() => `${value.value.length}`))])
 				: undefined
 		))
 

@@ -1,20 +1,26 @@
 import type { OptionalStateData, StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { BrElementChildren, BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
+import { BrElement } from "./element"
 import { manageChildren, renderChildren } from "./_utils"
 import './radio-button.scss'
 
-type _Children = OptionalStateData<StateData<BrComponent<any>>[]>
-
 const _activeRadioButtons = new Set<BrRadioButton>()
+
+/** Internal descendant element options accepted by `BrRadioButtonOptions.parts`. */
+export type BrRadioButtonParts = {
+	input    ?: BrElementOptions<'input'>
+	indicator?: BrElementOptions<'span'>
+	content  ?: BrElementOptions<'span'>
+}
 
 /**
  * Configuration options for `BrRadioButton`, requiring `name` alongside reactive
- * `checked`, `value`, `disabled`, `required`, and ARIA attributes.
+ * `checked`, `value`, `disabled`, `required`, ARIA attributes, and `parts` on `BrElementOptions<'label'>`.
  */
-export type BrRadioButtonOptions = ComponentArgs<HTMLLabelElement> & {
+export type BrRadioButtonOptions = Omit<BrElementOptions<'label'>, 'id'> & {
 	name            : StateData<string>
 	id             ?: OptionalStateData<string>
 	value          ?: OptionalStateData<string>
@@ -25,6 +31,7 @@ export type BrRadioButtonOptions = ComponentArgs<HTMLLabelElement> & {
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
 	ariaInvalid    ?: OptionalStateData<boolean>
+	parts          ?: BrRadioButtonParts
 }
 
 /** Scoped default options inherited by descendant `BrRadioButton` instances via `BrRadioButton.Default`. */
@@ -41,22 +48,27 @@ const _radioButtonDefault = createDefaultScope<BrRadioButtonDefaultOptions>(
  * Reactive radio button `<label>` component wrapping `<input type="radio" name="...">`
  * and a CSS-styled indicator circle, with same-group mutual exclusion.
  */
-export class BrRadioButton extends BrComponent<HTMLLabelElement> {
-	#ref            ?: HTMLLabelElement
-	#ref_input      ?: HTMLInputElement
-	#ref_circle     ?: HTMLSpanElement
-	#ref_label      ?: HTMLSpanElement
-	#options         : BrRadioButtonOptions
-	#resolvedOptions?: BrRadioButtonOptions
-	#children       ?: _Children
-	#ref_children    : BrComponent<any>[] = []
-	#subscribers     : (() => void)[] = []
+export class BrRadioButton extends BrElement<'label'> {
+	#ref             ?: HTMLLabelElement
+	#ref_input       ?: HTMLInputElement
+	#ref_input_el    ?: BrElement<'input'>
+	#ref_circle      ?: HTMLSpanElement
+	#ref_indicator_el?: BrElement<'span'>
+	#ref_label       ?: HTMLSpanElement
+	#ref_content_el  ?: BrElement<'span'>
+	#options          : BrRadioButtonOptions
+	#resolvedOptions ?: BrRadioButtonOptions
+	#children        ?: BrElementChildren
+	#ref_children     : BrComponent<any>[] = []
+	#subscribers      : (() => void)[] = []
 	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
-	#pendingChecked ?: boolean
+	#pendingChecked  ?: boolean
 
 	/** Creates a radio button with required `BrRadioButtonOptions` (`name`) and optional label `children`. */
-	constructor(options: BrRadioButtonOptions, children?: _Children) {
-		super(() => document.createElement('label'), options, _radioButtonDefault.key)
+	constructor(options: BrRadioButtonOptions, children?: BrElementChildren) {
+		// Strip `id` so `<label>` does not duplicate the inner `<input>` id attribute
+		const { id: _id, ...labelOptions } = options
+		super('label', labelOptions, undefined, _radioButtonDefault.key)
 		this.#options = options
 		this.#children = children
 		this.#resolveName()
@@ -182,13 +194,17 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 		this.#ref = ref
 		this.#ref.classList.add(BrRadioButton.Classes.RadioButton)
 
-		const input = document.createElement('input')
+		const inputEl = new BrElement('input', opt.parts?.input)
+		const input = inputEl.element()
 		input.setAttribute('type', 'radio')
 		input.type = 'radio'
+		this.#ref_input_el = inputEl
 		this.#ref_input = input
 
-		const circle = document.createElement('span')
+		const indicatorEl = new BrElement('span', opt.parts?.indicator)
+		const circle = indicatorEl.element()
 		circle.setAttribute('aria-hidden', 'true')
+		this.#ref_indicator_el = indicatorEl
 		this.#ref_circle = circle
 
 		// Keep <input> and indicator circle mounted so label updates never detach them
@@ -271,17 +287,28 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 	}
 
 	#onRemove(): void {
+		const inputEl = this.#ref_input_el
+		const indicatorEl = this.#ref_indicator_el
+		const contentEl = this.#ref_content_el
+
 		_activeRadioButtons.delete(this)
 		this.#ref = undefined
 		this.#resolvedOptions = undefined
 		this.#ref_input = undefined
+		this.#ref_input_el = undefined
 		this.#ref_circle = undefined
+		this.#ref_indicator_el = undefined
 		this.#ref_label = undefined
+		this.#ref_content_el = undefined
 		this.#pendingChecked = undefined
 
 		// Detach listeners before removing children so teardown leaves external States untouched
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
+
+		inputEl?.remove()
+		indicatorEl?.remove()
+		contentEl?.remove()
 
 		if (this.#ref_children) {
 			this.#ref_children.forEach(v => v.remove())
@@ -306,7 +333,7 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 		input.setAttribute('name', name)
 		input.name = name
 
-		{ // value
+		if (opt.value !== undefined) {
 			const val = opt.value
 			const value = val instanceof State ? val.value : val
 			if (value === undefined) {
@@ -317,17 +344,17 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 			}
 		}
 
-		{ // disabled
+		if (opt.disabled !== undefined) {
 			const disabled = opt.disabled
 			input.disabled = (disabled instanceof State ? disabled.value : disabled) ?? false
 		}
 
-		{ // required
+		if (opt.required !== undefined) {
 			const required = opt.required
 			input.required = (required instanceof State ? required.value : required) ?? false
 		}
 
-		{ // aria-invalid
+		if (opt.ariaInvalid !== undefined) {
 			const ariaInvalid = opt.ariaInvalid
 			const invalid = (ariaInvalid instanceof State ? ariaInvalid.value : ariaInvalid) ?? false
 			if (invalid) {
@@ -345,6 +372,10 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 			['aria-describedby', opt.ariaDescribedBy],
 		]
 		for (const [attrName, attr] of attrs) {
+			if (attr === undefined) {
+				continue
+			}
+
 			const value = (attr instanceof State ? attr.value : attr) ?? ''
 			if (value === '') {
 				input.removeAttribute(attrName)
@@ -361,17 +392,22 @@ export class BrRadioButton extends BrComponent<HTMLLabelElement> {
 		}
 
 		if (this.#ref_children.length === 0) {
-			this.#ref_label?.remove()
+			this.#ref_content_el?.remove()
+			this.#ref_content_el = undefined
 			this.#ref_label = undefined
 			return
 		}
 
-		if (!this.#ref_label) {
-			this.#ref_label = document.createElement('span')
-			this.#ref.append(this.#ref_label)
+		if (!this.#ref_content_el) {
+			const opt = this.#resolvedOptions ?? this.#options
+			const contentEl = new BrElement('span', opt.parts?.content)
+			const labelSpan = contentEl.element()
+			this.#ref_content_el = contentEl
+			this.#ref_label = labelSpan
+			this.#ref.append(labelSpan)
 		}
 
-		renderChildren(this.#ref_label, this.#ref_children)
+		renderChildren(this.#ref_label!, this.#ref_children)
 	}
 
 	/** Scoped default provider propagating `BrRadioButtonDefaultOptions` to descendant `BrRadioButton` components. */

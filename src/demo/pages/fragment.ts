@@ -33,13 +33,13 @@ export const fragmentPage: DemoPage = {
 	example: [
 		"import type { BrComponent } from './components/component'",
 		"import { State } from './utils/state'",
+		"import { BrElement } from './components/element'",
 		"import { BrFragment } from './components/fragment'",
-		"import { BrSpan } from './components/span'",
 		"import { BrText } from './components/text'",
 		'',
-		"const statusSlot = new State<BrComponent<any>>(new BrSpan('Draft'))",
+		"const statusSlot = new State<BrComponent<any>>(new BrElement('span', {}, [new BrText('Draft')]))",
 		'const items = new State([',
-		"\tnew BrSpan('Overview'),",
+		"\tnew BrElement('span', {}, [new BrText('Overview')]),",
 		'\tstatusSlot,',
 		'])',
 		'',
@@ -53,7 +53,7 @@ export const fragmentPage: DemoPage = {
 		')',
 		'',
 		'// Update a slot in place or swap the child array reactively',
-		"statusSlot.set(new BrSpan('Published'))",
+		"statusSlot.set(new BrElement('span', {}, [new BrText('Published')]))",
 	].join('\n'),
 	guides: [
 		{

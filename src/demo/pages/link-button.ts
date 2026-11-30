@@ -45,8 +45,8 @@ export const linkButtonPage: DemoPage = {
 		signatures: [
 			'new BrLinkButton(options: BrLinkButtonOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
-		extends: 'BrComponent<HTMLAnchorElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'a'>",
+		extendsPageId: 'element',
 		domElement: '<a>',
 		rootClass: 'br:button',
 		stylesheet: 'src/components/button.scss',
@@ -88,7 +88,7 @@ export const linkButtonPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'BrLinkOptions & ComponentArgs<HTMLAnchorElement>',
+	inheritsArgs: "BrLinkOptions & BrElementOptions<'a'>",
 	options: [
 		{
 			name: 'children',

@@ -171,7 +171,7 @@ export const defaultPage: DemoPage = {
 					['BrLinkButton.Default', 'style, size, variant, disabled, target, rel, download, router, replace, exact, ariaCurrent'],
 					['BrLink.Default', 'style, target, rel, download, router, replace, exact, ariaCurrent'],
 					['BrHeading.Default', 'style, level'],
-					['BrParagraph.Default / BrSpan.Default / BrIcon.Default', 'style'],
+					['BrParagraph.Default / BrIcon.Default', 'style'],
 					['BrCheckBox.Default / BrSwitch.Default', 'style, name, disabled, required, ariaDescribedBy, ariaInvalid'],
 					['BrRadioButton.Default', 'style, disabled, required, ariaDescribedBy, ariaInvalid'],
 					['BrSlider.Default', 'style, min, max, step, disabled, ariaDescribedBy, ariaInvalid'],

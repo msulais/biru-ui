@@ -1,9 +1,8 @@
-import type { OptionalStateData, StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { OptionalStateData } from "../utils/state"
+import type { BrElementChildren, BrElementOptions } from "./element"
 import { State } from "../utils/state"
-import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
-import { manageChildren, renderChildren } from "./_utils"
+import { BrElement } from "./element"
 import './button.scss'
 
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
@@ -12,9 +11,9 @@ type _Type = (typeof BrButton.Type)[keyof typeof BrButton.Type]
 
 /**
  * Configuration options for `BrButton`, supporting reactive `variant`,
- * `size`, `type`, and `disabled` options alongside `ComponentArgs`.
+ * `size`, `type`, and `disabled` options alongside `BrElementOptions`.
  */
-export type BrButtonOptions = ComponentArgs<HTMLButtonElement> & {
+export type BrButtonOptions = BrElementOptions<'button'> & {
 	size    ?: OptionalStateData<_Size>
 	variant ?: OptionalStateData<_Variant[]>
 	type    ?: OptionalStateData<_Type>
@@ -33,23 +32,19 @@ const _buttonDefault = createDefaultScope<BrButtonDefaultOptions>('br:button:def
  * Reactive `<button>` component supporting static or reactive child component lists,
  * visual `br:variant` attributes, and `br:size` presets.
  */
-export class BrButton extends BrComponent<HTMLButtonElement> {
+export class BrButton extends BrElement<'button'> {
 	#ref             ?: HTMLButtonElement
 	#options          : BrButtonOptions
 	#resolvedOptions ?: BrButtonOptions
-	#children         : OptionalStateData<StateData<BrComponent<any>>[]>
-	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
-	#childSubscribers   = new Map<State<BrComponent<any>>, () => void>()
 
 	/** Creates a button component with `BrButtonOptions` and static or reactive `children`. */
 	constructor(
 		options: BrButtonOptions,
-		children: OptionalStateData<StateData<BrComponent<any>>[]>
+		children: BrElementChildren
 	) {
-		super(() => document.createElement('button'), options, _buttonDefault.key)
+		super('button', options, children, _buttonDefault.key)
 		this.#options = options
-		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}
@@ -59,14 +54,6 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrButton.Classes.Button)
-
-		manageChildren(
-			this.#children,
-			this.#ref_children,
-			this.#subscribers,
-			this.#childSubscribers,
-			() => this.#updateHTMLStructure()
-		)
 
 		{ // disabled, type, variant, & size
 			if (opt?.disabled instanceof State) {
@@ -88,7 +75,6 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 		}
 
 		this.#updateAttributes()
-		this.#updateHTMLStructure()
 	}
 
 	#onRemove(): void {
@@ -96,16 +82,6 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 		this.#resolvedOptions = undefined
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
-		if (this.#ref_children) {
-			this.#ref_children.forEach(v => v.remove())
-			this.#ref_children.length = 0
-		}
-
-		for (const fn of this.#childSubscribers.values()) {
-			fn()
-		}
-
-		this.#childSubscribers.clear()
 	}
 
 	#updateAttributes(): void {
@@ -151,14 +127,6 @@ export class BrButton extends BrComponent<HTMLButtonElement> {
 			const value = (type instanceof State ? type.value : type) ?? BrButton.Type.Button
 			this.#ref.type = value
 		}
-	}
-
-	#updateHTMLStructure(): void {
-		if (!this.#ref) {
-			return
-		}
-
-		renderChildren(this.#ref, this.#ref_children)
 	}
 
 	/** Scoped default provider propagating `BrButtonDefaultOptions` to descendant `BrButton` components. */

@@ -47,8 +47,8 @@ export const buttonPage: DemoPage = {
 			'new BrButton(options: BrButtonOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 			'new BrButton.Default(defaults: BrButtonDefaultOptions, options: BrDefaultProviderOptions, children?: BrDefaultChildren)',
 		],
-		extends: 'BrComponent<HTMLButtonElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'button'>",
+		extendsPageId: 'element',
 		domElement: '<button>',
 		rootClass: 'br:button',
 		stylesheet: 'src/components/button.scss',
@@ -90,7 +90,7 @@ export const buttonPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLButtonElement>',
+	inheritsArgs: "BrElementOptions<'button'>",
 	options: [
 		{
 			name: 'children',

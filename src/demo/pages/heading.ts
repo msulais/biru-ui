@@ -35,8 +35,8 @@ export const headingPage: DemoPage = {
 		signatures: [
 			'new BrHeading(options: BrHeadingOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
-		extends: 'BrComponent<HTMLHeadingElement>',
-		extendsPageId: 'component',
+		extends: 'BrElement<BrHeadingTag>',
+		extendsPageId: 'element',
 		domElement: '<h1> – <h6>',
 		rootClass: 'br:heading',
 		stylesheet: 'src/components/heading.scss',
@@ -77,7 +77,7 @@ export const headingPage: DemoPage = {
 			},
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLHeadingElement>',
+	inheritsArgs: 'BrElementOptions<BrHeadingTag>',
 	options: [
 		{
 			name: 'children',
@@ -110,7 +110,7 @@ export const headingPage: DemoPage = {
 			],
 		},
 	],
-	related: ['paragraph', 'text-span', 'theming', 'component'],
+	related: ['paragraph', 'text', 'theming', 'element', 'component'],
 	render: () => {
 		const activeLevel = new State<_HeadingLevel>(BrHeading.Level.H1)
 		const makeHeading = (lvl: _HeadingLevel) => (

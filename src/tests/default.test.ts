@@ -29,7 +29,6 @@ import { BrParagraph } from "../components/paragraph"
 import { BrPopover } from "../components/popover"
 import { BrRadioButton } from "../components/radio-button"
 import { BrSlider } from "../components/slider"
-import { BrSpan } from "../components/span"
 import { BrSwitch } from "../components/switch"
 import { BrText } from "../components/text"
 import { BrView } from "../components/view"
@@ -226,7 +225,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		router.destroy()
 	})
 
-	it("applies defaults to BrHeading, BrParagraph, BrSpan, BrIcon, BrLink, and BrLinkButton", () => {
+	it("applies defaults to BrHeading, BrParagraph, BrIcon, BrLink, and BrLinkButton", () => {
 		const router = new BrRouter({
 			mode: BrRouter.Mode.Memory,
 			initialEntries: ["/docs"],
@@ -235,7 +234,6 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		const hDefault = new BrHeading({}, [new BrText("Subheading")])
 		const hExplicit = new BrHeading({ level: BrHeading.Level.H1 }, [new BrText("Main")])
 		const p = new BrParagraph({}, [new BrText("Body")])
-		const s = new BrSpan("Badge", { style: { color: "red" } })
 		const icon = new BrIcon(StarShine)
 		const link = new BrLink({ href: "/docs" }, [new BrText("Docs")])
 		const linkBtn = new BrLinkButton({ href: "/next" }, [new BrText("Go")])
@@ -247,7 +245,6 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 			hDefault,
 			hExplicit,
 			new BrParagraph.Default({ style: { opacity: "0.8" } }, {}, [p]),
-			new BrSpan.Default({ style: { "font-weight": "700", color: "blue" } }, {}, [s]),
 			new BrIcon.Default({ style: { width: "1.5rem", height: "1.5rem" } }, {}, [icon]),
 			new BrLink.Default({ router, target: BrLink.Target.Self }, {}, [link]),
 			new BrLinkButton.Default({
@@ -265,10 +262,6 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		expect((hExplicit.element() as unknown as MockElement).tagName).toBe("H1")
 		expect((p.element() as unknown as MockElement).style.getPropertyValue("opacity"))
 			.toBe("0.8")
-		expect((s.element() as unknown as MockElement).style.getPropertyValue("font-weight"))
-			.toBe("700")
-		expect((s.element() as unknown as MockElement).style.getPropertyValue("color"))
-			.toBe("red")
 		expect((icon.element() as unknown as MockElement).style.getPropertyValue("width"))
 			.toBe("1.5rem")
 

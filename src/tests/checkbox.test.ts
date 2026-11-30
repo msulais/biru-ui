@@ -4,6 +4,8 @@ import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { Check } from "../enums/icons.enum"
 import { BrComponent } from "../components/component"
+import { BrElement } from "../components/element"
+import { BrIcon } from "../components/icon"
 import { BrText } from "../components/text"
 import { BrCheckBox } from "../components/checkbox"
 import { State } from "../utils/state"
@@ -327,5 +329,146 @@ describe("BrCheckBox", () => {
 		expect(input2.indeterminate).toBe(true)
 		expect(input2.disabled).toBe(true)
 		expect((labelSpan2.children[0] as MockTextNode).nodeValue).toBe("After remove")
+	})
+
+	it("extends BrElement on root <label> without duplicating options.id", () => {
+		const rootClass = new State<string | undefined>("custom-cb")
+		const rootAttr = new State<string | undefined>("active")
+		const cb = new BrCheckBox({
+			id: "terms-cb",
+			className: rootClass,
+			attributes: {
+				"data-state": rootAttr,
+			},
+		}, [new BrText("Terms")])
+
+		expect(cb).toBeInstanceOf(BrElement)
+
+		const el = cb.element() as unknown as MockElement
+		const input = el.children[0] as MockElement
+
+		expect(el.classList.contains("br:checkbox")).toBe(true)
+		expect(el.classList.contains("custom-cb")).toBe(true)
+		expect(el.getAttribute("data-state")).toBe("active")
+		expect(el.getAttribute("id")).toBeNull()
+		expect(input.getAttribute("id")).toBe("terms-cb")
+
+		rootClass.set("updated-cb")
+		rootAttr.set("idle")
+		expect(el.classList.contains("br:checkbox")).toBe(true)
+		expect(el.classList.contains("custom-cb")).toBe(false)
+		expect(el.classList.contains("updated-cb")).toBe(true)
+		expect(el.getAttribute("data-state")).toBe("idle")
+
+		cb.remove()
+		rootClass.set("after-remove")
+		expect(el.classList.contains("after-remove")).toBe(false)
+	})
+
+	it("supports parts.input, parts.indicator, and parts.content BrElement options and lifecycle", () => {
+		const checked = new State(false)
+		const inputClass = new State<string | undefined>("input-a")
+		const contentColor = new State("blue")
+		const contentChildren = new State<StateData<BrComponent<any>>[]>([new BrText("Label")])
+		const log: string[] = []
+
+		const cb = new BrCheckBox({
+			checked,
+			parts: {
+				input: {
+					id: "part-input-id",
+					className: inputClass,
+					attributes: { "data-testid": "terms-input" },
+					style: { outline: "none" },
+					events: {
+						change: () => log.push("part:change"),
+					},
+					onCreate: (el) => log.push(`input:create:${el.tagName}`),
+					onRemove: () => log.push("input:remove"),
+				},
+				indicator: {
+					className: "custom-indicator",
+					attributes: { "data-part": "indicator" },
+					style: { "border-radius": "4px" },
+				},
+				content: {
+					className: "custom-content",
+					attributes: { "data-part": "content" },
+					style: { color: contentColor },
+					onCreate: () => log.push("content:create"),
+					onRemove: () => log.push("content:remove"),
+				},
+			},
+		}, contentChildren)
+
+		// Outer BrIcon.Default must stay isolated from internal Check icon inside indicator
+		const wrapper = new BrIcon.Default({ style: { width: "2rem" } }, {}, [cb])
+		const nodes = wrapper.nodes()
+		const el = nodes[1] as unknown as MockElement
+		const input = el.children[0] as MockElement
+		const box = el.children[1] as MockElement
+		const svg = box.children[0] as MockElement
+		const contentSpan = el.children[2] as MockElement
+
+		expect(input.getAttribute("id")).toBe("part-input-id")
+		expect(input.classList.contains("input-a")).toBe(true)
+		expect(input.getAttribute("data-testid")).toBe("terms-input")
+		expect(input.style.getPropertyValue("outline")).toBe("none")
+
+		expect(box.getAttribute("aria-hidden")).toBe("true")
+		expect(box.classList.contains("custom-indicator")).toBe(true)
+		expect(box.getAttribute("data-part")).toBe("indicator")
+		expect(box.style.getPropertyValue("border-radius")).toBe("4px")
+		expect(svg.style.getPropertyValue("width")).toBe("")
+
+		expect(contentSpan.classList.contains("custom-content")).toBe(true)
+		expect(contentSpan.getAttribute("data-part")).toBe("content")
+		expect(contentSpan.style.getPropertyValue("color")).toBe("blue")
+		expect(log).toEqual(["input:create:INPUT", "content:create"])
+
+		// parts.input.events.change coexists with BrCheckBox two-way checked sync
+		input.checked = true
+		input.dispatchEvent({ type: "change", bubbles: true })
+		expect(checked.value).toBe(true)
+		expect(log).toContain("part:change")
+
+		inputClass.set("input-b")
+		contentColor.set("green")
+		expect(input.classList.contains("input-a")).toBe(false)
+		expect(input.classList.contains("input-b")).toBe(true)
+		expect(contentSpan.style.getPropertyValue("color")).toBe("green")
+
+		// Clearing children tears down parts.content cleanly; restoring re-creates with parts.content
+		contentChildren.set([])
+		expect(el.children.length).toBe(2)
+		expect(log).toContain("content:remove")
+
+		contentChildren.set([new BrText("Restored")])
+		const restoredContent = el.children[2] as MockElement
+		expect(restoredContent.classList.contains("custom-content")).toBe(true)
+		expect(restoredContent.style.getPropertyValue("color")).toBe("green")
+
+		// Top-level id overrides parts.input.id when both are provided
+		const overridden = new BrCheckBox({
+			id: "top-id",
+			parts: {
+				input: { id: "part-id" },
+			},
+		})
+		expect((overridden.element().children[0] as unknown as MockElement).getAttribute("id"))
+			.toBe("top-id")
+
+		wrapper.remove()
+		expect(log).toContain("input:remove")
+		inputClass.set("after-remove")
+		expect(input.classList.contains("after-remove")).toBe(false)
+
+		// Reopen restores all parts cleanly
+		const reopened = cb.element() as unknown as MockElement
+		expect((reopened.children[0] as MockElement).classList.contains("after-remove")).toBe(true)
+		expect((reopened.children[1] as MockElement).classList.contains("custom-indicator")).toBe(true)
+		expect((reopened.children[2] as MockElement).classList.contains("custom-content")).toBe(true)
+
+		cb.remove()
 	})
 })

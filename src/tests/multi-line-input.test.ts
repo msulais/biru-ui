@@ -11,7 +11,7 @@ import { BrButton } from "../components/button"
 import { BrComponent } from "../components/component"
 import { BrIcon } from "../components/icon"
 import { BrMultiLineInput } from "../components/multi-line-input"
-import { BrSpan } from "../components/span"
+import { BrElement } from "../components/element"
 import { BrText } from "../components/text"
 import { State } from "../utils/state"
 
@@ -255,7 +255,7 @@ describe("BrMultiLineInput", () => {
 		// Single component static slots
 		const staticMulti = new BrMultiLineInput({
 			leading: new BrIcon(EditNote),
-			trailing: new BrSpan("0/200"),
+			trailing: new BrElement("span", {}, [new BrText("0/200")]),
 		})
 		const staticEl = staticMulti.element() as unknown as MockElement
 		expect(staticEl.children.length).toBe(3)
@@ -345,5 +345,49 @@ describe("BrMultiLineInput", () => {
 		const textarea2 = el2.children[0] as MockElement
 		expect(textarea2.value).toBe("reopened")
 		expect(textarea2.disabled).toBe(true)
+	})
+
+	it("extends BrElement on wrapper without duplicating id and supports parts", () => {
+		const areaClass = new State<string | undefined>("area-a")
+		const field = new BrMultiLineInput({
+			id: "bio-field",
+			className: "bio-wrap",
+			attributes: { "data-field": "bio" },
+			leading: new BrText("Bio"),
+			trailing: new BrText("0/100"),
+			parts: {
+				leading: { className: "ml-lead" },
+				textarea: { className: areaClass, attributes: { "data-part": "textarea" } },
+				trailing: { className: "ml-trail" },
+			},
+		})
+
+		expect(field).toBeInstanceOf(BrElement)
+		const el = field.element() as unknown as MockElement
+		const leadingEl = el.children[0] as MockElement
+		const areaEl = el.children[1] as MockElement
+		const trailingEl = el.children[2] as MockElement
+
+		expect(el.classList.contains("br:multi-line-input")).toBe(true)
+		expect(el.classList.contains("bio-wrap")).toBe(true)
+		expect(el.getAttribute("data-field")).toBe("bio")
+		expect(el.getAttribute("id")).toBeNull()
+
+		expect(leadingEl.classList.contains("ml-lead")).toBe(true)
+		expect(areaEl.getAttribute("id")).toBe("bio-field")
+		expect(areaEl.classList.contains("area-a")).toBe(true)
+		expect(areaEl.getAttribute("data-part")).toBe("textarea")
+		expect(trailingEl.classList.contains("ml-trail")).toBe(true)
+
+		areaClass.set("area-b")
+		expect(areaEl.classList.contains("area-b")).toBe(true)
+
+		field.remove()
+		areaClass.set("after-remove")
+		expect(areaEl.classList.contains("after-remove")).toBe(false)
+
+		const reopened = field.element() as unknown as MockElement
+		expect((reopened.children[1] as MockElement).classList.contains("after-remove")).toBe(true)
+		field.remove()
 	})
 })

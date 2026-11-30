@@ -3,9 +3,9 @@ import { Add, RestartAlt, RocketLaunch } from '../../enums/icons.enum'
 import { Colors, FontSizes } from '../../enums/css-variables'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
+import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
 import { BrParagraph } from '../../components/paragraph'
-import { BrSpan } from '../../components/span'
 import { BrText } from '../../components/text'
 import { controlField, el, playground } from '../helpers'
 
@@ -216,13 +216,13 @@ export const gettingStartedPage: DemoPage = {
 			new BrText(label),
 		])
 
-		const badge = new BrSpan(State.computed(() => `count=${count.value}`), {
+		const badge = new BrElement('span', {
 			style: {
 				color: `rgb(${Colors.Accent})`,
 				'font-size': FontSizes.M,
 				'font-weight': '600',
 			},
-		})
+		}, [new BrText(State.computed(() => `count=${count.value}`))])
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },

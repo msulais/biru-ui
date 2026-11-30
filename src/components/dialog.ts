@@ -1,14 +1,21 @@
-import type { OptionalStateData, StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { OptionalStateData } from "../utils/state"
+import type { BrElementChildren, BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
+import { BrElement } from "./element"
 import { afterAnimations, manageChildren, renderChildren } from "./_utils"
 import './dialog.scss'
 
 type _Role = (typeof BrDialog.Role)[keyof typeof BrDialog.Role]
-type _Children = OptionalStateData<StateData<BrComponent<any>>[]>
+
+/** Internal section element options accepted by `BrDialogOptions.parts`. */
+export type BrDialogParts = {
+	header ?: BrElementOptions<'header'>
+	section?: BrElementOptions<'section'>
+	footer ?: BrElementOptions<'footer'>
+}
 
 /** Options for `BrDialog.open()`, specifying an optional mount `container`. */
 export type BrDialogOpenOptions = {
@@ -17,18 +24,19 @@ export type BrDialogOpenOptions = {
 
 /**
  * Configuration options for `BrDialog`, supporting optional `header` and `footer`
- * slots, reactive modal `open` state, `dismissible` Escape handling, and ARIA attributes.
+ * slots, reactive modal `open` state, `dismissible` Escape handling, ARIA attributes,
+ * and `parts` alongside `BrElementOptions<'dialog'>`.
  */
-export type BrDialogOptions = ComponentArgs<HTMLDialogElement> & {
-	id             ?: OptionalStateData<string>
+export type BrDialogOptions = BrElementOptions<'dialog'> & {
 	open           ?: OptionalStateData<boolean>
 	dismissible    ?: OptionalStateData<boolean>
 	role           ?: OptionalStateData<_Role>
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
-	header         ?: _Children
-	footer         ?: _Children
+	header         ?: BrElementChildren
+	footer         ?: BrElementChildren
+	parts          ?: BrDialogParts
 }
 
 /** Scoped default options inherited by descendant `BrDialog` instances via `BrDialog.Default`. */
@@ -43,14 +51,15 @@ const _dialogDefault = createDefaultScope<BrDialogDefaultOptions>('br:dialog:def
  * Reactive modal `<dialog>` component opening via `showModal()`, structured into
  * optional `<header>`, scrollable `<section>`, and optional `<footer>` slots.
  */
-export class BrDialog extends BrComponent<HTMLDialogElement> {
+export class BrDialog extends BrElement<'dialog'> {
 	#ref                  ?: HTMLDialogElement
-	#ref_header_el        ?: HTMLElement
+	#ref_header_comp      ?: BrElement<'header'>
+	#ref_body_comp        ?: BrElement<'section'>
 	#ref_body_el          ?: HTMLElement
-	#ref_footer_el        ?: HTMLElement
+	#ref_footer_comp      ?: BrElement<'footer'>
 	#options               : BrDialogOptions
 	#resolvedOptions      ?: BrDialogOptions
-	#children              : _Children
+	#children              : BrElementChildren
 	#ref_header            : BrComponent<any>[] = []
 	#ref_children          : BrComponent<any>[] = []
 	#ref_footer            : BrComponent<any>[] = []
@@ -65,8 +74,8 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 	#resolveOpen          ?: (returnValue: string) => void
 
 	/** Creates a modal dialog component with `BrDialogOptions` and `children`. */
-	constructor(options: BrDialogOptions, children: _Children) {
-		super(() => document.createElement('dialog'), options, _dialogDefault.key)
+	constructor(options: BrDialogOptions, children: BrElementChildren) {
+		super('dialog', options, undefined, _dialogDefault.key)
 		this.#options = options
 		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -111,7 +120,9 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 		const opt = _dialogDefault.resolve(this.#options)
 		this.#resolvedOptions = opt
 		this.#ref = ref
-		this.#ref_body_el = document.createElement('section')
+		const bodyComp = new BrElement('section', opt?.parts?.section)
+		this.#ref_body_comp = bodyComp
+		this.#ref_body_el = bodyComp.element()
 		this.#ref.classList.add(BrDialog.Classes.Dialog)
 		this.#ref.setAttribute('aria-modal', 'true')
 
@@ -139,7 +150,6 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 		)
 
 		const attrStates = [
-			opt?.id,
 			opt?.role,
 			opt?.ariaLabel,
 			opt?.ariaLabelledBy,
@@ -192,11 +202,15 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 	#onRemove(): void {
 		const ref = this.#ref
 		const resolveOpen = this.#resolveOpen
+		const headerComp = this.#ref_header_comp
+		const bodyComp = this.#ref_body_comp
+		const footerComp = this.#ref_footer_comp
 		this.#ref = undefined
 		this.#resolvedOptions = undefined
-		this.#ref_header_el = undefined
+		this.#ref_header_comp = undefined
+		this.#ref_body_comp = undefined
 		this.#ref_body_el = undefined
-		this.#ref_footer_el = undefined
+		this.#ref_footer_comp = undefined
 		this.#wantOpen = false
 		this.#autoMounted = false
 		this.#openPromise = undefined
@@ -209,6 +223,10 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 		if (ref?.open) {
 			ref.close()
 		}
+
+		headerComp?.remove()
+		bodyComp?.remove()
+		footerComp?.remove()
 
 		for (const refs of [this.#ref_header, this.#ref_children, this.#ref_footer]) {
 			refs.forEach(v => v.remove())
@@ -267,8 +285,8 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 
 		const opt = this.#resolvedOptions ?? this.#options
 
-		{ // role
-			const role = opt?.role
+		if (opt?.role !== undefined) {
+			const role = opt.role
 			const raw = role instanceof State ? role.value : role
 			if (raw !== undefined && isValidEnumValue(raw, BrDialog.Role)) {
 				this.#ref.setAttribute('role', raw)
@@ -279,12 +297,15 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 		}
 
 		const attrs: [string, OptionalStateData<string> | undefined][] = [
-			['id', opt?.id],
 			['aria-label', opt?.ariaLabel],
 			['aria-labelledby', opt?.ariaLabelledBy],
 			['aria-describedby', opt?.ariaDescribedBy],
 		]
 		for (const [name, attr] of attrs) {
+			if (attr === undefined) {
+				continue
+			}
+
 			const value = (attr instanceof State ? attr.value : attr) ?? ''
 			if (value === '') {
 				this.#ref.removeAttribute(name)
@@ -295,21 +316,23 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 		}
 	}
 
-	#syncOptionalSection(
-		tag: 'header' | 'footer',
-		existing: HTMLElement | undefined,
+	#syncOptionalSection<T extends 'header' | 'footer'>(
+		tag: T,
+		existing: BrElement<T> | undefined,
+		partOpts: BrElementOptions<T> | undefined,
 		refs: BrComponent<any>[],
 		sections: Node[]
-	): HTMLElement | undefined {
+	): BrElement<T> | undefined {
 		if (refs.length === 0) {
 			existing?.remove()
 			return undefined
 		}
 
-		const el = existing ?? document.createElement(tag)
+		const comp = existing ?? new BrElement(tag, partOpts)
+		const el = comp.element()
 		renderChildren(el, refs)
 		sections.push(el)
-		return el
+		return comp
 	}
 
 	#updateHTMLStructure(): void {
@@ -317,10 +340,12 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 			return
 		}
 
+		const opt = this.#resolvedOptions ?? this.#options
 		const sections: Node[] = []
-		this.#ref_header_el = this.#syncOptionalSection(
+		this.#ref_header_comp = this.#syncOptionalSection(
 			'header',
-			this.#ref_header_el,
+			this.#ref_header_comp,
+			opt?.parts?.header,
 			this.#ref_header,
 			sections
 		)
@@ -328,9 +353,10 @@ export class BrDialog extends BrComponent<HTMLDialogElement> {
 		renderChildren(this.#ref_body_el, this.#ref_children)
 		sections.push(this.#ref_body_el)
 
-		this.#ref_footer_el = this.#syncOptionalSection(
+		this.#ref_footer_comp = this.#syncOptionalSection(
 			'footer',
-			this.#ref_footer_el,
+			this.#ref_footer_comp,
+			opt?.parts?.footer,
 			this.#ref_footer,
 			sections
 		)

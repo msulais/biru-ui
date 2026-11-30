@@ -1,21 +1,27 @@
-import type { OptionalStateData, StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { OptionalStateData } from "../utils/state"
+import type { BrElementChildren, BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { Check } from "../enums/icons.enum"
 import { BrComponent, withoutDefaults } from "./component"
 import { createDefaultScope } from "./default"
+import { BrElement } from "./element"
 import { BrIcon } from "./icon"
 import { manageChildren, renderChildren } from "./_utils"
 import './checkbox.scss'
 
-type _Children = OptionalStateData<StateData<BrComponent<any>>[]>
+/** Internal descendant element options accepted by `BrCheckBoxOptions.parts`. */
+export type BrCheckBoxParts = {
+	input    ?: BrElementOptions<'input'>
+	indicator?: BrElementOptions<'span'>
+	content  ?: BrElementOptions<'span'>
+}
 
 /**
  * Configuration options for `BrCheckBox`, supporting reactive `checked`,
- * `indeterminate`, `name`, `value`, `disabled`, `required`, and ARIA attributes
- * alongside `ComponentArgs`.
+ * `indeterminate`, `name`, `value`, `disabled`, `required`, ARIA attributes,
+ * and `parts` alongside `BrElementOptions<'label'>` (with `id` routed to `<input>`).
  */
-export type BrCheckBoxOptions = ComponentArgs<HTMLLabelElement> & {
+export type BrCheckBoxOptions = Omit<BrElementOptions<'label'>, 'id'> & {
 	id             ?: OptionalStateData<string>
 	name           ?: OptionalStateData<string>
 	value          ?: OptionalStateData<string>
@@ -27,6 +33,7 @@ export type BrCheckBoxOptions = ComponentArgs<HTMLLabelElement> & {
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
 	ariaInvalid    ?: OptionalStateData<boolean>
+	parts          ?: BrCheckBoxParts
 }
 
 /** Scoped default options inherited by descendant `BrCheckBox` instances via `BrCheckBox.Default`. */
@@ -42,15 +49,17 @@ const _checkBoxDefault = createDefaultScope<BrCheckBoxDefaultOptions>('br:checkb
  * styled indicator box using `Icons.Check`, supporting optional label children and
  * two-way `checked`/`indeterminate` `State` bindings.
  */
-export class BrCheckBox extends BrComponent<HTMLLabelElement> {
+export class BrCheckBox extends BrElement<'label'> {
 	#ref                 ?: HTMLLabelElement
 	#ref_input           ?: HTMLInputElement
+	#ref_input_el        ?: BrElement<'input'>
 	#ref_box             ?: HTMLSpanElement
-	#ref_icon            ?: BrIcon
+	#ref_indicator_el    ?: BrElement<'span'>
 	#ref_label           ?: HTMLSpanElement
-	#options             : BrCheckBoxOptions
+	#ref_content_el      ?: BrElement<'span'>
+	#options              : BrCheckBoxOptions
 	#resolvedOptions     ?: BrCheckBoxOptions
-	#children            ?: _Children
+	#children            ?: BrElementChildren
 	#ref_children         : BrComponent<any>[] = []
 	#subscribers          : (() => void)[] = []
 	#childSubscribers     = new Map<State<BrComponent<any>>, () => void>()
@@ -58,8 +67,10 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 	#pendingIndeterminate?: boolean
 
 	/** Creates a checkbox component with `BrCheckBoxOptions` and optional label `children`. */
-	constructor(options: BrCheckBoxOptions, children?: _Children) {
-		super(() => document.createElement('label'), options, _checkBoxDefault.key)
+	constructor(options: BrCheckBoxOptions, children?: BrElementChildren) {
+		// Strip `id` so `<label>` does not duplicate the inner `<input>` id attribute
+		const { id: _id, ...labelOptions } = options
+		super('label', labelOptions, undefined, _checkBoxDefault.key)
 		this.#options = options
 		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -172,17 +183,18 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 		this.#ref = ref
 		this.#ref.classList.add(BrCheckBox.Classes.CheckBox)
 
-		const input = document.createElement('input')
+		const inputEl = new BrElement('input', opt?.parts?.input)
+		const input = inputEl.element()
 		input.setAttribute('type', 'checkbox')
 		input.type = 'checkbox'
+		this.#ref_input_el = inputEl
 		this.#ref_input = input
 
 		const icon = new BrIcon(Check)
-		this.#ref_icon = icon
-
-		const box = document.createElement('span')
+		const indicatorEl = new BrElement('span', opt?.parts?.indicator, [icon])
+		const box = withoutDefaults(() => indicatorEl.element())
 		box.setAttribute('aria-hidden', 'true')
-		box.replaceChildren(withoutDefaults(() => icon.element()))
+		this.#ref_indicator_el = indicatorEl
 		this.#ref_box = box
 
 		// Keep <input> and indicator box permanently mounted so label updates never detach them
@@ -263,13 +275,18 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 	}
 
 	#onRemove(): void {
-		const icon = this.#ref_icon
+		const inputEl = this.#ref_input_el
+		const indicatorEl = this.#ref_indicator_el
+		const contentEl = this.#ref_content_el
+
 		this.#ref = undefined
 		this.#resolvedOptions = undefined
 		this.#ref_input = undefined
+		this.#ref_input_el = undefined
 		this.#ref_box = undefined
+		this.#ref_indicator_el = undefined
 		this.#ref_label = undefined
-		this.#ref_icon = undefined
+		this.#ref_content_el = undefined
 		this.#pendingChecked = undefined
 		this.#pendingIndeterminate = undefined
 
@@ -277,7 +294,9 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 
-		icon?.remove()
+		inputEl?.remove()
+		indicatorEl?.remove()
+		contentEl?.remove()
 
 		if (this.#ref_children) {
 			this.#ref_children.forEach(v => v.remove())
@@ -299,8 +318,8 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 
 		const opt = this.#resolvedOptions ?? this.#options
 
-		{ // name
-			const name = opt?.name
+		if (opt?.name !== undefined) {
+			const name = opt.name
 			const value = (name instanceof State ? name.value : name) ?? ''
 			if (value === '') {
 				input.removeAttribute('name')
@@ -310,8 +329,8 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 			}
 		}
 
-		{ // value
-			const val = opt?.value
+		if (opt?.value !== undefined) {
+			const val = opt.value
 			const value = val instanceof State ? val.value : val
 			if (value === undefined) {
 				input.removeAttribute('value')
@@ -321,18 +340,18 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 			}
 		}
 
-		{ // disabled
-			const disabled = opt?.disabled
+		if (opt?.disabled !== undefined) {
+			const disabled = opt.disabled
 			input.disabled = (disabled instanceof State ? disabled.value : disabled) ?? false
 		}
 
-		{ // required
-			const required = opt?.required
+		if (opt?.required !== undefined) {
+			const required = opt.required
 			input.required = (required instanceof State ? required.value : required) ?? false
 		}
 
-		{ // aria-invalid
-			const ariaInvalid = opt?.ariaInvalid
+		if (opt?.ariaInvalid !== undefined) {
+			const ariaInvalid = opt.ariaInvalid
 			const invalid = (ariaInvalid instanceof State ? ariaInvalid.value : ariaInvalid) ?? false
 			if (invalid) {
 				input.setAttribute('aria-invalid', 'true')
@@ -349,6 +368,10 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 			['aria-describedby', opt?.ariaDescribedBy],
 		]
 		for (const [attrName, attr] of attrs) {
+			if (attr === undefined) {
+				continue
+			}
+
 			const value = (attr instanceof State ? attr.value : attr) ?? ''
 			if (value === '') {
 				input.removeAttribute(attrName)
@@ -365,17 +388,22 @@ export class BrCheckBox extends BrComponent<HTMLLabelElement> {
 		}
 
 		if (this.#ref_children.length === 0) {
-			this.#ref_label?.remove()
+			this.#ref_content_el?.remove()
+			this.#ref_content_el = undefined
 			this.#ref_label = undefined
 			return
 		}
 
-		if (!this.#ref_label) {
-			this.#ref_label = document.createElement('span')
-			this.#ref.append(this.#ref_label)
+		if (!this.#ref_content_el) {
+			const opt = this.#resolvedOptions ?? this.#options
+			const contentEl = new BrElement('span', opt?.parts?.content)
+			const labelSpan = contentEl.element()
+			this.#ref_content_el = contentEl
+			this.#ref_label = labelSpan
+			this.#ref.append(labelSpan)
 		}
 
-		renderChildren(this.#ref_label, this.#ref_children)
+		renderChildren(this.#ref_label!, this.#ref_children)
 	}
 
 	/** Scoped default provider propagating `BrCheckBoxDefaultOptions` to descendant `BrCheckBox` components. */

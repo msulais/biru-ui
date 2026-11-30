@@ -3,6 +3,7 @@ import type { StateData } from "../utils/state"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component"
+import { BrElement } from "../components/element"
 import { BrText } from "../components/text"
 import { BrDialog } from "../components/dialog"
 import { State } from "../utils/state"
@@ -458,5 +459,48 @@ describe("BrDialog", () => {
 		footerLabel.set("After remove")
 		footerState.set([])
 		expect(footerLabel.value).toBe("After remove")
+	})
+
+	it("extends BrElement and supports root className/attributes plus header/section/footer parts", () => {
+		const header = new State<StateData<BrComponent<any>>[]>([new BrText("Title")])
+		const secClass = new State<string | undefined>("body-scroll")
+		const dialog = new BrDialog({
+			id: "confirm-dlg",
+			className: "wide-dialog",
+			attributes: { "data-kind": "confirm" },
+			header,
+			footer: [new BrText("OK")],
+			parts: {
+				header: { className: "dlg-head", attributes: { "data-part": "header" } },
+				section: { className: secClass, attributes: { "data-part": "section" } },
+				footer: { className: "dlg-foot", attributes: { "data-part": "footer" } },
+			},
+		}, [new BrText("Body")])
+
+		expect(dialog).toBeInstanceOf(BrElement)
+		const el = dialog.element() as unknown as MockElement
+		expect(el.classList.contains("br:dialog")).toBe(true)
+		expect(el.classList.contains("wide-dialog")).toBe(true)
+		expect(el.getAttribute("id")).toBe("confirm-dlg")
+		expect(el.getAttribute("data-kind")).toBe("confirm")
+
+		const headerEl = el.children[0] as MockElement
+		const sectionEl = el.children[1] as MockElement
+		const footerEl = el.children[2] as MockElement
+		expect(headerEl.classList.contains("dlg-head")).toBe(true)
+		expect(sectionEl.classList.contains("body-scroll")).toBe(true)
+		expect(footerEl.classList.contains("dlg-foot")).toBe(true)
+
+		secClass.set("body-fixed")
+		expect(sectionEl.classList.contains("body-fixed")).toBe(true)
+
+		header.set([])
+		expect(el.children.length).toBe(2)
+		header.set([new BrText("Back")])
+		expect((el.children[0] as MockElement).classList.contains("dlg-head")).toBe(true)
+
+		dialog.remove()
+		secClass.set("after-remove")
+		expect(sectionEl.classList.contains("after-remove")).toBe(false)
 	})
 })

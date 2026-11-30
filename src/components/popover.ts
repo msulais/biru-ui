@@ -1,10 +1,11 @@
-import type { OptionalStateData, StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { OptionalStateData } from "../utils/state"
+import type { BrElementChildren, BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
-import { afterAnimations, manageChildren, renderChildren } from "./_utils"
+import { BrElement } from "./element"
+import { afterAnimations } from "./_utils"
 import './popover.scss'
 
 type _Mode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
@@ -71,8 +72,7 @@ export type BrPopoverOpenOptions = BrPopoverShowOptions & {
  * Configuration options for `BrPopover`, supporting the native Popover API
  * `mode`, reactive `open` state, child content, placement options, and ARIA attributes.
  */
-export type BrPopoverOptions = ComponentArgs<HTMLDivElement> & {
-	id             ?: OptionalStateData<string>
+export type BrPopoverOptions = BrElementOptions<'div'> & {
 	mode           ?: OptionalStateData<_Mode>
 	open           ?: OptionalStateData<boolean>
 	role           ?: OptionalStateData<_Role>
@@ -517,14 +517,11 @@ function _calculatePosition(
  * pointer-position fallback, customizable placement, imperative `show()`, `hide()`,
  * and `toggle()` methods, and two-way `open` state.
  */
-export class BrPopover extends BrComponent<HTMLDivElement> {
+export class BrPopover extends BrElement<'div'> {
 	#ref             ?: HTMLDivElement
 	#options          : BrPopoverOptions
 	#resolvedOptions ?: BrPopoverOptions
-	#children         : OptionalStateData<StateData<BrComponent<any>>[]>
-	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
-	#childSubscribers   = new Map<State<BrComponent<any>>, () => void>()
 	#isOpen             = false
 	#wantOpen           = false
 	#autoMounted        = false
@@ -539,12 +536,11 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 	/** Creates a popover component with `BrPopoverOptions` and `children`. */
 	constructor(
 		options: BrPopoverOptions,
-		children: OptionalStateData<StateData<BrComponent<any>>[]>
+		children: BrElementChildren
 	) {
-		super(() => document.createElement('div'), options, _popoverDefault.key)
+		super('div', options, children, _popoverDefault.key)
 		_ensurePointerTracking()
 		this.#options = options
-		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}
@@ -681,16 +677,7 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 		this.#ref = ref
 		this.#ref.classList.add(BrPopover.Classes.Popover)
 
-		manageChildren(
-			this.#children,
-			this.#ref_children,
-			this.#subscribers,
-			this.#childSubscribers,
-			() => this.#updateHTMLStructure()
-		)
-
 		const attrStates = [
-			opt?.id,
 			opt?.mode,
 			opt?.role,
 			opt?.ariaLabel,
@@ -794,7 +781,6 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 		this.#subscribers.push(() => ref.removeEventListener('toggle', onToggle))
 
 		this.#updateAttributes()
-		this.#updateHTMLStructure()
 
 		const openOpt = opt?.open
 		const initialOpen = (openOpt instanceof State ? openOpt.value : openOpt) ?? false
@@ -822,16 +808,6 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 		this.#resolveOpen = undefined
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
-		if (this.#ref_children) {
-			this.#ref_children.forEach(v => v.remove())
-			this.#ref_children.length = 0
-		}
-
-		for (const fn of this.#childSubscribers.values()) {
-			fn()
-		}
-
-		this.#childSubscribers.clear()
 		resolveOpen?.()
 	}
 
@@ -1070,7 +1046,6 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 		}
 
 		const attrs: [string, OptionalStateData<string> | undefined][] = [
-			['id', opt?.id],
 			['role', opt?.role],
 			['aria-label', opt?.ariaLabel],
 			['aria-labelledby', opt?.ariaLabelledBy],
@@ -1087,12 +1062,7 @@ export class BrPopover extends BrComponent<HTMLDivElement> {
 		}
 	}
 
-	#updateHTMLStructure(): void {
-		if (!this.#ref) {
-			return
-		}
-
-		renderChildren(this.#ref, this.#ref_children)
+	protected override onChildrenUpdate(): void {
 		if (this.#isOpen) {
 			this.reposition()
 		}

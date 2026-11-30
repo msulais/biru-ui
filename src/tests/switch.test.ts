@@ -3,6 +3,7 @@ import type { StateData } from "../utils/state"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component"
+import { BrElement } from "../components/element"
 import { BrText } from "../components/text"
 import { BrSwitch } from "../components/switch"
 import { State } from "../utils/state"
@@ -284,5 +285,60 @@ describe("BrSwitch", () => {
 		expect(input2.checked).toBe(false)
 		expect(input2.disabled).toBe(true)
 		expect((labelSpan2.children[0] as MockTextNode).nodeValue).toBe("After remove")
+	})
+
+	it("extends BrElement and supports root className/attributes plus parts without duplicate id", () => {
+		const rootClass = new State<string | undefined>("switch-custom")
+		const inputClass = new State<string | undefined>("switch-input-a")
+		const sw = new BrSwitch({
+			id: "dark-mode",
+			className: rootClass,
+			attributes: { "data-toggle": "theme" },
+			parts: {
+				input: {
+					className: inputClass,
+					attributes: { "data-part": "input" },
+				},
+				indicator: {
+					className: "switch-track",
+					attributes: { "data-part": "indicator" },
+				},
+				content: {
+					className: "switch-copy",
+					attributes: { "data-part": "content" },
+				},
+			},
+		}, [new BrText("Dark mode")])
+
+		expect(sw).toBeInstanceOf(BrElement)
+		const el = sw.element() as unknown as MockElement
+		const input = el.children[0] as MockElement
+		const track = el.children[1] as MockElement
+		const content = el.children[2] as MockElement
+
+		expect(el.classList.contains("br:switch")).toBe(true)
+		expect(el.classList.contains("switch-custom")).toBe(true)
+		expect(el.getAttribute("data-toggle")).toBe("theme")
+		expect(el.getAttribute("id")).toBeNull()
+		expect(input.getAttribute("id")).toBe("dark-mode")
+		expect(input.getAttribute("role")).toBe("switch")
+		expect(input.classList.contains("switch-input-a")).toBe(true)
+		expect(track.getAttribute("aria-hidden")).toBe("true")
+		expect(track.classList.contains("switch-track")).toBe(true)
+		expect(content.classList.contains("switch-copy")).toBe(true)
+
+		rootClass.set("switch-updated")
+		inputClass.set("switch-input-b")
+		expect(el.classList.contains("switch-updated")).toBe(true)
+		expect(input.classList.contains("switch-input-b")).toBe(true)
+
+		sw.remove()
+		inputClass.set("after-remove")
+		expect(input.classList.contains("after-remove")).toBe(false)
+
+		const reopened = sw.element() as unknown as MockElement
+		expect((reopened.children[0] as MockElement).classList.contains("after-remove")).toBe(true)
+		expect((reopened.children[2] as MockElement).classList.contains("switch-copy")).toBe(true)
+		sw.remove()
 	})
 })

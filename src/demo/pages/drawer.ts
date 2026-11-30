@@ -36,6 +36,7 @@ export const drawerPage: DemoPage = {
 		exports: [
 			'BrDrawer',
 			'type BrDrawerOptions',
+			'type BrDrawerParts',
 			'type BrDrawerOpenOptions',
 			'type BrDrawerSide',
 		],
@@ -43,8 +44,8 @@ export const drawerPage: DemoPage = {
 			'new BrDrawer(options: BrDrawerOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
 			'BrDrawer.open(drawer: BrDrawer, options?: BrDrawerOpenOptions): Promise<string>',
 		],
-		extends: 'BrComponent<HTMLDialogElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'dialog'>",
+		extendsPageId: 'element',
 		domElement: '<dialog class="br:drawer" br:side="..."> > [<header>] + <section> + [<footer>]',
 		rootClass: 'br:drawer',
 		stylesheet: 'src/components/drawer.scss',
@@ -92,7 +93,7 @@ export const drawerPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLDialogElement>',
+	inheritsArgs: "BrElementOptions<'dialog'>",
 	options: [
 		{
 			name: 'children',
@@ -136,6 +137,11 @@ export const drawerPage: DemoPage = {
 			name: 'ariaLabel / ariaLabelledBy / ariaDescribedBy',
 			type: 'OptionalStateData<string>',
 			description: 'Accessible naming and description attributes on <dialog>.',
+		},
+		{
+			name: 'parts',
+			type: 'BrDrawerParts',
+			description: 'Optional BrElementOptions for internal header, section, and footer elements.',
 		},
 	],
 	methods: [

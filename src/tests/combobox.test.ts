@@ -5,10 +5,10 @@ import { MockElement } from "./_mock-dom"
 import { Filter, Home } from "../enums/icons.enum"
 import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from "../components/combobox"
 import { BrComponent } from "../components/component"
+import { BrElement } from "../components/element"
 import { BrFor } from "../components/for"
 import { BrIcon } from "../components/icon"
 import { BrPopover } from "../components/popover"
-import { BrSpan } from "../components/span"
 import { BrText } from "../components/text"
 import { State } from "../utils/state"
 
@@ -253,13 +253,13 @@ describe("BrComboBox", () => {
 		const customCombo = new BrComboBox({
 			value: "1",
 			renderSelected: (item) => [
-				new BrSpan(item.value === "1" ? slotText : item.label, {
+				new BrElement("span", {
 					onRemove: () => {
 						if (item.value === "1") {
 							customRemoved = true
 						}
 					},
-				}),
+				}, [new BrText(item.value === "1" ? slotText : item.label)]),
 			],
 		}, [
 			new BrComboBoxItem({ value: "1" }, [new BrText("One")]),
@@ -731,5 +731,93 @@ describe("BrComboBox", () => {
 
 		combo.value = "2"
 		expect((combo.trigger!.children[0] as unknown as MockElement).textContent).toBe("Two")
+	})
+
+	it("extends BrElement across BrComboBox, BrComboBoxItem, and BrComboBoxGroup with parts", () => {
+		const triggerClass = new State<string | undefined>("cb-trigger-a")
+		const item = new BrComboBoxItem({
+			value: "apple",
+			className: "item-btn",
+			attributes: { "data-item": "apple" },
+			parts: {
+				content: { className: "item-content" },
+			},
+		}, [new BrText("Apple")])
+
+		const group = new BrComboBoxGroup("Fruits", {
+			id: "fruit-group",
+			className: "group-wrap",
+			parts: {
+				heading: { className: "group-head" },
+				body: { className: "group-body" },
+			},
+		}, [item])
+
+		const combo = new BrComboBox({
+			id: "fruit-select",
+			name: "fruit",
+			className: "combo-wrap",
+			attributes: { "data-combo": "fruit" },
+			leading: new BrIcon(Filter),
+			parts: {
+				trigger: { className: triggerClass, attributes: { "data-part": "trigger" } },
+				leading: { className: "combo-lead" },
+				value: { className: "combo-value" },
+				listbox: { className: "combo-listbox" },
+				empty: { className: "combo-empty" },
+				hiddenInput: { className: "combo-hidden" },
+			},
+		}, [group])
+
+		expect(combo).toBeInstanceOf(BrElement)
+		expect(group).toBeInstanceOf(BrElement)
+		expect(item).toBeInstanceOf(BrElement)
+
+		const el = combo.element() as unknown as MockElement
+		expect(combo.items[0]).toBe(item)
+		expect(el.classList.contains("br:combobox")).toBe(true)
+		expect(el.classList.contains("combo-wrap")).toBe(true)
+		expect(el.getAttribute("data-combo")).toBe("fruit")
+		expect(el.getAttribute("id")).toBeNull()
+
+		const trigger = combo.trigger as unknown as MockElement
+		const leadingEl = trigger.children[0] as MockElement
+		const valueEl = trigger.children[1] as MockElement
+		const hiddenEl = findFirst(el, n => n.tagName === "INPUT" && n.type === "hidden")!
+		expect(trigger.getAttribute("id")).toBe("fruit-select")
+		expect(trigger.classList.contains("cb-trigger-a")).toBe(true)
+		expect(trigger.getAttribute("data-part")).toBe("trigger")
+		expect(leadingEl.classList.contains("combo-lead")).toBe(true)
+		expect(valueEl.classList.contains("combo-value")).toBe(true)
+		expect(hiddenEl.classList.contains("combo-hidden")).toBe(true)
+
+		const popEl = combo.popover!.element() as unknown as MockElement
+		const listboxEl = findFirst(popEl, n => n.getAttribute("role") === "listbox")!
+		const emptyEl = findFirst(popEl, n => n.tagName === "P")!
+		expect(listboxEl.classList.contains("combo-listbox")).toBe(true)
+		expect(emptyEl.classList.contains("combo-empty")).toBe(true)
+
+		const groupEl = group.element() as unknown as MockElement
+		expect(groupEl.getAttribute("id")).toBe("fruit-group")
+		expect(groupEl.classList.contains("group-wrap")).toBe(true)
+		expect((groupEl.children[0] as MockElement).classList.contains("group-head")).toBe(true)
+		expect((groupEl.children[1] as MockElement).classList.contains("group-body")).toBe(true)
+
+		const itemEl = combo.items[0]!.element() as unknown as MockElement
+		expect(itemEl.classList.contains("br:button")).toBe(true)
+		expect(itemEl.classList.contains("item-btn")).toBe(true)
+		expect(itemEl.getAttribute("data-item")).toBe("apple")
+		expect((itemEl.children[0] as MockElement).classList.contains("item-content")).toBe(true)
+
+		triggerClass.set("cb-trigger-b")
+		expect(trigger.classList.contains("cb-trigger-b")).toBe(true)
+
+		combo.remove()
+		triggerClass.set("after-remove")
+		expect(trigger.classList.contains("after-remove")).toBe(false)
+
+		combo.element()
+		expect((combo.trigger as unknown as MockElement).classList.contains("after-remove")).toBe(true)
+		combo.remove()
 	})
 })

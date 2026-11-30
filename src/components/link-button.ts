@@ -1,12 +1,12 @@
-import type { OptionalStateData, StateData } from "../utils/state"
+import type { OptionalStateData } from "../utils/state"
 import type { BrRouterLinkBinding } from "../router/link"
+import type { BrElementChildren } from "./element"
 import type { BrLinkOptions } from "./link"
 import { State } from "../utils/state"
 import { bindRouterLink } from "../router/link"
-import { BrComponent } from "./component"
 import { BrButton } from "./button"
 import { createDefaultScope } from "./default"
-import { manageChildren, renderChildren } from "./_utils"
+import { BrElement } from "./element"
 
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
@@ -45,24 +45,20 @@ const _linkButtonDefault = createDefaultScope<BrLinkButtonDefaultOptions>(
  * Reactive `<a>` component styled as a `BrButton` via the shared `.br:button`
  * stylesheet, supporting link attributes, visual variants, sizes, and `disabled`.
  */
-export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
+export class BrLinkButton extends BrElement<'a'> {
 	#ref             ?: HTMLAnchorElement
 	#options          : BrLinkButtonOptions
 	#resolvedOptions ?: BrLinkButtonOptions
-	#children         : OptionalStateData<StateData<BrComponent<any>>[]>
-	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
-	#childSubscribers   = new Map<State<BrComponent<any>>, () => void>()
 	#routerBinding   ?: BrRouterLinkBinding
 
 	/** Creates a button-styled anchor component with `BrLinkButtonOptions` and `children`. */
 	constructor(
 		options: BrLinkButtonOptions,
-		children: OptionalStateData<StateData<BrComponent<any>>[]>
+		children: BrElementChildren
 	) {
-		super(() => document.createElement('a'), options, _linkButtonDefault.key)
+		super('a', options, children, _linkButtonDefault.key)
 		this.#options = options
-		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
 	}
@@ -80,14 +76,6 @@ export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
 			() => this.#readOpt('target'),
 			() => this.#readOpt('download'),
 			() => Boolean(this.#readOpt('disabled'))
-		)
-
-		manageChildren(
-			this.#children,
-			this.#ref_children,
-			this.#subscribers,
-			this.#childSubscribers,
-			() => this.#updateHTMLStructure()
 		)
 
 		{ // href, target, rel, download, variant, size, & disabled
@@ -122,7 +110,6 @@ export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
 		}
 
 		this.#updateAttributes()
-		this.#updateHTMLStructure()
 	}
 
 	#readOpt<K extends 'href' | 'target' | 'download' | 'disabled'>(
@@ -140,16 +127,6 @@ export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
 		this.#routerBinding = undefined
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
-		if (this.#ref_children) {
-			this.#ref_children.forEach(v => v.remove())
-			this.#ref_children.length = 0
-		}
-
-		for (const fn of this.#childSubscribers.values()) {
-			fn()
-		}
-
-		this.#childSubscribers.clear()
 	}
 
 	#updateAttributes(): void {
@@ -243,14 +220,6 @@ export class BrLinkButton extends BrComponent<HTMLAnchorElement> {
 		}
 
 		this.#routerBinding?.syncActive()
-	}
-
-	#updateHTMLStructure(): void {
-		if (!this.#ref) {
-			return
-		}
-
-		renderChildren(this.#ref, this.#ref_children)
 	}
 
 	/** Scoped default provider propagating `BrLinkButtonDefaultOptions` to descendant `BrLinkButton` components. */

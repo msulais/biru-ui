@@ -15,10 +15,10 @@ import {
 import { State } from '../../utils/state'
 import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from '../../components/combobox'
 import { BrComponent } from '../../components/component'
+import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
 import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
-import { BrSpan } from '../../components/span'
 import { BrSwitch } from '../../components/switch'
 import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
@@ -83,16 +83,19 @@ export const comboboxPage: DemoPage = {
 			'BrComboBoxItem',
 			'BrComboBoxGroup',
 			'type BrComboBoxOptions',
+			'type BrComboBoxParts',
 			'type BrComboBoxItemOptions',
+			'type BrComboBoxItemParts',
 			'type BrComboBoxGroupOptions',
+			'type BrComboBoxGroupParts',
 		],
 		signatures: [
 			'new BrComboBox<T extends string = string>(options: BrComboBoxOptions<T>, children: BrComboBoxChildren)',
 			'new BrComboBoxItem<T extends string = string>(options: BrComboBoxItemOptions<T>, children: BrComboBoxChildren)',
 			'new BrComboBoxGroup(label: StateData<string>, options: BrComboBoxGroupOptions, children: BrComboBoxChildren)',
 		],
-		extends: 'BrComponent<HTMLDivElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'div'>",
+		extendsPageId: 'element',
 		domElement: '<div class="br:combobox"> > <button role="combobox"> + <BrPopover role="listbox">',
 		rootClass: 'br:combobox',
 		stylesheet: 'src/components/combobox.scss',
@@ -143,7 +146,7 @@ export const comboboxPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLDivElement>',
+	inheritsArgs: "BrElementOptions<'div'>",
 	options: [
 		{
 			name: 'value',
@@ -228,6 +231,11 @@ export const comboboxPage: DemoPage = {
 			type: '(value, item) => unknown',
 			description: 'Callback invoked when user interaction changes the selected value.',
 		},
+		{
+			name: 'parts',
+			type: 'BrComboBoxParts',
+			description: 'Optional BrElementOptions for internal trigger, leading, value, listbox, empty, and hiddenInput elements.',
+		},
 	],
 	optionGroups: [
 		{
@@ -238,6 +246,8 @@ export const comboboxPage: DemoPage = {
 				{ name: 'keywords (Item)', type: 'OptionalStateData<readonly string[]>', description: 'Additional search terms matched by default filter.' },
 				{ name: 'disabled (Item)', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Disables selection and skips option during keyboard navigation.' },
 				{ name: 'id (Item / Group)', type: 'OptionalStateData<string>', description: 'Optional custom DOM id (auto-generated for aria-activedescendant when omitted).' },
+				{ name: 'parts (Item)', type: 'BrComboBoxItemParts', description: 'Optional BrElementOptions for the internal content <span> inside the option.' },
+				{ name: 'parts (Group)', type: 'BrComboBoxGroupParts', description: 'Optional BrElementOptions for internal heading and body elements.' },
 			],
 		},
 	],
@@ -399,8 +409,8 @@ export const comboboxPage: DemoPage = {
 			renderSelected: (item) => {
 				const icon = ROLE_ICON_MAP[item.value]
 				return icon
-					? [new BrIcon(icon), new BrSpan(item.label)]
-					: [new BrSpan(item.label)]
+					? [new BrIcon(icon), new BrElement('span', {}, [new BrText(item.label)])]
+					: [new BrElement('span', {}, [new BrText(item.label)])]
 			},
 			style: { width: '16rem' },
 		}, [

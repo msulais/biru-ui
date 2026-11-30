@@ -1,0 +1,440 @@
+import { describe, expect, it } from "vitest"
+import type { BrElementAttributes, BrElementClassName } from "../components/element"
+import type { MockElement } from "./_mock-dom"
+import "./_mock-dom"
+import { BrButton } from "../components/button"
+import type { BrComponent } from "../components/component"
+import { BrElement } from "../components/element"
+import { BrFragment } from "../components/fragment"
+import { BrHeading } from "../components/heading"
+import { BrIf } from "../components/if"
+import { BrLink } from "../components/link"
+import { BrLinkButton } from "../components/link-button"
+import { BrParagraph } from "../components/paragraph"
+import { BrPopover } from "../components/popover"
+import { BrText } from "../components/text"
+import { State, type StateData } from "../utils/state"
+
+describe("BrElement", () => {
+	it("creates the element lazily with tag, caches it, and returns [element()] from nodes()", () => {
+		const el = new BrElement("section")
+		expect(el.tag).toBe("section")
+
+		const dom1 = el.element() as unknown as MockElement
+		const dom2 = el.element() as unknown as MockElement
+		expect(dom1.tagName).toBe("SECTION")
+		expect(dom1).toBe(dom2)
+		expect(el.nodes()).toEqual([dom1])
+
+		const custom = new BrElement("my-card")
+		expect(custom.tag).toBe("my-card")
+		expect((custom.element() as unknown as MockElement).tagName).toBe("MY-CARD")
+	})
+
+	it("applies static and reactive id and unsubscribes on remove()", () => {
+		const id = new State<string | undefined>("panel-1")
+		const el = new BrElement("div", { id })
+		const dom = el.element() as unknown as MockElement
+
+		expect(dom.getAttribute("id")).toBe("panel-1")
+
+		id.set("panel-2")
+		expect(dom.getAttribute("id")).toBe("panel-2")
+
+		id.set("")
+		expect(dom.getAttribute("id")).toBeNull()
+
+		id.set("panel-3")
+		expect(dom.getAttribute("id")).toBe("panel-3")
+
+		id.set(undefined)
+		expect(dom.getAttribute("id")).toBeNull()
+
+		id.set("panel-4")
+		el.remove()
+		id.set("panel-5")
+		expect(dom.getAttribute("id")).toBe("panel-4")
+	})
+
+	it("applies and diffs static/reactive className while preserving manual classList classes", () => {
+		const className = new State<BrElementClassName | undefined>([
+			"card primary",
+			false,
+			undefined,
+			null,
+			"active",
+		])
+		const el = new BrElement("div", {
+			className,
+			onCreate: (ref) => {
+				ref.classList.add("manual")
+			},
+		})
+		const dom = el.element() as unknown as MockElement
+
+		expect(dom.classList.contains("card")).toBe(true)
+		expect(dom.classList.contains("primary")).toBe(true)
+		expect(dom.classList.contains("active")).toBe(true)
+		expect(dom.classList.contains("manual")).toBe(true)
+
+		className.set("card secondary")
+		expect(dom.classList.contains("card")).toBe(true)
+		expect(dom.classList.contains("secondary")).toBe(true)
+		expect(dom.classList.contains("primary")).toBe(false)
+		expect(dom.classList.contains("active")).toBe(false)
+		expect(dom.classList.contains("manual")).toBe(true)
+
+		className.set(undefined)
+		expect(dom.classList.contains("card")).toBe(false)
+		expect(dom.classList.contains("secondary")).toBe(false)
+		expect(dom.classList.contains("manual")).toBe(true)
+
+		className.set("readded")
+		expect(dom.classList.contains("readded")).toBe(true)
+
+		el.remove()
+		className.set("after-remove")
+		expect(dom.classList.contains("after-remove")).toBe(false)
+	})
+
+	it("supports static, per-key State, and outer State attributes with id precedence", () => {
+		const id = new State<string | undefined>("explicit-id")
+		const attrId = new State<string | undefined>("attr-id")
+		const busy = new State<boolean | undefined>(true)
+		const count = new State<number | undefined>(0)
+		const outerAttrs = new State<BrElementAttributes | undefined>({
+			id: attrId,
+			"data-empty": "",
+			"data-count": count,
+			"aria-busy": busy,
+			"data-off": false,
+			"data-unset": undefined,
+		})
+
+		const el = new BrElement("div", {
+			id,
+			attributes: outerAttrs,
+		})
+		const dom = el.element() as unknown as MockElement
+
+		expect(dom.getAttribute("id")).toBe("explicit-id")
+		expect(dom.getAttribute("data-empty")).toBe("")
+		expect(dom.getAttribute("data-count")).toBe("0")
+		expect(dom.getAttribute("aria-busy")).toBe("")
+		expect(dom.getAttribute("data-off")).toBeNull()
+		expect(dom.getAttribute("data-unset")).toBeNull()
+
+		attrId.set("override-attempt")
+		expect(dom.getAttribute("id")).toBe("explicit-id")
+
+		busy.set(false)
+		expect(dom.getAttribute("aria-busy")).toBeNull()
+		count.set(42)
+		expect(dom.getAttribute("data-count")).toBe("42")
+
+		// Replace outer attribute map: removes stale managed attrs and unsubscribes stale keys
+		outerAttrs.set({
+			"data-mode": "compact",
+		})
+		expect(dom.getAttribute("data-empty")).toBeNull()
+		expect(dom.getAttribute("data-count")).toBeNull()
+		expect(dom.getAttribute("data-mode")).toBe("compact")
+		expect(dom.getAttribute("id")).toBe("explicit-id")
+
+		count.set(99)
+		expect(dom.getAttribute("data-count")).toBeNull()
+
+		outerAttrs.set(undefined)
+		expect(dom.getAttribute("data-mode")).toBeNull()
+
+		outerAttrs.set({ "data-restored": true })
+		expect(dom.getAttribute("data-restored")).toBe("")
+
+		el.remove()
+		outerAttrs.set({ "data-after": "yes" })
+		expect(dom.getAttribute("data-after")).toBeNull()
+	})
+
+	it("mounts static, reactive array, State slot, and multi-node children, and removes displaced ones", () => {
+		let childRemoves = 0
+		const first = new BrElement("span", {
+			onRemove: () => {
+				childRemoves++
+			},
+		}, [new BrText("One")])
+		const slot = new State<BrComponent<any>>(new BrText("Slot A"))
+		const showExtra = new State(false)
+		const list = new State<StateData<BrComponent<any>>[] | undefined>([
+			first,
+			slot,
+			new BrFragment({}, [new BrText("Frag")]),
+			new BrIf(showExtra, {}, [new BrText("Extra")]),
+		])
+
+		const el = new BrElement("div", {}, list)
+		const dom = el.element() as unknown as MockElement
+		expect(dom.textContent).toBe("OneSlot AFrag")
+
+		slot.set(new BrText("Slot B"))
+		expect(dom.textContent).toBe("OneSlot BFrag")
+
+		showExtra.set(true)
+		expect(dom.textContent).toBe("OneSlot BFragExtra")
+
+		list.set(undefined)
+		expect(dom.textContent).toBe("")
+		expect(childRemoves).toBe(1)
+
+		list.set([new BrText("Fresh")])
+		expect(dom.textContent).toBe("Fresh")
+
+		el.remove()
+	})
+
+	it("preserves DOM content written in onCreate when children is omitted", () => {
+		const el = new BrElement("div", {
+			onCreate: (ref) => {
+				ref.textContent = "Written in onCreate"
+			},
+		})
+		const dom = el.element() as unknown as MockElement
+		expect(dom.textContent).toBe("Written in onCreate")
+	})
+
+	it("supports ComponentArgs (style, events, effect, onCreate, onRemove) and reopen lifecycle", () => {
+		const accent = new State("blue")
+		const label = new State("Initial")
+		let clicks = 0
+		let creates = 0
+		let removes = 0
+
+		const el = new BrElement("button", {
+			className: "btn",
+			attributes: { type: "button" },
+			style: {
+				color: accent,
+			},
+			events: {
+				click: () => {
+					clicks++
+				},
+			},
+			effect: (ref) => {
+				ref.setAttribute("data-label", label.value)
+			},
+			onCreate: () => {
+				creates++
+			},
+			onRemove: () => {
+				removes++
+			},
+		}, [new BrText(label)])
+
+		const dom1 = el.element() as unknown as MockElement
+		expect(creates).toBe(1)
+		expect(dom1.getAttribute("type")).toBe("button")
+		expect(dom1.getAttribute("data-label")).toBe("Initial")
+		expect(dom1.style.getPropertyValue("color")).toBe("blue")
+		expect(dom1.textContent).toBe("Initial")
+
+		dom1.dispatchEvent({ type: "click" })
+		expect(clicks).toBe(1)
+
+		accent.set("green")
+		label.set("Updated")
+		expect(dom1.style.getPropertyValue("color")).toBe("green")
+		expect(dom1.getAttribute("data-label")).toBe("Updated")
+		expect(dom1.textContent).toBe("Updated")
+
+		el.remove()
+		expect(removes).toBe(1)
+		expect(dom1.removed).toBe(true)
+
+		// Reopening creates a fresh DOM element with all bindings and children restored
+		label.set("Reopened")
+		const dom2 = el.element() as unknown as MockElement
+		expect(dom2).not.toBe(dom1)
+		expect(creates).toBe(2)
+		expect(dom2.classList.contains("btn")).toBe(true)
+		expect(dom2.getAttribute("type")).toBe("button")
+		expect(dom2.getAttribute("data-label")).toBe("Reopened")
+		expect(dom2.style.getPropertyValue("color")).toBe("green")
+		expect(dom2.textContent).toBe("Reopened")
+
+		dom2.dispatchEvent({ type: "click" })
+		expect(clicks).toBe(2)
+
+		el.remove()
+	})
+
+	it("propagates scoped defaults through BrElement to static and reactive children", () => {
+		const size = new State<(typeof BrButton.Size)[keyof typeof BrButton.Size]>(
+			BrButton.Size.Small
+		)
+		const children = new State<StateData<BrComponent<any>>[]>([
+			new BrButton({}, [new BrText("First")]),
+		])
+
+		const tree = new BrButton.Default({
+			size,
+			variant: [BrButton.Variant.Tonal],
+		}, {}, [
+			new BrElement("div", { className: "toolbar" }, children),
+		])
+
+		const nodes = tree.nodes()
+		const toolbar = nodes[1] as unknown as MockElement
+		const btn1 = toolbar.children[0] as unknown as MockElement
+		expect(btn1.getAttribute("br:size")).toBe("small")
+		expect(btn1.getAttribute("br:variant")).toBe("tonal")
+
+		children.set([new BrButton({}, [new BrText("Second")])])
+		const btn2 = toolbar.children[0] as unknown as MockElement
+		expect(btn2.getAttribute("br:size")).toBe("small")
+		expect(btn2.getAttribute("br:variant")).toBe("tonal")
+
+		size.set(BrButton.Size.Large)
+		expect(btn2.getAttribute("br:size")).toBe("large")
+
+		tree.remove()
+	})
+
+	it("resolves lazy tag factories on creation and reopen", () => {
+		let currentTag: "article" | "aside" = "article"
+		const el = new BrElement(() => currentTag, {}, [new BrText("Lazy")])
+		expect(el.tag).toBe("article")
+
+		const dom1 = el.element() as unknown as MockElement
+		expect(dom1.tagName).toBe("ARTICLE")
+		expect(el.tag).toBe("article")
+
+		// Resolved tag stays cached while mounted even if external source changes
+		currentTag = "aside"
+		expect(el.tag).toBe("article")
+
+		el.remove()
+		expect(el.tag).toBe("aside")
+
+		const dom2 = el.element() as unknown as MockElement
+		expect(dom2.tagName).toBe("ASIDE")
+		expect(dom2.textContent).toBe("Lazy")
+
+		el.remove()
+	})
+
+	it("supports BrElement id, className, and attributes across BrButton, BrLink, BrLinkButton, BrHeading, BrParagraph, and BrPopover", () => {
+		const btnClass = new State<BrElementClassName | undefined>("primary-action")
+		const btnAttr = new State<string | undefined>("save")
+		const linkId = new State<string | undefined>("docs-link")
+		const popBusy = new State<boolean | undefined>(true)
+
+		const btn = new BrButton({
+			id: "save-btn",
+			className: btnClass,
+			attributes: { "data-action": btnAttr },
+			variant: [BrButton.Variant.Filled],
+		}, [new BrText("Save")])
+
+		const link = new BrLink({
+			id: linkId,
+			href: "/docs",
+			className: ["nav-link", "is-active"],
+			attributes: { "data-nav": "top" },
+		}, [new BrText("Docs")])
+
+		const linkBtn = new BrLinkButton({
+			id: "cta-link",
+			href: "/start",
+			className: "hero-cta",
+			attributes: { "data-cta": "hero" },
+		}, [new BrText("Start")])
+
+		const heading = new BrHeading({
+			level: BrHeading.Level.H2,
+			id: "section-title",
+			className: "title-lg",
+			attributes: { "data-level": 2 },
+		}, [new BrText("Section")])
+
+		const paragraph = new BrParagraph({
+			id: "lead-copy",
+			className: "muted",
+			attributes: { "data-copy": "lead" },
+		}, [new BrText("Body")])
+
+		const popover = new BrPopover({
+			id: "help-popover",
+			className: "floating-card",
+			attributes: { "aria-busy": popBusy },
+		}, [new BrText("Help")])
+
+		for (const comp of [btn, link, linkBtn, heading, paragraph, popover]) {
+			expect(comp).toBeInstanceOf(BrElement)
+		}
+
+		const btnEl = btn.element() as unknown as MockElement
+		expect(btnEl.classList.contains("br:button")).toBe(true)
+		expect(btnEl.classList.contains("primary-action")).toBe(true)
+		expect(btnEl.getAttribute("id")).toBe("save-btn")
+		expect(btnEl.getAttribute("data-action")).toBe("save")
+		expect(btnEl.getAttribute("br:variant")).toBe("filled")
+
+		btnClass.set("secondary-action")
+		btnAttr.set("apply")
+		expect(btnEl.classList.contains("br:button")).toBe(true)
+		expect(btnEl.classList.contains("primary-action")).toBe(false)
+		expect(btnEl.classList.contains("secondary-action")).toBe(true)
+		expect(btnEl.getAttribute("data-action")).toBe("apply")
+
+		const linkEl = link.element() as unknown as MockElement
+		expect(linkEl.classList.contains("br:link")).toBe(true)
+		expect(linkEl.classList.contains("nav-link")).toBe(true)
+		expect(linkEl.classList.contains("is-active")).toBe(true)
+		expect(linkEl.getAttribute("id")).toBe("docs-link")
+		expect(linkEl.getAttribute("data-nav")).toBe("top")
+		linkId.set("updated-docs-link")
+		expect(linkEl.getAttribute("id")).toBe("updated-docs-link")
+
+		const linkBtnEl = linkBtn.element() as unknown as MockElement
+		expect(linkBtnEl.classList.contains("br:button")).toBe(true)
+		expect(linkBtnEl.classList.contains("hero-cta")).toBe(true)
+		expect(linkBtnEl.getAttribute("id")).toBe("cta-link")
+		expect(linkBtnEl.getAttribute("data-cta")).toBe("hero")
+
+		const headingEl = heading.element() as unknown as MockElement
+		expect(heading.tag).toBe("h2")
+		expect(headingEl.tagName).toBe("H2")
+		expect(headingEl.classList.contains("br:heading")).toBe(true)
+		expect(headingEl.classList.contains("title-lg")).toBe(true)
+		expect(headingEl.getAttribute("id")).toBe("section-title")
+		expect(headingEl.getAttribute("data-level")).toBe("2")
+
+		const pEl = paragraph.element() as unknown as MockElement
+		expect(pEl.classList.contains("br:paragraph")).toBe(true)
+		expect(pEl.classList.contains("muted")).toBe(true)
+		expect(pEl.getAttribute("id")).toBe("lead-copy")
+		expect(pEl.getAttribute("data-copy")).toBe("lead")
+
+		const popEl = popover.element() as unknown as MockElement
+		expect(popEl.classList.contains("br:popover")).toBe(true)
+		expect(popEl.classList.contains("floating-card")).toBe(true)
+		expect(popEl.getAttribute("id")).toBe("help-popover")
+		expect(popEl.getAttribute("aria-busy")).toBe("")
+		popBusy.set(false)
+		expect(popEl.getAttribute("aria-busy")).toBeNull()
+
+		for (const comp of [btn, link, linkBtn, heading, paragraph, popover]) {
+			comp.remove()
+		}
+
+		// Subclass reactive class/attribute/id subscriptions are cleaned up on remove()
+		btnClass.set("after-remove")
+		btnAttr.set("after-remove")
+		linkId.set("after-remove")
+		popBusy.set(true)
+		expect(btnEl.classList.contains("after-remove")).toBe(false)
+		expect(btnEl.getAttribute("data-action")).toBe("apply")
+		expect(linkEl.getAttribute("id")).toBe("updated-docs-link")
+		expect(popEl.getAttribute("aria-busy")).toBeNull()
+	})
+})

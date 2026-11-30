@@ -1,18 +1,19 @@
-import type { OptionalStateData, State, StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { BrElementChildren, BrElementOptions } from "./element"
 import { isValidEnumValue } from "../utils/enums"
-import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
-import { manageChildren, renderChildren } from "./_utils"
+import { BrElement } from "./element"
 import './heading.scss'
 
 type _Level = (typeof BrHeading.Level)[keyof typeof BrHeading.Level]
 
+/** Semantic heading element tag (`h1` through `h6`). */
+export type BrHeadingTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+
 /**
  * Configuration options for `BrHeading`, supporting heading `level` (`1`–`6`)
- * alongside `ComponentArgs`.
+ * alongside `BrElementOptions`.
  */
-export type BrHeadingOptions = ComponentArgs<HTMLHeadingElement> & {
+export type BrHeadingOptions = BrElementOptions<BrHeadingTag> & {
 	level?: _Level
 }
 
@@ -25,68 +26,28 @@ const _headingDefault = createDefaultScope<BrHeadingDefaultOptions>('br:heading:
  * Reactive `<h1>`–`<h6>` heading component supporting static or reactive child
  * component lists and semantic heading level selection.
  */
-export class BrHeading extends BrComponent<HTMLHeadingElement> {
-	#ref             ?: HTMLHeadingElement
-	#children         : OptionalStateData<StateData<BrComponent<any>>[]>
-	#ref_children     : BrComponent<any>[] = []
-	#subscribers      : (() => void)[] = []
-	#childSubscribers   = new Map<State<BrComponent<any>>, () => void>()
-
+export class BrHeading extends BrElement<BrHeadingTag> {
 	/** Creates a heading component with `BrHeadingOptions` and `children`. */
 	constructor(
 		options: BrHeadingOptions,
-		children: OptionalStateData<StateData<BrComponent<any>>[]>
+		children: BrElementChildren
 	) {
-		super(() => {
-			const opt = _headingDefault.resolve(options)
-			const raw = opt?.level
-			const level = isValidEnumValue(raw, BrHeading.Level)
-				? raw
-				: BrHeading.Level.H1
-			return document.createElement(`h${level}`)
-		}, options, _headingDefault.key)
-		this.#children = children
-		super.onCreate((ref) => this.#onCreate(ref))
-		super.onRemove(() => this.#onRemove())
-	}
-
-	#onCreate(ref: HTMLHeadingElement): void {
-		this.#ref = ref
-		this.#ref.classList.add(BrHeading.Classes.Heading)
-
-		manageChildren(
-			this.#children,
-			this.#ref_children,
-			this.#subscribers,
-			this.#childSubscribers,
-			() => this.#updateHTMLStructure()
+		super(
+			() => {
+				const opt = _headingDefault.resolve(options)
+				const raw = opt?.level
+				const level = isValidEnumValue(raw, BrHeading.Level)
+					? raw
+					: BrHeading.Level.H1
+				return `h${level}` as BrHeadingTag
+			},
+			options,
+			children,
+			_headingDefault.key
 		)
-
-		this.#updateHTMLStructure()
-	}
-
-	#onRemove(): void {
-		this.#ref = undefined
-		this.#subscribers.forEach(fn => fn())
-		this.#subscribers.length = 0
-		if (this.#ref_children) {
-			this.#ref_children.forEach(v => v.remove())
-			this.#ref_children.length = 0
-		}
-
-		for (const fn of this.#childSubscribers.values()) {
-			fn()
-		}
-
-		this.#childSubscribers.clear()
-	}
-
-	#updateHTMLStructure(): void {
-		if (!this.#ref) {
-			return
-		}
-
-		renderChildren(this.#ref, this.#ref_children)
+		super.onCreate((ref) => {
+			ref.classList.add(BrHeading.Classes.Heading)
+		})
 	}
 
 	/** Scoped default provider propagating `BrHeadingDefaultOptions` to descendant `BrHeading` components. */

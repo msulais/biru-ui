@@ -1,18 +1,25 @@
-import type { OptionalStateData, StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { OptionalStateData } from "../utils/state"
+import type { BrElementChildren, BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
+import { BrElement } from "./element"
 import { manageChildren, renderChildren } from "./_utils"
 import './switch.scss'
 
-type _Children = OptionalStateData<StateData<BrComponent<any>>[]>
+/** Internal descendant element options accepted by `BrSwitchOptions.parts`. */
+export type BrSwitchParts = {
+	input    ?: BrElementOptions<'input'>
+	indicator?: BrElementOptions<'span'>
+	content  ?: BrElementOptions<'span'>
+}
 
 /**
  * Configuration options for `BrSwitch`, supporting reactive `checked`, `name`,
- * `value`, `disabled`, `required`, and ARIA attributes alongside `ComponentArgs`.
+ * `value`, `disabled`, `required`, ARIA attributes, and `parts` alongside
+ * `BrElementOptions<'label'>` (with `id` routed to `<input>`).
  */
-export type BrSwitchOptions = ComponentArgs<HTMLLabelElement> & {
+export type BrSwitchOptions = Omit<BrElementOptions<'label'>, 'id'> & {
 	id             ?: OptionalStateData<string>
 	name           ?: OptionalStateData<string>
 	value          ?: OptionalStateData<string>
@@ -23,6 +30,7 @@ export type BrSwitchOptions = ComponentArgs<HTMLLabelElement> & {
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
 	ariaInvalid    ?: OptionalStateData<boolean>
+	parts          ?: BrSwitchParts
 }
 
 /** Scoped default options inherited by descendant `BrSwitch` instances via `BrSwitch.Default`. */
@@ -38,22 +46,27 @@ const _switchDefault = createDefaultScope<BrSwitchDefaultOptions>('br:switch:def
  * and a CSS-styled pill track/thumb, supporting optional label children and two-way
  * `checked` `State` binding.
  */
-export class BrSwitch extends BrComponent<HTMLLabelElement> {
-	#ref            ?: HTMLLabelElement
-	#ref_input      ?: HTMLInputElement
-	#ref_track      ?: HTMLSpanElement
-	#ref_label      ?: HTMLSpanElement
-	#options        : BrSwitchOptions
-	#resolvedOptions?: BrSwitchOptions
-	#children       ?: _Children
-	#ref_children    : BrComponent<any>[] = []
-	#subscribers     : (() => void)[] = []
+export class BrSwitch extends BrElement<'label'> {
+	#ref             ?: HTMLLabelElement
+	#ref_input       ?: HTMLInputElement
+	#ref_input_el    ?: BrElement<'input'>
+	#ref_track       ?: HTMLSpanElement
+	#ref_indicator_el?: BrElement<'span'>
+	#ref_label       ?: HTMLSpanElement
+	#ref_content_el  ?: BrElement<'span'>
+	#options          : BrSwitchOptions
+	#resolvedOptions ?: BrSwitchOptions
+	#children        ?: BrElementChildren
+	#ref_children     : BrComponent<any>[] = []
+	#subscribers      : (() => void)[] = []
 	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
-	#pendingChecked ?: boolean
+	#pendingChecked  ?: boolean
 
 	/** Creates a switch component with `BrSwitchOptions` and optional label `children`. */
-	constructor(options: BrSwitchOptions, children?: _Children) {
-		super(() => document.createElement('label'), options, _switchDefault.key)
+	constructor(options: BrSwitchOptions, children?: BrElementChildren) {
+		// Strip `id` so `<label>` does not duplicate the inner `<input>` id attribute
+		const { id: _id, ...labelOptions } = options
+		super('label', labelOptions, undefined, _switchDefault.key)
 		this.#options = options
 		this.#children = children
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -131,14 +144,18 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 		this.#ref = ref
 		this.#ref.classList.add(BrSwitch.Classes.Switch)
 
-		const input = document.createElement('input')
+		const inputEl = new BrElement('input', opt?.parts?.input)
+		const input = inputEl.element()
 		input.setAttribute('type', 'checkbox')
 		input.type = 'checkbox'
 		input.setAttribute('role', 'switch')
+		this.#ref_input_el = inputEl
 		this.#ref_input = input
 
-		const track = document.createElement('span')
+		const indicatorEl = new BrElement('span', opt?.parts?.indicator)
+		const track = indicatorEl.element()
 		track.setAttribute('aria-hidden', 'true')
+		this.#ref_indicator_el = indicatorEl
 		this.#ref_track = track
 
 		// Keep <input> and indicator track mounted so label updates never detach them
@@ -199,16 +216,27 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 	}
 
 	#onRemove(): void {
+		const inputEl = this.#ref_input_el
+		const indicatorEl = this.#ref_indicator_el
+		const contentEl = this.#ref_content_el
+
 		this.#ref = undefined
 		this.#resolvedOptions = undefined
 		this.#ref_input = undefined
+		this.#ref_input_el = undefined
 		this.#ref_track = undefined
+		this.#ref_indicator_el = undefined
 		this.#ref_label = undefined
+		this.#ref_content_el = undefined
 		this.#pendingChecked = undefined
 
 		// Detach listeners before removing children so teardown leaves external States untouched
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
+
+		inputEl?.remove()
+		indicatorEl?.remove()
+		contentEl?.remove()
 
 		if (this.#ref_children) {
 			this.#ref_children.forEach(v => v.remove())
@@ -230,8 +258,8 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 
 		const opt = this.#resolvedOptions ?? this.#options
 
-		{ // name
-			const name = opt?.name
+		if (opt?.name !== undefined) {
+			const name = opt.name
 			const value = (name instanceof State ? name.value : name) ?? ''
 			if (value === '') {
 				input.removeAttribute('name')
@@ -241,8 +269,8 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 			}
 		}
 
-		{ // value
-			const val = opt?.value
+		if (opt?.value !== undefined) {
+			const val = opt.value
 			const value = val instanceof State ? val.value : val
 			if (value === undefined) {
 				input.removeAttribute('value')
@@ -252,18 +280,18 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 			}
 		}
 
-		{ // disabled
-			const disabled = opt?.disabled
+		if (opt?.disabled !== undefined) {
+			const disabled = opt.disabled
 			input.disabled = (disabled instanceof State ? disabled.value : disabled) ?? false
 		}
 
-		{ // required
-			const required = opt?.required
+		if (opt?.required !== undefined) {
+			const required = opt.required
 			input.required = (required instanceof State ? required.value : required) ?? false
 		}
 
-		{ // aria-invalid
-			const ariaInvalid = opt?.ariaInvalid
+		if (opt?.ariaInvalid !== undefined) {
+			const ariaInvalid = opt.ariaInvalid
 			const invalid = (ariaInvalid instanceof State ? ariaInvalid.value : ariaInvalid) ?? false
 			if (invalid) {
 				input.setAttribute('aria-invalid', 'true')
@@ -280,6 +308,10 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 			['aria-describedby', opt?.ariaDescribedBy],
 		]
 		for (const [attrName, attr] of attrs) {
+			if (attr === undefined) {
+				continue
+			}
+
 			const value = (attr instanceof State ? attr.value : attr) ?? ''
 			if (value === '') {
 				input.removeAttribute(attrName)
@@ -296,17 +328,22 @@ export class BrSwitch extends BrComponent<HTMLLabelElement> {
 		}
 
 		if (this.#ref_children.length === 0) {
-			this.#ref_label?.remove()
+			this.#ref_content_el?.remove()
+			this.#ref_content_el = undefined
 			this.#ref_label = undefined
 			return
 		}
 
-		if (!this.#ref_label) {
-			this.#ref_label = document.createElement('span')
-			this.#ref.append(this.#ref_label)
+		if (!this.#ref_content_el) {
+			const opt = this.#resolvedOptions ?? this.#options
+			const contentEl = new BrElement('span', opt?.parts?.content)
+			const labelSpan = contentEl.element()
+			this.#ref_content_el = contentEl
+			this.#ref_label = labelSpan
+			this.#ref.append(labelSpan)
 		}
 
-		renderChildren(this.#ref_label, this.#ref_children)
+		renderChildren(this.#ref_label!, this.#ref_children)
 	}
 
 	/** Scoped default provider propagating `BrSwitchDefaultOptions` to descendant `BrSwitch` components. */

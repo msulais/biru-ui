@@ -3,6 +3,7 @@ import type { StateData } from "../utils/state"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component"
+import { BrElement } from "../components/element"
 import { BrText } from "../components/text"
 import { BrRadioButton, type BrRadioButtonOptions } from "../components/radio-button"
 import { State } from "../utils/state"
@@ -376,6 +377,63 @@ describe("BrRadioButton", () => {
 		expect((labelSpan2.children[0] as MockTextNode).nodeValue).toBe("Updated choice")
 
 		peer.remove()
+		radio.remove()
+	})
+
+	it("extends BrElement and supports root className/attributes plus parts without duplicate id", () => {
+		const rootClass = new State<string | undefined>("radio-custom")
+		const inputClass = new State<string | undefined>("radio-input-a")
+		const radio = new BrRadioButton({
+			name: "plan",
+			id: "plan-pro",
+			className: rootClass,
+			attributes: { "data-plan": "pro" },
+			parts: {
+				input: {
+					id: "fallback-id",
+					className: inputClass,
+					attributes: { "data-part": "input" },
+				},
+				indicator: {
+					className: "radio-dot",
+					attributes: { "data-part": "indicator" },
+				},
+				content: {
+					className: "radio-copy",
+					attributes: { "data-part": "content" },
+				},
+			},
+		}, [new BrText("Pro")])
+
+		expect(radio).toBeInstanceOf(BrElement)
+		const el = radio.element() as unknown as MockElement
+		const input = el.children[0] as MockElement
+		const circle = el.children[1] as MockElement
+		const content = el.children[2] as MockElement
+
+		expect(el.classList.contains("br:radio-button")).toBe(true)
+		expect(el.classList.contains("radio-custom")).toBe(true)
+		expect(el.getAttribute("data-plan")).toBe("pro")
+		expect(el.getAttribute("id")).toBeNull()
+		expect(input.getAttribute("id")).toBe("plan-pro")
+		expect(input.classList.contains("radio-input-a")).toBe(true)
+		expect(input.getAttribute("data-part")).toBe("input")
+		expect(circle.getAttribute("aria-hidden")).toBe("true")
+		expect(circle.classList.contains("radio-dot")).toBe(true)
+		expect(content.classList.contains("radio-copy")).toBe(true)
+
+		rootClass.set("radio-updated")
+		inputClass.set("radio-input-b")
+		expect(el.classList.contains("radio-updated")).toBe(true)
+		expect(input.classList.contains("radio-input-b")).toBe(true)
+
+		radio.remove()
+		inputClass.set("after-remove")
+		expect(input.classList.contains("after-remove")).toBe(false)
+
+		const reopened = radio.element() as unknown as MockElement
+		expect((reopened.children[0] as MockElement).classList.contains("after-remove")).toBe(true)
+		expect((reopened.children[2] as MockElement).classList.contains("radio-copy")).toBe(true)
 		radio.remove()
 	})
 })

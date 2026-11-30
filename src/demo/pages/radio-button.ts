@@ -20,12 +20,12 @@ export const radioButtonPage: DemoPage = {
 		+ 'and ancestor form/root, automatically syncing peer checked States.',
 	api: {
 		importFrom: './components/radio-button',
-		exports: ['BrRadioButton', 'type BrRadioButtonOptions'],
+		exports: ['BrRadioButton', 'type BrRadioButtonOptions', 'type BrRadioButtonParts'],
 		signatures: [
 			'new BrRadioButton(options: BrRadioButtonOptions, children?: OptionalStateData<StateData<BrComponent<any>>[]>)',
 		],
-		extends: 'BrComponent<HTMLLabelElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'label'>",
+		extendsPageId: 'element',
 		domElement: '<label class="br:radio-button"> > <input type="radio" name> + <span aria-hidden="true">',
 		rootClass: 'br:radio-button',
 		stylesheet: 'src/components/radio-button.scss',
@@ -72,7 +72,7 @@ export const radioButtonPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<HTMLLabelElement>',
+	inheritsArgs: "BrElementOptions<'label'>",
 	options: [
 		{
 			name: 'children',
@@ -123,6 +123,11 @@ export const radioButtonPage: DemoPage = {
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
 			description: 'Applies error styling via aria-invalid="true" on <input>.',
+		},
+		{
+			name: 'parts',
+			type: 'BrRadioButtonParts',
+			description: 'Optional BrElementOptions for internal input, indicator, and content elements.',
 		},
 	],
 	methods: [

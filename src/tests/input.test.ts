@@ -5,9 +5,9 @@ import { MockElement, type MockTextNode } from "./_mock-dom"
 import { Close, Search } from "../enums/icons.enum"
 import { BrButton } from "../components/button"
 import { BrComponent } from "../components/component"
+import { BrElement } from "../components/element"
 import { BrIcon } from "../components/icon"
 import { BrInput } from "../components/input"
-import { BrSpan } from "../components/span"
 import { BrText } from "../components/text"
 import { State } from "../utils/state"
 
@@ -98,7 +98,7 @@ describe("BrInput", () => {
 
 	it("mounts single, array, and reactive leading/trailing slots without detaching <input>", () => {
 		const leading = new State<BrComponent<any> | undefined>(new BrIcon(Search))
-		const innerTrailing = new State<BrComponent<any>>(new BrSpan("USD"))
+		const innerTrailing = new State<BrComponent<any>>(new BrElement("span", {}, [new BrText("USD")]))
 		const trailing = new State<StateData<BrComponent<any>>[] | undefined>([
 			innerTrailing,
 			new BrButton({ variant: [BrButton.Variant.Icon] }, [new BrIcon(Close)]),
@@ -125,7 +125,7 @@ describe("BrInput", () => {
 		}
 
 		// Inner slot State replacement keeps <input> mounted
-		innerTrailing.set(new BrSpan("EUR"))
+		innerTrailing.set(new BrElement("span", {}, [new BrText("EUR")]))
 		expect(el.children[1]).toBe(input)
 		expect(inputRemoveCount).toBe(0)
 		expect(((trailingDiv.children[0] as MockElement).children[0] as MockTextNode).nodeValue)
@@ -146,7 +146,7 @@ describe("BrInput", () => {
 		expect(inputRemoveCount).toBe(0)
 
 		// Restoring leading slot inserts before <input> without detaching it
-		leading.set(new BrSpan("@"))
+		leading.set(new BrElement("span", {}, [new BrText("@")]))
 		expect(el.children.length).toBe(3)
 		expect(el.children[1]).toBe(input)
 		expect((el.children[0] as MockElement).tagName).toBe("DIV")
@@ -162,7 +162,7 @@ describe("BrInput", () => {
 		// Single component static slots
 		const staticField = new BrInput({
 			leading: new BrIcon(Search),
-			trailing: new BrSpan(".com"),
+			trailing: new BrElement("span", {}, [new BrText(".com")]),
 		})
 		const staticEl = staticField.element() as unknown as MockElement
 		expect(staticEl.children.length).toBe(3)
@@ -398,13 +398,13 @@ describe("BrInput", () => {
 	it("forwards primary mousedown on wrapper or static slots to input.focus() while skipping interactive targets", () => {
 		const disabled = new State(false)
 		const btn = new BrButton({}, [new BrText("Clear")])
-		const span = new BrSpan("USD")
-		const roleSpan = new BrSpan("Action", {
+		const span = new BrElement("span", {}, [new BrText("USD")])
+		const roleSpan = new BrElement("span", {
 			onCreate: (el) => el.setAttribute("role", "button"),
-		})
-		const tabSpan = new BrSpan("Focusable", {
+		}, [new BrText("Action")])
+		const tabSpan = new BrElement("span", {
 			onCreate: (el) => el.setAttribute("tabindex", "0"),
-		})
+		}, [new BrText("Focusable")])
 
 		const field = new BrInput({
 			disabled,
@@ -477,11 +477,11 @@ describe("BrInput", () => {
 		let leadingRemoved = false
 		let trailingRemoved = false
 
-		const leadingComp = new BrSpan(prefix, {
+		const leadingComp = new BrElement("span", {
 			onRemove: () => {
 				leadingRemoved = true
 			},
-		})
+		}, [new BrText(prefix)])
 		const trailingComp = new BrIcon(Close, {
 			onRemove: () => {
 				trailingRemoved = true
@@ -526,5 +526,62 @@ describe("BrInput", () => {
 		expect(input2.value).toBe("updated")
 		expect(input2.disabled).toBe(true)
 		expect((el2.children[0] as MockElement).textContent).toBe("NEW")
+	})
+
+	it("extends BrElement on wrapper without duplicating id and supports parts", () => {
+		const rootClass = new State<string | undefined>("field-wrap")
+		const inputClass = new State<string | undefined>("inner-input-a")
+		const field = new BrInput({
+			id: "email-field",
+			className: rootClass,
+			attributes: { "data-field": "email" },
+			leading: new BrText("@"),
+			trailing: new BrText(".com"),
+			parts: {
+				leading: { className: "slot-lead", attributes: { "data-slot": "leading" } },
+				input: {
+					id: "ignored-part-id",
+					className: inputClass,
+					attributes: { "data-part": "input" },
+				},
+				trailing: { className: "slot-trail", attributes: { "data-slot": "trailing" } },
+			},
+		})
+
+		expect(field).toBeInstanceOf(BrElement)
+		const el = field.element() as unknown as MockElement
+		const leadingEl = el.children[0] as MockElement
+		const inputEl = el.children[1] as MockElement
+		const trailingEl = el.children[2] as MockElement
+
+		expect(el.classList.contains("br:input")).toBe(true)
+		expect(el.classList.contains("field-wrap")).toBe(true)
+		expect(el.getAttribute("data-field")).toBe("email")
+		expect(el.getAttribute("id")).toBeNull()
+
+		expect(leadingEl.classList.contains("slot-lead")).toBe(true)
+		expect(leadingEl.getAttribute("data-slot")).toBe("leading")
+		expect(inputEl.getAttribute("id")).toBe("email-field")
+		expect(inputEl.classList.contains("inner-input-a")).toBe(true)
+		expect(inputEl.getAttribute("data-part")).toBe("input")
+		expect(trailingEl.classList.contains("slot-trail")).toBe(true)
+
+		// parts.input.id is preserved when top-level id is omitted
+		const partOnly = new BrInput({
+			parts: { input: { id: "part-only-id" } },
+		})
+		expect((partOnly.element().children[0] as unknown as MockElement).getAttribute("id"))
+			.toBe("part-only-id")
+
+		inputClass.set("inner-input-b")
+		expect(inputEl.classList.contains("inner-input-b")).toBe(true)
+
+		field.remove()
+		inputClass.set("after-remove")
+		expect(inputEl.classList.contains("after-remove")).toBe(false)
+
+		const reopened = field.element() as unknown as MockElement
+		expect((reopened.children[1] as MockElement).classList.contains("after-remove")).toBe(true)
+		field.remove()
 	})
 })

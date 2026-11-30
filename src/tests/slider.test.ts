@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { MockElement } from "./_mock-dom"
+import { BrElement } from "../components/element"
 import { BrSlider } from "../components/slider"
 import { State } from "../utils/state"
 
@@ -269,5 +270,40 @@ describe("BrSlider", () => {
 		expect(el2.getAttribute("max")).toBe("200")
 		expect(el2.disabled).toBe(true)
 		expect(slider.progress).toBe(0.4)
+	})
+
+	it("extends BrElement with reactive id, className, and attributes", () => {
+		const id = new State<string | undefined>("vol-slider")
+		const cls = new State<string | undefined>("accent-slider")
+		const attr = new State<string | undefined>("high")
+		const slider = new BrSlider({
+			id,
+			className: cls,
+			attributes: { "data-level": attr },
+		})
+
+		expect(slider).toBeInstanceOf(BrElement)
+		const el = slider.element() as unknown as MockElement
+		expect(el.classList.contains("br:slider")).toBe(true)
+		expect(el.classList.contains("accent-slider")).toBe(true)
+		expect(el.getAttribute("id")).toBe("vol-slider")
+		expect(el.getAttribute("data-level")).toBe("high")
+
+		cls.set("muted-slider")
+		attr.set("low")
+		id.set("vol-slider-2")
+		expect(el.classList.contains("br:slider")).toBe(true)
+		expect(el.classList.contains("accent-slider")).toBe(false)
+		expect(el.classList.contains("muted-slider")).toBe(true)
+		expect(el.getAttribute("data-level")).toBe("low")
+		expect(el.getAttribute("id")).toBe("vol-slider-2")
+
+		slider.remove()
+		cls.set("after-remove")
+		expect(el.classList.contains("after-remove")).toBe(false)
+
+		const reopened = slider.element() as unknown as MockElement
+		expect(reopened.classList.contains("after-remove")).toBe(true)
+		slider.remove()
 	})
 })

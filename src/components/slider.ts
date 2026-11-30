@@ -1,8 +1,8 @@
 import type { OptionalStateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
+import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
-import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
+import { BrElement } from "./element"
 import './slider.scss'
 
 /** Numeric step increment or `'any'` for continuous slider values. */
@@ -11,10 +11,9 @@ export type BrSliderStep = number | 'any'
 /**
  * Configuration options for `BrSlider`, supporting reactive numeric bounds (`min`,
  * `max`, `step`, `value`), `name`, `disabled`, and ARIA attributes alongside
- * `ComponentArgs`.
+ * `BrElementOptions<'input'>`.
  */
-export type BrSliderOptions = ComponentArgs<HTMLInputElement> & {
-	id             ?: OptionalStateData<string>
+export type BrSliderOptions = BrElementOptions<'input'> & {
 	name           ?: OptionalStateData<string>
 	min            ?: OptionalStateData<number>
 	max            ?: OptionalStateData<number>
@@ -104,7 +103,7 @@ function _computeProgress(value: number, min: number, max: number): number {
  * Reactive range slider `<input type="range">` component with hollow-ring thumb
  * styling, two-way `value` `State` binding, and reactive `min`/`max`/`step` bounds.
  */
-export class BrSlider extends BrComponent<HTMLInputElement> {
+export class BrSlider extends BrElement<'input'> {
 	#ref            ?: HTMLInputElement
 	#options        ?: BrSliderOptions
 	#resolvedOptions?: BrSliderOptions
@@ -114,7 +113,7 @@ export class BrSlider extends BrComponent<HTMLInputElement> {
 
 	/** Creates a slider component with optional `BrSliderOptions`. */
 	constructor(options?: BrSliderOptions) {
-		super(() => document.createElement('input'), options, _sliderDefault.key)
+		super('input', options, undefined, _sliderDefault.key)
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -273,7 +272,6 @@ export class BrSlider extends BrComponent<HTMLInputElement> {
 		this.#ref.type = 'range'
 
 		const attrStates = [
-			opt?.id,
 			opt?.name,
 			opt?.disabled,
 			opt?.ariaLabel,
@@ -354,13 +352,13 @@ export class BrSlider extends BrComponent<HTMLInputElement> {
 
 		const opt = this.#resolvedOptions ?? this.#options
 
-		{ // disabled
-			const disabled = opt?.disabled
+		if (opt?.disabled !== undefined) {
+			const disabled = opt.disabled
 			ref.disabled = (disabled instanceof State ? disabled.value : disabled) ?? false
 		}
 
-		{ // aria-invalid
-			const ariaInvalid = opt?.ariaInvalid
+		if (opt?.ariaInvalid !== undefined) {
+			const ariaInvalid = opt.ariaInvalid
 			const invalid = (ariaInvalid instanceof State ? ariaInvalid.value : ariaInvalid) ?? false
 			if (invalid) {
 				ref.setAttribute('aria-invalid', 'true')
@@ -371,7 +369,6 @@ export class BrSlider extends BrComponent<HTMLInputElement> {
 		}
 
 		const attrs: [string, OptionalStateData<string> | undefined][] = [
-			['id', opt?.id],
 			['name', opt?.name],
 			['aria-label', opt?.ariaLabel],
 			['aria-labelledby', opt?.ariaLabelledBy],
@@ -379,6 +376,10 @@ export class BrSlider extends BrComponent<HTMLInputElement> {
 			['aria-valuetext', opt?.ariaValueText],
 		]
 		for (const [attrName, attr] of attrs) {
+			if (attr === undefined) {
+				continue
+			}
+
 			const value = (attr instanceof State ? attr.value : attr) ?? ''
 			if (value === '') {
 				ref.removeAttribute(attrName)
