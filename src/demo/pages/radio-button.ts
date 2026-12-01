@@ -2,11 +2,10 @@ import type { DemoPage } from '../types'
 import { FormatListBulleted } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground } from '../helpers'
+import { BrElement } from '../../components/element'
 
 /** Demo page definition for `BrRadioButton`. */
 export const radioButtonPage: DemoPage = {
@@ -22,7 +21,7 @@ export const radioButtonPage: DemoPage = {
 		importFrom: './components/radio-button',
 		exports: ['BrRadioButton', 'type BrRadioButtonOptions', 'type BrRadioButtonParts'],
 		signatures: [
-			'new BrRadioButton(options: BrRadioButtonOptions, children?: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrRadioButton(options: BrRadioButtonOptions, children?: OptionalComponentChildren)',
 		],
 		extends: "BrElement<'label'>",
 		extendsPageId: 'element',
@@ -33,7 +32,6 @@ export const radioButtonPage: DemoPage = {
 	example: [
 		"import { State } from './utils/state'",
 		"import { BrRadioButton } from './components/radio-button'",
-		"import { BrText } from './components/text'",
 		'',
 		'const isLight = new State(true)',
 		'const isDark = new State(false)',
@@ -42,12 +40,12 @@ export const radioButtonPage: DemoPage = {
 		"\tname: 'theme',",
 		"\tvalue: 'light',",
 		'\tchecked: isLight,',
-		"}, [new BrText('Light')])",
+		"}, ['Light'])",
 		"const darkOpt = new BrRadioButton({",
 		"\tname: 'theme',",
 		"\tvalue: 'dark',",
 		'\tchecked: isDark,',
-		"}, [new BrText('Dark')])",
+		"}, ['Dark'])",
 		'',
 		'document.body.append(lightOpt.element(), darkOpt.element())',
 		'// Imperative select: darkOpt.select()',
@@ -76,7 +74,7 @@ export const radioButtonPage: DemoPage = {
 	options: [
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Label component array rendered inside the trailing <span>.',
 		},
 		{
@@ -164,21 +162,21 @@ export const radioButtonPage: DemoPage = {
 			checked: optLight,
 			disabled,
 			ariaInvalid: invalid,
-		}, [new BrText('Light')])
+		}, ['Light'])
 		const radioDark = new BrRadioButton({
 			name: 'demo-radio-choice',
 			value: 'dark',
 			checked: optDark,
 			disabled,
 			ariaInvalid: invalid,
-		}, [new BrText('Dark')])
+		}, ['Dark'])
 		const radioSystem = new BrRadioButton({
 			name: 'demo-radio-choice',
 			value: 'system',
 			checked: optSystem,
 			disabled,
 			ariaInvalid: invalid,
-		}, [new BrText('System')])
+		}, ['System'])
 
 		const selectedLabel = State.computed(() => {
 			if (optLight.value) {
@@ -203,8 +201,8 @@ export const radioButtonPage: DemoPage = {
 					}, [radioLight, radioDark, radioSystem]),
 				],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => `Selected option: ${selectedLabel.value}`)),
+					new BrElement('p', {}, [
+						State.computed(() => `Selected option: ${selectedLabel.value}`),
 					]),
 				],
 				controls: [
@@ -212,25 +210,25 @@ export const radioButtonPage: DemoPage = {
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => radioLight.select() },
-						}, [new BrText('Select Light')]),
+						}, ['Select Light']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => radioDark.select() },
-						}, [new BrText('Select Dark')]),
+						}, ['Select Dark']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => radioSystem.select() },
-						}, [new BrText('Select System')]),
+						}, ['Select System']),
 					]),
 					controlField('Validation & State', [
 						new BrSwitch({
 							name: 'demo-radio-disabled',
 							checked: disabled,
-						}, [new BrText('Disabled')]),
+						}, ['Disabled']),
 						new BrSwitch({
 							name: 'demo-radio-invalid',
 							checked: invalid,
-						}, [new BrText('Invalid (error)')]),
+						}, ['Invalid (error)']),
 					]),
 				],
 			}),

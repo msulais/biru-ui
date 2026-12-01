@@ -1,4 +1,4 @@
-import type { OptionalStateData, StateData } from '../../utils/state'
+import type { OptionalStateData } from '../../utils/state'
 import type { DemoPage } from '../types'
 import { Add, Category, Delete, Refresh } from '../../enums/icons.enum'
 import { Colors } from '../../enums/css-variables'
@@ -6,10 +6,9 @@ import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrComponent } from '../../components/component'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { codeTag, controlField, el, playground } from '../helpers'
+import { BrElement } from '../../components/element'
 
 /** Documentation and interactive lifecycle playground for `BrComponent` and `_utils.ts`. */
 export const componentPage: DemoPage = {
@@ -88,7 +87,7 @@ export const componentPage: DemoPage = {
 				"import { BrComponent } from './components/component'",
 				"import { manageChildren, renderChildren } from './components/_utils'",
 				'',
-				'function createCard(children: OptionalStateData<StateData<BrComponent<any>>[]>) {',
+				'function createCard(children: OptionalComponentChildren) {',
 				'\tconst refs: BrComponent<any>[] = []',
 				'\tconst subs: (() => void)[] = []',
 				'\tconst slotSubs = new Map<State<BrComponent<any>>, () => void>()',
@@ -280,8 +279,8 @@ export const componentPage: DemoPage = {
 			{
 				attrs: { 'data-demo': 'row-wrap' },
 			},
-			State.computed<StateData<BrComponent<any>>[]>(() => (
-				mounted.value ? [targetBox] : []
+			State.computed(() => (
+				mounted.value ? [targetBox] : ([] as any)
 			))
 		)
 
@@ -310,11 +309,11 @@ export const componentPage: DemoPage = {
 			playground({
 				preview: [slotContainer, logView],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`mounted=${mounted.value} • clicks=${clicks.value} • `
 							+ `highlighted=${highlighted.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -322,21 +321,21 @@ export const componentPage: DemoPage = {
 						new BrButton({
 							variant: [BrButton.Variant.Filled],
 							events: { click: mountOrReopen },
-						}, [new BrIcon(Refresh), new BrText('Mount / Reopen')]),
+						}, [new BrIcon(Refresh), 'Mount / Reopen']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: unmountBox },
-						}, [new BrIcon(Delete), new BrText('Remove (.remove())')]),
+						}, [new BrIcon(Delete), 'Remove (.remove())']),
 					]),
 					controlField('Reactive Args', [
 						new BrButton({
 							variant: [BrButton.Variant.Tonal],
 							events: { click: () => clicks.set(c => c + 1) },
-						}, [new BrIcon(Add), new BrText('Increment state')]),
+						}, [new BrIcon(Add), 'Increment state']),
 						new BrSwitch({
 							name: 'demo-comp-style',
 							checked: highlighted,
-						}, [new BrText('Accent reactive style')]),
+						}, ['Accent reactive style']),
 					]),
 				],
 			}),

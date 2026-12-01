@@ -1,12 +1,12 @@
 import type { OptionalStateData } from "../utils/state"
-import type { BrElementChildren, BrElementOptions } from "./element"
+import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { Check } from "../enums/icons.enum"
 import { BrComponent, withoutDefaults } from "./component"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
 import { BrIcon } from "./icon"
-import { manageChildren, renderChildren } from "./_utils"
+import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
 import './checkbox.scss'
 
 /** Internal descendant element options accepted by `BrCheckBoxOptions.parts`. */
@@ -59,15 +59,15 @@ export class BrCheckBox extends BrElement<'label'> {
 	#ref_content_el      ?: BrElement<'span'>
 	#options              : BrCheckBoxOptions
 	#resolvedOptions     ?: BrCheckBoxOptions
-	#children            ?: BrElementChildren
+	#children            ?: OptionalComponentChildren
 	#ref_children         : BrComponent<any>[] = []
 	#subscribers          : (() => void)[] = []
-	#childSubscribers     = new Map<State<BrComponent<any>>, () => void>()
+	#childSubscribers     = new Map<number, () => void>()
 	#pendingChecked      ?: boolean
 	#pendingIndeterminate?: boolean
 
 	/** Creates a checkbox component with `BrCheckBoxOptions` and optional label `children`. */
-	constructor(options: BrCheckBoxOptions, children?: BrElementChildren) {
+	constructor(options: BrCheckBoxOptions, children?: OptionalComponentChildren) {
 		// Strip `id` so `<label>` does not duplicate the inner `<input>` id attribute
 		const { id: _id, ...labelOptions } = options
 		super('label', labelOptions, undefined, _checkBoxDefault.key)

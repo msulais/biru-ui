@@ -3,10 +3,9 @@ import { Add, Autorenew, RestartAlt } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { codeTag, controlField, el, playground } from '../helpers'
+import { BrElement } from '../../components/element'
 
 /** Documentation and interactive playground page for `State` reactivity primitives. */
 export const statePage: DemoPage = {
@@ -289,12 +288,12 @@ export const statePage: DemoPage = {
 			playground({
 				preview: [stageContent],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`effectRuns=${effectRuns.value} • `
 							+ `lazyDouble (${mergeWatched.value ? 'awake' : 'sleeping'}) `
 							+ `computed=${mergeComputes.value} time(s)`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -302,25 +301,25 @@ export const statePage: DemoPage = {
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: updateUnbatched },
-						}, [new BrIcon(Add), new BrText('Update +10 (unbatched)')]),
+						}, [new BrIcon(Add), 'Update +10 (unbatched)']),
 						new BrButton({
 							variant: [BrButton.Variant.Filled],
 							events: { click: updateBatched },
-						}, [new BrIcon(Autorenew), new BrText('Update +10 (State.batch)')]),
+						}, [new BrIcon(Autorenew), 'Update +10 (State.batch)']),
 						new BrButton({
 							variant: [BrButton.Variant.Tonal],
 							events: { click: triggerNoop },
-						}, [new BrText('Set same value (Object.is skip)')]),
+						}, ['Set same value (Object.is skip)']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: reset },
-						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
+						}, [new BrIcon(RestartAlt), 'Reset']),
 					]),
 					controlField('Lazy State.computed()', [
 						new BrSwitch({
 							name: 'demo-state-lazy',
 							checked: mergeWatched,
-						}, [new BrText('Subscribe to lazyDouble')]),
+						}, ['Subscribe to lazyDouble']),
 					]),
 				],
 			}),

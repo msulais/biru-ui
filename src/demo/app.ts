@@ -1,5 +1,4 @@
 import type { BrHistoryAction, BrLocation } from '../router'
-import type { StateData } from '../utils/state'
 import type { DemoPage, DemoTocEntry } from './types'
 import {
 	ChevronLeft,
@@ -18,9 +17,7 @@ import { BrHeading } from '../components/heading'
 import { BrIcon } from '../components/icon'
 import { BrInput } from '../components/input'
 import { BrLinkButton } from '../components/link-button'
-import { BrParagraph } from '../components/paragraph'
 import { BrSwitch } from '../components/switch'
-import { BrText } from '../components/text'
 import {
 	accessibilitySection,
 	apiSummaryCard,
@@ -36,6 +33,8 @@ import {
 } from './helpers'
 import { createDemoPages, DEMO_CATEGORIES } from './pages'
 import './demo.scss'
+import { BrElement } from '../components/element'
+import type { ComponentChildren, OptionalComponentChildren } from '../components/_utils'
 
 type _ThemeMode = 'system' | 'light' | 'dark'
 
@@ -165,7 +164,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		attrs: { 'data-demo': 'brand' },
 	}, [
 		new BrIcon(Palette),
-		new BrHeading({ level: BrHeading.Level.H5 }, [new BrText('Biru UI')]),
+		new BrHeading({ level: BrHeading.Level.H5 }, ['Biru UI']),
 		codeTag('Docs'),
 	])
 
@@ -202,7 +201,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	}
 
 	const createNav = (onSelect?: () => void) => {
-		const navChildren = State.computed<StateData<BrComponent<any>>[]>(() => {
+		const navChildren: OptionalComponentChildren = State.computed<ComponentChildren>(() => {
 			const query = searchQuery.value
 			const matched = pages.filter(p => _matchesSearch(p, query))
 
@@ -211,13 +210,13 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					el('div', {
 						attrs: { 'data-demo': 'nav-empty' },
 					}, [
-						new BrParagraph({}, [
-							new BrText(`No docs match "${query.trim()}".`),
+						new BrElement('p', {}, [
+							`No docs match "${query.trim()}".`,
 						]),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => searchQuery.set('') },
-						}, [new BrText('Clear search')]),
+						}, ['Clear search']),
 					]),
 				]
 			}
@@ -246,7 +245,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 								: undefined,
 						}, [
 							new BrIcon(page.icon),
-							new BrText(page.title),
+							page.title,
 						])
 					))
 
@@ -255,7 +254,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					}, [
 						el('div', {
 							attrs: { 'data-demo': 'nav-label' },
-						}, [new BrText(category)]),
+						}, [category]),
 						el('div', {
 							attrs: { 'data-demo': 'nav-list' },
 						}, links),
@@ -285,7 +284,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				events: {
 					click: () => theme.set(mode.value),
 				},
-			}, [new BrText(mode.label)])
+			}, [mode.label])
 		))
 
 		return el('div', {
@@ -296,7 +295,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			}, [
 				el('span', {
 					attrs: { 'data-demo': 'footer-label' },
-				}, [new BrText('Theme')]),
+				}, ['Theme']),
 				el('div', {
 					attrs: {
 						role: 'group',
@@ -308,7 +307,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			new BrSwitch({
 				name: `${idPrefix}-animations`,
 				checked: animationsEnabled,
-			}, [new BrText('Animations')]),
+			}, ['Animations']),
 		])
 	}
 
@@ -384,7 +383,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		const metaChildren: BrComponent<any>[] = [
 			el('span', {
 				attrs: { 'data-demo': 'category-badge' },
-			}, [new BrText(page.category)]),
+			}, [page.category]),
 		]
 		if (page.subtitle) {
 			metaChildren.push(codeTag(page.subtitle))
@@ -396,8 +395,8 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				attrs: { 'data-demo': 'page-header' },
 			}, [
 				el('div', { attrs: { 'data-demo': 'page-meta' } }, metaChildren),
-				new BrHeading({ level: BrHeading.Level.H1 }, [new BrText(page.title)]),
-				new BrParagraph({}, [new BrText(page.description)]),
+				new BrHeading({ level: BrHeading.Level.H1 }, [page.title]),
+				new BrElement('p', {}, [page.description]),
 			]),
 		]
 
@@ -513,7 +512,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					variant: [BrLinkButton.Variant.Outlined],
 				}, [
 					new BrIcon(ChevronLeft),
-					new BrText(prevPage.title),
+					prevPage.title,
 				])
 				: el('span'),
 		]
@@ -525,7 +524,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					href: demoPagePath(nextPage.id),
 					variant: [BrLinkButton.Variant.Tonal],
 				}, [
-					new BrText(nextPage.title),
+					nextPage.title,
 					new BrIcon(ChevronRight),
 				])
 			)
@@ -566,7 +565,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 						}
 					},
 				},
-			}, [new BrText(entry.title)])
+			}, [entry.title])
 		))
 
 		const tocAside = el('aside', {
@@ -577,7 +576,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		}, [
 			el('div', {
 				attrs: { 'data-demo': 'toc-title' },
-			}, [new BrText('On this page')]),
+			}, ['On this page']),
 			el('nav', {
 				attrs: {
 					'aria-label': 'On this page',
@@ -632,12 +631,12 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				}, [
 					el('span', {
 						attrs: { 'data-demo': 'category-badge' },
-					}, [new BrText('Routing')]),
+					}, ['Routing']),
 					codeTag('404'),
 				]),
-				new BrHeading({ level: BrHeading.Level.H1 }, [new BrText('Page Not Found')]),
-				new BrParagraph({}, [
-					new BrText(State.computed(() => `No demo page matches "${router.pathname.value}".`)),
+				new BrHeading({ level: BrHeading.Level.H1 }, ['Page Not Found']),
+				new BrElement('p', {}, [
+					State.computed(() => `No demo page matches "${router.pathname.value}".`),
 				]),
 			]),
 			el('div', {}, [
@@ -647,7 +646,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					variant: [BrLinkButton.Variant.Filled],
 				}, [
 					new BrIcon(ChevronLeft),
-					new BrText('Back to Overview'),
+					'Back to Overview',
 				]),
 			]),
 		])

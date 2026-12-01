@@ -17,10 +17,8 @@ import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from '../../components/co
 import { BrComponent } from '../../components/component'
 import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANT_OPTIONS: { label: string, value: BrComboBoxVariant }[] = [
@@ -105,7 +103,6 @@ export const comboboxPage: DemoPage = {
 		"import { State } from './utils/state'",
 		"import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from './components/combobox'",
 		"import { BrIcon } from './components/icon'",
-		"import { BrText } from './components/text'",
 		'',
 		"const selected = new State<string | undefined>('home')",
 		'',
@@ -116,16 +113,16 @@ export const comboboxPage: DemoPage = {
 		"\tplaceholder: 'Choose section...',",
 		'}, [',
 		"\tnew BrComboBoxGroup('Navigation', {}, [",
-		"\t\tnew BrComboBoxItem({ value: 'home' }, [new BrIcon(Home), new BrText('Home')]),",
+		"\t\tnew BrComboBoxItem({ value: 'home' }, [new BrIcon(Home), 'Home']),",
 		'\t\tnew BrComboBoxItem({',
 		"\t\t\tvalue: 'theme',",
 		"\t\t\tkeywords: ['colors', 'dark'],",
-		"\t\t}, [new BrIcon(Palette), new BrText('Theme')]),",
+		"\t\t}, [new BrIcon(Palette), 'Theme']),",
 		'\t]),',
 		"\tnew BrComboBoxGroup('System', {}, [",
 		'\t\tnew BrComboBoxItem({',
 		"\t\t\tvalue: 'settings',",
-		"\t\t}, [new BrIcon(Settings), new BrText('Settings')]),",
+		"\t\t}, [new BrIcon(Settings), 'Settings']),",
 		'\t]),',
 		'])',
 		'',
@@ -183,7 +180,7 @@ export const comboboxPage: DemoPage = {
 		},
 		{
 			name: 'renderSelected',
-			type: '(item: BrComboBoxItem<T>) => StateData<BrComponent<any>>[]',
+			type: '(item: BrComboBoxItem<T>) => ComponentChildren',
 			description: 'Custom renderer controlling how the selected item appears inside the trigger.',
 		},
 		{
@@ -343,7 +340,7 @@ export const comboboxPage: DemoPage = {
 					disabled: item.disabled,
 				}, [
 					new BrIcon(item.icon),
-					new BrText(item.label),
+					item.label,
 				])
 			))
 		)
@@ -355,7 +352,7 @@ export const comboboxPage: DemoPage = {
 				name: 'demo-combobox-variant',
 				value: opt.value,
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		const sizeRadios = SIZE_OPTIONS.map(opt => {
@@ -365,7 +362,7 @@ export const comboboxPage: DemoPage = {
 				name: 'demo-combobox-size',
 				value: opt.value,
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		const timezoneValue = new State<string | undefined>('utc+7')
@@ -382,21 +379,21 @@ export const comboboxPage: DemoPage = {
 				new BrComboBoxItem({
 					value: 'utc+7',
 					keywords: ['indonesia', 'wib', 'asia'],
-				}, [new BrText('Jakarta (UTC+7)')]),
+				}, ['Jakarta (UTC+7)']),
 				new BrComboBoxItem({
 					value: 'utc+9',
 					keywords: ['japan', 'jst', 'asia'],
-				}, [new BrText('Tokyo (UTC+9)')]),
+				}, ['Tokyo (UTC+9)']),
 			]),
 			new BrComboBoxGroup('Americas & Europe', {}, [
 				new BrComboBoxItem({
 					value: 'utc+0',
 					keywords: ['uk', 'gmt', 'europe'],
-				}, [new BrText('London (UTC+0)')]),
+				}, ['London (UTC+0)']),
 				new BrComboBoxItem({
 					value: 'utc-5',
 					keywords: ['us', 'est', 'america'],
-				}, [new BrText('New York (UTC-5)')]),
+				}, ['New York (UTC-5)']),
 			]),
 		])
 
@@ -409,22 +406,22 @@ export const comboboxPage: DemoPage = {
 			renderSelected: (item) => {
 				const icon = ROLE_ICON_MAP[item.value]
 				return icon
-					? [new BrIcon(icon), new BrElement('span', {}, [new BrText(item.label)])]
-					: [new BrElement('span', {}, [new BrText(item.label)])]
+					? [new BrIcon(icon), new BrElement('span', {}, [item.label])]
+					: [new BrElement('span', {}, [item.label])]
 			},
 			style: { width: '16rem' },
 		}, [
 			new BrComboBoxItem({ value: 'engineer' }, [
 				new BrIcon(RocketLaunch),
-				new BrText('Software Engineer'),
+				'Software Engineer',
 			]),
 			new BrComboBoxItem({ value: 'designer' }, [
 				new BrIcon(Palette),
-				new BrText('Product Designer'),
+				'Product Designer',
 			]),
 			new BrComboBoxItem({ value: 'researcher' }, [
 				new BrIcon(School),
-				new BrText('Researcher'),
+				'Researcher',
 			]),
 		])
 
@@ -432,12 +429,12 @@ export const comboboxPage: DemoPage = {
 			playground({
 				preview: [previewCombo],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`value=${value.value ?? 'undefined'} • open=${open.value} • `
 							+ `variant=${variant.value} • size=${size.value} • `
 							+ `searchable=${searchable.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -447,19 +444,19 @@ export const comboboxPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-combobox-searchable',
 							checked: searchable,
-						}, [new BrText('Searchable popover')]),
+						}, ['Searchable popover']),
 						new BrSwitch({
 							name: 'demo-combobox-leading',
 							checked: showLeading,
-						}, [new BrText('Leading icon')]),
+						}, ['Leading icon']),
 						new BrSwitch({
 							name: 'demo-combobox-disabled',
 							checked: disabled,
-						}, [new BrText('Disabled')]),
+						}, ['Disabled']),
 						new BrSwitch({
 							name: 'demo-combobox-invalid',
 							checked: invalid,
-						}, [new BrText('Invalid (error)')]),
+						}, ['Invalid (error)']),
 					]),
 				],
 			}),

@@ -1,10 +1,10 @@
 import type { OptionalStateData, StateData } from "../utils/state"
-import type { BrElementChildren, BrElementOptions } from "./element"
+import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
-import { manageChildren, renderChildren } from "./_utils"
+import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
 import './radio-button.scss'
 
 const _activeRadioButtons = new Set<BrRadioButton>()
@@ -58,14 +58,14 @@ export class BrRadioButton extends BrElement<'label'> {
 	#ref_content_el  ?: BrElement<'span'>
 	#options          : BrRadioButtonOptions
 	#resolvedOptions ?: BrRadioButtonOptions
-	#children        ?: BrElementChildren
+	#children        ?: OptionalComponentChildren
 	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
-	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#childSubscribers = new Map<number, () => void>()
 	#pendingChecked  ?: boolean
 
 	/** Creates a radio button with required `BrRadioButtonOptions` (`name`) and optional label `children`. */
-	constructor(options: BrRadioButtonOptions, children?: BrElementChildren) {
+	constructor(options: BrRadioButtonOptions, children?: OptionalComponentChildren) {
 		// Strip `id` so `<label>` does not duplicate the inner `<input>` id attribute
 		const { id: _id, ...labelOptions } = options
 		super('label', labelOptions, undefined, _radioButtonDefault.key)

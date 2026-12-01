@@ -1,12 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import type { StateData } from "../utils/state"
+import type { ComponentChildValue, ComponentChildren } from "../components/_utils"
 import type { MockComment, MockDocumentFragment, MockElement, MockTextNode } from "./_mock-dom"
 import "./_mock-dom"
 import { BrButton } from "../components/button"
 import { BrComponent } from "../components/component"
 import { BrDialog } from "../components/dialog"
 import { BrFragment } from "../components/fragment"
-import { BrText } from "../components/text"
 import { el } from "../demo/helpers"
 import { State } from "../utils/state"
 
@@ -50,7 +49,7 @@ describe("BrFragment", () => {
 
 	it("mounts synchronously via element() or nodes() without adding wrapper elements", () => {
 		const fragViaElement = new BrFragment({}, [
-			new BrText("One"),
+			"One",
 			new BrComponent(() => document.createElement("strong")),
 		])
 		const hostElA = document.createElement("div")
@@ -65,7 +64,7 @@ describe("BrFragment", () => {
 		expect((hostA.children[2] as MockElement).tagName).toBe("STRONG")
 		expect(hostA.children[3]).toBe(fragViaElement.endMarker)
 
-		const fragViaNodes = new BrFragment({}, [new BrText("Two")])
+		const fragViaNodes = new BrFragment({}, ["Two"])
 		const hostElB = document.createElement("div")
 		const hostB = hostElB as unknown as MockElement
 		hostElB.append(...fragViaNodes.nodes())
@@ -76,14 +75,14 @@ describe("BrFragment", () => {
 	})
 
 	it("updates reactive children arrays before and after mounting while preserving siblings", () => {
-		const list = new State<StateData<BrComponent<any>>[] | undefined>([
-			new BrText("Initial"),
+		const list = new State<ComponentChildren | undefined>([
+			"Initial",
 		])
 		const fragment = new BrFragment({}, list)
 
 		// Update before mounting while nodes still live inside DocumentFragment
 		const docFrag = fragment.element() as unknown as MockDocumentFragment
-		list.set([new BrText("BeforeMountA"), new BrText("BeforeMountB")])
+		list.set(["BeforeMountA", "BeforeMountB"])
 		expect(docFrag.children.length).toBe(4)
 		expect((docFrag.children[1] as MockTextNode).nodeValue).toBe("BeforeMountA")
 		expect((docFrag.children[2] as MockTextNode).nodeValue).toBe("BeforeMountB")
@@ -99,7 +98,7 @@ describe("BrFragment", () => {
 		expect(host.children.length).toBe(6)
 
 		// Update after mounting
-		list.set([new BrText("Live")])
+		list.set(["Live"])
 		expect(host.textContent).toBe("Lead|Live|Trail")
 		expect(host.children[0]).toBe(beforeSibling)
 		expect(host.children[1]).toBe(fragment.startMarker)
@@ -114,20 +113,20 @@ describe("BrFragment", () => {
 		expect(host.children[2]).toBe(fragment.endMarker)
 
 		// Repopulate after undefined
-		list.set([new BrText("Restored")])
+		list.set(["Restored"])
 		expect(host.textContent).toBe("Lead|Restored|Trail")
 	})
 
 	it("replaces individual State<BrComponent> slots without detaching unchanged siblings", () => {
 		let oldMidRemoved = false
-		const first = new BrText("First")
-		const oldMid = new BrText("OldMid", {
+		const first = new BrComponent(() => document.createTextNode("First"))
+		const oldMid = new BrComponent(() => document.createTextNode("OldMid"), {
 			onRemove: () => {
 				oldMidRemoved = true
 			},
 		})
-		const newMid = new BrText("NewMid")
-		const last = new BrText("Last")
+		const newMid = new BrComponent(() => document.createTextNode("NewMid"))
+		const last = new BrComponent(() => document.createTextNode("Last"))
 
 		const midSlot = new State<BrComponent<any>>(oldMid)
 		const fragment = new BrFragment({}, [first, midSlot, last])
@@ -155,7 +154,7 @@ describe("BrFragment", () => {
 	})
 
 	it("supports nested BrFragments with reactive updates and cascading remove()", () => {
-		const innerList = new State<StateData<BrComponent<any>>[]>([new BrText("Inner1")])
+		const innerList = new State<ComponentChildren>(["Inner1"])
 		const inner = new BrFragment({ label: "inner" }, innerList)
 		let innerRemoved = false
 		inner.onRemove(() => {
@@ -164,9 +163,9 @@ describe("BrFragment", () => {
 
 		const middleSlot = new State<BrComponent<any>>(inner)
 		const outer = new BrFragment({ label: "outer" }, [
-			new BrText("["),
+			"[",
 			middleSlot,
-			new BrText("]"),
+			"]",
 		])
 
 		const hostEl = document.createElement("div")
@@ -174,10 +173,10 @@ describe("BrFragment", () => {
 		hostEl.append(...outer.nodes())
 		expect(host.textContent).toBe("[Inner1]")
 
-		innerList.set([new BrText("InnerA"), new BrText("InnerB")])
+		innerList.set(["InnerA", "InnerB"])
 		expect(host.textContent).toBe("[InnerAInnerB]")
 
-		const replacement = new BrFragment({ label: "inner2" }, [new BrText("Swapped")])
+		const replacement = new BrFragment({ label: "inner2" }, ["Swapped"])
 		middleSlot.set(replacement)
 		expect(innerRemoved).toBe(true)
 		expect(host.textContent).toBe("[Swapped]")
@@ -193,33 +192,33 @@ describe("BrFragment", () => {
 	})
 
 	it("renders inside Biru UI containers and stays intact across sibling re-renders", () => {
-		const fragList = new State<StateData<BrComponent<any>>[]>([new BrText("FragA")])
+		const fragList = new State<ComponentChildren>(["FragA"])
 		const fragment = new BrFragment({ label: "btn-frag" }, fragList)
-		const siblingSlot = new State<BrComponent<any>>(new BrText("|Sib1"))
+		const siblingSlot = new State<ComponentChildValue>("|Sib1")
 		const button = new BrButton({}, [fragment, siblingSlot])
 
 		const btnEl = button.element() as unknown as MockElement
 		expect(btnEl.textContent).toBe("FragA|Sib1")
 
 		// Parent container re-renders via renderChildren when siblingSlot updates
-		siblingSlot.set(new BrText("|Sib2"))
+		siblingSlot.set("|Sib2")
 		expect(btnEl.textContent).toBe("FragA|Sib2")
 		expect(btnEl.children[0]).toBe(fragment.startMarker)
 		expect(btnEl.children[2]).toBe(fragment.endMarker)
 
 		// Fragment still updates reactively in place afterwards
-		fragList.set([new BrText("FragB"), new BrText("!")])
+		fragList.set(["FragB", "!"])
 		expect(btnEl.textContent).toBe("FragB!|Sib2")
 
 		// Works inside BrDialog and el()
-		const dialogFrag = new BrFragment({}, [new BrText("BodyFrag")])
+		const dialogFrag = new BrFragment({}, ["BodyFrag"])
 		const dialog = new BrDialog({
-			header: [new BrFragment({}, [new BrText("HeaderFrag")])],
+			header: [new BrFragment({}, ["HeaderFrag"])],
 		}, [dialogFrag])
 		const dialogEl = dialog.element() as unknown as MockElement
 		expect(dialogEl.textContent).toBe("HeaderFragBodyFrag")
 
-		const box = el("div", {}, [new BrFragment({}, [new BrText("ElFrag")])])
+		const box = el("div", {}, [new BrFragment({}, ["ElFrag"])])
 		expect((box.element() as unknown as MockElement).textContent).toBe("ElFrag")
 
 		button.remove()
@@ -229,7 +228,7 @@ describe("BrFragment", () => {
 
 	it("cleans up children, markers, effect, and subscriptions on remove() and reopens cleanly", () => {
 		const label = new State("Initial")
-		const list = new State<StateData<BrComponent<any>>[]>([new BrText(label)])
+		const list = new State<ComponentChildren>([label])
 		let effectRuns = 0
 		const active = new State(true)
 		const fragment = new BrFragment({
@@ -249,7 +248,7 @@ describe("BrFragment", () => {
 		expect(host.textContent).toBe("Initial")
 
 		// Also verify remove() when still unmounted in DocumentFragment never throws
-		const unmounted = new BrFragment({}, [new BrText("Detached")])
+		const unmounted = new BrFragment({}, ["Detached"])
 		unmounted.element()
 		expect(() => unmounted.remove()).not.toThrow()
 		expect((unmounted.startMarker as unknown as MockComment | undefined)).toBeUndefined()
@@ -264,7 +263,7 @@ describe("BrFragment", () => {
 		// Subscriptions and effect must be stopped
 		active.set(false)
 		label.set("UpdatedWhileRemoved")
-		list.set([new BrText("Reopened")])
+		list.set(["Reopened"])
 		expect(effectRuns).toBe(1)
 		expect(host.children.length).toBe(0)
 

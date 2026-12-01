@@ -1,8 +1,7 @@
-import type { OptionalStateData, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
-import { manageChildren, renderChildren } from "./_utils"
+import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
 
 /** Supported HTML tag name (standard `HTMLElementTagNameMap` keys or custom element tags). */
 export type BrElementTag = keyof HTMLElementTagNameMap | (string & {})
@@ -57,9 +56,6 @@ export type BrElementIdOption =
 	| undefined
 	| _ReadableState<string | undefined>
 
-/** Static or reactive child component list accepted by `BrElement`. */
-export type BrElementChildren = OptionalStateData<StateData<BrComponent<any>>[]>
-
 /**
  * Configuration options for `BrElement`, extending `ComponentArgs` with
  * reactive `id`, `className`, and `attributes` bindings.
@@ -110,20 +106,20 @@ export class BrElement<
 	#tag            : BrElementTagInput<K>
 	#resolvedTag   ?: K
 	#options       ?: BrElementOptions<K>
-	#children      ?: BrElementChildren
+	#children      ?: OptionalComponentChildren
 	#ref           ?: BrElementTarget<K>
 	#ref_children   : BrComponent<any>[] = []
 	#subscribers    : (() => void)[] = []
 	#attrSubscribers = new Map<string, () => void>()
 	#managedAttrs   = new Set<string>()
 	#managedClasses = new Set<string>()
-	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#childSubscribers = new Map<number, () => void>()
 
 	/** Creates an element component for `tag` with optional `options`, `children`, and `defaultKey`. */
 	constructor(
 		tag: BrElementTagInput<K>,
 		options?: BrElementOptions<K>,
-		children?: BrElementChildren,
+		children?: OptionalComponentChildren,
 		defaultKey?: symbol
 	) {
 		super(

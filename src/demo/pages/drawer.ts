@@ -1,18 +1,15 @@
-import type { StateData } from '../../utils/state'
 import type { DemoPage } from '../types'
 import type { BrDrawerSide } from '../../components/drawer'
 import { Close, ViewColumn } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
-import { BrComponent } from '../../components/component'
 import { BrDrawer } from '../../components/drawer'
 import { BrHeading } from '../../components/heading'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground } from '../helpers'
+import { BrElement } from '../../components/element'
 
 const SIDES: { label: string, value: BrDrawerSide }[] = [
 	{ label: 'Left', value: BrDrawer.Side.Left },
@@ -41,7 +38,7 @@ export const drawerPage: DemoPage = {
 			'type BrDrawerSide',
 		],
 		signatures: [
-			'new BrDrawer(options: BrDrawerOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrDrawer(options: BrDrawerOptions, children: OptionalComponentChildren)',
 			'BrDrawer.open(drawer: BrDrawer, options?: BrDrawerOpenOptions): Promise<string>',
 		],
 		extends: "BrElement<'dialog'>",
@@ -53,31 +50,30 @@ export const drawerPage: DemoPage = {
 	example: [
 		"import { BrButton } from './components/button'",
 		"import { BrDrawer } from './components/drawer'",
+		"import { BrElement } from './components/element'",
 		"import { BrHeading } from './components/heading'",
-		"import { BrParagraph } from './components/paragraph'",
-		"import { BrText } from './components/text'",
 		'',
 		'const drawer: BrDrawer = new BrDrawer({',
 		'\tside: BrDrawer.Side.Right,',
 		'\tdismissible: true,',
 		'\theader: [',
-		"\t\tnew BrHeading({ level: BrHeading.Level.H5 }, [new BrText('Settings')]),",
+		"\t\tnew BrHeading({ level: BrHeading.Level.H5 }, ['Settings']),",
 		'\t],',
 		'\tfooter: [',
 		'\t\tnew BrButton({',
 		'\t\t\tvariant: [BrButton.Variant.Outlined],',
 		"\t\t\tevents: { click: () => drawer.close('dismiss') },",
-		"\t\t}, [new BrText('Close')]),",
+		"\t\t}, ['Close']),",
 		'\t],',
 		'}, [',
-		"\tnew BrParagraph({}, [new BrText('Drawer body content.')]),",
+		"\tnew BrElement('p', {}, ['Drawer body content.']),",
 		'])',
 		'',
 		'const openBtn = new BrButton({',
 		'\tevents: {',
 		'\t\tclick: () => BrDrawer.open(drawer),',
 		'\t},',
-		"}, [new BrText('Open Drawer')])",
+		"}, ['Open Drawer'])",
 	].join('\n'),
 	guides: [
 		{
@@ -97,7 +93,7 @@ export const drawerPage: DemoPage = {
 	options: [
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Body components rendered inside the scrollable <section>.',
 		},
 		{
@@ -108,7 +104,7 @@ export const drawerPage: DemoPage = {
 		},
 		{
 			name: 'header / footer',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Optional sticky header and right-aligned footer slot component lists.',
 		},
 		{
@@ -186,37 +182,33 @@ export const drawerPage: DemoPage = {
 			side,
 			dismissible,
 			ariaLabel: 'Example drawer',
-			header: State.computed<StateData<BrComponent<any>>[]>(() => (
-				showHeader.value
-					? [
-						new BrHeading({
-							level: BrHeading.Level.H5,
-						}, [new BrText('Drawer Panel')]),
-						new BrButton({
-							variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
-							events: { click: () => drawer.close('close-button') },
-						}, [new BrIcon(Close)]),
-					]
-					: []
+			header: State.computed(() => (showHeader.value
+				? [
+					new BrHeading({ level: BrHeading.Level.H5 }, ['Drawer Panel']),
+					new BrButton({
+						variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
+						events: { click: () => drawer.close('close-button') },
+					}, [new BrIcon(Close)]),
+				]
+				: ([] as any)
 			)),
-			footer: State.computed<StateData<BrComponent<any>>[]>(() => (
-				showFooter.value
-					? [
-						new BrButton({
-							variant: [BrButton.Variant.Outlined],
-							events: { click: () => drawer.close('dismiss') },
-						}, [new BrText('Dismiss')]),
-						new BrButton({
-							variant: [BrButton.Variant.Filled],
-							events: { click: () => drawer.close('apply') },
-						}, [new BrText('Apply')]),
-					]
-					: []
+			footer: State.computed(() => (showFooter.value
+				? [
+					new BrButton({
+						variant: [BrButton.Variant.Outlined],
+						events: { click: () => drawer.close('dismiss') },
+					}, ['Dismiss']),
+					new BrButton({
+						variant: [BrButton.Variant.Filled],
+						events: { click: () => drawer.close('apply') },
+					}, ['Apply']),
+				]
+				: ([] as any)
 			)),
 		}, [
-			new BrParagraph({}, [
-				new BrText('Inspect edge placement, backdrop dismissal, and sticky slots. '
-					+ 'Resize the window below 48rem to see BrDrawer power the app navigation!'),
+			new BrElement('p', {}, [
+				'Inspect edge placement, backdrop dismissal, and sticky slots. '
+				+ 'Resize the window below 48rem to see BrDrawer power the app navigation!',
 			]),
 		])
 
@@ -227,7 +219,7 @@ export const drawerPage: DemoPage = {
 				name: 'demo-drawer-side',
 				value: s.value,
 				checked,
-			}, [new BrText(s.label)])
+			}, [s.label])
 		})
 
 		return el('div', {
@@ -246,14 +238,14 @@ export const drawerPage: DemoPage = {
 								lastResult.set(result || 'dismissed')
 							},
 						},
-					}, [new BrText('Open Drawer')]),
+					}, ['Open Drawer']),
 				],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`Last result: ${lastResult.value} • side=${side.value}`
 							+ ` • dismissible=${dismissible.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -262,15 +254,15 @@ export const drawerPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-drawer-header',
 							checked: showHeader,
-						}, [new BrText('Show header')]),
+						}, ['Show header']),
 						new BrSwitch({
 							name: 'demo-drawer-footer',
 							checked: showFooter,
-						}, [new BrText('Show footer')]),
+						}, ['Show footer']),
 						new BrSwitch({
 							name: 'demo-drawer-dismissible',
 							checked: dismissible,
-						}, [new BrText('Backdrop & Escape dismissible')]),
+						}, ['Backdrop & Escape dismissible']),
 					]),
 				],
 			}),

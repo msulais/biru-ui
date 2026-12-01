@@ -1,9 +1,10 @@
 import type { OptionalStateData } from "../utils/state"
-import type { BrElementChildren, BrElementOptions } from "./element"
+import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
 import './button.scss'
+import type { OptionalComponentChildren } from "./_utils"
 
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
@@ -41,7 +42,7 @@ export class BrButton extends BrElement<'button'> {
 	/** Creates a button component with `BrButtonOptions` and static or reactive `children`. */
 	constructor(
 		options: BrButtonOptions,
-		children: BrElementChildren
+		children: OptionalComponentChildren
 	) {
 		super('button', options, children, _buttonDefault.key)
 		this.#options = options

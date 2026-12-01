@@ -3,10 +3,9 @@ import { Visibility } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrIf } from '../../components/if'
-import { BrParagraph } from '../../components/paragraph'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { codeTag, controlField, el, playground } from '../helpers'
+import { BrElement } from '../../components/element'
 
 type _DemoUser = {
 	id  : number
@@ -52,18 +51,17 @@ export const ifPage: DemoPage = {
 				+ 'the narrowed State<Truthy<T>> in place.',
 			code: [
 				"import { State } from './utils/state'",
+				"import { BrElement } from './components/element'",
 				"import { BrIf } from './components/if'",
-				"import { BrParagraph } from './components/paragraph'",
-				"import { BrText } from './components/text'",
 				'',
 				'type User = { name: string }',
 				"const user = new State<User | undefined>({ name: 'Alice' })",
 				'',
 				'const greeting = new BrIf(user, {',
-				"\tfallback: () => [new BrParagraph({}, [new BrText('Signed out')])],",
+				"\tfallback: () => [new BrElement('p', {}, ['Signed out'])],",
 				'}, (u) => [',
-				'\tnew BrParagraph({}, [',
-				'\t\tnew BrText(State.computed(() => `Hello, ${u.value.name}`)),',
+				'\tnew BrElement(\'p\', {}, [',
+				'\t\tState.computed(() => `Hello, ${u.value.name}`),',
 				'\t]),',
 				'])',
 				'',
@@ -76,18 +74,17 @@ export const ifPage: DemoPage = {
 				+ 'resolves to a different value (!Object.is(prev, next)).',
 			code: [
 				"import { State } from './utils/state'",
+				"import { BrElement } from './components/element'",
 				"import { BrIf } from './components/if'",
-				"import { BrParagraph } from './components/paragraph'",
-				"import { BrText } from './components/text'",
 				'',
 				'type User = { id: number, name: string }',
 				"const user = new State<User | undefined>({ id: 1, name: 'Alice' })",
 				'',
 				'const profile = new BrIf(user, {',
 				'\tkeyed: true,',
-				"\tfallback: () => [new BrParagraph({}, [new BrText('No user')])],",
+				"\tfallback: () => [new BrElement('p', {}, ['No user'])],",
 				'}, (u) => [',
-				'\tnew BrParagraph({}, [new BrText(`${u.name} (#${u.id})`)]),',
+				'\tnew BrElement(\'p\', {}, [`${u.name} (#${u.id})`]),',
 				'])',
 				'',
 				'document.body.append(profile.element())',
@@ -164,7 +161,7 @@ export const ifPage: DemoPage = {
 		)
 
 		const renderFallback = () => [
-			new BrParagraph({}, [new BrText('Signed out (fallback branch active).')]),
+			new BrElement('p', {}, ['Signed out (fallback branch active).']),
 		]
 
 		const conditionalPreview = new BrIf(keyedMode, {
@@ -210,7 +207,7 @@ export const ifPage: DemoPage = {
 				events: {
 					click: () => user.set(choice.value),
 				},
-			}, [new BrText(choice.label)])
+			}, [choice.label])
 		))
 
 		return el('div', {
@@ -219,11 +216,11 @@ export const ifPage: DemoPage = {
 			playground({
 				preview: [conditionalPreview],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`user=${user.value ? `${user.value.name} (${user.value.role})` : 'undefined'}`
 							+ ` • keyed=${keyedMode.value} • mounts=${mountCount.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -232,7 +229,7 @@ export const ifPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-if-keyed',
 							checked: keyedMode,
-						}, [new BrText('Keyed remount')]),
+						}, ['Keyed remount']),
 					]),
 				],
 			}),

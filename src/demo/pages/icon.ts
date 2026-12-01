@@ -24,11 +24,10 @@ import { Colors } from '../../enums/css-variables'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
 import { BrSlider } from '../../components/slider'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { codeTag, controlField, el, playground, sectionBlock } from '../helpers'
+import { BrElement } from '../../components/element'
 
 type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 
@@ -163,7 +162,7 @@ export const iconPage: DemoPage = {
 				},
 			}, [
 				new BrIcon(sample.path),
-				new BrText(sample.name),
+				sample.name,
 			])
 		))
 
@@ -180,10 +179,10 @@ export const iconPage: DemoPage = {
 					]),
 				],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`Icon: ${selected.value.name} • Size: ${sizeRem.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -201,7 +200,7 @@ export const iconPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-icon-accent',
 							checked: useAccent,
-						}, [new BrText('Accent fill')]),
+						}, ['Accent fill']),
 					]),
 				],
 			}),

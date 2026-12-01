@@ -1,11 +1,11 @@
 import type { OptionalStateData } from "../utils/state"
-import type { BrElementChildren, BrElementOptions } from "./element"
+import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
-import { afterAnimations, manageChildren, renderChildren } from "./_utils"
+import { afterAnimations, manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
 import './drawer.scss'
 
 type _Role = (typeof BrDrawer.Role)[keyof typeof BrDrawer.Role]
@@ -38,8 +38,8 @@ export type BrDrawerOptions = BrElementOptions<'dialog'> & {
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
-	header         ?: BrElementChildren
-	footer         ?: BrElementChildren
+	header         ?: OptionalComponentChildren
+	footer         ?: OptionalComponentChildren
 	parts          ?: BrDrawerParts
 }
 
@@ -72,14 +72,14 @@ export class BrDrawer extends BrElement<'dialog'> {
 	#ref_footer_comp      ?: BrElement<'footer'>
 	#options               : BrDrawerOptions
 	#resolvedOptions      ?: BrDrawerOptions
-	#children              : BrElementChildren
+	#children              : OptionalComponentChildren
 	#ref_header            : BrComponent<any>[] = []
 	#ref_children          : BrComponent<any>[] = []
 	#ref_footer            : BrComponent<any>[] = []
 	#subscribers           : (() => void)[] = []
-	#headerChildSubscribers = new Map<State<BrComponent<any>>, () => void>()
-	#childSubscribers       = new Map<State<BrComponent<any>>, () => void>()
-	#footerChildSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#headerChildSubscribers = new Map<number, () => void>()
+	#childSubscribers       = new Map<number, () => void>()
+	#footerChildSubscribers = new Map<number, () => void>()
 	#wantOpen              = false
 	#autoMounted           = false
 	#openToken             = 0
@@ -88,7 +88,7 @@ export class BrDrawer extends BrElement<'dialog'> {
 	#pointerDownInside     = false
 
 	/** Creates a slide-over drawer component with `BrDrawerOptions` and `children`. */
-	constructor(options: BrDrawerOptions, children: BrElementChildren) {
+	constructor(options: BrDrawerOptions, children: OptionalComponentChildren) {
 		super('dialog', options, undefined, _drawerDefault.key)
 		this.#options = options
 		this.#children = children

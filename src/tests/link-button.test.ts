@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest"
-import type { StateData } from "../utils/state"
+import type { ComponentChildren } from "../components/_utils"
 import type { MockElement, MockTextNode } from "./_mock-dom"
 import "./_mock-dom"
 import { BrComponent } from "../components/component"
-import { BrText } from "../components/text"
 import { BrButton } from "../components/button"
 import { BrLink } from "../components/link"
 import { BrLinkButton } from "../components/link-button"
@@ -20,7 +19,7 @@ describe("BrLinkButton", () => {
 	})
 
 	it("renders anchor element with class br:button and child components", () => {
-		const btn = new BrLinkButton({}, [new BrText("Continue")])
+		const btn = new BrLinkButton({}, ["Continue"])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("A")
@@ -43,7 +42,7 @@ describe("BrLinkButton", () => {
 			variant: [BrLinkButton.Variant.Filled, BrLinkButton.Variant.Colored],
 			size: BrLinkButton.Size.Large,
 			disabled: true,
-		}, [new BrText("Download")])
+		}, ["Download"])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.getAttribute("aria-disabled")).toBe("true")
@@ -75,7 +74,7 @@ describe("BrLinkButton", () => {
 			rel,
 			download,
 			disabled,
-		}, [new BrText("Pricing")])
+		}, ["Pricing"])
 		const el = btn.element() as unknown as MockElement
 
 		expect(el.getAttribute("br:variant")).toBe("tonal")
@@ -121,7 +120,7 @@ describe("BrLinkButton", () => {
 
 	it("updates reactive children and cleans up subscriptions on remove()", () => {
 		const label = new State("Go")
-		const list = new State<StateData<BrComponent<any>>[]>([new BrText(label)])
+		const list = new State<ComponentChildren>([label])
 		const href = new State<string | undefined>("/go")
 
 		const btn = new BrLinkButton({ href }, list)
@@ -133,7 +132,7 @@ describe("BrLinkButton", () => {
 		label.set("Go now")
 		expect(firstNode.nodeValue).toBe("Go now")
 
-		const nextChild = new BrText("Next")
+		const nextChild = new BrComponent(() => document.createTextNode("Next"))
 		let nextRemoved = false
 		nextChild.onRemove(() => {
 			nextRemoved = true
@@ -147,7 +146,7 @@ describe("BrLinkButton", () => {
 		expect(el.children.length).toBe(0)
 
 		href.set("/after-remove")
-		list.set([new BrText("Stale")])
+		list.set(["Stale"])
 		expect(el.getAttribute("href")).toBe("/go")
 		expect(el.children.length).toBe(0)
 	})
@@ -159,7 +158,7 @@ describe("BrLinkButton", () => {
 			router,
 			href: "/pricing",
 			disabled,
-		}, [new BrText("Pricing")])
+		}, ["Pricing"])
 		const el = cta.element() as unknown as MockElement
 
 		expect(el.getAttribute("href")).toBe("/pricing")

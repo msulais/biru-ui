@@ -5,8 +5,6 @@ import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
-import { BrText } from '../../components/text'
 import { controlField, el, playground } from '../helpers'
 
 /** Documentation and interactive quick-start page for Biru UI setup and architecture. */
@@ -50,7 +48,6 @@ export const gettingStartedPage: DemoPage = {
 				"import './styles/global.scss'",
 				"import { State } from './utils/state'",
 				"import { BrButton } from './components/button'",
-				"import { BrText } from './components/text'",
 				'',
 				'function main(): void {',
 				"\tconst root = document.querySelector('#app') ?? document.body",
@@ -66,7 +63,7 @@ export const gettingStartedPage: DemoPage = {
 				'\t\tevents: {',
 				'\t\t\tclick: () => count.set(v => v + 1),',
 				'\t\t},',
-				'\t}, [new BrText(label)])',
+				'\t}, [label])',
 				'',
 				'\troot.append(btn.element())',
 				'}',
@@ -213,7 +210,7 @@ export const gettingStartedPage: DemoPage = {
 			},
 		}, [
 			new BrIcon(Add),
-			new BrText(label),
+			label,
 		])
 
 		const badge = new BrElement('span', {
@@ -222,7 +219,7 @@ export const gettingStartedPage: DemoPage = {
 				'font-size': FontSizes.M,
 				'font-weight': '600',
 			},
-		}, [new BrText(State.computed(() => `count=${count.value}`))])
+		}, [State.computed(() => `count=${count.value}`)])
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
@@ -230,11 +227,11 @@ export const gettingStartedPage: DemoPage = {
 			playground({
 				preview: [counterBtn, badge],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`count=${count.value} • derived font-size=${fontSize.value} `
 							+ '(only the text node and inline font-size property update)'
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -242,15 +239,15 @@ export const gettingStartedPage: DemoPage = {
 						new BrButton({
 							variant: [BrButton.Variant.Tonal],
 							events: { click: () => count.set(v => v + 1) },
-						}, [new BrIcon(Add), new BrText('Increment')]),
+						}, [new BrIcon(Add), 'Increment']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => count.set(v => Math.max(0, v - 1)) },
-						}, [new BrText('Decrement')]),
+						}, ['Decrement']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => count.set(0) },
-						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
+						}, [new BrIcon(RestartAlt), 'Reset']),
 					]),
 				],
 			}),

@@ -1,12 +1,12 @@
 import type { OptionalStateData } from "../utils/state"
 import type { BrRouterLinkBinding } from "../router/link"
-import type { BrElementChildren } from "./element"
 import type { BrLinkOptions } from "./link"
 import { State } from "../utils/state"
 import { bindRouterLink } from "../router/link"
 import { BrButton } from "./button"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
+import type { OptionalComponentChildren } from "./_utils"
 
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
@@ -55,7 +55,7 @@ export class BrLinkButton extends BrElement<'a'> {
 	/** Creates a button-styled anchor component with `BrLinkButtonOptions` and `children`. */
 	constructor(
 		options: BrLinkButtonOptions,
-		children: BrElementChildren
+		children: OptionalComponentChildren
 	) {
 		super('a', options, children, _linkButtonDefault.key)
 		this.#options = options

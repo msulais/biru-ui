@@ -1,12 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import type { StateData } from "../utils/state"
+import type { ComponentChildren } from "../components/_utils"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { Check } from "../enums/icons.enum"
 import { BrComponent } from "../components/component"
 import { BrElement } from "../components/element"
 import { BrIcon } from "../components/icon"
-import { BrText } from "../components/text"
 import { BrCheckBox } from "../components/checkbox"
 import { State } from "../utils/state"
 
@@ -57,8 +56,12 @@ describe("BrCheckBox", () => {
 
 	it("renders static and reactive label children without detaching input or box", () => {
 		const text = new State("Subscribe")
-		const child1 = new BrText(text)
-		const children = new State<StateData<BrComponent<any>>[] | undefined>([child1])
+		const child1 = new BrComponent(() => document.createTextNode(text.value), {
+			effect: (ref) => {
+				ref.nodeValue = text.value
+			},
+		})
+		const children = new State<ComponentChildren | undefined>([child1])
 		const cb = new BrCheckBox({}, children)
 		const el = cb.element() as unknown as MockElement
 
@@ -78,7 +81,7 @@ describe("BrCheckBox", () => {
 		child1.onRemove(() => {
 			removed = true
 		})
-		children.set([new BrText("Accept terms")])
+		children.set(["Accept terms"])
 		expect(removed).toBe(true)
 		expect(el.children[0]).toBe(input)
 		expect(el.children[1]).toBe(box)
@@ -91,7 +94,7 @@ describe("BrCheckBox", () => {
 		expect(el.children[0]).toBe(input)
 		expect(el.children[1]).toBe(box)
 
-		children.set([new BrText("Restored")])
+		children.set(["Restored"])
 		expect(el.children.length).toBe(3)
 		expect(el.children[0]).toBe(input)
 		expect(el.children[1]).toBe(box)
@@ -124,7 +127,7 @@ describe("BrCheckBox", () => {
 			ariaLabelledBy,
 			ariaDescribedBy,
 			ariaInvalid,
-		}, [new BrText("Agree")])
+		}, ["Agree"])
 		const el = cb.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -176,7 +179,7 @@ describe("BrCheckBox", () => {
 			checked,
 			indeterminate,
 			disabled,
-		}, [new BrText("Select all")])
+		}, ["Select all"])
 		const el = cb.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -203,7 +206,7 @@ describe("BrCheckBox", () => {
 			checked: false,
 			indeterminate: false,
 			disabled: unmanagedDisabled,
-		}, [new BrText("Unmanaged")])
+		}, ["Unmanaged"])
 		const unmanagedEl = unmanaged.element() as unknown as MockElement
 		const unmanagedInput = unmanagedEl.children[0] as MockElement
 		unmanagedInput.checked = true
@@ -263,7 +266,7 @@ describe("BrCheckBox", () => {
 					receivedCurrentTarget = ev.currentTarget
 				},
 			},
-		}, [new BrText("Notify")])
+		}, ["Notify"])
 		const el = cb.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -281,7 +284,10 @@ describe("BrCheckBox", () => {
 		const disabled = new State(false)
 		let childRemoved = false
 
-		const textComp = new BrText(label, {
+		const textComp = new BrComponent(() => document.createTextNode(label.value), {
+			effect: (ref) => {
+				ref.nodeValue = label.value
+			},
 			onRemove: () => {
 				childRemoved = true
 			},
@@ -340,7 +346,7 @@ describe("BrCheckBox", () => {
 			attributes: {
 				"data-state": rootAttr,
 			},
-		}, [new BrText("Terms")])
+		}, ["Terms"])
 
 		expect(cb).toBeInstanceOf(BrElement)
 
@@ -369,7 +375,7 @@ describe("BrCheckBox", () => {
 		const checked = new State(false)
 		const inputClass = new State<string | undefined>("input-a")
 		const contentColor = new State("blue")
-		const contentChildren = new State<StateData<BrComponent<any>>[]>([new BrText("Label")])
+		const contentChildren = new State<ComponentChildren>(["Label"])
 		const log: string[] = []
 
 		const cb = new BrCheckBox({
@@ -443,7 +449,7 @@ describe("BrCheckBox", () => {
 		expect(el.children.length).toBe(2)
 		expect(log).toContain("content:remove")
 
-		contentChildren.set([new BrText("Restored")])
+		contentChildren.set(["Restored"])
 		const restoredContent = el.children[2] as MockElement
 		expect(restoredContent.classList.contains("custom-content")).toBe(true)
 		expect(restoredContent.style.getPropertyValue("color")).toBe("green")

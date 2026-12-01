@@ -1,10 +1,10 @@
 import type { OptionalStateData } from "../utils/state"
-import type { BrElementChildren, BrElementOptions } from "./element"
+import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
-import { manageChildren, renderChildren } from "./_utils"
+import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
 import './switch.scss'
 
 /** Internal descendant element options accepted by `BrSwitchOptions.parts`. */
@@ -56,14 +56,14 @@ export class BrSwitch extends BrElement<'label'> {
 	#ref_content_el  ?: BrElement<'span'>
 	#options          : BrSwitchOptions
 	#resolvedOptions ?: BrSwitchOptions
-	#children        ?: BrElementChildren
+	#children        ?: OptionalComponentChildren
 	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
-	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#childSubscribers = new Map<number, () => void>()
 	#pendingChecked  ?: boolean
 
 	/** Creates a switch component with `BrSwitchOptions` and optional label `children`. */
-	constructor(options: BrSwitchOptions, children?: BrElementChildren) {
+	constructor(options: BrSwitchOptions, children?: OptionalComponentChildren) {
 		// Strip `id` so `<label>` does not duplicate the inner `<input>` id attribute
 		const { id: _id, ...labelOptions } = options
 		super('label', labelOptions, undefined, _switchDefault.key)

@@ -1,16 +1,14 @@
-import type { StateData } from '../../utils/state'
 import type { DemoPage } from '../types'
 import { AccountBalance, AddCircle } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrCheckBox } from '../../components/checkbox'
-import { BrComponent } from '../../components/component'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
+import type { ComponentChildren } from '../../components/_utils'
+import { BrElement } from '../../components/element'
 
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
@@ -44,7 +42,7 @@ export const buttonPage: DemoPage = {
 		importFrom: './components/button',
 		exports: ['BrButton', 'type BrButtonOptions', 'type BrButtonDefaultOptions'],
 		signatures: [
-			'new BrButton(options: BrButtonOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrButton(options: BrButtonOptions, children: OptionalComponentChildren)',
 			'new BrButton.Default(defaults: BrButtonDefaultOptions, options: BrDefaultProviderOptions, children?: BrDefaultChildren)',
 		],
 		extends: "BrElement<'button'>",
@@ -58,7 +56,6 @@ export const buttonPage: DemoPage = {
 		"import { State } from './utils/state'",
 		"import { BrButton } from './components/button'",
 		"import { BrIcon } from './components/icon'",
-		"import { BrText } from './components/text'",
 		'',
 		'const count = new State(0)',
 		'const disabled = new State(false)',
@@ -72,7 +69,7 @@ export const buttonPage: DemoPage = {
 		'\t},',
 		'}, [',
 		'\tnew BrIcon(AddCircle),',
-		'\tnew BrText(State.computed(() => `Save (${count.value})`)),',
+		'\tState.computed(() => `Save (${count.value})`),',
 		'])',
 		'',
 		'document.body.append(saveBtn.element())',
@@ -94,7 +91,7 @@ export const buttonPage: DemoPage = {
 	options: [
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Static or reactive list of child components (icons, text, reactive slots).',
 		},
 		{
@@ -183,13 +180,13 @@ export const buttonPage: DemoPage = {
 		))
 
 		const labelText = State.computed(() => `Action (${count.value})`)
-		const previewChildren = State.computed<StateData<BrComponent<any>>[]>(() => {
-			const items: BrComponent<any>[] = []
+		const previewChildren = State.computed(() => {
+			const items: ComponentChildren = []
 			if (withIcon.value) {
 				items.push(new BrIcon(AccountBalance))
 			}
 			if (withLabel.value) {
-				items.push(new BrText(labelText))
+				items.push(labelText)
 			}
 			return items
 		})
@@ -208,7 +205,7 @@ export const buttonPage: DemoPage = {
 			new BrCheckBox({
 				name: `demo-btn-var-${v.value}`,
 				checked: variantStates.get(v.value),
-			}, [new BrText(v.label)])
+			}, [v.label])
 		))
 
 		const sizeRadios = SIZES.map(s => {
@@ -218,7 +215,7 @@ export const buttonPage: DemoPage = {
 				name: 'demo-button-size',
 				value: s.value,
 				checked,
-			}, [new BrText(s.label)])
+			}, [s.label])
 		})
 
 		const matrixButtons = VARIANTS.map(v => (
@@ -233,7 +230,7 @@ export const buttonPage: DemoPage = {
 					variant: [v.value],
 				}, [
 					new BrIcon(AccountBalance),
-					new BrText(v.label),
+					v.label,
 				])
 		))
 
@@ -243,11 +240,11 @@ export const buttonPage: DemoPage = {
 			playground({
 				preview: [previewBtn],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`Variants: [${activeVariants.value.join(', ') || 'none'}] • `
 							+ `Size: ${activeSize.value} • Clicks: ${count.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -257,15 +254,15 @@ export const buttonPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-btn-icon',
 							checked: withIcon,
-						}, [new BrText('Leading icon')]),
+						}, ['Leading icon']),
 						new BrSwitch({
 							name: 'demo-btn-label',
 							checked: withLabel,
-						}, [new BrText('Show label')]),
+						}, ['Show label']),
 						new BrSwitch({
 							name: 'demo-btn-disabled',
 							checked: disabled,
-						}, [new BrText('Disabled')]),
+						}, ['Disabled']),
 					]),
 				],
 			}),

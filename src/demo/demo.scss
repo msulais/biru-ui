@@ -200,7 +200,7 @@ header[data-demo="page-header"] {
 	gap: 0.5rem;
 	padding-bottom: 1rem;
 
-	& > .br\:paragraph {
+	& > p {
 		color: rgba(var(--g-color-on-surface), 0.8);
 		line-height: 1.5;
 	}
@@ -245,7 +245,7 @@ section[data-demo="playground"] {
 	border-top: 1px solid rgba(var(--g-color-on-surface), 0.12);
 	padding: 0.75rem 1rem;
 
-	& > .br\:paragraph {
+	& > p {
 		color: rgba(var(--g-color-on-surface), 0.75);
 		font-family: var(--g-font-family-monospace);
 		font-size: var(--g-font-size-s);
@@ -286,7 +286,7 @@ section[data-demo="section"] {
 	flex-direction: column;
 	gap: 0.75rem;
 
-	& > .br\:paragraph {
+	& > p {
 		color: rgba(var(--g-color-on-surface), 0.75);
 		line-height: 1.5;
 	}
@@ -468,7 +468,7 @@ article[data-demo="overview-card"] {
 	gap: 0.75rem;
 	padding: 1rem;
 
-	& > .br\:paragraph {
+	& > p {
 		color: rgba(var(--g-color-on-surface), 0.78);
 		flex: 1 1 auto;
 		font-size: var(--g-font-size-xs);
@@ -574,7 +574,7 @@ article[data-demo="overview-card"] {
 	padding: 1rem;
 	text-align: center;
 
-	& > .br\:paragraph {
+	& > p {
 		color: rgba(var(--g-color-on-surface), 0.75);
 		font-size: var(--g-font-size-xs);
 	}
@@ -738,7 +738,7 @@ aside[data-demo="callout"] {
 		}
 	}
 
-	& > .br\:paragraph {
+	& > p {
 		color: rgba(var(--g-color-on-surface), 0.85);
 		font-size: var(--g-font-size-xs);
 		line-height: 1.5;
@@ -807,7 +807,7 @@ ul[data-demo="doc-list"] {
 	flex-direction: column;
 	gap: 0.5rem;
 
-	& > .br\:paragraph {
+	& > p {
 		color: rgba(var(--g-color-on-surface), 0.75);
 		font-size: var(--g-font-size-xs);
 		line-height: 1.4;

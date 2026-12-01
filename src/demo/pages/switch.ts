@@ -2,10 +2,9 @@ import type { DemoPage } from '../types'
 import { Settings } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
-import { BrParagraph } from '../../components/paragraph'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
+import { BrElement } from '../../components/element'
 
 /** Demo page definition for `BrSwitch`. */
 export const switchPage: DemoPage = {
@@ -21,7 +20,7 @@ export const switchPage: DemoPage = {
 		importFrom: './components/switch',
 		exports: ['BrSwitch', 'type BrSwitchOptions', 'type BrSwitchParts'],
 		signatures: [
-			'new BrSwitch(options: BrSwitchOptions, children?: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrSwitch(options: BrSwitchOptions, children?: OptionalComponentChildren)',
 		],
 		extends: "BrElement<'label'>",
 		extendsPageId: 'element',
@@ -32,7 +31,6 @@ export const switchPage: DemoPage = {
 	example: [
 		"import { State } from './utils/state'",
 		"import { BrSwitch } from './components/switch'",
-		"import { BrText } from './components/text'",
 		'',
 		'const notifications = new State(true)',
 		'const disabled = new State(false)',
@@ -41,7 +39,7 @@ export const switchPage: DemoPage = {
 		"\tname: 'notifications',",
 		'\tchecked: notifications,',
 		'\tdisabled,',
-		"}, [new BrText('Enable notifications')])",
+		"}, ['Enable notifications'])",
 		'',
 		'document.body.append(notifySwitch.element())',
 		'// Imperative toggle: notifySwitch.toggle()',
@@ -62,7 +60,7 @@ export const switchPage: DemoPage = {
 	options: [
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Optional trailing label components rendered inside a <span>.',
 		},
 		{
@@ -138,7 +136,7 @@ export const switchPage: DemoPage = {
 			checked: enabled,
 			disabled,
 			ariaInvalid: invalid,
-		}, [new BrText('Enable notifications')])
+		}, ['Enable notifications'])
 
 		const autoSave = new State(true)
 		const telemetry = new State(false)
@@ -150,11 +148,11 @@ export const switchPage: DemoPage = {
 			playground({
 				preview: [mainSwitch],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`checked=${enabled.value} • disabled=${disabled.value}`
 							+ ` • invalid=${invalid.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -162,17 +160,17 @@ export const switchPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-sw-disabled',
 							checked: disabled,
-						}, [new BrText('Disabled')]),
+						}, ['Disabled']),
 						new BrSwitch({
 							name: 'demo-sw-invalid',
 							checked: invalid,
-						}, [new BrText('Invalid (error)')]),
+						}, ['Invalid (error)']),
 					]),
 					controlField('Imperative API', [
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => mainSwitch.toggle() },
-						}, [new BrText('mainSwitch.toggle()')]),
+						}, ['mainSwitch.toggle()']),
 					]),
 				],
 			}),
@@ -183,15 +181,15 @@ export const switchPage: DemoPage = {
 					new BrSwitch({
 						name: 'demo-pref-autosave',
 						checked: autoSave,
-					}, [new BrText('Auto-save changes')]),
+					}, ['Auto-save changes']),
 					new BrSwitch({
 						name: 'demo-pref-telemetry',
 						checked: telemetry,
-					}, [new BrText('Share anonymous metrics')]),
+					}, ['Share anonymous metrics']),
 					new BrSwitch({
 						name: 'demo-pref-compact',
 						checked: compact,
-					}, [new BrText('Compact density')]),
+					}, ['Compact density']),
 				]),
 			]),
 		])

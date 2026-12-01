@@ -3,10 +3,9 @@ import { CheckBox } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrCheckBox } from '../../components/checkbox'
-import { BrParagraph } from '../../components/paragraph'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
+import { BrElement } from '../../components/element'
 
 /** Demo page definition for `BrCheckBox`. */
 export const checkboxPage: DemoPage = {
@@ -33,7 +32,6 @@ export const checkboxPage: DemoPage = {
 	example: [
 		"import { State } from './utils/state'",
 		"import { BrCheckBox } from './components/checkbox'",
-		"import { BrText } from './components/text'",
 		'',
 		'const checked = new State(false)',
 		'const indeterminate = new State(true)',
@@ -45,7 +43,7 @@ export const checkboxPage: DemoPage = {
 		'\tchecked,',
 		'\tindeterminate,',
 		'\tariaInvalid: hasError,',
-		"}, [new BrText('Accept terms')])",
+		"}, ['Accept terms'])",
 		'',
 		'document.body.append(acceptBox.element())',
 		'// Imperative toggle: acceptBox.toggle()',
@@ -67,7 +65,7 @@ export const checkboxPage: DemoPage = {
 	options: [
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Optional trailing label components rendered inside a <span>.',
 		},
 		{
@@ -153,7 +151,7 @@ export const checkboxPage: DemoPage = {
 			indeterminate,
 			disabled,
 			ariaInvalid: invalid,
-		}, [new BrText('Accept terms & conditions')])
+		}, ['Accept terms & conditions'])
 
 		const itemA = new State(true)
 		const itemB = new State(false)
@@ -195,22 +193,22 @@ export const checkboxPage: DemoPage = {
 				name: 'demo-group-all',
 				checked: parentChecked,
 				indeterminate: parentIndet,
-			}, [new BrText('Select all notifications')]),
+			}, ['Select all notifications']),
 			el('div', {
 				attrs: { 'data-demo': 'nested-list' },
 			}, [
 				new BrCheckBox({
 					name: 'demo-group-email',
 					checked: itemA,
-				}, [new BrText('Email digests')]),
+				}, ['Email digests']),
 				new BrCheckBox({
 					name: 'demo-group-release',
 					checked: itemB,
-				}, [new BrText('Release alerts')]),
+				}, ['Release alerts']),
 				new BrCheckBox({
 					name: 'demo-group-security',
 					checked: itemC,
-				}, [new BrText('Security notices')]),
+				}, ['Security notices']),
 			]),
 		])
 
@@ -220,11 +218,11 @@ export const checkboxPage: DemoPage = {
 			playground({
 				preview: [mainBox],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`checked=${checked.value} • indeterminate=${indeterminate.value}`
 							+ ` • invalid=${invalid.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -232,21 +230,21 @@ export const checkboxPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-cb-indet',
 							checked: indeterminate,
-						}, [new BrText('Indeterminate')]),
+						}, ['Indeterminate']),
 						new BrSwitch({
 							name: 'demo-cb-disabled',
 							checked: disabled,
-						}, [new BrText('Disabled')]),
+						}, ['Disabled']),
 						new BrSwitch({
 							name: 'demo-cb-invalid',
 							checked: invalid,
-						}, [new BrText('Invalid (error)')]),
+						}, ['Invalid (error)']),
 					]),
 					controlField('Imperative API', [
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => mainBox.toggle() },
-						}, [new BrText('mainBox.toggle()')]),
+						}, ['mainBox.toggle()']),
 					]),
 				],
 			}),

@@ -1,11 +1,12 @@
 import type { OptionalStateData } from "../utils/state"
 import type { BrLinkRouterOptions, BrRouterLinkBinding } from "../router/link"
-import type { BrElementChildren, BrElementOptions } from "./element"
+import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { bindRouterLink } from "../router/link"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
 import './link.scss'
+import type { OptionalComponentChildren } from "./_utils"
 
 type _Target = (typeof BrLink.Target)[keyof typeof BrLink.Target] | (string & {})
 
@@ -43,7 +44,7 @@ export class BrLink extends BrElement<'a'> {
 	/** Creates an anchor component with `BrLinkOptions` and `children`. */
 	constructor(
 		options: BrLinkOptions,
-		children: BrElementChildren
+		children: OptionalComponentChildren
 	) {
 		super('a', options, children, _linkDefault.key)
 		this.#options = options

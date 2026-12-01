@@ -3,12 +3,11 @@ import type { BrSliderStep } from '../../components/slider'
 import { SwapVert } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSlider } from '../../components/slider'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground } from '../helpers'
+import { BrElement } from '../../components/element'
 
 const STEP_OPTIONS: { label: string, value: BrSliderStep }[] = [
 	{ label: '1', value: 1 },
@@ -174,7 +173,7 @@ export const sliderPage: DemoPage = {
 				name: 'demo-slider-step',
 				value: String(opt.value),
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		return el('div', {
@@ -183,14 +182,14 @@ export const sliderPage: DemoPage = {
 			playground({
 				preview: [slider],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => {
+					new BrElement('p', {}, [
+						State.computed(() => {
 							const pct = Math.round((volume.value / 100) * 100)
 							const formatted = step.value === 'any'
 								? volume.value.toFixed(1)
 								: String(volume.value)
 							return `Value: ${formatted} • Progress: ${pct}% • Step: ${step.value}`
-						})),
+						}),
 					]),
 				],
 				controls: [
@@ -199,21 +198,21 @@ export const sliderPage: DemoPage = {
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => slider.stepDown() },
-						}, [new BrText('stepDown()')]),
+						}, ['stepDown()']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => slider.stepUp() },
-						}, [new BrText('stepUp()')]),
+						}, ['stepUp()']),
 					]),
 					controlField('Flags', [
 						new BrSwitch({
 							name: 'demo-slider-disabled',
 							checked: disabled,
-						}, [new BrText('Disabled')]),
+						}, ['Disabled']),
 						new BrSwitch({
 							name: 'demo-slider-invalid',
 							checked: invalid,
-						}, [new BrText('Invalid (error)')]),
+						}, ['Invalid (error)']),
 					]),
 				],
 			}),

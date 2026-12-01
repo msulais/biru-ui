@@ -1,19 +1,131 @@
-import { State, type OptionalStateData, type StateData } from "../utils/state"
+import { State } from "../utils/state"
 import {
+	BrComponent,
 	currentDefaultsMap,
 	withDefaultsMap,
-	type BrComponent,
+	type DefaultsMap,
 } from "./component"
+
+/** Covariant read-only view of `State<T>` for child and slot inputs. */
+export type ReadableState<T> = Pick<State<T>, 'value' | 'subscribe'>
+
+/** Primitive text value rendered as a DOM `Text` node. */
+export type ComponentTextChild = string | number
+
+/** Non-reactive child value accepted directly or inside a reactive `State` child slot. */
+export type ComponentChildValue = BrComponent<any> | ComponentTextChild
+
+/** Single static or reactive child accepted by container and control-flow components. */
+export type ComponentChild =
+	| ComponentChildValue
+	| ReadableState<ComponentChildValue>
+
+/** Static list of children accepted by components. */
+export type ComponentChildren = ComponentChild[]
+
+/** Optional static or reactive child list accepted by components. */
+export type OptionalComponentChildren =
+	| readonly ComponentChild[]
+	| undefined
+	| ReadableState<readonly ComponentChild[] | undefined>
+
+function _isState<T>(value: unknown): value is ReadableState<T> {
+	return value instanceof State
+}
+
+type _TextComponentHandle = {
+	component: BrComponent<Text>
+	setText  : (text: string) => void
+}
+
+function _createTextComponent(getInitialText: () => string): _TextComponentHandle {
+	let textRef: Text | undefined
+	const component = new BrComponent(() => document.createTextNode(getInitialText()), {
+		onCreate: (ref) => {
+			textRef = ref
+		},
+		onRemove: () => {
+			textRef = undefined
+		},
+	})
+	return {
+		component,
+		setText: (text) => {
+			if (textRef) {
+				textRef.nodeValue = text
+			}
+		},
+	}
+}
+
+/**
+ * Normalizes a static or reactive `ComponentChild` into `refs[index]`.
+ * Reactive primitive text states update their `Text` node in place without
+ * invoking `onUpdate`; transitions to or from a `BrComponent` trigger `onUpdate`.
+ */
+export function mountChildSlot(
+	child: ComponentChild,
+	refs: BrComponent<any>[],
+	index: number,
+	capturedDefaults: DefaultsMap,
+	onUpdate: () => unknown
+): (() => void) | undefined {
+	if (child instanceof State) {
+		let activeText: _TextComponentHandle | undefined
+		let currentText = ''
+		const sb = child.subscribe(next => {
+			if (next instanceof BrComponent) {
+				refs[index]?.remove()
+				activeText = undefined
+				refs[index] = next
+				withDefaultsMap(capturedDefaults, () => onUpdate())
+				return
+			}
+
+			currentText = String(next)
+			if (activeText) {
+				activeText.setText(currentText)
+				return
+			}
+
+			refs[index]?.remove()
+			activeText = _createTextComponent(() => currentText)
+			refs[index] = activeText.component
+			withDefaultsMap(capturedDefaults, () => onUpdate())
+		})
+
+		const initial = child.value
+		if (initial instanceof BrComponent) {
+			refs[index] = initial
+		}
+		else {
+			currentText = String(initial)
+			activeText = _createTextComponent(() => currentText)
+			refs[index] = activeText.component
+		}
+
+		return sb
+	}
+
+	if (child instanceof BrComponent) {
+		refs[index] = child
+		return undefined
+	}
+
+	const text = String(child)
+	refs[index] = new BrComponent(() => document.createTextNode(text))
+	return undefined
+}
 
 /**
  * Synchronizes a parent component's child `BrComponent` list and reactive subscriptions
  * with static or `State`-wrapped child arrays, invoking `updateHTMLStructure` on changes.
  */
 export function manageChildren(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	children: OptionalComponentChildren,
 	refs: BrComponent<any>[],
 	subscribers: (() => void)[],
-	childSubscribers: Map<State<BrComponent<any>>, () => void>,
+	childSubscribers: Map<number, () => void>,
 	updateHTMLStructure: () => unknown
 ): void {
 	const capturedDefaults = currentDefaultsMap()
@@ -25,28 +137,25 @@ export function manageChildren(
 		refs.length = 0
 	}
 
-	function updateChildren(nextChildren: StateData<BrComponent<any>>[]): void {
+	function updateChildren(nextChildren: readonly ComponentChild[]): void {
 		clearChildren()
 
 		for (let i = 0; i < nextChildren.length; i++) {
-			const child = nextChildren[i]!
-			if (child instanceof State) {
-				refs.push(child.value)
-				const sb = child.subscribe(v => {
-					refs[i]?.remove()
-					refs[i] = v
-					withDefaultsMap(capturedDefaults, () => updateHTMLStructure())
-				})
-				childSubscribers.get(child)?.()
-				childSubscribers.set(child, sb)
-			}
-			else {
-				refs.push(child)
+			const sb = mountChildSlot(
+				nextChildren[i]!,
+				refs,
+				i,
+				capturedDefaults,
+				updateHTMLStructure
+			)
+			if (sb) {
+				childSubscribers.get(i)?.()
+				childSubscribers.set(i, sb)
 			}
 		}
 	}
 
-	if (children instanceof State) {
+	if (_isState<readonly ComponentChild[] | undefined>(children)) {
 		if (children.value) {
 			updateChildren(children.value)
 		}
@@ -173,11 +282,11 @@ export type SlotGroup = {
 }
 
 /**
- * Mounts a list of static or `State`-wrapped components into a `SlotGroup`,
- * invoking `onSlotChange` whenever any inner reactive `State<BrComponent>` slot updates.
+ * Mounts a list of static or reactive `ComponentChild` entries into a `SlotGroup`,
+ * invoking `onSlotChange` whenever any reactive slot swaps components.
  */
 export function mountSlotGroup(
-	raw: StateData<BrComponent<any>>[],
+	raw: readonly ComponentChild[],
 	onSlotChange: () => void
 ): SlotGroup {
 	const capturedDefaults = currentDefaultsMap()
@@ -185,18 +294,9 @@ export function mountSlotGroup(
 	const subscribers: (() => void)[] = []
 
 	for (let i = 0; i < raw.length; i++) {
-		const slot = raw[i]!
-		if (slot instanceof State) {
-			components.push(slot.value)
-			const sb = slot.subscribe((next) => {
-				components[i]?.remove()
-				components[i] = next
-				withDefaultsMap(capturedDefaults, () => onSlotChange())
-			})
+		const sb = mountChildSlot(raw[i]!, components, i, capturedDefaults, onSlotChange)
+		if (sb) {
 			subscribers.push(sb)
-		}
-		else {
-			components.push(slot)
 		}
 	}
 

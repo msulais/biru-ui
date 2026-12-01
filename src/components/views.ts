@@ -1,9 +1,8 @@
-import type { StateData } from "../utils/state"
 import type { BrViewMatch } from "../router/matcher"
 import type { BrRouter } from "../router/router"
 import type { BrFragmentOptions } from "./fragment"
 import type { BrView, BrViewContext, BrViewFallback } from "./view"
-import type { SlotGroup } from "./_utils"
+import type { ComponentChildren, SlotGroup } from "./_utils"
 import { State } from "../utils/state"
 import { formatUrl, resolveUrl } from "../router/history"
 import { BrRouter as _BrRouter, currentActiveRouter } from "../router/router"
@@ -172,7 +171,7 @@ export class BrViews extends BrComponent<DocumentFragment> {
 		syncRange(this.#start, this.#end, this.#collectActiveNodes())
 	}
 
-	#mountSlot(raw: StateData<BrComponent<any>>[]): SlotGroup {
+	#mountSlot(raw: ComponentChildren): SlotGroup {
 		return mountSlotGroup(raw, () => {
 			if (this.#mounted) {
 				this.#syncDOM()

@@ -8,10 +8,8 @@ import { BrComponent } from '../../components/component'
 import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
 import { BrMultiLineInput } from '../../components/multi-line-input'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANT_OPTIONS: { label: string, value: BrInputVariant }[] = [
@@ -252,7 +250,7 @@ export const multiLineInputPage: DemoPage = {
 		))
 		const trailingSlot = State.computed<BrComponent<any> | undefined>(() => (
 			showTrailing.value
-				? new BrElement('span', {}, [new BrText(State.computed(() => `${value.value.length}`))])
+				? new BrElement('span', {}, [State.computed(() => `${value.value.length}`)])
 				: undefined
 		))
 
@@ -286,7 +284,7 @@ export const multiLineInputPage: DemoPage = {
 				name: 'demo-multiline-variant',
 				value: opt.value,
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		const sizeRadios = SIZE_OPTIONS.map(opt => {
@@ -296,7 +294,7 @@ export const multiLineInputPage: DemoPage = {
 				name: 'demo-multiline-size',
 				value: opt.value,
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		const alignRadios = ALIGN_OPTIONS.map(opt => {
@@ -306,7 +304,7 @@ export const multiLineInputPage: DemoPage = {
 				name: 'demo-multiline-align',
 				value: opt.value,
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		const linesRadios = LINES_OPTIONS.map(opt => {
@@ -316,7 +314,7 @@ export const multiLineInputPage: DemoPage = {
 				name: 'demo-multiline-lines',
 				value: String(opt.value),
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		const minLinesRadios = MIN_LINES_OPTIONS.map(opt => {
@@ -326,7 +324,7 @@ export const multiLineInputPage: DemoPage = {
 				name: 'demo-multiline-min-lines',
 				value: String(opt.value ?? 'none'),
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		const maxLinesRadios = MAX_LINES_OPTIONS.map(opt => {
@@ -336,7 +334,7 @@ export const multiLineInputPage: DemoPage = {
 				name: 'demo-multiline-max-lines',
 				value: String(opt.value ?? 'none'),
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		// Chat Composer Showcase
@@ -386,8 +384,8 @@ export const multiLineInputPage: DemoPage = {
 			playground({
 				preview: [previewTextarea],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => {
+					new BrElement('p', {}, [
+						State.computed(() => {
 							const text = value.value
 							const lineCount = text === '' ? 0 : text.split('\n').length
 							const minStr = minLines.value ?? 'none'
@@ -397,7 +395,7 @@ export const multiLineInputPage: DemoPage = {
 								+ `lines=${lines.value} (min=${minStr}, max=${maxStr}) • `
 								+ `align=${align.value} • autoResize=${autoResize.value}`
 							)
-						})),
+						}),
 					]),
 				],
 				controls: [
@@ -411,36 +409,36 @@ export const multiLineInputPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-multiline-autoresize',
 							checked: autoResize,
-						}, [new BrText('Auto-resize (field-sizing)')]),
+						}, ['Auto-resize (field-sizing)']),
 						new BrSwitch({
 							name: 'demo-multiline-leading',
 							checked: showLeading,
-						}, [new BrText('Leading icon')]),
+						}, ['Leading icon']),
 						new BrSwitch({
 							name: 'demo-multiline-trailing',
 							checked: showTrailing,
-						}, [new BrText('Trailing counter')]),
+						}, ['Trailing counter']),
 						new BrSwitch({
 							name: 'demo-multiline-disabled',
 							checked: disabled,
-						}, [new BrText('Disabled')]),
+						}, ['Disabled']),
 						new BrSwitch({
 							name: 'demo-multiline-readonly',
 							checked: readOnly,
-						}, [new BrText('Read-only')]),
+						}, ['Read-only']),
 						new BrSwitch({
 							name: 'demo-multiline-invalid',
 							checked: invalid,
-						}, [new BrText('Invalid (error)')]),
+						}, ['Invalid (error)']),
 					]),
 				],
 			}),
 			sectionBlock('Chat Composer Example', [
 				composer,
-				new BrParagraph({}, [
-					new BrText(State.computed(() => (
+				new BrElement('p', {}, [
+					State.computed(() => (
 						`Sent: ${sentCount.value} • Last message: "${lastSent.value}"`
-					))),
+					)),
 				]),
 			], 'Single-line auto-growing composer (lines: 1, maxLines: 6) with bottom-aligned action buttons.'),
 		])

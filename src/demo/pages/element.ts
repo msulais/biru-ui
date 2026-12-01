@@ -1,5 +1,4 @@
-import type { StateData } from '../../utils/state'
-import type { BrComponent, StyleRecord } from '../../components/component'
+import type { StyleRecord } from '../../components/component'
 import type { DemoPage } from '../types'
 import { Add, Package2, RestartAlt } from '../../enums/icons.enum'
 import { Colors } from '../../enums/css-variables'
@@ -7,10 +6,9 @@ import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { codeTag, controlField, playground } from '../helpers'
+import type { ComponentChildren } from '../../components/_utils'
 
 /** Documentation and interactive playground for `BrElement`. */
 export const elementPage: DemoPage = {
@@ -55,12 +53,11 @@ export const elementPage: DemoPage = {
 			code: [
 				"import { State } from './utils/state'",
 				"import { BrElement } from './components/element'",
-				"import { BrText } from './components/text'",
 				'',
 				'const active = new State(false)',
 				'const items = new State([',
-				"\tnew BrElement('li', {}, [new BrText('First')]),",
-				"\tnew BrElement('li', {}, [new BrText('Second')]),",
+				"\tnew BrElement('li', {}, ['First']),",
+				"\tnew BrElement('li', {}, ['Second']),",
 				'])',
 				'',
 				"const panel = new BrElement('section', {",
@@ -71,7 +68,7 @@ export const elementPage: DemoPage = {
 				"\t\t'aria-expanded': active,",
 				'\t},',
 				'}, [',
-				"\tnew BrElement('h2', {}, [new BrText('Items')]),",
+				"\tnew BrElement('h2', {}, ['Items']),",
 				"\tnew BrElement('ul', {}, items),",
 				'])',
 			].join('\n'),
@@ -145,8 +142,8 @@ export const elementPage: DemoPage = {
 		},
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
-			description: 'Optional static or reactive child component list mounted via `manageChildren()`.',
+			type: 'OptionalComponentChildren',
+			description: 'Optional static or reactive child list (components, strings, numbers, or State slots) mounted via `manageChildren()`.',
 		},
 	],
 	methods: [
@@ -175,16 +172,16 @@ export const elementPage: DemoPage = {
 			description: 'Detaches the element, removes child components, and unsubscribes all attribute, class, id, style, event, and child listeners.',
 		},
 	],
-	related: ['component', 'fragment', 'text', 'paragraph', 'default'],
+	related: ['component', 'fragment', 'default', 'heading'],
 	render: () => {
 		const highlighted = new State(true)
 		const busy = new State(false)
 		const chipCounter = new State(2)
-		const initialChips = (): StateData<BrComponent<any>>[] => [
+		const initialChips = (): ComponentChildren => [
 			codeTag('Alpha'),
 			codeTag('Beta'),
 		]
-		const chips = new State<StateData<BrComponent<any>>[]>(initialChips())
+		const chips = new State(initialChips())
 
 		const boxClassName = State.computed(() => [
 			'demo-element-card',
@@ -235,12 +232,12 @@ export const elementPage: DemoPage = {
 			playground({
 				preview: [previewBox],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`tag=<${previewBox.tag}> • id=#demo-element-preview • `
 							+ `highlighted=${highlighted.value} • aria-busy=${busy.value} • `
 							+ `children=${chips.value.length}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -248,21 +245,21 @@ export const elementPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-element-highlight',
 							checked: highlighted,
-						}, [new BrText('Highlight class & accent')]),
+						}, ['Highlight class & accent']),
 						new BrSwitch({
 							name: 'demo-element-busy',
 							checked: busy,
-						}, [new BrText('aria-busy attribute')]),
+						}, ['aria-busy attribute']),
 					]),
 					controlField('Reactive Children', [
 						new BrButton({
 							variant: [BrButton.Variant.Filled],
 							events: { click: addChip },
-						}, [new BrIcon(Add), new BrText('Add chip')]),
+						}, [new BrIcon(Add), 'Add chip']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: reset },
-						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
+						}, [new BrIcon(RestartAlt), 'Reset']),
 					]),
 				],
 			}),

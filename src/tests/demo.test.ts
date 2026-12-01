@@ -45,7 +45,7 @@ describe("Biru UI Demo", () => {
 		const pages = createDemoPages(router)
 		const ids = new Set<string>()
 
-		expect(pages.length).toBe(28)
+		expect(pages.length).toBe(26)
 		expect(DEMO_CATEGORIES.length).toBe(8)
 
 		for (const page of pages) {
@@ -531,65 +531,6 @@ describe("Biru UI Demo", () => {
 		}
 	})
 
-	it("updates BrParagraph preview text and opacity from Paragraph demo controls", () => {
-		const app = createDemoApp({ initialPage: "paragraph", syncUrl: false })
-		const shell = app.element() as unknown as MockElement
-		document.body.append(shell as unknown as Node)
-
-		const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")!
-		const stage = findFirst(main, el => el.getAttribute("data-demo") === "stage")!
-		const previewP = findFirst(stage, el => el.classList.contains("br:paragraph"))!
-		const spanEl = findFirst(previewP, el => el.tagName === "SPAN")!
-		const linkEl = findFirst(previewP, el => el.tagName === "A")!
-
-		expect(spanEl.textContent).toBe("Biru UI: ")
-		expect(linkEl.textContent).toBe("Theming tokens")
-		expect(previewP.textContent).toContain("Compose static text")
-
-		const sampleField = findFirst(
-			main,
-			el => el.tagName === "FIELDSET"
-				&& findFirst(el, child => child.tagName === "LEGEND")?.textContent === "Sample Text"
-		)
-		expect(sampleField).toBeDefined()
-
-		const radios = findAll(
-			sampleField!,
-			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-paragraph-text"
-		)
-		expect(radios.length).toBe(2)
-		const defaultRadio = radios[0]!
-		const shortRadio = radios[1]!
-		expect((defaultRadio.parentNode as MockElement).textContent).toBe("Default")
-		expect((shortRadio.parentNode as MockElement).textContent).toBe("Short")
-
-		shortRadio.checked = true
-		defaultRadio.checked = false
-		shortRadio.dispatchEvent({ type: "change" })
-
-		expect(previewP.textContent).toContain(
-			"Only this reactive text updates while the span and link stay intact."
-		)
-		expect(findFirst(previewP, el => el.tagName === "SPAN")).toBe(spanEl)
-		expect(findFirst(previewP, el => el.tagName === "A")).toBe(linkEl)
-
-		const mutedSwitch = findFirst(
-			main,
-			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-paragraph-muted"
-		)!
-		expect(mutedSwitch).toBeDefined()
-
-		mutedSwitch.checked = true
-		mutedSwitch.dispatchEvent({ type: "change" })
-		expect(previewP.style.getPropertyValue("opacity")).toBe("0.65")
-
-		mutedSwitch.checked = false
-		mutedSwitch.dispatchEvent({ type: "change" })
-		expect(previewP.style.getPropertyValue("opacity")).toBe("1")
-
-		app.remove()
-	})
-
 	it("filters sidebar navigation via search input, handles empty results, and focuses on /", () => {
 		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
 		const shell = app.element() as unknown as MockElement
@@ -632,7 +573,7 @@ describe("Biru UI Demo", () => {
 		)!
 		clearEmptyBtn.dispatchEvent({ type: "click" })
 		expect(searchInput.value).toBe("")
-		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(28)
+		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(26)
 
 		app.remove()
 	})

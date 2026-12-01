@@ -15,28 +15,27 @@ Modules in `src/router/`:
 ```ts
 import { State } from '../utils/state'
 import { BrRouter, BrView, BrViews } from '../router'
+import { BrElement } from '../components/element'
 import { BrLink } from '../components/link'
-import { BrParagraph } from '../components/paragraph'
-import { BrText } from '../components/text'
 
 const router = new BrRouter({ mode: BrRouter.Mode.Browser })
 
-const homeLink = new BrLink({ router, href: '/' }, [new BrText('Home')])
-const userLink = new BrLink({ router, href: '/users/42' }, [new BrText('User 42')])
-const helpLink = new BrLink({ router, href: '?help' }, [new BrText('Help')])
+const homeLink = new BrLink({ router, href: '/' }, ['Home'])
+const userLink = new BrLink({ router, href: '/users/42' }, ['User 42'])
+const helpLink = new BrLink({ router, href: '?help' }, ['Help'])
 
 const pages = new BrViews({ router }, [
-	new BrView('/', { title: 'Home' }, [new BrParagraph({}, [new BrText('Home')])]),
+	new BrView('/', { title: 'Home' }, [new BrElement('p', {}, ['Home'])]),
 	new BrView('/users/:id', {}, (ctx) => [
-		new BrParagraph({}, [
-			new BrText(State.computed(() => `User #${ctx.params.value.id}`)),
+		new BrElement('p', {}, [
+			State.computed(() => `User #${ctx.params.value.id}`),
 		]),
 	]),
-	new BrView('*', {}, [new BrParagraph({}, [new BrText('404 Not Found')])]),
+	new BrView('*', {}, [new BrElement('p', {}, ['404 Not Found'])]),
 ])
 
 const helpBanner = new BrView('?help', { router }, [
-	new BrParagraph({}, [new BrText('Help panel open')]),
+	new BrElement('p', {}, ['Help panel open']),
 ])
 
 document.body.append(
@@ -107,10 +106,10 @@ BrRouter.setDefault(new BrRouter({ mode: BrRouter.Mode.Hash }))
 
 // Uses BrRouter.default without passing { router }
 const pages = new BrViews({}, [
-	new BrView('/', {}, [new BrText('Home')]),
+	new BrView('/', {}, ['Home']),
 ])
-const helpBanner = new BrView('?help', {}, [new BrText('Help')])
-const homeLink = new BrLink({ router: true, href: '/' }, [new BrText('Home')])
+const helpBanner = new BrView('?help', {}, ['Help'])
+const homeLink = new BrLink({ router: true, href: '/' }, ['Home'])
 ```
 
 ## Condition Matching (`src/router/matcher.ts`)
@@ -169,9 +168,9 @@ Standalone `BrView`s evaluate independently—ideal for query drawers (`?modal=e
 ```ts
 document.body.append(
 	new BrView('/home', { router }, () => [
-		new BrHeading({}, [new BrText('Home')]),
-		new BrView('?id=10', {}, [new BrText('Detail panel')]),
-		new BrView('#abc', {}, [new BrText('Anchor note')]),
+		new BrHeading({}, ['Home']),
+		new BrView('?id=10', {}, ['Detail panel']),
+		new BrView('#abc', {}, ['Anchor note']),
 	]).element()
 )
 ```
@@ -182,9 +181,9 @@ document.body.append(
 
 ```ts
 new BrView('/docs/*', { router }, () => [
-	new BrHeading({}, [new BrText('Docs')]),
-	new BrView('/docs', {}, [new BrText('Intro')]),
-	new BrView('/docs/button', {}, [new BrText('Button Docs')]),
+	new BrHeading({}, ['Docs']),
+	new BrView('/docs', {}, ['Intro']),
+	new BrView('/docs/button', {}, ['Button Docs']),
 ])
 ```
 
@@ -200,9 +199,9 @@ Three rules apply when nesting views:
 ```ts
 document.body.append(
 	...new BrViews({ router }, [
-		new BrView('/users/new', {}, () => [new BrText('Create user')]),
+		new BrView('/users/new', {}, () => ['Create user']),
 		new BrView('/users/:id', {}, (ctx) => [
-			new BrText(State.computed(() => `User #${ctx.params.value.id}`)),
+			State.computed(() => `User #${ctx.params.value.id}`),
 		]),
 		new BrView('/docs/*', {}, () => [
 			docsShell([
@@ -212,7 +211,7 @@ document.body.append(
 				]),
 			]),
 		]),
-		new BrView('*', {}, () => [new BrText('Not found')]),
+		new BrView('*', {}, () => ['Not found']),
 	]).nodes()
 )
 ```
@@ -242,5 +241,5 @@ new BrLink({
 	exact: false,       // optional prefix active matching (default true)
 	replace: false,     // optional replace navigation
 	ariaCurrent: 'page', // string or false to disable (default 'page')
-}, [new BrText('Button Docs')])
+}, ['Button Docs'])
 ```

@@ -34,7 +34,6 @@ bun run preview
 ```ts
 import './styles/variables.scss'
 import { BrButton } from './components/button'
-import { BrText } from './components/text'
 import { State } from './utils/state'
 
 function main(): void {
@@ -52,7 +51,7 @@ function main(): void {
 			click: () => count.set(v => v + 1),
 		}
 	}, [
-		new BrText(label)
+		label
 	])
 
 	const heading = document.createElement('h1')
@@ -70,6 +69,6 @@ main()
 
 - [Reactivity (`State`)](docs/state.md) — Reactive containers, `State.batch()`, `State.effect()`, and lazy `State.computed()`.
 - [Routing (`BrRouter`, `BrView`, `BrViews`, `createMediaQuery`)](docs/router.md) — History adapters (`browser`, `hash`, `memory`), shorthand & boolean query matching, additive/exclusive views, and `BrLink` SPA integration.
-- [Components (`BrComponent`, `BrElement`, `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, `BrText`, `BrIcon`, `BrButton`, `BrParagraph`, `BrHeading`, `BrLink`, `BrLinkButton`, `BrPopover`, `BrDialog`, `BrDrawer`, `BrCheckBox`, `BrRadioButton`, `BrSwitch`, `BrSlider`, `BrInput`, `BrMultiLineInput`)](docs/components.md) — Lazy DOM lifecycle, typed HTML element wrapper, multi-node fragments, conditionals, keyed lists, routing views, reactive styles, events, child management, overlays, form controls, variants, and sizes.
+- [Components (`BrComponent`, `BrElement`, `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, `BrIcon`, `BrButton`, `BrHeading`, `BrLink`, `BrLinkButton`, `BrPopover`, `BrDialog`, `BrDrawer`, `BrCheckBox`, `BrRadioButton`, `BrSwitch`, `BrSlider`, `BrInput`, `BrMultiLineInput`, `BrComboBox`)](docs/components.md) — Lazy DOM lifecycle, typed HTML element wrapper, primitive/reactive text children, multi-node fragments, conditionals, keyed lists, routing views, reactive styles, events, child management, overlays, form controls, variants, and sizes.
 - [Interactive Documentation & Showcase](docs/demo.md) — Full interactive docs site (`src/demo/`) with Getting Started, Reactivity (`State`), `BrComponent`, Theming visualizers, searchable sidebar, On-This-Page TOC, live component playgrounds, and API references.
 - [Theming & CSS Variables](docs/theming.md) — Global `:root` design tokens, TypeScript constants, `data-theme`, and `data-animation` attributes.

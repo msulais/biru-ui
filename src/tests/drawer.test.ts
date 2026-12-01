@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import type { StateData } from "../utils/state"
+import type { ComponentChildren } from "../components/_utils"
 import type { BrDrawerSide } from "../components/drawer"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component"
 import { BrElement } from "../components/element"
-import { BrText } from "../components/text"
 import { BrDrawer } from "../components/drawer"
 import { State } from "../utils/state"
 
@@ -35,7 +34,7 @@ describe("BrDrawer", () => {
 	})
 
 	it("renders modal drawer element with br:drawer, br:side=left, aria-modal=true, and children", () => {
-		const drawer = new BrDrawer({}, [new BrText("Navigation")])
+		const drawer = new BrDrawer({}, ["Navigation"])
 		const el = drawer.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("DIALOG")
@@ -73,7 +72,7 @@ describe("BrDrawer", () => {
 			ariaLabel,
 			ariaLabelledBy,
 			ariaDescribedBy,
-		}, [new BrText("Body")])
+		}, ["Body"])
 		const el = drawer.element() as unknown as MockElement
 
 		expect(el.getAttribute("br:side")).toBe("right")
@@ -113,7 +112,7 @@ describe("BrDrawer", () => {
 	})
 
 	it("supports show(), close(returnValue), toggle(force?), and getters", () => {
-		const drawer = new BrDrawer({}, [new BrText("Panel")])
+		const drawer = new BrDrawer({}, ["Panel"])
 		const el = drawer.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
 
@@ -142,7 +141,7 @@ describe("BrDrawer", () => {
 
 	it("two-way syncs reactive open state with methods and native close events", () => {
 		const open = new State(false)
-		const drawer = new BrDrawer({ open }, [new BrText("Sync")])
+		const drawer = new BrDrawer({ open }, ["Sync"])
 		const el = drawer.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
 
@@ -171,7 +170,7 @@ describe("BrDrawer", () => {
 		const drawer = new BrDrawer({
 			open: true,
 			dismissible,
-		}, [new BrText("Locked")])
+		}, ["Locked"])
 		const el = drawer.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
 		await Promise.resolve()
@@ -194,7 +193,7 @@ describe("BrDrawer", () => {
 		const drawer = new BrDrawer({
 			open: true,
 			dismissible,
-		}, [new BrText("Backdrop")])
+		}, ["Backdrop"])
 		const el = drawer.element() as unknown as MockElement
 		el.rect = { left: 0, right: 280, top: 0, bottom: 768 }
 		document.body.append(el as unknown as Node)
@@ -280,7 +279,7 @@ describe("BrDrawer", () => {
 	})
 
 	it("defers showModal() via microtask when created disconnected and open is true", async () => {
-		const drawer = new BrDrawer({ open: true }, [new BrText("Deferred")])
+		const drawer = new BrDrawer({ open: true }, ["Deferred"])
 		const el = drawer.element() as unknown as MockElement
 
 		expect(el.isConnected).toBe(false)
@@ -299,13 +298,17 @@ describe("BrDrawer", () => {
 		const label = new State("Initial")
 		const open = new State(true)
 		const side = new State<BrDrawerSide>(BrDrawer.Side.Left)
-		const child = new BrText(label)
+		const child = new BrComponent(() => document.createTextNode(label.value), {
+			effect: (ref) => {
+				ref.nodeValue = label.value
+			},
+		})
 		let childRemoved = false
 		child.onRemove(() => {
 			childRemoved = true
 		})
 
-		const list = new State<StateData<BrComponent<any>>[]>([child])
+		const list = new State<ComponentChildren>([child])
 		const drawer = new BrDrawer({ open, side }, list)
 		const el = drawer.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
@@ -351,24 +354,30 @@ describe("BrDrawer", () => {
 		let bodyRemoved = false
 		let footerRemoved = false
 
-		const headerChild = new BrText(headerLabel, {
+		const headerChild = new BrComponent(() => document.createTextNode(headerLabel.value), {
+			effect: (ref) => {
+				ref.nodeValue = headerLabel.value
+			},
 			onRemove: () => {
 				headerRemoved = true
 			},
 		})
-		const bodyChild = new BrText("Body", {
+		const bodyChild = new BrComponent(() => document.createTextNode("Body"), {
 			onRemove: () => {
 				bodyRemoved = true
 			},
 		})
-		const footerChild = new BrText(footerLabel, {
+		const footerChild = new BrComponent(() => document.createTextNode(footerLabel.value), {
+			effect: (ref) => {
+				ref.nodeValue = footerLabel.value
+			},
 			onRemove: () => {
 				footerRemoved = true
 			},
 		})
 
-		const headerState = new State<StateData<BrComponent<any>>[] | undefined>([headerChild])
-		const footerState = new State<StateData<BrComponent<any>>[] | undefined>(undefined)
+		const headerState = new State<ComponentChildren | undefined>([headerChild])
+		const footerState = new State<ComponentChildren | undefined>(undefined)
 
 		const drawer = new BrDrawer({
 			header: headerState,
@@ -396,7 +405,7 @@ describe("BrDrawer", () => {
 		expect((el.children[0] as MockElement).tagName).toBe("SECTION")
 		expect((el.children[1] as MockElement).tagName).toBe("FOOTER")
 
-		const nextHeader = new BrText("Restored")
+		const nextHeader = new BrComponent(() => document.createTextNode("Restored"))
 		let nextHeaderRemoved = false
 		nextHeader.onRemove(() => {
 			nextHeaderRemoved = true
@@ -466,7 +475,7 @@ describe("BrDrawer", () => {
 	})
 
 	it("BrDrawer.open() keeps pre-mounted drawers in DOM and is idempotent while open", async () => {
-		const drawer = new BrDrawer({}, [new BrText("Pre-mounted")])
+		const drawer = new BrDrawer({}, ["Pre-mounted"])
 		const el = drawer.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
 
@@ -488,7 +497,7 @@ describe("BrDrawer", () => {
 
 	it("BrDrawer.open() waits for closing animations and cancels removal if reopened", async () => {
 		const anim1 = deferredPromise()
-		const drawer = new BrDrawer({}, [new BrText("Animated")])
+		const drawer = new BrDrawer({}, ["Animated"])
 		const p1 = BrDrawer.open(drawer)
 		const el = drawer.element() as unknown as MockElement
 
@@ -519,7 +528,7 @@ describe("BrDrawer", () => {
 	})
 
 	it("BrDrawer.open() resolves cleanly if drawer.remove() is called externally", async () => {
-		const drawer = new BrDrawer({}, [new BrText("External")])
+		const drawer = new BrDrawer({}, ["External"])
 		const openPromise = BrDrawer.open(drawer)
 
 		expect(drawer.isOpen).toBe(true)
@@ -532,20 +541,20 @@ describe("BrDrawer", () => {
 	})
 
 	it("extends BrElement and supports root className/attributes plus header/section/footer parts", () => {
-		const footer = new State<StateData<BrComponent<any>>[]>([new BrText("Done")])
+		const footer = new State<ComponentChildren>(["Done"])
 		const secClass = new State<string | undefined>("drawer-body-a")
 		const drawer = new BrDrawer({
 			id: "nav-drawer",
 			className: "sheet-drawer",
 			attributes: { "data-variant": "nav" },
-			header: [new BrText("Menu")],
+			header: ["Menu"],
 			footer,
 			parts: {
 				header: { className: "drw-head", attributes: { "data-part": "header" } },
 				section: { className: secClass, attributes: { "data-part": "section" } },
 				footer: { className: "drw-foot", attributes: { "data-part": "footer" } },
 			},
-		}, [new BrText("Links")])
+		}, ["Links"])
 
 		expect(drawer).toBeInstanceOf(BrElement)
 		const el = drawer.element() as unknown as MockElement
@@ -566,7 +575,7 @@ describe("BrDrawer", () => {
 
 		footer.set([])
 		expect(el.children.length).toBe(2)
-		footer.set([new BrText("Close")])
+		footer.set(["Close"])
 		expect((el.children[2] as MockElement).classList.contains("drw-foot")).toBe(true)
 
 		drawer.remove()

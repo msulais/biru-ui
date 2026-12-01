@@ -1,9 +1,9 @@
 import type { StateData } from "../utils/state"
-import type { BrComponent } from "./component"
 import type { BrFragmentOptions } from "./fragment"
 import { State } from "../utils/state"
 import { currentDefaultsMap, withDefaultsMap } from "./component"
 import { BrFragment } from "./fragment"
+import type { ComponentChildren } from "./_utils"
 
 /** Removes JavaScript falsy types from `T`. */
 export type Truthy<T> = Exclude<T, false | 0 | '' | null | undefined>
@@ -13,21 +13,21 @@ export type Truthy<T> = Exclude<T, false | 0 | '' | null | undefined>
  * a reactive `State<Truthy<T>>`.
  */
 export type BrIfChildren<T> =
-	| StateData<BrComponent<any>>[]
-	| ((value: State<Truthy<T>>) => StateData<BrComponent<any>>[])
+	| ComponentChildren
+	| ((value: State<Truthy<T>>) => ComponentChildren)
 
 /**
  * Truthy branch in `keyed: true` mode: static child list or factory receiving
  * the raw narrowed `Truthy<T>` value.
  */
 export type BrIfKeyedChildren<T> =
-	| StateData<BrComponent<any>>[]
-	| ((value: Truthy<T>) => StateData<BrComponent<any>>[])
+	| ComponentChildren
+	| ((value: Truthy<T>) => ComponentChildren)
 
 /** Fallback branch rendered when `when` is falsy. */
 export type BrIfFallback =
-	| StateData<BrComponent<any>>[]
-	| (() => StateData<BrComponent<any>>[])
+	| ComponentChildren
+	| (() => ComponentChildren)
 
 /** Configuration options for `BrIf`. */
 export type BrIfOptions = BrFragmentOptions & {
@@ -48,7 +48,7 @@ export class BrIf<T = unknown> extends BrFragment {
 	#children       : BrIfChildren<T> | BrIfKeyedChildren<T>
 	#fallback      ?: BrIfFallback
 	#keyed          : boolean
-	#activeChildren : State<StateData<BrComponent<any>>[] | undefined>
+	#activeChildren : State<ComponentChildren | undefined>
 	#whenSubscriber?: () => void
 	#mounted        = false
 	#branch         : _Branch = 'none'
@@ -80,14 +80,14 @@ export class BrIf<T = unknown> extends BrFragment {
 	constructor(
 		when: StateData<T>,
 		options: BrIfOptions,
-		children: StateData<BrComponent<any>>[] | (() => StateData<BrComponent<any>>[])
+		children: ComponentChildren | (() => ComponentChildren)
 	)
 	constructor(
 		when: StateData<T>,
 		options: BrIfOptions,
 		children: BrIfChildren<T> | BrIfKeyedChildren<T>
 	) {
-		const activeChildren = new State<StateData<BrComponent<any>>[] | undefined>(undefined)
+		const activeChildren = new State<ComponentChildren | undefined>(undefined)
 		super({
 			effect: options.effect,
 			onCreate: options.onCreate,
@@ -158,7 +158,7 @@ export class BrIf<T = unknown> extends BrFragment {
 			if (this.#keyed) {
 				this.#valueState = undefined
 				const next = typeof this.#children === 'function'
-					? (this.#children as (v: Truthy<T>) => StateData<BrComponent<any>>[])(
+					? (this.#children as (v: Truthy<T>) => ComponentChildren)(
 						raw as Truthy<T>
 					)
 					: this.#children
@@ -168,7 +168,7 @@ export class BrIf<T = unknown> extends BrFragment {
 				const valueState = new State<Truthy<T>>(raw as Truthy<T>)
 				this.#valueState = valueState
 				const next = typeof this.#children === 'function'
-					? (this.#children as (v: State<Truthy<T>>) => StateData<BrComponent<any>>[])(
+					? (this.#children as (v: State<Truthy<T>>) => ComponentChildren)(
 						valueState
 					)
 					: this.#children

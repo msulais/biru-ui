@@ -19,14 +19,12 @@ import { linkButtonPage } from './link-button'
 import { linkPage } from './link'
 import { multiLineInputPage } from './multi-line-input'
 import { createOverviewPage } from './overview'
-import { paragraphPage } from './paragraph'
 import { popoverPage } from './popover'
 import { radioButtonPage } from './radio-button'
 import { routerPage } from './router'
 import { sliderPage } from './slider'
 import { statePage } from './state'
 import { switchPage } from './switch'
-import { textPage } from './text'
 import { themingPage } from './theming'
 
 /** Ordered sidebar navigation categories for the Biru UI documentation. */
@@ -54,8 +52,6 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		defaultPage,
 		themingPage,
 		headingPage,
-		paragraphPage,
-		textPage,
 		iconPage,
 		buttonPage,
 		linkPage,

@@ -4,11 +4,10 @@ import { State } from '../../utils/state'
 import { BrCheckBox } from '../../components/checkbox'
 import { BrIcon } from '../../components/icon'
 import { BrLinkButton } from '../../components/link-button'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground } from '../helpers'
+import { BrElement } from '../../components/element'
 
 type _Variant = (typeof BrLinkButton.Variant)[keyof typeof BrLinkButton.Variant]
 type _Size = (typeof BrLinkButton.Size)[keyof typeof BrLinkButton.Size]
@@ -43,7 +42,7 @@ export const linkButtonPage: DemoPage = {
 		importFrom: './components/link-button',
 		exports: ['BrLinkButton', 'type BrLinkButtonOptions'],
 		signatures: [
-			'new BrLinkButton(options: BrLinkButtonOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrLinkButton(options: BrLinkButtonOptions, children: OptionalComponentChildren)',
 		],
 		extends: "BrElement<'a'>",
 		extendsPageId: 'element',
@@ -57,7 +56,6 @@ export const linkButtonPage: DemoPage = {
 		"import { BrRouter } from './router'",
 		"import { BrIcon } from './components/icon'",
 		"import { BrLinkButton } from './components/link-button'",
-		"import { BrText } from './components/text'",
 		'',
 		'const router = new BrRouter()',
 		'const disabled = new State(false)',
@@ -70,7 +68,7 @@ export const linkButtonPage: DemoPage = {
 		'\tdisabled,',
 		'}, [',
 		'\tnew BrIcon(OpenInFull),',
-		"\tnew BrText('Open Dialog Docs'),",
+		"\t'Open Dialog Docs',",
 		'])',
 		'',
 		'document.body.append(navBtn.element())',
@@ -92,7 +90,7 @@ export const linkButtonPage: DemoPage = {
 	options: [
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Static or reactive list of child components.',
 		},
 		{
@@ -175,14 +173,14 @@ export const linkButtonPage: DemoPage = {
 			disabled,
 		}, [
 			new BrIcon(OpenInFull),
-			new BrText('Jump to Overview'),
+			'Jump to Overview',
 		])
 
 		const variantChecks = VARIANTS.map(v => (
 			new BrCheckBox({
 				name: `demo-lbtn-var-${v.value}`,
 				checked: variantStates.get(v.value),
-			}, [new BrText(v.label)])
+			}, [v.label])
 		))
 
 		const sizeRadios = SIZES.map(s => {
@@ -192,7 +190,7 @@ export const linkButtonPage: DemoPage = {
 				name: 'demo-link-button-size',
 				value: s.value,
 				checked,
-			}, [new BrText(s.label)])
+			}, [s.label])
 		})
 
 		return el('div', {
@@ -201,11 +199,11 @@ export const linkButtonPage: DemoPage = {
 			playground({
 				preview: [preview],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`Variants: [${activeVariants.value.join(', ') || 'none'}] • `
 							+ `Disabled: ${disabled.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -215,11 +213,11 @@ export const linkButtonPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-lbtn-blank',
 							checked: blank,
-						}, [new BrText('Open in _blank')]),
+						}, ['Open in _blank']),
 						new BrSwitch({
 							name: 'demo-lbtn-disabled',
 							checked: disabled,
-						}, [new BrText('Disabled (removes href)')]),
+						}, ['Disabled (removes href)']),
 					]),
 				],
 			}),

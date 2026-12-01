@@ -3,7 +3,6 @@ import type { BrRouter } from '../router'
 import type { BrComponent } from '../components/component'
 import type {
 	BrElementAttributesOption,
-	BrElementChildren,
 	BrElementOptions,
 } from '../components/element'
 import type {
@@ -31,8 +30,7 @@ import { BrHeading } from '../components/heading'
 import { BrIcon } from '../components/icon'
 import { BrLink } from '../components/link'
 import { BrLinkButton } from '../components/link-button'
-import { BrParagraph } from '../components/paragraph'
-import { BrText } from '../components/text'
+import type { ComponentChildren, OptionalComponentChildren } from '../components/_utils'
 
 /** Options accepted by the `el()` DOM wrapper helper. */
 export type DemoElementOptions<K extends keyof HTMLElementTagNameMap> =
@@ -47,7 +45,7 @@ export type DemoElementOptions<K extends keyof HTMLElementTagNameMap> =
 export function el<K extends keyof HTMLElementTagNameMap>(
 	tag: K,
 	options?: DemoElementOptions<K>,
-	children?: BrElementChildren,
+	children?: OptionalComponentChildren,
 ): BrComponent<HTMLElementTagNameMap[K]> {
 	const { attrs, attributes, ...rest } = options ?? {}
 	return new BrElement(
@@ -59,7 +57,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 
 /** Creates an inline `<code>` badge component. */
 export function codeTag(text: StateData<string>): BrComponent<HTMLElement> {
-	return el('code', {}, [new BrText(text)])
+	return el('code', {}, [text])
 }
 
 /** Creates a labeled `<fieldset>` group for interactive playground controls. */
@@ -68,7 +66,7 @@ export function controlField(
 	controls: BrComponent<any>[]
 ): BrComponent<HTMLFieldSetElement> {
 	return el('fieldset', {attrs: { 'data-demo': 'field' }}, [
-		el('legend', {}, [new BrText(label)]),
+		el('legend', {}, [label]),
 		el('div', { attrs: { 'data-demo': 'field-items' } }, controls),
 	])
 }
@@ -106,7 +104,7 @@ export function slugify(text: string): string {
 
 /** Creates an inline `<kbd>` keyboard key cap component. */
 export function kbd(key: string): BrComponent<HTMLElement> {
-	return el('kbd', {}, [new BrText(key)])
+	return el('kbd', {}, [key])
 }
 
 /** Renders a titled content section with optional lead description and anchor `id`. */
@@ -117,11 +115,11 @@ export function sectionBlock(
 	id?: string
 ): BrComponent<HTMLElement> {
 	const items: BrComponent<any>[] = [
-		new BrHeading({ level: BrHeading.Level.H3 }, [new BrText(title)]),
+		new BrHeading({ level: BrHeading.Level.H3 }, [title]),
 	]
 
 	if (description) {
-		items.push(new BrParagraph({}, [new BrText(description)]))
+		items.push(new BrElement('p', {}, [description]))
 	}
 
 	items.push(...children)
@@ -153,9 +151,9 @@ export function optionsSection(
 			el('td', {}, [
 				opt.defaultValue !== undefined
 					? codeTag(opt.defaultValue)
-					: new BrText('—'),
+					: '—',
 			]),
-			el('td', {}, [new BrText(opt.description)]),
+			el('td', {}, [opt.description]),
 		])
 	))
 
@@ -164,10 +162,10 @@ export function optionsSection(
 	}, [
 		el('thead', {}, [
 			el('tr', {}, [
-				el('th', { attrs: { scope: 'col' } }, [new BrText('Option')]),
-				el('th', { attrs: { scope: 'col' } }, [new BrText('Type')]),
-				el('th', { attrs: { scope: 'col' } }, [new BrText('Default')]),
-				el('th', { attrs: { scope: 'col' } }, [new BrText('Description')]),
+				el('th', { attrs: { scope: 'col' } }, ['Option']),
+				el('th', { attrs: { scope: 'col' } }, ['Type']),
+				el('th', { attrs: { scope: 'col' } }, ['Default']),
+				el('th', { attrs: { scope: 'col' } }, ['Description']),
 			]),
 		]),
 		el('tbody', {}, rows),
@@ -176,15 +174,15 @@ export function optionsSection(
 	const body: BrComponent<any>[] = []
 	if (config?.inherits) {
 		body.push(
-			new BrParagraph({}, [
-				new BrText('Extends '),
+			new BrElement('p', {}, [
+				'Extends ',
 				codeTag(config.inherits),
-				new BrText(' — see '),
+				' — see ',
 				new BrLink({
 					router: config.router,
 					href: '/component',
-				}, [new BrText('Component Base')]),
-				new BrText(' for base lifecycle, reactive styles, effects, and DOM events.'),
+				}, ['Component Base']),
+				' for base lifecycle, reactive styles, effects, and DOM events.',
 			])
 		)
 	}
@@ -280,7 +278,7 @@ function _createCopyButton(source: string): {
 		},
 	}, [
 		new BrIcon(State.computed<string>(() => copied.value ? Check : FileCopy)),
-		new BrText(State.computed<string>(() => copied.value ? 'Copied' : 'Copy')),
+		State.computed<string>(() => copied.value ? 'Copied' : 'Copy'),
 	])
 
 	const cleanup = () => {
@@ -312,11 +310,11 @@ export function codeBlock(
 		}, [
 			el('span', {
 				attrs: { 'data-demo': 'code-label' },
-			}, [new BrText(label)]),
+			}, [label]),
 			button,
 		]),
 		el('pre', {}, [
-			el('code', {}, [new BrText(source)]),
+			el('code', {}, [source]),
 		]),
 	])
 }
@@ -336,7 +334,7 @@ export function exampleSection(
 	const children: BrComponent<any>[] = []
 	for (const item of items) {
 		if (item.description) {
-			children.push(new BrParagraph({}, [new BrText(item.description)]))
+			children.push(new BrElement('p', {}, [item.description]))
 		}
 		children.push(codeBlock(item.code, { title: item.title }))
 	}
@@ -362,9 +360,9 @@ export function calloutBox(callout: DemoCallout): BrComponent<HTMLElement> {
 			attrs: { 'data-demo': 'callout-head' },
 		}, [
 			new BrIcon(CALLOUT_ICONS[callout.variant]),
-			el('strong', {}, [new BrText(callout.title)]),
+			el('strong', {}, [callout.title]),
 		]),
-		new BrParagraph({}, [new BrText(callout.text)]),
+		new BrElement('p', {}, [callout.text]),
 	])
 }
 
@@ -383,7 +381,7 @@ export function apiSummaryCard(
 		el('div', {
 			attrs: { 'data-demo': 'api-import' },
 		}, [
-			el('pre', {}, [el('code', {}, [new BrText(importLine)])]),
+			el('pre', {}, [el('code', {}, [importLine])]),
 			button,
 		]),
 	]
@@ -393,7 +391,7 @@ export function apiSummaryCard(
 			el('pre', {
 				attrs: { 'data-demo': 'api-signatures' },
 			}, [
-				el('code', {}, [new BrText(api.signatures.join('\n'))]),
+				el('code', {}, [api.signatures.join('\n')]),
 			])
 		)
 	}
@@ -404,7 +402,7 @@ export function apiSummaryCard(
 			? new BrLink({
 				router,
 				href: `/${api.extendsPageId}`,
-			}, [new BrText(api.extends)])
+			}, [api.extends])
 			: codeTag(api.extends)
 		metaPairs.push(['Extends', extValue])
 	}
@@ -423,7 +421,7 @@ export function apiSummaryCard(
 			el('div', {
 				attrs: { 'data-demo': 'api-meta-item' },
 			}, [
-				el('dt', {}, [new BrText(label)]),
+				el('dt', {}, [label]),
 				el('dd', {}, [val]),
 			])
 		))
@@ -453,12 +451,12 @@ function _buildDocTable(headers: string[], rows: string[][]): BrComponent<HTMLDi
 	}, [
 		el('thead', {}, [
 			el('tr', {}, headers.map(h => (
-				el('th', { attrs: { scope: 'col' } }, [new BrText(h)])
+				el('th', { attrs: { scope: 'col' } }, [h])
 			))),
 		]),
 		el('tbody', {}, rows.map(row => (
 			el('tr', {}, row.map((cell, idx) => (
-				el('td', {}, [idx === 0 ? codeTag(cell) : new BrText(cell)])
+				el('td', {}, [idx === 0 ? codeTag(cell) : cell])
 			)))
 		))),
 	])
@@ -472,15 +470,15 @@ export function guideSection(guide: DemoGuideSection): BrComponent<HTMLElement> 
 
 	if (guide.paragraphs) {
 		for (const p of guide.paragraphs) {
-			children.push(new BrParagraph({}, [new BrText(p)]))
+			children.push(new BrElement('p', {}, [p]))
 		}
 	}
 
 	if (guide.bullets && guide.bullets.length > 0) {
 		const listItems = guide.bullets.map(item => (
 			item.term
-				? el('li', {}, [codeTag(item.term), new BrText(` — ${item.text}`)])
-				: el('li', {}, [new BrText(item.text)])
+				? el('li', {}, [codeTag(item.term), ` — ${item.text}`])
+				: el('li', {}, [item.text])
 		))
 		children.push(el('ul', { attrs: { 'data-demo': 'doc-list' } }, listItems))
 	}
@@ -499,7 +497,7 @@ export function guideSection(guide: DemoGuideSection): BrComponent<HTMLElement> 
 		const snippets = Array.isArray(guide.code) ? guide.code : [guide.code]
 		for (const snippet of snippets) {
 			if (snippet.description) {
-				children.push(new BrParagraph({}, [new BrText(snippet.description)]))
+				children.push(new BrElement('p', {}, [snippet.description]))
 			}
 			children.push(codeBlock(snippet.code, { title: snippet.title }))
 		}
@@ -524,7 +522,7 @@ export function methodsSection(
 			memberChildren.push(
 				el('span', {
 					attrs: { 'data-demo': 'static-badge' },
-				}, [new BrText('static')])
+				}, ['static'])
 			)
 		}
 		memberChildren.push(codeTag(m.signature))
@@ -533,8 +531,8 @@ export function methodsSection(
 			el('td', {}, [
 				el('div', { attrs: { 'data-demo': 'method-sig' } }, memberChildren),
 			]),
-			el('td', {}, [m.returns ? codeTag(m.returns) : new BrText('—')]),
-			el('td', {}, [new BrText(m.description)]),
+			el('td', {}, [m.returns ? codeTag(m.returns) : '—']),
+			el('td', {}, [m.description]),
 		])
 	})
 
@@ -543,9 +541,9 @@ export function methodsSection(
 	}, [
 		el('thead', {}, [
 			el('tr', {}, [
-				el('th', { attrs: { scope: 'col' } }, [new BrText('Member')]),
-				el('th', { attrs: { scope: 'col' } }, [new BrText('Returns')]),
-				el('th', { attrs: { scope: 'col' } }, [new BrText('Description')]),
+				el('th', { attrs: { scope: 'col' } }, ['Member']),
+				el('th', { attrs: { scope: 'col' } }, ['Returns']),
+				el('th', { attrs: { scope: 'col' } }, ['Description']),
 			]),
 		]),
 		el('tbody', {}, rows),
@@ -563,19 +561,19 @@ export function constantsSection(
 ): BrComponent<HTMLElement> {
 	const cards = groups.map(group => {
 		const cardBody: BrComponent<any>[] = [
-			new BrHeading({ level: BrHeading.Level.H5 }, [new BrText(group.name)]),
+			new BrHeading({ level: BrHeading.Level.H5 }, [group.name]),
 		]
 		if (group.description) {
-			cardBody.push(new BrParagraph({}, [new BrText(group.description)]))
+			cardBody.push(new BrElement('p', {}, [group.description]))
 		}
 
 		const hasNotes = group.entries.some(e => e.note !== undefined)
 		const headerCells = [
-			el('th', { attrs: { scope: 'col' } }, [new BrText('Key')]),
-			el('th', { attrs: { scope: 'col' } }, [new BrText('Value')]),
+			el('th', { attrs: { scope: 'col' } }, ['Key']),
+			el('th', { attrs: { scope: 'col' } }, ['Value']),
 		]
 		if (hasNotes) {
-			headerCells.push(el('th', { attrs: { scope: 'col' } }, [new BrText('Note')]))
+			headerCells.push(el('th', { attrs: { scope: 'col' } }, ['Note']))
 		}
 
 		const rows = group.entries.map(entry => {
@@ -584,7 +582,7 @@ export function constantsSection(
 				el('td', {}, [codeTag(entry.value)]),
 			]
 			if (hasNotes) {
-				cells.push(el('td', {}, [new BrText(entry.note ?? '—')]))
+				cells.push(el('td', {}, [entry.note ?? '—']))
 			}
 			return el('tr', {}, cells)
 		})
@@ -616,7 +614,7 @@ export function accessibilitySection(
 		const rows = a11y.aria.map(item => (
 			el('tr', {}, [
 				el('td', {}, [codeTag(item.attr)]),
-				el('td', {}, [new BrText(item.description)]),
+				el('td', {}, [item.description]),
 			])
 		))
 		const table = el('table', {
@@ -624,8 +622,8 @@ export function accessibilitySection(
 		}, [
 			el('thead', {}, [
 				el('tr', {}, [
-					el('th', { attrs: { scope: 'col' } }, [new BrText('Attribute / Role')]),
-					el('th', { attrs: { scope: 'col' } }, [new BrText('Behavior')]),
+					el('th', { attrs: { scope: 'col' } }, ['Attribute / Role']),
+					el('th', { attrs: { scope: 'col' } }, ['Behavior']),
 				]),
 			]),
 			el('tbody', {}, rows),
@@ -636,18 +634,18 @@ export function accessibilitySection(
 	if (a11y.keyboard && a11y.keyboard.length > 0) {
 		const hasContext = a11y.keyboard.some(k => k.context !== undefined)
 		const headers = [
-			el('th', { attrs: { scope: 'col' } }, [new BrText('Key(s)')]),
+			el('th', { attrs: { scope: 'col' } }, ['Key(s)']),
 		]
 		if (hasContext) {
-			headers.push(el('th', { attrs: { scope: 'col' } }, [new BrText('Context')]))
+			headers.push(el('th', { attrs: { scope: 'col' } }, ['Context']))
 		}
-		headers.push(el('th', { attrs: { scope: 'col' } }, [new BrText('Action')]))
+		headers.push(el('th', { attrs: { scope: 'col' } }, ['Action']))
 
 		const rows = a11y.keyboard.map(item => {
-			const keyEls: BrComponent<any>[] = []
+			const keyEls: ComponentChildren = []
 			item.keys.forEach((k, idx) => {
 				if (idx > 0) {
-					keyEls.push(new BrText(' + '))
+					keyEls.push(' + ')
 				}
 				keyEls.push(kbd(k))
 			})
@@ -656,9 +654,9 @@ export function accessibilitySection(
 				el('td', {}, [el('span', { attrs: { 'data-demo': 'kbd-combo' } }, keyEls)]),
 			]
 			if (hasContext) {
-				cells.push(el('td', {}, [item.context ? codeTag(item.context) : new BrText('—')]))
+				cells.push(el('td', {}, [item.context ? codeTag(item.context) : '—']))
 			}
-			cells.push(el('td', {}, [new BrText(item.description)]))
+			cells.push(el('td', {}, [item.description]))
 			return el('tr', {}, cells)
 		})
 
@@ -692,7 +690,7 @@ export function relatedSection(
 				size: BrLinkButton.Size.Small,
 			}, [
 				new BrIcon(page.icon),
-				new BrText(page.title),
+				page.title,
 			])
 		))
 

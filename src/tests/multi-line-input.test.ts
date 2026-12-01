@@ -12,7 +12,6 @@ import { BrComponent } from "../components/component"
 import { BrIcon } from "../components/icon"
 import { BrMultiLineInput } from "../components/multi-line-input"
 import { BrElement } from "../components/element"
-import { BrText } from "../components/text"
 import { State } from "../utils/state"
 
 describe("BrMultiLineInput", () => {
@@ -255,7 +254,7 @@ describe("BrMultiLineInput", () => {
 		// Single component static slots
 		const staticMulti = new BrMultiLineInput({
 			leading: new BrIcon(EditNote),
-			trailing: new BrElement("span", {}, [new BrText("0/200")]),
+			trailing: new BrElement("span", {}, ["0/200"]),
 		})
 		const staticEl = staticMulti.element() as unknown as MockElement
 		expect(staticEl.children.length).toBe(3)
@@ -274,7 +273,7 @@ describe("BrMultiLineInput", () => {
 		const disabled = new State(false)
 		const eventsLog: string[] = []
 		const inputEventsLog: string[] = []
-		const btn = new BrButton({}, [new BrText("Send")])
+		const btn = new BrButton({}, ["Send"])
 
 		const field = new BrMultiLineInput({
 			value,
@@ -353,8 +352,8 @@ describe("BrMultiLineInput", () => {
 			id: "bio-field",
 			className: "bio-wrap",
 			attributes: { "data-field": "bio" },
-			leading: new BrText("Bio"),
-			trailing: new BrText("0/100"),
+			leading: "Bio",
+			trailing: "0/100",
 			parts: {
 				leading: { className: "ml-lead" },
 				textarea: { className: areaClass, attributes: { "data-part": "textarea" } },

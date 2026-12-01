@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
+import type { ComponentChildValue } from "../components/_utils"
 import type { MockComment, MockElement } from "./_mock-dom"
 import "./_mock-dom"
 import { BrButton } from "../components/button"
@@ -7,7 +8,6 @@ import { BrDialog } from "../components/dialog"
 import { BrFor } from "../components/for"
 import { BrFragment } from "../components/fragment"
 import { BrIf } from "../components/if"
-import { BrText } from "../components/text"
 import { el } from "../demo/helpers"
 import { State } from "../utils/state"
 
@@ -29,7 +29,7 @@ describe("BrFor", () => {
 	it("renders static single and multi-node lists with default or custom markers", () => {
 		const single = new BrFor(["A", "B"] as const, {}, (item, index) => (
 			el("li", {}, [
-				new BrText(State.computed(() => `${index.value}:${item.value}`)),
+				(State.computed(() => `${index.value}:${item.value}`)),
 			])
 		))
 		const hostElA = document.createElement("ul")
@@ -49,8 +49,8 @@ describe("BrFor", () => {
 		const multi = new BrFor(defs, {
 			label: "  glossary  ",
 		}, (entry) => [
-			el("dt", {}, [new BrText(State.computed(() => entry.value.term))]),
-			el("dd", {}, [new BrText(State.computed(() => entry.value.def))]),
+			el("dt", {}, [(State.computed(() => entry.value.term))]),
+			el("dd", {}, [(State.computed(() => entry.value.def))]),
 		])
 		const hostElB = document.createElement("dl")
 		const hostB = hostElB as unknown as MockElement
@@ -64,7 +64,7 @@ describe("BrFor", () => {
 
 		// Also accepts State<readonly T[]>
 		const readonlyItems = new State<readonly string[]>(["R1", "R2"])
-		const readonlyList = new BrFor(readonlyItems, {}, (item) => new BrText(item))
+		const readonlyList = new BrFor(readonlyItems, {}, (item) => (item))
 		const hostElC = document.createElement("div")
 		const hostC = hostElC as unknown as MockElement
 		hostElC.append(readonlyList.element())
@@ -83,14 +83,14 @@ describe("BrFor", () => {
 			fallback: () => {
 				fallbackCreates++
 				return [
-					new BrText("Empty", {
+					new BrComponent(() => document.createTextNode("Empty"), {
 						onRemove: () => {
 							fallbackRemoves++
 						},
 					}),
 				]
 			},
-		}, (item) => new BrText(item))
+		}, (item) => item)
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -118,7 +118,7 @@ describe("BrFor", () => {
 		list.remove()
 
 		// Without fallback renders only start/end comment markers
-		const bare = new BrFor<string>(undefined, {}, (item) => new BrText(item))
+		const bare = new BrFor<string>(undefined, {}, (item) => (item))
 		const bareHostEl = document.createElement("div")
 		const bareHost = bareHostEl as unknown as MockElement
 		bareHostEl.append(...bare.nodes())
@@ -140,11 +140,11 @@ describe("BrFor", () => {
 		const list = new BrFor(derived, {
 			fallback: () => {
 				fallbackCalls++
-				return [new BrText("None")]
+				return ["None"]
 			},
 		}, (n) => {
 			renderCalls++
-			return new BrText(State.computed(() => `${n.value}`))
+			return (State.computed(() => `${n.value}`))
 		})
 
 		multiplier.set(2)
@@ -184,7 +184,7 @@ describe("BrFor", () => {
 					removed.push(initial)
 				},
 			}, [
-				new BrText(State.computed(() => `${index.value}:${item.value}`)),
+				(State.computed(() => `${index.value}:${item.value}`)),
 			])
 			renderedNodes.set(initial, span.element())
 			return span
@@ -248,7 +248,7 @@ describe("BrFor", () => {
 					removeCount++
 				},
 			}, [
-				new BrText(State.computed(() => `${index.value}:${item.value}`)),
+				(State.computed(() => `${index.value}:${item.value}`)),
 			])
 			rowRefs.push(row.element())
 			return row
@@ -302,7 +302,7 @@ describe("BrFor", () => {
 					rowRemovals++
 					stop()
 				},
-			}, [new BrText(label)])
+			}, [label])
 			rowNodes.set(id, row.element())
 			return row
 		})
@@ -344,7 +344,10 @@ describe("BrFor", () => {
 			key: (_, i) => i,
 		}, (item) => {
 			creates++
-			return new BrText(item, {
+			return new BrComponent(() => document.createTextNode(item.value), {
+				effect: (ref) => {
+					ref.nodeValue = item.value
+				},
 				onRemove: () => {
 					removes++
 				},
@@ -372,26 +375,26 @@ describe("BrFor", () => {
 		const items = new State([
 			{ id: 1, showDetail: new State(false) },
 		])
-		const fallbackSlot = new State<BrComponent<any>>(new BrText("EmptyA"))
+		const fallbackSlot = new State<ComponentChildValue>("EmptyA")
 		const list = new BrFor(items, {
 			key: (item) => item.id,
 			fallback: [fallbackSlot],
 		}, (entry) => {
-			const badgeSlot = new State<BrComponent<any>>(new BrText("B1"))
+			const badgeSlot = new State<ComponentChildValue>("B1")
 			return [
-				new BrText(State.computed(() => `${entry.value.id}:`)),
+				State.computed(() => `${entry.value.id}:`),
 				badgeSlot,
 				new BrIf(State.computed(() => entry.value.showDetail.value), {}, [
-					new BrText("(Detail)"),
+					"(Detail)",
 				]),
 				new BrFragment({}, [
 					new BrButton({
 						events: {
 							click: () => {
-								badgeSlot.set(new BrText("B2"))
+								badgeSlot.set("B2")
 							},
 						},
-					}, [new BrText("Swap")]),
+					}, ["Swap"]),
 				]),
 			]
 		})
@@ -413,7 +416,7 @@ describe("BrFor", () => {
 		// Reactive slot inside fallback also updates in place
 		items.set([])
 		expect(host.textContent).toBe("EmptyA")
-		fallbackSlot.set(new BrText("EmptyB"))
+		fallbackSlot.set("EmptyB")
 		expect(host.textContent).toBe("EmptyB")
 
 		list.remove()
@@ -429,11 +432,11 @@ describe("BrFor", () => {
 			key: (r) => r.id,
 		}, (row) => (
 			el("div", {}, [
-				new BrText(State.computed(() => `${row.value.id}[`)),
+				(State.computed(() => `${row.value.id}[`)),
 				new BrFor(State.computed(() => row.value.cells.value), {}, (cell) => (
-					new BrText(cell)
+					cell
 				)),
-				new BrText("]"),
+				"]",
 			])
 		))
 
@@ -448,15 +451,15 @@ describe("BrFor", () => {
 
 		// Works inside BrButton (surviving sibling re-renders), BrDialog, BrFragment, BrIf, el()
 		const tags = new State(["t1", "t2"])
-		const sibling = new State<BrComponent<any>>(new BrText("|End1"))
+		const sibling = new State<ComponentChildValue>("|End1")
 		const button = new BrButton({}, [
-			new BrFor(tags, {}, (t) => new BrText(t)),
+			new BrFor(tags, {}, (t) => t),
 			sibling,
 		])
 		const btnEl = button.element() as unknown as MockElement
 		expect(btnEl.textContent).toBe("t1t2|End1")
 
-		sibling.set(new BrText("|End2"))
+		sibling.set("|End2")
 		expect(btnEl.textContent).toBe("t1t2|End2")
 		tags.set(["t1", "t3"])
 		expect(btnEl.textContent).toBe("t1t3|End2")
@@ -464,7 +467,7 @@ describe("BrFor", () => {
 		const dialog = new BrDialog({}, [
 			new BrIf(true, {}, () => [
 				new BrFragment({}, [
-					new BrFor(["D1", "D2"], {}, (d) => new BrText(d)),
+					new BrFor(["D1", "D2"], {}, (d) => (d)),
 				]),
 			]),
 		])
@@ -481,14 +484,17 @@ describe("BrFor", () => {
 		let creates = 0
 
 		const list = new BrFor(items, {
-			fallback: [new BrText("Fallback")],
+			fallback: ["Fallback"],
 			effect: () => {
 				effectRuns++
 				void watched.value
 			},
 		}, (item) => {
 			creates++
-			return new BrText(item, {
+			return new BrComponent(() => document.createTextNode(item.value), {
+				effect: (ref) => {
+					ref.nodeValue = item.value
+				},
 				onRemove: () => {
 					// Re-entrant mutation during removal must not recreate entries
 					items.set([])

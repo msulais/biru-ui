@@ -10,10 +10,9 @@ import {
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
 import { BrSlider } from '../../components/slider'
-import { BrText } from '../../components/text'
 import { codeTag, controlField, el, playground, sectionBlock } from '../helpers'
+import { BrElement } from '../../components/element'
 
 const COLOR_SWATCHES: {
 	name : string
@@ -125,7 +124,6 @@ export const themingPage: DemoPage = {
 			code: [
 				"import { Colors, FontSizes, Transitions } from './enums/css-variables'",
 				"import { BrElement } from './components/element'",
-				"import { BrText } from './components/text'",
 				'',
 				"const badge = new BrElement('span', {",
 				'\tstyle: {',
@@ -134,7 +132,7 @@ export const themingPage: DemoPage = {
 				"\t\t'font-size': FontSizes.S,",
 				'\t\t\'transition-timing-function\': Transitions.SpringBounce,',
 				'\t},',
-				"}, [new BrText('Active')])",
+				"}, ['Active'])",
 			].join('\n'),
 		},
 	],
@@ -227,7 +225,7 @@ export const themingPage: DemoPage = {
 				}, [
 					el('span', {
 						style: { color: `rgb(${swatch.text})` },
-					}, [new BrText(swatch.name)]),
+					}, [swatch.name]),
 				]),
 				el('div', {
 					attrs: { 'data-demo': 'swatch-meta' },
@@ -247,7 +245,7 @@ export const themingPage: DemoPage = {
 				width: '100%',
 			},
 		}, [
-			new BrText(State.computed(() => `rgba(${Colors.Accent}, ${alpha.value.toFixed(2)})`)),
+			State.computed(() => `rgba(${Colors.Accent}, ${alpha.value.toFixed(2)})`),
 		])
 
 		const typographyRows = FONT_SCALE.map(item => (
@@ -260,7 +258,7 @@ export const themingPage: DemoPage = {
 						'font-size': item.css,
 						'font-family': FontFamilies.SansSerif,
 					},
-				}, [new BrText(`Biru UI ${item.name}`)]),
+				}, [`Biru UI ${item.name}`]),
 			])
 		))
 
@@ -303,11 +301,11 @@ export const themingPage: DemoPage = {
 					alphaDemo,
 				],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`Accent alpha=${alpha.value.toFixed(2)} • `
 							+ 'Toggle Theme & Animations in the sidebar to see live updates.'
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -334,7 +332,7 @@ export const themingPage: DemoPage = {
 					new BrButton({
 						variant: [BrButton.Variant.Tonal, BrButton.Variant.Colored],
 						events: { click: () => motionToggled.set(v => !v) },
-					}, [new BrIcon(Animation), new BrText('Toggle Motion Preview')]),
+					}, [new BrIcon(Animation), 'Toggle Motion Preview']),
 				]),
 				el('div', { attrs: { 'data-demo': 'motion-list' } }, motionRows),
 			], 'Spring cubic-bezier curves driven by `--g-duration-transition`.'),

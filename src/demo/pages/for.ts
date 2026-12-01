@@ -12,9 +12,8 @@ import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrFor } from '../../components/for'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
-import { BrText } from '../../components/text'
 import { codeTag, controlField, el, playground } from '../helpers'
+import { BrElement } from '../../components/element'
 
 type _ListItem = {
 	id   : number
@@ -56,9 +55,8 @@ export const forPage: DemoPage = {
 	},
 	example: [
 		"import { State } from './utils/state'",
+		"import { BrElement } from './components/element'",
 		"import { BrFor } from './components/for'",
-		"import { BrParagraph } from './components/paragraph'",
-		"import { BrText } from './components/text'",
 		'',
 		'type Todo = { id: number, label: string }',
 		'const todos = new State<Todo[]>([',
@@ -68,10 +66,10 @@ export const forPage: DemoPage = {
 		'',
 		'const list = new BrFor(todos, {',
 		'\tkey: todo => todo.id,',
-		"\tfallback: () => [new BrParagraph({}, [new BrText('No items yet.')])],",
+		"\tfallback: () => [new BrElement('p', {}, ['No items yet.'])],",
 		'}, (item, index) => (',
-		'\tnew BrParagraph({}, [',
-		'\t\tnew BrText(State.computed(() => `#${index.value + 1}: ${item.value.label}`)),',
+		'\tnew BrElement(\'p\', {}, [',
+		'\t\tState.computed(() => `#${index.value + 1}: ${item.value.label}`),',
 		'\t])',
 		'))',
 		'',
@@ -165,7 +163,7 @@ export const forPage: DemoPage = {
 					el('div', {
 						attrs: { 'data-demo': 'scale-row' },
 					}, [
-						new BrParagraph({}, [new BrText('List is empty (fallback mounted).')]),
+						new BrElement('p', {}, ['List is empty (fallback mounted).']),
 					]),
 				],
 			}, (item, index) => {
@@ -180,7 +178,7 @@ export const forPage: DemoPage = {
 						attrs: { 'data-demo': 'row-wrap' },
 					}, [
 						codeTag(State.computed(() => `#${index.value + 1}`)),
-						new BrText(State.computed(() => item.value.label)),
+						State.computed(() => item.value.label),
 					]),
 					el('div', {
 						attrs: { 'data-demo': 'row-wrap' },
@@ -227,10 +225,10 @@ export const forPage: DemoPage = {
 			playground({
 				preview: [listView],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`items=${items.value.length} • total row mounts=${rowCreations.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -238,23 +236,23 @@ export const forPage: DemoPage = {
 						new BrButton({
 							variant: [BrButton.Variant.Filled],
 							events: { click: appendItem },
-						}, [new BrIcon(Add), new BrText('Append')]),
+						}, [new BrIcon(Add), 'Append']),
 						new BrButton({
 							variant: [BrButton.Variant.Tonal],
 							events: { click: prependItem },
-						}, [new BrIcon(Add), new BrText('Prepend')]),
+						}, [new BrIcon(Add), 'Prepend']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: reverseItems },
-						}, [new BrIcon(SwapVert), new BrText('Reverse')]),
+						}, [new BrIcon(SwapVert), 'Reverse']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => items.set([]) },
-						}, [new BrIcon(DeleteSweep), new BrText('Clear (fallback)')]),
+						}, [new BrIcon(DeleteSweep), 'Clear (fallback)']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: resetItems },
-						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
+						}, [new BrIcon(RestartAlt), 'Reset']),
 					]),
 				],
 			}),

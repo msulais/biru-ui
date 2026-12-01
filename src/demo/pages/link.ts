@@ -2,11 +2,10 @@ import type { DemoPage } from '../types'
 import { AddLink } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrLink } from '../../components/link'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground } from '../helpers'
+import { BrElement } from '../../components/element'
 
 type _Target = (typeof BrLink.Target)[keyof typeof BrLink.Target] | (string & {})
 
@@ -24,7 +23,7 @@ export const linkPage: DemoPage = {
 		importFrom: './components/link',
 		exports: ['BrLink', 'type BrLinkOptions'],
 		signatures: [
-			'new BrLink(options: BrLinkOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrLink(options: BrLinkOptions, children: OptionalComponentChildren)',
 		],
 		extends: "BrElement<'a'>",
 		extendsPageId: 'element',
@@ -35,7 +34,6 @@ export const linkPage: DemoPage = {
 	example: [
 		"import { BrRouter } from './router'",
 		"import { BrLink } from './components/link'",
-		"import { BrText } from './components/text'",
 		'',
 		'const router = new BrRouter()',
 		'',
@@ -43,12 +41,12 @@ export const linkPage: DemoPage = {
 		"\thref: 'https://example.com',",
 		'\ttarget: BrLink.Target.Blank,',
 		"\trel: 'noopener noreferrer',",
-		"}, [new BrText('Documentation')])",
+		"}, ['Documentation'])",
 		'',
 		"const spaLink = new BrLink({",
 		'\trouter,',
 		"\thref: '/button',",
-		"}, [new BrText('Buttons')])",
+		"}, ['Buttons'])",
 		'',
 		'document.body.append(docsLink.element(), spaLink.element())',
 	].join('\n'),
@@ -69,7 +67,7 @@ export const linkPage: DemoPage = {
 	options: [
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Static or reactive list of child BrComponent instances.',
 		},
 		{
@@ -142,7 +140,7 @@ export const linkPage: DemoPage = {
 			{ keys: ['Enter'], description: 'Follows the anchor link (intercepted for SPA navigation when router-bound).' },
 		],
 	},
-	related: ['link-button', 'router', 'button', 'paragraph'],
+	related: ['link-button', 'router', 'button', 'heading'],
 	render: (router) => {
 		const hasHref = new State(true)
 		const blankTarget = new State(false)
@@ -170,7 +168,7 @@ export const linkPage: DemoPage = {
 			target: targetState,
 			rel: relState,
 			download: downloadState,
-		}, [new BrText('Explore Biru UI Overview')])
+		}, ['Explore Biru UI Overview'])
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
@@ -178,11 +176,11 @@ export const linkPage: DemoPage = {
 			playground({
 				preview: [link],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`href=${hrefState.value ?? 'none'} • target=${targetState.value}`
 							+ (download.value ? ' • download' : '')
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -191,22 +189,22 @@ export const linkPage: DemoPage = {
 							name: 'demo-link-target',
 							value: '_self',
 							checked: optSelf,
-						}, [new BrText('_self')]),
+						}, ['_self']),
 						new BrRadioButton({
 							name: 'demo-link-target',
 							value: '_blank',
 							checked: optBlank,
-						}, [new BrText('_blank')]),
+						}, ['_blank']),
 					]),
 					controlField('Attributes', [
 						new BrSwitch({
 							name: 'demo-link-href',
 							checked: hasHref,
-						}, [new BrText('Provide href')]),
+						}, ['Provide href']),
 						new BrSwitch({
 							name: 'demo-link-download',
 							checked: download,
-						}, [new BrText('Download attribute')]),
+						}, ['Download attribute']),
 					]),
 				],
 			}),

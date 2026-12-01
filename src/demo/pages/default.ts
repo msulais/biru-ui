@@ -5,11 +5,10 @@ import { BrButton } from '../../components/button'
 import { BrCheckBox } from '../../components/checkbox'
 import { BrIf } from '../../components/if'
 import { BrInput } from '../../components/input'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
+import { BrElement } from '../../components/element'
 
 type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
@@ -66,12 +65,11 @@ export const defaultPage: DemoPage = {
 				"import { State } from './utils/state'",
 				"import { BrButton } from './components/button'",
 				"import { BrInput } from './components/input'",
-				"import { BrText } from './components/text'",
 				'',
 				'const disabled = new State(false)',
 				'',
 				'// Uses built-in medium size outside any Default provider',
-				"const standalone = new BrButton({}, [new BrText('Medium (default)')])",
+				"const standalone = new BrButton({}, ['Medium (default)'])",
 				'',
 				'// All descendant BrButtons inherit small + tonal unless overridden',
 				'const toolbar = new BrButton.Default({',
@@ -79,10 +77,10 @@ export const defaultPage: DemoPage = {
 				'\tvariant: [BrButton.Variant.Tonal],',
 				'\tdisabled,',
 				'}, {}, [',
-				"\tnew BrButton({}, [new BrText('Inherited Small')]),",
+				"\tnew BrButton({}, ['Inherited Small']),",
 				'\tnew BrButton({',
 				'\t\tsize: BrButton.Size.Large,',
-				"\t}, [new BrText('Explicit Large')]),",
+				"\t}, ['Explicit Large']),",
 				'])',
 				'',
 				'const formInputs = new BrInput.Default({',
@@ -171,7 +169,7 @@ export const defaultPage: DemoPage = {
 					['BrLinkButton.Default', 'style, size, variant, disabled, target, rel, download, router, replace, exact, ariaCurrent'],
 					['BrLink.Default', 'style, target, rel, download, router, replace, exact, ariaCurrent'],
 					['BrHeading.Default', 'style, level'],
-					['BrParagraph.Default / BrIcon.Default', 'style'],
+					['BrIcon.Default', 'style'],
 					['BrCheckBox.Default / BrSwitch.Default', 'style, name, disabled, required, ariaDescribedBy, ariaInvalid'],
 					['BrRadioButton.Default', 'style, disabled, required, ariaDescribedBy, ariaInvalid'],
 					['BrSlider.Default', 'style, min, max, step, disabled, ariaDescribedBy, ariaInvalid'],
@@ -194,7 +192,7 @@ export const defaultPage: DemoPage = {
 		},
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Static or reactive child component list rendered between start and end Comment markers.',
 		},
 		{
@@ -251,25 +249,25 @@ export const defaultPage: DemoPage = {
 				name: 'demo-default-size',
 				value: s.value,
 				checked,
-			}, [new BrText(s.label)])
+			}, [s.label])
 		})
 
-		const outsideBtn = new BrButton({}, [new BrText('Outside (Medium)')])
+		const outsideBtn = new BrButton({}, ['Outside (Medium)'])
 
 		const scopedGroup = new BrButton.Default({
 			size: scopeSize,
 			variant: scopeVariant,
 			disabled: scopeDisabled,
 		}, {}, [
-			new BrButton({}, [new BrText('Inherited #1')]),
-			new BrButton({}, [new BrText('Inherited #2')]),
+			new BrButton({}, ['Inherited #1']),
+			new BrButton({}, ['Inherited #2']),
 			new BrIf(showExtra, {}, () => [
-				new BrButton({}, [new BrText('Dynamic (BrIf)')]),
+				new BrButton({}, ['Dynamic (BrIf)']),
 			]),
 			new BrButton({
 				size: BrButton.Size.Large,
 				variant: [BrButton.Variant.Filled],
-			}, [new BrText('Override (Filled Large)')]),
+			}, ['Override (Filled Large)']),
 		])
 
 		const nestedInputs = new BrInput.Default({
@@ -296,12 +294,12 @@ export const defaultPage: DemoPage = {
 					}, [outsideBtn, scopedGroup]),
 				],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`BrButton.Default -> size=${scopeSize.value} • `
 							+ `variant=[${scopeVariant.value.join(', ') || 'none'}] • `
 							+ `disabled=${scopeDisabled.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -310,21 +308,21 @@ export const defaultPage: DemoPage = {
 						new BrCheckBox({
 							name: 'demo-default-tonal',
 							checked: tonal,
-						}, [new BrText('Tonal')]),
+						}, ['Tonal']),
 						new BrCheckBox({
 							name: 'demo-default-outlined',
 							checked: outlined,
-						}, [new BrText('Outlined')]),
+						}, ['Outlined']),
 					]),
 					controlField('Scope Behavior', [
 						new BrSwitch({
 							name: 'demo-default-disabled',
 							checked: scopeDisabled,
-						}, [new BrText('Disable scope')]),
+						}, ['Disable scope']),
 						new BrSwitch({
 							name: 'demo-default-dynamic',
 							checked: showExtra,
-						}, [new BrText('Mount dynamic BrIf button')]),
+						}, ['Mount dynamic BrIf button']),
 					]),
 				],
 			}),

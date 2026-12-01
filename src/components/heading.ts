@@ -1,8 +1,9 @@
-import type { BrElementChildren, BrElementOptions } from "./element"
+import type { BrElementOptions } from "./element"
 import { isValidEnumValue } from "../utils/enums"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
 import './heading.scss'
+import type { OptionalComponentChildren } from "./_utils"
 
 type _Level = (typeof BrHeading.Level)[keyof typeof BrHeading.Level]
 
@@ -30,7 +31,7 @@ export class BrHeading extends BrElement<BrHeadingTag> {
 	/** Creates a heading component with `BrHeadingOptions` and `children`. */
 	constructor(
 		options: BrHeadingOptions,
-		children: BrElementChildren
+		children: OptionalComponentChildren
 	) {
 		super(
 			() => {

@@ -1,6 +1,6 @@
-import type { OptionalStateData, StateData } from "../utils/state"
+import type { OptionalStateData } from "../utils/state"
 import type { BrFragmentOptions } from "./fragment"
-import type { SlotGroup } from "./_utils"
+import type { ComponentChild, ComponentChildren, SlotGroup } from "./_utils"
 import { State } from "../utils/state"
 import { BrComponent, currentDefaultsMap, withDefaultsMap } from "./component"
 import {
@@ -15,7 +15,7 @@ import {
 export type BrForEach<T> = OptionalStateData<T[]> | OptionalStateData<readonly T[]>
 
 /** Single component or child list returned by a `BrFor` item renderer. */
-export type BrForItem = StateData<BrComponent<any>> | StateData<BrComponent<any>>[]
+export type BrForItem = ComponentChild | ComponentChildren
 
 /** Item renderer receiving reactive `item` and `index` states. */
 export type BrForRender<T> = (
@@ -25,8 +25,8 @@ export type BrForRender<T> = (
 
 /** Fallback branch rendered when `each` is empty or `undefined`. */
 export type BrForFallback =
-	| StateData<BrComponent<any>>[]
-	| (() => StateData<BrComponent<any>>[])
+	| ComponentChildren
+	| (() => ComponentChildren)
 
 /** Configuration options for `BrFor`. */
 export type BrForOptions<T> = BrFragmentOptions & {
@@ -160,7 +160,7 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 		this.#end = undefined
 	}
 
-	#mountGroup(raw: StateData<BrComponent<any>>[]): SlotGroup {
+	#mountGroup(raw: ComponentChildren): SlotGroup {
 		return mountSlotGroup(raw, () => {
 			if (this.#mounted) {
 				this.#syncDOM()

@@ -3,7 +3,11 @@ import type { DefaultsMap } from "./component"
 import type { BrElementOptions } from "./element"
 import type { BrInputSize, BrInputSlot, BrInputVariant } from "./_input"
 import type { BrPopoverPosition } from "./popover"
-import type { SlotGroup } from "./_utils"
+import type {
+	ComponentChildren,
+	OptionalComponentChildren,
+	SlotGroup,
+} from "./_utils"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { ArrowKeyboardDown, Check, Close, Search } from "../enums/icons.enum"
@@ -20,7 +24,6 @@ import { BrIf } from "./if"
 import { BrInput } from "./input"
 import { BrIcon } from "./icon"
 import { BrPopover } from "./popover"
-import { BrText } from "./text"
 import {
 	collectSlotNodes,
 	manageChildren,
@@ -36,12 +39,6 @@ export type BrComboBoxVariant = BrInputVariant
 
 /** Size preset for `BrComboBox`. */
 export type BrComboBoxSize = BrInputSize
-
-/**
- * Static or reactive child list accepted by `BrComboBox`, `BrComboBoxItem`,
- * and `BrComboBoxGroup`.
- */
-export type BrComboBoxChildren = OptionalStateData<StateData<BrComponent<any>>[]>
 
 /** Internal descendant element options accepted by `BrComboBoxItemOptions.parts`. */
 export type BrComboBoxItemParts = {
@@ -115,7 +112,7 @@ export type BrComboBoxOptions<T extends string = string> =
 		searchQuery      ?: OptionalStateData<string>
 		filter           ?: (item: BrComboBoxItem<T>, query: string) => boolean
 		emptyText        ?: OptionalStateData<string>
-		renderSelected   ?: (item: BrComboBoxItem<T>) => StateData<BrComponent<any>>[]
+		renderSelected   ?: (item: BrComboBoxItem<T>) => ComponentChildren
 		position         ?: OptionalStateData<BrPopoverPosition>
 		gap              ?: OptionalStateData<number>
 		ariaLabel        ?: OptionalStateData<string>
@@ -283,17 +280,17 @@ export class BrComboBoxItem<T extends string = string> extends BrElement<'button
 	#ref_check      ?: BrIcon
 	#options         : BrComboBoxItemOptions<T>
 	#resolvedOptions?: BrComboBoxItemOptions<T>
-	#children        : BrComboBoxChildren
+	#children        : OptionalComponentChildren
 	#ref_children    : BrComponent<any>[] = []
 	#subscribers     : (() => void)[] = []
-	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#childSubscribers = new Map<number, () => void>()
 	#autoId          : string
 	#selected        = false
 	#active          = false
 	#hidden          = false
 
 	/** Creates an option item bound to `options.value` and displaying `children`. */
-	constructor(options: BrComboBoxItemOptions<T>, children: BrComboBoxChildren) {
+	constructor(options: BrComboBoxItemOptions<T>, children: OptionalComponentChildren) {
 		// Strip `id` so `itemId` manages the option's DOM id with `#autoId` fallback
 		const { id: _id, ...buttonOptions } = options
 		super('button', buttonOptions, undefined, _comboBoxItemDefault.key)
@@ -575,11 +572,11 @@ export class BrComboBoxGroup extends BrElement<'div'> {
 	#ref_body_el     ?: BrElement<'div'>
 	#ref_body        ?: HTMLDivElement
 	#label            : StateData<string>
-	#children         : BrComboBoxChildren
+	#children         : OptionalComponentChildren
 	#options          : BrComboBoxGroupOptions
 	#ref_children     : BrComponent<any>[] = []
 	#subscribers      : (() => void)[] = []
-	#childSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#childSubscribers = new Map<number, () => void>()
 	#headingId        : string
 	#hidden           = false
 
@@ -587,7 +584,7 @@ export class BrComboBoxGroup extends BrElement<'div'> {
 	constructor(
 		label: StateData<string>,
 		options: BrComboBoxGroupOptions,
-		children: BrComboBoxChildren
+		children: OptionalComponentChildren
 	) {
 		super('div', options, undefined, _comboBoxGroupDefault.key)
 		this.#label = label
@@ -618,8 +615,7 @@ export class BrComboBoxGroup extends BrElement<'div'> {
 		ref.setAttribute('role', 'group')
 		ref.setAttribute('aria-labelledby', this.#headingId)
 
-		const headingText = new BrText(this.#label)
-		const headingEl = new BrElement('div', this.#options?.parts?.heading, [headingText])
+		const headingEl = new BrElement('div', this.#options?.parts?.heading, [this.#label])
 		const heading = headingEl.element()
 		heading.setAttribute('id', this.#headingId)
 		this.#ref_heading_el = headingEl
@@ -723,12 +719,12 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#options               : BrComboBoxOptions<T>
 	#resolvedOptions       ?: BrComboBoxOptions<T>
 	#capturedDefaults      ?: DefaultsMap
-	#children               : BrComboBoxChildren
+	#children               : OptionalComponentChildren
 	#ref_children           : BrComponent<any>[] = []
 	#ref_leading            : BrComponent<any>[] = []
 	#subscribers            : (() => void)[] = []
-	#childSubscribers       = new Map<State<BrComponent<any>>, () => void>()
-	#leadingSubscribers     = new Map<State<BrComponent<any>>, () => void>()
+	#childSubscribers       = new Map<number, () => void>()
+	#leadingSubscribers     = new Map<number, () => void>()
 	#selectedGroup         ?: SlotGroup
 	#queryState            ?: State<string | undefined>
 	#mutationObserver      ?: MutationObserver
@@ -748,7 +744,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#typeAheadTimer        ?: ReturnType<typeof setTimeout>
 
 	/** Creates a single-select combobox with `BrComboBoxOptions` and option `children`. */
-	constructor(options: BrComboBoxOptions<T>, children: BrComboBoxChildren) {
+	constructor(options: BrComboBoxOptions<T>, children: OptionalComponentChildren) {
 		// Strip `id` so the wrapper `<div>` does not duplicate the trigger `<button>` id attribute
 		const { id: _id, ...wrapperOptions } = options
 		super('div', wrapperOptions, undefined, _comboBoxDefault.key)
@@ -1018,8 +1014,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 				(emptyTextOpt as State<string | undefined>).value ?? DEFAULT_EMPTY_TEXT
 			))
 			: (emptyTextOpt ?? DEFAULT_EMPTY_TEXT)
-		const emptyTextComp = new BrText(emptyText)
-		const emptyComp = new BrElement('p', opt?.parts?.empty, [emptyTextComp])
+		const emptyComp = new BrElement('p', opt?.parts?.empty, [emptyText])
 		emptyComp.onCreate((emptyEl) => {
 			this.#ref_empty = emptyEl
 			emptyEl.setAttribute('role', 'status')

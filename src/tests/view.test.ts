@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import type { ComponentChildValue } from "../components/_utils"
 import type { MockComment, MockElement } from "./_mock-dom"
 import "./_mock-dom"
 import { BrButton } from "../components/button"
-import { BrComponent } from "../components/component"
 import { BrDialog } from "../components/dialog"
-import { BrText } from "../components/text"
 import { BrRouter, BrView, BrViews } from "../router"
 import { el } from "../demo/helpers"
 import { State } from "../utils/state"
@@ -70,11 +69,11 @@ describe("BrView (standalone)", () => {
 			router,
 			label: "home",
 		}, () => [
-			new BrText("Home:"),
-			new BrView("?id=10", { label: "q10" }, [new BrText("Item10")]),
-			new BrView("#abc", { label: "hash" }, [new BrText("HashABC")]),
+			"Home:",
+			new BrView("?id=10", { label: "q10" }, ["Item10"]),
+			new BrView("#abc", { label: "hash" }, ["HashABC"]),
 		])
-		const aboutView = new BrView("/about", { router }, [new BrText("About")])
+		const aboutView = new BrView("/about", { router }, ["About"])
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -121,9 +120,9 @@ describe("BrView (standalone)", () => {
 			title: "Matched Page",
 			fallback: () => {
 				fallbackCreates++
-				return [new BrText("NoMatch")]
+				return ["NoMatch"]
 			},
-		}, [new BrText("Matched")])
+		}, ["Matched"])
 
 		const hostEl = document.createElement("div")
 		const host = hostEl as unknown as MockElement
@@ -170,7 +169,7 @@ describe("BrView (standalone)", () => {
 					onRemove: () => {
 						nonKeyedRemoves++
 					},
-				}, [new BrText(State.computed(() => `U:${ctx.params.value.id}`))]),
+				}, [(State.computed(() => `U:${ctx.params.value.id}`))]),
 			]
 		})
 
@@ -186,7 +185,7 @@ describe("BrView (standalone)", () => {
 					onRemove: () => {
 						keyedRemoves++
 					},
-				}, [new BrText(ctx.params.value.id)]),
+				}, [ctx.params.value.id]),
 			]
 		})
 
@@ -226,22 +225,22 @@ describe("BrView (standalone)", () => {
 		let creates = 0
 		const view = new BrView("/home", { router }, () => {
 			creates++
-			return [new BrText("Inside")]
+			return ["Inside"]
 		})
 
 		expect(creates).toBe(0)
 
-		const sibling = new State<BrComponent<any>>(new BrText("|S1"))
+		const sibling = new State<ComponentChildValue>("|S1")
 		const button = new BrButton({}, [view, sibling])
 		const btnEl = button.element() as unknown as MockElement
 		expect(creates).toBe(1)
 		expect(btnEl.textContent).toBe("Inside|S1")
 
-		sibling.set(new BrText("|S2"))
+		sibling.set("|S2")
 		expect(btnEl.textContent).toBe("Inside|S2")
 
 		const dialog = new BrDialog({}, [
-			new BrView("/home", { router }, [new BrText("DialogHome")]),
+			new BrView("/home", { router }, ["DialogHome"]),
 		])
 		expect((dialog.element() as unknown as MockElement).textContent).toBe("DialogHome")
 
@@ -286,13 +285,13 @@ describe("BrViews (exclusive scored switch)", () => {
 		const views = new BrViews({
 			router,
 		}, [
-			new BrView("*", {}, () => [new BrText("404")]),
+			new BrView("*", {}, () => ["404"]),
 			new BrView("/users/:id", {}, (ctx) => [
-				new BrText(State.computed(() => `User:${ctx.params.value.id}`)),
+				(State.computed(() => `User:${ctx.params.value.id}`)),
 			]),
-			new BrView("/users/new", {}, () => [new BrText("NewUser")]),
-			new BrView("/home", {}, () => [new BrText("Home")]),
-			new BrView("/home?id=10", {}, () => [new BrText("Home10")]),
+			new BrView("/users/new", {}, () => ["NewUser"]),
+			new BrView("/home", {}, () => ["Home"]),
+			new BrView("/home?id=10", {}, () => ["Home10"]),
 		])
 
 		const hostEl = document.createElement("div")
@@ -322,10 +321,10 @@ describe("BrViews (exclusive scored switch)", () => {
 			router,
 			fallback: () => {
 				fallbackRuns++
-				return [new BrText("SwitchFallback")]
+				return ["SwitchFallback"]
 			},
 		}, [
-			new BrView("/home", {}, () => [new BrText("Home")]),
+			new BrView("/home", {}, () => ["Home"]),
 		])
 		const fbHostEl = document.createElement("div")
 		fbHostEl.append(withFallback.element())
@@ -353,17 +352,17 @@ describe("BrViews (exclusive scored switch)", () => {
 							layoutRemoves++
 						},
 					}, [
-						new BrText("DocsShell["),
+						"DocsShell[",
 						new BrViews({}, [
-							new BrView("/docs", {}, () => [new BrText("Intro")]),
-							new BrView("/docs/button", {}, () => [new BrText("ButtonDoc")]),
-							new BrView("/docs/slider", {}, () => [new BrText("SliderDoc")]),
+							new BrView("/docs", {}, () => ["Intro"]),
+							new BrView("/docs/button", {}, () => ["ButtonDoc"]),
+							new BrView("/docs/slider", {}, () => ["SliderDoc"]),
 						]),
-						new BrText("]"),
+						"]",
 					]),
 				]
 			}),
-			new BrView("/about", {}, () => [new BrText("About")]),
+			new BrView("/about", {}, () => ["About"]),
 		])
 
 		const hostEl = document.createElement("div")
@@ -409,14 +408,14 @@ describe("BrViews (exclusive scored switch)", () => {
 			}, {
 				title: (p) => `Mobile ${p.id}`,
 			}, (ctx) => [
-				new BrText(`MobileItem:${ctx.params.value.id}`),
+				`MobileItem:${ctx.params.value.id}`,
 			]),
 			new BrView("/items/:id", {
 				keyed: true,
 				title: (p) => `Desktop ${p.id}`,
 			}, (ctx) => {
 				itemBuilds++
-				return [new BrText(`DesktopItem:${ctx.params.value.id}`)]
+				return [`DesktopItem:${ctx.params.value.id}`]
 			}),
 		])
 

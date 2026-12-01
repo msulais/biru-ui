@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
+import type { ComponentChildValue } from "../components/_utils"
 import type { MockComment, MockElement } from "./_mock-dom"
 import "./_mock-dom"
 import { BrButton } from "../components/button"
@@ -6,7 +7,6 @@ import { BrComponent } from "../components/component"
 import { BrDialog } from "../components/dialog"
 import { BrFragment } from "../components/fragment"
 import { BrIf } from "../components/if"
-import { BrText } from "../components/text"
 import { el } from "../demo/helpers"
 import { State } from "../utils/state"
 
@@ -24,8 +24,8 @@ describe("BrIf", () => {
 		const truthyValues = [true, 1, "yes", {}, []] as const
 		for (const val of truthyValues) {
 			const comp = new BrIf(val, {
-				fallback: [new BrText("Hidden")],
-			}, [new BrText("Shown")])
+				fallback: ["Hidden"],
+			}, ["Shown"])
 			const hostEl = document.createElement("div")
 			const host = hostEl as unknown as MockElement
 			hostEl.append(comp.element())
@@ -38,9 +38,9 @@ describe("BrIf", () => {
 		const falsyValues = [false, 0, "", null, undefined, Number.NaN] as const
 		for (const val of falsyValues) {
 			const withFallback = new BrIf(val, {
-				fallback: [new BrText("Fallback")],
+				fallback: ["Fallback"],
 				label: "  auth-gate  ",
-			}, [new BrText("Shown")])
+			}, ["Shown"])
 			const hostElA = document.createElement("div")
 			const hostA = hostElA as unknown as MockElement
 			hostElA.append(...withFallback.nodes())
@@ -49,7 +49,7 @@ describe("BrIf", () => {
 			expect((withFallback.endMarker as unknown as MockComment).data).toBe("/auth-gate")
 			withFallback.remove()
 
-			const noFallback = new BrIf(val, {}, [new BrText("Shown")])
+			const noFallback = new BrIf(val, {}, ["Shown"])
 			const hostElB = document.createElement("div")
 			const hostB = hostElB as unknown as MockElement
 			hostElB.append(...noFallback.nodes())
@@ -67,11 +67,11 @@ describe("BrIf", () => {
 		const comp = new BrIf(show, {
 			fallback: () => {
 				fallbackCalls++
-				return [new BrText("Fallback")]
+				return ["Fallback"]
 			},
 		}, () => {
 			truthyCalls++
-			return [new BrText("Truthy")]
+			return ["Truthy"]
 		})
 
 		expect(truthyCalls).toBe(0)
@@ -100,7 +100,7 @@ describe("BrIf", () => {
 
 		const comp = new BrIf(show, {
 			fallback: () => [
-				new BrText("Empty", {
+				new BrComponent(() => document.createTextNode("Empty"), {
 					onRemove: () => {
 						fallbackRemoves++
 					},
@@ -110,7 +110,10 @@ describe("BrIf", () => {
 			truthyCreates++
 			const label = new State(`Mount#${truthyCreates}`)
 			return [
-				new BrText(label, {
+				new BrComponent(() => document.createTextNode(label.value), {
+					effect: (ref) => {
+						ref.nodeValue = label.value
+					},
 					onRemove: () => {
 						truthyRemoves++
 					},
@@ -157,7 +160,7 @@ describe("BrIf", () => {
 		const comp = new BrIf(user, {
 			fallback: () => {
 				fallbackFactoryRuns++
-				return [new BrText("Guest")]
+				return ["Guest"]
 			},
 		}, (currentUser) => {
 			truthyFactoryRuns++
@@ -167,7 +170,10 @@ describe("BrIf", () => {
 				return `Hi, ${currentUser.value.name}`
 			})
 			return [
-				new BrText(label, {
+				new BrComponent(() => document.createTextNode(label.value), {
+					effect: (ref) => {
+						ref.nodeValue = label.value
+					},
 					onRemove: () => {
 						truthyRemoved++
 					},
@@ -238,7 +244,7 @@ describe("BrIf", () => {
 			factoryRuns++
 			receivedUsers.push(u)
 			return [
-				new BrText(u.name, {
+				new BrComponent(() => document.createTextNode(u.name), {
 					onRemove: () => {
 						removals++
 					},
@@ -270,7 +276,7 @@ describe("BrIf", () => {
 		const count = new State(1)
 		let staticCreates = 0
 		let staticRemoves = 0
-		const staticChild = new BrText("Static", {
+		const staticChild = new BrComponent(() => document.createTextNode("Static"), {
 			onCreate: () => {
 				staticCreates++
 			},
@@ -298,7 +304,7 @@ describe("BrIf", () => {
 			return base.value > 0
 		})
 
-		const comp = new BrIf(isPositive, {}, [new BrText("Positive")])
+		const comp = new BrIf(isPositive, {}, ["Positive"])
 		expect(computeCount).toBe(0)
 
 		base.set(1)
@@ -325,11 +331,11 @@ describe("BrIf", () => {
 		const inner = new State(false)
 
 		const nested = new BrIf(outer, {}, () => [
-			new BrText("Outer:"),
+			"Outer:",
 			new BrIf(inner, {
-				fallback: [new BrText("Off")],
+				fallback: ["Off"],
 				label: "inner-if",
-			}, [new BrText("On")]),
+			}, ["On"]),
 		])
 
 		const hostEl = document.createElement("div")
@@ -351,24 +357,24 @@ describe("BrIf", () => {
 
 		// Integrates with BrButton, BrFragment, BrDialog, and el()
 		const showBadge = new State(true)
-		const sibling = new State<BrComponent<any>>(new BrText("Btn1"))
+		const sibling = new State<ComponentChildValue>("Btn1")
 		const button = new BrButton({}, [
-			new BrIf(showBadge, { label: "btn-if" }, [new BrText("*")]),
+			new BrIf(showBadge, { label: "btn-if" }, ["*"]),
 			sibling,
 		])
 		const btnEl = button.element() as unknown as MockElement
 		expect(btnEl.textContent).toBe("*Btn1")
 
-		sibling.set(new BrText("Btn2"))
+		sibling.set("Btn2")
 		expect(btnEl.textContent).toBe("*Btn2")
 		showBadge.set(false)
 		expect(btnEl.textContent).toBe("Btn2")
 
 		const frag = new BrFragment({}, [
-			new BrIf(true, {}, [new BrText("FragIf")]),
+			new BrIf(true, {}, ["FragIf"]),
 		])
 		const dialog = new BrDialog({}, [
-			new BrIf(true, {}, [new BrText("DialogIf")]),
+			new BrIf(true, {}, ["DialogIf"]),
 		])
 		const box = el("div", {}, [frag])
 
@@ -387,7 +393,7 @@ describe("BrIf", () => {
 		let childCreates = 0
 
 		const comp = new BrIf(when, {
-			fallback: [new BrText("Fallback")],
+			fallback: ["Fallback"],
 			effect: () => {
 				effectRuns++
 				void watched.value
@@ -395,7 +401,7 @@ describe("BrIf", () => {
 		}, () => {
 			childCreates++
 			return [
-				new BrText("Active", {
+				new BrComponent(() => document.createTextNode("Active"), {
 					onRemove: () => {
 						// Re-entrant mutation of `when` during removal must not remount
 						when.set(false)

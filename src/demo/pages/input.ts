@@ -7,10 +7,8 @@ import { BrComponent } from '../../components/component'
 import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
 import { BrInput } from '../../components/input'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANT_OPTIONS: { label: string, value: BrInputVariant }[] = [
@@ -289,7 +287,7 @@ export const inputPage: DemoPage = {
 				name: 'demo-input-variant',
 				value: opt.value,
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		const sizeRadios = SIZE_OPTIONS.map(opt => {
@@ -299,7 +297,7 @@ export const inputPage: DemoPage = {
 				name: 'demo-input-size',
 				value: opt.value,
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		const typeRadios = TYPE_OPTIONS.map(opt => {
@@ -309,7 +307,7 @@ export const inputPage: DemoPage = {
 				name: 'demo-input-type',
 				value: opt.value,
 				checked,
-			}, [new BrText(opt.label)])
+			}, [opt.label])
 		})
 
 		// Adornment Gallery
@@ -360,7 +358,7 @@ export const inputPage: DemoPage = {
 			placeholder: '0.00',
 			value: '42.00',
 			leading: new BrIcon(AttachMoney),
-			trailing: new BrElement('span', {}, [new BrText('USD')]),
+			trailing: new BrElement('span', {}, ['USD']),
 			style: { width: '14rem' },
 		})
 
@@ -370,12 +368,12 @@ export const inputPage: DemoPage = {
 			playground({
 				preview: [previewInput],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`value="${value.value}" (${value.value.length}) • `
 							+ `variant=${variant.value} • size=${size.value} • `
 							+ `type=${type.value} • focused=${focused.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -386,23 +384,23 @@ export const inputPage: DemoPage = {
 						new BrSwitch({
 							name: 'demo-input-leading',
 							checked: showLeading,
-						}, [new BrText('Leading icon')]),
+						}, ['Leading icon']),
 						new BrSwitch({
 							name: 'demo-input-clear',
 							checked: showClear,
-						}, [new BrText('Trailing clear button')]),
+						}, ['Trailing clear button']),
 						new BrSwitch({
 							name: 'demo-input-disabled',
 							checked: disabled,
-						}, [new BrText('Disabled')]),
+						}, ['Disabled']),
 						new BrSwitch({
 							name: 'demo-input-readonly',
 							checked: readOnly,
-						}, [new BrText('Read-only')]),
+						}, ['Read-only']),
 						new BrSwitch({
 							name: 'demo-input-invalid',
 							checked: invalid,
-						}, [new BrText('Invalid (error)')]),
+						}, ['Invalid (error)']),
 					]),
 				],
 			}),

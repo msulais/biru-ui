@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
+import type { ComponentChildValue } from "../components/_utils"
 import type { OptionalStateData, StateData } from "../utils/state"
 import type { MockComment } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
@@ -25,12 +26,10 @@ import { BrInput } from "../components/input"
 import { BrLink } from "../components/link"
 import { BrLinkButton } from "../components/link-button"
 import { BrMultiLineInput } from "../components/multi-line-input"
-import { BrParagraph } from "../components/paragraph"
 import { BrPopover } from "../components/popover"
 import { BrRadioButton } from "../components/radio-button"
 import { BrSlider } from "../components/slider"
 import { BrSwitch } from "../components/switch"
-import { BrText } from "../components/text"
 import { BrView } from "../components/view"
 import { BrViews } from "../components/views"
 import { renderChildren } from "../components/_utils"
@@ -41,8 +40,8 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 	})
 
 	it("renders BrDefault between Comment markers without adding wrapper DOM elements", () => {
-		const btn1 = new BrButton({}, [new BrText("One")])
-		const btn2 = new BrButton({}, [new BrText("Two")])
+		const btn1 = new BrButton({}, ["One"])
+		const btn2 = new BrButton({}, ["Two"])
 		const scope = new BrButton.Default({ size: BrButton.Size.Small }, {}, [btn1, btn2])
 
 		expect(scope instanceof BrDefault).toBe(true)
@@ -65,14 +64,14 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		type ButtonSize = (typeof BrButton.Size)[keyof typeof BrButton.Size]
 		type ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 
-		const standalone = new BrButton({}, [new BrText("Standalone")])
-		const inherited = new BrButton({}, [new BrText("Inherited")])
+		const standalone = new BrButton({}, ["Standalone"])
+		const inherited = new BrButton({}, ["Inherited"])
 		const overrideState = new State<ButtonSize | undefined>(BrButton.Size.Large)
 		const overridden = new BrButton({
 			size: overrideState,
 			type: BrButton.Type.Submit,
-		}, [new BrText("Override")])
-		const nestedBtn = new BrButton({}, [new BrText("Nested")])
+		}, ["Override"])
+		const nestedBtn = new BrButton({}, ["Nested"])
 
 		const defaultSize = new State<ButtonSize>(BrButton.Size.Small)
 		const defaultDisabled = new State(false)
@@ -144,7 +143,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 	it("propagates defaults across dynamic BrIf, BrFor, BrView, BrViews, State slots, and effects", () => {
 		const showBranch = new State(false)
 		const items = new State<string[]>([])
-		const slotState = new State<BrComponent<any>>(new BrText("Placeholder"))
+		const slotState = new State<ComponentChildValue>("Placeholder")
 		const triggerEffect = new State(false)
 		const router = new BrRouter({
 			mode: BrRouter.Mode.Memory,
@@ -159,7 +158,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		const effectHost = new BrComponent(() => document.createElement("div"), {
 			effect: (div) => {
 				if (triggerEffect.value) {
-					dynamicEffectBtn = new BrButton({}, [new BrText("From Effect")])
+					dynamicEffectBtn = new BrButton({}, ["From Effect"])
 					div.replaceChildren(dynamicEffectBtn.element())
 				}
 			},
@@ -172,18 +171,18 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 			slotState,
 			effectHost,
 			new BrIf(showBranch, {}, () => {
-				dynamicIfBtn = new BrButton({}, [new BrText("From BrIf")])
+				dynamicIfBtn = new BrButton({}, ["From BrIf"])
 				return [dynamicIfBtn]
 			}),
 			new BrFor(items, {}, (item) => {
-				const btn = new BrButton({}, [new BrText(item)])
+				const btn = new BrButton({}, [item])
 				dynamicForBtns.push(btn)
 				return btn
 			}),
 			new BrViews({ router }, [
-				new BrView("/start", {}, () => [new BrText("Start")]),
+				new BrView("/start", {}, () => ["Start"]),
 				new BrView("/actions", {}, () => {
-					dynamicRouteBtn = new BrButton({}, [new BrText("From Route")])
+					dynamicRouteBtn = new BrButton({}, ["From Route"])
 					return [dynamicRouteBtn]
 				}),
 			]),
@@ -207,7 +206,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 			expect(el.getAttribute("br:variant")).toBe("outlined")
 		}
 
-		const swappedBtn = new BrButton({}, [new BrText("Swapped Slot")])
+		const swappedBtn = new BrButton({}, ["Swapped Slot"])
 		slotState.set(swappedBtn)
 		expect((swappedBtn.element() as unknown as MockElement).getAttribute("br:size"))
 			.toBe("small")
@@ -225,18 +224,17 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		router.destroy()
 	})
 
-	it("applies defaults to BrHeading, BrParagraph, BrIcon, BrLink, and BrLinkButton", () => {
+	it("applies defaults to BrHeading, BrIcon, BrLink, and BrLinkButton", () => {
 		const router = new BrRouter({
 			mode: BrRouter.Mode.Memory,
 			initialEntries: ["/docs"],
 		})
 
-		const hDefault = new BrHeading({}, [new BrText("Subheading")])
-		const hExplicit = new BrHeading({ level: BrHeading.Level.H1 }, [new BrText("Main")])
-		const p = new BrParagraph({}, [new BrText("Body")])
+		const hDefault = new BrHeading({}, ["Subheading"])
+		const hExplicit = new BrHeading({ level: BrHeading.Level.H1 }, ["Main"])
 		const icon = new BrIcon(StarShine)
-		const link = new BrLink({ href: "/docs" }, [new BrText("Docs")])
-		const linkBtn = new BrLinkButton({ href: "/next" }, [new BrText("Go")])
+		const link = new BrLink({ href: "/docs" }, ["Docs"])
+		const linkBtn = new BrLinkButton({ href: "/next" }, ["Go"])
 
 		const root = new BrHeading.Default({
 			level: BrHeading.Level.H4,
@@ -244,7 +242,6 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		}, {}, [
 			hDefault,
 			hExplicit,
-			new BrParagraph.Default({ style: { opacity: "0.8" } }, {}, [p]),
 			new BrIcon.Default({ style: { width: "1.5rem", height: "1.5rem" } }, {}, [icon]),
 			new BrLink.Default({ router, target: BrLink.Target.Self }, {}, [link]),
 			new BrLinkButton.Default({
@@ -260,8 +257,6 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		expect((hDefault.element() as unknown as MockElement).style.getPropertyValue("letter-spacing"))
 			.toBe("0.02rem")
 		expect((hExplicit.element() as unknown as MockElement).tagName).toBe("H1")
-		expect((p.element() as unknown as MockElement).style.getPropertyValue("opacity"))
-			.toBe("0.8")
 		expect((icon.element() as unknown as MockElement).style.getPropertyValue("width"))
 			.toBe("1.5rem")
 
@@ -280,9 +275,9 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 	})
 
 	it("applies defaults to BrCheckBox, BrRadioButton, BrSwitch, BrSlider, BrInput, and BrMultiLineInput", () => {
-		const cb = new BrCheckBox({}, [new BrText("Accept")])
-		const rb = new BrRadioButton({ name: "plan", value: "a" }, [new BrText("Plan A")])
-		const sw = new BrSwitch({}, [new BrText("Alerts")])
+		const cb = new BrCheckBox({}, ["Accept"])
+		const rb = new BrRadioButton({ name: "plan", value: "a" }, ["Plan A"])
+		const sw = new BrSwitch({}, ["Alerts"])
 		const slider = new BrSlider()
 		const input = new BrInput()
 		const area = new BrMultiLineInput()
@@ -352,16 +347,16 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 	it("applies BrComboBox/Item/Group defaults while isolating internal chrome from outer defaults", () => {
 		const leadingIcon = new BrIcon(AddCircle)
 		const itemIcon = new BrIcon(StarShine)
-		const item1 = new BrComboBoxItem({ value: "one" }, [itemIcon, new BrText("One")])
+		const item1 = new BrComboBoxItem({ value: "one" }, [itemIcon, "One"])
 		const item2 = new BrComboBoxItem({
 			value: "two",
 			disabled: false,
-		}, [new BrText("Two")])
+		}, ["Two"])
 		const group = new BrComboBoxGroup("Items", {}, [item1, item2])
 		const combo = new BrComboBox({
 			leading: leadingIcon,
 		}, [group])
-		const cb = new BrCheckBox({}, [new BrText("Check")])
+		const cb = new BrCheckBox({}, ["Check"])
 
 		const tree = new BrIcon.Default({ style: { width: "2rem" } }, {}, [
 			new BrInput.Default({ disabled: true, size: BrInput.Size.Large }, {}, [
@@ -424,9 +419,9 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 	})
 
 	it("applies defaults to BrPopover, BrDialog, and BrDrawer", () => {
-		const popover = new BrPopover({}, [new BrText("Menu")])
-		const dialog = new BrDialog({}, [new BrText("Confirm")])
-		const drawer = new BrDrawer({}, [new BrText("Nav")])
+		const popover = new BrPopover({}, ["Menu"])
+		const dialog = new BrDialog({}, ["Confirm"])
+		const drawer = new BrDrawer({}, ["Nav"])
 
 		const overlays = new BrPopover.Default({
 			mode: BrPopover.Mode.Manual,

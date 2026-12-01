@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import type { StateData } from "../utils/state"
 import type { BrComboBoxSize, BrComboBoxVariant } from "../components/combobox"
+import type { ComponentChildren } from "../components/_utils"
 import { MockElement } from "./_mock-dom"
 import { Filter, Home } from "../enums/icons.enum"
 import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from "../components/combobox"
@@ -9,7 +9,6 @@ import { BrElement } from "../components/element"
 import { BrFor } from "../components/for"
 import { BrIcon } from "../components/icon"
 import { BrPopover } from "../components/popover"
-import { BrText } from "../components/text"
 import { State } from "../utils/state"
 
 function findAll(
@@ -105,10 +104,10 @@ describe("BrComboBox", () => {
 	it("renders trigger button, embedded BrPopover listbox, and small BrButton options", () => {
 		const itemA = new BrComboBoxItem({
 			value: "home",
-		}, [new BrIcon(Home), new BrText("Home")])
+		}, [new BrIcon(Home), "Home"])
 		const itemB = new BrComboBoxItem({
 			value: "settings",
-		}, [new BrText("Settings")])
+		}, ["Settings"])
 		const combo = new BrComboBox({
 			id: "nav-select",
 			placeholder: "Pick a page",
@@ -175,7 +174,7 @@ describe("BrComboBox", () => {
 			ariaInvalid,
 			leading,
 		}, [
-			new BrComboBoxItem({ value: "one" }, [new BrText("One")]),
+			new BrComboBoxItem({ value: "one" }, ["One"]),
 		])
 
 		const el = combo.element() as unknown as MockElement
@@ -221,10 +220,10 @@ describe("BrComboBox", () => {
 			const item1 = new BrComboBoxItem({
 				value: "dash",
 				label: itemLabel,
-			}, [new BrIcon(Home), new BrText("Dashboard")])
+			}, [new BrIcon(Home), "Dashboard"])
 			const item2 = new BrComboBoxItem({
 				value: "settings",
-			}, [new BrText("Settings")])
+			}, ["Settings"])
 
 			const combo = new BrComboBox({
 				value,
@@ -259,11 +258,11 @@ describe("BrComboBox", () => {
 							customRemoved = true
 						}
 					},
-				}, [new BrText(item.value === "1" ? slotText : item.label)]),
+				}, [(item.value === "1" ? slotText : item.label)]),
 			],
 		}, [
-			new BrComboBoxItem({ value: "1" }, [new BrText("One")]),
-			new BrComboBoxItem({ value: "2" }, [new BrText("Two")]),
+			new BrComboBoxItem({ value: "1" }, ["One"]),
+			new BrComboBoxItem({ value: "2" }, ["Two"]),
 		])
 		const customEl = customCombo.element() as unknown as MockElement
 		const customValueSpan = (customCombo.trigger as unknown as MockElement)
@@ -288,8 +287,8 @@ describe("BrComboBox", () => {
 			open,
 			disabled,
 		}, [
-			new BrComboBoxItem({ value: "a" }, [new BrText("Alpha")]),
-			new BrComboBoxItem({ value: "b" }, [new BrText("Beta")]),
+			new BrComboBoxItem({ value: "a" }, ["Alpha"]),
+			new BrComboBoxItem({ value: "b" }, ["Beta"]),
 		])
 
 		const el = combo.element() as unknown as MockElement
@@ -343,8 +342,8 @@ describe("BrComboBox", () => {
 		"handles selection, disabled options, reactive value, hidden input, and change",
 		() => {
 		const pre = new BrComboBox({ value: "1", name: "choice" }, [
-			new BrComboBoxItem({ value: "1" }, [new BrText("First")]),
-			new BrComboBoxItem({ value: "2" }, [new BrText("Second")]),
+			new BrComboBoxItem({ value: "1" }, ["First"]),
+			new BrComboBoxItem({ value: "2" }, ["Second"]),
 		])
 		expect(pre.value).toBe("1")
 		expect(pre.name).toBe("choice")
@@ -358,9 +357,9 @@ describe("BrComboBox", () => {
 		const onChanges: (string | undefined)[] = []
 		const domChanges: string[] = []
 
-		const itemA = new BrComboBoxItem({ value: "a" }, [new BrText("Apple")])
-		const itemB = new BrComboBoxItem({ value: "b", disabled: true }, [new BrText("Banana")])
-		const itemC = new BrComboBoxItem({ value: "c" }, [new BrText("Cherry")])
+		const itemA = new BrComboBoxItem({ value: "a" }, ["Apple"])
+		const itemB = new BrComboBoxItem({ value: "b", disabled: true }, ["Banana"])
+		const itemC = new BrComboBoxItem({ value: "c" }, ["Cherry"])
 
 		const combo: BrComboBox<string> = new BrComboBox({
 			value,
@@ -424,11 +423,11 @@ describe("BrComboBox", () => {
 	it("supports full non-searchable keyboard navigation and type-ahead", () => {
 		vi.useFakeTimers()
 
-		const itemA = new BrComboBoxItem({ value: "apple" }, [new BrText("Apple")])
-		const itemB = new BrComboBoxItem({ value: "apricot", disabled: true }, [new BrText("Apricot")])
-		const itemC = new BrComboBoxItem({ value: "banana" }, [new BrText("Banana")])
-		const itemD = new BrComboBoxItem({ value: "blueberry" }, [new BrText("Blueberry")])
-		const itemE = new BrComboBoxItem({ value: "cherry" }, [new BrText("Cherry")])
+		const itemA = new BrComboBoxItem({ value: "apple" }, ["Apple"])
+		const itemB = new BrComboBoxItem({ value: "apricot", disabled: true }, ["Apricot"])
+		const itemC = new BrComboBoxItem({ value: "banana" }, ["Banana"])
+		const itemD = new BrComboBoxItem({ value: "blueberry" }, ["Blueberry"])
+		const itemE = new BrComboBoxItem({ value: "cherry" }, ["Cherry"])
 
 		const combo = new BrComboBox({
 			placeholder: "Fruit",
@@ -529,15 +528,15 @@ describe("BrComboBox", () => {
 		const item1 = new BrComboBoxItem({
 			value: "jkt",
 			keywords: ["indonesia", "asia"],
-		}, [new BrText("Jakarta")])
+		}, ["Jakarta"])
 		const item2 = new BrComboBoxItem({
 			value: "tyo",
 			keywords: ["japan", "asia"],
-		}, [new BrText("Tokyo")])
+		}, ["Tokyo"])
 		const item3 = new BrComboBoxItem({
 			value: "lon",
 			keywords: ["uk", "europe"],
-		}, [new BrText("London")])
+		}, ["London"])
 
 		const groupAsia = new BrComboBoxGroup("Asia", {}, [item1, item2])
 		const groupEurope = new BrComboBoxGroup("Europe", {}, [item3])
@@ -662,7 +661,7 @@ describe("BrComboBox", () => {
 						}
 					},
 				}, [
-					new BrText(State.computed(() => entry.value.label)),
+					(State.computed(() => entry.value.label)),
 				])
 			)),
 		])
@@ -715,16 +714,16 @@ describe("BrComboBox", () => {
 	})
 
 	it("cleans up reactive children State<BrComponent[]> cleanly", () => {
-		const items = new State<StateData<BrComponent<any>>[]>([
-			new BrComboBoxItem({ value: "1" }, [new BrText("One")]),
+		const items = new State<ComponentChildren>([
+			new BrComboBoxItem({ value: "1" }, ["One"]),
 		])
 		const combo = new BrComboBox({ value: "1" }, items)
 		combo.element()
 		expect(combo.items.length).toBe(1)
 
 		items.set([
-			new BrComboBoxItem({ value: "2" }, [new BrText("Two")]),
-			new BrComboBoxItem({ value: "3" }, [new BrText("Three")]),
+			new BrComboBoxItem({ value: "2" }, ["Two"]),
+			new BrComboBoxItem({ value: "3" }, ["Three"]),
 		])
 		expect(combo.items.length).toBe(2)
 		expect((combo.trigger!.children[0] as unknown as MockElement).textContent).toBe("1")
@@ -742,7 +741,7 @@ describe("BrComboBox", () => {
 			parts: {
 				content: { className: "item-content" },
 			},
-		}, [new BrText("Apple")])
+		}, ["Apple"])
 
 		const group = new BrComboBoxGroup("Fruits", {
 			id: "fruit-group",

@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import type { StateData } from "../utils/state"
+import type { ComponentChildren } from "../components/_utils"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component"
 import { BrElement } from "../components/element"
-import { BrText } from "../components/text"
 import { BrSwitch } from "../components/switch"
 import { State } from "../utils/state"
 
@@ -48,8 +47,12 @@ describe("BrSwitch", () => {
 
 	it("renders static and reactive label children without detaching input or track", () => {
 		const text = new State("Notifications")
-		const child1 = new BrText(text)
-		const children = new State<StateData<BrComponent<any>>[] | undefined>([child1])
+		const child1 = new BrComponent(() => document.createTextNode(text.value), {
+			effect: (ref) => {
+				ref.nodeValue = text.value
+			},
+		})
+		const children = new State<ComponentChildren | undefined>([child1])
 		const sw = new BrSwitch({}, children)
 		const el = sw.element() as unknown as MockElement
 
@@ -69,7 +72,7 @@ describe("BrSwitch", () => {
 		child1.onRemove(() => {
 			removed = true
 		})
-		children.set([new BrText("Dark mode")])
+		children.set(["Dark mode"])
 		expect(removed).toBe(true)
 		expect(el.children[0]).toBe(input)
 		expect(el.children[1]).toBe(track)
@@ -82,7 +85,7 @@ describe("BrSwitch", () => {
 		expect(el.children[0]).toBe(input)
 		expect(el.children[1]).toBe(track)
 
-		children.set([new BrText("Restored")])
+		children.set(["Restored"])
 		expect(el.children.length).toBe(3)
 		expect(el.children[0]).toBe(input)
 		expect(el.children[1]).toBe(track)
@@ -115,7 +118,7 @@ describe("BrSwitch", () => {
 			ariaLabelledBy,
 			ariaDescribedBy,
 			ariaInvalid,
-		}, [new BrText("Enable")])
+		}, ["Enable"])
 		const el = sw.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -162,7 +165,7 @@ describe("BrSwitch", () => {
 	it("two-way syncs reactive checked without clobbering on attr updates", () => {
 		const checked = new State(false)
 		const disabled = new State(false)
-		const sw = new BrSwitch({ checked, disabled }, [new BrText("Auto-save")])
+		const sw = new BrSwitch({ checked, disabled }, ["Auto-save"])
 		const el = sw.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -180,7 +183,7 @@ describe("BrSwitch", () => {
 		const unmanaged = new BrSwitch({
 			checked: false,
 			disabled: unmanagedDisabled,
-		}, [new BrText("Unmanaged")])
+		}, ["Unmanaged"])
 		const unmanagedEl = unmanaged.element() as unknown as MockElement
 		const unmanagedInput = unmanagedEl.children[0] as MockElement
 		unmanagedInput.checked = true
@@ -233,7 +236,7 @@ describe("BrSwitch", () => {
 					receivedCurrentTarget = ev.currentTarget
 				},
 			},
-		}, [new BrText("Notify")])
+		}, ["Notify"])
 		const el = sw.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -250,7 +253,10 @@ describe("BrSwitch", () => {
 		const disabled = new State(false)
 		let childRemoved = false
 
-		const textComp = new BrText(label, {
+		const textComp = new BrComponent(() => document.createTextNode(label.value), {
+			effect: (ref) => {
+				ref.nodeValue = label.value
+			},
 			onRemove: () => {
 				childRemoved = true
 			},
@@ -308,7 +314,7 @@ describe("BrSwitch", () => {
 					attributes: { "data-part": "content" },
 				},
 			},
-		}, [new BrText("Dark mode")])
+		}, ["Dark mode"])
 
 		expect(sw).toBeInstanceOf(BrElement)
 		const el = sw.element() as unknown as MockElement

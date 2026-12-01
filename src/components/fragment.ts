@@ -1,7 +1,6 @@
-import type { OptionalStateData, State, StateData } from "../utils/state"
 import type { ComponentArgs } from "./component"
 import { BrComponent } from "./component"
-import { clearRange, manageChildren, syncRange } from "./_utils"
+import { clearRange, manageChildren, syncRange, type OptionalComponentChildren } from "./_utils"
 
 /** Configuration options for `BrFragment`. */
 export type BrFragmentOptions =
@@ -15,18 +14,18 @@ export type BrFragmentOptions =
  * combinators and structural selectors while supporting reactive child lists.
  */
 export class BrFragment extends BrComponent<DocumentFragment> {
-	#children         ?: OptionalStateData<StateData<BrComponent<any>>[]>
+	#children         ?: OptionalComponentChildren
 	#label             : string
 	#start            ?: Comment
 	#end              ?: Comment
 	#ref_children      : BrComponent<any>[] = []
 	#subscribers       : (() => void)[] = []
-	#childSubscribers    = new Map<State<BrComponent<any>>, () => void>()
+	#childSubscribers    = new Map<number, () => void>()
 
 	/** Creates a fragment wrapping `BrFragmentOptions` and optional static or reactive `children`. */
 	constructor(
 		options: BrFragmentOptions,
-		children?: OptionalStateData<StateData<BrComponent<any>>[]>
+		children?: OptionalComponentChildren
 	) {
 		super(() => document.createDocumentFragment(), options)
 		this.#children = children

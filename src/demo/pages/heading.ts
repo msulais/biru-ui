@@ -3,10 +3,9 @@ import { Description } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrComponent } from '../../components/component'
 import { BrHeading } from '../../components/heading'
-import { BrParagraph } from '../../components/paragraph'
 import { BrRadioButton } from '../../components/radio-button'
-import { BrText } from '../../components/text'
 import { codeTag, controlField, el, playground, sectionBlock } from '../helpers'
+import { BrElement } from '../../components/element'
 
 type _HeadingLevel = (typeof BrHeading.Level)[keyof typeof BrHeading.Level]
 
@@ -33,7 +32,7 @@ export const headingPage: DemoPage = {
 		importFrom: './components/heading',
 		exports: ['BrHeading', 'type BrHeadingOptions'],
 		signatures: [
-			'new BrHeading(options: BrHeadingOptions, children: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrHeading(options: BrHeadingOptions, children: OptionalComponentChildren)',
 		],
 		extends: 'BrElement<BrHeadingTag>',
 		extendsPageId: 'element',
@@ -44,7 +43,6 @@ export const headingPage: DemoPage = {
 	example: [
 		"import { State } from './utils/state'",
 		"import { BrHeading } from './components/heading'",
-		"import { BrText } from './components/text'",
 		'',
 		"const title = new State('Biru UI')",
 		'const heading = new BrHeading({',
@@ -52,7 +50,7 @@ export const headingPage: DemoPage = {
 		'\tstyle: {',
 		"\t\t'letter-spacing': '-0.02em',",
 		'\t},',
-		'}, [new BrText(title)])',
+		'}, [title])',
 		'',
 		'document.body.append(heading.element())',
 	].join('\n'),
@@ -81,7 +79,7 @@ export const headingPage: DemoPage = {
 	options: [
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Static or reactive array of child BrComponent instances or State slots.',
 		},
 		{
@@ -110,11 +108,11 @@ export const headingPage: DemoPage = {
 			],
 		},
 	],
-	related: ['paragraph', 'text', 'theming', 'element', 'component'],
+	related: ['theming', 'element', 'component', 'link'],
 	render: () => {
 		const activeLevel = new State<_HeadingLevel>(BrHeading.Level.H1)
 		const makeHeading = (lvl: _HeadingLevel) => (
-			new BrHeading({ level: lvl }, [new BrText(`Heading Level ${lvl}`)])
+			new BrHeading({ level: lvl }, [`Heading Level ${lvl}`])
 		)
 		const headingSlot = new State<BrComponent<any>>(makeHeading(activeLevel.value))
 		let unsub: (() => void) | undefined
@@ -130,7 +128,7 @@ export const headingPage: DemoPage = {
 				name: 'demo-heading-level',
 				value: String(item.level),
 				checked,
-			}, [new BrText(item.label)])
+			}, [item.label])
 		})
 
 		const scaleRows = LEVELS.map(item => (
@@ -140,7 +138,7 @@ export const headingPage: DemoPage = {
 				codeTag(`${item.label} (${item.token})`),
 				new BrHeading({
 					level: item.level,
-				}, [new BrText(`Biru UI ${item.label} Sample`)]),
+				}, [`Biru UI ${item.label} Sample`]),
 			])
 		))
 
@@ -159,11 +157,11 @@ export const headingPage: DemoPage = {
 			playground({
 				preview: [headingSlot],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => {
+					new BrElement('p', {}, [
+						State.computed(() => {
 							const info = LEVELS.find(l => l.level === activeLevel.value)
 							return `Tag: <h${activeLevel.value}> • Token: ${info?.token ?? ''}`
-						})),
+						}),
 					]),
 				],
 				controls: [

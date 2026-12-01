@@ -1,11 +1,11 @@
 import type { OptionalStateData } from "../utils/state"
-import type { BrElementChildren, BrElementOptions } from "./element"
+import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
-import { afterAnimations } from "./_utils"
+import { afterAnimations, type OptionalComponentChildren } from "./_utils"
 import './popover.scss'
 
 type _Mode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
@@ -536,7 +536,7 @@ export class BrPopover extends BrElement<'div'> {
 	/** Creates a popover component with `BrPopoverOptions` and `children`. */
 	constructor(
 		options: BrPopoverOptions,
-		children: BrElementChildren
+		children: OptionalComponentChildren
 	) {
 		super('div', options, children, _popoverDefault.key)
 		_ensurePointerTracking()

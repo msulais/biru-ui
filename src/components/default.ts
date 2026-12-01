@@ -1,6 +1,6 @@
-import type { OptionalStateData, StateData } from "../utils/state"
-import type { BrComponent, DefaultsMap, StyleOption } from "./component"
+import type { DefaultsMap, StyleOption } from "./component"
 import type { BrFragmentOptions } from "./fragment"
+import type { OptionalComponentChildren } from "./_utils"
 import {
 	currentDefaultsMap,
 	mergeDefaultOptions,
@@ -10,7 +10,7 @@ import {
 import { BrFragment } from "./fragment"
 
 /** Static or reactive child component list accepted by `.Default` providers. */
-export type BrDefaultChildren = OptionalStateData<StateData<BrComponent<any>>[]>
+export type BrDefaultChildren = OptionalComponentChildren
 
 /** Lifecycle and boundary-comment options accepted by `.Default` providers. */
 export type BrDefaultProviderOptions = BrFragmentOptions

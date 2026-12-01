@@ -98,8 +98,8 @@ export class BrInput extends BrElement<'div'> {
 	#ref_leading         : BrComponent<any>[] = []
 	#ref_trailing        : BrComponent<any>[] = []
 	#subscribers         : (() => void)[] = []
-	#leadingSubscribers  = new Map<State<BrComponent<any>>, () => void>()
-	#trailingSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#leadingSubscribers  = new Map<number, () => void>()
+	#trailingSubscribers = new Map<number, () => void>()
 	#pendingValue       ?: string
 
 	/** Creates a single-line input component with optional `BrInputOptions`. */

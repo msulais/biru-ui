@@ -23,6 +23,10 @@ label {
 	user-select: none;
 }
 
+p {
+	font-size: var(--g-font-size-xxs);
+}
+
 pre > code {
 	font-family: var(--g-font-family-monospace);
 	white-space: pre;

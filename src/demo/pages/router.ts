@@ -5,10 +5,9 @@ import { BrRouter, BrView, BrViews, formatUrl } from '../../router'
 import { BrButton } from '../../components/button'
 import { BrIcon } from '../../components/icon'
 import { BrLinkButton } from '../../components/link-button'
-import { BrParagraph } from '../../components/paragraph'
 import { BrSwitch } from '../../components/switch'
-import { BrText } from '../../components/text'
 import { codeTag, controlField, el, playground } from '../helpers'
+import { BrElement } from '../../components/element'
 
 const MINI_LINKS: { label: string, href: string }[] = [
 	{ label: '/home', href: '/home' },
@@ -68,33 +67,32 @@ export const routerPage: DemoPage = {
 			code: [
 				"import { State } from './utils/state'",
 				"import { BrRouter, BrView, BrViews } from './router'",
+				"import { BrElement } from './components/element'",
 				"import { BrLinkButton } from './components/link-button'",
-				"import { BrParagraph } from './components/paragraph'",
-				"import { BrText } from './components/text'",
 				'',
 				'const router = new BrRouter({ mode: BrRouter.Mode.Browser })',
 				'',
 				'const outlet = new BrViews({ router }, [',
 				"\tnew BrView('/', {",
 				"\t\ttitle: 'Home · App',",
-				"\t}, [new BrParagraph({}, [new BrText('Home')])]),",
+				"\t}, [new BrElement('p', {}, ['Home'])]),",
 				"\tnew BrView('/users/new', {}, [",
-				"\t\tnew BrParagraph({}, [new BrText('Create user')]),",
+				"\t\tnew BrElement('p', {}, ['Create user']),",
 				'\t]),',
 				"\tnew BrView('/users/:id', {}, (ctx) => [",
-				'\t\tnew BrParagraph({}, [',
-				'\t\t\tnew BrText(State.computed(() => `User #${ctx.params.value.id}`)),',
+				'\t\tnew BrElement(\'p\', {}, [',
+				'\t\t\tState.computed(() => `User #${ctx.params.value.id}`),',
 				'\t\t]),',
 				'\t]),',
 				"\tnew BrView('/legacy', { redirect: '/' }, []),",
-				"\tnew BrView('*', {}, [new BrParagraph({}, [new BrText('404 Not Found')])]),",
+				"\tnew BrView('*', {}, [new BrElement('p', {}, ['404 Not Found'])]),",
 				'])',
 				'',
 				"const userLink = new BrLinkButton({",
 				'\trouter,',
 				"\thref: '/users/42',",
 				'\tvariant: [BrLinkButton.Variant.Tonal],',
-				"}, [new BrText('User 42')])",
+				"}, ['User 42'])",
 				'',
 				'document.body.append(userLink.element(), outlet.element())',
 			].join('\n'),
@@ -105,8 +103,7 @@ export const routerPage: DemoPage = {
 				+ 'hash, or responsive media query matches the current location.',
 			code: [
 				"import { BrRouter, BrView } from './router'",
-				"import { BrParagraph } from './components/paragraph'",
-				"import { BrText } from './components/text'",
+				"import { BrElement } from './components/element'",
 				'',
 				'const router = new BrRouter()',
 				'',
@@ -115,7 +112,7 @@ export const routerPage: DemoPage = {
 				"\thash: '#details',",
 				"\tmedia: '(min-width: 48rem)',",
 				'}, { router }, [',
-				"\tnew BrParagraph({}, [new BrText('Inspector panel active')]),",
+				"\tnew BrElement('p', {}, ['Inspector panel active']),",
 				'])',
 				'',
 				'document.body.append(inspector.element())',
@@ -174,9 +171,9 @@ export const routerPage: DemoPage = {
 					"new BrView('/docs/*', { router }, () => [",
 					'\t// Nested BrViews inherits the enclosing router automatically',
 					'\tnew BrViews({}, [',
-					"\t\tnew BrView('/docs', {}, () => [new BrText('Intro')]),",
+					"\t\tnew BrView('/docs', {}, () => ['Intro']),",
 					"\t\tnew BrView('/docs/:slug', {}, ctx => [",
-					'\t\t\tnew BrText(State.computed(() => ctx.params.value.slug)),',
+					'\t\t\tState.computed(() => ctx.params.value.slug),',
 					'\t\t]),',
 					'\t]),',
 					']),',
@@ -291,7 +288,7 @@ export const routerPage: DemoPage = {
 		const debugSwitch = new BrSwitch({
 			name: 'demo-router-debug',
 			checked: debugActive,
-		}, [new BrText('Toggle ?debug query')])
+		}, ['Toggle ?debug query'])
 
 		const miniNavLinks = MINI_LINKS.map(item => (
 			new BrLinkButton({
@@ -299,7 +296,7 @@ export const routerPage: DemoPage = {
 				href: item.href,
 				variant: [BrLinkButton.Variant.Transparent],
 				size: BrLinkButton.Size.Small,
-			}, [new BrText(item.label)])
+			}, [item.label])
 		))
 
 		const miniOutlet = el('div', {
@@ -309,7 +306,7 @@ export const routerPage: DemoPage = {
 				router: miniRouter,
 			}, [
 				new BrView('/home', {}, () => [
-					new BrParagraph({}, [new BrText('Matched /home.')]),
+					new BrElement('p', {}, ['Matched /home.']),
 					el('div', {
 						attrs: { 'data-demo': 'pill-row' },
 					}, [
@@ -318,24 +315,24 @@ export const routerPage: DemoPage = {
 					]),
 				]),
 				new BrView('/users/new', {}, () => [
-					new BrParagraph({}, [
-						new BrText('Static /users/new outranks /users/:id regardless of order.'),
+					new BrElement('p', {}, [
+						'Static /users/new outranks /users/:id regardless of order.',
 					]),
 				]),
 				new BrView('/users/:id', {}, (ctx) => {
 					userViewMounts++
 					const mountNum = userViewMounts
 					return [
-						new BrParagraph({}, [
-							new BrText(State.computed(() => (
+						new BrElement('p', {}, [
+							State.computed(() => (
 								`Param id=${ctx.params.value.id} (view mount #${mountNum})`
-							))),
+							)),
 						]),
 					]
 				}),
 				new BrView('/old', { redirect: '/home' }, []),
 				new BrView('*', {}, () => [
-					new BrParagraph({}, [new BrText('404: Catch-all * route matched.')]),
+					new BrElement('p', {}, ['404: Catch-all * route matched.']),
 				]),
 			]),
 			new BrView('?debug', {
@@ -354,11 +351,11 @@ export const routerPage: DemoPage = {
 				new BrButton({
 					variant: [BrButton.Variant.Outlined],
 					events: { click: () => miniRouter.back() },
-				}, [new BrIcon(ArrowBack), new BrText('Back')]),
+				}, [new BrIcon(ArrowBack), 'Back']),
 				new BrButton({
 					variant: [BrButton.Variant.Outlined],
 					events: { click: () => miniRouter.forward() },
-				}, [new BrText('Forward'), new BrIcon(ArrowForward)]),
+				}, ['Forward', new BrIcon(ArrowForward)]),
 				codeTag(State.computed(() => formatUrl(miniRouter.location.value))),
 			]),
 			el('div', {
@@ -378,12 +375,12 @@ export const routerPage: DemoPage = {
 			playground({
 				preview: [miniBrowser],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => {
+					new BrElement('p', {}, [
+						State.computed(() => {
 							const loc = miniRouter.location.value
 							return `pathname=${loc.pathname} • search=${loc.search || 'none'}`
 								+ ` • hash=${loc.hash || 'none'}`
-						})),
+						}),
 					]),
 				],
 				controls: [

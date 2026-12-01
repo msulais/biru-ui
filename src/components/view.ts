@@ -1,4 +1,3 @@
-import type { StateData } from "../utils/state"
 import type { BrLocation } from "../router/history"
 import type {
 	BrViewCondition,
@@ -7,7 +6,7 @@ import type {
 } from "../router/matcher"
 import type { BrRouter } from "../router/router"
 import type { BrFragmentOptions } from "./fragment"
-import type { SlotGroup } from "./_utils"
+import type { ComponentChildren, SlotGroup } from "./_utils"
 import { State } from "../utils/state"
 import { formatUrl, resolveUrl } from "../router/history"
 import { compileCondition } from "../router/matcher"
@@ -40,13 +39,13 @@ export type BrViewContext = {
 
 /** View body rendered when matched: static child list or context factory. */
 export type BrViewChildren =
-	| StateData<BrComponent<any>>[]
-	| ((ctx: BrViewContext) => StateData<BrComponent<any>>[])
+	| ComponentChildren
+	| ((ctx: BrViewContext) => ComponentChildren)
 
 /** Fallback branch rendered when a `BrView` or `BrViews` group has no match. */
 export type BrViewFallback =
-	| StateData<BrComponent<any>>[]
-	| (() => StateData<BrComponent<any>>[])
+	| ComponentChildren
+	| (() => ComponentChildren)
 
 /** Configuration options for `BrView`. */
 export type BrViewOptions = BrFragmentOptions & {
@@ -145,7 +144,7 @@ export class BrView extends BrComponent<DocumentFragment> {
 	}
 
 	/** Evaluates `children` with `ctx`, propagating `ctx.router` to nested factory `BrView`s. */
-	public renderMatched(ctx: BrViewContext): StateData<BrComponent<any>>[] {
+	public renderMatched(ctx: BrViewContext): ComponentChildren {
 		if (typeof this.#children === 'function') {
 			pushActiveRouter(ctx.router)
 			try {
@@ -271,7 +270,7 @@ export class BrView extends BrComponent<DocumentFragment> {
 			: this.title
 	}
 
-	#mountSlot(raw: StateData<BrComponent<any>>[]): SlotGroup {
+	#mountSlot(raw: ComponentChildren): SlotGroup {
 		return mountSlotGroup(raw, () => {
 			if (this.#mounted) {
 				this.#syncDOM()

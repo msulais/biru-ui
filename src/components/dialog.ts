@@ -1,11 +1,11 @@
 import type { OptionalStateData } from "../utils/state"
-import type { BrElementChildren, BrElementOptions } from "./element"
+import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
-import { afterAnimations, manageChildren, renderChildren } from "./_utils"
+import { afterAnimations, manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
 import './dialog.scss'
 
 type _Role = (typeof BrDialog.Role)[keyof typeof BrDialog.Role]
@@ -34,8 +34,8 @@ export type BrDialogOptions = BrElementOptions<'dialog'> & {
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
-	header         ?: BrElementChildren
-	footer         ?: BrElementChildren
+	header         ?: OptionalComponentChildren
+	footer         ?: OptionalComponentChildren
 	parts          ?: BrDialogParts
 }
 
@@ -59,14 +59,14 @@ export class BrDialog extends BrElement<'dialog'> {
 	#ref_footer_comp      ?: BrElement<'footer'>
 	#options               : BrDialogOptions
 	#resolvedOptions      ?: BrDialogOptions
-	#children              : BrElementChildren
+	#children              : OptionalComponentChildren
 	#ref_header            : BrComponent<any>[] = []
 	#ref_children          : BrComponent<any>[] = []
 	#ref_footer            : BrComponent<any>[] = []
 	#subscribers           : (() => void)[] = []
-	#headerChildSubscribers = new Map<State<BrComponent<any>>, () => void>()
-	#childSubscribers       = new Map<State<BrComponent<any>>, () => void>()
-	#footerChildSubscribers = new Map<State<BrComponent<any>>, () => void>()
+	#headerChildSubscribers = new Map<number, () => void>()
+	#childSubscribers       = new Map<number, () => void>()
+	#footerChildSubscribers = new Map<number, () => void>()
 	#wantOpen              = false
 	#autoMounted           = false
 	#openToken             = 0
@@ -74,7 +74,7 @@ export class BrDialog extends BrElement<'dialog'> {
 	#resolveOpen          ?: (returnValue: string) => void
 
 	/** Creates a modal dialog component with `BrDialogOptions` and `children`. */
-	constructor(options: BrDialogOptions, children: BrElementChildren) {
+	constructor(options: BrDialogOptions, children: OptionalComponentChildren) {
 		super('dialog', options, undefined, _dialogDefault.key)
 		this.#options = options
 		this.#children = children

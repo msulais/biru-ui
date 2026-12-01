@@ -1,4 +1,3 @@
-import type { StateData } from '../../utils/state'
 import type { DemoPage } from '../types'
 import { Add, DeleteSweep, RestartAlt, SwapVert, ViewColumn } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
@@ -6,9 +5,9 @@ import { BrButton } from '../../components/button'
 import { BrComponent } from '../../components/component'
 import { BrFragment } from '../../components/fragment'
 import { BrIcon } from '../../components/icon'
-import { BrParagraph } from '../../components/paragraph'
-import { BrText } from '../../components/text'
 import { codeTag, controlField, el, playground } from '../helpers'
+import type { ComponentChildren } from '../../components/_utils'
+import { BrElement } from '../../components/element'
 
 /** Demo page definition for `BrFragment`. */
 export const fragmentPage: DemoPage = {
@@ -24,7 +23,7 @@ export const fragmentPage: DemoPage = {
 		importFrom: './components/fragment',
 		exports: ['BrFragment', 'type BrFragmentOptions'],
 		signatures: [
-			'new BrFragment(options: BrFragmentOptions, children?: OptionalStateData<StateData<BrComponent<any>>[]>)',
+			'new BrFragment(options: BrFragmentOptions, children?: OptionalComponentChildren)',
 		],
 		extends: 'BrComponent<DocumentFragment>',
 		extendsPageId: 'component',
@@ -35,11 +34,10 @@ export const fragmentPage: DemoPage = {
 		"import { State } from './utils/state'",
 		"import { BrElement } from './components/element'",
 		"import { BrFragment } from './components/fragment'",
-		"import { BrText } from './components/text'",
 		'',
-		"const statusSlot = new State<BrComponent<any>>(new BrElement('span', {}, [new BrText('Draft')]))",
+		"const statusSlot = new State<BrComponent<any>>(new BrElement('span', {}, ['Draft']))",
 		'const items = new State([',
-		"\tnew BrElement('span', {}, [new BrText('Overview')]),",
+		"\tnew BrElement('span', {}, ['Overview']),",
 		'\tstatusSlot,',
 		'])',
 		'',
@@ -47,13 +45,13 @@ export const fragmentPage: DemoPage = {
 		'',
 		"const container = document.createElement('div')",
 		'container.append(',
-		"\tnew BrText('Before ').element(),",
+		"\tdocument.createTextNode('Before '),",
 		'\tfragment.element(),',
-		"\tnew BrText(' After').element()",
+		"\tdocument.createTextNode(' After')",
 		')',
 		'',
 		'// Update a slot in place or swap the child array reactively',
-		"statusSlot.set(new BrElement('span', {}, [new BrText('Published')]))",
+		"statusSlot.set(new BrElement('span', {}, ['Published']))",
 	].join('\n'),
 	guides: [
 		{
@@ -82,7 +80,7 @@ export const fragmentPage: DemoPage = {
 	options: [
 		{
 			name: 'children',
-			type: 'OptionalStateData<StateData<BrComponent<any>>[]>',
+			type: 'OptionalComponentChildren',
 			description: 'Static or State-wrapped array of components (and reactive State<BrComponent> slots).',
 		},
 		{
@@ -104,12 +102,12 @@ export const fragmentPage: DemoPage = {
 		const slotVersion = new State(1)
 		const extraCount = new State(1)
 		const slotChip = new State<BrComponent<any>>(codeTag('Slot #1'))
-		const initialList = (): StateData<BrComponent<any>>[] => [
+		const initialList = (): ComponentChildren => [
 			codeTag('Alpha'),
 			slotChip,
 			codeTag('Chip 1'),
 		]
-		const children = new State<StateData<BrComponent<any>>[] | undefined>(initialList())
+		const children = new State<ComponentChildren | undefined>(initialList())
 
 		const fragment = new BrFragment({ label: 'demo-chips' }, children)
 
@@ -147,12 +145,12 @@ export const fragmentPage: DemoPage = {
 			playground({
 				preview: [stageContent],
 				status: [
-					new BrParagraph({}, [
-						new BrText(State.computed(() => (
+					new BrElement('p', {}, [
+						State.computed(() => (
 							`marker=<!-- demo-chips --> • fragment children=${
 								children.value?.length ?? 0
 							} • slot=#${slotVersion.value}`
-						))),
+						)),
 					]),
 				],
 				controls: [
@@ -160,19 +158,19 @@ export const fragmentPage: DemoPage = {
 						new BrButton({
 							variant: [BrButton.Variant.Filled],
 							events: { click: addChip },
-						}, [new BrIcon(Add), new BrText('Add chip')]),
+						}, [new BrIcon(Add), 'Add chip']),
 						new BrButton({
 							variant: [BrButton.Variant.Tonal],
 							events: { click: swapSlot },
-						}, [new BrIcon(SwapVert), new BrText('Swap reactive slot')]),
+						}, [new BrIcon(SwapVert), 'Swap reactive slot']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: () => children.set(undefined) },
-						}, [new BrIcon(DeleteSweep), new BrText('Clear (undefined)')]),
+						}, [new BrIcon(DeleteSweep), 'Clear (undefined)']),
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
 							events: { click: reset },
-						}, [new BrIcon(RestartAlt), new BrText('Reset')]),
+						}, [new BrIcon(RestartAlt), 'Reset']),
 					]),
 				],
 			}),

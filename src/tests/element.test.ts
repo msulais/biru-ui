@@ -3,17 +3,15 @@ import type { BrElementAttributes, BrElementClassName } from "../components/elem
 import type { MockElement } from "./_mock-dom"
 import "./_mock-dom"
 import { BrButton } from "../components/button"
-import type { BrComponent } from "../components/component"
 import { BrElement } from "../components/element"
 import { BrFragment } from "../components/fragment"
 import { BrHeading } from "../components/heading"
 import { BrIf } from "../components/if"
 import { BrLink } from "../components/link"
 import { BrLinkButton } from "../components/link-button"
-import { BrParagraph } from "../components/paragraph"
 import { BrPopover } from "../components/popover"
-import { BrText } from "../components/text"
-import { State, type StateData } from "../utils/state"
+import { State } from "../utils/state"
+import type { ComponentChildValue, ComponentChildren } from "../components/_utils"
 
 describe("BrElement", () => {
 	it("creates the element lazily with tag, caches it, and returns [element()] from nodes()", () => {
@@ -161,21 +159,21 @@ describe("BrElement", () => {
 			onRemove: () => {
 				childRemoves++
 			},
-		}, [new BrText("One")])
-		const slot = new State<BrComponent<any>>(new BrText("Slot A"))
+		}, ["One"])
+		const slot = new State<ComponentChildValue>("Slot A")
 		const showExtra = new State(false)
-		const list = new State<StateData<BrComponent<any>>[] | undefined>([
+		const list = new State<ComponentChildren | undefined>([
 			first,
 			slot,
-			new BrFragment({}, [new BrText("Frag")]),
-			new BrIf(showExtra, {}, [new BrText("Extra")]),
+			new BrFragment({}, ["Frag"]),
+			new BrIf(showExtra, {}, ["Extra"]),
 		])
 
 		const el = new BrElement("div", {}, list)
 		const dom = el.element() as unknown as MockElement
 		expect(dom.textContent).toBe("OneSlot AFrag")
 
-		slot.set(new BrText("Slot B"))
+		slot.set("Slot B")
 		expect(dom.textContent).toBe("OneSlot BFrag")
 
 		showExtra.set(true)
@@ -185,7 +183,7 @@ describe("BrElement", () => {
 		expect(dom.textContent).toBe("")
 		expect(childRemoves).toBe(1)
 
-		list.set([new BrText("Fresh")])
+		list.set(["Fresh"])
 		expect(dom.textContent).toBe("Fresh")
 
 		el.remove()
@@ -228,7 +226,7 @@ describe("BrElement", () => {
 			onRemove: () => {
 				removes++
 			},
-		}, [new BrText(label)])
+		}, [label])
 
 		const dom1 = el.element() as unknown as MockElement
 		expect(creates).toBe(1)
@@ -271,8 +269,8 @@ describe("BrElement", () => {
 		const size = new State<(typeof BrButton.Size)[keyof typeof BrButton.Size]>(
 			BrButton.Size.Small
 		)
-		const children = new State<StateData<BrComponent<any>>[]>([
-			new BrButton({}, [new BrText("First")]),
+		const children = new State<ComponentChildren>([
+			new BrButton({}, ["First"]),
 		])
 
 		const tree = new BrButton.Default({
@@ -288,7 +286,7 @@ describe("BrElement", () => {
 		expect(btn1.getAttribute("br:size")).toBe("small")
 		expect(btn1.getAttribute("br:variant")).toBe("tonal")
 
-		children.set([new BrButton({}, [new BrText("Second")])])
+		children.set([new BrButton({}, ["Second"])])
 		const btn2 = toolbar.children[0] as unknown as MockElement
 		expect(btn2.getAttribute("br:size")).toBe("small")
 		expect(btn2.getAttribute("br:variant")).toBe("tonal")
@@ -301,7 +299,7 @@ describe("BrElement", () => {
 
 	it("resolves lazy tag factories on creation and reopen", () => {
 		let currentTag: "article" | "aside" = "article"
-		const el = new BrElement(() => currentTag, {}, [new BrText("Lazy")])
+		const el = new BrElement(() => currentTag, {}, ["Lazy"])
 		expect(el.tag).toBe("article")
 
 		const dom1 = el.element() as unknown as MockElement
@@ -322,7 +320,7 @@ describe("BrElement", () => {
 		el.remove()
 	})
 
-	it("supports BrElement id, className, and attributes across BrButton, BrLink, BrLinkButton, BrHeading, BrParagraph, and BrPopover", () => {
+	it("supports BrElement id, className, and attributes across BrButton, BrLink, BrLinkButton, BrHeading, and BrPopover", () => {
 		const btnClass = new State<BrElementClassName | undefined>("primary-action")
 		const btnAttr = new State<string | undefined>("save")
 		const linkId = new State<string | undefined>("docs-link")
@@ -333,40 +331,40 @@ describe("BrElement", () => {
 			className: btnClass,
 			attributes: { "data-action": btnAttr },
 			variant: [BrButton.Variant.Filled],
-		}, [new BrText("Save")])
+		}, ["Save"])
 
 		const link = new BrLink({
 			id: linkId,
 			href: "/docs",
 			className: ["nav-link", "is-active"],
 			attributes: { "data-nav": "top" },
-		}, [new BrText("Docs")])
+		}, ["Docs"])
 
 		const linkBtn = new BrLinkButton({
 			id: "cta-link",
 			href: "/start",
 			className: "hero-cta",
 			attributes: { "data-cta": "hero" },
-		}, [new BrText("Start")])
+		}, ["Start"])
 
 		const heading = new BrHeading({
 			level: BrHeading.Level.H2,
 			id: "section-title",
 			className: "title-lg",
 			attributes: { "data-level": 2 },
-		}, [new BrText("Section")])
+		}, ["Section"])
 
-		const paragraph = new BrParagraph({
+		const paragraph = new BrElement('p', {
 			id: "lead-copy",
 			className: "muted",
 			attributes: { "data-copy": "lead" },
-		}, [new BrText("Body")])
+		}, ["Body"])
 
 		const popover = new BrPopover({
 			id: "help-popover",
 			className: "floating-card",
 			attributes: { "aria-busy": popBusy },
-		}, [new BrText("Help")])
+		}, ["Help"])
 
 		for (const comp of [btn, link, linkBtn, heading, paragraph, popover]) {
 			expect(comp).toBeInstanceOf(BrElement)
@@ -410,7 +408,7 @@ describe("BrElement", () => {
 		expect(headingEl.getAttribute("data-level")).toBe("2")
 
 		const pEl = paragraph.element() as unknown as MockElement
-		expect(pEl.classList.contains("br:paragraph")).toBe(true)
+		expect(pEl.tagName).toBe("P")
 		expect(pEl.classList.contains("muted")).toBe(true)
 		expect(pEl.getAttribute("id")).toBe("lead-copy")
 		expect(pEl.getAttribute("data-copy")).toBe("lead")

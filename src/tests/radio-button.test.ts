@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import type { StateData } from "../utils/state"
+import type { ComponentChildren } from "../components/_utils"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component"
 import { BrElement } from "../components/element"
-import { BrText } from "../components/text"
 import { BrRadioButton, type BrRadioButtonOptions } from "../components/radio-button"
 import { State } from "../utils/state"
 
@@ -28,7 +27,7 @@ describe("BrRadioButton", () => {
 		).toThrow(TypeError)
 
 		const nameState = new State("valid-group")
-		const radio = new BrRadioButton({ name: nameState }, [new BrText("Option")])
+		const radio = new BrRadioButton({ name: nameState }, ["Option"])
 		const el = radio.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -67,8 +66,12 @@ describe("BrRadioButton", () => {
 
 	it("renders static and reactive label children without detaching input or circle", () => {
 		const text = new State("First")
-		const child1 = new BrText(text)
-		const children = new State<StateData<BrComponent<any>>[] | undefined>([child1])
+		const child1 = new BrComponent(() => document.createTextNode(text.value), {
+			effect: (ref) => {
+				ref.nodeValue = text.value
+			},
+		})
+		const children = new State<ComponentChildren | undefined>([child1])
 		const radio = new BrRadioButton({ name: "opts" }, children)
 		const el = radio.element() as unknown as MockElement
 
@@ -88,7 +91,7 @@ describe("BrRadioButton", () => {
 		child1.onRemove(() => {
 			removed = true
 		})
-		children.set([new BrText("Second")])
+		children.set(["Second"])
 		expect(removed).toBe(true)
 		expect(el.children[0]).toBe(input)
 		expect(el.children[1]).toBe(circle)
@@ -125,7 +128,7 @@ describe("BrRadioButton", () => {
 			ariaLabelledBy,
 			ariaDescribedBy,
 			ariaInvalid,
-		}, [new BrText("Pro")])
+		}, ["Pro"])
 		const el = radio.element() as unknown as MockElement
 		const input = el.children[0] as MockElement
 
@@ -188,9 +191,9 @@ describe("BrRadioButton", () => {
 		})
 		selected.subscribe(v => notifications.push(v))
 
-		const r1 = new BrRadioButton({ name: "g", checked: c1 }, [new BrText("One")])
-		const r2 = new BrRadioButton({ name: "g", checked: c2 }, [new BrText("Two")])
-		const r3 = new BrRadioButton({ name: "g", checked: c3 }, [new BrText("Three")])
+		const r1 = new BrRadioButton({ name: "g", checked: c1 }, ["One"])
+		const r2 = new BrRadioButton({ name: "g", checked: c2 }, ["Two"])
+		const r3 = new BrRadioButton({ name: "g", checked: c3 }, ["Three"])
 		document.body.append(
 			r1.element() as unknown as Node,
 			r2.element() as unknown as Node,
@@ -251,24 +254,24 @@ describe("BrRadioButton", () => {
 		const form2 = new MockElement("form")
 		document.body.append(form1 as unknown as Node, form2 as unknown as Node)
 
-		const a1 = new BrRadioButton({ name: nameA, checked: cA1 }, [new BrText("A1")])
-		const a2 = new BrRadioButton({ name: "group-b", checked: cA2 }, [new BrText("A2")])
+		const a1 = new BrRadioButton({ name: nameA, checked: cA1 }, ["A1"])
+		const a2 = new BrRadioButton({ name: "group-b", checked: cA2 }, ["A2"])
 		const otherName = new BrRadioButton({
 			name: "other",
 			checked: cOther,
-		}, [new BrText("Other")])
+		}, ["Other"])
 		const form1Radio = new BrRadioButton({
 			name: "shared",
 			checked: true,
-		}, [new BrText("F1")])
+		}, ["F1"])
 		const form1Peer = new BrRadioButton({
 			name: "shared",
 			checked: false,
-		}, [new BrText("F1 Peer")])
+		}, ["F1 Peer"])
 		const form2Radio = new BrRadioButton({
 			name: "shared",
 			checked: true,
-		}, [new BrText("F2")])
+		}, ["F2"])
 
 		document.body.append(
 			a1.element() as unknown as Node,
@@ -325,7 +328,10 @@ describe("BrRadioButton", () => {
 				},
 			},
 		}, [
-			new BrText(label, {
+			new BrComponent(() => document.createTextNode(label.value), {
+				effect: (ref) => {
+					ref.nodeValue = label.value
+				},
 				onRemove: () => {
 					childRemoved = true
 				},
@@ -347,7 +353,7 @@ describe("BrRadioButton", () => {
 		expect(receivedCurrentTarget).toBe(el1)
 
 		// Removed peer must not be unchecked or participate in group updates
-		const peer = new BrRadioButton({ name: "pre-group" }, [new BrText("Peer")])
+		const peer = new BrRadioButton({ name: "pre-group" }, ["Peer"])
 		document.body.append(el1 as unknown as Node, peer.element() as unknown as Node)
 
 		radio.remove()
@@ -403,7 +409,7 @@ describe("BrRadioButton", () => {
 					attributes: { "data-part": "content" },
 				},
 			},
-		}, [new BrText("Pro")])
+		}, ["Pro"])
 
 		expect(radio).toBeInstanceOf(BrElement)
 		const el = radio.element() as unknown as MockElement

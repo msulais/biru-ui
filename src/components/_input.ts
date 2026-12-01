@@ -1,11 +1,12 @@
-import type { OptionalStateData, StateData } from "../utils/state"
+import type { OptionalStateData } from "../utils/state"
 import type { BrComponent } from "./component"
 import type { BrElementOptions } from "./element"
+import type { ComponentChild, ReadableState } from "./_utils"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { currentDefaultsMap, withDefaultsMap } from "./component"
 import { BrElement } from "./element"
-import { renderChildren } from "./_utils"
+import { mountChildSlot, renderChildren } from "./_utils"
 
 /** Visual container variants shared by `BrInput` and `BrMultiLineInput`. */
 export const InputVariant = {
@@ -34,13 +35,13 @@ export type BrInputEventMap = {
 	) => unknown
 }
 
-type _SlotValue = StateData<BrComponent<any>> | StateData<BrComponent<any>>[]
+type _SlotValue = ComponentChild | readonly ComponentChild[]
 
-/** Single component or component list accepted by input adornment slots. */
+/** Single child or child list accepted by input adornment slots. */
 export type BrInputSlot =
-	| OptionalStateData<BrComponent<any>>
-	| OptionalStateData<StateData<BrComponent<any>>[]>
-	| OptionalStateData<_SlotValue>
+	| _SlotValue
+	| undefined
+	| ReadableState<_SlotValue | undefined>
 
 /**
  * Shared configuration options for `BrInput` and `BrMultiLineInput`,
@@ -136,7 +137,7 @@ export function manageSlot(
 	slot: BrInputSlot | undefined,
 	refs: BrComponent<any>[],
 	subscribers: (() => void)[],
-	childSubscribers: Map<State<BrComponent<any>>, () => void>,
+	childSubscribers: Map<number, () => void>,
 	onUpdate: () => unknown
 ): void {
 	const capturedDefaults = currentDefaultsMap()
@@ -148,23 +149,14 @@ export function manageSlot(
 		refs.length = 0
 	}
 
-	function updateSlot(nextItems: StateData<BrComponent<any>>[]): void {
+	function updateSlot(nextItems: readonly ComponentChild[]): void {
 		clearSlot()
 
 		for (let i = 0; i < nextItems.length; i++) {
-			const child = nextItems[i]!
-			if (child instanceof State) {
-				refs.push(child.value)
-				const sb = child.subscribe(v => {
-					refs[i]?.remove()
-					refs[i] = v
-					withDefaultsMap(capturedDefaults, () => onUpdate())
-				})
-				childSubscribers.get(child)?.()
-				childSubscribers.set(child, sb)
-			}
-			else {
-				refs.push(child)
+			const sb = mountChildSlot(nextItems[i]!, refs, i, capturedDefaults, onUpdate)
+			if (sb) {
+				childSubscribers.get(i)?.()
+				childSubscribers.set(i, sb)
 			}
 		}
 	}
@@ -174,10 +166,10 @@ export function manageSlot(
 			clearSlot()
 		}
 		else if (Array.isArray(raw)) {
-			updateSlot(raw as StateData<BrComponent<any>>[])
+			updateSlot(raw as readonly ComponentChild[])
 		}
 		else {
-			updateSlot([raw as StateData<BrComponent<any>>])
+			updateSlot([raw as ComponentChild])
 		}
 	}
 

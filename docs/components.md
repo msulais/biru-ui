@@ -58,22 +58,21 @@ document.body.append(box.element())
 new BrElement<K extends BrElementTag = keyof HTMLElementTagNameMap>(
 	tag: BrElementTagInput<K>,
 	options?: BrElementOptions<K>,
-	children?: BrElementChildren,
+	children?: OptionalComponentChildren,
 	defaultKey?: symbol
 )
 ```
 
-Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrButton`, `BrLink`, `BrLinkButton`, `BrHeading`, `BrParagraph`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`.
+Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrButton`, `BrLink`, `BrLinkButton`, `BrHeading`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--g-font-size-xxs)`) is styled in `src/styles/global.scss`.
 
 ```ts
 import { BrElement } from '../components/element'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const active = new State(false)
 const items = new State([
-	new BrElement('li', {}, [new BrText('First')]),
-	new BrElement('li', {}, [new BrText('Second')]),
+	new BrElement('li', {}, ['First']),
+	new BrElement('li', {}, ['Second']),
 ])
 
 const panel = new BrElement('section', {
@@ -87,7 +86,7 @@ const panel = new BrElement('section', {
 		padding: '1rem',
 	},
 }, [
-	new BrElement('h2', {}, [new BrText('Items')]),
+	new BrElement('h2', {}, ['Items']),
 	new BrElement('ul', {}, items),
 ])
 ```
@@ -98,7 +97,7 @@ Extends `ComponentArgs<BrElementTarget<K>>` with optional reactive fields:
 - `id?: BrElementIdOption` — Static or reactive `id` attribute (`string | undefined | State<string | undefined>`). Empty strings or `undefined` remove `id`. Takes precedence over `attributes.id`.
 - `className?: BrElementClassNameOption` — Space-separated string or array of class tokens (`string | readonly (string | undefined | null | false)[]`, or a `State` wrapping one). Diffs only managed tokens on updates so classes added manually via `classList` are preserved.
 - `attributes?: BrElementAttributesOption` — Static or reactive `Record<string, BrElementAttributeEntry>` where each entry may be `string`, `number`, `boolean`, `undefined`, or a `State`. Boolean `true` sets `""` (empty attribute), while `false` and `undefined` remove the attribute. Replacing an outer `State` attribute record removes stale managed attributes and unsubscribes stale inner attribute states.
-- `children?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional static or reactive child component list managed via `manageChildren()` / `renderChildren()` (supports `State<BrComponent>` slots and multi-node components such as `BrFragment`). Omitting `children` preserves DOM content written inside `onCreate`.
+- `children?: OptionalComponentChildren` — Optional static or reactive child list (`ComponentChild` items may be `BrComponent`, `string`, `number`, or `ReadableState<BrComponent | string | number>`) managed via `manageChildren()` / `renderChildren()`. Reactive `string`/`number` `State` items update their DOM `Text` node in place without remounting siblings; multi-node components such as `BrFragment` are flattened automatically. Omitting `children` preserves DOM content written inside `onCreate`.
 
 ### Properties & Inherited / Subclass Methods
 
@@ -113,18 +112,17 @@ Extends `ComponentArgs<BrElementTarget<K>>` with optional reactive fields:
 ```ts
 new BrFragment(
 	options: BrFragmentOptions,
-	children?: OptionalStateData<StateData<BrComponent<any>>[]>
+	children?: OptionalComponentChildren
 )
 ```
 
-Extends `BrComponent<DocumentFragment>` to group multiple child components between start and end `Comment` boundary markers (`<!-- br:fragment -->` and `<!-- /br:fragment -->`) without adding a wrapper DOM element. Preserves CSS direct-child combinators (`>`) and structural selectors (`:first-child`, `:last-child`, `+`) while supporting static or reactive `children` lists, reactive `State<BrComponent>` child slots, and nested fragments.
+Extends `BrComponent<DocumentFragment>` to group multiple child nodes between start and end `Comment` boundary markers (`<!-- br:fragment -->` and `<!-- /br:fragment -->`) without adding a wrapper DOM element. Preserves CSS direct-child combinators (`>`) and structural selectors (`:first-child`, `:last-child`, `+`) while supporting static or reactive `children` lists, reactive `State` child slots, and nested fragments.
 
 ```ts
 import { BrFragment } from '../components/fragment'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
-const items = new State([new BrText('First'), new BrText('Second')])
+const items = new State(['First', 'Second'])
 const fragment = new BrFragment({ label: 'items' }, items)
 
 document.body.append(fragment.element())
@@ -151,7 +149,7 @@ Extends `Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'>` with:
 new BrButton.Default(
 	defaults: BrButtonDefaultOptions,
 	options: BrFragmentOptions,
-	children?: OptionalStateData<StateData<BrComponent<any>>[]>
+	children?: OptionalComponentChildren
 )
 ```
 
@@ -159,23 +157,22 @@ Extends `BrFragment` to propagate scoped default options down a static or reacti
 
 ```ts
 import { BrButton } from '../components/button'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const size = new State(BrButton.Size.Small)
 
 // Uses built-in medium size outside BrButton.Default
-const mediumBtn = new BrButton({}, [new BrText('Medium')])
+const mediumBtn = new BrButton({}, ['Medium'])
 
 // Descendant BrButtons inherit small + tonal unless overridden explicitly
 const toolbar = new BrButton.Default({
 	size,
 	variant: [BrButton.Variant.Tonal],
 }, {}, [
-	new BrButton({}, [new BrText('Small + Tonal')]),
+	new BrButton({}, ['Small + Tonal']),
 	new BrButton({
 		size: BrButton.Size.Large,
-	}, [new BrText('Explicit Large + Tonal')]),
+	}, ['Explicit Large + Tonal']),
 ])
 ```
 
@@ -186,7 +183,7 @@ const toolbar = new BrButton.Default({
 - **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
 - **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
 - **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
-- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrParagraph.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrPopover.Default`, `BrDialog.Default`, and `BrDrawer.Default`.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrPopover.Default`, `BrDialog.Default`, and `BrDrawer.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
 ## `BrIf<T>` (`src/components/if.ts`)
@@ -203,7 +200,6 @@ Extends `BrFragment` to lazily mount either a truthy `children` branch or an opt
 
 ```ts
 import { BrIf } from '../components/if'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 type User = { name: string }
@@ -211,25 +207,25 @@ const user = new State<User | undefined>(undefined)
 
 // Non-keyed (default): keeps DOM mounted across truthy changes and updates `u` reactively
 const greeting = new BrIf(user, {
-	fallback: () => [new BrText('Guest')],
+	fallback: () => ['Guest'],
 }, (u) => [
-	new BrText(State.computed(() => `Hi, ${u.value.name}`)),
+	State.computed(() => `Hi, ${u.value.name}`),
 ])
 
 // Keyed: remounts whenever `user` changes to a different truthy value
 const keyedGreeting = new BrIf(user, {
 	keyed: true,
 }, (u) => [
-	new BrText(`Hi, ${u.name}`),
+	`Hi, ${u.name}`,
 ])
 ```
 
 ### Types & Options
 
 - **`Truthy<T>`**: `Exclude<T, false | 0 | '' | null | undefined>`
-- **`BrIfChildren<T>`**: `StateData<BrComponent<any>>[] | ((value: State<Truthy<T>>) => StateData<BrComponent<any>>[])` — Truthy branch in non-keyed mode (`keyed` omitted or `false`). Subsequent truthy updates update the narrowed `State<Truthy<T>>` in place without remounting.
-- **`BrIfKeyedChildren<T>`**: `StateData<BrComponent<any>>[] | ((value: Truthy<T>) => StateData<BrComponent<any>>[])` — Truthy branch when `keyed: true`. Receives the raw `Truthy<T>` value and remounts whenever `!Object.is(prev, next)`.
-- **`BrIfFallback`**: `StateData<BrComponent<any>>[] | (() => StateData<BrComponent<any>>[])` — Optional branch rendered while `when` is falsy.
+- **`BrIfChildren<T>`**: `ComponentChildren | ((value: State<Truthy<T>>) => ComponentChildren)` — Truthy branch in non-keyed mode (`keyed` omitted or `false`). Subsequent truthy updates update the narrowed `State<Truthy<T>>` in place without remounting.
+- **`BrIfKeyedChildren<T>`**: `ComponentChildren | ((value: Truthy<T>) => ComponentChildren)` — Truthy branch when `keyed: true`. Receives the raw `Truthy<T>` value and remounts whenever `!Object.is(prev, next)`.
+- **`BrIfFallback`**: `ComponentChildren | (() => ComponentChildren)` — Optional branch rendered while `when` is falsy.
 - **`BrIfOptions`**: Extends `BrFragmentOptions` with:
 	- `fallback?: BrIfFallback` — Static child list or factory mounted when `when` is falsy.
 	- `keyed?: boolean` — When `true`, remounts the truthy branch whenever `when` changes to a different truthy value (defaults to `false`).
@@ -248,23 +244,17 @@ new BrFor<T>(
 Keyed reactive list control-flow primitive anchored between `<!-- br:for -->` / `<!-- /br:for -->` `Comment` markers. Reuses existing item subtrees across additions, removals, and reorders, updating each entry's reactive `item: State<T>` and `index: State<number>` inside `State.batch()`, and optionally renders `fallback` when `each` is empty or `undefined`.
 
 ```ts
-import { BrComponent } from '../components/component'
+import { BrElement } from '../components/element'
 import { BrFor } from '../components/for'
-import { BrParagraph } from '../components/paragraph'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 // Primitive list (default: keyed by item identity via Object.is)
 const names = new State(['Alice', 'Bob'])
 const list = new BrFor(names, {}, (name, index) => (
-	new BrComponent(() => document.createElement('li'), {
-		onCreate: (el) => {
-			el.append(
-				new BrText(State.computed(() => `${index.value + 1}. `)).element(),
-				new BrText(name).element()
-			)
-		},
-	})
+	new BrElement('li', {}, [
+		State.computed(() => `${index.value + 1}. `),
+		name,
+	])
 ))
 
 // Immutable object list keyed by stable ID with empty fallback
@@ -272,9 +262,9 @@ type User = { id: number, name: string }
 const users = new State<User[]>([{ id: 1, name: 'Alice' }])
 const userRows = new BrFor(users, {
 	key: (u) => u.id,
-	fallback: () => [new BrParagraph({}, [new BrText('No users yet.')])],
+	fallback: () => [new BrElement('p', {}, ['No users yet.'])],
 }, (user) => (
-	new BrText(State.computed(() => user.value.name))
+	State.computed(() => user.value.name)
 ))
 
 // Multi-node items (array return without wrapper element)
@@ -283,8 +273,8 @@ const entries = new State<Entry[]>([])
 const defs = new BrFor(entries, {
 	key: (e) => e.term,
 }, (entry) => [
-	new BrText(State.computed(() => `${entry.value.term}: `)),
-	new BrText(State.computed(() => entry.value.def)),
+	State.computed(() => `${entry.value.term}: `),
+	State.computed(() => entry.value.def),
 ])
 ```
 
@@ -299,21 +289,13 @@ const defs = new BrFor(entries, {
 ### Types & Options
 
 - **`BrForEach<T>`**: `OptionalStateData<T[]> | OptionalStateData<readonly T[]>` — Static or reactive array input (`T[]`, `readonly T[]`, `State<T[]>`, `State<readonly T[]>`, or `undefined`).
-- **`BrForItem`**: `StateData<BrComponent<any>> | StateData<BrComponent<any>>[]` — Single component or child list returned by `render`.
+- **`BrForItem`**: `ComponentChild | ComponentChildren` — Single child or child list returned by `render`.
 - **`BrForRender<T>`**: `(item: State<T>, index: State<number>) => BrForItem` — Item renderer receiving reactive `item` and `index` states.
-- **`BrForFallback`**: `StateData<BrComponent<any>>[] | (() => StateData<BrComponent<any>>[])` — Optional branch rendered while `each` is `[]` or `undefined`.
+- **`BrForFallback`**: `ComponentChildren | (() => ComponentChildren)` — Optional branch rendered while `each` is `[]` or `undefined`.
 - **`BrForOptions<T>`**: Extends `BrFragmentOptions` with:
 	- `key?: (item: T, index: number) => unknown` — Key selector used to match and reuse entries across updates (defaults to item identity; pass `(_, i) => i` for index-keyed updates). Duplicate keys reuse existing entries in FIFO order.
 	- `fallback?: BrForFallback` — Static child list or factory mounted when `each` is empty or `undefined`.
 	- `label?: string` — Optional marker text for the start/end `Comment` nodes (defaults to `'br:for'`).
-
-## `BrText` (`src/components/text.ts`)
-
-```ts
-new BrText(text: StateData<string>, options?: ComponentArgs<Text>)
-```
-
-Extends `BrComponent<Text>` to wrap a reactive DOM `Text` node (`document.createTextNode('')`). When `text` is a `State<string>`, `.nodeValue` updates automatically on change and unsubscribes on `.remove()`.
 
 ## `BrIcon` (`src/components/icon.ts`)
 
@@ -346,15 +328,15 @@ Alias of `ComponentArgs<SVGSVGElement>`.
 
 ```ts
 manageChildren(
-	children: OptionalStateData<StateData<BrComponent<any>>[]>,
+	children: OptionalComponentChildren,
 	refs: BrComponent<any>[],
 	subscribers: (() => void)[],
-	childSubscribers: Map<State<BrComponent<any>>, () => void>,
+	childSubscribers: Map<number, () => void>,
 	updateHTMLStructure: () => unknown
 ): void
 ```
 
-Internal child synchronization helper used by container components. Subscribes to both outer `State`-wrapped child arrays and inner `State<BrComponent<any>>` slots, removes displaced child components, cleans up stale child subscriptions, and triggers `updateHTMLStructure` on changes.
+Internal child synchronization helper used by container components. Normalizes `BrComponent`, `string`, `number`, and reactive `State` children via `mountChildSlot()`, updates reactive primitive text states in place, swaps displaced child components, cleans up stale subscriptions, and triggers `updateHTMLStructure` when child structure changes.
 
 ## `renderChildren` (`src/components/_utils.ts`)
 
@@ -378,15 +360,14 @@ Shared `Comment`-boundary DOM reconciliation helpers used by `BrFragment` and `B
 ```ts
 new BrButton(
 	options: BrButtonOptions,
-	children: OptionalStateData<StateData<BrComponent<any>>[]>
+	children: OptionalComponentChildren
 )
 ```
 
-Extends `BrElement<'button'>` with support for static or reactive child component arrays, `id`, `className`, `attributes`, visual `br:variant` attributes, and `br:size` presets. Styles are loaded from `src/components/button.scss` using the `.br:button` class selector.
+Extends `BrElement<'button'>` with support for static or reactive child lists, `id`, `className`, `attributes`, visual `br:variant` attributes, and `br:size` presets. Styles are loaded from `src/components/button.scss` using the `.br:button` class selector.
 
 ```ts
 import { BrButton } from '../components/button'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const label = new State('Save')
@@ -398,7 +379,7 @@ const button = new BrButton({
 			label.set('Saved')
 		}
 	}
-}, [new BrText(label)])
+}, [label])
 ```
 
 ### `BrButtonOptions`
@@ -432,54 +413,24 @@ Extends `BrElementOptions<'button'>` with optional reactive fields:
 	- `Submit`: `'submit'`
 	- `Reset`: `'reset'`
 
-## `BrParagraph` (`src/components/paragraph.ts`)
-
-```ts
-new BrParagraph(
-	options: BrParagraphOptions,
-	children: OptionalStateData<StateData<BrComponent<any>>[]>
-)
-```
-
-Extends `BrElement<'p'>` to render a `<p>` element with static or reactive child component arrays, `id`, `className`, and `attributes`. Styles are loaded from `src/components/paragraph.scss` using the `.br:paragraph` class selector (`--g-font-size-xxs`, `--g-color-on-surface`, `line-height: 1.5`).
-
-```ts
-import { BrParagraph } from '../components/paragraph'
-import { BrText } from '../components/text'
-import { State } from '../utils/state'
-
-const copy = new State('Hello from Biru UI.')
-const paragraph = new BrParagraph({}, [new BrText(copy)])
-```
-
-### `BrParagraphOptions`
-
-Alias of `BrElementOptions<'p'>`.
-
-### Static Constants
-
-- **`BrParagraph.Classes`**:
-	- `Paragraph`: `'br:paragraph'`
-
 ## `BrHeading` (`src/components/heading.ts`)
 
 ```ts
 new BrHeading(
 	options: BrHeadingOptions,
-	children: OptionalStateData<StateData<BrComponent<any>>[]>
+	children: OptionalComponentChildren
 )
 ```
 
-Extends `BrElement<BrHeadingTag>` to render a semantic `<h1>`–`<h6>` heading element with static or reactive child component arrays, `id`, `className`, and `attributes`. Styles are loaded from `src/components/heading.scss` using `.br:heading` with `&:is(h1)`–`&:is(h6)` tag selectors mapped to `--g-font-size-xxl` down to `--g-font-size-m`.
+Extends `BrElement<BrHeadingTag>` to render a semantic `<h1>`–`<h6>` heading element with static or reactive child lists, `id`, `className`, and `attributes`. Styles are loaded from `src/components/heading.scss` using `.br:heading` with `&:is(h1)`–`&:is(h6)` tag selectors mapped to `--g-font-size-xxl` down to `--g-font-size-m`.
 
 ```ts
 import { BrHeading } from '../components/heading'
-import { BrText } from '../components/text'
 
-const title = new BrHeading({}, [new BrText('Page Title')])
+const title = new BrHeading({}, ['Page Title'])
 const subtitle = new BrHeading({
 	level: BrHeading.Level.H2,
-}, [new BrText('Section')])
+}, ['Section'])
 ```
 
 ### `BrHeadingOptions`
@@ -504,21 +455,20 @@ Extends `BrElementOptions<BrHeadingTag>` with optional heading level:
 ```ts
 new BrLink(
 	options: BrLinkOptions,
-	children: OptionalStateData<StateData<BrComponent<any>>[]>
+	children: OptionalComponentChildren
 )
 ```
 
-Extends `BrElement<'a'>` to render a simple `<a>` anchor element with static or reactive child component arrays, `id`, `className`, `attributes`, and reactive link attributes. Styles are loaded from `src/components/link.scss` using the `.br:link` class selector.
+Extends `BrElement<'a'>` to render a simple `<a>` anchor element with static or reactive child lists, `id`, `className`, `attributes`, and reactive link attributes. Styles are loaded from `src/components/link.scss` using the `.br:link` class selector.
 
 ```ts
 import { BrLink } from '../components/link'
-import { BrText } from '../components/text'
 
 const link = new BrLink({
 	href: 'https://example.com/docs',
 	target: BrLink.Target.Blank,
 	rel: 'noopener noreferrer',
-}, [new BrText('Documentation')])
+}, ['Documentation'])
 ```
 
 ### `BrLinkOptions`
@@ -548,7 +498,7 @@ Extends `BrElementOptions<'a'>` and `BrLinkRouterOptions` with optional reactive
 ```ts
 new BrLinkButton(
 	options: BrLinkButtonOptions,
-	children: OptionalStateData<StateData<BrComponent<any>>[]>
+	children: OptionalComponentChildren
 )
 ```
 
@@ -556,13 +506,12 @@ Extends `BrElement<'a'>` to render an `<a>` element styled identically to `BrBut
 
 ```ts
 import { BrLinkButton } from '../components/link-button'
-import { BrText } from '../components/text'
 
 const cta = new BrLinkButton({
 	href: '/getting-started',
 	variant: [BrLinkButton.Variant.Filled],
 	size: BrLinkButton.Size.Medium,
-}, [new BrText('Get Started')])
+}, ['Get Started'])
 ```
 
 ### `BrLinkButtonOptions`
@@ -585,7 +534,7 @@ Extends `BrLinkOptions` with optional reactive button fields:
 ```ts
 new BrPopover(
 	options: BrPopoverOptions,
-	children: OptionalStateData<StateData<BrComponent<any>>[]>
+	children: OptionalComponentChildren
 )
 ```
 
@@ -593,7 +542,6 @@ Extends `BrElement<'div'>` to wrap the native HTML Popover API (`<div popover>`)
 
 ```ts
 import { BrPopover } from '../components/popover'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const open = new State(false)
@@ -605,7 +553,7 @@ const popover = new BrPopover({
 	ariaLabel: 'Information',
 	position: BrPopover.Position.CenterBottomToRight,
 	gap: 8,
-}, [new BrText('Popover content')])
+}, ['Popover content'])
 
 // Anchor to a clicked element (or omit anchor/source to position at the pointer)
 popover.show({ anchor: triggerElement })
@@ -695,7 +643,7 @@ Extends `BrElementOptions<'div'>` (inheriting reactive `id`, `className`, and `a
 ```ts
 new BrDialog(
 	options: BrDialogOptions,
-	children: OptionalStateData<StateData<BrComponent<any>>[]>
+	children: OptionalComponentChildren
 )
 ```
 
@@ -704,29 +652,28 @@ Extends `BrElement<'dialog'>` to render a native modal `<dialog>` opened via `sh
 ```ts
 import { BrButton } from '../components/button'
 import { BrDialog } from '../components/dialog'
+import { BrElement } from '../components/element'
 import { BrHeading } from '../components/heading'
-import { BrParagraph } from '../components/paragraph'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const open = new State(false)
 const dialog = new BrDialog({
-	header: [new BrHeading({ level: BrHeading.Level.H3 }, [new BrText('Delete item')])],
+	header: [new BrHeading({ level: BrHeading.Level.H3 }, ['Delete item'])],
 	footer: [
 		new BrButton({
 			variant: [BrButton.Variant.Outlined],
 			events: { click: () => dialog.close('cancel') },
-		}, [new BrText('Cancel')]),
+		}, ['Cancel']),
 		new BrButton({
 			variant: [BrButton.Variant.Filled],
 			events: { click: () => dialog.close('delete') },
-		}, [new BrText('Delete')]),
+		}, ['Delete']),
 	],
 	open,
 	role: BrDialog.Role.AlertDialog,
 	ariaLabel: 'Delete confirmation',
 }, [
-	new BrParagraph({}, [new BrText('This action cannot be undone.')]),
+	new BrElement('p', {}, ['This action cannot be undone.']),
 ])
 
 dialog.show()
@@ -747,8 +694,8 @@ dialog.show()
 ### `BrDialogOptions`
 
 Extends `BrElementOptions<'dialog'>` with optional reactive fields (keeping `parts.*` attributes/IDs intact when top-level options are `undefined`):
-- `header?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional child components rendered inside `<header>` above `<section>` (omitted from DOM when empty or `undefined`).
-- `footer?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional right-aligned child components rendered inside `<footer>` below `<section>` (omitted from DOM when empty or `undefined`).
+- `header?: OptionalComponentChildren` — Optional child components or text rendered inside `<header>` above `<section>` (omitted from DOM when empty or `undefined`).
+- `footer?: OptionalComponentChildren` — Optional right-aligned child components or text rendered inside `<footer>` below `<section>` (omitted from DOM when empty or `undefined`).
 - `id?: OptionalStateData<string>` — Element `id` attribute (removed when empty or `undefined`).
 - `open?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling open state (syncs on native `close` events).
 - `dismissible?: OptionalStateData<boolean>` — Whether Escape (`cancel` event) may dismiss the dialog (defaults to `true`). Clicking outside the dialog backdrop never closes the dialog.
@@ -771,7 +718,7 @@ Extends `BrElementOptions<'dialog'>` with optional reactive fields (keeping `par
 ```ts
 new BrDrawer(
 	options: BrDrawerOptions,
-	children: OptionalStateData<StateData<BrComponent<any>>[]>
+	children: OptionalComponentChildren
 )
 ```
 
@@ -780,26 +727,25 @@ Extends `BrElement<'dialog'>` to render a native modal slide-over `<dialog>` ope
 ```ts
 import { BrButton } from '../components/button'
 import { BrDrawer } from '../components/drawer'
+import { BrElement } from '../components/element'
 import { BrHeading } from '../components/heading'
-import { BrParagraph } from '../components/paragraph'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const open = new State(false)
 const drawer = new BrDrawer({
 	side: BrDrawer.Side.Left,
-	header: [new BrHeading({ level: BrHeading.Level.H5 }, [new BrText('Menu')])],
+	header: [new BrHeading({ level: BrHeading.Level.H5 }, ['Menu'])],
 	footer: [
 		new BrButton({
 			variant: [BrButton.Variant.Outlined],
 			events: { click: () => drawer.close('close') },
-		}, [new BrText('Close')]),
+		}, ['Close']),
 	],
 	open,
 	role: BrDrawer.Role.Dialog,
 	ariaLabel: 'Navigation menu',
 }, [
-	new BrParagraph({}, [new BrText('Slide-over navigation or detail panel.')]),
+	new BrElement('p', {}, ['Slide-over navigation or detail panel.']),
 ])
 
 BrDrawer.open(drawer)
@@ -823,8 +769,8 @@ BrDrawer.open(drawer)
 
 Extends `BrElementOptions<'dialog'>` with optional reactive fields (keeping `parts.*` attributes/IDs intact when top-level options are `undefined`):
 - `side?: OptionalStateData<'left' | 'right' | 'top' | 'bottom'>` — Viewport edge preset (`BrDrawer.Side.*`; invalid or `undefined` values fall back to `BrDrawer.Side.Left`).
-- `header?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional child components rendered inside `<header>` above `<section>` (omitted from DOM when empty or `undefined`).
-- `footer?: OptionalStateData<StateData<BrComponent<any>>[]>` — Optional right-aligned child components rendered inside `<footer>` below `<section>` (omitted from DOM when empty or `undefined`).
+- `header?: OptionalComponentChildren` — Optional child components or text rendered inside `<header>` above `<section>` (omitted from DOM when empty or `undefined`).
+- `footer?: OptionalComponentChildren` — Optional right-aligned child components or text rendered inside `<footer>` below `<section>` (omitted from DOM when empty or `undefined`).
 - `id?: OptionalStateData<string>` — Element `id` attribute (removed when empty or `undefined`).
 - `open?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling open state (syncs on native `close` events).
 - `dismissible?: OptionalStateData<boolean>` — Whether Escape (`cancel` event) and outside backdrop clicks dismiss the drawer (defaults to `true`). Dragging from inside the drawer onto the backdrop does not dismiss it.
@@ -856,7 +802,7 @@ Extends `BrElementOptions<'dialog'>` with optional reactive fields (keeping `par
 ```ts
 new BrCheckBox(
 	options: BrCheckBoxOptions,
-	children?: OptionalStateData<StateData<BrComponent<any>>[]>
+	children?: OptionalComponentChildren
 )
 ```
 
@@ -864,7 +810,6 @@ Extends `BrElement<'label'>` to render a `<label>` wrapping an accessible `<inpu
 
 ```ts
 import { BrCheckBox } from '../components/checkbox'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const accepted = new State(false)
@@ -873,7 +818,7 @@ const checkbox = new BrCheckBox({
 	value: 'yes',
 	checked: accepted,
 	required: true,
-}, [new BrText('Accept terms')])
+}, ['Accept terms'])
 ```
 
 ### Methods & Getters
@@ -914,7 +859,7 @@ Extends `Omit<BrElementOptions<'label'>, 'id'>` (forwarding `className`, `attrib
 ```ts
 new BrRadioButton(
 	options: BrRadioButtonOptions,
-	children?: OptionalStateData<StateData<BrComponent<any>>[]>
+	children?: OptionalComponentChildren
 )
 ```
 
@@ -922,7 +867,6 @@ Extends `BrElement<'label'>` to render a `<label>` wrapping an accessible `<inpu
 
 ```ts
 import { BrRadioButton } from '../components/radio-button'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const isMonthly = new State(true)
@@ -932,12 +876,12 @@ const monthly = new BrRadioButton({
 	name: 'billing',
 	value: 'monthly',
 	checked: isMonthly,
-}, [new BrText('Monthly')])
+}, ['Monthly'])
 const yearly = new BrRadioButton({
 	name: 'billing',
 	value: 'yearly',
 	checked: isYearly,
-}, [new BrText('Yearly')])
+}, ['Yearly'])
 ```
 
 ### Methods & Getters
@@ -973,7 +917,7 @@ Extends `BrElementOptions<'label'>` with a required `name` and optional reactive
 ```ts
 new BrSwitch(
 	options: BrSwitchOptions,
-	children?: OptionalStateData<StateData<BrComponent<any>>[]>
+	children?: OptionalComponentChildren
 )
 ```
 
@@ -981,14 +925,13 @@ Extends `BrElement<'label'>` to render a `<label>` wrapping an accessible `<inpu
 
 ```ts
 import { BrSwitch } from '../components/switch'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const darkMode = new State(false)
 const toggle = new BrSwitch({
 	name: 'dark-mode',
 	checked: darkMode,
-}, [new BrText('Dark mode')])
+}, ['Dark mode'])
 ```
 
 ### Methods & Getters
@@ -1126,7 +1069,7 @@ Extends `BrElementOptions<'div'>` (via shared `BrBaseInputOptions` in `src/compo
 - `type?: OptionalStateData<BrInputType>` — Text/data entry `<input>` type (`BrInput.Type.*`; defaults to `'text'`).
 - `variant?: OptionalStateData<BrInputVariant>` — Container variant (`'outlined'`, `'tonal'`, `'transparent'`; defaults to `'outlined'`).
 - `size?: OptionalStateData<BrInputSize>` — Container size (`'small'`, `'medium'`, `'large'`; defaults to `'medium'`).
-- `leading?: BrInputSlot` / `trailing?: BrInputSlot` — Single `BrComponent` or array (static or `State`-wrapped) rendered in optional `<div>` slots around `<input>`.
+- `leading?: BrInputSlot` / `trailing?: BrInputSlot` — Single child (`BrComponent`, `string`, `number`, or `State`) or array (static or `State`-wrapped) rendered in optional `<div>` slots around `<input>`.
 - `id?: OptionalStateData<string>` / `name?: OptionalStateData<string>` / `placeholder?: OptionalStateData<string>` / `autocomplete?: OptionalStateData<string>` / `pattern?: OptionalStateData<string>` / `list?: OptionalStateData<string>` — Applied to `<input>` (removed when empty or `undefined`).
 - `min?: OptionalStateData<string | number>` / `max?: OptionalStateData<string | number>` / `step?: OptionalStateData<string | number>` — Numeric/date input bounds and step applied to `<input>`.
 - `minLength?: OptionalStateData<number>` / `maxLength?: OptionalStateData<number>` — Character length bounds (`minlength` / `maxlength`).
@@ -1220,16 +1163,16 @@ Extends `BrBaseInputOptions` (`src/components/_input.ts`, extending `BrElementOp
 ```ts
 new BrComboBox<T>(
 	options: BrComboBoxOptions<T>,
-	children: BrComboBoxChildren
+	children: OptionalComponentChildren
 )
 new BrComboBoxItem<T>(
 	options: BrComboBoxItemOptions<T>,
-	children: BrComboBoxChildren
+	children: OptionalComponentChildren
 )
 new BrComboBoxGroup(
 	label: StateData<string>,
 	options: BrComboBoxGroupOptions,
-	children: BrComboBoxChildren
+	children: OptionalComponentChildren
 )
 ```
 
@@ -1239,7 +1182,6 @@ Custom single-select combobox built without `<select>`. `BrComboBox` extends `Br
 import { Home, Settings } from '../enums/icons.enum'
 import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from '../components/combobox'
 import { BrIcon } from '../components/icon'
-import { BrText } from '../components/text'
 import { State } from '../utils/state'
 
 const selected = new State<string | undefined>('home')
@@ -1250,11 +1192,11 @@ const combo = new BrComboBox({
 	placeholder: 'Select a page...',
 }, [
 	new BrComboBoxGroup('General', {}, [
-		new BrComboBoxItem({ value: 'home' }, [new BrIcon(Home), new BrText('Home')]),
+		new BrComboBoxItem({ value: 'home' }, [new BrIcon(Home), 'Home']),
 		new BrComboBoxItem({
 			value: 'settings',
 			keywords: ['preferences'],
-		}, [new BrIcon(Settings), new BrText('Settings')]),
+		}, [new BrIcon(Settings), 'Settings']),
 	]),
 ])
 ```
