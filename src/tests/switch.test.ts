@@ -4,7 +4,7 @@ import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component"
 import { BrElement } from "../components/element"
-import { BrSwitch } from "../components/switch"
+import { BrSwitch, type BrSwitchSize } from "../components/switch"
 import { State } from "../utils/state"
 
 describe("BrSwitch", () => {
@@ -12,8 +12,13 @@ describe("BrSwitch", () => {
 		document.body.replaceChildren()
 	})
 
-	it("exports Classes constants", () => {
+	it("exports static constants", () => {
 		expect(BrSwitch.Classes.Switch).toBe("br:switch")
+		expect(BrSwitch.Attributes.Size).toBe("br:size")
+		expect(BrSwitch.Size).toEqual({
+			Small: "small",
+			Medium: "medium",
+		})
 	})
 
 	it("renders label, switch checkbox input, and empty track span", () => {
@@ -22,6 +27,7 @@ describe("BrSwitch", () => {
 
 		expect(el.tagName).toBe("LABEL")
 		expect(el.classList.contains("br:switch")).toBe(true)
+		expect(el.getAttribute("br:size")).toBe("medium")
 		expect(el.children.length).toBe(2)
 
 		const input = el.children[0] as MockElement
@@ -345,6 +351,35 @@ describe("BrSwitch", () => {
 		const reopened = sw.element() as unknown as MockElement
 		expect((reopened.children[0] as MockElement).classList.contains("after-remove")).toBe(true)
 		expect((reopened.children[2] as MockElement).classList.contains("switch-copy")).toBe(true)
+		sw.remove()
+	})
+
+	it("applies static and reactive size presets with medium fallback and teardown", () => {
+		const smallStatic = new BrSwitch({ size: BrSwitch.Size.Small }, ["Compact"])
+		const smallEl = smallStatic.element() as unknown as MockElement
+		expect(smallEl.getAttribute("br:size")).toBe("small")
+		smallStatic.remove()
+
+		const size = new State<BrSwitchSize | undefined>(BrSwitch.Size.Small)
+		const sw = new BrSwitch({ size }, ["Reactive"])
+		const el = sw.element() as unknown as MockElement
+		expect(el.getAttribute("br:size")).toBe("small")
+
+		size.set(BrSwitch.Size.Medium)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		size.set(undefined)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		size.set("large" as unknown as BrSwitchSize)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		sw.remove()
+		size.set(BrSwitch.Size.Small)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		const reopened = sw.element() as unknown as MockElement
+		expect(reopened.getAttribute("br:size")).toBe("small")
 		sw.remove()
 	})
 })

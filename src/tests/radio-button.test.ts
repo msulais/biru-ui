@@ -4,7 +4,11 @@ import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component"
 import { BrElement } from "../components/element"
-import { BrRadioButton, type BrRadioButtonOptions } from "../components/radio-button"
+import {
+	BrRadioButton,
+	type BrRadioButtonOptions,
+	type BrRadioButtonSize,
+} from "../components/radio-button"
 import { State } from "../utils/state"
 
 describe("BrRadioButton", () => {
@@ -12,8 +16,13 @@ describe("BrRadioButton", () => {
 		document.body.replaceChildren()
 	})
 
-	it("exports Classes constants", () => {
+	it("exports static constants", () => {
 		expect(BrRadioButton.Classes.RadioButton).toBe("br:radio-button")
+		expect(BrRadioButton.Attributes.Size).toBe("br:size")
+		expect(BrRadioButton.Size).toEqual({
+			Small: "small",
+			Medium: "medium",
+		})
 	})
 
 	it("requires non-empty [name] attribute at construction and on reactive updates", () => {
@@ -43,6 +52,7 @@ describe("BrRadioButton", () => {
 
 		expect(el.tagName).toBe("LABEL")
 		expect(el.classList.contains("br:radio-button")).toBe(true)
+		expect(el.getAttribute("br:size")).toBe("medium")
 		expect(el.children.length).toBe(2)
 
 		const input = el.children[0] as MockElement
@@ -440,6 +450,38 @@ describe("BrRadioButton", () => {
 		const reopened = radio.element() as unknown as MockElement
 		expect((reopened.children[0] as MockElement).classList.contains("after-remove")).toBe(true)
 		expect((reopened.children[2] as MockElement).classList.contains("radio-copy")).toBe(true)
+		radio.remove()
+	})
+
+	it("applies static and reactive size presets with medium fallback and teardown", () => {
+		const smallStatic = new BrRadioButton({
+			name: "compact-group",
+			size: BrRadioButton.Size.Small,
+		}, ["Compact"])
+		const smallEl = smallStatic.element() as unknown as MockElement
+		expect(smallEl.getAttribute("br:size")).toBe("small")
+		smallStatic.remove()
+
+		const size = new State<BrRadioButtonSize | undefined>(BrRadioButton.Size.Small)
+		const radio = new BrRadioButton({ name: "size-group", size }, ["Reactive"])
+		const el = radio.element() as unknown as MockElement
+		expect(el.getAttribute("br:size")).toBe("small")
+
+		size.set(BrRadioButton.Size.Medium)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		size.set(undefined)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		size.set("large" as unknown as BrRadioButtonSize)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		radio.remove()
+		size.set(BrRadioButton.Size.Small)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		const reopened = radio.element() as unknown as MockElement
+		expect(reopened.getAttribute("br:size")).toBe("small")
 		radio.remove()
 	})
 })

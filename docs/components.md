@@ -806,7 +806,7 @@ new BrCheckBox(
 )
 ```
 
-Extends `BrElement<'label'>` to render a `<label>` wrapping an accessible `<input type="checkbox">` (`BrElement<'input'>`), a CSS-styled indicator box (`BrElement<'span'>`) containing a `BrIcon` rendered with `Icons.Check` (`src/enums/icons.enum.ts`), and an optional trailing `<span>` (`BrElement<'span'>`) for label `children`. Supports two-way reactive `checked` and `indeterminate` `State` bindings via native `change` events alongside `toggle()`. Styles are loaded from `src/components/checkbox.scss` using `.br:checkbox`, `&:has(> input[type="checkbox"]:disabled)`, `&:checked + span`, `&:indeterminate + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+Extends `BrElement<'label'>` to render a `<label>` (at least `24px` / `1.5rem` tall and wide) wrapping an accessible `<input type="checkbox">` (`BrElement<'input'>`), a CSS-styled indicator box (`BrElement<'span'>`) containing a `BrIcon` rendered with `Icons.Check` (`src/enums/icons.enum.ts`), and an optional trailing `<span>` (`BrElement<'span'>`) for label `children`. Supports two-way reactive `checked` and `indeterminate` `State` bindings via native `change` events alongside `toggle()`. Styles are loaded from `src/components/checkbox.scss` using `.br:checkbox`, `&[br:size=small]` (`16px` / `1rem` indicator box, `12px` / `0.75rem` icon, and `--g-font-size-s`), `&:has(> input[type="checkbox"]:disabled)`, `&:checked + span`, `&:indeterminate + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
 
 ```ts
 import { BrCheckBox } from '../components/checkbox'
@@ -836,6 +836,7 @@ Extends `Omit<BrElementOptions<'label'>, 'id'>` (forwarding `className`, `attrib
 - `id?: OptionalStateData<string>` — Input `id` attribute (removed when empty or `undefined`).
 - `name?: OptionalStateData<string>` — Input `name` attribute (removed when empty or `undefined`).
 - `value?: OptionalStateData<string>` — Input `value` attribute (removed when `undefined`, letting DOM default to `'on'`).
+- `size?: OptionalStateData<BrCheckBoxSize>` — Size preset written to `br:size` on `<label>`: `'small'` (`16px` indicator box) or `'medium'` (`20px` indicator box, default).
 - `checked?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling `input.checked` (syncs on `change` events).
 - `indeterminate?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling `input.indeterminate` (syncs on `change` events).
 - `disabled?: OptionalStateData<boolean>` — Disables the checkbox control (`input.disabled`).
@@ -851,8 +852,13 @@ Extends `Omit<BrElementOptions<'label'>, 'id'>` (forwarding `className`, `attrib
 
 ### Static Constants
 
+- **`BrCheckBox.Attributes`**:
+	- `Size`: `'br:size'`
 - **`BrCheckBox.Classes`**:
 	- `CheckBox`: `'br:checkbox'`
+- **`BrCheckBox.Size`**:
+	- `Small`: `'small'`
+	- `Medium`: `'medium'`
 
 ## `BrRadioButton` (`src/components/radio-button.ts`)
 
@@ -863,7 +869,7 @@ new BrRadioButton(
 )
 ```
 
-Extends `BrElement<'label'>` to render a `<label>` wrapping an accessible `<input type="radio" name="...">`, a CSS-styled indicator circle `<span aria-hidden="true">` (with an animated `::after` center dot when checked), and an optional trailing `<span>` for label `children`. Requires a non-empty `[name]` attribute (throws `TypeError` when `name` is missing, empty, or whitespace-only) and maintains mutual exclusion across active `BrRadioButton` instances sharing the same `name` and `<form>` (or root node outside a `<form>`), syncing both peer DOM `checked` properties and reactive `checked` `State`s inside `State.batch()`. Styles are loaded from `src/components/radio-button.scss` using `.br:radio-button`, `&:has(> input[type="radio"][name]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+Extends `BrElement<'label'>` to render a `<label>` (at least `24px` / `1.5rem` tall and wide) wrapping an accessible `<input type="radio" name="...">`, a CSS-styled indicator circle `<span aria-hidden="true">` (with an animated `::after` center dot when checked), and an optional trailing `<span>` for label `children`. Requires a non-empty `[name]` attribute (throws `TypeError` when `name` is missing, empty, or whitespace-only) and maintains mutual exclusion across active `BrRadioButton` instances sharing the same `name` and `<form>` (or root node outside a `<form>`), syncing both peer DOM `checked` properties and reactive `checked` `State`s inside `State.batch()`. Styles are loaded from `src/components/radio-button.scss` using `.br:radio-button`, `&[br:size=small]` (`16px` / `1rem` indicator circle and `--g-font-size-s`), `&:has(> input[type="radio"][name]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
 
 ```ts
 import { BrRadioButton } from '../components/radio-button'
@@ -898,6 +904,7 @@ Extends `BrElementOptions<'label'>` with a required `name` and optional reactive
 - `name: StateData<string>` — Required non-empty `[name]` attribute grouping radio buttons (throws `TypeError` if empty or whitespace-only).
 - `id?: OptionalStateData<string>` — Input `id` attribute (removed when empty or `undefined`).
 - `value?: OptionalStateData<string>` — Input `value` attribute (removed when `undefined`, letting DOM default to `'on'`).
+- `size?: OptionalStateData<BrRadioButtonSize>` — Size preset written to `br:size` on `<label>`: `'small'` (`16px` indicator circle) or `'medium'` (`20px` indicator circle, default).
 - `checked?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling `input.checked` (syncs on `change` events and peer selection).
 - `disabled?: OptionalStateData<boolean>` — Disables the radio control (`input.disabled`).
 - `required?: OptionalStateData<boolean>` — Marks the radio group control as required (`input.required`).
@@ -909,8 +916,13 @@ Extends `BrElementOptions<'label'>` with a required `name` and optional reactive
 
 ### Static Constants
 
+- **`BrRadioButton.Attributes`**:
+	- `Size`: `'br:size'`
 - **`BrRadioButton.Classes`**:
 	- `RadioButton`: `'br:radio-button'`
+- **`BrRadioButton.Size`**:
+	- `Small`: `'small'`
+	- `Medium`: `'medium'`
 
 ## `BrSwitch` (`src/components/switch.ts`)
 
@@ -921,7 +933,7 @@ new BrSwitch(
 )
 ```
 
-Extends `BrElement<'label'>` to render a `<label>` wrapping an accessible `<input type="checkbox" role="switch">`, an empty CSS-styled pill track `<span aria-hidden="true">` with an animated `::after` sliding thumb, and an optional trailing `<span>` for label `children`. Supports two-way reactive `checked` `State` binding via native `change` events alongside `.toggle()`. Styles are loaded from `src/components/switch.scss` using `.br:switch`, `&:has(> input[type="checkbox"][role="switch"]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+Extends `BrElement<'label'>` to render a `<label>` (at least `24px` / `1.5rem` tall and wide) wrapping an accessible `<input type="checkbox" role="switch">`, an empty CSS-styled pill track `<span aria-hidden="true">` (`36×20px` / `2.25×1.25rem` medium, `28×16px` / `1.75×1rem` small) with an animated `::after` sliding thumb, and an optional trailing `<span>` for label `children`. Supports two-way reactive `checked` `State` binding via native `change` events alongside `.toggle()`. Styles are loaded from `src/components/switch.scss` using `.br:switch`, `&[br:size=small]` (`28×16px` / `1.75×1rem` track, `8px` / `0.5rem` thumb, and `--g-font-size-s`), `&:has(> input[type="checkbox"][role="switch"]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
 
 ```ts
 import { BrSwitch } from '../components/switch'
@@ -948,6 +960,7 @@ Extends `BrElementOptions<'label'>` with optional reactive fields applied to the
 - `id?: OptionalStateData<string>` — Input `id` attribute (removed when empty or `undefined`).
 - `name?: OptionalStateData<string>` — Input `name` attribute (removed when empty or `undefined`).
 - `value?: OptionalStateData<string>` — Input `value` attribute (removed when `undefined`, letting DOM default to `'on'`).
+- `size?: OptionalStateData<BrSwitchSize>` — Size preset written to `br:size` on `<label>`: `'small'` (`28×16px` track) or `'medium'` (`36×20px` track, default).
 - `checked?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling `input.checked` (syncs on `change` events).
 - `disabled?: OptionalStateData<boolean>` — Disables the switch control (`input.disabled`).
 - `required?: OptionalStateData<boolean>` — Marks the switch as required (`input.required`).
@@ -959,8 +972,13 @@ Extends `BrElementOptions<'label'>` with optional reactive fields applied to the
 
 ### Static Constants
 
+- **`BrSwitch.Attributes`**:
+	- `Size`: `'br:size'`
 - **`BrSwitch.Classes`**:
 	- `Switch`: `'br:switch'`
+- **`BrSwitch.Size`**:
+	- `Small`: `'small'`
+	- `Medium`: `'medium'`
 
 ## `BrSlider` (`src/components/slider.ts`)
 

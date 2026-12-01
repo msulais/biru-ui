@@ -6,7 +6,7 @@ import { Check } from "../enums/icons.enum"
 import { BrComponent } from "../components/component"
 import { BrElement } from "../components/element"
 import { BrIcon } from "../components/icon"
-import { BrCheckBox } from "../components/checkbox"
+import { BrCheckBox, type BrCheckBoxSize } from "../components/checkbox"
 import { State } from "../utils/state"
 
 describe("BrCheckBox", () => {
@@ -14,8 +14,13 @@ describe("BrCheckBox", () => {
 		document.body.replaceChildren()
 	})
 
-	it("exports Classes constants", () => {
+	it("exports static constants", () => {
 		expect(BrCheckBox.Classes.CheckBox).toBe("br:checkbox")
+		expect(BrCheckBox.Attributes.Size).toBe("br:size")
+		expect(BrCheckBox.Size).toEqual({
+			Small: "small",
+			Medium: "medium",
+		})
 	})
 
 	it("renders label, checkbox input, and indicator box with Icons.Check", () => {
@@ -24,6 +29,7 @@ describe("BrCheckBox", () => {
 
 		expect(el.tagName).toBe("LABEL")
 		expect(el.classList.contains("br:checkbox")).toBe(true)
+		expect(el.getAttribute("br:size")).toBe("medium")
 		expect(el.children.length).toBe(2)
 
 		const input = el.children[0] as MockElement
@@ -475,6 +481,35 @@ describe("BrCheckBox", () => {
 		expect((reopened.children[1] as MockElement).classList.contains("custom-indicator")).toBe(true)
 		expect((reopened.children[2] as MockElement).classList.contains("custom-content")).toBe(true)
 
+		cb.remove()
+	})
+
+	it("applies static and reactive size presets with medium fallback and teardown", () => {
+		const smallStatic = new BrCheckBox({ size: BrCheckBox.Size.Small }, ["Compact"])
+		const smallEl = smallStatic.element() as unknown as MockElement
+		expect(smallEl.getAttribute("br:size")).toBe("small")
+		smallStatic.remove()
+
+		const size = new State<BrCheckBoxSize | undefined>(BrCheckBox.Size.Small)
+		const cb = new BrCheckBox({ size }, ["Reactive"])
+		const el = cb.element() as unknown as MockElement
+		expect(el.getAttribute("br:size")).toBe("small")
+
+		size.set(BrCheckBox.Size.Medium)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		size.set(undefined)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		size.set("large" as unknown as BrCheckBoxSize)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		cb.remove()
+		size.set(BrCheckBox.Size.Small)
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		const reopened = cb.element() as unknown as MockElement
+		expect(reopened.getAttribute("br:size")).toBe("small")
 		cb.remove()
 	})
 })

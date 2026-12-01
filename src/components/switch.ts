@@ -1,11 +1,15 @@
 import type { OptionalStateData } from "../utils/state"
 import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
+import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
 import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
 import './switch.scss'
+
+/** Size preset for `BrSwitch`. */
+export type BrSwitchSize = (typeof BrSwitch.Size)[keyof typeof BrSwitch.Size]
 
 /** Internal descendant element options accepted by `BrSwitchOptions.parts`. */
 export type BrSwitchParts = {
@@ -15,7 +19,7 @@ export type BrSwitchParts = {
 }
 
 /**
- * Configuration options for `BrSwitch`, supporting reactive `checked`, `name`,
+ * Configuration options for `BrSwitch`, supporting reactive `checked`, `size`, `name`,
  * `value`, `disabled`, `required`, ARIA attributes, and `parts` alongside
  * `BrElementOptions<'label'>` (with `id` routed to `<input>`).
  */
@@ -23,6 +27,7 @@ export type BrSwitchOptions = Omit<BrElementOptions<'label'>, 'id'> & {
 	id             ?: OptionalStateData<string>
 	name           ?: OptionalStateData<string>
 	value          ?: OptionalStateData<string>
+	size           ?: OptionalStateData<BrSwitchSize>
 	checked        ?: OptionalStateData<boolean>
 	disabled       ?: OptionalStateData<boolean>
 	required       ?: OptionalStateData<boolean>
@@ -36,7 +41,7 @@ export type BrSwitchOptions = Omit<BrElementOptions<'label'>, 'id'> & {
 /** Scoped default options inherited by descendant `BrSwitch` instances via `BrSwitch.Default`. */
 export type BrSwitchDefaultOptions = Pick<
 	BrSwitchOptions,
-	'style' | 'name' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
+	'style' | 'size' | 'name' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
 >
 
 const _switchDefault = createDefaultScope<BrSwitchDefaultOptions>('br:switch:default')
@@ -173,6 +178,7 @@ export class BrSwitch extends BrElement<'label'> {
 			opt?.id,
 			opt?.name,
 			opt?.value,
+			opt?.size,
 			opt?.disabled,
 			opt?.required,
 			opt?.ariaLabel,
@@ -251,12 +257,20 @@ export class BrSwitch extends BrElement<'label'> {
 	}
 
 	#updateAttributes(): void {
+		const ref = this.#ref
 		const input = this.#ref_input
-		if (!input) {
+		if (!ref || !input) {
 			return
 		}
 
 		const opt = this.#resolvedOptions ?? this.#options
+
+		const sizeOpt = opt?.size
+		const rawSize = sizeOpt instanceof State ? sizeOpt.value : sizeOpt
+		const size = isValidEnumValue(rawSize, BrSwitch.Size)
+			? rawSize
+			: BrSwitch.Size.Medium
+		ref.setAttribute(BrSwitch.Attributes.Size, size)
 
 		if (opt?.name !== undefined) {
 			const name = opt.name
@@ -349,8 +363,19 @@ export class BrSwitch extends BrElement<'label'> {
 	/** Scoped default provider propagating `BrSwitchDefaultOptions` to descendant `BrSwitch` components. */
 	static Default = _switchDefault.Default
 
+	/** Attribute names managed by `BrSwitch`. */
+	static Attributes = {
+		Size: 'br:size',
+	} as const
+
 	/** CSS class names applied by `BrSwitch`. */
 	static Classes = {
 		Switch: 'br:switch'
+	} as const
+
+	/** Available switch size presets. */
+	static Size = {
+		Small : 'small',
+		Medium: 'medium',
 	} as const
 }

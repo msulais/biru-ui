@@ -233,7 +233,6 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 							router,
 							href: demoPagePath(page.id),
 							variant: [BrLinkButton.Variant.Transparent],
-							size: BrLinkButton.Size.Medium,
 							events: onSelect
 								? {
 									click: (ev) => {

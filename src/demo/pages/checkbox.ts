@@ -2,7 +2,8 @@ import type { DemoPage } from '../types'
 import { CheckBox } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
-import { BrCheckBox } from '../../components/checkbox'
+import { BrCheckBox, type BrCheckBoxSize } from '../../components/checkbox'
+import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 import { BrElement } from '../../components/element'
@@ -19,9 +20,16 @@ export const checkboxPage: DemoPage = {
 		+ 'icon, indeterminate state, validation styling, and two-way checked binding.',
 	api: {
 		importFrom: './components/checkbox',
-		exports: ['BrCheckBox', 'type BrCheckBoxOptions', 'type BrCheckBoxParts'],
+		exports: [
+			'BrCheckBox',
+			'type BrCheckBoxOptions',
+			'type BrCheckBoxParts',
+			'type BrCheckBoxSize',
+			'type BrCheckBoxDefaultOptions',
+		],
 		signatures: [
-			'new BrCheckBox(options: BrCheckBoxOptions, children?: BrElementChildren)',
+			'new BrCheckBox(options: BrCheckBoxOptions, children?: OptionalComponentChildren)',
+			'new BrCheckBox.Default(defaults: BrCheckBoxDefaultOptions, options: BrDefaultProviderOptions, children?: OptionalComponentChildren)',
 		],
 		extends: "BrElement<'label'>",
 		extendsPageId: 'element',
@@ -67,6 +75,12 @@ export const checkboxPage: DemoPage = {
 			name: 'children',
 			type: 'OptionalComponentChildren',
 			description: 'Optional trailing label components rendered inside a <span>.',
+		},
+		{
+			name: 'size',
+			type: 'OptionalStateData<BrCheckBoxSize>',
+			defaultValue: "'medium'",
+			description: 'Size preset written to br:size: small (16px box) or medium (20px box).',
 		},
 		{
 			name: 'checked',
@@ -124,8 +138,18 @@ export const checkboxPage: DemoPage = {
 	],
 	constants: [
 		{
-			name: 'BrCheckBox.Classes',
-			entries: [{ key: 'CheckBox', value: "'br:checkbox'" }],
+			name: 'BrCheckBox.Classes & Attributes',
+			entries: [
+				{ key: 'Classes.CheckBox', value: "'br:checkbox'" },
+				{ key: 'Attributes.Size', value: "'br:size'" },
+			],
+		},
+		{
+			name: 'BrCheckBox.Size',
+			entries: [
+				{ key: 'Small', value: "'small'" },
+				{ key: 'Medium', value: "'medium'" },
+			],
 		},
 	],
 	accessibility: {
@@ -141,17 +165,32 @@ export const checkboxPage: DemoPage = {
 	render: () => {
 		const checked = new State(false)
 		const indeterminate = new State(true)
+		const size = new State<BrCheckBoxSize>(BrCheckBox.Size.Medium)
 		const disabled = new State(false)
 		const invalid = new State(false)
 
 		const mainBox = new BrCheckBox({
 			name: 'demo-terms',
 			value: 'accepted',
+			size,
 			checked,
 			indeterminate,
 			disabled,
 			ariaInvalid: invalid,
 		}, ['Accept terms & conditions'])
+
+		const sizeRadios = [
+			{ label: 'Small', value: BrCheckBox.Size.Small },
+			{ label: 'Medium', value: BrCheckBox.Size.Medium },
+		].map(opt => {
+			const radioChecked = new State(opt.value === BrCheckBox.Size.Medium)
+			radioChecked.subscribe(v => v && size.set(opt.value))
+			return new BrRadioButton({
+				name: 'demo-cb-size',
+				value: opt.value,
+				checked: radioChecked,
+			}, [opt.label])
+		})
 
 		const itemA = new State(true)
 		const itemB = new State(false)
@@ -220,12 +259,13 @@ export const checkboxPage: DemoPage = {
 				status: [
 					new BrElement('p', {}, [
 						State.computed(() => (
-							`checked=${checked.value} • indeterminate=${indeterminate.value}`
-							+ ` • invalid=${invalid.value}`
+							`size=${size.value} • checked=${checked.value}`
+							+ ` • indeterminate=${indeterminate.value} • invalid=${invalid.value}`
 						)),
 					]),
 				],
 				controls: [
+					controlField('Size', sizeRadios),
 					controlField('Interactive Flags', [
 						new BrSwitch({
 							name: 'demo-cb-indet',

@@ -2,7 +2,8 @@ import type { DemoPage } from '../types'
 import { Settings } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
-import { BrSwitch } from '../../components/switch'
+import { BrRadioButton } from '../../components/radio-button'
+import { BrSwitch, type BrSwitchSize } from '../../components/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 import { BrElement } from '../../components/element'
 
@@ -18,9 +19,16 @@ export const switchPage: DemoPage = {
 		+ 'with a spring-animated pill track and two-way checked State synchronization.',
 	api: {
 		importFrom: './components/switch',
-		exports: ['BrSwitch', 'type BrSwitchOptions', 'type BrSwitchParts'],
+		exports: [
+			'BrSwitch',
+			'type BrSwitchOptions',
+			'type BrSwitchParts',
+			'type BrSwitchSize',
+			'type BrSwitchDefaultOptions',
+		],
 		signatures: [
 			'new BrSwitch(options: BrSwitchOptions, children?: OptionalComponentChildren)',
+			'new BrSwitch.Default(defaults: BrSwitchDefaultOptions, options: BrDefaultProviderOptions, children?: OptionalComponentChildren)',
 		],
 		extends: "BrElement<'label'>",
 		extendsPageId: 'element',
@@ -62,6 +70,12 @@ export const switchPage: DemoPage = {
 			name: 'children',
 			type: 'OptionalComponentChildren',
 			description: 'Optional trailing label components rendered inside a <span>.',
+		},
+		{
+			name: 'size',
+			type: 'OptionalStateData<BrSwitchSize>',
+			defaultValue: "'medium'",
+			description: 'Size preset written to br:size: small (16px track height) or medium (20px track height).',
 		},
 		{
 			name: 'checked',
@@ -112,8 +126,18 @@ export const switchPage: DemoPage = {
 	],
 	constants: [
 		{
-			name: 'BrSwitch.Classes',
-			entries: [{ key: 'Switch', value: "'br:switch'" }],
+			name: 'BrSwitch.Classes & Attributes',
+			entries: [
+				{ key: 'Classes.Switch', value: "'br:switch'" },
+				{ key: 'Attributes.Size', value: "'br:size'" },
+			],
+		},
+		{
+			name: 'BrSwitch.Size',
+			entries: [
+				{ key: 'Small', value: "'small'" },
+				{ key: 'Medium', value: "'medium'" },
+			],
 		},
 	],
 	accessibility: {
@@ -128,15 +152,30 @@ export const switchPage: DemoPage = {
 	related: ['checkbox', 'radio-button', 'theming', 'component'],
 	render: () => {
 		const enabled = new State(true)
+		const size = new State<BrSwitchSize>(BrSwitch.Size.Medium)
 		const disabled = new State(false)
 		const invalid = new State(false)
 
 		const mainSwitch = new BrSwitch({
 			name: 'demo-notifications',
+			size,
 			checked: enabled,
 			disabled,
 			ariaInvalid: invalid,
 		}, ['Enable notifications'])
+
+		const sizeRadios = [
+			{ label: 'Small', value: BrSwitch.Size.Small },
+			{ label: 'Medium', value: BrSwitch.Size.Medium },
+		].map(opt => {
+			const radioChecked = new State(opt.value === BrSwitch.Size.Medium)
+			radioChecked.subscribe(v => v && size.set(opt.value))
+			return new BrRadioButton({
+				name: 'demo-sw-size',
+				value: opt.value,
+				checked: radioChecked,
+			}, [opt.label])
+		})
 
 		const autoSave = new State(true)
 		const telemetry = new State(false)
@@ -150,12 +189,13 @@ export const switchPage: DemoPage = {
 				status: [
 					new BrElement('p', {}, [
 						State.computed(() => (
-							`checked=${enabled.value} • disabled=${disabled.value}`
-							+ ` • invalid=${invalid.value}`
+							`size=${size.value} • checked=${enabled.value}`
+							+ ` • disabled=${disabled.value} • invalid=${invalid.value}`
 						)),
 					]),
 				],
 				controls: [
+					controlField('Size', sizeRadios),
 					controlField('Options', [
 						new BrSwitch({
 							name: 'demo-sw-disabled',

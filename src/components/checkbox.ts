@@ -1,6 +1,7 @@
 import type { OptionalStateData } from "../utils/state"
 import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
+import { isValidEnumValue } from "../utils/enums"
 import { Check } from "../enums/icons.enum"
 import { BrComponent, withoutDefaults } from "./component"
 import { createDefaultScope } from "./default"
@@ -8,6 +9,9 @@ import { BrElement } from "./element"
 import { BrIcon } from "./icon"
 import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
 import './checkbox.scss'
+
+/** Size preset for `BrCheckBox`. */
+export type BrCheckBoxSize = (typeof BrCheckBox.Size)[keyof typeof BrCheckBox.Size]
 
 /** Internal descendant element options accepted by `BrCheckBoxOptions.parts`. */
 export type BrCheckBoxParts = {
@@ -18,13 +22,14 @@ export type BrCheckBoxParts = {
 
 /**
  * Configuration options for `BrCheckBox`, supporting reactive `checked`,
- * `indeterminate`, `name`, `value`, `disabled`, `required`, ARIA attributes,
+ * `indeterminate`, `size`, `name`, `value`, `disabled`, `required`, ARIA attributes,
  * and `parts` alongside `BrElementOptions<'label'>` (with `id` routed to `<input>`).
  */
 export type BrCheckBoxOptions = Omit<BrElementOptions<'label'>, 'id'> & {
 	id             ?: OptionalStateData<string>
 	name           ?: OptionalStateData<string>
 	value          ?: OptionalStateData<string>
+	size           ?: OptionalStateData<BrCheckBoxSize>
 	checked        ?: OptionalStateData<boolean>
 	indeterminate  ?: OptionalStateData<boolean>
 	disabled       ?: OptionalStateData<boolean>
@@ -39,7 +44,7 @@ export type BrCheckBoxOptions = Omit<BrElementOptions<'label'>, 'id'> & {
 /** Scoped default options inherited by descendant `BrCheckBox` instances via `BrCheckBox.Default`. */
 export type BrCheckBoxDefaultOptions = Pick<
 	BrCheckBoxOptions,
-	'style' | 'name' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
+	'style' | 'size' | 'name' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
 >
 
 const _checkBoxDefault = createDefaultScope<BrCheckBoxDefaultOptions>('br:checkbox:default')
@@ -212,6 +217,7 @@ export class BrCheckBox extends BrElement<'label'> {
 			opt?.id,
 			opt?.name,
 			opt?.value,
+			opt?.size,
 			opt?.disabled,
 			opt?.required,
 			opt?.ariaLabel,
@@ -311,12 +317,20 @@ export class BrCheckBox extends BrElement<'label'> {
 	}
 
 	#updateAttributes(): void {
+		const ref = this.#ref
 		const input = this.#ref_input
-		if (!input) {
+		if (!ref || !input) {
 			return
 		}
 
 		const opt = this.#resolvedOptions ?? this.#options
+
+		const sizeOpt = opt?.size
+		const rawSize = sizeOpt instanceof State ? sizeOpt.value : sizeOpt
+		const size = isValidEnumValue(rawSize, BrCheckBox.Size)
+			? rawSize
+			: BrCheckBox.Size.Medium
+		ref.setAttribute(BrCheckBox.Attributes.Size, size)
 
 		if (opt?.name !== undefined) {
 			const name = opt.name
@@ -409,8 +423,19 @@ export class BrCheckBox extends BrElement<'label'> {
 	/** Scoped default provider propagating `BrCheckBoxDefaultOptions` to descendant `BrCheckBox` components. */
 	static Default = _checkBoxDefault.Default
 
+	/** Attribute names managed by `BrCheckBox`. */
+	static Attributes = {
+		Size: 'br:size',
+	} as const
+
 	/** CSS class names applied by `BrCheckBox`. */
 	static Classes = {
 		CheckBox: 'br:checkbox'
+	} as const
+
+	/** Available checkbox size presets. */
+	static Size = {
+		Small : 'small',
+		Medium: 'medium',
 	} as const
 }

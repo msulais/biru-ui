@@ -284,12 +284,21 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 
 		const form = new BrCheckBox.Default({
 			name: "terms",
+			size: BrCheckBox.Size.Small,
 			required: true,
 			disabled: true,
 		}, {}, [
 			cb,
-			new BrRadioButton.Default({ disabled: true, required: true }, {}, [rb]),
-			new BrSwitch.Default({ name: "notifications", disabled: true }, {}, [sw]),
+			new BrRadioButton.Default({
+				size: BrRadioButton.Size.Small,
+				disabled: true,
+				required: true,
+			}, {}, [rb]),
+			new BrSwitch.Default({
+				name: "notifications",
+				size: BrSwitch.Size.Small,
+				disabled: true,
+			}, {}, [sw]),
 			new BrSlider.Default({ min: 10, max: 30, step: 5, disabled: true }, {}, [slider]),
 			new BrInput.Default({
 				type: BrInput.Type.Email,
@@ -310,13 +319,16 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		form.nodes()
 
 		expect(cb.name).toBe("terms")
+		expect((cb.element() as unknown as MockElement).getAttribute("br:size")).toBe("small")
 		expect(cb.input?.disabled).toBe(true)
 		expect(cb.input?.required).toBe(true)
 
+		expect((rb.element() as unknown as MockElement).getAttribute("br:size")).toBe("small")
 		expect(rb.input?.disabled).toBe(true)
 		expect(rb.input?.required).toBe(true)
 
 		expect(sw.name).toBe("notifications")
+		expect((sw.element() as unknown as MockElement).getAttribute("br:size")).toBe("small")
 		expect(sw.input?.disabled).toBe(true)
 
 		expect(slider.min).toBe(10)

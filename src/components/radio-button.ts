@@ -1,6 +1,7 @@
 import type { OptionalStateData, StateData } from "../utils/state"
 import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
+import { isValidEnumValue } from "../utils/enums"
 import { BrComponent } from "./component"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
@@ -8,6 +9,9 @@ import { manageChildren, renderChildren, type OptionalComponentChildren } from "
 import './radio-button.scss'
 
 const _activeRadioButtons = new Set<BrRadioButton>()
+
+/** Size preset for `BrRadioButton`. */
+export type BrRadioButtonSize = (typeof BrRadioButton.Size)[keyof typeof BrRadioButton.Size]
 
 /** Internal descendant element options accepted by `BrRadioButtonOptions.parts`. */
 export type BrRadioButtonParts = {
@@ -18,12 +22,14 @@ export type BrRadioButtonParts = {
 
 /**
  * Configuration options for `BrRadioButton`, requiring `name` alongside reactive
- * `checked`, `value`, `disabled`, `required`, ARIA attributes, and `parts` on `BrElementOptions<'label'>`.
+ * `checked`, `size`, `value`, `disabled`, `required`, ARIA attributes, and `parts` on
+ * `BrElementOptions<'label'>`.
  */
 export type BrRadioButtonOptions = Omit<BrElementOptions<'label'>, 'id'> & {
 	name            : StateData<string>
 	id             ?: OptionalStateData<string>
 	value          ?: OptionalStateData<string>
+	size           ?: OptionalStateData<BrRadioButtonSize>
 	checked        ?: OptionalStateData<boolean>
 	disabled       ?: OptionalStateData<boolean>
 	required       ?: OptionalStateData<boolean>
@@ -37,7 +43,7 @@ export type BrRadioButtonOptions = Omit<BrElementOptions<'label'>, 'id'> & {
 /** Scoped default options inherited by descendant `BrRadioButton` instances via `BrRadioButton.Default`. */
 export type BrRadioButtonDefaultOptions = Pick<
 	BrRadioButtonOptions,
-	'style' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
+	'style' | 'size' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
 >
 
 const _radioButtonDefault = createDefaultScope<BrRadioButtonDefaultOptions>(
@@ -231,6 +237,7 @@ export class BrRadioButton extends BrElement<'label'> {
 		const attrStates = [
 			opt.id,
 			opt.value,
+			opt.size,
 			opt.disabled,
 			opt.required,
 			opt.ariaLabel,
@@ -323,12 +330,21 @@ export class BrRadioButton extends BrElement<'label'> {
 	}
 
 	#updateAttributes(): void {
+		const ref = this.#ref
 		const input = this.#ref_input
-		if (!input) {
+		if (!ref || !input) {
 			return
 		}
 
 		const opt = this.#resolvedOptions ?? this.#options
+
+		const sizeOpt = opt.size
+		const rawSize = sizeOpt instanceof State ? sizeOpt.value : sizeOpt
+		const size = isValidEnumValue(rawSize, BrRadioButton.Size)
+			? rawSize
+			: BrRadioButton.Size.Medium
+		ref.setAttribute(BrRadioButton.Attributes.Size, size)
+
 		const name = this.#resolveName()
 		input.setAttribute('name', name)
 		input.name = name
@@ -413,8 +429,19 @@ export class BrRadioButton extends BrElement<'label'> {
 	/** Scoped default provider propagating `BrRadioButtonDefaultOptions` to descendant `BrRadioButton` components. */
 	static Default = _radioButtonDefault.Default
 
+	/** Attribute names managed by `BrRadioButton`. */
+	static Attributes = {
+		Size: 'br:size',
+	} as const
+
 	/** CSS class names applied by `BrRadioButton`. */
 	static Classes = {
 		RadioButton: 'br:radio-button'
+	} as const
+
+	/** Available radio button size presets. */
+	static Size = {
+		Small : 'small',
+		Medium: 'medium',
 	} as const
 }

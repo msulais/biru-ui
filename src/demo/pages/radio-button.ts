@@ -2,7 +2,7 @@ import type { DemoPage } from '../types'
 import { FormatListBulleted } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
-import { BrRadioButton } from '../../components/radio-button'
+import { BrRadioButton, type BrRadioButtonSize } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground } from '../helpers'
 import { BrElement } from '../../components/element'
@@ -19,9 +19,16 @@ export const radioButtonPage: DemoPage = {
 		+ 'and ancestor form/root, automatically syncing peer checked States.',
 	api: {
 		importFrom: './components/radio-button',
-		exports: ['BrRadioButton', 'type BrRadioButtonOptions', 'type BrRadioButtonParts'],
+		exports: [
+			'BrRadioButton',
+			'type BrRadioButtonOptions',
+			'type BrRadioButtonParts',
+			'type BrRadioButtonSize',
+			'type BrRadioButtonDefaultOptions',
+		],
 		signatures: [
 			'new BrRadioButton(options: BrRadioButtonOptions, children?: OptionalComponentChildren)',
+			'new BrRadioButton.Default(defaults: BrRadioButtonDefaultOptions, options: BrDefaultProviderOptions, children?: OptionalComponentChildren)',
 		],
 		extends: "BrElement<'label'>",
 		extendsPageId: 'element',
@@ -83,6 +90,12 @@ export const radioButtonPage: DemoPage = {
 			description: 'Non-empty group identifier; throws TypeError if empty or whitespace-only.',
 		},
 		{
+			name: 'size',
+			type: 'OptionalStateData<BrRadioButtonSize>',
+			defaultValue: "'medium'",
+			description: 'Size preset written to br:size: small (16px circle) or medium (20px circle).',
+		},
+		{
 			name: 'checked',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
@@ -137,8 +150,18 @@ export const radioButtonPage: DemoPage = {
 	],
 	constants: [
 		{
-			name: 'BrRadioButton.Classes',
-			entries: [{ key: 'RadioButton', value: "'br:radio-button'" }],
+			name: 'BrRadioButton.Classes & Attributes',
+			entries: [
+				{ key: 'Classes.RadioButton', value: "'br:radio-button'" },
+				{ key: 'Attributes.Size', value: "'br:size'" },
+			],
+		},
+		{
+			name: 'BrRadioButton.Size',
+			entries: [
+				{ key: 'Small', value: "'small'" },
+				{ key: 'Medium', value: "'medium'" },
+			],
 		},
 	],
 	accessibility: {
@@ -153,12 +176,14 @@ export const radioButtonPage: DemoPage = {
 		const optLight = new State(true)
 		const optDark = new State(false)
 		const optSystem = new State(false)
+		const size = new State<BrRadioButtonSize>(BrRadioButton.Size.Medium)
 		const disabled = new State(false)
 		const invalid = new State(false)
 
 		const radioLight = new BrRadioButton({
 			name: 'demo-radio-choice',
 			value: 'light',
+			size,
 			checked: optLight,
 			disabled,
 			ariaInvalid: invalid,
@@ -166,6 +191,7 @@ export const radioButtonPage: DemoPage = {
 		const radioDark = new BrRadioButton({
 			name: 'demo-radio-choice',
 			value: 'dark',
+			size,
 			checked: optDark,
 			disabled,
 			ariaInvalid: invalid,
@@ -173,10 +199,24 @@ export const radioButtonPage: DemoPage = {
 		const radioSystem = new BrRadioButton({
 			name: 'demo-radio-choice',
 			value: 'system',
+			size,
 			checked: optSystem,
 			disabled,
 			ariaInvalid: invalid,
 		}, ['System'])
+
+		const sizeRadios = [
+			{ label: 'Small', value: BrRadioButton.Size.Small },
+			{ label: 'Medium', value: BrRadioButton.Size.Medium },
+		].map(opt => {
+			const radioChecked = new State(opt.value === BrRadioButton.Size.Medium)
+			radioChecked.subscribe(v => v && size.set(opt.value))
+			return new BrRadioButton({
+				name: 'demo-radio-size',
+				value: opt.value,
+				checked: radioChecked,
+			}, [opt.label])
+		})
 
 		const selectedLabel = State.computed(() => {
 			if (optLight.value) {
@@ -202,10 +242,11 @@ export const radioButtonPage: DemoPage = {
 				],
 				status: [
 					new BrElement('p', {}, [
-						State.computed(() => `Selected option: ${selectedLabel.value}`),
+						State.computed(() => `Selected option: ${selectedLabel.value} • size=${size.value}`),
 					]),
 				],
 				controls: [
+					controlField('Size', sizeRadios),
 					controlField('Imperative .select()', [
 						new BrButton({
 							variant: [BrButton.Variant.Outlined],
