@@ -649,7 +649,7 @@ section[data-demo="section"] {
 	overflow: hidden;
 }
 
-[data-demo="api-import"] {
+[data-demo="api-header"] {
 	align-items: center;
 	background-color: rgba(var(--g-color-on-surface), 0.04);
 	border-bottom: 1px solid rgba(var(--g-color-on-surface), 0.1);
@@ -657,24 +657,11 @@ section[data-demo="section"] {
 	gap: 0.75rem;
 	justify-content: space-between;
 	padding: 0.5rem 0.75rem 0.5rem 1rem;
-
-	& > pre {
-		flex: 1 1 auto;
-		min-width: 0;
-		overflow-x: auto;
-	}
-
-	& > pre > code {
-		display: block;
-		font-family: var(--g-font-family-monospace);
-		font-size: var(--g-font-size-xs);
-		white-space: pre;
-	}
 }
 
-pre[data-demo="api-signatures"] {
-	border-bottom: 1px solid rgba(var(--g-color-on-surface), 0.1);
-	overflow-x: auto;
+pre[data-demo="api-import"] {
+	background-color: rgba(var(--g-color-on-surface), 0.02);
+	border-bottom: 1px solid rgba(var(--g-color-on-surface), 0.08);
 	padding: 0.75rem 1rem;
 
 	& > code {
@@ -682,30 +669,85 @@ pre[data-demo="api-signatures"] {
 		font-family: var(--g-font-family-monospace);
 		font-size: var(--g-font-size-xs);
 		line-height: 1.5;
-		white-space: pre;
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
 	}
 }
 
 dl[data-demo="api-meta"] {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.75rem 1.5rem;
+	display: grid;
+	gap: 0.75rem 1.25rem;
+	grid-template-columns: max-content minmax(0, 1fr);
 	padding: 0.75rem 1rem;
+
+	@media (max-width: 36rem) {
+		gap: 0.25rem;
+		grid-template-columns: 1fr;
+	}
 }
 
 [data-demo="api-meta-item"] {
-	align-items: center;
-	display: inline-flex;
-	gap: 0.5rem;
+	display: contents;
 
 	& > dt {
+		align-self: start;
 		color: rgba(var(--g-color-on-surface), 0.65);
 		font-size: var(--g-font-size-s);
 		font-weight: 600;
+		line-height: 1.5;
+		white-space: nowrap;
 	}
 
 	& > dd {
+		align-self: start;
 		font-size: var(--g-font-size-xs);
+		line-height: 1.5;
+		min-width: 0;
+
+		& > code {
+			overflow-wrap: anywhere;
+			white-space: normal;
+		}
+	}
+
+	@media (max-width: 36rem) {
+		&:not(:last-child) > dd {
+			margin-bottom: 0.5rem;
+		}
+	}
+}
+
+[data-demo="api-chips"] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.5rem;
+}
+
+[data-demo="api-signatures"] {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+
+	& > pre > code {
+		display: block;
+		font-family: var(--g-font-family-monospace);
+		font-size: var(--g-font-size-xs);
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+		padding-left: 1rem;
+		text-indent: -1rem;
+		white-space: pre-wrap;
+	}
+}
+
+[data-demo="api-inline-pair"] {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.5rem;
+
+	& > span {
+		color: rgba(var(--g-color-on-surface), 0.5);
 	}
 }
 

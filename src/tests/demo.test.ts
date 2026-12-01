@@ -629,6 +629,83 @@ describe("Biru UI Demo", () => {
 		router.destroy()
 	})
 
+	it("renders API summary header, runtime import, type chips, signatures, and Class / CSS", async () => {
+		const writeText = vi.fn(() => Promise.resolve())
+		vi.stubGlobal("navigator", {
+			clipboard: { writeText },
+		})
+
+		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/switch"] })
+		const app = createDemoApp({ router })
+		try {
+			const shell = app.element() as unknown as MockElement
+			document.body.append(shell as unknown as Node)
+
+			const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")!
+			const apiCard = findFirst(main, el => el.getAttribute("data-demo") === "api-card")!
+			expect(apiCard).toBeDefined()
+
+			const apiHeader = findFirst(apiCard, el => el.getAttribute("data-demo") === "api-header")!
+			expect(apiHeader.textContent).toContain("switch.ts")
+
+			const apiImport = findFirst(apiCard, el => el.getAttribute("data-demo") === "api-import")!
+			expect(apiImport.textContent).toBe("import { BrSwitch } from './components/switch'")
+			expect(apiImport.textContent).not.toContain("type BrSwitchOptions")
+
+			const apiChips = findFirst(apiCard, el => el.getAttribute("data-demo") === "api-chips")!
+			const chipTexts = findAll(apiChips, el => el.tagName === "CODE").map(el => el.textContent)
+			expect(chipTexts).toEqual([
+				"BrSwitchOptions",
+				"BrSwitchParts",
+				"BrSwitchSize",
+				"BrSwitchDefaultOptions",
+			])
+
+			const apiSignatures = findFirst(
+				apiCard,
+				el => el.getAttribute("data-demo") === "api-signatures"
+			)!
+			expect(findAll(apiSignatures, el => el.tagName === "PRE").length).toBe(2)
+
+			const metaItems = findAll(apiCard, el => el.getAttribute("data-demo") === "api-meta-item")
+			const classCssRow = metaItems.find(item => (
+				findFirst(item, el => el.tagName === "DT")?.textContent === "Class / CSS"
+			))!
+			expect(classCssRow).toBeDefined()
+			expect(classCssRow.textContent).toContain("br:switch")
+			expect(classCssRow.textContent).toContain("src/components/switch.scss")
+
+			const copyBtn = findFirst(apiHeader, el => el.tagName === "BUTTON")!
+			copyBtn.dispatchEvent({ type: "click" })
+			await Promise.resolve()
+			expect(writeText).toHaveBeenCalledWith("import { BrSwitch } from './components/switch'")
+
+			// Stylesheet-only entry (getting-started) keeps .scss filename and omits Types/Class
+			router.navigate("/getting-started")
+			const gsCard = findFirst(main, el => el.getAttribute("data-demo") === "api-card")!
+			const gsHeader = findFirst(gsCard, el => el.getAttribute("data-demo") === "api-header")!
+			expect(gsHeader.textContent).toContain("variables.scss")
+			expect(gsHeader.textContent).not.toContain("variables.scss.ts")
+
+			const gsImport = findFirst(gsCard, el => el.getAttribute("data-demo") === "api-import")!
+			expect(gsImport.textContent).toBe("import './styles/variables.scss'")
+			expect(findFirst(gsCard, el => el.getAttribute("data-demo") === "api-chips")).toBeUndefined()
+
+			const gsMetaItems = findAll(gsCard, el => el.getAttribute("data-demo") === "api-meta-item")
+			expect(
+				gsMetaItems.some(item => findFirst(item, el => el.tagName === "DT")?.textContent === "Class / CSS")
+			).toBe(false)
+			expect(
+				gsMetaItems.some(item => findFirst(item, el => el.tagName === "DT")?.textContent === "Stylesheet")
+			).toBe(true)
+		}
+		finally {
+			app.remove()
+			router.destroy()
+			vi.unstubAllGlobals()
+		}
+	})
+
 	it("supports Getting Started, Reactivity, Component Base, and Theming interactive docs", () => {
 		const router = new BrRouter({
 			mode: BrRouter.Mode.Memory,

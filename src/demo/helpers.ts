@@ -366,37 +366,75 @@ export function calloutBox(callout: DemoCallout): BrComponent<HTMLElement> {
 	])
 }
 
-/** Renders a compact API summary card with import statement, signatures, and DOM anatomy. */
+function _formatImportFilename(importFrom: string): string {
+	const segment = importFrom.split('/').pop() ?? importFrom
+	if (/\.[a-z0-9]+$/i.test(segment)) {
+		return segment
+	}
+
+	return `${segment}.ts`
+}
+
+/**
+ * Renders an API summary card with a file header, copyable runtime import,
+ * exported type chips, wrapped signatures, and a 2-column DOM anatomy grid.
+ */
 export function apiSummaryCard(
 	api: DemoApiSummary,
 	router?: BrRouter,
 	id = 'api-summary'
 ): BrComponent<HTMLElement> {
-	const importLine = api.exports.length > 0
-		? `import { ${api.exports.join(', ')} } from '${api.importFrom}'`
-		: `import '${api.importFrom}'`
+	const runtimeExports: string[] = []
+	const typeExports: string[] = []
+	for (const exp of api.exports) {
+		if (exp.startsWith('type ')) {
+			typeExports.push(exp.slice(5).trim())
+		}
+		else {
+			runtimeExports.push(exp)
+		}
+	}
+
+	const importLine = runtimeExports.length > 0
+		? `import { ${runtimeExports.join(', ')} } from '${api.importFrom}'`
+		: typeExports.length > 0
+			? `import type { ${typeExports.join(', ')} } from '${api.importFrom}'`
+			: `import '${api.importFrom}'`
 	const { button, cleanup } = _createCopyButton(importLine)
 
 	const cardItems: BrComponent<any>[] = [
 		el('div', {
+			attrs: { 'data-demo': 'api-header' },
+		}, [
+			el('span', {
+				attrs: { 'data-demo': 'code-label' },
+			}, [_formatImportFilename(api.importFrom)]),
+			button,
+		]),
+		el('pre', {
 			attrs: { 'data-demo': 'api-import' },
 		}, [
-			el('pre', {}, [el('code', {}, [importLine])]),
-			button,
+			el('code', {}, [importLine]),
 		]),
 	]
 
-	if (api.signatures.length > 0) {
-		cardItems.push(
-			el('pre', {
-				attrs: { 'data-demo': 'api-signatures' },
-			}, [
-				el('code', {}, [api.signatures.join('\n')]),
-			])
-		)
-	}
-
 	const metaPairs: [string, BrComponent<any>][] = []
+	if (typeExports.length > 0) {
+		metaPairs.push([
+			'Types',
+			el('div', {
+				attrs: { 'data-demo': 'api-chips' },
+			}, typeExports.map(t => codeTag(t))),
+		])
+	}
+	if (api.signatures.length > 0) {
+		metaPairs.push([
+			'Signatures',
+			el('div', {
+				attrs: { 'data-demo': 'api-signatures' },
+			}, api.signatures.map(sig => el('pre', {}, [el('code', {}, [sig])]))),
+		])
+	}
 	if (api.extends) {
 		const extValue = api.extendsPageId
 			? new BrLink({
@@ -409,10 +447,22 @@ export function apiSummaryCard(
 	if (api.domElement) {
 		metaPairs.push(['DOM Node', codeTag(api.domElement)])
 	}
-	if (api.rootClass) {
+	if (api.rootClass && api.stylesheet) {
+		metaPairs.push([
+			'Class / CSS',
+			el('div', {
+				attrs: { 'data-demo': 'api-inline-pair' },
+			}, [
+				codeTag(api.rootClass),
+				el('span', { attrs: { 'aria-hidden': 'true' } }, ['·']),
+				codeTag(api.stylesheet),
+			]),
+		])
+	}
+	else if (api.rootClass) {
 		metaPairs.push(['Root Class', codeTag(api.rootClass)])
 	}
-	if (api.stylesheet) {
+	else if (api.stylesheet) {
 		metaPairs.push(['Stylesheet', codeTag(api.stylesheet)])
 	}
 
