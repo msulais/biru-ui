@@ -247,6 +247,7 @@ export const inputPage: DemoPage = {
 
 			return new BrButton({
 				variant: [BrButton.Variant.Icon],
+				size: BrButton.Size.Small,
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Clear input'),
 				events: {
 					click: () => {

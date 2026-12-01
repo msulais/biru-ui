@@ -71,7 +71,7 @@ export const comboboxPage: DemoPage = {
 		'BrComboBoxItem',
 		'BrComboBoxGroup',
 	],
-	description: 'Custom single-select combobox built on BrPopover and small BrButton '
+	description: 'Custom single-select combobox built on BrPopover and BrButton '
 		+ 'options (BrComboBoxItem), with full WAI-ARIA keyboard navigation and optional '
 		+ 'popover search filtering.',
 	api: {
@@ -134,9 +134,10 @@ export const comboboxPage: DemoPage = {
 			paragraphs: [
 				'`BrComboBox` avoids native `<select>` limitations by pairing a `BrInput`-styled '
 					+ '`<button role="combobox">` trigger with an embedded `BrPopover` (`mode: \'auto\'`). '
-					+ 'The popover hosts a scrollable `[role="listbox"]` of small `BrButton`-styled '
-					+ '`BrComboBoxItem` options (`br:size="small"`, `role="option"`, `tabindex="-1"`, '
-					+ 'and trailing `Check` icon) plus an optional sticky small `BrInput` search bar.',
+					+ 'The popover hosts a scrollable `[role="listbox"]` of `BrButton`-styled '
+					+ '`BrComboBoxItem` options (`role="option"`, `tabindex="-1"`, and trailing `Check` '
+					+ 'icon) plus an optional sticky `BrInput` search bar (`medium` for `medium`/`large` '
+					+ 'comboboxes, `small` when `size: \'small\'`).',
 				'When `options.name` is non-empty, `BrComboBox` syncs an `<input type="hidden">` '
 					+ 'with the selected string value for standard HTML `<form>` submission, and '
 					+ 'sets `--br-combobox-width` automatically so the popover matches trigger width.',
@@ -171,7 +172,8 @@ export const comboboxPage: DemoPage = {
 			name: 'size',
 			type: 'OptionalStateData<BrComboBoxSize>',
 			defaultValue: "'medium'",
-			description: 'Trigger height and typography scale: small, medium, or large.',
+			description: 'Trigger height and typography scale (`small`, `medium`, or `large`). '
+				+ 'Uses `medium` popover controls for `medium`/`large`, and `small` for `small`.',
 		},
 		{
 			name: 'leading',
@@ -187,7 +189,7 @@ export const comboboxPage: DemoPage = {
 			name: 'searchable',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
-			description: 'Renders a sticky small BrInput search field at the top of the popover.',
+			description: 'Renders a sticky BrInput search field at the top of the popover.',
 		},
 		{
 			name: 'searchPlaceholder',
@@ -251,7 +253,7 @@ export const comboboxPage: DemoPage = {
 	methods: [
 		{ name: 'trigger', signature: 'combo.trigger', returns: 'HTMLButtonElement | undefined', description: 'Underlying trigger `<button role="combobox">` element.' },
 		{ name: 'popover', signature: 'combo.popover', returns: 'BrPopover | undefined', description: 'Embedded `BrPopover` instance hosting the listbox.' },
-		{ name: 'searchInput', signature: 'combo.searchInput', returns: 'BrInput | undefined', description: 'Inner small `BrInput` search bar while `searchable` is active.' },
+		{ name: 'searchInput', signature: 'combo.searchInput', returns: 'BrInput | undefined', description: 'Inner `BrInput` search bar (`small` or `medium`) while `searchable` is active.' },
 		{ name: 'value', signature: 'combo.value (get / set)', returns: 'T | undefined', description: 'Gets or sets the selected option value (syncing `options.value` and hidden `<input>`).' },
 		{ name: 'selectedItem', signature: 'combo.selectedItem', returns: 'BrComboBoxItem<T> | undefined', description: 'Currently selected `BrComboBoxItem` matching `.value`.' },
 		{ name: 'items', signature: 'combo.items', returns: 'BrComboBoxItem<T>[]', description: 'All mounted `BrComboBoxItem` instances in DOM order.' },

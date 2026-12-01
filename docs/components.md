@@ -1040,7 +1040,7 @@ Extends `BrElementOptions<'input'>` with optional reactive fields:
 new BrInput(options?: BrInputOptions)
 ```
 
-Extends `BrElement<'div'>` to render a pure single-line `<div class="br:input">` container wrapping a permanently mounted `<input>` alongside optional `leading` and `trailing` adornment slot `<div>`s (omitted when empty). Clicking empty wrapper space or non-interactive adornments forwards focus to `<input>`, while interactive slot children (such as `BrButton`) stay clickable without `<label>` conflict. Supports `outlined` (default), `tonal`, and `transparent` variants, `small`/`medium`/`large` sizes, two-way `value: State<string>` binding on `input` and `change` without resetting caret position, and `inputEvents` bound directly to `<input>`. Styles are loaded from `src/components/input.scss` (sharing `src/components/_input.scss`).
+Extends `BrElement<'div'>` to render a pure single-line `<div class="br:input">` container wrapping a permanently mounted `<input>` alongside optional `leading` and `trailing` adornment slot `<div>`s (omitted when empty). Clicking empty wrapper space or non-interactive adornments forwards focus to `<input>`, while interactive slot children (such as `BrButton`) stay clickable without `<label>` conflict. Supports `outlined` (default), `tonal`, and `transparent` variants, `small`/`medium`/`large` sizes, FluentUI-style bottom borders with an animated `2px` accent bottom indicator on focus/active (switching to the error color when `aria-invalid="true"`), two-way `value: State<string>` binding on `input` and `change` without resetting caret position, and `inputEvents` bound directly to `<input>`. Styles are loaded from `src/components/input.scss` (sharing `src/components/_input.scss`).
 
 ```ts
 import { Close, Search } from '../enums/icons.enum'
@@ -1112,7 +1112,7 @@ Extends `BrElementOptions<'div'>` (via shared `BrBaseInputOptions` in `src/compo
 new BrMultiLineInput(options?: BrMultiLineInputOptions)
 ```
 
-Extends `BrElement<'div'>` to render a pure non-resizable multi-line `<div class="br:multi-line-input">` container (`resize: none`) wrapping a permanently mounted `<textarea>` alongside inline `leading` and `trailing` adornment slots with configurable vertical alignment (`align`), line limits (`lines`, `minLines`, `maxLines` driven by CSS custom properties and `lh` units), and optional pure-CSS `autoResize` (`field-sizing: content`). Styles are loaded from `src/components/multi-line-input.scss` (sharing `src/components/_input.scss`).
+Extends `BrElement<'div'>` to render a pure non-resizable multi-line `<div class="br:multi-line-input">` container (`resize: none`) wrapping a permanently mounted `<textarea>` alongside inline `leading` and `trailing` adornment slots with configurable vertical alignment (`align`), line limits (`lines`, `minLines`, `maxLines` driven by CSS custom properties and `lh` units), optional pure-CSS `autoResize` (`field-sizing: content`), and FluentUI-style bottom borders with an animated `2px` accent bottom indicator on focus/active (switching to the error color when `aria-invalid="true"`). Styles are loaded from `src/components/multi-line-input.scss` (sharing `src/components/_input.scss`).
 
 ```ts
 import { AddCircle, ArrowForward } from '../enums/icons.enum'
@@ -1194,7 +1194,7 @@ new BrComboBoxGroup(
 )
 ```
 
-Custom single-select combobox built without `<select>`. `BrComboBox` extends `BrElement<'div'>`, `BrComboBoxItem` extends `BrElement<'button'>`, and `BrComboBoxGroup` extends `BrElement<'div'>` (with `parts` supporting internal descendants without referencing each component's root element, and preserving `parts.*` attributes/IDs when top-level options are `undefined`). Combines a `BrInput`-styled `<button role="combobox">` trigger (with optional `leading` slot, placeholder support, rotating `ArrowKeyboardDown` indicator, and optional `<input type="hidden">` form value sync) with an embedded `BrPopover` (`mode: 'auto'`) hosting a scrollable `[role="listbox"]` of small `BrButton`-styled `BrComboBoxItem` options (`br:size="small"`, `role="option"`, `tabindex="-1"`, and trailing `Check` icon) and an optional sticky small `BrInput` search bar at the top of the popover when `searchable: true`. Styles are loaded from `src/components/combobox.scss` using `.br:combobox`, `button[role="combobox"]`, `.br:popover`, `[role="listbox"]`, `[role="group"]`, `.br:button[role="option"]`, `[br\:active]`, `[aria-selected="true"]`, and `[role="status"]`.
+Custom single-select combobox built without `<select>`. `BrComboBox` extends `BrElement<'div'>`, `BrComboBoxItem` extends `BrElement<'button'>`, and `BrComboBoxGroup` extends `BrElement<'div'>` (with `parts` supporting internal descendants without referencing each component's root element, and preserving `parts.*` attributes/IDs when top-level options are `undefined`). Combines a `BrInput`-styled FluentUI bottom-border `<button role="combobox">` trigger (with optional `leading` slot, placeholder support, rotating `ArrowKeyboardDown` indicator, and optional `<input type="hidden">` form value sync) with an embedded `BrPopover` (`mode: 'auto'`) hosting a scrollable `[role="listbox"]` of `BrButton`-styled `BrComboBoxItem` options (`role="option"`, `tabindex="-1"`, and trailing `Check` icon) and an optional sticky `BrInput` search bar at the top of the popover when `searchable: true` (using `br:size="medium"` inside the popover for `medium`/`large` comboboxes and `br:size="small"` throughout when `size: 'small'`). Styles are loaded from `src/components/combobox.scss` using `.br:combobox`, `button[role="combobox"]`, `.br:popover`, `[role="listbox"]`, `[role="group"]`, `.br:button[role="option"]`, `[br\:active]`, `[aria-selected="true"]`, and `[role="status"]`.
 
 ```ts
 import { Home, Settings } from '../enums/icons.enum'
@@ -1230,7 +1230,7 @@ const combo = new BrComboBox({
 - **`BrComboBox`**:
 	- `.trigger: HTMLButtonElement | undefined` — Underlying trigger `<button role="combobox">` element.
 	- `.popover: BrPopover | undefined` — Embedded `BrPopover` instance hosting the listbox.
-	- `.searchInput: BrInput | undefined` — Inner small `BrInput` when `searchable` is active and mounted.
+	- `.searchInput: BrInput | undefined` — Inner `BrInput` (`'small'` or `'medium'`) when `searchable` is active and mounted.
 	- `.value: T | undefined` — Gets or sets the selected value (syncing `options.value` and hidden `<input>`).
 	- `.selectedItem: BrComboBoxItem<T> | undefined` — Currently selected `BrComboBoxItem` matching `.value`.
 	- `.items: BrComboBoxItem<T>[]` — All mounted `BrComboBoxItem` instances in DOM order.

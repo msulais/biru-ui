@@ -1,8 +1,10 @@
 @mixin input-base($control) {
+	--br-input-border: rgba(var(--g-color-on-surface), 0.14);
+	--br-input-border-bottom-color: rgba(var(--g-color-on-surface), 0.48);
 	--br-input-size: 2rem;
 
 	background-color: rgb(var(--g-color-surface));
-	border: 1px solid rgba(var(--g-color-on-surface), 0.5);
+	border: 1px solid var(--br-input-border);
 	border-radius: 0.25rem;
 	color: rgb(var(--g-color-on-surface));
 	cursor: text;
@@ -11,9 +13,27 @@
 	gap: 0.5rem;
 	max-width: 100%;
 	min-height: var(--br-input-size);
+	position: relative;
 	transition-duration: var(--g-duration-transition);
-	transition-property: background-color, border-color, box-shadow;
-	transition-timing-function: var(--g-transition-spring);
+	transition-property: background-color, border-color;
+	overflow: hidden;
+
+	// Match outer border radius with inset: -1px and clip-path without layout shift
+	&::after {
+		box-sizing: border-box;
+		clip-path: inset(calc(100% - 2px) 0 0 0);
+		content: '';
+		bottom: 0;
+		left: 0;
+		z-index: 1;
+		height: 1.5px;
+		background-color: var(--br-input-border-bottom-color);
+		width: 100%;
+		pointer-events: none;
+		position: absolute;
+		transition-duration: var(--g-duration-transition);
+		transition-property: background-color, height;
+	}
 
 	&[br\:size=small] {
 		--br-input-size: 1.5rem;
@@ -34,13 +54,15 @@
 	}
 
 	&[br\:variant=tonal] {
+		--br-input-border: transparent;
+
 		background-color: rgba(var(--g-color-on-surface), 0.08);
-		border-color: transparent;
 	}
 
 	&[br\:variant=transparent] {
+		--br-input-border: transparent;
+
 		background-color: transparent;
-		border-color: transparent;
 	}
 
 	& > #{$control} {
@@ -75,66 +97,116 @@
 	}
 
 	&:has(> #{$control}[readonly]:not(:disabled)) {
+		--br-input-border-bottom-color: rgba(var(--g-color-on-surface), 0.24);
+
 		background-color: rgba(var(--g-color-on-surface), 0.04);
-		border-color: rgba(var(--g-color-on-surface), 0.24);
+
+		&[br\:variant=transparent] {
+			background-color: transparent;
+		}
 	}
 
 	&:hover:not(:has(> #{$control}:disabled)) {
-		border-color: rgb(var(--g-color-on-surface));
+		--br-input-border: rgba(var(--g-color-on-surface), 0.2);
+		--br-input-border-bottom-color: rgba(var(--g-color-on-surface), 0.64);
+
+		background-color: color-mix(
+			in srgb,
+			rgb(var(--g-color-surface)),
+			rgb(var(--g-color-on-surface)) 4%
+		);
 
 		&[br\:variant=tonal] {
+			--br-input-border: transparent;
+
 			background-color: rgba(var(--g-color-on-surface), 0.12);
-			border-color: transparent;
 		}
 
 		&[br\:variant=transparent] {
+			--br-input-border: transparent;
+
 			background-color: rgba(var(--g-color-on-surface), 0.06);
-			border-color: transparent;
 		}
 	}
 
-	&:has(> #{$control}:focus) {
-		border-color: rgb(var(--g-color-accent));
-		box-shadow: 0 0 0 1px rgb(var(--g-color-accent));
+	&:has(> #{$control}:is(:focus, :active)):not(:has(> #{$control}:disabled)) {
+		--br-input-border: rgba(var(--g-color-on-surface), 0.14);
+		--br-input-border-bottom-color: rgb(var(--g-color-accent));
+
+		background-color: rgb(var(--g-color-surface));
+
+		&::after {
+			height: 2px;
+		}
 
 		&[br\:variant=tonal] {
+			--br-input-border: rgba(var(--g-color-on-surface), 0.14);
+
 			background-color: rgb(var(--g-color-surface));
-			border-color: rgb(var(--g-color-accent));
 		}
 
 		&[br\:variant=transparent] {
-			border-color: rgb(var(--g-color-accent));
+			--br-input-border: transparent;
+
+			background-color: transparent;
 		}
 	}
 
 	&:has(> #{$control}[aria-invalid="true"]) {
-		border-color: rgb(var(--g-color-error));
+		--br-input-border: rgba(var(--g-color-error), 0.5);
+		--br-input-border-bottom-color: rgb(var(--g-color-error));
 
 		&[br\:variant=tonal] {
+			--br-input-border: transparent;
+
 			background-color: rgba(var(--g-color-error), 0.08);
 		}
 
+		&[br\:variant=transparent] {
+			--br-input-border: transparent;
+		}
+
 		&:hover:not(:has(> #{$control}:disabled)) {
-			border-color: rgb(var(--g-color-error));
+			--br-input-border: rgba(var(--g-color-error), 0.72);
+			--br-input-border-bottom-color: rgb(var(--g-color-error));
 
 			&[br\:variant=tonal] {
+				--br-input-border: transparent;
+
 				background-color: rgba(var(--g-color-error), 0.12);
+			}
+
+			&[br\:variant=transparent] {
+				--br-input-border: transparent;
 			}
 		}
 
-		&:has(> #{$control}:focus) {
-			border-color: rgb(var(--g-color-error));
-			box-shadow: 0 0 0 1px rgb(var(--g-color-error));
+		&:has(> #{$control}:is(:focus, :active)):not(:has(> #{$control}:disabled)) {
+			--br-input-border: rgba(var(--g-color-error), 0.5);
+			--br-input-border-bottom-color: rgb(var(--g-color-error));
 
 			&[br\:variant=tonal] {
+				--br-input-border: rgba(var(--g-color-error), 0.5);
+
 				background-color: rgb(var(--g-color-surface));
+			}
+
+			&[br\:variant=transparent] {
+				--br-input-border: transparent;
 			}
 		}
 	}
 
 	&:has(> #{$control}:disabled) {
+		--br-input-border-bottom-color: var(--br-input-border);
+
 		cursor: not-allowed;
 		filter: grayscale(1) opacity(0.5);
+
+		&[br\:variant=tonal],
+		&[br\:variant=transparent] {
+			--br-input-border-bottom-color: rgba(var(--g-color-on-surface), 0.24);
+		}
 
 		& > #{$control} {
 			cursor: not-allowed;

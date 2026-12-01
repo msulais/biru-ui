@@ -4,11 +4,13 @@
 	position: relative;
 
 	& > button[role="combobox"] {
+		--br-combobox-border: rgba(var(--g-color-on-surface), 0.14);
+		--br-combobox-border-bottom-color: rgba(var(--g-color-on-surface), 0.48);
 		--br-combobox-size: 2rem;
 
 		align-items: center;
 		background-color: rgb(var(--g-color-surface));
-		border: 1px solid rgba(var(--g-color-on-surface), 0.5);
+		border: 1px solid var(--br-combobox-border);
 		border-radius: 0.25rem;
 		color: rgb(var(--g-color-on-surface));
 		cursor: pointer;
@@ -17,12 +19,30 @@
 		gap: 0.5rem;
 		min-height: var(--br-combobox-size);
 		min-width: 0;
+		overflow: hidden;
 		padding: 0.125rem 0.5rem 0.125rem 0.75rem;
+		position: relative;
 		transition-duration: var(--g-duration-transition);
-		transition-property: background-color, border-color, box-shadow;
+		transition-property: background-color, border-color;
 		transition-timing-function: var(--g-transition-spring);
 		user-select: none;
 		width: 100%;
+
+		&::after {
+			background-color: var(--br-combobox-border-bottom-color);
+			bottom: 0;
+			box-sizing: border-box;
+			content: '';
+			height: 1.5px;
+			left: 0;
+			pointer-events: none;
+			position: absolute;
+			transition-duration: var(--g-duration-transition);
+			transition-property: background-color, height;
+			transition-timing-function: var(--g-transition-spring);
+			width: 100%;
+			z-index: 1;
+		}
 
 		&:has(> span + span + .br\:icon) {
 			padding-left: 0.5rem;
@@ -78,34 +98,53 @@
 
 		&:not(:disabled) {
 			&:hover {
-				border-color: rgb(var(--g-color-on-surface));
+				--br-combobox-border: rgba(var(--g-color-on-surface), 0.2);
+				--br-combobox-border-bottom-color: rgba(var(--g-color-on-surface), 0.64);
+
+				background-color: color-mix(
+					in srgb,
+					rgb(var(--g-color-surface)),
+					rgb(var(--g-color-on-surface)) 4%
+				);
 			}
 
 			&:focus-visible,
+			&:active,
 			&[aria-expanded="true"] {
-				border-color: rgb(var(--g-color-accent));
-				box-shadow: 0 0 0 1px rgb(var(--g-color-accent));
+				--br-combobox-border: rgba(var(--g-color-on-surface), 0.14);
+				--br-combobox-border-bottom-color: rgb(var(--g-color-accent));
+
+				background-color: rgb(var(--g-color-surface));
 				outline: none;
+
+				&::after {
+					height: 2px;
+				}
 			}
 		}
 
 		&[aria-invalid="true"] {
-			border-color: rgb(var(--g-color-error));
+			--br-combobox-border: rgba(var(--g-color-error), 0.5);
+			--br-combobox-border-bottom-color: rgb(var(--g-color-error));
 
 			&:not(:disabled) {
 				&:hover {
-					border-color: rgb(var(--g-color-error));
+					--br-combobox-border: rgba(var(--g-color-error), 0.72);
+					--br-combobox-border-bottom-color: rgb(var(--g-color-error));
 				}
 
 				&:focus-visible,
+				&:active,
 				&[aria-expanded="true"] {
-					border-color: rgb(var(--g-color-error));
-					box-shadow: 0 0 0 1px rgb(var(--g-color-error));
+					--br-combobox-border: rgba(var(--g-color-error), 0.5);
+					--br-combobox-border-bottom-color: rgb(var(--g-color-error));
 				}
 			}
 		}
 
 		&:disabled {
+			--br-combobox-border-bottom-color: var(--br-combobox-border);
+
 			cursor: not-allowed;
 			filter: grayscale(1) opacity(0.5);
 		}
@@ -140,74 +179,98 @@
 	}
 
 	&[br\:variant=tonal] > button[role="combobox"] {
+		--br-combobox-border: transparent;
+
 		background-color: rgba(var(--g-color-on-surface), 0.08);
-		border-color: transparent;
 
 		&:not(:disabled) {
 			&:hover {
+				--br-combobox-border: transparent;
+
 				background-color: rgba(var(--g-color-on-surface), 0.12);
-				border-color: transparent;
 			}
 
 			&:focus-visible,
+			&:active,
 			&[aria-expanded="true"] {
+				--br-combobox-border: rgba(var(--g-color-on-surface), 0.14);
+
 				background-color: rgb(var(--g-color-surface));
-				border-color: rgb(var(--g-color-accent));
 			}
 		}
 
 		&[aria-invalid="true"] {
+			--br-combobox-border: transparent;
+
 			background-color: rgba(var(--g-color-error), 0.08);
-			border-color: rgb(var(--g-color-error));
 
 			&:not(:disabled) {
 				&:hover {
+					--br-combobox-border: transparent;
+
 					background-color: rgba(var(--g-color-error), 0.12);
-					border-color: rgb(var(--g-color-error));
 				}
 
 				&:focus-visible,
+				&:active,
 				&[aria-expanded="true"] {
+					--br-combobox-border: rgba(var(--g-color-error), 0.5);
+
 					background-color: rgb(var(--g-color-surface));
-					border-color: rgb(var(--g-color-error));
 				}
 			}
+		}
+
+		&:disabled {
+			--br-combobox-border-bottom-color: rgba(var(--g-color-on-surface), 0.24);
 		}
 	}
 
 	&[br\:variant=transparent] > button[role="combobox"] {
+		--br-combobox-border: transparent;
+
 		background-color: transparent;
-		border-color: transparent;
 
 		&:not(:disabled) {
 			&:hover {
+				--br-combobox-border: transparent;
+
 				background-color: rgba(var(--g-color-on-surface), 0.06);
-				border-color: transparent;
 			}
 
 			&:focus-visible,
+			&:active,
 			&[aria-expanded="true"] {
-				border-color: rgb(var(--g-color-accent));
+				--br-combobox-border: transparent;
+
+				background-color: transparent;
 			}
 		}
 
 		&[aria-invalid="true"] {
-			border-color: rgb(var(--g-color-error));
+			--br-combobox-border: transparent;
 
 			&:not(:disabled) {
 				&:hover {
-					border-color: rgb(var(--g-color-error));
+					--br-combobox-border: transparent;
 				}
 
 				&:focus-visible,
+				&:active,
 				&[aria-expanded="true"] {
-					border-color: rgb(var(--g-color-error));
+					--br-combobox-border: transparent;
 				}
 			}
+		}
+
+		&:disabled {
+			--br-combobox-border-bottom-color: rgba(var(--g-color-on-surface), 0.24);
 		}
 	}
 
 	& > .br\:popover {
+		// Keep flex-direction on base so allow-discrete close transitions stay stacked
+		flex-direction: column;
 		gap: 0.25rem;
 		min-width: var(--br-combobox-width, auto);
 		overflow: hidden;
@@ -215,7 +278,6 @@
 
 		&:popover-open {
 			display: flex;
-			flex-direction: column;
 		}
 
 		& > div:has(> .br\:input) {
@@ -274,6 +336,16 @@
 			text-align: left;
 			width: 100%;
 
+			&[br\:size=small] {
+				font-size: var(--g-font-size-s);
+				gap: 0.25rem;
+				padding: 0 0.5rem;
+
+				& > span {
+					gap: 0.25rem;
+				}
+			}
+
 			&[hidden] {
 				display: none;
 			}
@@ -326,13 +398,24 @@
 
 		& > [role="status"] {
 			color: rgba(var(--g-color-on-surface), 0.6);
-			font-size: var(--g-font-size-s);
+			font-size: var(--g-font-size-xs);
 			padding: 0.5rem;
 			text-align: center;
 
 			&[hidden] {
 				display: none;
 			}
+		}
+	}
+
+	&[br\:size=small] > .br\:popover {
+		& [role="group"] > div:first-child {
+			padding: 0.125rem 0.5rem;
+		}
+
+		& > [role="status"] {
+			font-size: var(--g-font-size-s);
+			padding: 0.25rem 0.5rem;
 		}
 	}
 }

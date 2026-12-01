@@ -101,7 +101,7 @@ describe("BrComboBox", () => {
 		expect(BrComboBoxItem.Classes.Button).toBe("br:button")
 	})
 
-	it("renders trigger button, embedded BrPopover listbox, and small BrButton options", () => {
+	it("renders trigger button, embedded BrPopover listbox, and medium BrButton options by default", () => {
 		const itemA = new BrComboBoxItem({
 			value: "home",
 		}, [new BrIcon(Home), "Home"])
@@ -145,7 +145,7 @@ describe("BrComboBox", () => {
 		expect(opt0.tagName).toBe("BUTTON")
 		expect(opt0.type).toBe("button")
 		expect(opt0.classList.contains("br:button")).toBe(true)
-		expect(opt0.getAttribute("br:size")).toBe("small")
+		expect(opt0.getAttribute("br:size")).toBe("medium")
 		expect(opt0.getAttribute("tabindex")).toBe("-1")
 		expect(opt0.getAttribute("aria-selected")).toBe("false")
 		expect(opt0.getAttribute("id")).toBe(itemA.itemId)
@@ -818,5 +818,60 @@ describe("BrComboBox", () => {
 		combo.element()
 		expect((combo.trigger as unknown as MockElement).classList.contains("after-remove")).toBe(true)
 		combo.remove()
+	})
+
+	it("scales search input and options to medium for medium/large and small for small", () => {
+		const size = new State<BrComboBoxSize>("small")
+		const list = new State([{ id: "one", label: "One" }])
+
+		const combo = new BrComboBox({
+			size,
+			searchable: true,
+		}, [
+			new BrFor(list, { key: entry => entry.id }, (entry) => (
+				new BrComboBoxItem({ value: entry.value.id }, [entry.value.label])
+			)),
+		])
+
+		const el = combo.element() as unknown as MockElement
+		const searchEl = combo.searchInput!.element() as unknown as MockElement
+		const optionSize = (idx: number) => (
+			(combo.items[idx]!.element() as unknown as MockElement).getAttribute("br:size")
+		)
+
+		expect(el.getAttribute("br:size")).toBe("small")
+		expect(searchEl.getAttribute("br:size")).toBe("small")
+		expect(optionSize(0)).toBe("small")
+
+		size.set("large")
+		expect(el.getAttribute("br:size")).toBe("large")
+		expect(searchEl.getAttribute("br:size")).toBe("medium")
+		expect(optionSize(0)).toBe("medium")
+
+		// Dynamic items added while large/medium inherit medium
+		list.set([
+			{ id: "one", label: "One" },
+			{ id: "two", label: "Two" },
+		])
+		expect(optionSize(1)).toBe("medium")
+
+		size.set("medium")
+		expect(el.getAttribute("br:size")).toBe("medium")
+		expect(searchEl.getAttribute("br:size")).toBe("medium")
+		expect(optionSize(0)).toBe("medium")
+		expect(optionSize(1)).toBe("medium")
+
+		size.set("small")
+		expect(el.getAttribute("br:size")).toBe("small")
+		expect(searchEl.getAttribute("br:size")).toBe("small")
+		expect(optionSize(0)).toBe("small")
+		expect(optionSize(1)).toBe("small")
+
+		// Invalid size falls back to medium for trigger and popover controls
+		size.set("huge" as unknown as BrComboBoxSize)
+		expect(el.getAttribute("br:size")).toBe("medium")
+		expect(searchEl.getAttribute("br:size")).toBe("medium")
+		expect(optionSize(0)).toBe("medium")
+		expect(optionSize(1)).toBe("medium")
 	})
 })

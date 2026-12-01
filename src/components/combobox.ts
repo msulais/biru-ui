@@ -158,6 +158,7 @@ type _ItemController = {
 	setSelected   : (selected: boolean) => void
 	setActive     : (active: boolean) => void
 	setHidden     : (hidden: boolean) => void
+	setSize       : (size: BrInputSize) => void
 	isHidden      : () => boolean
 	getContentText: () => string
 }
@@ -271,7 +272,8 @@ function _isPrintableKey(ev: KeyboardEvent): boolean {
 
 /**
  * Option item component for `BrComboBox` wrapping arbitrary `BrComponent` children
- * inside a small `BrButton` (`role="option"`) with a selection checkmark indicator.
+ * inside a `BrButton` (`role="option"`, sized `'small'` or `'medium'` to match its
+ * owning `BrComboBox`) with a selection checkmark indicator.
  */
 export class BrComboBoxItem<T extends string = string> extends BrElement<'button'> {
 	#ref            ?: HTMLButtonElement
@@ -288,6 +290,7 @@ export class BrComboBoxItem<T extends string = string> extends BrElement<'button
 	#selected        = false
 	#active          = false
 	#hidden          = false
+	#size            : BrInputSize = BrButton.Size.Medium
 
 	/** Creates an option item bound to `options.value` and displaying `children`. */
 	constructor(options: BrComboBoxItemOptions<T>, children: OptionalComponentChildren) {
@@ -314,6 +317,12 @@ export class BrComboBoxItem<T extends string = string> extends BrElement<'button
 			setHidden: (hidden) => {
 				if (this.#hidden !== hidden) {
 					this.#hidden = hidden
+					this.#syncStateAttributes()
+				}
+			},
+			setSize: (size) => {
+				if (this.#size !== size) {
+					this.#size = size
 					this.#syncStateAttributes()
 				}
 			},
@@ -394,7 +403,6 @@ export class BrComboBoxItem<T extends string = string> extends BrElement<'button
 		this.#resolvedOptions = opt
 		this.#ref = ref
 		ref.classList.add(BrButton.Classes.Button)
-		ref.setAttribute(BrButton.Attributes.Size, BrButton.Size.Small)
 		ref.setAttribute('type', BrButton.Type.Button)
 		ref.type = BrButton.Type.Button
 		ref.setAttribute('role', 'option')
@@ -478,6 +486,7 @@ export class BrComboBoxItem<T extends string = string> extends BrElement<'button
 		this.#ref_content = undefined
 		this.#ref_content_el = undefined
 		this.#ref_check = undefined
+		this.#size = BrButton.Size.Medium
 
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
@@ -520,6 +529,7 @@ export class BrComboBoxItem<T extends string = string> extends BrElement<'button
 		}
 
 		this.#ref.setAttribute('aria-selected', this.#selected ? 'true' : 'false')
+		this.#ref.setAttribute(BrComboBoxItem.Attributes.Size, this.#size)
 
 		if (this.#active) {
 			this.#ref.setAttribute(BrComboBoxItem.Attributes.Active, '')
@@ -698,9 +708,9 @@ export class BrComboBoxGroup extends BrElement<'div'> {
 
 /**
  * Custom single-select combobox component built without `<select>`, pairing a
- * `BrInput`-styled trigger button with a `BrPopover` listbox, small `BrButton`
- * options (`BrComboBoxItem`), optional sticky search input, and WAI-ARIA keyboard
- * navigation.
+ * `BrInput`-styled trigger button with a `BrPopover` listbox, `BrButton`
+ * options (`BrComboBoxItem`) and optional sticky search input scaled to `'small'`
+ * or `'medium'`, and WAI-ARIA keyboard navigation.
  */
 export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#ref                   ?: HTMLDivElement
@@ -727,6 +737,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#leadingSubscribers     = new Map<number, () => void>()
 	#selectedGroup         ?: SlotGroup
 	#queryState            ?: State<string | undefined>
+	#popoverSizeState      ?: State<BrInputSize>
 	#mutationObserver      ?: MutationObserver
 	#resizeListener        ?: () => void
 	#listboxId              : string
@@ -793,7 +804,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		return this.#popover
 	}
 
-	/** Inner small `BrInput` search control when `searchable` is active and mounted. */
+	/** Inner `BrInput` search control (`'small'` or `'medium'`) when `searchable` is active and mounted. */
 	public get searchInput(): BrInput | undefined {
 		return this.#ref_search_input
 	}
@@ -981,6 +992,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			? (opt.searchQuery as State<string | undefined>)
 			: new State<string | undefined>(opt?.searchQuery ?? '')
 		this.#queryState = queryState
+		this.#popoverSizeState = new State<BrInputSize>(this.#resolvePopoverSize())
 
 		const querySb = queryState.subscribe(() => {
 			if (this.#isOpen) {
@@ -1279,6 +1291,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		this.#pendingValue = undefined
 		this.#currentValue = undefined
 		this.#queryState = undefined
+		this.#popoverSizeState = undefined
 
 		this.#popover = undefined
 		this.#ref = undefined
@@ -1332,7 +1345,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			value: queryState,
 			type: BrInput.Type.Text,
 			inputMode: BrInput.InputMode.Search,
-			size: BrInput.Size.Small,
+			size: this.#popoverSizeState,
 			variant: BrInput.Variant.Tonal,
 			placeholder: searchPlaceholder,
 			autocomplete: 'off',
@@ -1408,8 +1421,29 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		return _collectGroups(this.#ref_listbox)
 	}
 
+	#resolveSize(): BrComboBoxSize {
+		const opt = this.#resolvedOptions ?? this.#options
+		const sizeOpt = opt?.size
+		const rawSize = sizeOpt instanceof State ? sizeOpt.value : sizeOpt
+		return isValidEnumValue(rawSize, InputSize)
+			? rawSize
+			: InputSize.Medium
+	}
+
+	#resolvePopoverSize(): BrInputSize {
+		return this.#resolveSize() === InputSize.Small
+			? InputSize.Small
+			: InputSize.Medium
+	}
+
 	#syncItems(): BrComboBoxItem<T>[] {
-		return this.#getItems()
+		const items = this.#getItems()
+		const popoverSize = this.#resolvePopoverSize()
+		for (const item of items) {
+			_itemControllers.get(item)?.setSize(popoverSize)
+		}
+
+		return items
 	}
 
 	#getVisibleEnabledItems(): BrComboBoxItem<T>[] {
@@ -1490,12 +1524,17 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			: InputVariant.Outlined
 		ref.setAttribute(BrComboBox.Attributes.Variant, variant)
 
-		const sizeOpt = opt?.size
-		const rawSize = sizeOpt instanceof State ? sizeOpt.value : sizeOpt
-		const size = isValidEnumValue(rawSize, InputSize)
-			? rawSize
-			: InputSize.Medium
+		const size = this.#resolveSize()
 		ref.setAttribute(BrComboBox.Attributes.Size, size)
+
+		const popoverSize = size === InputSize.Small
+			? InputSize.Small
+			: InputSize.Medium
+		if (this.#popoverSizeState && this.#popoverSizeState.value !== popoverSize) {
+			this.#popoverSizeState.set(popoverSize)
+		}
+
+		this.#syncItems()
 
 		trigger.disabled = this.disabled
 
