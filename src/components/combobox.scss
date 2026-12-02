@@ -5,7 +5,6 @@
 
 	& > button[role="combobox"] {
 		--br-combobox-border: rgba(var(--g-color-on-surface), 0.14);
-		--br-combobox-border-bottom-color: rgba(var(--g-color-on-surface), 0.48);
 		--br-combobox-size: 2rem;
 
 		align-items: center;
@@ -19,30 +18,11 @@
 		gap: 0.5rem;
 		min-height: var(--br-combobox-size);
 		min-width: 0;
-		overflow: hidden;
 		padding: 0.125rem 0.5rem 0.125rem 0.75rem;
-		position: relative;
 		transition-duration: var(--g-duration-transition);
-		transition-property: background-color, border-color;
-		transition-timing-function: var(--g-transition-spring);
+		transition-property: background-color, border-color, box-shadow;
 		user-select: none;
 		width: 100%;
-
-		&::after {
-			background-color: var(--br-combobox-border-bottom-color);
-			bottom: 0;
-			box-sizing: border-box;
-			content: '';
-			height: 1.5px;
-			left: 0;
-			pointer-events: none;
-			position: absolute;
-			transition-duration: var(--g-duration-transition);
-			transition-property: background-color, height;
-			transition-timing-function: var(--g-transition-spring);
-			width: 100%;
-			z-index: 1;
-		}
 
 		&:has(> span + span + .br\:icon) {
 			padding-left: 0.5rem;
@@ -89,7 +69,6 @@
 			margin-left: auto;
 			transition-duration: var(--g-duration-transition);
 			transition-property: transform;
-			transition-timing-function: var(--g-transition-spring);
 		}
 
 		&[aria-expanded="true"] > .br\:icon {
@@ -99,7 +78,6 @@
 		&:not(:disabled) {
 			&:hover {
 				--br-combobox-border: rgba(var(--g-color-on-surface), 0.2);
-				--br-combobox-border-bottom-color: rgba(var(--g-color-on-surface), 0.64);
 
 				background-color: color-mix(
 					in srgb,
@@ -109,42 +87,33 @@
 			}
 
 			&:focus-visible,
-			&:active,
 			&[aria-expanded="true"] {
-				--br-combobox-border: rgba(var(--g-color-on-surface), 0.14);
-				--br-combobox-border-bottom-color: rgb(var(--g-color-accent));
+				--br-combobox-border: rgb(var(--g-color-accent));
 
 				background-color: rgb(var(--g-color-surface));
+				box-shadow: 0 0 0 1px rgb(var(--g-color-accent));
 				outline: none;
-
-				&::after {
-					height: 2px;
-				}
 			}
 		}
 
 		&[aria-invalid="true"] {
-			--br-combobox-border: rgba(var(--g-color-error), 0.5);
-			--br-combobox-border-bottom-color: rgb(var(--g-color-error));
+			--br-combobox-border: rgb(var(--g-color-error));
 
 			&:not(:disabled) {
 				&:hover {
-					--br-combobox-border: rgba(var(--g-color-error), 0.72);
-					--br-combobox-border-bottom-color: rgb(var(--g-color-error));
+					--br-combobox-border: rgb(var(--g-color-error));
 				}
 
 				&:focus-visible,
-				&:active,
 				&[aria-expanded="true"] {
-					--br-combobox-border: rgba(var(--g-color-error), 0.5);
-					--br-combobox-border-bottom-color: rgb(var(--g-color-error));
+					--br-combobox-border: rgb(var(--g-color-error));
+
+					box-shadow: 0 0 0 1px rgb(var(--g-color-error));
 				}
 			}
 		}
 
 		&:disabled {
-			--br-combobox-border-bottom-color: var(--br-combobox-border);
-
 			cursor: not-allowed;
 			filter: grayscale(1) opacity(0.5);
 		}
@@ -190,38 +159,32 @@
 			}
 
 			&:focus-visible,
-			&:active,
 			&[aria-expanded="true"] {
-				--br-combobox-border: rgba(var(--g-color-on-surface), 0.14);
+				--br-combobox-border: rgb(var(--g-color-accent));
 
 				background-color: rgb(var(--g-color-surface));
 			}
 		}
 
 		&[aria-invalid="true"] {
-			--br-combobox-border: transparent;
+			--br-combobox-border: rgb(var(--g-color-error));
 
 			background-color: rgba(var(--g-color-error), 0.08);
 
 			&:not(:disabled) {
 				&:hover {
-					--br-combobox-border: transparent;
+					--br-combobox-border: rgb(var(--g-color-error));
 
 					background-color: rgba(var(--g-color-error), 0.12);
 				}
 
 				&:focus-visible,
-				&:active,
 				&[aria-expanded="true"] {
-					--br-combobox-border: rgba(var(--g-color-error), 0.5);
+					--br-combobox-border: rgb(var(--g-color-error));
 
 					background-color: rgb(var(--g-color-surface));
 				}
 			}
-		}
-
-		&:disabled {
-			--br-combobox-border-bottom-color: rgba(var(--g-color-on-surface), 0.24);
 		}
 	}
 
@@ -238,32 +201,26 @@
 			}
 
 			&:focus-visible,
-			&:active,
 			&[aria-expanded="true"] {
-				--br-combobox-border: transparent;
+				--br-combobox-border: rgb(var(--g-color-accent));
 
 				background-color: transparent;
 			}
 		}
 
 		&[aria-invalid="true"] {
-			--br-combobox-border: transparent;
+			--br-combobox-border: rgb(var(--g-color-error));
 
 			&:not(:disabled) {
 				&:hover {
-					--br-combobox-border: transparent;
+					--br-combobox-border: rgb(var(--g-color-error));
 				}
 
 				&:focus-visible,
-				&:active,
 				&[aria-expanded="true"] {
-					--br-combobox-border: transparent;
+					--br-combobox-border: rgb(var(--g-color-error));
 				}
 			}
-		}
-
-		&:disabled {
-			--br-combobox-border-bottom-color: rgba(var(--g-color-on-surface), 0.24);
 		}
 	}
 

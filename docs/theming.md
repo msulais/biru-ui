@@ -54,7 +54,7 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 ### Transitions, Duration & Shadows
 
 - **Transitions**:
-	- `--g-transition-spring`: `cubic-bezier(.25, 0, 0, 1)`
+	- `--g-transition-spring`: `cubic-bezier(.25, 0, 0, 1)` (applied globally as `transition-timing-function` in `src/styles/global.scss`; do not declare it manually)
 	- `--g-transition-spring-bounce`: `cubic-bezier(.25, 0, 0, 2)`
 	- `--g-transition-spring-inverse`: `cubic-bezier(1, 0, 0.75, 1)`
 	- `--g-transition-spring-bounce-inverse`: `cubic-bezier(1, -1, 0.75, 1)`
