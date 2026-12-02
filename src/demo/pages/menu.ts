@@ -133,6 +133,10 @@ export const menuPage: DemoPage = {
 				'All selectable items (`BrMenuItem`, `BrMenuItemCheckBox`, and `BrMenuItemRadio`) '
 					+ 'close the entire menu tree on selection by default (`closeOnSelect: true`). '
 					+ 'Override `closeOnSelect: false` on `BrMenu` or individual items to keep menus open.',
+				'When any item or submenu trigger in a `BrMenu` renders a `leading` slot or '
+					+ '`indicator`, sibling `BrMenuItem` and `BrSubMenu` triggers automatically indent '
+					+ 'to align with the text column while `BrMenuItemHeader` stays left-aligned. Pass '
+					+ '`indent: true` or `indent: false` on `BrMenuItem` or `BrSubMenu` to override.',
 			],
 		},
 	],

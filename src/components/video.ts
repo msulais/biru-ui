@@ -261,9 +261,9 @@ export class BrVideo extends BrElement<'div'> {
 	#seekBackEl     ?: HTMLSpanElement
 	#seekFwdEl      ?: HTMLSpanElement
 	#timeBtnEl      ?: HTMLButtonElement
-	#centerPlayBtn  ?: BrButton
 	#retryBtn       ?: BrButton
 	#playBtn        ?: BrButton
+	#volumeBtn      ?: BrButton
 	#muteBtn        ?: BrButton
 	#ccBtn          ?: BrButton
 	#settingsBtn    ?: BrButton
@@ -271,6 +271,7 @@ export class BrVideo extends BrElement<'div'> {
 	#fsBtn          ?: BrButton
 	#scrubberSlider ?: BrSlider
 	#volumeSlider   ?: BrSlider
+	#volumePopover  ?: BrPopover
 	#settingsMenu   ?: BrMenu
 
 	#options            : BrVideoOptions
@@ -295,6 +296,7 @@ export class BrVideo extends BrElement<'div'> {
 	#loopState          = new State<boolean>(false)
 	#fullscreenState    = new State<boolean>(false)
 	#pipState           = new State<boolean>(false)
+	#volumeOpen         = new State<boolean>(false)
 	#settingsOpen       = new State<boolean>(false)
 	#showRemaining      = new State<boolean>(false)
 	#activeTrackIndex   = new State<number>(-1)
@@ -580,6 +582,10 @@ export class BrVideo extends BrElement<'div'> {
 		this.#hasPlayed = false
 		this.#hasError = false
 		this.#sourceInitialized = false
+		this.#playbackState.set(BrVideo.State.Idle)
+		this.#controlsVisible.set(true)
+		this.#volumeOpen.set(false)
+		this.#settingsOpen.set(false)
 		this.#ref.classList.add(BrVideo.Classes.Video)
 		if (this.#ref.getAttribute('role') === null) {
 			this.#ref.setAttribute('role', 'region')
@@ -626,6 +632,7 @@ export class BrVideo extends BrElement<'div'> {
 		withoutDefaults(() => {
 			this.#buildStageLayer()
 			this.#buildControlsLayer(opt)
+			this.#buildVolumePopover()
 			this.#buildSettingsPopover()
 		})
 
@@ -654,28 +661,6 @@ export class BrVideo extends BrElement<'div'> {
 		seekFwd.setAttribute('aria-hidden', 'true')
 		this.#seekFwdEl = seekFwd
 
-		const centerIcon = State.computed<string>(() => (
-			this.#playbackState.value === BrVideo.State.Ended ? RestartAlt : PlayArrow
-		))
-		const centerLabel = State.computed(() => (
-			this.#playbackState.value === BrVideo.State.Ended ? 'Replay' : 'Play'
-		))
-		const centerPlayBtn = new BrButton({
-			variant: [BrButton.Variant.Icon],
-			size: BrButton.Size.Large,
-			attributes: {
-				'aria-label': centerLabel,
-				'br:action': 'center-play',
-			},
-			events: {
-				click: (ev) => {
-					ev.stopPropagation()
-					this.togglePlay()
-				},
-			},
-		}, [new BrIcon(centerIcon)])
-		this.#centerPlayBtn = centerPlayBtn
-
 		const spinner = new BrCircularProgressIndicator({
 			ariaLabel: 'Buffering',
 		})
@@ -700,7 +685,6 @@ export class BrVideo extends BrElement<'div'> {
 
 		stage.append(
 			seekBack,
-			centerPlayBtn.element(),
 			spinner.element(),
 			errorBox,
 			seekFwd
@@ -832,55 +816,39 @@ export class BrVideo extends BrElement<'div'> {
 		}, [new BrIcon(playIcon)])
 		this.#playBtn = playBtn
 
-		// Volume group
-		const volumeGroup = document.createElement('div')
-		volumeGroup.setAttribute('br:group', 'volume')
-
-		const muteIcon = State.computed<string>(() => {
-			if (this.#mutedState.value || this.#volumeState.value === 0) {
-				return VolumeOff
-			}
-
-			return this.#volumeState.value < 0.5 ? VolumeDown : VolumeUp
-		})
-		const muteLabel = State.computed(() => (
-			this.#mutedState.value ? 'Unmute' : 'Mute'
-		))
-		const muteBtn = new BrButton({
+		// Volume trigger button (opens floating BrPopover)
+		const volumeBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
-				'aria-label': muteLabel,
-				'aria-pressed': State.computed(() => String(this.#mutedState.value)),
-				'br:action': 'mute',
+				'aria-expanded': State.computed(() => String(this.#volumeOpen.value)),
+				'aria-haspopup': 'dialog',
+				'aria-label': 'Volume',
+				'br:action': 'volume',
 			},
 			events: {
-				click: () => this.toggleMute(),
+				click: (ev) => {
+					ev.stopPropagation()
+					const popover = this.#volumePopover
+					if (!popover) {
+						return
+					}
+
+					if (popover.isOpen) {
+						popover.hide()
+					}
+					else {
+						withoutDefaults(() => {
+							void BrPopover.open(popover, {
+								anchor: volumeBtn,
+								source: volumeBtn.element(),
+								container: this.#ref,
+							})
+						})
+					}
+				},
 			},
-		}, [new BrIcon(muteIcon)])
-		this.#muteBtn = muteBtn
-
-		const volumeSlider = new BrSlider({
-			min: 0,
-			max: 1,
-			step: 0.05,
-			value: this.#effectiveVolState,
-			ariaLabel: 'Volume',
-			ariaValueText: State.computed(() => (
-				`${Math.round(this.#effectiveVolState.value * 100)}%`
-			)),
-		})
-		this.#volumeSlider = volumeSlider
-
-		const sbVolSlider = this.#effectiveVolState.subscribe(val => {
-			if (this.#syncingVolume) {
-				return
-			}
-
-			this.#applyVolumeFromUI(val)
-		})
-		this.#subscribers.push(sbVolSlider)
-
-		volumeGroup.append(muteBtn.element(), volumeSlider.element())
+		}, [new BrIcon(this.#createVolumeIcon())])
+		this.#volumeBtn = volumeBtn
 
 		// Timecode toggle button
 		const timeBtn = document.createElement('button')
@@ -892,7 +860,7 @@ export class BrVideo extends BrElement<'div'> {
 		})
 		this.#timeBtnEl = timeBtn
 
-		startGroup.append(playBtn.element(), volumeGroup, timeBtn)
+		startGroup.append(playBtn.element(), volumeBtn.element(), timeBtn)
 
 		// End group
 		const endGroup = document.createElement('div')
@@ -993,6 +961,83 @@ export class BrVideo extends BrElement<'div'> {
 		controlsEl.append(timelineRow, barRow)
 	}
 
+	#createVolumeIcon(): State<string> {
+		return State.computed<string>(() => {
+			if (this.#mutedState.value || this.#volumeState.value === 0) {
+				return VolumeOff
+			}
+
+			return this.#volumeState.value < 0.5 ? VolumeDown : VolumeUp
+		})
+	}
+
+	#bindPopoverAutoHide(openState: State<boolean>): void {
+		const sbOpen = openState.subscribe(open => {
+			if (open) {
+				this.#showControls()
+				this.#clearAutoHide()
+			}
+			else {
+				this.#scheduleAutoHide()
+			}
+		})
+		this.#subscribers.push(sbOpen)
+	}
+
+	#buildVolumePopover(): void {
+		const muteLabel = State.computed(() => (
+			this.#mutedState.value ? 'Unmute' : 'Mute'
+		))
+		const muteBtn = new BrButton({
+			variant: [BrButton.Variant.Icon],
+			attributes: {
+				'aria-label': muteLabel,
+				'aria-pressed': State.computed(() => String(this.#mutedState.value)),
+				'br:action': 'mute',
+			},
+			events: {
+				click: () => this.toggleMute(),
+			},
+		}, [new BrIcon(this.#createVolumeIcon())])
+		this.#muteBtn = muteBtn
+
+		const volumeSlider = new BrSlider({
+			min: 0,
+			max: 1,
+			step: 0.05,
+			value: this.#effectiveVolState,
+			ariaLabel: 'Volume',
+			ariaValueText: State.computed(() => (
+				`${Math.round(this.#effectiveVolState.value * 100)}%`
+			)),
+		})
+		this.#volumeSlider = volumeSlider
+
+		const sbVolSlider = this.#effectiveVolState.subscribe(val => {
+			if (this.#syncingVolume) {
+				return
+			}
+
+			this.#applyVolumeFromUI(val)
+		})
+		this.#subscribers.push(sbVolSlider)
+
+		const popover = new BrPopover({
+			mode: BrPopover.Mode.Auto,
+			role: BrPopover.Role.Dialog,
+			ariaLabel: 'Volume controls',
+			position: BrPopover.Position.CenterTop,
+			gap: 8,
+			open: this.#volumeOpen,
+			attributes: {
+				'br:popover': 'volume',
+			},
+		}, [muteBtn, volumeSlider])
+		this.#volumePopover = popover
+
+		this.#bindPopoverAutoHide(this.#volumeOpen)
+	}
+
 	#buildSettingsPopover(): void {
 		const menu = new BrMenu({
 			mode: BrPopover.Mode.Auto,
@@ -1003,16 +1048,7 @@ export class BrVideo extends BrElement<'div'> {
 		}, this.#settingsMenuItems)
 		this.#settingsMenu = menu
 
-		const sbOpen = this.#settingsOpen.subscribe(open => {
-			if (open) {
-				this.#showControls()
-				this.#clearAutoHide()
-			}
-			else {
-				this.#scheduleAutoHide()
-			}
-		})
-		this.#subscribers.push(sbOpen)
+		this.#bindPopoverAutoHide(this.#settingsOpen)
 	}
 
 	#rebuildSettingsMenu(): void {
@@ -1142,14 +1178,14 @@ export class BrVideo extends BrElement<'div'> {
 			this.#bufferingState.set(false)
 			this.#syncPlaybackState()
 			this.#showControls()
-			this.#scheduleAutoHide()
+			this.#clearAutoHide()
 		})
 
 		on('ended', () => {
 			this.#bufferingState.set(false)
 			this.#syncPlaybackState()
 			this.#showControls()
-			this.#scheduleAutoHide()
+			this.#clearAutoHide()
 		})
 
 		on('waiting', () => {
@@ -1239,6 +1275,7 @@ export class BrVideo extends BrElement<'div'> {
 			this.#bufferingState.set(false)
 			this.#syncPlaybackState()
 			this.#showControls()
+			this.#clearAutoHide()
 		})
 
 		on('enterpictureinpicture', () => {
@@ -1257,6 +1294,10 @@ export class BrVideo extends BrElement<'div'> {
 		}
 
 		const onPointerMove = (ev: PointerEvent) => {
+			if (ev.pointerType === 'touch') {
+				return
+			}
+
 			if (
 				typeof ev.clientX === 'number'
 				&& typeof ev.clientY === 'number'
@@ -1274,10 +1315,19 @@ export class BrVideo extends BrElement<'div'> {
 			this.#showControls()
 			this.#scheduleAutoHide()
 		}
-		const onPointerLeave = () => {
+		const onPointerLeave = (ev: PointerEvent) => {
+			if (ev.pointerType === 'touch') {
+				return
+			}
+
 			this.#lastPointerX = undefined
 			this.#lastPointerY = undefined
-			if (!this.#settingsOpen.value && !this.#isScrubbing) {
+			if (
+				this.isPlaying
+				&& !this.#settingsOpen.value
+				&& !this.#volumeOpen.value
+				&& !this.#isScrubbing
+			) {
 				this.#scheduleAutoHide(400)
 			}
 		}
@@ -1318,7 +1368,7 @@ export class BrVideo extends BrElement<'div'> {
 		const onKeyDown = (ev: KeyboardEvent) => this.#onKeyDown(ev)
 
 		ref.addEventListener('pointermove', onPointerMove as EventListener)
-		ref.addEventListener('pointerleave', onPointerLeave)
+		ref.addEventListener('pointerleave', onPointerLeave as EventListener)
 		ref.addEventListener('focusin', onFocusIn)
 		ref.addEventListener('focusout', onFocusOut)
 		ref.addEventListener('click', onCanvasClick)
@@ -1328,7 +1378,7 @@ export class BrVideo extends BrElement<'div'> {
 
 		this.#subscribers.push(() => {
 			ref.removeEventListener('pointermove', onPointerMove as EventListener)
-			ref.removeEventListener('pointerleave', onPointerLeave)
+			ref.removeEventListener('pointerleave', onPointerLeave as EventListener)
 			ref.removeEventListener('focusin', onFocusIn)
 			ref.removeEventListener('focusout', onFocusOut)
 			ref.removeEventListener('click', onCanvasClick)
@@ -1360,8 +1410,8 @@ export class BrVideo extends BrElement<'div'> {
 		const el = target as Element
 		return Boolean(
 			this.#controlsEl?.contains(el)
+			|| (this.#volumePopover?.isOpen && this.#volumePopover.element().contains(el))
 			|| (this.#settingsMenu?.isOpen && this.#settingsMenu.element().contains(el))
-			|| this.#centerPlayBtn?.element().contains(el)
 			|| this.#retryBtn?.element().contains(el)
 		)
 	}
@@ -1372,6 +1422,10 @@ export class BrVideo extends BrElement<'div'> {
 		}
 
 		if (this.#isInsideChrome(ev.target)) {
+			return
+		}
+
+		if (_normalizeControlsMode(_readValue(this.#resolvedOptions?.controls)) === 'native') {
 			return
 		}
 
@@ -1412,6 +1466,18 @@ export class BrVideo extends BrElement<'div'> {
 			return
 		}
 
+		if (zone === 'center') {
+			if (this.#touchTapTimer !== undefined) {
+				clearTimeout(this.#touchTapTimer)
+				this.#touchTapTimer = undefined
+			}
+
+			this.#lastTapTime = 0
+			this.#lastTapZone = undefined
+			this.togglePlay()
+			return
+		}
+
 		this.#lastTapTime = now
 		this.#lastTapZone = zone
 		if (this.#touchTapTimer !== undefined) {
@@ -1421,18 +1487,7 @@ export class BrVideo extends BrElement<'div'> {
 		this.#touchTapTimer = setTimeout(() => {
 			this.#touchTapTimer = undefined
 			this.#lastTapZone = undefined
-			if (this.isPlaying) {
-				const nextVisible = !this.#controlsVisible.value
-				this.#controlsVisible.set(nextVisible)
-				this.#updateRootAttributes()
-				if (nextVisible) {
-					this.#scheduleAutoHide()
-				}
-			}
-			else {
-				this.#showControls()
-				this.#scheduleAutoHide()
-			}
+			this.togglePlay()
 		}, TOUCH_SINGLE_TAP_DELAY_MS)
 	}
 
@@ -1795,6 +1850,8 @@ export class BrVideo extends BrElement<'div'> {
 			this.#hasError = false
 			this.#hasPlayed = false
 			this.#playbackState.set(BrVideo.State.Idle)
+			this.#showControls()
+			this.#clearAutoHide()
 			video.load()
 		}
 	}
@@ -1912,6 +1969,11 @@ export class BrVideo extends BrElement<'div'> {
 		this.#syncingFromMedia = true
 		State.batch(() => {
 			this.#playbackState.set(next)
+			if (next !== BrVideo.State.Playing) {
+				this.#clearAutoHide()
+				this.#controlsVisible.set(true)
+			}
+
 			if (this.#options.playing instanceof State) {
 				this.#options.playing.set(next === BrVideo.State.Playing)
 			}
@@ -2154,7 +2216,7 @@ export class BrVideo extends BrElement<'div'> {
 		else {
 			ref.setAttribute(
 				BrVideo.Attributes.Controls,
-				this.#controlsVisible.value ? 'visible' : 'hidden'
+				this.#controlsVisible.value || !this.isPlaying ? 'visible' : 'hidden'
 			)
 		}
 
@@ -2216,7 +2278,9 @@ export class BrVideo extends BrElement<'div'> {
 		const configuredDelay = _normalizeDelay(_readValue(opt?.autoHideDelay))
 		if (
 			configuredDelay === 0
+			|| !this.isPlaying
 			|| this.#isScrubbing
+			|| this.#volumeOpen.value
 			|| this.#settingsOpen.value
 		) {
 			return
@@ -2225,7 +2289,12 @@ export class BrVideo extends BrElement<'div'> {
 		const delay = overrideDelay ?? configuredDelay
 		this.#autoHideTimer = setTimeout(() => {
 			this.#autoHideTimer = undefined
-			if (!this.#isScrubbing && !this.#settingsOpen.value) {
+			if (
+				this.isPlaying
+				&& !this.#isScrubbing
+				&& !this.#volumeOpen.value
+				&& !this.#settingsOpen.value
+			) {
 				this.#controlsVisible.set(false)
 			}
 		}, delay)
@@ -2253,10 +2322,10 @@ export class BrVideo extends BrElement<'div'> {
 		this.#overlaySubscribers.clear()
 		this.#settingsMenuItems.set([])
 
-		this.#centerPlayBtn?.remove()
 		this.#bufferingSpin?.remove()
 		this.#retryBtn?.remove()
 		this.#playBtn?.remove()
+		this.#volumeBtn?.remove()
 		this.#muteBtn?.remove()
 		this.#ccBtn?.remove()
 		this.#settingsBtn?.remove()
@@ -2265,6 +2334,7 @@ export class BrVideo extends BrElement<'div'> {
 		this.#bufferIndicator?.remove()
 		this.#scrubberSlider?.remove()
 		this.#volumeSlider?.remove()
+		this.#volumePopover?.remove()
 		this.#settingsMenu?.remove()
 		this.#controlsComp?.remove()
 		this.#overlayComp?.remove()
@@ -2287,9 +2357,9 @@ export class BrVideo extends BrElement<'div'> {
 		this.#seekBackEl = undefined
 		this.#seekFwdEl = undefined
 		this.#timeBtnEl = undefined
-		this.#centerPlayBtn = undefined
 		this.#retryBtn = undefined
 		this.#playBtn = undefined
+		this.#volumeBtn = undefined
 		this.#muteBtn = undefined
 		this.#ccBtn = undefined
 		this.#settingsBtn = undefined
@@ -2297,6 +2367,7 @@ export class BrVideo extends BrElement<'div'> {
 		this.#fsBtn = undefined
 		this.#scrubberSlider = undefined
 		this.#volumeSlider = undefined
+		this.#volumePopover = undefined
 		this.#settingsMenu = undefined
 		this.#resolvedOptions = undefined
 	}

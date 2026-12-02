@@ -118,11 +118,13 @@ export const videoPage: DemoPage = {
 			paragraphs: [
 				'`BrVideo` renders its controls inside a floating card (`[br:layer="controls"]`) '
 					+ 'with timeline scrubber layered over `BrLinearProgressIndicator` buffer/buffering '
-					+ 'progress, hover timestamp, Play/Pause/Replay, hover-expanding volume slider, '
-					+ 'clickable remaining-time toggle, Captions, themed `BrMenu` settings with nested '
+					+ 'progress, hover timestamp, Play/Pause/Replay, floating volume `BrPopover` '
+					+ '(Mute toggle + horizontal slider), clickable remaining-time toggle, '
+					+ 'Captions, themed `BrMenu` settings with nested '
 					+ '`BrSubMenu`s, Picture-in-Picture, and Fullscreen, plus `BrCircularProgressIndicator` '
 					+ 'while buffering.',
-				'On touchscreens, double-tapping the left or right third of the canvas seeks '
+				'On touchscreens, tapping the canvas toggles play/pause (pausing and revealing '
+					+ 'controls when hidden), while double-tapping the left or right third seeks '
 					+ 'backward or forward by `doubleTapSeek` seconds (default `10s`) and accumulates '
 					+ 'rapid consecutive taps into the feedback pill.',
 			],
@@ -212,7 +214,7 @@ export const videoPage: DemoPage = {
 			name: 'autoHideDelay',
 			type: 'OptionalStateData<number>',
 			defaultValue: '2500',
-			description: 'Inactivity delay in ms before hiding HUD when no pointer is moving inside (0 disables auto-hide).',
+			description: 'Inactivity delay in ms before hiding HUD while playing (0 disables auto-hide; controls stay visible when paused).',
 		},
 		{
 			name: 'seekStep / doubleTapSeek',

@@ -56,6 +56,7 @@ export type BrMenuItemOptions = BrElementOptions<'button' | 'a'> & {
 	disabled     ?: OptionalStateData<boolean>
 	closeOnSelect?: OptionalStateData<boolean>
 	destructive  ?: OptionalStateData<boolean>
+	indent       ?: OptionalStateData<boolean>
 	href         ?: OptionalStateData<string>
 	target       ?: OptionalStateData<string>
 	rel          ?: OptionalStateData<string>
@@ -67,7 +68,7 @@ export type BrMenuItemOptions = BrElementOptions<'button' | 'a'> & {
 /** Scoped default options inherited by descendant `BrMenuItem` instances via `BrMenuItem.Default`. */
 export type BrMenuItemDefaultOptions = Pick<
 	BrMenuItemOptions,
-	'style' | 'disabled' | 'closeOnSelect' | 'destructive'
+	'style' | 'disabled' | 'closeOnSelect' | 'destructive' | 'indent'
 >
 
 /** Internal descendant element options accepted by `BrMenuItemCheckBoxOptions.parts`. */
@@ -132,6 +133,7 @@ export type BrSubMenuOptions = BrElementOptions<'div'> & {
 	leading      ?: BrMenuSlot
 	trailing     ?: BrMenuSlot
 	disabled     ?: OptionalStateData<boolean>
+	indent       ?: OptionalStateData<boolean>
 	open         ?: OptionalStateData<boolean>
 	position     ?: OptionalStateData<BrPopoverPosition>
 	gap          ?: OptionalStateData<number>
@@ -144,7 +146,7 @@ export type BrSubMenuOptions = BrElementOptions<'div'> & {
 /** Scoped default options inherited by descendant `BrSubMenu` instances via `BrSubMenu.Default`. */
 export type BrSubMenuDefaultOptions = Pick<
 	BrSubMenuOptions,
-	'style' | 'disabled' | 'position' | 'gap' | 'size' | 'closeOnSelect'
+	'style' | 'disabled' | 'indent' | 'position' | 'gap' | 'size' | 'closeOnSelect'
 >
 
 /** Configuration options for `BrMenuItemDivider`. */
@@ -260,6 +262,18 @@ function _applyDisabled(el: HTMLElement, disabled: boolean): void {
 	}
 	else {
 		el.removeAttribute('aria-disabled')
+	}
+}
+
+function _applyIndent(el: HTMLElement, indent: boolean | undefined): void {
+	if (indent === true) {
+		el.setAttribute('br:indent', 'true')
+	}
+	else if (indent === false) {
+		el.setAttribute('br:indent', 'false')
+	}
+	else {
+		el.removeAttribute('br:indent')
 	}
 }
 
@@ -752,6 +766,7 @@ export class BrMenuItem extends BrElement<'button' | 'a'> {
 		const stateProps = [
 			opt?.disabled,
 			opt?.destructive,
+			opt?.indent,
 			opt?.href,
 			opt?.target,
 			opt?.rel,
@@ -826,6 +841,7 @@ export class BrMenuItem extends BrElement<'button' | 'a'> {
 
 		const opt = this.#resolvedOptions ?? this.#options
 		_applyDisabled(ref, Boolean(_readOption(opt?.disabled)))
+		_applyIndent(ref, _readOption(opt?.indent))
 
 		if (_readOption(opt?.destructive)) {
 			ref.setAttribute('br:variant', 'error')
@@ -1612,7 +1628,11 @@ export class BrSubMenu extends BrElement<'div'> {
 		}
 
 		if (opt?.disabled instanceof State) {
-			this.#subscribers.push(opt.disabled.subscribe(() => this.#updateDisabled()))
+			this.#subscribers.push(opt.disabled.subscribe(() => this.#updateAttributes()))
+		}
+
+		if (opt?.indent instanceof State) {
+			this.#subscribers.push(opt.indent.subscribe(() => this.#updateAttributes()))
 		}
 
 		const onTriggerClick = (ev: Event) => {
@@ -1665,7 +1685,7 @@ export class BrSubMenu extends BrElement<'div'> {
 		})
 
 		this.#syncSlots()
-		this.#updateDisabled()
+		this.#updateAttributes()
 		if (_readOption(opt?.open)) {
 			this.openMenu(false)
 		}
@@ -1699,13 +1719,14 @@ export class BrSubMenu extends BrElement<'div'> {
 		)
 	}
 
-	#updateDisabled(): void {
+	#updateAttributes(): void {
 		if (!this.#triggerEl) {
 			return
 		}
 
 		const opt = this.#resolvedOptions ?? this.#options
 		_applyDisabled(this.#triggerEl, Boolean(_readOption(opt?.disabled)))
+		_applyIndent(this.#triggerEl, _readOption(opt?.indent))
 	}
 
 	#onRemove(): void {

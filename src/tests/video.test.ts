@@ -172,6 +172,9 @@ describe("BrVideo", () => {
 		const root = player.element() as unknown as MockElement
 		const video = player.videoElement as unknown as MockElement
 
+		const centerBtn = findFirst(root, el => el.getAttribute("br:action") === "center-play")
+		expect(centerBtn).toBeUndefined()
+
 		const playBtn = findFirst(root, el => el.getAttribute("br:action") === "play")!
 		const playIconPath = findFirst(playBtn, el => el.tagName === "PATH")!
 		expect(playIconPath.getAttribute("d")).toBe(PlayArrow)
@@ -219,8 +222,7 @@ describe("BrVideo", () => {
 		expect(root.getAttribute("br:state")).toBe("ended")
 		expect(playIconPath.getAttribute("d")).toBe(RestartAlt)
 
-		const centerBtn = findFirst(root, el => el.getAttribute("br:action") === "center-play")!
-		centerBtn.dispatchEvent({ type: "click" })
+		playBtn.dispatchEvent({ type: "click" })
 		expect(video.currentTime).toBe(0)
 		expect(player.isPlaying).toBe(true)
 
@@ -301,7 +303,7 @@ describe("BrVideo", () => {
 		player.remove()
 	})
 
-	it("syncs volume slider, mute toggle, and VolumeOff/Down/Up icon states", () => {
+	it("opens volume BrPopover lazily and syncs volume slider, mute toggle, and VolumeOff/Down/Up icons", async () => {
 		const volume = new State(0.8)
 		const muted = new State(false)
 		const player = new BrVideo({
@@ -310,16 +312,32 @@ describe("BrVideo", () => {
 			muted,
 		})
 		const root = player.element() as unknown as MockElement
-		const muteBtn = findFirst(root, el => el.getAttribute("br:action") === "mute")!
-		const mutePath = findFirst(muteBtn, el => el.tagName === "PATH")!
-		const volSlider = findFirst(
-			root,
-			el => el.tagName === "INPUT" && el.getAttribute("aria-label") === "Volume"
-		)!
+		document.body.append(root as unknown as Node)
 
-		expect(mutePath.getAttribute("d")).toBe(VolumeUp)
+		const volumeBtn = findFirst(root, el => el.getAttribute("br:action") === "volume")!
+		const volumePath = findFirst(volumeBtn, el => el.tagName === "PATH")!
+
+		// Volume BrPopover is not mounted in DOM while closed
+		expect(findFirst(root, el => el.getAttribute("br:popover") === "volume")).toBeUndefined()
+		expect(volumeBtn.getAttribute("aria-expanded")).toBe("false")
+		expect(volumePath.getAttribute("d")).toBe(VolumeUp)
 
 		volume.set(0.3)
+		expect(volumePath.getAttribute("d")).toBe(VolumeDown)
+
+		// Clicking volume button opens floating BrPopover with mute toggle and horizontal slider
+		volumeBtn.dispatchEvent({ type: "click" })
+		const popover = findFirst(root, el => el.getAttribute("br:popover") === "volume")!
+		expect(popover).toBeDefined()
+		expect(popover.popoverOpen).toBe(true)
+		expect(volumeBtn.getAttribute("aria-expanded")).toBe("true")
+
+		const muteBtn = findFirst(popover, el => el.getAttribute("br:action") === "mute")!
+		const mutePath = findFirst(muteBtn, el => el.tagName === "PATH")!
+		const volSlider = findFirst(
+			popover,
+			el => el.tagName === "INPUT" && el.getAttribute("aria-label") === "Volume"
+		)!
 		expect(mutePath.getAttribute("d")).toBe(VolumeDown)
 
 		muteBtn.dispatchEvent({ type: "click" })
@@ -327,6 +345,7 @@ describe("BrVideo", () => {
 		expect(player.isMuted).toBe(true)
 		expect(muteBtn.getAttribute("aria-pressed")).toBe("true")
 		expect(mutePath.getAttribute("d")).toBe(VolumeOff)
+		expect(volumePath.getAttribute("d")).toBe(VolumeOff)
 		expect(volSlider.value).toBe("0")
 
 		// Dragging volume slider above 0 unmutes
@@ -335,6 +354,13 @@ describe("BrVideo", () => {
 		expect(muted.value).toBe(false)
 		expect(volume.value).toBe(0.6)
 		expect(mutePath.getAttribute("d")).toBe(VolumeUp)
+		expect(volumePath.getAttribute("d")).toBe(VolumeUp)
+
+		// Clicking volume trigger again closes and unmounts popover
+		volumeBtn.dispatchEvent({ type: "click" })
+		await Promise.resolve()
+		expect(volumeBtn.getAttribute("aria-expanded")).toBe("false")
+		expect(findFirst(root, el => el.getAttribute("br:popover") === "volume")).toBeUndefined()
 
 		player.remove()
 	})
@@ -509,17 +535,61 @@ describe("BrVideo", () => {
 		expect(video.currentTime).toBe(10)
 		expect(stage.getAttribute("br:seek-active")).toBe("backward")
 
-		// Single touch tap toggles HUD while playing
+		// Touch tap pauses and reveals hidden controls while playing (and ignores touch pointermove/leave)
 		await player.play()
-		expect(root.getAttribute("br:controls")).toBe("visible")
+		vi.advanceTimersByTime(2500)
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+
+		root.dispatchEvent({
+			type: "pointermove",
+			pointerType: "touch",
+			clientX: 140,
+			clientY: 100,
+		})
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+
 		stage.dispatchEvent({
 			type: "pointerup",
 			pointerType: "touch",
 			clientX: 150,
 			bubbles: true,
 		})
-		vi.advanceTimersByTime(260)
+		expect(player.isPlaying).toBe(false)
+		expect(root.getAttribute("br:state")).toBe("paused")
+		expect(root.getAttribute("br:controls")).toBe("visible")
+
+		// Synthetic click right after touch pointerup is suppressed
+		stage.dispatchEvent({ type: "click", bubbles: true })
+		expect(player.isPlaying).toBe(false)
+
+		// Touch tap resumes playback and touch pointerleave does not trigger 400ms hide
+		vi.advanceTimersByTime(450)
+		stage.dispatchEvent({
+			type: "pointerup",
+			pointerType: "touch",
+			clientX: 150,
+			bubbles: true,
+		})
+		expect(player.isPlaying).toBe(true)
+		expect(root.getAttribute("br:state")).toBe("playing")
+		root.dispatchEvent({ type: "pointerleave", pointerType: "touch" })
+		vi.advanceTimersByTime(400)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		vi.advanceTimersByTime(2100)
 		expect(root.getAttribute("br:controls")).toBe("hidden")
+
+		// Single touch tap on side zone pauses after double-tap window and reveals controls
+		stage.dispatchEvent({
+			type: "pointerup",
+			pointerType: "touch",
+			clientX: 260,
+			bubbles: true,
+		})
+		vi.advanceTimersByTime(259)
+		expect(player.isPlaying).toBe(true)
+		vi.advanceTimersByTime(1)
+		expect(player.isPlaying).toBe(false)
+		expect(root.getAttribute("br:controls")).toBe("visible")
 
 		player.remove()
 	})
@@ -582,7 +652,7 @@ describe("BrVideo", () => {
 		player.remove()
 	})
 
-	it("auto-hides HUD without pointer movement, pauses on popover/scrub/zero delay, and cleans up", async () => {
+	it("keeps HUD visible when paused, auto-hides while playing, pauses on popover/scrub/zero delay, and cleans up", async () => {
 		vi.useFakeTimers()
 		const player = new BrVideo({
 			src: "https://example.com/clip.mp4",
@@ -590,9 +660,19 @@ describe("BrVideo", () => {
 		})
 		const root = player.element() as unknown as MockElement
 		document.body.append(root as unknown as Node)
+		const video = player.videoElement as unknown as MockElement
 		const controls = findFirst(root, el => el.getAttribute("br:layer") === "controls")!
 
-		// Auto-hides even when idle/paused if no pointer moves inside
+		// Idle state keeps controls visible regardless of inactivity or pointerleave
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		vi.advanceTimersByTime(5000)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		root.dispatchEvent({ type: "pointerleave" })
+		vi.advanceTimersByTime(1000)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+
+		// Auto-hides once playing after inactivity
+		await player.play()
 		expect(root.getAttribute("br:controls")).toBe("visible")
 		vi.advanceTimersByTime(1999)
 		expect(root.getAttribute("br:controls")).toBe("visible")
@@ -611,8 +691,7 @@ describe("BrVideo", () => {
 		root.dispatchEvent({ type: "pointermove", clientX: 40, clientY: 50 })
 		expect(root.getAttribute("br:controls")).toBe("hidden")
 
-		// Pointer resting over controls still auto-hides while playing or paused
-		await player.play()
+		// Pointer resting over controls still auto-hides while playing
 		root.dispatchEvent({ type: "pointermove", clientX: 80, clientY: 90 })
 		controls.dispatchEvent({ type: "pointerenter" })
 		root.dispatchEvent({ type: "focusin" })
@@ -620,7 +699,7 @@ describe("BrVideo", () => {
 		vi.advanceTimersByTime(2000)
 		expect(root.getAttribute("br:controls")).toBe("hidden")
 
-		// Leaving player hides controls after 400ms
+		// Leaving player hides controls after 400ms while playing
 		root.dispatchEvent({ type: "pointermove", clientX: 90, clientY: 95 })
 		expect(root.getAttribute("br:controls")).toBe("visible")
 		root.dispatchEvent({ type: "pointerleave" })
@@ -629,7 +708,46 @@ describe("BrVideo", () => {
 		vi.advanceTimersByTime(1)
 		expect(root.getAttribute("br:controls")).toBe("hidden")
 
-		// Opening settings popover keeps controls visible
+		// Pausing while hidden reveals controls and keeps them visible
+		player.pause()
+		expect(root.getAttribute("br:state")).toBe("paused")
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		vi.advanceTimersByTime(5000)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		root.dispatchEvent({ type: "pointermove", clientX: 95, clientY: 98 })
+		vi.advanceTimersByTime(5000)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		root.dispatchEvent({ type: "pointerleave" })
+		vi.advanceTimersByTime(1000)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+
+		// Resuming playback and ending reveals controls and keeps them visible
+		await player.play()
+		vi.advanceTimersByTime(2000)
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+		video.paused = true
+		video.ended = true
+		video.dispatchEvent({ type: "ended" })
+		expect(root.getAttribute("br:state")).toBe("ended")
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		vi.advanceTimersByTime(5000)
+		root.dispatchEvent({ type: "pointerleave" })
+		vi.advanceTimersByTime(1000)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+
+		// Resume playback for popover and scrubbing checks
+		video.ended = false
+		await player.play()
+
+		// Opening volume or settings popover keeps controls visible
+		root.dispatchEvent({ type: "pointermove", clientX: 96, clientY: 105 })
+		const volumeBtn = findFirst(root, el => el.getAttribute("br:action") === "volume")!
+		volumeBtn.dispatchEvent({ type: "click" })
+		vi.advanceTimersByTime(3000)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		const volPopover = findFirst(root, el => el.getAttribute("br:popover") === "volume")!
+		volPopover.hidePopover()
+
 		root.dispatchEvent({ type: "pointermove", clientX: 100, clientY: 110 })
 		const settingsBtn = findFirst(root, el => el.getAttribute("br:action") === "settings")!
 		settingsBtn.dispatchEvent({ type: "click" })
@@ -653,13 +771,14 @@ describe("BrVideo", () => {
 		player.remove()
 		expect(root.removed).toBe(true)
 
-		// autoHideDelay: 0 disables auto-hide
+		// autoHideDelay: 0 disables auto-hide even while playing
 		const persistent = new BrVideo({
 			src: "https://example.com/clip.mp4",
 			autoHideDelay: 0,
 		})
 		const persistentRoot = persistent.element() as unknown as MockElement
 		document.body.append(persistentRoot as unknown as Node)
+		await persistent.play()
 		vi.advanceTimersByTime(5000)
 		expect(persistentRoot.getAttribute("br:controls")).toBe("visible")
 		persistent.remove()
@@ -711,8 +830,15 @@ describe("BrVideo", () => {
 		expect(playBtn.getAttribute("br:size")).toBeNull()
 		expect(playBtn.getAttribute("br:variant")).toBe("icon")
 
+		const volumeBtn = findFirst(root, el => el.getAttribute("br:action") === "volume")!
+		volumeBtn.dispatchEvent({ type: "click" })
+		const volPopover = findFirst(root, el => el.getAttribute("br:popover") === "volume")!
+		const muteBtn = findFirst(volPopover, el => el.getAttribute("br:action") === "mute")!
+		expect(muteBtn.getAttribute("br:size")).toBeNull()
+		expect(muteBtn.getAttribute("br:variant")).toBe("icon")
+
 		const volSlider = findFirst(
-			root,
+			volPopover,
 			el => el.tagName === "INPUT" && el.getAttribute("aria-label") === "Volume"
 		)!
 		expect(volSlider.getAttribute("min")).toBe("0")

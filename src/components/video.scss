@@ -57,25 +57,6 @@
 		position: absolute;
 		z-index: 2;
 
-		& > [br\:action="center-play"] {
-			backdrop-filter: blur(8px);
-			background-color: rgba(15, 23, 42, 0.72);
-			border: 1px solid rgba(255, 255, 255, 0.2);
-			border-radius: 999px;
-			box-shadow: var(--g-shadow-3);
-			opacity: 0;
-			pointer-events: none;
-			transform: scale(0.92);
-			transition-duration: var(--g-duration-transition);
-			transition-property: background-color, opacity, transform;
-			transition-timing-function: var(--g-transition-spring);
-
-			&:hover {
-				background-color: rgba(15, 23, 42, 0.88);
-				transform: scale(1.04);
-			}
-		}
-
 		& > .br\:circular-progress-indicator {
 			display: none;
 			position: absolute;
@@ -130,40 +111,16 @@
 		}
 	}
 
-	&[br\:state="idle"],
-	&[br\:state="ended"] {
-		& > [br\:layer="stage"] > [br\:action="center-play"] {
-			opacity: 1;
-			pointer-events: auto;
-			transform: scale(1);
-		}
+	&[aria-busy="true"] > [br\:layer="stage"] > .br\:circular-progress-indicator {
+		display: inline-flex;
 	}
 
-	&[aria-busy="true"] > [br\:layer="stage"] {
-		& > .br\:circular-progress-indicator {
-			display: inline-flex;
-		}
-
-		& > [br\:action="center-play"] {
-			opacity: 0;
-			pointer-events: none;
-		}
-	}
-
-	&[br\:state="error"] > [br\:layer="stage"] {
-		& > [br\:error] {
-			display: flex;
-		}
-
-		& > [br\:action="center-play"] {
-			opacity: 0;
-			pointer-events: none;
-		}
+	&[br\:state="error"] > [br\:layer="stage"] > [br\:error] {
+		display: flex;
 	}
 
 	&[br\:controls="native"],
 	&[br\:controls="none"] {
-		& > [br\:layer="stage"] > [br\:action="center-play"],
 		& > [br\:layer="controls"] {
 			display: none;
 		}
@@ -260,28 +217,6 @@
 				min-width: 0;
 			}
 
-			& [br\:group="volume"] {
-				align-items: center;
-				display: inline-flex;
-
-				& > .br\:slider {
-					margin-left: 0;
-					min-width: 0;
-					opacity: 0;
-					overflow: hidden;
-					transition-duration: var(--g-duration-transition);
-					transition-property: margin-left, opacity, width;
-					width: 0;
-				}
-
-				&:is(:hover, :focus-within) > .br\:slider {
-					margin-left: 0.25rem;
-					opacity: 1;
-					overflow: visible;
-					width: 4.5rem;
-				}
-			}
-
 			& [br\:time] {
 				background: transparent;
 				border: 1px solid transparent;
@@ -298,6 +233,21 @@
 					background-color: rgba(var(--g-color-on-surface), 0.12);
 				}
 			}
+		}
+	}
+
+	& > .br\:popover[br\:popover="volume"] {
+		align-items: center;
+		gap: 0.5rem;
+		overflow: visible;
+		padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+
+		&:popover-open {
+			display: flex;
+		}
+
+		& > .br\:slider {
+			width: 10rem;
 		}
 	}
 }

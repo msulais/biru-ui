@@ -20,6 +20,21 @@
 		height: var(--br-menu-icon-size);
 		width: var(--br-menu-icon-size);
 	}
+
+	&:has(
+		> .br\:menu-item > :is([br\:leading], [br\:indicator]),
+		> .br\:submenu > .br\:menu-item > [br\:leading]
+	) {
+		& > .br\:menu-item:not([br\:indent="false"]),
+		& > .br\:submenu > .br\:menu-item:not([br\:indent="false"]) {
+			padding-left: calc(1rem + var(--br-menu-icon-size));
+		}
+
+		& > .br\:menu-item:has(> :is([br\:leading], [br\:indicator])),
+		& > .br\:submenu > .br\:menu-item:has(> [br\:leading]) {
+			padding-left: 0.5rem;
+		}
+	}
 }
 
 .br\:menu-item {
@@ -42,6 +57,14 @@
 	transition-timing-function: var(--g-transition-spring);
 	user-select: none;
 	width: 100%;
+
+	&[br\:indent="true"] {
+		padding-left: calc(1rem + var(--br-menu-icon-size, 1.25rem));
+	}
+
+	&:has(> :is([br\:leading], [br\:indicator])) {
+		padding-left: 0.5rem;
+	}
 
 	&:is(:disabled, [aria-disabled="true"]) {
 		cursor: not-allowed;
@@ -84,6 +107,11 @@
 		flex-shrink: 0;
 		font-size: var(--g-font-size-s);
 		gap: 0.25rem;
+	}
+
+	& > [br\:leading] {
+		justify-content: center;
+		min-width: var(--br-menu-icon-size);
 	}
 
 	& > [br\:trailing] {

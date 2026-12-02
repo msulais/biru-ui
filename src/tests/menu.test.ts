@@ -419,4 +419,80 @@ describe("BrMenu family", () => {
 
 		scope.remove()
 	})
+
+	it("supports static, reactive, and scoped Default indent on BrMenuItem and BrSubMenu", () => {
+		const itemIndent = new State<boolean | undefined>(undefined)
+		const subIndent = new State<boolean | undefined>(true)
+
+		const header = new BrMenuItemHeader({}, ["Section"])
+		const plainItem = new BrMenuItem({}, ["Auto"])
+		const reactiveItem = new BrMenuItem({ indent: itemIndent }, ["Item"])
+		const staticSub = new BrSubMenu({ label: "Static", indent: false }, [
+			new BrMenuItem({}, ["Sub"]),
+		])
+		const reactiveSub = new BrSubMenu({ label: "Reactive", indent: subIndent }, [
+			new BrMenuItem({}, ["Sub"]),
+		])
+
+		const menu = new BrMenu({}, [
+			header,
+			plainItem,
+			reactiveItem,
+			staticSub,
+			reactiveSub,
+		])
+		const menuEl = menu.element() as unknown as MockElement
+		document.body.append(menuEl as unknown as Node)
+
+		const headerEl = header.element() as unknown as MockElement
+		const plainEl = plainItem.element() as unknown as MockElement
+		const itemEl = reactiveItem.element() as unknown as MockElement
+		const staticSubEl = staticSub.trigger! as unknown as MockElement
+		const subEl = reactiveSub.trigger! as unknown as MockElement
+
+		expect(headerEl.getAttribute("br:indent")).toBeNull()
+		expect(plainEl.getAttribute("br:indent")).toBeNull()
+		expect(itemEl.getAttribute("br:indent")).toBeNull()
+		expect(staticSubEl.getAttribute("br:indent")).toBe("false")
+		expect(subEl.getAttribute("br:indent")).toBe("true")
+
+		itemIndent.set(true)
+		subIndent.set(false)
+		expect(itemEl.getAttribute("br:indent")).toBe("true")
+		expect(subEl.getAttribute("br:indent")).toBe("false")
+
+		itemIndent.set(false)
+		subIndent.set(undefined)
+		expect(itemEl.getAttribute("br:indent")).toBe("false")
+		expect(subEl.getAttribute("br:indent")).toBeNull()
+
+		menu.remove()
+
+		// Reactive updates stop after remove()
+		itemIndent.set(true)
+		subIndent.set(true)
+		expect(itemEl.getAttribute("br:indent")).toBe("false")
+		expect(subEl.getAttribute("br:indent")).toBeNull()
+
+		// Scoped .Default providers propagate indent and allow per-item overrides
+		const inheritedItem = new BrMenuItem({}, ["Inherited"])
+		const overriddenItem = new BrMenuItem({ indent: false }, ["Overridden"])
+		const inheritedSub = new BrSubMenu({ label: "Sub" }, [])
+
+		const scopedMenu = new BrMenu({}, [
+			new BrMenuItem.Default({ indent: true }, {}, [inheritedItem, overriddenItem]),
+			new BrSubMenu.Default({ indent: true }, {}, [inheritedSub]),
+		])
+		const scopedEl = scopedMenu.element() as unknown as MockElement
+		document.body.append(scopedEl as unknown as Node)
+
+		expect((inheritedItem.element() as unknown as MockElement).getAttribute("br:indent"))
+			.toBe("true")
+		expect((overriddenItem.element() as unknown as MockElement).getAttribute("br:indent"))
+			.toBe("false")
+		expect((inheritedSub.trigger! as unknown as MockElement).getAttribute("br:indent"))
+			.toBe("true")
+
+		scopedMenu.remove()
+	})
 })
