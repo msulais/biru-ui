@@ -582,7 +582,7 @@ describe("BrVideo", () => {
 		player.remove()
 	})
 
-	it("auto-hides HUD while playing, pauses auto-hide on popover/hover, and cleans up on remove/reopen", async () => {
+	it("auto-hides HUD without pointer movement, pauses on popover/scrub/zero delay, and cleans up", async () => {
 		vi.useFakeTimers()
 		const player = new BrVideo({
 			src: "https://example.com/clip.mp4",
@@ -590,27 +590,79 @@ describe("BrVideo", () => {
 		})
 		const root = player.element() as unknown as MockElement
 		document.body.append(root as unknown as Node)
+		const controls = findFirst(root, el => el.getAttribute("br:layer") === "controls")!
 
-		await player.play()
+		// Auto-hides even when idle/paused if no pointer moves inside
 		expect(root.getAttribute("br:controls")).toBe("visible")
-
 		vi.advanceTimersByTime(1999)
 		expect(root.getAttribute("br:controls")).toBe("visible")
-
 		vi.advanceTimersByTime(1)
 		expect(root.getAttribute("br:controls")).toBe("hidden")
 
-		root.dispatchEvent({ type: "pointermove" })
+		// Moving pointer inside reveals controls and resets inactivity timer
+		root.dispatchEvent({ type: "pointermove", clientX: 40, clientY: 50 })
 		expect(root.getAttribute("br:controls")).toBe("visible")
 
+		// Stationary pointermove with identical coordinates does not keep resetting or re-show
+		vi.advanceTimersByTime(1500)
+		root.dispatchEvent({ type: "pointermove", clientX: 40, clientY: 50 })
+		vi.advanceTimersByTime(500)
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+		root.dispatchEvent({ type: "pointermove", clientX: 40, clientY: 50 })
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+
+		// Pointer resting over controls still auto-hides while playing or paused
+		await player.play()
+		root.dispatchEvent({ type: "pointermove", clientX: 80, clientY: 90 })
+		controls.dispatchEvent({ type: "pointerenter" })
+		root.dispatchEvent({ type: "focusin" })
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		vi.advanceTimersByTime(2000)
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+
+		// Leaving player hides controls after 400ms
+		root.dispatchEvent({ type: "pointermove", clientX: 90, clientY: 95 })
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		root.dispatchEvent({ type: "pointerleave" })
+		vi.advanceTimersByTime(399)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		vi.advanceTimersByTime(1)
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+
 		// Opening settings popover keeps controls visible
+		root.dispatchEvent({ type: "pointermove", clientX: 100, clientY: 110 })
 		const settingsBtn = findFirst(root, el => el.getAttribute("br:action") === "settings")!
 		settingsBtn.dispatchEvent({ type: "click" })
 		vi.advanceTimersByTime(3000)
 		expect(root.getAttribute("br:controls")).toBe("visible")
 
+		// Scrubbing keeps controls visible until pointerup
+		const settingsPopover = findFirst(root, el => el.classList.contains("br:menu"))!
+		settingsPopover.hidePopover()
+		const scrubber = findFirst(
+			root,
+			el => el.tagName === "INPUT" && el.getAttribute("aria-label") === "Seek"
+		)!
+		scrubber.dispatchEvent({ type: "pointerdown" })
+		vi.advanceTimersByTime(3000)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		scrubber.dispatchEvent({ type: "pointerup" })
+		vi.advanceTimersByTime(2000)
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+
 		player.remove()
 		expect(root.removed).toBe(true)
+
+		// autoHideDelay: 0 disables auto-hide
+		const persistent = new BrVideo({
+			src: "https://example.com/clip.mp4",
+			autoHideDelay: 0,
+		})
+		const persistentRoot = persistent.element() as unknown as MockElement
+		document.body.append(persistentRoot as unknown as Node)
+		vi.advanceTimersByTime(5000)
+		expect(persistentRoot.getAttribute("br:controls")).toBe("visible")
+		persistent.remove()
 
 		// Reopening creates fresh DOM cleanly
 		const reopened = player.element() as unknown as MockElement
@@ -656,7 +708,7 @@ describe("BrVideo", () => {
 
 		// Internal buttons & sliders must ignore outer BrButton.Default / BrSlider.Default
 		const playBtn = findFirst(root, el => el.getAttribute("br:action") === "play")!
-		expect(playBtn.getAttribute("br:size")).toBe("small")
+		expect(playBtn.getAttribute("br:size")).toBeNull()
 		expect(playBtn.getAttribute("br:variant")).toBe("icon")
 
 		const volSlider = findFirst(

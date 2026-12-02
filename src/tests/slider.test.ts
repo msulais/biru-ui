@@ -4,37 +4,74 @@ import { BrElement } from "../components/element"
 import { BrSlider } from "../components/slider"
 import { State } from "../utils/state"
 
+function getParts(root: MockElement) {
+	const input = root.children[0] as MockElement
+	const track = root.children[1] as MockElement
+	const fill = track.children[0] as MockElement
+	const thumb = root.children[2] as MockElement
+	const ticks = root.children.find(
+		c => c instanceof MockElement && c.getAttribute("br:ticks") !== null
+	) as MockElement | undefined
+	const tooltip = root.children.find(
+		c => c instanceof MockElement && c.getAttribute("br:tooltip") !== null
+	) as MockElement | undefined
+	return { input, track, fill, thumb, ticks, tooltip }
+}
+
 describe("BrSlider", () => {
 	beforeEach(() => {
 		document.body.replaceChildren()
 	})
 
-	it("exports Classes constants", () => {
+	it("exports Classes, Attributes, CSSVars, Orientation, and TickPlacement constants", () => {
 		expect(BrSlider.Classes.Slider).toBe("br:slider")
+		expect(BrSlider.Attributes.Ticks).toBe("br:ticks")
+		expect(BrSlider.Attributes.Tooltip).toBe("br:tooltip")
+		expect(BrSlider.CSSVars.Progress).toBe("--br-slider-progress")
+		expect(BrSlider.CSSVars.TrackSize).toBe("--br-slider-track-size")
+		expect(BrSlider.CSSVars.ThumbSize).toBe("--br-slider-thumb-size")
+		expect(BrSlider.CSSVars.DotSize).toBe("--br-slider-dot-size")
+		expect(BrSlider.Orientation).toEqual({ Horizontal: "horizontal", Vertical: "vertical" })
+		expect(BrSlider.TickPlacement).toEqual({ Top: "top", Bottom: "bottom", Both: "both" })
 	})
 
-	it("renders range input element with class br:slider and defaults", () => {
+	it("renders FluentUI wrapper structure, overlaid range input, progress CSS var, and defaults", () => {
 		const slider = new BrSlider()
-		const el = slider.element() as unknown as MockElement
+		const root = slider.element() as unknown as MockElement
+		const { input, track, fill, thumb, ticks, tooltip } = getParts(root)
 
-		expect(el.tagName).toBe("INPUT")
-		expect(el.type).toBe("range")
-		expect(el.getAttribute("type")).toBe("range")
-		expect(el.classList.contains("br:slider")).toBe(true)
-		expect(el.children.length).toBe(0)
-		expect(el.getAttribute("min")).toBe("0")
-		expect(el.getAttribute("max")).toBe("100")
-		expect(el.getAttribute("step")).toBe("1")
-		expect(el.value).toBe("50")
+		expect(root.tagName).toBe("DIV")
+		expect(root.classList.contains("br:slider")).toBe(true)
+		expect(root.children.length).toBe(3)
+		expect(root.style.getPropertyValue("--br-slider-progress")).toBe("0.5")
+
+		expect(input.tagName).toBe("INPUT")
+		expect(input.type).toBe("range")
+		expect(input.getAttribute("type")).toBe("range")
+		expect(input.getAttribute("min")).toBe("0")
+		expect(input.getAttribute("max")).toBe("100")
+		expect(input.getAttribute("step")).toBe("1")
+		expect(input.getAttribute("aria-orientation")).toBe("horizontal")
+		expect(input.value).toBe("50")
+		expect(slider.input as unknown).toBe(input)
+
+		expect(track.tagName).toBe("DIV")
+		expect(track.getAttribute("aria-hidden")).toBe("true")
+		expect(fill.tagName).toBe("SPAN")
+		expect(thumb.tagName).toBe("SPAN")
+		expect(thumb.getAttribute("aria-hidden")).toBe("true")
+		expect(ticks).toBeUndefined()
+		expect(tooltip).toBeUndefined()
 
 		expect(slider.min).toBe(0)
 		expect(slider.max).toBe(100)
 		expect(slider.step).toBe(1)
+		expect(slider.orientation).toBe("horizontal")
 		expect(slider.value).toBe(50)
 		expect(slider.progress).toBe(0.5)
 	})
 
-	it("applies bounds before value, decimal precision, step='any', and degenerate bounds", () => {
+	it("routes id and ARIA/form attrs to inner input, applies bounds before value, decimal precision, step='any', and degenerate bounds", () => {
 		const ranged = new BrSlider({
 			min: 100,
 			max: 500,
@@ -49,21 +86,24 @@ describe("BrSlider", () => {
 			ariaValueText: "300 Hz",
 			ariaInvalid: true,
 		})
-		const rangedEl = ranged.element() as unknown as MockElement
+		const root = ranged.element() as unknown as MockElement
+		const { input } = getParts(root)
 
-		expect(rangedEl.getAttribute("min")).toBe("100")
-		expect(rangedEl.getAttribute("max")).toBe("500")
-		expect(rangedEl.getAttribute("step")).toBe("50")
-		expect(rangedEl.value).toBe("300")
+		expect(root.getAttribute("id")).toBeNull()
+		expect(input.getAttribute("id")).toBe("vol-id")
+		expect(input.getAttribute("min")).toBe("100")
+		expect(input.getAttribute("max")).toBe("500")
+		expect(input.getAttribute("step")).toBe("50")
+		expect(input.value).toBe("300")
+		expect(root.style.getPropertyValue("--br-slider-progress")).toBe("0.5")
 		expect(ranged.progress).toBe(0.5)
-		expect(rangedEl.getAttribute("id")).toBe("vol-id")
-		expect(rangedEl.getAttribute("name")).toBe("volume")
-		expect(rangedEl.disabled).toBe(true)
-		expect(rangedEl.getAttribute("aria-label")).toBe("Volume")
-		expect(rangedEl.getAttribute("aria-labelledby")).toBe("vol-lbl")
-		expect(rangedEl.getAttribute("aria-describedby")).toBe("vol-desc")
-		expect(rangedEl.getAttribute("aria-valuetext")).toBe("300 Hz")
-		expect(rangedEl.getAttribute("aria-invalid")).toBe("true")
+		expect(input.getAttribute("name")).toBe("volume")
+		expect(input.disabled).toBe(true)
+		expect(input.getAttribute("aria-label")).toBe("Volume")
+		expect(input.getAttribute("aria-labelledby")).toBe("vol-lbl")
+		expect(input.getAttribute("aria-describedby")).toBe("vol-desc")
+		expect(input.getAttribute("aria-valuetext")).toBe("300 Hz")
+		expect(input.getAttribute("aria-invalid")).toBe("true")
 
 		const decimal = new BrSlider({
 			min: 0,
@@ -71,9 +111,10 @@ describe("BrSlider", () => {
 			step: 0.1,
 			value: 0.30000000000000004,
 		})
-		const decimalEl = decimal.element() as unknown as MockElement
+		const decRoot = decimal.element() as unknown as MockElement
+		const { input: decInput } = getParts(decRoot)
 		expect(decimal.value).toBe(0.3)
-		expect(decimalEl.value).toBe("0.3")
+		expect(decInput.value).toBe("0.3")
 		expect(decimal.progress).toBeCloseTo(0.3)
 
 		const continuous = new BrSlider({
@@ -88,35 +129,42 @@ describe("BrSlider", () => {
 		expect(continuous.progress).toBeCloseTo(0.31415)
 
 		const degenerate = new BrSlider({ min: 50, max: 20, value: 80 })
-		const degEl = degenerate.element() as unknown as MockElement
+		const degRoot = degenerate.element() as unknown as MockElement
+		const { input: degInput } = getParts(degRoot)
 		expect(degenerate.value).toBe(50)
-		expect(degEl.value).toBe("50")
+		expect(degInput.value).toBe("50")
 		expect(degenerate.progress).toBe(0)
+		expect(degRoot.style.getPropertyValue("--br-slider-progress")).toBe("0")
 	})
 
-	it("two-way syncs reactive value on input and change events", () => {
+	it("two-way syncs reactive value and progress CSS var on input and change events", () => {
 		const value = new State(25)
 		const slider = new BrSlider({ min: 0, max: 100, step: 5, value })
-		const el = slider.element() as unknown as MockElement
+		const root = slider.element() as unknown as MockElement
+		const { input } = getParts(root)
 
-		expect(el.value).toBe("25")
+		expect(input.value).toBe("25")
+		expect(root.style.getPropertyValue("--br-slider-progress")).toBe("0.25")
 		expect(slider.progress).toBe(0.25)
 
 		value.set(78)
 		expect(slider.value).toBe(80)
-		expect(el.value).toBe("80")
+		expect(input.value).toBe("80")
+		expect(root.style.getPropertyValue("--br-slider-progress")).toBe("0.8")
 		expect(slider.progress).toBe(0.8)
 
-		el.value = "42"
-		el.dispatchEvent({ type: "input" })
+		input.value = "42"
+		input.dispatchEvent({ type: "input" })
 		expect(value.value).toBe(40)
-		expect(el.value).toBe("40")
+		expect(input.value).toBe("40")
+		expect(root.style.getPropertyValue("--br-slider-progress")).toBe("0.4")
 		expect(slider.progress).toBe(0.4)
 
-		el.value = "63"
-		el.dispatchEvent({ type: "change" })
+		input.value = "63"
+		input.dispatchEvent({ type: "change" })
 		expect(value.value).toBe(65)
-		expect(el.value).toBe("65")
+		expect(input.value).toBe("65")
+		expect(root.style.getPropertyValue("--br-slider-progress")).toBe("0.65")
 		expect(slider.progress).toBe(0.65)
 	})
 
@@ -126,26 +174,29 @@ describe("BrSlider", () => {
 		const step = new State<number | "any">(5)
 		const value = new State(20)
 		const slider = new BrSlider({ min, max, step, value })
-		const el = slider.element() as unknown as MockElement
+		const root = slider.element() as unknown as MockElement
+		const { input } = getParts(root)
 
 		min.set(30)
-		expect(el.getAttribute("min")).toBe("30")
+		expect(input.getAttribute("min")).toBe("30")
 		expect(slider.value).toBe(30)
 		expect(value.value).toBe(30)
-		expect(el.value).toBe("30")
+		expect(input.value).toBe("30")
 		expect(slider.progress).toBe(0)
+		expect(root.style.getPropertyValue("--br-slider-progress")).toBe("0")
 
 		max.set(130)
-		expect(el.getAttribute("max")).toBe("130")
+		expect(input.getAttribute("max")).toBe("130")
 		expect(slider.value).toBe(30)
 		expect(value.value).toBe(30)
 		expect(slider.progress).toBe(0)
 
 		value.set(80)
 		expect(slider.progress).toBe(0.5)
+		expect(root.style.getPropertyValue("--br-slider-progress")).toBe("0.5")
 
 		step.set(20)
-		expect(el.getAttribute("step")).toBe("20")
+		expect(input.getAttribute("step")).toBe("20")
 		expect(slider.value).toBe(90)
 		expect(value.value).toBe(90)
 		expect(slider.progress).toBe(0.6)
@@ -164,22 +215,23 @@ describe("BrSlider", () => {
 			ariaValueText,
 			ariaInvalid,
 		})
-		const unmanagedEl = unmanaged.element() as unknown as MockElement
+		const unmanagedRoot = unmanaged.element() as unknown as MockElement
+		const { input: unmanagedInput } = getParts(unmanagedRoot)
 
-		unmanagedEl.value = "75"
-		unmanagedEl.dispatchEvent({ type: "input" })
+		unmanagedInput.value = "75"
+		unmanagedInput.dispatchEvent({ type: "input" })
 		disabled.set(true)
 		ariaValueText.set("75%")
 		ariaInvalid.set(true)
 
 		expect(unmanaged.value).toBe(75)
-		expect(unmanagedEl.value).toBe("75")
-		expect(unmanagedEl.disabled).toBe(true)
-		expect(unmanagedEl.getAttribute("aria-valuetext")).toBe("75%")
-		expect(unmanagedEl.getAttribute("aria-invalid")).toBe("true")
+		expect(unmanagedInput.value).toBe("75")
+		expect(unmanagedInput.disabled).toBe(true)
+		expect(unmanagedInput.getAttribute("aria-valuetext")).toBe("75%")
+		expect(unmanagedInput.getAttribute("aria-invalid")).toBe("true")
 	})
 
-	it("supports getters/setters and stepUp()/stepDown() before and after mount", () => {
+	it("supports getters/setters, stepUp()/stepDown(), and focus()/blur() forwarding", () => {
 		const pre = new BrSlider({ min: 0, max: 10, step: 2 })
 		expect(pre.value).toBe(6)
 
@@ -189,15 +241,22 @@ describe("BrSlider", () => {
 		pre.stepDown(2)
 		expect(pre.value).toBe(6)
 
-		const el = pre.element() as unknown as MockElement
-		expect(el.value).toBe("6")
+		const root = pre.element() as unknown as MockElement
+		const { input } = getParts(root)
+		expect(input.value).toBe("6")
 		expect(pre.progress).toBe(0.6)
+		expect(root.style.getPropertyValue("--br-slider-progress")).toBe("0.6")
 
 		expect(pre.stepUp()).toBe(8)
 		expect(pre.stepUp(3)).toBe(10)
 		expect(pre.stepDown(10)).toBe(0)
-		expect(el.value).toBe("0")
+		expect(input.value).toBe("0")
 		expect(pre.progress).toBe(0)
+
+		pre.focus()
+		pre.blur()
+		expect(input.focusCalls).toBe(1)
+		expect(input.blurCalls).toBe(1)
 
 		const dec = new BrSlider({ min: 0, max: 1, step: 0.1, value: 0.2 })
 		dec.element()
@@ -209,36 +268,158 @@ describe("BrSlider", () => {
 		expect(anyStep.stepDown(3)).toBe(3.5)
 	})
 
-	it("fires input and change events directly on the range input element", () => {
-		const events: { type: string; target: unknown; currentTarget: unknown }[] = []
+	it("supports reactive orientation presets with valid fallback", () => {
+		const orientation = new State<any>(BrSlider.Orientation.Vertical)
+		const slider = new BrSlider({ orientation })
+		const root = slider.element() as unknown as MockElement
+		const { input } = getParts(root)
+
+		expect(slider.orientation).toBe("vertical")
+		expect(input.getAttribute("aria-orientation")).toBe("vertical")
+
+		orientation.set("diagonal")
+		expect(slider.orientation).toBe("horizontal")
+		expect(input.getAttribute("aria-orientation")).toBe("horizontal")
+	})
+
+	it("renders, updates, and caps tick marks across step, custom intervals, and placements", () => {
+		const min = new State(0)
+		const max = new State(100)
+		const step = new State<number | "any">(25)
+		const ticks = new State<boolean | number>(true)
+		const tickPlacement = new State<any>(BrSlider.TickPlacement.Top)
+		const slider = new BrSlider({ min, max, step, ticks, tickPlacement })
+		const root = slider.element() as unknown as MockElement
+
+		let parts = getParts(root)
+		expect(parts.ticks).toBeDefined()
+		expect(parts.ticks!.getAttribute("aria-hidden")).toBe("true")
+		expect(parts.ticks!.getAttribute("br:ticks")).toBe("top")
+		expect(parts.ticks!.children.length).toBe(5)
+		expect((parts.ticks!.children[0] as MockElement).style.getPropertyValue("--br-slider-tick")).toBe("0")
+		expect((parts.ticks!.children[2] as MockElement).style.getPropertyValue("--br-slider-tick")).toBe("0.5")
+		expect((parts.ticks!.children[4] as MockElement).style.getPropertyValue("--br-slider-tick")).toBe("1")
+
+		// step='any' suppresses ticks: true, while numeric ticks interval still works
+		step.set("any")
+		parts = getParts(root)
+		expect(parts.ticks).toBeUndefined()
+
+		ticks.set(50)
+		tickPlacement.set(BrSlider.TickPlacement.Bottom)
+		parts = getParts(root)
+		expect(parts.ticks).toBeDefined()
+		expect(parts.ticks!.getAttribute("br:ticks")).toBe("bottom")
+		expect(parts.ticks!.children.length).toBe(3)
+
+		// Invalid placement falls back to 'both'
+		tickPlacement.set("invalid")
+		parts = getParts(root)
+		expect(parts.ticks!.getAttribute("br:ticks")).toBe("both")
+
+		// Safety cap (> 100 intervals) removes ticks
+		ticks.set(0.5)
+		parts = getParts(root)
+		expect(parts.ticks).toBeUndefined()
+
+		// Bounds change rebuilds ticks
+		max.set(10)
+		parts = getParts(root)
+		expect(parts.ticks).toBeDefined()
+		expect(parts.ticks!.children.length).toBe(21)
+
+		ticks.set(false)
+		parts = getParts(root)
+		expect(parts.ticks).toBeUndefined()
+	})
+
+	it("renders optional value tooltip with formatTooltip and keeps it synced", () => {
+		const value = new State(40)
+		const tooltip = new State(false)
 		const slider = new BrSlider({
+			value,
+			tooltip,
+			formatTooltip: (v) => `${v}%`,
+		})
+		const root = slider.element() as unknown as MockElement
+		const { input } = getParts(root)
+
+		expect(getParts(root).tooltip).toBeUndefined()
+
+		tooltip.set(true)
+		const tipEl = getParts(root).tooltip
+		expect(tipEl).toBeDefined()
+		expect(tipEl!.getAttribute("br:tooltip")).toBe("")
+		expect(tipEl!.getAttribute("aria-hidden")).toBe("true")
+		expect(tipEl!.textContent).toBe("40%")
+
+		value.set(75)
+		expect(tipEl!.textContent).toBe("75%")
+
+		input.value = "90"
+		input.dispatchEvent({ type: "input" })
+		expect(tipEl!.textContent).toBe("90%")
+
+		tooltip.set(false)
+		expect(getParts(root).tooltip).toBeUndefined()
+	})
+
+	it("supports inputEvents on <input>, events on wrapper, and parts customization", () => {
+		const inputEventsLog: { type: string; target: unknown; currentTarget: unknown }[] = []
+		const wrapperClicks: unknown[] = []
+		const slider = new BrSlider({
+			ticks: true,
+			step: 25,
+			tooltip: true,
 			events: {
+				click: (ev) => wrapperClicks.push(ev.currentTarget),
+			},
+			inputEvents: {
 				input: (ev) => {
-					events.push({
+					inputEventsLog.push({
 						type: "input",
 						target: ev.target,
 						currentTarget: ev.currentTarget,
 					})
 				},
 				change: (ev) => {
-					events.push({
+					inputEventsLog.push({
 						type: "change",
 						target: ev.target,
 						currentTarget: ev.currentTarget,
 					})
 				},
 			},
+			parts: {
+				input: { attributes: { "data-part": "input" } },
+				track: { attributes: { "data-part": "track" } },
+				fill: { attributes: { "data-part": "fill" } },
+				thumb: { attributes: { "data-part": "thumb" } },
+				ticks: { attributes: { "data-part": "ticks" } },
+				tooltip: { attributes: { "data-part": "tooltip" } },
+			},
 		})
-		const el = slider.element() as unknown as MockElement
+		const root = slider.element() as unknown as MockElement
+		const { input, track, fill, thumb, ticks, tooltip } = getParts(root)
 
-		el.value = "70"
-		el.dispatchEvent({ type: "input" })
-		el.dispatchEvent({ type: "change" })
+		expect(input.getAttribute("data-part")).toBe("input")
+		expect(track.getAttribute("data-part")).toBe("track")
+		expect(fill.getAttribute("data-part")).toBe("fill")
+		expect(thumb.getAttribute("data-part")).toBe("thumb")
+		expect(ticks!.getAttribute("data-part")).toBe("ticks")
+		expect(tooltip!.getAttribute("data-part")).toBe("tooltip")
 
-		expect(events).toEqual([
-			{ type: "input", target: el, currentTarget: el },
-			{ type: "change", target: el, currentTarget: el },
+		input.value = "75"
+		input.dispatchEvent({ type: "input" })
+		input.dispatchEvent({ type: "change" })
+
+		expect(inputEventsLog).toEqual([
+			{ type: "input", target: input, currentTarget: input },
+			{ type: "change", target: input, currentTarget: input },
 		])
+
+		root.dispatchEvent({ type: "click" })
+		expect(wrapperClicks).toEqual([root])
 	})
 
 	it("cleans up listeners and subscriptions on remove() and recreates cleanly", () => {
@@ -246,14 +427,23 @@ describe("BrSlider", () => {
 		const max = new State(100)
 		const value = new State(40)
 		const disabled = new State(false)
+		const ticks = new State<boolean | number>(true)
+		const tooltip = new State(true)
 
-		const slider = new BrSlider({ min, max, value, disabled })
-		const el1 = slider.element() as unknown as MockElement
+		const slider = new BrSlider({ min, max, step: 20, value, disabled, ticks, tooltip })
+		const root1 = slider.element() as unknown as MockElement
+		const parts1 = getParts(root1)
 
 		slider.remove()
-		expect(el1.removed).toBe(true)
-		expect(el1.eventListeners.get("input")?.size ?? 0).toBe(0)
-		expect(el1.eventListeners.get("change")?.size ?? 0).toBe(0)
+		expect(root1.removed).toBe(true)
+		expect(parts1.input.removed).toBe(true)
+		expect(parts1.track.removed).toBe(true)
+		expect(parts1.fill.removed).toBe(true)
+		expect(parts1.thumb.removed).toBe(true)
+		expect(parts1.ticks!.removed).toBe(true)
+		expect(parts1.tooltip!.removed).toBe(true)
+		expect(parts1.input.eventListeners.get("input")?.size ?? 0).toBe(0)
+		expect(parts1.input.eventListeners.get("change")?.size ?? 0).toBe(0)
 
 		// Teardown must not overwrite external States
 		expect(value.value).toBe(40)
@@ -261,18 +451,22 @@ describe("BrSlider", () => {
 		value.set(80)
 		max.set(200)
 		disabled.set(true)
-		expect(el1.value).toBe("40")
-		expect(el1.disabled).toBe(false)
+		expect(parts1.input.value).toBe("40")
+		expect(parts1.input.disabled).toBe(false)
 
-		const el2 = slider.element() as unknown as MockElement
-		expect(el2).not.toBe(el1)
-		expect(el2.value).toBe("80")
-		expect(el2.getAttribute("max")).toBe("200")
-		expect(el2.disabled).toBe(true)
+		const root2 = slider.element() as unknown as MockElement
+		const parts2 = getParts(root2)
+		expect(root2).not.toBe(root1)
+		expect(parts2.input.value).toBe("80")
+		expect(parts2.input.getAttribute("max")).toBe("200")
+		expect(parts2.input.disabled).toBe(true)
+		expect(parts2.tooltip?.textContent).toBe("80")
+		expect(parts2.ticks?.children.length).toBe(11)
 		expect(slider.progress).toBe(0.4)
+		expect(root2.style.getPropertyValue("--br-slider-progress")).toBe("0.4")
 	})
 
-	it("extends BrElement with reactive id, className, and attributes", () => {
+	it("extends BrElement with reactive id (routed to input), className, and attributes", () => {
 		const id = new State<string | undefined>("vol-slider")
 		const cls = new State<string | undefined>("accent-slider")
 		const attr = new State<string | undefined>("high")
@@ -283,24 +477,26 @@ describe("BrSlider", () => {
 		})
 
 		expect(slider).toBeInstanceOf(BrElement)
-		const el = slider.element() as unknown as MockElement
-		expect(el.classList.contains("br:slider")).toBe(true)
-		expect(el.classList.contains("accent-slider")).toBe(true)
-		expect(el.getAttribute("id")).toBe("vol-slider")
-		expect(el.getAttribute("data-level")).toBe("high")
+		const root = slider.element() as unknown as MockElement
+		const { input } = getParts(root)
+		expect(root.classList.contains("br:slider")).toBe(true)
+		expect(root.classList.contains("accent-slider")).toBe(true)
+		expect(root.getAttribute("id")).toBeNull()
+		expect(input.getAttribute("id")).toBe("vol-slider")
+		expect(root.getAttribute("data-level")).toBe("high")
 
 		cls.set("muted-slider")
 		attr.set("low")
 		id.set("vol-slider-2")
-		expect(el.classList.contains("br:slider")).toBe(true)
-		expect(el.classList.contains("accent-slider")).toBe(false)
-		expect(el.classList.contains("muted-slider")).toBe(true)
-		expect(el.getAttribute("data-level")).toBe("low")
-		expect(el.getAttribute("id")).toBe("vol-slider-2")
+		expect(root.classList.contains("br:slider")).toBe(true)
+		expect(root.classList.contains("accent-slider")).toBe(false)
+		expect(root.classList.contains("muted-slider")).toBe(true)
+		expect(root.getAttribute("data-level")).toBe("low")
+		expect(input.getAttribute("id")).toBe("vol-slider-2")
 
 		slider.remove()
 		cls.set("after-remove")
-		expect(el.classList.contains("after-remove")).toBe(false)
+		expect(root.classList.contains("after-remove")).toBe(false)
 
 		const reopened = slider.element() as unknown as MockElement
 		expect(reopened.classList.contains("after-remove")).toBe(true)

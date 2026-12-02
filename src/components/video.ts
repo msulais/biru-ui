@@ -301,13 +301,13 @@ export class BrVideo extends BrElement<'div'> {
 	#hasPlayed          = false
 	#hasError           = false
 	#isScrubbing        = false
-	#isHoveredControls  = false
-	#hasFocusWithin     = false
 	#syncingFromMedia   = false
 	#syncingScrubber    = false
 	#syncingVolume      = false
 	#sourceInitialized  = false
 
+	#lastPointerX      ?: number
+	#lastPointerY      ?: number
 	#autoHideTimer     ?: ReturnType<typeof setTimeout>
 	#touchTapTimer     ?: ReturnType<typeof setTimeout>
 	#touchSeekHideTimer?: ReturnType<typeof setTimeout>
@@ -599,6 +599,7 @@ export class BrVideo extends BrElement<'div'> {
 		this.#updateBufferedBar()
 		this.#rebuildSettingsMenu()
 		this.#sourceInitialized = true
+		this.#scheduleAutoHide()
 	}
 
 	#buildDOM(opt: BrVideoOptions | undefined): void {
@@ -676,7 +677,6 @@ export class BrVideo extends BrElement<'div'> {
 		this.#centerPlayBtn = centerPlayBtn
 
 		const spinner = new BrCircularProgressIndicator({
-			size: BrCircularProgressIndicator.Size.Large,
 			ariaLabel: 'Buffering',
 		})
 		this.#bufferingSpin = spinner
@@ -688,7 +688,6 @@ export class BrVideo extends BrElement<'div'> {
 		errorText.textContent = 'Unable to play video.'
 		const retryBtn = new BrButton({
 			variant: [BrButton.Variant.Outlined],
-			size: BrButton.Size.Small,
 			events: {
 				click: (ev) => {
 					ev.stopPropagation()
@@ -720,7 +719,6 @@ export class BrVideo extends BrElement<'div'> {
 		timelineRow.setAttribute('br:row', 'timeline')
 
 		const bufferIndicator = new BrLinearProgressIndicator({
-			size: BrLinearProgressIndicator.Size.Medium,
 			min: 0,
 			max: State.computed(() => (
 				this.#durationState.value > 0 ? this.#durationState.value : 100
@@ -754,7 +752,7 @@ export class BrVideo extends BrElement<'div'> {
 			disabled: scrubberDisabled,
 			ariaLabel: 'Seek',
 			ariaValueText: scrubberValueText,
-			events: {
+			inputEvents: {
 				pointerdown: () => {
 					this.#isScrubbing = true
 					this.#showControls()
@@ -824,7 +822,6 @@ export class BrVideo extends BrElement<'div'> {
 		})
 		const playBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
-			size: BrButton.Size.Small,
 			attributes: {
 				'aria-label': playLabel,
 				'br:action': 'play',
@@ -851,7 +848,6 @@ export class BrVideo extends BrElement<'div'> {
 		))
 		const muteBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
-			size: BrButton.Size.Small,
 			attributes: {
 				'aria-label': muteLabel,
 				'aria-pressed': State.computed(() => String(this.#mutedState.value)),
@@ -904,7 +900,6 @@ export class BrVideo extends BrElement<'div'> {
 
 		const ccBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
-			size: BrButton.Size.Small,
 			attributes: {
 				'aria-label': 'Captions',
 				'aria-pressed': State.computed(() => String(this.#activeTrackIndex.value >= 0)),
@@ -918,7 +913,6 @@ export class BrVideo extends BrElement<'div'> {
 
 		const settingsBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
-			size: BrButton.Size.Small,
 			attributes: {
 				'aria-expanded': State.computed(() => String(this.#settingsOpen.value)),
 				'aria-haspopup': 'menu',
@@ -952,7 +946,6 @@ export class BrVideo extends BrElement<'div'> {
 
 		const pipBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
-			size: BrButton.Size.Small,
 			attributes: {
 				'aria-label': State.computed(() => (
 					this.#pipState.value ? 'Exit Picture-in-Picture' : 'Picture-in-Picture'
@@ -976,7 +969,6 @@ export class BrVideo extends BrElement<'div'> {
 		))
 		const fsBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
-			size: BrButton.Size.Small,
 			attributes: {
 				'aria-label': fsLabel,
 				'aria-pressed': State.computed(() => String(this.#fullscreenState.value)),
@@ -999,27 +991,11 @@ export class BrVideo extends BrElement<'div'> {
 
 		barRow.append(startGroup, endGroup)
 		controlsEl.append(timelineRow, barRow)
-
-		const onPointerEnter = () => {
-			this.#isHoveredControls = true
-			this.#clearAutoHide()
-		}
-		const onPointerLeave = () => {
-			this.#isHoveredControls = false
-			this.#scheduleAutoHide()
-		}
-		controlsEl.addEventListener('pointerenter', onPointerEnter)
-		controlsEl.addEventListener('pointerleave', onPointerLeave)
-		this.#subscribers.push(() => {
-			controlsEl.removeEventListener('pointerenter', onPointerEnter)
-			controlsEl.removeEventListener('pointerleave', onPointerLeave)
-		})
 	}
 
 	#buildSettingsPopover(): void {
 		const menu = new BrMenu({
 			mode: BrPopover.Mode.Auto,
-			size: BrMenu.Size.Small,
 			ariaLabel: 'Video settings',
 			position: BrPopover.Position.CenterTopToLeft,
 			gap: 8,
@@ -1166,12 +1142,14 @@ export class BrVideo extends BrElement<'div'> {
 			this.#bufferingState.set(false)
 			this.#syncPlaybackState()
 			this.#showControls()
+			this.#scheduleAutoHide()
 		})
 
 		on('ended', () => {
 			this.#bufferingState.set(false)
 			this.#syncPlaybackState()
 			this.#showControls()
+			this.#scheduleAutoHide()
 		})
 
 		on('waiting', () => {
@@ -1278,22 +1256,36 @@ export class BrVideo extends BrElement<'div'> {
 			return
 		}
 
-		const onPointerMove = () => {
+		const onPointerMove = (ev: PointerEvent) => {
+			if (
+				typeof ev.clientX === 'number'
+				&& typeof ev.clientY === 'number'
+				&& ev.clientX === this.#lastPointerX
+				&& ev.clientY === this.#lastPointerY
+			) {
+				return
+			}
+
+			if (typeof ev.clientX === 'number' && typeof ev.clientY === 'number') {
+				this.#lastPointerX = ev.clientX
+				this.#lastPointerY = ev.clientY
+			}
+
 			this.#showControls()
 			this.#scheduleAutoHide()
 		}
 		const onPointerLeave = () => {
-			if (this.isPlaying && !this.#settingsOpen.value && !this.#isScrubbing) {
+			this.#lastPointerX = undefined
+			this.#lastPointerY = undefined
+			if (!this.#settingsOpen.value && !this.#isScrubbing) {
 				this.#scheduleAutoHide(400)
 			}
 		}
 		const onFocusIn = () => {
-			this.#hasFocusWithin = true
 			this.#showControls()
-			this.#clearAutoHide()
+			this.#scheduleAutoHide()
 		}
 		const onFocusOut = () => {
-			this.#hasFocusWithin = false
 			this.#scheduleAutoHide()
 		}
 		const onCanvasClick = (ev: MouseEvent) => {
@@ -1325,7 +1317,7 @@ export class BrVideo extends BrElement<'div'> {
 		const onPointerUp = (ev: PointerEvent) => this.#onTouchPointerUp(ev)
 		const onKeyDown = (ev: KeyboardEvent) => this.#onKeyDown(ev)
 
-		ref.addEventListener('pointermove', onPointerMove)
+		ref.addEventListener('pointermove', onPointerMove as EventListener)
 		ref.addEventListener('pointerleave', onPointerLeave)
 		ref.addEventListener('focusin', onFocusIn)
 		ref.addEventListener('focusout', onFocusOut)
@@ -1335,7 +1327,7 @@ export class BrVideo extends BrElement<'div'> {
 		ref.addEventListener('keydown', onKeyDown)
 
 		this.#subscribers.push(() => {
-			ref.removeEventListener('pointermove', onPointerMove)
+			ref.removeEventListener('pointermove', onPointerMove as EventListener)
 			ref.removeEventListener('pointerleave', onPointerLeave)
 			ref.removeEventListener('focusin', onFocusIn)
 			ref.removeEventListener('focusout', onFocusOut)
@@ -1439,6 +1431,7 @@ export class BrVideo extends BrElement<'div'> {
 			}
 			else {
 				this.#showControls()
+				this.#scheduleAutoHide()
 			}
 		}, TOUCH_SINGLE_TAP_DELAY_MS)
 	}
@@ -1471,6 +1464,9 @@ export class BrVideo extends BrElement<'div'> {
 		if (_isEditableTarget(ev.target)) {
 			return
 		}
+
+		this.#showControls()
+		this.#scheduleAutoHide()
 
 		const targetTag = (ev.target as Element | null)?.tagName?.toUpperCase()
 		const isButton = targetTag === 'BUTTON' || targetTag === 'A'
@@ -2217,27 +2213,19 @@ export class BrVideo extends BrElement<'div'> {
 	#scheduleAutoHide(overrideDelay?: number): void {
 		this.#clearAutoHide()
 		const opt = this.#resolvedOptions ?? this.#options
-		const delay = overrideDelay ?? _normalizeDelay(_readValue(opt?.autoHideDelay))
+		const configuredDelay = _normalizeDelay(_readValue(opt?.autoHideDelay))
 		if (
-			delay === 0
-			|| !this.isPlaying
-			|| this.#isHoveredControls
-			|| this.#hasFocusWithin
+			configuredDelay === 0
 			|| this.#isScrubbing
 			|| this.#settingsOpen.value
 		) {
 			return
 		}
 
+		const delay = overrideDelay ?? configuredDelay
 		this.#autoHideTimer = setTimeout(() => {
 			this.#autoHideTimer = undefined
-			if (
-				this.isPlaying
-				&& !this.#isHoveredControls
-				&& !this.#hasFocusWithin
-				&& !this.#isScrubbing
-				&& !this.#settingsOpen.value
-			) {
+			if (!this.#isScrubbing && !this.#settingsOpen.value) {
 				this.#controlsVisible.set(false)
 			}
 		}, delay)
@@ -2245,6 +2233,8 @@ export class BrVideo extends BrElement<'div'> {
 
 	#onRemove(): void {
 		this.#clearAutoHide()
+		this.#lastPointerX = undefined
+		this.#lastPointerY = undefined
 		if (this.#touchTapTimer !== undefined) {
 			clearTimeout(this.#touchTapTimer)
 			this.#touchTapTimer = undefined

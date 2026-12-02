@@ -984,9 +984,10 @@ Extends `BrElementOptions<'label'>` with optional reactive fields applied to the
 
 ```ts
 new BrSlider(options?: BrSliderOptions)
+new BrSlider.Default(defaults: BrSliderDefaultOptions, options: BrDefaultProviderOptions, children?: OptionalComponentChildren)
 ```
 
-Extends `BrElement<'input'>` to render `<input type="range" class="br:slider">` styled with a hollow-ring thumb (`box-shadow` inset + `--g-color-background` fill) and a `border-image` track split with a gap (`--br-slider-gap`) and `color-mix()` hover/active accents. Automatically clamps and snaps values to `[min, max]` and `step` (including decimal steps without floating-point drift and `step="any"`), syncs on both `input` and `change` events, and re-clamps when reactive `min`, `max`, or `step` states change. Styles are loaded from `src/components/slider.scss` using `.br:slider`, `&:disabled`, `&[aria-invalid="true"]`, `&::-webkit-slider-thumb`, and `&::-moz-range-thumb`.
+Extends `BrElement<'div'>` to render a FluentUI-styled range slider `<div class="br:slider">` wrapping an overlaid native `<input type="range">` (`opacity: 0`), a rounded pill track `<div>` with an accent fill `<span>`, a double-ring animated thumb `<span>`, optional tick marks (`[br:ticks]`), and an optional floating value tooltip (`[br:tooltip]`). Automatically clamps and snaps values to `[min, max]` and `step` (including decimal steps without floating-point drift and `step="any"`), updates `--br-slider-progress` on `[0, 1]`, syncs on both `input` and `change` events, and re-clamps when reactive `min`, `max`, or `step` states change. Supports `horizontal` and `vertical` orientations (`aria-orientation`), scoped `BrSlider.Default`, and `parts`. Styles are loaded from `src/components/slider.scss`.
 
 ```ts
 import { BrSlider } from '../components/slider'
@@ -998,6 +999,10 @@ const slider = new BrSlider({
 	max: 100,
 	step: 5,
 	value: volume,
+	ticks: 10,
+	tickPlacement: BrSlider.TickPlacement.Both,
+	tooltip: true,
+	formatTooltip: v => `${v}%`,
 	ariaLabel: 'Volume',
 	ariaValueText: State.computed(() => `${volume.value}%`),
 })
@@ -1005,34 +1010,59 @@ const slider = new BrSlider({
 
 ### Methods & Getters
 
+- `.input: HTMLInputElement | undefined` — Underlying `<input type="range">` element when instantiated.
 - `.min: number` — Effective lower bound (defaults to `0`).
 - `.max: number` — Effective upper bound (defaults to `100`).
 - `.step: number | 'any'` — Effective step increment (defaults to `1`).
+- `.orientation: BrSliderOrientation` — Resolved slider orientation (`'horizontal'` or `'vertical'`).
 - `.value: number` — Gets or sets the clamped/stepped numeric slider value (syncing `options.value`).
 - `.progress: number` — Normalized slider progress in `[0, 1]`.
 - `.stepUp(count?: number): number` — Increments `value` by `count` steps (default `1`, clamped to `[min, max]`) and returns the resulting value.
 - `.stepDown(count?: number): number` — Decrements `value` by `count` steps (default `1`, clamped to `[min, max]`) and returns the resulting value.
+- `.focus(options?: FocusOptions): void` / `.blur(): void` — Forwards focus or blur to the underlying `<input type="range">`.
 
 ### `BrSliderOptions`
 
-Extends `BrElementOptions<'input'>` with optional reactive fields:
-- `id?: OptionalStateData<string>` — Element `id` attribute (removed when empty or `undefined`).
+Extends `Omit<BrElementOptions<'div'>, 'id'>` with optional reactive fields:
+- `id?: OptionalStateData<string>` — Input `id` attribute (routed to `<input>`, removed when empty or `undefined`).
 - `name?: OptionalStateData<string>` — Input `name` attribute (removed when empty or `undefined`).
 - `min?: OptionalStateData<number>` — Minimum numeric value (defaults to `0`).
 - `max?: OptionalStateData<number>` — Maximum numeric value (defaults to `100`).
 - `step?: OptionalStateData<BrSliderStep>` — Step increment (`number > 0` or `'any'`; defaults to `1`).
 - `value?: OptionalStateData<number>` — Initial or two-way reactive `State<number>` value (defaults to the clamped midpoint between `min` and `max`; syncs on `input` and `change` events).
+- `orientation?: OptionalStateData<BrSliderOrientation>` — Axis orientation written to `aria-orientation` (`'horizontal'` or `'vertical'`, defaults to `'horizontal'`).
+- `ticks?: OptionalStateData<boolean | number>` — Enables tick marks using numeric `step` (when `true`) or a positive interval number (capped at 100 intervals).
+- `tickPlacement?: OptionalStateData<BrSliderTickPlacement>` — Placement relative to the track (`'top'`, `'bottom'`, or `'both'`, defaults to `'both'`).
+- `tooltip?: OptionalStateData<boolean>` — Enables a floating value tooltip on hover, drag, and `:focus-visible`.
+- `formatTooltip?: (value: number) => string` — Optional tooltip value formatter (defaults to `String(value)`).
 - `disabled?: OptionalStateData<boolean>` — Disables the slider control (`input.disabled`).
-- `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` (removed when empty or `undefined`).
-- `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` (removed when empty or `undefined`).
-- `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` (removed when empty or `undefined`).
-- `ariaValueText?: OptionalStateData<string>` — Maps to `aria-valuetext` (removed when empty or `undefined`).
-- `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` when `true` (removed otherwise).
+- `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` on `<input>` (removed when empty or `undefined`).
+- `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` on `<input>` (removed when empty or `undefined`).
+- `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` on `<input>` (removed when empty or `undefined`).
+- `ariaValueText?: OptionalStateData<string>` — Maps to `aria-valuetext` on `<input>` (removed when empty or `undefined`).
+- `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` on `<input>` when `true` (removed otherwise).
+- `inputEvents?: BrInputEventMap` — DOM event listeners attached directly to the inner `<input type="range">`.
+- `parts?: BrSliderParts` — Optional `BrElementOptions` for internal `input`, `track`, `fill`, `thumb`, `ticks`, and `tooltip` elements.
 
 ### Static Constants
 
 - **`BrSlider.Classes`**:
 	- `Slider`: `'br:slider'`
+- **`BrSlider.Attributes`**:
+	- `Ticks`: `'br:ticks'`
+	- `Tooltip`: `'br:tooltip'`
+- **`BrSlider.CSSVars`**:
+	- `Progress`: `'--br-slider-progress'`
+	- `TrackSize`: `'--br-slider-track-size'`
+	- `ThumbSize`: `'--br-slider-thumb-size'`
+	- `DotSize`: `'--br-slider-dot-size'`
+- **`BrSlider.Orientation`**:
+	- `Horizontal`: `'horizontal'`
+	- `Vertical`: `'vertical'`
+- **`BrSlider.TickPlacement`**:
+	- `Top`: `'top'`
+	- `Bottom`: `'bottom'`
+	- `Both`: `'both'`
 
 ## `BrInput` (`src/components/input.ts`)
 
@@ -1404,7 +1434,7 @@ await BrMenu.open(menu, { anchor: triggerButton })
 new BrVideo(options?: BrVideoOptions)
 ```
 
-Extends `BrElement<'div'>` to render a custom-controlled HTML5 video player (`<div class="br:video" role="region" tabindex="0">`) wrapping `<video>`, an optional `overlay` slot (`[br:slot="overlay"]`), a canvas interaction stage (`[br:layer="stage"]` with center play/replay badge, buffering `BrCircularProgressIndicator`, error retry view, and touchscreen double-tap seek feedback pills), a floating HUD control bar (`[br:layer="controls"]` with buffered/buffering `BrLinearProgressIndicator`, hover timestamp tooltip, `BrSlider` scrubber, Play/Pause/Replay, Mute + hover-expanding volume `BrSlider`, clickable remaining-time toggle, Captions, themed Settings `BrMenu` with nested `BrSubMenu` quality/playback-speed radio groups, Picture-in-Picture, and Fullscreen), and scoped `BrVideo.Default` support. Internal controls are mounted inside `withoutDefaults()` so outer `.Default` providers do not alter player chrome, while the settings menu follows the active page light/dark theme. Styles are loaded from `src/components/video.scss`.
+Extends `BrElement<'div'>` to render a custom-controlled HTML5 video player (`<div class="br:video" role="region" tabindex="0">`) wrapping `<video>`, an optional `overlay` slot (`[br:slot="overlay"]`), a canvas interaction stage (`[br:layer="stage"]` with center play/replay badge, buffering `BrCircularProgressIndicator`, error retry view, and touchscreen double-tap seek feedback pills), a floating card HUD control bar (`[br:layer="controls"]` with buffered/buffering `BrLinearProgressIndicator`, hover timestamp tooltip, `BrSlider` scrubber, Play/Pause/Replay, Mute + hover-expanding volume `BrSlider`, clickable remaining-time toggle, Captions, themed Settings `BrMenu` with nested `BrSubMenu` quality/playback-speed radio groups, Picture-in-Picture, and Fullscreen), and scoped `BrVideo.Default` support. Internal controls are mounted inside `withoutDefaults()` so outer `.Default` providers do not alter player chrome, and both the card HUD and settings menu follow the active page light/dark theme. Styles are loaded from `src/components/video.scss`.
 
 ```ts
 import { BrVideo } from '../components/video'
@@ -1441,7 +1471,7 @@ Extends `BrElementOptions<'div'>` with optional reactive fields:
 - `autoplay?: OptionalStateData<boolean>` / `loop?: OptionalStateData<boolean>` / `playsInline?: OptionalStateData<boolean>` / `crossOrigin?: OptionalStateData<BrVideoCrossOrigin>` — Native `<video>` behavior flags (`playsInline` defaults to `true`).
 - `playing?: OptionalStateData<boolean>` / `currentTime?: OptionalStateData<number>` / `volume?: OptionalStateData<number>` / `muted?: OptionalStateData<boolean>` / `playbackRate?: OptionalStateData<number>` / `fullscreen?: OptionalStateData<boolean>` — Two-way reactive `State` bindings.
 - `controls?: OptionalStateData<boolean | BrVideoControlsMode>` — `'custom'` (or `true`, default), `'native'`, or `false`.
-- `autoHideDelay?: OptionalStateData<number>` — HUD inactivity hide delay in ms while playing (`2500` default; `0` disables).
+- `autoHideDelay?: OptionalStateData<number>` — HUD inactivity hide delay in ms when no pointer is moving inside (`2500` default; `0` disables).
 - `playbackRates?: OptionalStateData<readonly number[]>` / `seekStep?: OptionalStateData<number>` / `doubleTapSeek?: OptionalStateData<number>` — Speed presets (`[0.5, 0.75, 1, 1.25, 1.5, 2]`), Arrow seek step (`5`s), and J/L or touch double-tap seek step (`10`s).
 - `allowFullscreen?: OptionalStateData<boolean>` / `allowPip?: OptionalStateData<boolean>` / `allowSpeed?: OptionalStateData<boolean>` / `allowDownload?: OptionalStateData<boolean>` — Feature toggles (`allowDownload` defaults to `false`; others default to `true`).
 - `overlay?: OptionalComponentChildren` / `parts?: BrVideoParts` — Custom overlay slot and per-part `BrElementOptions` (`video`, `controls`, `overlay`).

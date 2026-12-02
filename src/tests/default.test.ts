@@ -299,7 +299,16 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 				size: BrSwitch.Size.Small,
 				disabled: true,
 			}, {}, [sw]),
-			new BrSlider.Default({ min: 10, max: 30, step: 5, disabled: true }, {}, [slider]),
+			new BrSlider.Default({
+				min: 10,
+				max: 30,
+				step: 5,
+				orientation: BrSlider.Orientation.Vertical,
+				ticks: true,
+				tickPlacement: BrSlider.TickPlacement.Top,
+				tooltip: true,
+				disabled: true,
+			}, {}, [slider]),
 			new BrInput.Default({
 				type: BrInput.Type.Email,
 				size: BrInput.Size.Small,
@@ -334,8 +343,19 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		expect(slider.min).toBe(10)
 		expect(slider.max).toBe(30)
 		expect(slider.step).toBe(5)
+		expect(slider.orientation).toBe(BrSlider.Orientation.Vertical)
 		expect(slider.value).toBe(20)
-		expect((slider.element() as unknown as MockElement).disabled).toBe(true)
+		expect(slider.input?.disabled).toBe(true)
+		expect(slider.input?.getAttribute("aria-orientation")).toBe("vertical")
+		const sliderEl = slider.element() as unknown as MockElement
+		const ticksEl = sliderEl.children.find(
+			c => c instanceof MockElement && c.getAttribute("br:ticks") !== null
+		) as MockElement | undefined
+		expect(ticksEl?.getAttribute("br:ticks")).toBe("top")
+		const tooltipEl = sliderEl.children.find(
+			c => c instanceof MockElement && c.getAttribute("br:tooltip") !== null
+		) as MockElement | undefined
+		expect(tooltipEl?.textContent).toBe("20")
 
 		const inputEl = input.element() as unknown as MockElement
 		expect(input.type).toBe("email")
