@@ -9,6 +9,8 @@ export type DemoCategory =
 	| 'Actions'
 	| 'Form Controls'
 	| 'Overlays'
+	| 'Feedback'
+	| 'Media'
 	| 'Control Flow'
 	| 'Routing'
 

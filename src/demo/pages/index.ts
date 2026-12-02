@@ -2,6 +2,7 @@ import type { BrRouter } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
 import { buttonPage } from './button'
 import { checkboxPage } from './checkbox'
+import { circularLoadingIndicatorPage } from './circular-loading-indicator'
 import { comboboxPage } from './combobox'
 import { componentPage } from './component'
 import { defaultPage } from './default'
@@ -15,8 +16,10 @@ import { headingPage } from './heading'
 import { iconPage } from './icon'
 import { ifPage } from './if'
 import { inputPage } from './input'
+import { linearLoadingIndicatorPage } from './linear-loading-indicator'
 import { linkButtonPage } from './link-button'
 import { linkPage } from './link'
+import { menuPage } from './menu'
 import { multiLineInputPage } from './multi-line-input'
 import { createOverviewPage } from './overview'
 import { popoverPage } from './popover'
@@ -26,6 +29,7 @@ import { sliderPage } from './slider'
 import { statePage } from './state'
 import { switchPage } from './switch'
 import { themingPage } from './theming'
+import { videoPage } from './video'
 
 /** Ordered sidebar navigation categories for the Biru UI documentation. */
 export const DEMO_CATEGORIES: readonly DemoCategory[] = [
@@ -35,6 +39,8 @@ export const DEMO_CATEGORIES: readonly DemoCategory[] = [
 	'Actions',
 	'Form Controls',
 	'Overlays',
+	'Feedback',
+	'Media',
 	'Control Flow',
 	'Routing',
 ] as const
@@ -64,8 +70,12 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		multiLineInputPage,
 		comboboxPage,
 		popoverPage,
+		menuPage,
 		dialogPage,
 		drawerPage,
+		circularLoadingIndicatorPage,
+		linearLoadingIndicatorPage,
+		videoPage,
 		fragmentPage,
 		ifPage,
 		forPage,

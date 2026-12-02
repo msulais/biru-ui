@@ -1,0 +1,672 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { MockElement } from "./_mock-dom"
+import { State } from "../utils/state"
+import {
+	Pause,
+	PlayArrow,
+	RestartAlt,
+	VolumeDown,
+	VolumeOff,
+	VolumeUp,
+} from "../enums/icons.enum"
+import { BrButton } from "../components/button"
+import { BrElement } from "../components/element"
+import { BrPopover } from "../components/popover"
+import { BrSlider } from "../components/slider"
+import { BrVideo } from "../components/video"
+
+function findAll(
+	root: MockElement,
+	predicate: (el: MockElement) => boolean
+): MockElement[] {
+	const results: MockElement[] = []
+	const visit = (node: MockElement) => {
+		if (predicate(node)) {
+			results.push(node)
+		}
+
+		for (const child of node.children) {
+			if (child instanceof MockElement) {
+				visit(child)
+			}
+		}
+	}
+
+	visit(root)
+	return results
+}
+
+function findFirst(
+	root: MockElement,
+	predicate: (el: MockElement) => boolean
+): MockElement | undefined {
+	return findAll(root, predicate)[0]
+}
+
+describe("BrVideo", () => {
+	beforeEach(() => {
+		document.body.replaceChildren()
+		;(document as unknown as { fullscreenElement: MockElement | null }).fullscreenElement = null
+		;(document as unknown as {
+			pictureInPictureElement: MockElement | null
+		}).pictureInPictureElement = null
+	})
+
+	afterEach(() => {
+		vi.useRealTimers()
+	})
+
+	it("exports expected static constants", () => {
+		expect(BrVideo.Classes.Video).toBe("br:video")
+		expect(BrVideo.Attributes).toEqual({
+			State: "br:state",
+			Controls: "br:controls",
+			Fit: "br:fit",
+		})
+		expect(BrVideo.State).toEqual({
+			Idle: "idle",
+			Playing: "playing",
+			Paused: "paused",
+			Ended: "ended",
+			Error: "error",
+		})
+		expect(BrVideo.Fit).toEqual({
+			Contain: "contain",
+			Cover: "cover",
+			Fill: "fill",
+		})
+		expect(BrVideo.Preload).toEqual({
+			None: "none",
+			Metadata: "metadata",
+			Auto: "auto",
+		})
+		expect(BrVideo.Controls).toEqual({
+			Custom: "custom",
+			Native: "native",
+		})
+	})
+
+	it("renders <video>, sources, tracks, overlay slot, parts, fit, and controls modes", () => {
+		const controlsMode = new State<boolean | "custom" | "native">(BrVideo.Controls.Custom)
+		const fit = new State<"contain" | "cover" | "fill">(BrVideo.Fit.Cover)
+		const aspectRatio = new State("16 / 9")
+
+		const player = new BrVideo({
+			sources: [
+				{ src: "https://example.com/a.mp4", type: "video/mp4" },
+				{ src: "https://example.com/a.webm", type: "video/webm" },
+			],
+			tracks: [
+				{
+					src: "https://example.com/en.vtt",
+					label: "English",
+					srclang: "en",
+					default: true,
+				},
+			],
+			poster: "https://example.com/poster.jpg",
+			fit,
+			aspectRatio,
+			controls: controlsMode,
+			overlay: [new BrElement("span", {}, ["Live Badge"])],
+			parts: {
+				video: { attributes: { "data-part": "vid" } },
+				controls: { attributes: { "data-part": "hud" } },
+				overlay: { attributes: { "data-part": "ov" } },
+			},
+		})
+
+		const root = player.element() as unknown as MockElement
+		document.body.append(root as unknown as Node)
+
+		expect(root.tagName).toBe("DIV")
+		expect(root.classList.contains("br:video")).toBe(true)
+		expect(root.getAttribute("role")).toBe("region")
+		expect(root.getAttribute("tabindex")).toBe("0")
+		expect(root.getAttribute("br:state")).toBe("idle")
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		expect(root.getAttribute("br:fit")).toBe("cover")
+		expect(root.style.getPropertyValue("--br-video-aspect-ratio")).toBe("16 / 9")
+
+		const video = findFirst(root, el => el.tagName === "VIDEO")!
+		expect(video).toBeDefined()
+		expect(video.getAttribute("data-part")).toBe("vid")
+		expect(video.getAttribute("poster")).toBe("https://example.com/poster.jpg")
+		expect(video.getAttribute("preload")).toBe("metadata")
+		expect(video.getAttribute("controls")).toBeNull()
+
+		const sources = findAll(video, el => el.tagName === "SOURCE")
+		const tracks = findAll(video, el => el.tagName === "TRACK")
+		expect(sources.length).toBe(2)
+		expect(sources[0]!.getAttribute("type")).toBe("video/mp4")
+		expect(tracks.length).toBe(1)
+		expect(tracks[0]!.getAttribute("label")).toBe("English")
+
+		const overlay = findFirst(root, el => el.getAttribute("br:slot") === "overlay")!
+		expect(overlay.getAttribute("data-part")).toBe("ov")
+		expect(overlay.textContent).toBe("Live Badge")
+
+		const controls = findFirst(root, el => el.getAttribute("br:layer") === "controls")!
+		expect(controls.getAttribute("data-part")).toBe("hud")
+
+		controlsMode.set(BrVideo.Controls.Native)
+		expect(root.getAttribute("br:controls")).toBe("native")
+		expect(video.getAttribute("controls")).toBe("")
+
+		controlsMode.set(false)
+		expect(root.getAttribute("br:controls")).toBe("none")
+		expect(video.getAttribute("controls")).toBeNull()
+
+		fit.set(BrVideo.Fit.Fill)
+		expect(root.getAttribute("br:fit")).toBe("fill")
+
+		player.remove()
+	})
+
+	it("handles play, pause, ended replay, buffering, error retry, and rejected play()", async () => {
+		const playing = new State(false)
+		const player = new BrVideo({
+			src: "https://example.com/clip.mp4",
+			playing,
+		})
+		const root = player.element() as unknown as MockElement
+		const video = player.videoElement as unknown as MockElement
+
+		const playBtn = findFirst(root, el => el.getAttribute("br:action") === "play")!
+		const playIconPath = findFirst(playBtn, el => el.tagName === "PATH")!
+		expect(playIconPath.getAttribute("d")).toBe(PlayArrow)
+
+		playBtn.dispatchEvent({ type: "click" })
+		expect(player.isPlaying).toBe(true)
+		expect(playing.value).toBe(true)
+		expect(root.getAttribute("br:state")).toBe("playing")
+		expect(playIconPath.getAttribute("d")).toBe(Pause)
+
+		playing.set(false)
+		expect(player.isPlaying).toBe(false)
+		expect(root.getAttribute("br:state")).toBe("paused")
+		expect(playIconPath.getAttribute("d")).toBe(PlayArrow)
+
+		// Buffering state toggles BrCircularLoadingIndicator & indeterminate BrLinearLoadingIndicator
+		const circularSpinner = findFirst(
+			root,
+			el => el.classList.contains("br:circular-loading-indicator")
+		)!
+		const linearBar = findFirst(
+			root,
+			el => el.classList.contains("br:linear-loading-indicator")
+		)!
+		expect(circularSpinner).toBeDefined()
+		expect(linearBar).toBeDefined()
+
+		video.dispatchEvent({ type: "waiting" })
+		expect(player.isBuffering).toBe(true)
+		expect(root.getAttribute("aria-busy")).toBe("true")
+		expect(linearBar.getAttribute("br:indeterminate")).toBe("")
+		video.dispatchEvent({ type: "canplay" })
+		expect(player.isBuffering).toBe(false)
+		expect(root.getAttribute("aria-busy")).toBeNull()
+		expect(linearBar.getAttribute("br:indeterminate")).toBeNull()
+
+		// Ended state & replay from 0
+		video.duration = 20
+		video.dispatchEvent({ type: "durationchange" })
+		video.currentTime = 20
+		video.paused = true
+		video.ended = true
+		video.dispatchEvent({ type: "ended" })
+		expect(player.isEnded).toBe(true)
+		expect(root.getAttribute("br:state")).toBe("ended")
+		expect(playIconPath.getAttribute("d")).toBe(RestartAlt)
+
+		const centerBtn = findFirst(root, el => el.getAttribute("br:action") === "center-play")!
+		centerBtn.dispatchEvent({ type: "click" })
+		expect(video.currentTime).toBe(0)
+		expect(player.isPlaying).toBe(true)
+
+		// Error & retry button
+		video.paused = true
+		video.dispatchEvent({ type: "error" })
+		expect(root.getAttribute("br:state")).toBe("error")
+		const errorBox = findFirst(root, el => el.getAttribute("br:error") === "")!
+		const retryBtn = findFirst(errorBox, el => el.tagName === "BUTTON")!
+		const prevLoads = video.loadCalls
+		retryBtn.dispatchEvent({ type: "click" })
+		expect(video.loadCalls).toBe(prevLoads + 1)
+		expect(player.isPlaying).toBe(true)
+
+		// Rejected play() recovers cleanly
+		video.paused = true
+		video.dispatchEvent({ type: "pause" })
+		video.playResult = Promise.reject(new Error("Autoplay blocked"))
+		await player.play()
+		expect(player.isPlaying).toBe(false)
+		expect(playing.value).toBe(false)
+
+		player.remove()
+	})
+
+	it("syncs scrubber, currentTime State, buffered bar, and remaining-time toggle", () => {
+		const currentTime = new State(0)
+		const player = new BrVideo({
+			src: "https://example.com/clip.mp4",
+			currentTime,
+		})
+		const root = player.element() as unknown as MockElement
+		const video = player.videoElement as unknown as MockElement
+
+		video.duration = 120
+		video.buffered = {
+			length: 1,
+			start: () => 0,
+			end: () => 60,
+		}
+		video.dispatchEvent({ type: "loadedmetadata" })
+
+		const linearBar = findFirst(
+			root,
+			el => el.classList.contains("br:linear-loading-indicator")
+		)!
+		expect(linearBar.style.getPropertyValue("--br-linear-loading-buffer")).toBe("0.5")
+
+		const timeBtn = findFirst(root, el => el.getAttribute("br:time") === "")!
+		expect(timeBtn.textContent).toBe("0:00 / 2:00")
+
+		const scrubber = findFirst(
+			root,
+			el => el.tagName === "INPUT" && el.getAttribute("aria-label") === "Seek"
+		)!
+		scrubber.value = "30"
+		scrubber.dispatchEvent({ type: "input" })
+		expect(currentTime.value).toBe(30)
+		expect(video.currentTime).toBe(30)
+		expect(timeBtn.textContent).toBe("0:30 / 2:00")
+
+		// Remaining time toggle
+		timeBtn.dispatchEvent({ type: "click" })
+		expect(timeBtn.textContent).toBe("-1:30 / 2:00")
+
+		// External State update seeks video
+		currentTime.set(45)
+		expect(video.currentTime).toBe(45)
+		expect(timeBtn.textContent).toBe("-1:15 / 2:00")
+
+		// Timeupdate ignored while actively scrubbing
+		scrubber.dispatchEvent({ type: "pointerdown" })
+		video.currentTime = 99
+		video.dispatchEvent({ type: "timeupdate" })
+		expect(currentTime.value).toBe(45)
+		scrubber.dispatchEvent({ type: "pointerup" })
+
+		player.remove()
+	})
+
+	it("syncs volume slider, mute toggle, and VolumeOff/Down/Up icon states", () => {
+		const volume = new State(0.8)
+		const muted = new State(false)
+		const player = new BrVideo({
+			src: "https://example.com/clip.mp4",
+			volume,
+			muted,
+		})
+		const root = player.element() as unknown as MockElement
+		const muteBtn = findFirst(root, el => el.getAttribute("br:action") === "mute")!
+		const mutePath = findFirst(muteBtn, el => el.tagName === "PATH")!
+		const volSlider = findFirst(
+			root,
+			el => el.tagName === "INPUT" && el.getAttribute("aria-label") === "Volume"
+		)!
+
+		expect(mutePath.getAttribute("d")).toBe(VolumeUp)
+
+		volume.set(0.3)
+		expect(mutePath.getAttribute("d")).toBe(VolumeDown)
+
+		muteBtn.dispatchEvent({ type: "click" })
+		expect(muted.value).toBe(true)
+		expect(player.isMuted).toBe(true)
+		expect(muteBtn.getAttribute("aria-pressed")).toBe("true")
+		expect(mutePath.getAttribute("d")).toBe(VolumeOff)
+		expect(volSlider.value).toBe("0")
+
+		// Dragging volume slider above 0 unmutes
+		volSlider.value = "0.6"
+		volSlider.dispatchEvent({ type: "input" })
+		expect(muted.value).toBe(false)
+		expect(volume.value).toBe(0.6)
+		expect(mutePath.getAttribute("d")).toBe(VolumeUp)
+
+		player.remove()
+	})
+
+	it("opens themed settings BrMenu lazily with nested Speed/Captions BrSubMenus, Loop, and Download", async () => {
+		const playbackRate = new State(1)
+		const loop = new State(false)
+		const player = new BrVideo({
+			src: "https://example.com/clip.mp4",
+			playbackRate,
+			loop,
+			allowDownload: true,
+			tracks: [
+				{ src: "https://example.com/en.vtt", label: "English", srclang: "en" },
+				{ src: "https://example.com/id.vtt", label: "Indonesian", srclang: "id" },
+			],
+		})
+
+		const root = player.element() as unknown as MockElement
+		document.body.append(root as unknown as Node)
+		const video = player.videoElement as unknown as MockElement
+		video.textTracks = [{ mode: "disabled" }, { mode: "disabled" }]
+
+		const settingsBtn = findFirst(root, el => el.getAttribute("br:action") === "settings")!
+		// Settings BrMenu is not mounted in DOM while closed
+		expect(findFirst(root, el => el.classList.contains("br:menu"))).toBeUndefined()
+
+		settingsBtn.dispatchEvent({ type: "click" })
+		let menu = findFirst(root, el => el.classList.contains("br:menu"))!
+		expect(menu).toBeDefined()
+		expect(menu.popoverOpen).toBe(true)
+		expect(settingsBtn.getAttribute("aria-expanded")).toBe("true")
+		// Settings BrMenu follows page theme rather than forced dark HUD surface
+		expect(menu.style.getPropertyValue("--g-color-surface")).toBe("")
+		// Nested submenu popovers stay out of DOM until opened
+		expect(findAll(menu, el => el.classList.contains("br:menu")).length).toBe(1)
+
+		const speedTrigger = findFirst(
+			menu,
+			el => el.getAttribute("aria-haspopup") === "menu" && el.textContent.includes("Speed")
+		)!
+		speedTrigger.dispatchEvent({ type: "click" })
+		const rateBtn = findFirst(
+			menu,
+			el => el.getAttribute("role") === "menuitemradio" && el.textContent === "1.5x"
+		)!
+		rateBtn.dispatchEvent({ type: "click" })
+		expect(playbackRate.value).toBe(1.5)
+		expect(video.playbackRate).toBe(1.5)
+		await Promise.resolve()
+		expect(findFirst(root, el => el.classList.contains("br:menu"))).toBeUndefined()
+
+		settingsBtn.dispatchEvent({ type: "click" })
+		menu = findFirst(root, el => el.classList.contains("br:menu"))!
+		const loopBtn = findFirst(
+			menu,
+			el => el.getAttribute("role") === "menuitemcheckbox" && el.textContent === "Loop"
+		)!
+		loopBtn.dispatchEvent({ type: "click" })
+		expect(loop.value).toBe(true)
+		expect(video.loop).toBe(true)
+		await Promise.resolve()
+		expect(findFirst(root, el => el.classList.contains("br:menu"))).toBeUndefined()
+
+		settingsBtn.dispatchEvent({ type: "click" })
+		menu = findFirst(root, el => el.classList.contains("br:menu"))!
+		const captionsTrigger = findFirst(
+			menu,
+			el => el.getAttribute("aria-haspopup") === "menu" && el.textContent.includes("Captions")
+		)!
+		captionsTrigger.dispatchEvent({ type: "click" })
+		const idTrackBtn = findFirst(
+			menu,
+			el => el.getAttribute("role") === "menuitemradio" && el.textContent === "Indonesian"
+		)!
+		idTrackBtn.dispatchEvent({ type: "click" })
+		expect(video.textTracks[0]!.mode).toBe("disabled")
+		expect(video.textTracks[1]!.mode).toBe("showing")
+		await Promise.resolve()
+		expect(findFirst(root, el => el.classList.contains("br:menu"))).toBeUndefined()
+
+		settingsBtn.dispatchEvent({ type: "click" })
+		menu = findFirst(root, el => el.classList.contains("br:menu"))!
+		const dlLink = findFirst(menu, el => el.tagName === "A")!
+		expect(dlLink).toBeDefined()
+		expect(dlLink.getAttribute("href")).toBe("https://example.com/clip.mp4")
+
+		player.remove()
+	})
+
+	it("handles fullscreen, PiP, touchscreen double-tap seeking, and dblclick fullscreen", async () => {
+		vi.useFakeTimers()
+		const fullscreen = new State(false)
+		const player = new BrVideo({
+			src: "https://example.com/clip.mp4",
+			fullscreen,
+			doubleTapSeek: 10,
+		})
+		const root = player.element() as unknown as MockElement
+		document.body.append(root as unknown as Node)
+		const video = player.videoElement as unknown as MockElement
+		const stage = findFirst(root, el => el.getAttribute("br:layer") === "stage")!
+		stage.rect = { left: 0, right: 300, top: 0, bottom: 200 }
+		video.duration = 100
+		video.dispatchEvent({ type: "durationchange" })
+
+		// Fullscreen toggle
+		const fsBtn = findFirst(root, el => el.getAttribute("br:action") === "fullscreen")!
+		await fsBtn.dispatchEvent({ type: "click" })
+		expect(player.isFullscreen).toBe(true)
+		expect(fullscreen.value).toBe(true)
+
+		// Mouse double-click toggles fullscreen off
+		video.dispatchEvent({ type: "dblclick", bubbles: true })
+		expect(player.isFullscreen).toBe(false)
+		expect(fullscreen.value).toBe(false)
+
+		// PiP toggle
+		const pipBtn = findFirst(root, el => el.getAttribute("br:action") === "pip")!
+		await pipBtn.dispatchEvent({ type: "click" })
+		expect(pipBtn.getAttribute("aria-pressed")).toBe("true")
+		await player.togglePip()
+		expect(pipBtn.getAttribute("aria-pressed")).toBe("false")
+
+		// Touch double-tap right zone seeks forward and accumulates streak
+		stage.dispatchEvent({
+			type: "pointerup",
+			pointerType: "touch",
+			clientX: 260,
+			bubbles: true,
+		})
+		vi.advanceTimersByTime(150)
+		stage.dispatchEvent({
+			type: "pointerup",
+			pointerType: "touch",
+			clientX: 260,
+			bubbles: true,
+		})
+		expect(video.currentTime).toBe(10)
+		expect(stage.getAttribute("br:seek-active")).toBe("forward")
+		const fwdBadge = findFirst(stage, el => el.getAttribute("br:seek") === "forward")!
+		expect(fwdBadge.textContent).toBe("+10s")
+
+		// Consecutive tap within streak window adds another +10s
+		vi.advanceTimersByTime(200)
+		stage.dispatchEvent({
+			type: "pointerup",
+			pointerType: "touch",
+			clientX: 270,
+			bubbles: true,
+		})
+		expect(video.currentTime).toBe(20)
+		expect(fwdBadge.textContent).toBe("+20s")
+
+		vi.advanceTimersByTime(700)
+		expect(stage.getAttribute("br:seek-active")).toBeNull()
+
+		// Touch double-tap left zone seeks backward
+		stage.dispatchEvent({
+			type: "pointerup",
+			pointerType: "touch",
+			clientX: 30,
+			bubbles: true,
+		})
+		vi.advanceTimersByTime(100)
+		stage.dispatchEvent({
+			type: "pointerup",
+			pointerType: "touch",
+			clientX: 35,
+			bubbles: true,
+		})
+		expect(video.currentTime).toBe(10)
+		expect(stage.getAttribute("br:seek-active")).toBe("backward")
+
+		// Single touch tap toggles HUD while playing
+		await player.play()
+		expect(root.getAttribute("br:controls")).toBe("visible")
+		stage.dispatchEvent({
+			type: "pointerup",
+			pointerType: "touch",
+			clientX: 150,
+			bubbles: true,
+		})
+		vi.advanceTimersByTime(260)
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+
+		player.remove()
+	})
+
+	it("supports keyboard shortcuts while respecting inputs and buttons", () => {
+		const player = new BrVideo({
+			src: "https://example.com/clip.mp4",
+			seekStep: 5,
+			doubleTapSeek: 10,
+			tracks: [{ src: "https://example.com/en.vtt", label: "English" }],
+		})
+		const root = player.element() as unknown as MockElement
+		document.body.append(root as unknown as Node)
+		const video = player.videoElement as unknown as MockElement
+		video.duration = 100
+		video.dispatchEvent({ type: "durationchange" })
+		video.textTracks = [{ mode: "disabled" }]
+
+		root.dispatchEvent({ type: "keydown", key: " " })
+		expect(player.isPlaying).toBe(true)
+
+		root.dispatchEvent({ type: "keydown", key: "ArrowRight" })
+		expect(video.currentTime).toBe(5)
+
+		root.dispatchEvent({ type: "keydown", key: "l" })
+		expect(video.currentTime).toBe(15)
+
+		root.dispatchEvent({ type: "keydown", key: "j" })
+		expect(video.currentTime).toBe(5)
+
+		root.dispatchEvent({ type: "keydown", key: "5" })
+		expect(video.currentTime).toBe(50)
+
+		root.dispatchEvent({ type: "keydown", key: "End" })
+		expect(video.currentTime).toBe(100)
+
+		root.dispatchEvent({ type: "keydown", key: "Home" })
+		expect(video.currentTime).toBe(0)
+
+		root.dispatchEvent({ type: "keydown", key: "ArrowDown" })
+		expect(player.volume).toBeCloseTo(0.95)
+
+		root.dispatchEvent({ type: "keydown", key: "m" })
+		expect(player.isMuted).toBe(true)
+
+		root.dispatchEvent({ type: "keydown", key: "c" })
+		expect(video.textTracks[0]!.mode).toBe("showing")
+
+		root.dispatchEvent({ type: "keydown", key: "f" })
+		expect(player.isFullscreen).toBe(true)
+
+		root.dispatchEvent({ type: "keydown", key: "k" })
+		expect(player.isPlaying).toBe(false)
+
+		// Space on internal button is not intercepted by video shortcut
+		const playBtn = findFirst(root, el => el.getAttribute("br:action") === "play")!
+		root.dispatchEvent({ type: "keydown", key: " ", target: playBtn })
+		expect(player.isPlaying).toBe(false)
+
+		player.remove()
+	})
+
+	it("auto-hides HUD while playing, pauses auto-hide on popover/hover, and cleans up on remove/reopen", async () => {
+		vi.useFakeTimers()
+		const player = new BrVideo({
+			src: "https://example.com/clip.mp4",
+			autoHideDelay: 2000,
+		})
+		const root = player.element() as unknown as MockElement
+		document.body.append(root as unknown as Node)
+
+		await player.play()
+		expect(root.getAttribute("br:controls")).toBe("visible")
+
+		vi.advanceTimersByTime(1999)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+
+		vi.advanceTimersByTime(1)
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+
+		root.dispatchEvent({ type: "pointermove" })
+		expect(root.getAttribute("br:controls")).toBe("visible")
+
+		// Opening settings popover keeps controls visible
+		const settingsBtn = findFirst(root, el => el.getAttribute("br:action") === "settings")!
+		settingsBtn.dispatchEvent({ type: "click" })
+		vi.advanceTimersByTime(3000)
+		expect(root.getAttribute("br:controls")).toBe("visible")
+
+		player.remove()
+		expect(root.removed).toBe(true)
+
+		// Reopening creates fresh DOM cleanly
+		const reopened = player.element() as unknown as MockElement
+		expect(reopened).not.toBe(root)
+		expect(reopened.classList.contains("br:video")).toBe(true)
+		player.remove()
+	})
+
+	it("supports BrVideo.Default and isolates internal controls from outer Button/Slider/Popover defaults", () => {
+		const player = new BrVideo({
+			src: "https://example.com/clip.mp4",
+		})
+		const scope = new BrButton.Default({
+			size: BrButton.Size.Large,
+			variant: [BrButton.Variant.Filled],
+		}, {}, [
+			new BrSlider.Default({
+				min: 20,
+				max: 80,
+				step: 10,
+			}, {}, [
+				new BrPopover.Default({
+					position: BrPopover.Position.RightBottom,
+				}, {}, [
+					new BrVideo.Default({
+						fit: BrVideo.Fit.Cover,
+						allowFullscreen: false,
+						autoHideDelay: 0,
+					}, {}, [player]),
+				]),
+			]),
+		])
+
+		const host = document.createElement("div")
+		document.body.append(host)
+		host.append(...(scope.nodes() as unknown as Node[]))
+
+		const root = player.element() as unknown as MockElement
+		expect(root.getAttribute("br:fit")).toBe("cover")
+
+		const fsBtn = findFirst(root, el => el.getAttribute("br:action") === "fullscreen")!
+		expect(fsBtn.style.getPropertyValue("display")).toBe("none")
+
+		// Internal buttons & sliders must ignore outer BrButton.Default / BrSlider.Default
+		const playBtn = findFirst(root, el => el.getAttribute("br:action") === "play")!
+		expect(playBtn.getAttribute("br:size")).toBe("small")
+		expect(playBtn.getAttribute("br:variant")).toBe("icon")
+
+		const volSlider = findFirst(
+			root,
+			el => el.tagName === "INPUT" && el.getAttribute("aria-label") === "Volume"
+		)!
+		expect(volSlider.getAttribute("min")).toBe("0")
+		expect(volSlider.getAttribute("max")).toBe("1")
+		expect(volSlider.getAttribute("step")).toBe("0.05")
+
+		scope.remove()
+	})
+})

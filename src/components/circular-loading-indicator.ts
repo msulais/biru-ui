@@ -1,0 +1,272 @@
+import type { OptionalStateData } from "../utils/state"
+import type { BrElementOptions } from "./element"
+import { State } from "../utils/state"
+import { isValidEnumValue } from "../utils/enums"
+import { createDefaultScope } from "./default"
+import { BrElement } from "./element"
+import './circular-loading-indicator.scss'
+
+/** Size preset for `BrCircularLoadingIndicator`. */
+export type BrCircularLoadingIndicatorSize =
+	(typeof BrCircularLoadingIndicator.Size)[keyof typeof BrCircularLoadingIndicator.Size]
+
+/**
+ * Configuration options for `BrCircularLoadingIndicator`, supporting
+ * indeterminate (`value: undefined`) and determinate (`value`, `min`, `max`)
+ * progress modes, `size` presets, and ARIA attributes on `BrElementOptions<'div'>`.
+ */
+export type BrCircularLoadingIndicatorOptions = BrElementOptions<'div'> & {
+	value          ?: OptionalStateData<number>
+	min            ?: OptionalStateData<number>
+	max            ?: OptionalStateData<number>
+	size           ?: OptionalStateData<BrCircularLoadingIndicatorSize>
+	ariaLabel      ?: OptionalStateData<string>
+	ariaLabelledBy ?: OptionalStateData<string>
+	ariaDescribedBy?: OptionalStateData<string>
+	ariaValueText  ?: OptionalStateData<string>
+}
+
+/** Scoped default options inherited via `BrCircularLoadingIndicator.Default`. */
+export type BrCircularLoadingIndicatorDefaultOptions = Pick<
+	BrCircularLoadingIndicatorOptions,
+	'style' | 'min' | 'max' | 'size' | 'ariaLabel'
+>
+
+const _circularLoadingDefault = createDefaultScope<BrCircularLoadingIndicatorDefaultOptions>(
+	'br:circular-loading-indicator:default'
+)
+
+const SVG_NS = 'http://www.w3.org/2000/svg'
+
+function _readOption<T>(v: OptionalStateData<T> | undefined): T | undefined {
+	return v instanceof State ? v.value : v
+}
+
+function _normalizeMin(raw: unknown): number {
+	return typeof raw === 'number' && Number.isFinite(raw) ? raw : 0
+}
+
+function _normalizeMax(raw: unknown): number {
+	return typeof raw === 'number' && Number.isFinite(raw) ? raw : 100
+}
+
+function _clampValue(raw: number, min: number, max: number): number {
+	if (max <= min) {
+		return min
+	}
+
+	return Math.min(max, Math.max(min, raw))
+}
+
+function _computeProgress(value: number | undefined, min: number, max: number): number {
+	if (value === undefined || max <= min) {
+		return 0
+	}
+
+	return Math.min(1, Math.max(0, (value - min) / (max - min)))
+}
+
+/**
+ * Reactive circular `role="progressbar"` loading indicator supporting both
+ * indeterminate spinning and determinate progress (`value`, `min`, `max`) with
+ * `small`, `medium`, and `large` size presets.
+ */
+export class BrCircularLoadingIndicator extends BrElement<'div'> {
+	#ref            ?: HTMLDivElement
+	#svgEl          ?: SVGSVGElement
+	#options         : BrCircularLoadingIndicatorOptions
+	#resolvedOptions?: BrCircularLoadingIndicatorOptions
+	#subscribers     : (() => void)[] = []
+
+	/** Creates a circular loading indicator with optional `BrCircularLoadingIndicatorOptions`. */
+	constructor(options: BrCircularLoadingIndicatorOptions = {}) {
+		super('div', options, undefined, _circularLoadingDefault.key)
+		this.#options = options
+		super.onCreate((ref) => this.#onCreate(ref))
+		super.onRemove(() => this.#onRemove())
+	}
+
+	/** Effective lower bound (`min`, defaulting to `0`). */
+	public get min(): number {
+		const opt = this.#resolvedOptions ?? this.#options
+		return _normalizeMin(_readOption(opt?.min))
+	}
+
+	/** Effective upper bound (`max`, defaulting to `100`). */
+	public get max(): number {
+		const opt = this.#resolvedOptions ?? this.#options
+		return _normalizeMax(_readOption(opt?.max))
+	}
+
+	/** Clamped numeric value in `[min, max]`, or `undefined` when indeterminate. */
+	public get value(): number | undefined {
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = _readOption(opt?.value)
+		if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+			return undefined
+		}
+
+		return _clampValue(raw, this.min, this.max)
+	}
+
+	/** Normalized progress in `[0, 1]` (`0` while indeterminate). */
+	public get progress(): number {
+		return _computeProgress(this.value, this.min, this.max)
+	}
+
+	/** Whether the indicator is currently in indeterminate mode (`value === undefined`). */
+	public get isIndeterminate(): boolean {
+		return this.value === undefined
+	}
+
+	/** Resolved visual size preset (`'small'`, `'medium'`, or `'large'`). */
+	public get size(): BrCircularLoadingIndicatorSize {
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = _readOption(opt?.size)
+		return isValidEnumValue(raw, BrCircularLoadingIndicator.Size)
+			? raw
+			: BrCircularLoadingIndicator.Size.Medium
+	}
+
+	#onCreate(ref: HTMLDivElement): void {
+		const opt = _circularLoadingDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
+		this.#ref = ref
+		this.#ref.classList.add(BrCircularLoadingIndicator.Classes.CircularLoadingIndicator)
+		if (this.#ref.getAttribute('role') === null) {
+			this.#ref.setAttribute('role', 'progressbar')
+		}
+
+		const svg = document.createElementNS(SVG_NS, 'svg')
+		svg.setAttribute('viewBox', '0 0 36 36')
+		svg.setAttribute('aria-hidden', 'true')
+
+		const track = document.createElementNS(SVG_NS, 'circle')
+		track.setAttribute('cx', '18')
+		track.setAttribute('cy', '18')
+		track.setAttribute('r', '15')
+
+		const arc = document.createElementNS(SVG_NS, 'circle')
+		arc.setAttribute('cx', '18')
+		arc.setAttribute('cy', '18')
+		arc.setAttribute('r', '15')
+
+		svg.append(track, arc)
+		this.#svgEl = svg
+		this.#ref.replaceChildren(svg)
+
+		const states = [
+			opt?.value,
+			opt?.min,
+			opt?.max,
+			opt?.size,
+			opt?.ariaLabel,
+			opt?.ariaLabelledBy,
+			opt?.ariaDescribedBy,
+			opt?.ariaValueText,
+		]
+		for (const prop of states) {
+			if (prop instanceof State) {
+				this.#subscribers.push(prop.subscribe(() => this.#sync()))
+			}
+		}
+
+		this.#sync()
+	}
+
+	#sync(): void {
+		const ref = this.#ref
+		if (!ref) {
+			return
+		}
+
+		const opt = this.#resolvedOptions ?? this.#options
+		ref.setAttribute(BrCircularLoadingIndicator.Attributes.Size, this.size)
+
+		const val = this.value
+		if (val === undefined) {
+			ref.setAttribute(BrCircularLoadingIndicator.Attributes.Indeterminate, '')
+			ref.removeAttribute('aria-valuemin')
+			ref.removeAttribute('aria-valuemax')
+			ref.removeAttribute('aria-valuenow')
+			ref.style.removeProperty(BrCircularLoadingIndicator.CSSVars.Progress)
+		}
+		else {
+			const min = this.min
+			const max = this.max
+			const progress = _computeProgress(val, min, max)
+			ref.removeAttribute(BrCircularLoadingIndicator.Attributes.Indeterminate)
+			ref.setAttribute('aria-valuemin', String(min))
+			ref.setAttribute('aria-valuemax', String(max))
+			ref.setAttribute('aria-valuenow', String(val))
+			ref.style.setProperty(
+				BrCircularLoadingIndicator.CSSVars.Progress,
+				String(progress)
+			)
+		}
+
+		const ariaLabel = _readOption(opt?.ariaLabel)
+		if (ariaLabel === '') {
+			ref.removeAttribute('aria-label')
+		}
+		else {
+			ref.setAttribute('aria-label', ariaLabel ?? 'Loading')
+		}
+
+		const optionalAttrs: [string, OptionalStateData<string> | undefined][] = [
+			['aria-labelledby', opt?.ariaLabelledBy],
+			['aria-describedby', opt?.ariaDescribedBy],
+			['aria-valuetext', opt?.ariaValueText],
+		]
+		for (const [name, prop] of optionalAttrs) {
+			if (prop === undefined) {
+				continue
+			}
+
+			const str = _readOption<string>(prop) ?? ''
+			if (str === '') {
+				ref.removeAttribute(name)
+			}
+			else {
+				ref.setAttribute(name, str)
+			}
+		}
+	}
+
+	#onRemove(): void {
+		this.#svgEl?.remove()
+		this.#svgEl = undefined
+		this.#ref = undefined
+		this.#resolvedOptions = undefined
+		this.#subscribers.forEach(fn => fn())
+		this.#subscribers.length = 0
+	}
+
+	/** Scoped default provider propagating `BrCircularLoadingIndicatorDefaultOptions`. */
+	static Default = _circularLoadingDefault.Default
+
+	/** CSS class names applied by `BrCircularLoadingIndicator`. */
+	static Classes = {
+		CircularLoadingIndicator: 'br:circular-loading-indicator',
+	} as const
+
+	/** Custom `br:*` attributes written by `BrCircularLoadingIndicator`. */
+	static Attributes = {
+		Size         : 'br:size',
+		Indeterminate: 'br:indeterminate',
+	} as const
+
+	/** CSS custom property names controlled by `BrCircularLoadingIndicator`. */
+	static CSSVars = {
+		Progress : '--br-circular-loading-progress',
+		Size     : '--br-circular-loading-size',
+		Thickness: '--br-circular-loading-thickness',
+	} as const
+
+	/** Size presets for `size` and `br:size`. */
+	static Size = {
+		Small : 'small',
+		Medium: 'medium',
+		Large : 'large',
+	} as const
+}

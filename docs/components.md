@@ -183,7 +183,7 @@ const toolbar = new BrButton.Default({
 - **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
 - **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
 - **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
-- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrPopover.Default`, `BrDialog.Default`, and `BrDrawer.Default`.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrCircularLoadingIndicator.Default`, `BrLinearLoadingIndicator.Default`, `BrPopover.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, and `BrVideo.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
 ## `BrIf<T>` (`src/components/if.ts`)
@@ -1254,3 +1254,204 @@ const combo = new BrComboBox({
 - **`BrComboBox.Size`**: `Small`, `Medium`, `Large`
 - **`BrComboBoxItem.Classes`**: `Button` (`'br:button'`)
 - **`BrComboBoxItem.Attributes`**: `Active` (`'br:active'`), `Size` (`'br:size'`)
+
+## `BrCircularLoadingIndicator` (`src/components/circular-loading-indicator.ts`)
+
+```ts
+new BrCircularLoadingIndicator(options?: BrCircularLoadingIndicatorOptions)
+```
+
+Extends `BrElement<'div'>` to render a reactive circular `role="progressbar"` loading indicator (`<div class="br:circular-loading-indicator">`) using inline SVG track and progress circles (`src/components/circular-loading-indicator.scss`). Supports both indeterminate spinning (when `value` is `undefined`, writing `br:indeterminate` and omitting `aria-valuenow`) and clamped determinate progress in `[min, max]`.
+
+```ts
+import { BrCircularLoadingIndicator } from '../components/circular-loading-indicator'
+import { State } from '../utils/state'
+
+const progress = new State<number | undefined>(undefined)
+
+const spinner = new BrCircularLoadingIndicator({
+	value: progress,
+	size: BrCircularLoadingIndicator.Size.Medium,
+	ariaLabel: 'Uploading media',
+})
+
+document.body.append(spinner.element())
+progress.set(64)
+```
+
+### Getters
+
+- `.min` / `.max` / `.value` / `.progress` / `.isIndeterminate` / `.size` — Current numeric bounds, clamped `value`, normalized `progress` (`[0, 1]`), indeterminate state, and active size preset.
+
+### `BrCircularLoadingIndicatorOptions`
+
+Extends `BrElementOptions<'div'>`:
+- `value?: OptionalStateData<number>` — Determinate progress value (`undefined` renders indeterminate).
+- `min?: OptionalStateData<number>` / `max?: OptionalStateData<number>` — Numeric bounds (`0` and `100` defaults).
+- `size?: OptionalStateData<BrCircularLoadingIndicatorSize>` — `'small' | 'medium' | 'large'` (`'medium'` default).
+- `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` / `ariaValueText?: OptionalStateData<string>` — Accessible progressbar labels (`ariaLabel` defaults to `'Loading'` when no label attributes are given).
+
+### Static Constants
+
+- **`BrCircularLoadingIndicator.Default`** — Scoped `.Default` provider (`'style' | 'min' | 'max' | 'size' | 'ariaLabel'`).
+- **`BrCircularLoadingIndicator.Classes`**: `CircularLoadingIndicator` (`'br:circular-loading-indicator'`)
+- **`BrCircularLoadingIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`)
+- **`BrCircularLoadingIndicator.CSSVars`**: `Progress` (`'--br-circular-loading-progress'`), `Size` (`'--br-circular-loading-size'`), `Thickness` (`'--br-circular-loading-thickness'`)
+- **`BrCircularLoadingIndicator.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
+
+## `BrLinearLoadingIndicator` (`src/components/linear-loading-indicator.ts`)
+
+```ts
+new BrLinearLoadingIndicator(options?: BrLinearLoadingIndicatorOptions)
+```
+
+Extends `BrElement<'div'>` to render a horizontal `role="progressbar"` loading track (`<div class="br:linear-loading-indicator">`) with nested secondary buffer and primary indicator bars (`src/components/linear-loading-indicator.scss`). Supports indeterminate dual-bar animation (when `value` is `undefined`), determinate `value` progress, and optional `buffer` progress in `[min, max]`.
+
+```ts
+import { BrLinearLoadingIndicator } from '../components/linear-loading-indicator'
+import { State } from '../utils/state'
+
+const value = new State(35)
+const buffer = new State(70)
+
+const bar = new BrLinearLoadingIndicator({
+	value,
+	buffer,
+	size: BrLinearLoadingIndicator.Size.Small,
+	ariaLabel: 'Stream buffering',
+})
+
+document.body.append(bar.element())
+```
+
+### Getters
+
+- `.min` / `.max` / `.value` / `.buffer` / `.progress` / `.bufferProgress` / `.isIndeterminate` / `.size` — Current bounds, clamped `value`/`buffer`, normalized `[0, 1]` ratios, indeterminate state, and size preset.
+
+### `BrLinearLoadingIndicatorOptions`
+
+Extends `BrElementOptions<'div'>`:
+- `value?: OptionalStateData<number>` / `buffer?: OptionalStateData<number>` — Primary determinate value (`undefined` for indeterminate) and secondary buffered value.
+- `min?: OptionalStateData<number>` / `max?: OptionalStateData<number>` — Numeric bounds (`0` and `100` defaults).
+- `size?: OptionalStateData<BrLinearLoadingIndicatorSize>` — `'small' | 'medium' | 'large'` (`'medium'` default).
+- `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` / `ariaValueText?: OptionalStateData<string>` — Accessible progressbar labels (`ariaLabel` defaults to `'Loading'`).
+
+### Static Constants
+
+- **`BrLinearLoadingIndicator.Default`** — Scoped `.Default` provider (`'style' | 'min' | 'max' | 'size' | 'ariaLabel'`).
+- **`BrLinearLoadingIndicator.Classes`**: `LinearLoadingIndicator` (`'br:linear-loading-indicator'`)
+- **`BrLinearLoadingIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`)
+- **`BrLinearLoadingIndicator.CSSVars`**: `Progress` (`'--br-linear-loading-progress'`), `Buffer` (`'--br-linear-loading-buffer'`), `Height` (`'--br-linear-loading-height'`)
+- **`BrLinearLoadingIndicator.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
+
+## `BrMenu`, `BrSubMenu`, and Menu Items (`src/components/menu.ts`)
+
+```ts
+new BrMenu(options?: BrMenuOptions, children?: OptionalComponentChildren)
+new BrSubMenu(options: BrSubMenuOptions, children?: OptionalComponentChildren)
+new BrMenuItem(options?: BrMenuItemOptions, children?: OptionalComponentChildren)
+new BrMenuItemCheckBox(options?: BrMenuItemCheckBoxOptions, children?: OptionalComponentChildren)
+new BrMenuItemRadio(options: BrMenuItemRadioOptions, children?: OptionalComponentChildren)
+new BrMenuItemDivider(options?: BrMenuItemDividerOptions)
+new BrMenuItemHeader(options?: BrMenuItemHeaderOptions, children?: OptionalComponentChildren)
+```
+
+Extends `BrPopover` (`role="menu"`) with full keyboard navigation (`ArrowUp`/`ArrowDown`, `Home`/`End`, `ArrowRight`/`ArrowLeft` for nested submenus, typeahead character jump), hover/click nested `BrSubMenu` popovers, and structured menu items (`src/components/menu.scss`). `BrMenuItem` renders `<button>` or `<a>` (when `href` is set); `BrMenuItemCheckBox` renders a `role="menuitemcheckbox"` button with a `Check` icon indicator; `BrMenuItemRadio` is a standalone `role="menuitemradio"` button grouped by required `name` whose checked indicator is a simple dot (`[br:indicator]`). Selecting any item closes the menu tree by default (`closeOnSelect: true`).
+
+```ts
+import {
+	BrMenu,
+	BrMenuItem,
+	BrMenuItemCheckBox,
+	BrMenuItemDivider,
+	BrMenuItemHeader,
+	BrMenuItemRadio,
+	BrSubMenu,
+} from '../components/menu'
+import { State } from '../utils/state'
+
+const loop = new State(false)
+const rate1x = new State(true)
+const rate2x = new State(false)
+
+const menu: BrMenu = new BrMenu({ size: BrMenu.Size.Small }, [
+	new BrMenuItemHeader({}, ['Playback']),
+	new BrMenuItemCheckBox({ checked: loop }, ['Loop']),
+	new BrSubMenu({ label: 'Speed' }, [
+		new BrMenuItemRadio({ name: 'speed', value: '1', checked: rate1x }, ['Normal']),
+		new BrMenuItemRadio({ name: 'speed', value: '2', checked: rate2x }, ['2x']),
+	]),
+	new BrMenuItemDivider(),
+	new BrMenuItem({ destructive: true, closeOnSelect: false }, ['Reset']),
+])
+
+await BrMenu.open(menu, { anchor: triggerButton })
+```
+
+### Options & Highlights
+
+- **`BrMenu`** (`extends BrPopover`, omits `role`): adds `size?: OptionalStateData<BrMenuSize>` (`'small' | 'medium'`; `'small'` scales menu items to `1.5rem` and descendant `.br:icon` icons to `1rem`), `closeOnSelect?: OptionalStateData<boolean>` (`true` default), `onClose?: () => unknown`. Exposes `.size`, `.closeOnSelect`, `.registerSubMenu(subMenu)`, `.closeChildSubMenus(except?)`, `.closeTree()`, `.focusFirstItem()`, and static `.Default`, `.Classes`, `.Attributes`, `.Size`, `.Mode`, `.Position`, `.open(menu, options?: BrMenuOpenOptions)`. Calling `BrMenu.open()` mounts an unconnected menu to `options.container` (default `document.body`) only while open and removes it after closing transitions.
+- **`BrSubMenu`** (`extends BrElement<'div'>`): `label` (required), `leading?`, `trailing?`, `disabled?`, `open?`, `position?`, `gap?`, `size?`, `closeOnSelect?`, `ariaLabel?`, `parts?` (`trigger`, `leading`, `content`, `trailing`). Exposes `.trigger`, `.menu`, `.isOpen`, `.openMenu(focusFirst?)`, `.closeMenu(restoreFocus?)`. Its nested `BrMenu` is mounted lazily via `BrMenu.open()` only when opened and unmounted after closing.
+- **`BrMenuItem`** (`extends BrElement<'button' | 'a'>`): `leading?`, `trailing?`, `disabled?`, `closeOnSelect?`, `destructive?`, `href?`, `target?`, `rel?`, `download?`, `onSelect?`, `parts?`. Exposes `.disabled`.
+- **`BrMenuItemCheckBox`** (`extends BrElement<'button'>`): `checked?`, `disabled?`, `closeOnSelect?`, `trailing?`, `onChange?`, `parts?`. Exposes `.checked` (get/set) and `.toggle(force?)`.
+- **`BrMenuItemRadio`** (`extends BrElement<'button'>`): `name` (required, mutually exclusive per owning menu/root), `value?`, `checked?`, `disabled?`, `closeOnSelect?`, `trailing?`, `onChange?`, `parts?`. Exposes `.name`, `.value`, `.checked` (get/set), and `.select()`.
+- **`BrMenuItemDivider`** (`extends BrElement<'hr'>`, `role="separator"`) & **`BrMenuItemHeader`** (`extends BrElement<'div'>`, `role="presentation"`).
+- All 7 classes expose static `.Default` providers and isolate internal check/chevron icons inside `withoutDefaults()`.
+
+## `BrVideo` (`src/components/video.ts`)
+
+```ts
+new BrVideo(options?: BrVideoOptions)
+```
+
+Extends `BrElement<'div'>` to render a custom-controlled HTML5 video player (`<div class="br:video" role="region" tabindex="0">`) wrapping `<video>`, an optional `overlay` slot (`[br:slot="overlay"]`), a canvas interaction stage (`[br:layer="stage"]` with center play/replay badge, buffering `BrCircularLoadingIndicator`, error retry view, and touchscreen double-tap seek feedback pills), a floating HUD control bar (`[br:layer="controls"]` with buffered/buffering `BrLinearLoadingIndicator`, hover timestamp tooltip, `BrSlider` scrubber, Play/Pause/Replay, Mute + hover-expanding volume `BrSlider`, clickable remaining-time toggle, Captions, themed Settings `BrMenu` with nested `BrSubMenu` quality/playback-speed radio groups, Picture-in-Picture, and Fullscreen), and scoped `BrVideo.Default` support. Internal controls are mounted inside `withoutDefaults()` so outer `.Default` providers do not alter player chrome, while the settings menu follows the active page light/dark theme. Styles are loaded from `src/components/video.scss`.
+
+```ts
+import { BrVideo } from '../components/video'
+import { State } from '../utils/state'
+
+const playing = new State(false)
+const currentTime = new State(0)
+
+const player = new BrVideo({
+	src: 'https://www.redmerah.com/_astro/271161_small.COr5lnGv.mp4',
+	aspectRatio: '16 / 9',
+	playing,
+	currentTime,
+	allowDownload: true,
+})
+
+document.body.append(player.element())
+```
+
+### Methods & Getters
+
+- `.videoElement: HTMLVideoElement | undefined` — Underlying `<video>` element when mounted.
+- `.isPlaying` / `.isPaused` / `.isEnded` / `.isBuffering` / `.isMuted` / `.isFullscreen` — Live `boolean` state getters.
+- `.duration` / `.currentTime` / `.volume` / `.playbackRate` / `.buffered` — Live numeric/range media getters.
+- `.play(): Promise<void>` / `.pause(): void` / `.togglePlay(): void` — Playback controls (restarting from `0` when ended).
+- `.seek(seconds: number): void` / `.seekBy(delta: number): void` — Clamped timeline seeking.
+- `.toggleMute(): void` / `.toggleFullscreen(): Promise<void>` / `.togglePip(): Promise<void>` — Audio, fullscreen (on `.br:video`), and Picture-in-Picture controls.
+
+### `BrVideoOptions`
+
+Extends `BrElementOptions<'div'>` with optional reactive fields:
+- `src?: OptionalStateData<string>` / `sources?: OptionalStateData<readonly BrVideoSource[]>` / `tracks?: OptionalStateData<readonly BrVideoTrack[]>` — Media source URL, `<source>` list, and subtitle/caption `<track>` descriptors.
+- `poster?: OptionalStateData<string>` / `preload?: OptionalStateData<BrVideoPreload>` / `fit?: OptionalStateData<BrVideoFit>` / `aspectRatio?: OptionalStateData<string>` — Poster, preload (`'metadata'` default), object-fit (`'contain' | 'cover' | 'fill'`), and CSS `aspect-ratio`.
+- `autoplay?: OptionalStateData<boolean>` / `loop?: OptionalStateData<boolean>` / `playsInline?: OptionalStateData<boolean>` / `crossOrigin?: OptionalStateData<BrVideoCrossOrigin>` — Native `<video>` behavior flags (`playsInline` defaults to `true`).
+- `playing?: OptionalStateData<boolean>` / `currentTime?: OptionalStateData<number>` / `volume?: OptionalStateData<number>` / `muted?: OptionalStateData<boolean>` / `playbackRate?: OptionalStateData<number>` / `fullscreen?: OptionalStateData<boolean>` — Two-way reactive `State` bindings.
+- `controls?: OptionalStateData<boolean | BrVideoControlsMode>` — `'custom'` (or `true`, default), `'native'`, or `false`.
+- `autoHideDelay?: OptionalStateData<number>` — HUD inactivity hide delay in ms while playing (`2500` default; `0` disables).
+- `playbackRates?: OptionalStateData<readonly number[]>` / `seekStep?: OptionalStateData<number>` / `doubleTapSeek?: OptionalStateData<number>` — Speed presets (`[0.5, 0.75, 1, 1.25, 1.5, 2]`), Arrow seek step (`5`s), and J/L or touch double-tap seek step (`10`s).
+- `allowFullscreen?: OptionalStateData<boolean>` / `allowPip?: OptionalStateData<boolean>` / `allowSpeed?: OptionalStateData<boolean>` / `allowDownload?: OptionalStateData<boolean>` — Feature toggles (`allowDownload` defaults to `false`; others default to `true`).
+- `overlay?: OptionalComponentChildren` / `parts?: BrVideoParts` — Custom overlay slot and per-part `BrElementOptions` (`video`, `controls`, `overlay`).
+- `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` — Region landmark accessibility labels (`ariaLabel` defaults to `'Video player'`).
+
+### Static Constants
+
+- **`BrVideo.Classes`**: `Video` (`'br:video'`)
+- **`BrVideo.Attributes`**: `State` (`'br:state'`), `Controls` (`'br:controls'`), `Fit` (`'br:fit'`)
+- **`BrVideo.State`**: `Idle` (`'idle'`), `Playing` (`'playing'`), `Paused` (`'paused'`), `Ended` (`'ended'`), `Error` (`'error'`)
+- **`BrVideo.Fit`**: `Contain` (`'contain'`), `Cover` (`'cover'`), `Fill` (`'fill'`)
+- **`BrVideo.Preload`**: `None` (`'none'`), `Metadata` (`'metadata'`), `Auto` (`'auto'`)
+- **`BrVideo.Controls`**: `Custom` (`'custom'`), `Native` (`'native'`)

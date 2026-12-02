@@ -153,7 +153,6 @@
 	&[br\:size=small] > button[role="combobox"] {
 		--br-combobox-size: 1.5rem;
 
-		font-size: var(--g-font-size-s);
 		gap: 0.25rem;
 		padding: 0 0.25rem 0 0.5rem;
 
@@ -337,13 +336,7 @@
 			width: 100%;
 
 			&[br\:size=small] {
-				font-size: var(--g-font-size-s);
-				gap: 0.25rem;
 				padding: 0 0.5rem;
-
-				& > span {
-					gap: 0.25rem;
-				}
 			}
 
 			&[hidden] {

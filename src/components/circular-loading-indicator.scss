@@ -1,0 +1,99 @@
+@keyframes br-circular-loading-rotate {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes br-circular-loading-dash {
+	0% {
+		stroke-dasharray: 1 94.2478;
+		stroke-dashoffset: 0;
+	}
+
+	50% {
+		stroke-dasharray: 66 94.2478;
+		stroke-dashoffset: -24;
+	}
+
+	100% {
+		stroke-dasharray: 66 94.2478;
+		stroke-dashoffset: -94.2478;
+	}
+}
+
+.br\:circular-loading-indicator {
+	--br-circular-loading-size: 2rem;
+	--br-circular-loading-thickness: 3px;
+
+	display: inline-flex;
+	flex-shrink: 0;
+	height: var(--br-circular-loading-size);
+	width: var(--br-circular-loading-size);
+
+	&[br\:size="small"] {
+		--br-circular-loading-size: 1.25rem;
+		--br-circular-loading-thickness: 3px;
+	}
+
+	&[br\:size="large"] {
+		--br-circular-loading-size: 3rem;
+		--br-circular-loading-thickness: 3.5px;
+	}
+
+	& > svg {
+		display: block;
+		height: 100%;
+		transform: rotate(-90deg);
+		width: 100%;
+
+		& > circle {
+			fill: none;
+			stroke-linecap: round;
+			stroke-width: var(--br-circular-loading-thickness);
+
+			&:first-child {
+				stroke: rgba(var(--g-color-on-surface), 0.16);
+			}
+
+			&:last-child {
+				stroke: rgb(var(--g-color-accent));
+				stroke-dasharray: 94.2478;
+				stroke-dashoffset: calc(94.2478 * (1 - var(--br-circular-loading-progress, 0)));
+				transition-duration: var(--g-duration-transition);
+				transition-property: stroke-dashoffset;
+				transition-timing-function: var(--g-transition-spring);
+			}
+		}
+	}
+
+	&[br\:indeterminate] > svg {
+		animation: br-circular-loading-rotate 1.4s linear infinite;
+
+		& > circle:last-child {
+			animation: br-circular-loading-dash 1.4s ease-in-out infinite;
+			stroke-dasharray: 66 94.2478;
+			stroke-dashoffset: 0;
+			transition: none;
+		}
+	}
+}
+
+:root[data-animation="off"] .br\:circular-loading-indicator[br\:indeterminate] > svg {
+	animation-duration: 4s;
+
+	& > circle:last-child {
+		animation: none;
+		stroke-dasharray: 48 94.2478;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root[data-animation="system"] .br\:circular-loading-indicator[br\:indeterminate] > svg {
+		animation-duration: 4s;
+
+		& > circle:last-child {
+			animation: none;
+			stroke-dasharray: 48 94.2478;
+		}
+	}
+}

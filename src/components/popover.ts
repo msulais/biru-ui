@@ -536,13 +536,19 @@ export class BrPopover extends BrElement<'div'> {
 	/** Creates a popover component with `BrPopoverOptions` and `children`. */
 	constructor(
 		options: BrPopoverOptions,
-		children: OptionalComponentChildren
+		children: OptionalComponentChildren,
+		defaultKey?: symbol
 	) {
-		super('div', options, children, _popoverDefault.key)
+		super('div', options, children, defaultKey ?? _popoverDefault.key)
 		_ensurePointerTracking()
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
+	}
+
+	/** Resolves scoped defaults for `BrPopover` (overridden by subclasses such as `BrMenu`). */
+	protected resolvePopoverOptions(options: BrPopoverOptions): BrPopoverOptions | undefined {
+		return _popoverDefault.resolve(options)
 	}
 
 	/** Whether the popover is currently open in the top layer. */
@@ -672,7 +678,7 @@ export class BrPopover extends BrElement<'div'> {
 	}
 
 	#onCreate(ref: HTMLDivElement): void {
-		const opt = _popoverDefault.resolve(this.#options)
+		const opt = this.resolvePopoverOptions(this.#options)
 		this.#resolvedOptions = opt
 		this.#ref = ref
 		this.#ref.classList.add(BrPopover.Classes.Popover)

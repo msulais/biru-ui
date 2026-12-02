@@ -13,6 +13,8 @@ const COMPONENT_CATEGORIES: DemoCategory[] = [
 	'Actions',
 	'Form Controls',
 	'Overlays',
+	'Feedback',
+	'Media',
 	'Control Flow',
 	'Routing',
 ]

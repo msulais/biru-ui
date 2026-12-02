@@ -1,0 +1,422 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { MockElement } from "./_mock-dom"
+import { State } from "../utils/state"
+import { Edit } from "../enums/icons.enum"
+import { BrButton } from "../components/button"
+import { BrIcon } from "../components/icon"
+import {
+	BrMenu,
+	BrMenuItem,
+	BrMenuItemCheckBox,
+	BrMenuItemDivider,
+	BrMenuItemHeader,
+	BrMenuItemRadio,
+	BrSubMenu,
+} from "../components/menu"
+
+function findAll(
+	root: MockElement,
+	predicate: (el: MockElement) => boolean
+): MockElement[] {
+	const results: MockElement[] = []
+	const visit = (node: MockElement) => {
+		if (predicate(node)) {
+			results.push(node)
+		}
+
+		for (const child of node.children) {
+			if (child instanceof MockElement) {
+				visit(child)
+			}
+		}
+	}
+
+	visit(root)
+	return results
+}
+
+function findFirst(
+	root: MockElement,
+	predicate: (el: MockElement) => boolean
+): MockElement | undefined {
+	return findAll(root, predicate)[0]
+}
+
+describe("BrMenu family", () => {
+	beforeEach(() => {
+		document.body.replaceChildren()
+	})
+
+	afterEach(() => {
+		vi.useRealTimers()
+	})
+
+	it("exports static constants and validates BrMenuItemRadio name", () => {
+		expect(BrMenu.Classes.Menu).toBe("br:menu")
+		expect(BrMenu.Size).toEqual({ Small: "small", Medium: "medium" })
+		expect(BrMenuItem.Classes.Item).toBe("br:menu-item")
+		expect(BrMenuItemCheckBox.Classes.Item).toBe("br:menu-item")
+		expect(BrMenuItemRadio.Classes.Item).toBe("br:menu-item")
+		expect(BrSubMenu.Classes.SubMenu).toBe("br:submenu")
+		expect(BrMenuItemDivider.Classes.Divider).toBe("br:menu-divider")
+		expect(BrMenuItemHeader.Classes.Header).toBe("br:menu-header")
+
+		expect(() => new BrMenuItemRadio({ name: "   " }, ["Invalid"])).toThrow(TypeError)
+	})
+
+	it("renders BrMenu, headers, dividers, action & link BrMenuItems, and closes on select by default", () => {
+		const onEdit = vi.fn()
+		const onDisabled = vi.fn()
+		const onClose = vi.fn()
+		const open = new State(false)
+		const size = new State<"small" | "medium">(BrMenu.Size.Medium)
+
+		const editItem = new BrMenuItem({
+			leading: new BrIcon(Edit),
+			trailing: "Ctrl+E",
+			onSelect: onEdit,
+		}, ["Edit"])
+		const linkItem = new BrMenuItem({
+			href: "https://example.com/export",
+			target: "_blank",
+			download: true,
+		}, ["Export"])
+		const disabledItem = new BrMenuItem({
+			disabled: true,
+			onSelect: onDisabled,
+		}, ["Disabled"])
+		const deleteItem = new BrMenuItem({
+			destructive: true,
+			closeOnSelect: false,
+		}, ["Delete"])
+
+		const menu = new BrMenu({
+			open,
+			size,
+			onClose,
+			ariaLabel: "Actions",
+		}, [
+			new BrMenuItemHeader({}, ["Document"]),
+			editItem,
+			linkItem,
+			new BrMenuItemDivider(),
+			disabledItem,
+			deleteItem,
+		])
+
+		const anchor = new MockElement("button")
+		const menuEl = menu.element() as unknown as MockElement
+		document.body.append(anchor as unknown as Node, menuEl as unknown as Node)
+
+		expect(menuEl.classList.contains("br:popover")).toBe(true)
+		expect(menuEl.classList.contains("br:menu")).toBe(true)
+		expect(menuEl.getAttribute("role")).toBe("menu")
+		expect(menuEl.getAttribute("br:size")).toBe("medium")
+
+		size.set(BrMenu.Size.Small)
+		expect(menuEl.getAttribute("br:size")).toBe("small")
+
+		const headerEl = findFirst(menuEl, el => el.classList.contains("br:menu-header"))!
+		expect(headerEl.getAttribute("role")).toBe("presentation")
+		expect(headerEl.textContent).toBe("Document")
+
+		const dividerEl = findFirst(menuEl, el => el.classList.contains("br:menu-divider"))!
+		expect(dividerEl.tagName).toBe("HR")
+		expect(dividerEl.getAttribute("role")).toBe("separator")
+
+		const linkEl = linkItem.element() as unknown as MockElement
+		expect(linkEl.tagName).toBe("A")
+		expect(linkEl.getAttribute("href")).toBe("https://example.com/export")
+		expect(linkEl.getAttribute("download")).toBe("")
+
+		const delEl = deleteItem.element() as unknown as MockElement
+		expect(delEl.getAttribute("br:variant")).toBe("error")
+
+		menu.show({ anchor: anchor as unknown as HTMLElement })
+		expect(menu.isOpen).toBe(true)
+
+		// Disabled item does not fire onSelect or close menu
+		disabledItem.element().dispatchEvent({ type: "click" } as unknown as Event)
+		expect(onDisabled).not.toHaveBeenCalled()
+		expect(menu.isOpen).toBe(true)
+
+		// Explicit closeOnSelect: false keeps menu open
+		delEl.dispatchEvent({ type: "click" })
+		expect(menu.isOpen).toBe(true)
+
+		// Default closeOnSelect: true closes menu
+		editItem.element().dispatchEvent({ type: "click" } as unknown as Event)
+		expect(onEdit).toHaveBeenCalledTimes(1)
+		expect(menu.isOpen).toBe(false)
+		expect(open.value).toBe(false)
+		expect(onClose).toHaveBeenCalledTimes(1)
+
+		menu.remove()
+	})
+
+	it("supports BrMenuItemCheckBox and custom simple-dot BrMenuItemRadio grouped by name", () => {
+		const grid = new State(false)
+		const sortA = new State(true)
+		const sortB = new State(false)
+		const onRadioChange = vi.fn()
+
+		const checkItem = new BrMenuItemCheckBox({
+			checked: grid,
+		}, ["Show grid"])
+		const radioA = new BrMenuItemRadio({
+			name: "sort",
+			value: "name",
+			checked: sortA,
+		}, ["Name"])
+		const radioB = new BrMenuItemRadio({
+			name: "sort",
+			value: "date",
+			checked: sortB,
+			onChange: onRadioChange,
+		}, ["Date"])
+		const otherRadio = new BrMenuItemRadio({
+			name: "order",
+			value: "asc",
+			checked: true,
+		}, ["Ascending"])
+
+		const menu = new BrMenu({}, [checkItem, radioA, radioB, otherRadio])
+		const menuEl = menu.element() as unknown as MockElement
+		document.body.append(menuEl as unknown as Node)
+
+		const checkEl = checkItem.element() as unknown as MockElement
+		expect(checkEl.getAttribute("role")).toBe("menuitemcheckbox")
+		expect(checkEl.getAttribute("aria-checked")).toBe("false")
+
+		const radioAEl = radioA.element() as unknown as MockElement
+		const radioBEl = radioB.element() as unknown as MockElement
+		expect(radioAEl.getAttribute("role")).toBe("menuitemradio")
+		expect(radioAEl.getAttribute("name")).toBe("sort")
+		expect(radioAEl.getAttribute("aria-checked")).toBe("true")
+		expect(radioBEl.getAttribute("aria-checked")).toBe("false")
+
+		// Radio indicator is a simple empty span styled as a dot via CSS (no <input> or Check icon)
+		const radioIndicator = findFirst(
+			radioAEl,
+			el => el.getAttribute("br:indicator") === ""
+		)!
+		expect(radioIndicator).toBeDefined()
+		expect(radioIndicator.children.length).toBe(0)
+		expect(findFirst(radioAEl, el => el.tagName === "INPUT")).toBeUndefined()
+
+		// Clicking checkbox toggles and closes menu by default
+		menu.show()
+		checkEl.dispatchEvent({ type: "click" })
+		expect(grid.value).toBe(true)
+		expect(checkEl.getAttribute("aria-checked")).toBe("true")
+		expect(menu.isOpen).toBe(false)
+
+		// Clicking radioB unchecks radioA in same name group without affecting 'order' group
+		menu.show()
+		radioBEl.dispatchEvent({ type: "click" })
+		expect(sortB.value).toBe(true)
+		expect(sortA.value).toBe(false)
+		expect(radioAEl.getAttribute("aria-checked")).toBe("false")
+		expect(radioBEl.getAttribute("aria-checked")).toBe("true")
+		expect(otherRadio.checked).toBe(true)
+		expect(onRadioChange).toHaveBeenCalledWith(true, "date")
+		expect(menu.isOpen).toBe(false)
+
+		menu.remove()
+	})
+
+	it("supports nested BrSubMenu hover/click/keyboard navigation and closes full tree on selection", async () => {
+		vi.useFakeTimers()
+		const subSelect = vi.fn()
+		const subItem = new BrMenuItem({ onSelect: subSelect }, ["1080p"])
+		const subMenuA = new BrSubMenu({ label: "Quality" }, [
+			subItem,
+			new BrMenuItem({}, ["720p"]),
+		])
+		const subMenuB = new BrSubMenu({ label: "Speed" }, [
+			new BrMenuItem({}, ["1x"]),
+		])
+		const topItem = new BrMenuItem({}, ["Share"])
+
+		const rootMenu = new BrMenu({ size: BrMenu.Size.Small }, [
+			topItem,
+			subMenuA,
+			subMenuB,
+		])
+		const rootEl = rootMenu.element() as unknown as MockElement
+		document.body.append(rootEl as unknown as Node)
+
+		rootMenu.show()
+		expect(rootMenu.isOpen).toBe(true)
+		expect(subMenuA.menu!.size).toBe("small")
+
+		const subMenuAEl = subMenuA.element() as unknown as MockElement
+		const subATriggerEl = subMenuA.trigger! as unknown as MockElement
+		const subBTriggerEl = subMenuB.trigger! as unknown as MockElement
+
+		// Nested submenu is not put in DOM until opened
+		expect(findFirst(subMenuAEl, el => el.classList.contains("br:menu"))).toBeUndefined()
+
+		// Hover opens submenu after delay
+		subMenuAEl.dispatchEvent({ type: "pointerenter" })
+		vi.advanceTimersByTime(120)
+		expect(subMenuA.isOpen).toBe(true)
+		expect(subATriggerEl.getAttribute("aria-expanded")).toBe("true")
+		expect(findFirst(subMenuAEl, el => el.classList.contains("br:menu"))).toBeDefined()
+
+		// Opening sibling submenu closes first submenu
+		subBTriggerEl.dispatchEvent({ type: "click" })
+		expect(subMenuB.isOpen).toBe(true)
+		expect(subMenuA.isOpen).toBe(false)
+
+		// ArrowDown on rootMenu skips nested items inside subMenuB
+		const topEl = topItem.element() as unknown as MockElement
+		rootEl.dispatchEvent({ type: "keydown", key: "ArrowDown", target: topEl })
+		expect(subATriggerEl.focusCalls).toBe(1)
+
+		// ArrowRight opens subMenuA and focuses its first item
+		rootEl.dispatchEvent({
+			type: "keydown",
+			key: "ArrowRight",
+			target: subATriggerEl,
+		})
+		expect(subMenuA.isOpen).toBe(true)
+		const subItemEl = subItem.element() as unknown as MockElement
+		expect(subItemEl.focusCalls).toBe(1)
+
+		// ArrowLeft inside nested menu closes only the submenu and unmounts it from DOM
+		const subAMenuEl = subMenuA.menu!.element() as unknown as MockElement
+		subAMenuEl.dispatchEvent({
+			type: "keydown",
+			key: "ArrowLeft",
+			target: subItemEl,
+			bubbles: true,
+		})
+		expect(subMenuA.isOpen).toBe(false)
+		expect(rootMenu.isOpen).toBe(true)
+		expect(subATriggerEl.focusCalls).toBe(2)
+
+		await Promise.resolve()
+		expect(subAMenuEl.removed).toBe(true)
+		expect(findFirst(subMenuAEl, el => el.classList.contains("br:menu"))).toBeUndefined()
+
+		// Reopening mounts fresh submenu DOM; selecting closes entire menu tree
+		subMenuA.openMenu(false)
+		const reopenedSubItemEl = subItem.element() as unknown as MockElement
+		reopenedSubItemEl.dispatchEvent({ type: "click" })
+		expect(subSelect).toHaveBeenCalledTimes(1)
+		expect(subMenuA.isOpen).toBe(false)
+		expect(rootMenu.isOpen).toBe(false)
+
+		rootMenu.remove()
+	})
+
+	it("BrMenu.open() lazily mounts, removes on close, preserves uncontrolled state, and inherits Defaults into BrSubMenu", async () => {
+		let itemCreates = 0
+		let itemRemoves = 0
+		const tracked = new BrMenuItemCheckBox({
+			closeOnSelect: false,
+		}, ["Pin panel"])
+		tracked.onCreate(() => {
+			itemCreates++
+		})
+		tracked.onRemove(() => {
+			itemRemoves++
+		})
+
+		const innerItem = new BrMenuItem({}, ["Inner"])
+		const lazySub = new BrSubMenu({ label: "Nested" }, [
+			innerItem,
+		])
+		const menu = new BrMenu({ size: BrMenu.Size.Small }, [
+			tracked,
+			new BrMenuItem.Default({
+				destructive: true,
+			}, {}, [lazySub]),
+		])
+		const anchor = new MockElement("button")
+
+		// Nothing in DOM before BrMenu.open()
+		expect(itemCreates).toBe(0)
+		expect(document.body.children.length).toBe(0)
+
+		const firstPromise = BrMenu.open(menu, {
+			anchor: anchor as unknown as HTMLElement,
+		})
+		const firstEl = menu.element() as unknown as MockElement
+		expect(itemCreates).toBe(1)
+		expect(firstEl.parentNode).toBe(document.body)
+		expect(firstEl.isConnected).toBe(true)
+		expect(menu.isOpen).toBe(true)
+
+		// Submenu panel is not in DOM until opened, and receives outer Defaults once opened
+		expect(findFirst(firstEl, (el) => el.textContent === "Inner")).toBeUndefined()
+		lazySub.openMenu(false)
+		expect(lazySub.isOpen).toBe(true)
+		const innerEl = innerItem.element() as unknown as MockElement
+		expect(innerEl.getAttribute("br:variant")).toBe("error")
+		expect(lazySub.menu!.size).toBe("small")
+
+		// Toggle uncontrolled checkbox while open, then close & wait for removal
+		const checkEl = tracked.element() as unknown as MockElement
+		checkEl.dispatchEvent({ type: "click" })
+		expect(checkEl.getAttribute("aria-checked")).toBe("true")
+		expect(menu.isOpen).toBe(true)
+
+		menu.hide()
+		await firstPromise
+		expect(itemRemoves).toBe(1)
+		expect(firstEl.removed).toBe(true)
+		expect(document.body.children.length).toBe(0)
+
+		// Reopen in a custom container: uncontrolled checkbox preserves checked state
+		const container = new MockElement("section")
+		document.body.append(container as unknown as Node)
+		const secondPromise = BrMenu.open(menu, {
+			container: container as unknown as ParentNode,
+		})
+		const secondEl = menu.element() as unknown as MockElement
+		const reopenedCheckEl = tracked.element() as unknown as MockElement
+
+		expect(secondEl).not.toBe(firstEl)
+		expect(secondEl.parentNode).toBe(container)
+		expect(reopenedCheckEl.getAttribute("aria-checked")).toBe("true")
+
+		menu.hide()
+		await secondPromise
+		expect(secondEl.removed).toBe(true)
+		expect(container.children.length).toBe(0)
+	})
+
+	it("supports scoped BrMenu.Default and isolates internal check/arrow icons", () => {
+		const menu = new BrMenu({}, [
+			new BrMenuItemCheckBox({ checked: true }, ["Option"]),
+			new BrSubMenu({ label: "More" }, [new BrMenuItem({}, ["Inner"])]),
+		])
+		const scope = new BrButton.Default({
+			size: BrButton.Size.Large,
+		}, {}, [
+			new BrIcon.Default({
+				style: { width: "2rem", height: "2rem" },
+			}, {}, [
+				new BrMenu.Default({
+					size: BrMenu.Size.Small,
+					closeOnSelect: false,
+				}, {}, [menu]),
+			]),
+		])
+
+		const host = document.createElement("div")
+		document.body.append(host)
+		host.append(...(scope.nodes() as unknown as Node[]))
+
+		const menuEl = menu.element() as unknown as MockElement
+		expect(menuEl.getAttribute("br:size")).toBe("small")
+		expect(menu.closeOnSelect).toBe(false)
+
+		const checkIcon = findFirst(menuEl, el => el.tagName === "SVG")!
+		expect(checkIcon.style.getPropertyValue("width")).toBe("")
+
+		scope.remove()
+	})
+})

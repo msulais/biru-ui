@@ -56,6 +56,32 @@ export class MockElement {
 	public offsetWidth = 0
 	public offsetHeight = 0
 	public rect = { left: 100, right: 300, top: 100, bottom: 300 }
+	public paused = true
+	public ended = false
+	public muted = false
+	public volume = 1
+	public currentTime = 0
+	public duration = Number.NaN
+	public playbackRate = 1
+	public readyState = 0
+	public loop = false
+	public autoplay = false
+	public controls = false
+	public playsInline = false
+	public poster = ""
+	public preload = ""
+	public src = ""
+	public crossOrigin: string | null = null
+	public buffered = {
+		length: 0,
+		start: (_index: number) => 0,
+		end: (_index: number) => 0,
+	}
+	public textTracks: { mode: string }[] = []
+	public playCalls = 0
+	public pauseCalls = 0
+	public loadCalls = 0
+	public playResult: Promise<void> | undefined
 	public classList = {
 		_classes: new Set<string>(),
 		add: (...tokens: string[]): void => {
@@ -296,6 +322,48 @@ export class MockElement {
 			this.open = false
 			this.dispatchEvent({ type: "close" })
 		}
+	}
+
+	/** Simulates native `HTMLMediaElement.play()`. */
+	public play(): Promise<void> {
+		this.playCalls++
+		if (this.playResult) {
+			return this.playResult
+		}
+
+		this.paused = false
+		this.ended = false
+		this.dispatchEvent({ type: "play" })
+		this.dispatchEvent({ type: "playing" })
+		return Promise.resolve()
+	}
+
+	/** Simulates native `HTMLMediaElement.pause()`. */
+	public pause(): void {
+		this.pauseCalls++
+		if (!this.paused) {
+			this.paused = true
+			this.dispatchEvent({ type: "pause" })
+		}
+	}
+
+	/** Simulates native `HTMLMediaElement.load()`. */
+	public load(): void {
+		this.loadCalls++
+	}
+
+	/** Simulates native `Element.requestFullscreen()`. */
+	public requestFullscreen(): Promise<void> {
+		mockDocument.fullscreenElement = this
+		mockDocument.dispatchEvent({ type: "fullscreenchange" })
+		return Promise.resolve()
+	}
+
+	/** Simulates native `HTMLVideoElement.requestPictureInPicture()`. */
+	public requestPictureInPicture(): Promise<Record<string, unknown>> {
+		mockDocument.pictureInPictureElement = this
+		this.dispatchEvent({ type: "enterpictureinpicture" })
+		return Promise.resolve({})
 	}
 
 	/** Records a mock `focus()` invocation. */
@@ -703,6 +771,21 @@ const mockDocument = {
 		clientWidth: 1024,
 		clientHeight: 768,
 	}),
+	fullscreenElement: null as MockElement | null,
+	fullscreenEnabled: true,
+	pictureInPictureElement: null as MockElement | null,
+	pictureInPictureEnabled: true,
+	exitFullscreen: (): Promise<void> => {
+		mockDocument.fullscreenElement = null
+		mockDocument.dispatchEvent({ type: "fullscreenchange" })
+		return Promise.resolve()
+	},
+	exitPictureInPicture: (): Promise<void> => {
+		const prev = mockDocument.pictureInPictureElement
+		mockDocument.pictureInPictureElement = null
+		prev?.dispatchEvent({ type: "leavepictureinpicture" })
+		return Promise.resolve()
+	},
 	createElement: (tag: string) => new MockElement(tag),
 	createElementNS: (_ns: string, tag: string) => new MockElement(tag),
 	createTextNode: (text: string) => new MockTextNode(text),
