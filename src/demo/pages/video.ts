@@ -117,10 +117,10 @@ export const videoPage: DemoPage = {
 			title: 'Minimal Floating HUD & Touch Double-Tap Seeking',
 			paragraphs: [
 				'`BrVideo` keeps the bottom control bar focused on essentials: timeline scrubber '
-					+ 'layered over `BrLinearLoadingIndicator` buffer/buffering progress, hover timestamp, '
+					+ 'layered over `BrLinearProgressIndicator` buffer/buffering progress, hover timestamp, '
 					+ 'Play/Pause/Replay, hover-expanding volume slider, clickable remaining-time toggle, '
 					+ 'Captions, themed `BrMenu` settings with nested `BrSubMenu`s, Picture-in-Picture, '
-					+ 'and Fullscreen, plus `BrCircularLoadingIndicator` while buffering.',
+					+ 'and Fullscreen, plus `BrCircularProgressIndicator` while buffering.',
 				'On touchscreens, double-tapping the left or right third of the canvas seeks '
 					+ 'backward or forward by `doubleTapSeek` seconds (default `10s`) and accumulates '
 					+ 'rapid consecutive taps into the feedback pill.',
@@ -326,8 +326,8 @@ export const videoPage: DemoPage = {
 	},
 	related: [
 		'menu',
-		'circular-loading-indicator',
-		'linear-loading-indicator',
+		'circular-progress-indicator',
+		'linear-progress-indicator',
 		'slider',
 		'button',
 	],

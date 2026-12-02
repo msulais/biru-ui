@@ -19,11 +19,11 @@ import {
 } from "../enums/icons.enum"
 import { withoutDefaults, type BrComponent } from "./component"
 import { BrButton } from "./button"
-import { BrCircularLoadingIndicator } from "./circular-loading-indicator"
+import { BrCircularProgressIndicator } from "./circular-progress-indicator"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
 import { BrIcon } from "./icon"
-import { BrLinearLoadingIndicator } from "./linear-loading-indicator"
+import { BrLinearProgressIndicator } from "./linear-progress-indicator"
 import {
 	BrMenu,
 	BrMenuItem,
@@ -255,8 +255,8 @@ export class BrVideo extends BrElement<'div'> {
 	#stageEl        ?: HTMLDivElement
 	#controlsComp   ?: BrElement<'div'>
 	#controlsEl     ?: HTMLDivElement
-	#bufferIndicator?: BrLinearLoadingIndicator
-	#bufferingSpin  ?: BrCircularLoadingIndicator
+	#bufferIndicator?: BrLinearProgressIndicator
+	#bufferingSpin  ?: BrCircularProgressIndicator
 	#tooltipEl      ?: HTMLSpanElement
 	#seekBackEl     ?: HTMLSpanElement
 	#seekFwdEl      ?: HTMLSpanElement
@@ -675,8 +675,8 @@ export class BrVideo extends BrElement<'div'> {
 		}, [new BrIcon(centerIcon)])
 		this.#centerPlayBtn = centerPlayBtn
 
-		const spinner = new BrCircularLoadingIndicator({
-			size: BrCircularLoadingIndicator.Size.Large,
+		const spinner = new BrCircularProgressIndicator({
+			size: BrCircularProgressIndicator.Size.Large,
 			ariaLabel: 'Buffering',
 		})
 		this.#bufferingSpin = spinner
@@ -719,8 +719,8 @@ export class BrVideo extends BrElement<'div'> {
 		const timelineRow = document.createElement('div')
 		timelineRow.setAttribute('br:row', 'timeline')
 
-		const bufferIndicator = new BrLinearLoadingIndicator({
-			size: BrLinearLoadingIndicator.Size.Medium,
+		const bufferIndicator = new BrLinearProgressIndicator({
+			size: BrLinearProgressIndicator.Size.Medium,
 			min: 0,
 			max: State.computed(() => (
 				this.#durationState.value > 0 ? this.#durationState.value : 100

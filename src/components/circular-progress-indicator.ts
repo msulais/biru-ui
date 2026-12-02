@@ -4,38 +4,39 @@ import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { createDefaultScope } from "./default"
 import { BrElement } from "./element"
-import './linear-loading-indicator.scss'
+import './circular-progress-indicator.scss'
 
-/** Size preset for `BrLinearLoadingIndicator`. */
-export type BrLinearLoadingIndicatorSize =
-	(typeof BrLinearLoadingIndicator.Size)[keyof typeof BrLinearLoadingIndicator.Size]
+/** Size preset for `BrCircularProgressIndicator`. */
+export type BrCircularProgressIndicatorSize =
+	(typeof BrCircularProgressIndicator.Size)[keyof typeof BrCircularProgressIndicator.Size]
 
 /**
- * Configuration options for `BrLinearLoadingIndicator`, supporting
- * indeterminate (`value: undefined`) and determinate (`value`, `buffer`, `min`, `max`)
+ * Configuration options for `BrCircularProgressIndicator`, supporting
+ * indeterminate (`value: undefined`) and determinate (`value`, `min`, `max`)
  * progress modes, `size` presets, and ARIA attributes on `BrElementOptions<'div'>`.
  */
-export type BrLinearLoadingIndicatorOptions = BrElementOptions<'div'> & {
+export type BrCircularProgressIndicatorOptions = BrElementOptions<'div'> & {
 	value          ?: OptionalStateData<number>
-	buffer         ?: OptionalStateData<number>
 	min            ?: OptionalStateData<number>
 	max            ?: OptionalStateData<number>
-	size           ?: OptionalStateData<BrLinearLoadingIndicatorSize>
+	size           ?: OptionalStateData<BrCircularProgressIndicatorSize>
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
 	ariaValueText  ?: OptionalStateData<string>
 }
 
-/** Scoped default options inherited via `BrLinearLoadingIndicator.Default`. */
-export type BrLinearLoadingIndicatorDefaultOptions = Pick<
-	BrLinearLoadingIndicatorOptions,
+/** Scoped default options inherited via `BrCircularProgressIndicator.Default`. */
+export type BrCircularProgressIndicatorDefaultOptions = Pick<
+	BrCircularProgressIndicatorOptions,
 	'style' | 'min' | 'max' | 'size' | 'ariaLabel'
 >
 
-const _linearLoadingDefault = createDefaultScope<BrLinearLoadingIndicatorDefaultOptions>(
-	'br:linear-loading-indicator:default'
+const _circularProgressDefault = createDefaultScope<BrCircularProgressIndicatorDefaultOptions>(
+	'br:circular-progress-indicator:default'
 )
+
+const SVG_NS = 'http://www.w3.org/2000/svg'
 
 function _readOption<T>(v: OptionalStateData<T> | undefined): T | undefined {
 	return v instanceof State ? v.value : v
@@ -66,19 +67,20 @@ function _computeProgress(value: number | undefined, min: number, max: number): 
 }
 
 /**
- * Reactive linear `role="progressbar"` loading indicator supporting indeterminate
- * animation, determinate `value` progress, optional secondary `buffer` bar,
- * and `small`, `medium`, and `large` height presets.
+ * Reactive circular `role="progressbar"` progress indicator supporting both
+ * indeterminate spinning and determinate progress (`value`, `min`, `max`) with
+ * `small`, `medium`, and `large` size presets.
  */
-export class BrLinearLoadingIndicator extends BrElement<'div'> {
+export class BrCircularProgressIndicator extends BrElement<'div'> {
 	#ref            ?: HTMLDivElement
-	#options         : BrLinearLoadingIndicatorOptions
-	#resolvedOptions?: BrLinearLoadingIndicatorOptions
+	#svgEl          ?: SVGSVGElement
+	#options         : BrCircularProgressIndicatorOptions
+	#resolvedOptions?: BrCircularProgressIndicatorOptions
 	#subscribers     : (() => void)[] = []
 
-	/** Creates a linear loading indicator with optional `BrLinearLoadingIndicatorOptions`. */
-	constructor(options: BrLinearLoadingIndicatorOptions = {}) {
-		super('div', options, undefined, _linearLoadingDefault.key)
+	/** Creates a circular progress indicator with optional `BrCircularProgressIndicatorOptions`. */
+	constructor(options: BrCircularProgressIndicatorOptions = {}) {
+		super('div', options, undefined, _circularProgressDefault.key)
 		this.#options = options
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -107,25 +109,9 @@ export class BrLinearLoadingIndicator extends BrElement<'div'> {
 		return _clampValue(raw, this.min, this.max)
 	}
 
-	/** Clamped secondary buffer value in `[min, max]`, or `undefined` when unset. */
-	public get buffer(): number | undefined {
-		const opt = this.#resolvedOptions ?? this.#options
-		const raw = _readOption(opt?.buffer)
-		if (typeof raw !== 'number' || !Number.isFinite(raw)) {
-			return undefined
-		}
-
-		return _clampValue(raw, this.min, this.max)
-	}
-
-	/** Normalized primary progress in `[0, 1]` (`0` while indeterminate). */
+	/** Normalized progress in `[0, 1]` (`0` while indeterminate). */
 	public get progress(): number {
 		return _computeProgress(this.value, this.min, this.max)
-	}
-
-	/** Normalized secondary buffer progress in `[0, 1]` (`0` when unset). */
-	public get bufferProgress(): number {
-		return _computeProgress(this.buffer, this.min, this.max)
 	}
 
 	/** Whether the indicator is currently in indeterminate mode (`value === undefined`). */
@@ -134,34 +120,43 @@ export class BrLinearLoadingIndicator extends BrElement<'div'> {
 	}
 
 	/** Resolved visual size preset (`'small'`, `'medium'`, or `'large'`). */
-	public get size(): BrLinearLoadingIndicatorSize {
+	public get size(): BrCircularProgressIndicatorSize {
 		const opt = this.#resolvedOptions ?? this.#options
 		const raw = _readOption(opt?.size)
-		return isValidEnumValue(raw, BrLinearLoadingIndicator.Size)
+		return isValidEnumValue(raw, BrCircularProgressIndicator.Size)
 			? raw
-			: BrLinearLoadingIndicator.Size.Medium
+			: BrCircularProgressIndicator.Size.Medium
 	}
 
 	#onCreate(ref: HTMLDivElement): void {
-		const opt = _linearLoadingDefault.resolve(this.#options)
+		const opt = _circularProgressDefault.resolve(this.#options)
 		this.#resolvedOptions = opt
 		this.#ref = ref
-		this.#ref.classList.add(BrLinearLoadingIndicator.Classes.LinearLoadingIndicator)
+		this.#ref.classList.add(BrCircularProgressIndicator.Classes.CircularProgressIndicator)
 		if (this.#ref.getAttribute('role') === null) {
 			this.#ref.setAttribute('role', 'progressbar')
 		}
 
-		const bufferBar = document.createElement('span')
-		bufferBar.setAttribute('aria-hidden', 'true')
+		const svg = document.createElementNS(SVG_NS, 'svg')
+		svg.setAttribute('viewBox', '0 0 36 36')
+		svg.setAttribute('aria-hidden', 'true')
 
-		const primaryBar = document.createElement('span')
-		primaryBar.setAttribute('aria-hidden', 'true')
+		const track = document.createElementNS(SVG_NS, 'circle')
+		track.setAttribute('cx', '18')
+		track.setAttribute('cy', '18')
+		track.setAttribute('r', '15')
 
-		this.#ref.replaceChildren(bufferBar, primaryBar)
+		const arc = document.createElementNS(SVG_NS, 'circle')
+		arc.setAttribute('cx', '18')
+		arc.setAttribute('cy', '18')
+		arc.setAttribute('r', '15')
+
+		svg.append(track, arc)
+		this.#svgEl = svg
+		this.#ref.replaceChildren(svg)
 
 		const states = [
 			opt?.value,
-			opt?.buffer,
 			opt?.min,
 			opt?.max,
 			opt?.size,
@@ -186,38 +181,26 @@ export class BrLinearLoadingIndicator extends BrElement<'div'> {
 		}
 
 		const opt = this.#resolvedOptions ?? this.#options
-		ref.setAttribute(BrLinearLoadingIndicator.Attributes.Size, this.size)
+		ref.setAttribute(BrCircularProgressIndicator.Attributes.Size, this.size)
 
-		const min = this.min
-		const max = this.max
 		const val = this.value
-		const bufProgress = _computeProgress(this.buffer, min, max)
-
-		if (this.buffer === undefined) {
-			ref.style.removeProperty(BrLinearLoadingIndicator.CSSVars.Buffer)
-		}
-		else {
-			ref.style.setProperty(
-				BrLinearLoadingIndicator.CSSVars.Buffer,
-				String(bufProgress)
-			)
-		}
-
 		if (val === undefined) {
-			ref.setAttribute(BrLinearLoadingIndicator.Attributes.Indeterminate, '')
+			ref.setAttribute(BrCircularProgressIndicator.Attributes.Indeterminate, '')
 			ref.removeAttribute('aria-valuemin')
 			ref.removeAttribute('aria-valuemax')
 			ref.removeAttribute('aria-valuenow')
-			ref.style.removeProperty(BrLinearLoadingIndicator.CSSVars.Progress)
+			ref.style.removeProperty(BrCircularProgressIndicator.CSSVars.Progress)
 		}
 		else {
+			const min = this.min
+			const max = this.max
 			const progress = _computeProgress(val, min, max)
-			ref.removeAttribute(BrLinearLoadingIndicator.Attributes.Indeterminate)
+			ref.removeAttribute(BrCircularProgressIndicator.Attributes.Indeterminate)
 			ref.setAttribute('aria-valuemin', String(min))
 			ref.setAttribute('aria-valuemax', String(max))
 			ref.setAttribute('aria-valuenow', String(val))
 			ref.style.setProperty(
-				BrLinearLoadingIndicator.CSSVars.Progress,
+				BrCircularProgressIndicator.CSSVars.Progress,
 				String(progress)
 			)
 		}
@@ -251,31 +234,33 @@ export class BrLinearLoadingIndicator extends BrElement<'div'> {
 	}
 
 	#onRemove(): void {
+		this.#svgEl?.remove()
+		this.#svgEl = undefined
 		this.#ref = undefined
 		this.#resolvedOptions = undefined
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 	}
 
-	/** Scoped default provider propagating `BrLinearLoadingIndicatorDefaultOptions`. */
-	static Default = _linearLoadingDefault.Default
+	/** Scoped default provider propagating `BrCircularProgressIndicatorDefaultOptions`. */
+	static Default = _circularProgressDefault.Default
 
-	/** CSS class names applied by `BrLinearLoadingIndicator`. */
+	/** CSS class names applied by `BrCircularProgressIndicator`. */
 	static Classes = {
-		LinearLoadingIndicator: 'br:linear-loading-indicator',
+		CircularProgressIndicator: 'br:circular-progress-indicator',
 	} as const
 
-	/** Custom `br:*` attributes written by `BrLinearLoadingIndicator`. */
+	/** Custom `br:*` attributes written by `BrCircularProgressIndicator`. */
 	static Attributes = {
 		Size         : 'br:size',
 		Indeterminate: 'br:indeterminate',
 	} as const
 
-	/** CSS custom property names controlled by `BrLinearLoadingIndicator`. */
+	/** CSS custom property names controlled by `BrCircularProgressIndicator`. */
 	static CSSVars = {
-		Progress: '--br-linear-loading-progress',
-		Buffer  : '--br-linear-loading-buffer',
-		Height  : '--br-linear-loading-height',
+		Progress : '--br-circular-progress',
+		Size     : '--br-circular-progress-size',
+		Thickness: '--br-circular-progress-thickness',
 	} as const
 
 	/** Size presets for `size` and `br:size`. */

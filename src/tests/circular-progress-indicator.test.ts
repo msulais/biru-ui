@@ -1,27 +1,28 @@
+import { compile } from "sass"
 import { beforeEach, describe, expect, it } from "vitest"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
-import { BrCircularLoadingIndicator } from "../components/circular-loading-indicator"
+import { BrCircularProgressIndicator } from "../components/circular-progress-indicator"
 
-describe("BrCircularLoadingIndicator", () => {
+describe("BrCircularProgressIndicator", () => {
 	beforeEach(() => {
 		document.body.replaceChildren()
 	})
 
 	it("exports static constants", () => {
-		expect(BrCircularLoadingIndicator.Classes.CircularLoadingIndicator).toBe(
-			"br:circular-loading-indicator"
+		expect(BrCircularProgressIndicator.Classes.CircularProgressIndicator).toBe(
+			"br:circular-progress-indicator"
 		)
-		expect(BrCircularLoadingIndicator.Attributes).toEqual({
+		expect(BrCircularProgressIndicator.Attributes).toEqual({
 			Size: "br:size",
 			Indeterminate: "br:indeterminate",
 		})
-		expect(BrCircularLoadingIndicator.CSSVars).toEqual({
-			Progress: "--br-circular-loading-progress",
-			Size: "--br-circular-loading-size",
-			Thickness: "--br-circular-loading-thickness",
+		expect(BrCircularProgressIndicator.CSSVars).toEqual({
+			Progress: "--br-circular-progress",
+			Size: "--br-circular-progress-size",
+			Thickness: "--br-circular-progress-thickness",
 		})
-		expect(BrCircularLoadingIndicator.Size).toEqual({
+		expect(BrCircularProgressIndicator.Size).toEqual({
 			Small: "small",
 			Medium: "medium",
 			Large: "large",
@@ -29,11 +30,11 @@ describe("BrCircularLoadingIndicator", () => {
 	})
 
 	it("renders indeterminate progressbar with SVG circles by default", () => {
-		const indicator = new BrCircularLoadingIndicator()
+		const indicator = new BrCircularProgressIndicator()
 		const el = indicator.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("DIV")
-		expect(el.classList.contains("br:circular-loading-indicator")).toBe(true)
+		expect(el.classList.contains("br:circular-progress-indicator")).toBe(true)
 		expect(el.getAttribute("role")).toBe("progressbar")
 		expect(el.getAttribute("aria-label")).toBe("Loading")
 		expect(el.getAttribute("br:size")).toBe("medium")
@@ -56,11 +57,11 @@ describe("BrCircularLoadingIndicator", () => {
 		const min = new State(10)
 		const max = new State(50)
 		const size = new State<"small" | "medium" | "large">(
-			BrCircularLoadingIndicator.Size.Small
+			BrCircularProgressIndicator.Size.Small
 		)
 		const valueText = new State<string | undefined>(undefined)
 
-		const indicator = new BrCircularLoadingIndicator({
+		const indicator = new BrCircularProgressIndicator({
 			value,
 			min,
 			max,
@@ -82,7 +83,7 @@ describe("BrCircularLoadingIndicator", () => {
 		expect(el.getAttribute("aria-valuemin")).toBe("10")
 		expect(el.getAttribute("aria-valuemax")).toBe("50")
 		expect(el.getAttribute("aria-valuenow")).toBe("30")
-		expect(el.style.getPropertyValue("--br-circular-loading-progress")).toBe("0.5")
+		expect(el.style.getPropertyValue("--br-circular-progress")).toBe("0.5")
 
 		// Clamping outside [min, max]
 		value.set(999)
@@ -93,7 +94,7 @@ describe("BrCircularLoadingIndicator", () => {
 		valueText.set("100%")
 		expect(el.getAttribute("aria-valuetext")).toBe("100%")
 
-		size.set(BrCircularLoadingIndicator.Size.Large)
+		size.set(BrCircularProgressIndicator.Size.Large)
 		expect(el.getAttribute("br:size")).toBe("large")
 
 		// Return to indeterminate
@@ -101,15 +102,15 @@ describe("BrCircularLoadingIndicator", () => {
 		expect(indicator.isIndeterminate).toBe(true)
 		expect(el.getAttribute("br:indeterminate")).toBe("")
 		expect(el.getAttribute("aria-valuenow")).toBeNull()
-		expect(el.style.getPropertyValue("--br-circular-loading-progress")).toBe("")
+		expect(el.style.getPropertyValue("--br-circular-progress")).toBe("")
 
 		indicator.remove()
 	})
 
-	it("supports BrCircularLoadingIndicator.Default and clean remove/reopen", () => {
-		const indicator = new BrCircularLoadingIndicator({ value: 25 })
-		const scope = new BrCircularLoadingIndicator.Default({
-			size: BrCircularLoadingIndicator.Size.Large,
+	it("supports BrCircularProgressIndicator.Default and clean remove/reopen", () => {
+		const indicator = new BrCircularProgressIndicator({ value: 25 })
+		const scope = new BrCircularProgressIndicator.Default({
+			size: BrCircularProgressIndicator.Size.Large,
 			min: 0,
 			max: 50,
 			ariaLabel: "Downloading",
@@ -129,7 +130,40 @@ describe("BrCircularLoadingIndicator", () => {
 
 		const reopened = indicator.element() as unknown as MockElement
 		expect(reopened).not.toBe(el)
-		expect(reopened.classList.contains("br:circular-loading-indicator")).toBe(true)
+		expect(reopened.classList.contains("br:circular-progress-indicator")).toBe(true)
 		indicator.remove()
+	})
+
+	it("loops indeterminate rotation and dash keyframes seamlessly without stutter", () => {
+		const scssUrl = new URL(
+			"../components/circular-progress-indicator.scss",
+			import.meta.url
+		)
+		const scssPath = decodeURIComponent(scssUrl.pathname).replace(
+			/^\/([A-Za-z]:)/,
+			"$1"
+		)
+		const { css } = compile(scssPath)
+
+		const rotateKeyframes = css.match(
+			/@keyframes br-circular-progress-rotate\s*\{[\s\S]*?\n\}/
+		)?.[0]
+		expect(rotateKeyframes).toBeDefined()
+		expect(rotateKeyframes).toContain("rotate(-90deg)")
+		expect(rotateKeyframes).toContain("rotate(270deg)")
+		expect(rotateKeyframes).not.toContain("rotate(360deg)")
+
+		const dashKeyframes = css.match(
+			/@keyframes br-circular-progress-dash\s*\{[\s\S]*?\n\}/
+		)?.[0]
+		expect(dashKeyframes).toBeDefined()
+		expect(dashKeyframes).toContain("stroke-dasharray: 1 93.2478;")
+		expect(dashKeyframes).toContain("stroke-dasharray: 70 24.2478;")
+		expect(dashKeyframes).toContain("stroke-dashoffset: -24.2478;")
+		expect(dashKeyframes).toContain("stroke-dashoffset: -94.2478;")
+
+		expect(css).toContain("br-circular-progress-rotate 2s linear infinite")
+		expect(css).toContain("br-circular-progress-dash 1.5s ease-in-out infinite")
+		expect(css).not.toContain("var(--g-transition-spring)")
 	})
 })

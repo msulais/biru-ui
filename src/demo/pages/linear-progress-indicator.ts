@@ -1,26 +1,26 @@
 import type { DemoPage } from '../types'
-import type { BrLinearLoadingIndicatorSize } from '../../components/linear-loading-indicator'
+import type { BrLinearProgressIndicatorSize } from '../../components/linear-progress-indicator'
 import { Stream } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrElement } from '../../components/element'
-import { BrLinearLoadingIndicator } from '../../components/linear-loading-indicator'
+import { BrLinearProgressIndicator } from '../../components/linear-progress-indicator'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSlider } from '../../components/slider'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground } from '../helpers'
 
-const SIZE_OPTIONS: { label: string, value: BrLinearLoadingIndicatorSize }[] = [
-	{ label: 'Small', value: BrLinearLoadingIndicator.Size.Small },
-	{ label: 'Medium', value: BrLinearLoadingIndicator.Size.Medium },
-	{ label: 'Large', value: BrLinearLoadingIndicator.Size.Large },
+const SIZE_OPTIONS: { label: string, value: BrLinearProgressIndicatorSize }[] = [
+	{ label: 'Small', value: BrLinearProgressIndicator.Size.Small },
+	{ label: 'Medium', value: BrLinearProgressIndicator.Size.Medium },
+	{ label: 'Large', value: BrLinearProgressIndicator.Size.Large },
 ]
 
-/** Demo page definition for `BrLinearLoadingIndicator`. */
-export const linearLoadingIndicatorPage: DemoPage = {
-	id: 'linear-loading-indicator',
+/** Demo page definition for `BrLinearProgressIndicator`. */
+export const linearProgressIndicatorPage: DemoPage = {
+	id: 'linear-progress-indicator',
 	category: 'Feedback',
-	title: 'Linear Loading',
-	subtitle: 'BrLinearLoadingIndicator',
+	title: 'Linear Progress',
+	subtitle: 'BrLinearProgressIndicator',
 	icon: Stream,
 	keywords: [
 		'linear',
@@ -34,31 +34,31 @@ export const linearLoadingIndicatorPage: DemoPage = {
 	description: 'Horizontal progressbar supporting indeterminate sliding animation, '
 		+ 'determinate progress, optional secondary buffer bar, and size presets.',
 	api: {
-		importFrom: './components/linear-loading-indicator',
+		importFrom: './components/linear-progress-indicator',
 		exports: [
-			'BrLinearLoadingIndicator',
-			'type BrLinearLoadingIndicatorOptions',
-			'type BrLinearLoadingIndicatorSize',
-			'type BrLinearLoadingIndicatorDefaultOptions',
+			'BrLinearProgressIndicator',
+			'type BrLinearProgressIndicatorOptions',
+			'type BrLinearProgressIndicatorSize',
+			'type BrLinearProgressIndicatorDefaultOptions',
 		],
-		signatures: ['new BrLinearLoadingIndicator(options?: BrLinearLoadingIndicatorOptions)'],
+		signatures: ['new BrLinearProgressIndicator(options?: BrLinearProgressIndicatorOptions)'],
 		extends: "BrElement<'div'>",
 		extendsPageId: 'element',
 		domElement: '<div role="progressbar">',
-		rootClass: 'br:linear-loading-indicator',
-		stylesheet: 'src/components/linear-loading-indicator.scss',
+		rootClass: 'br:linear-progress-indicator',
+		stylesheet: 'src/components/linear-progress-indicator.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrLinearLoadingIndicator } from './components/linear-loading-indicator'",
+		"import { BrLinearProgressIndicator } from './components/linear-progress-indicator'",
 		'',
 		'const progress = new State<number | undefined>(40)',
 		'const buffer = new State(75)',
 		'',
-		'const bar = new BrLinearLoadingIndicator({',
+		'const bar = new BrLinearProgressIndicator({',
 		'\tvalue: progress,',
 		'\tbuffer,',
-		'\tsize: BrLinearLoadingIndicator.Size.Medium,',
+		'\tsize: BrLinearProgressIndicator.Size.Medium,',
 		"\tariaLabel: 'Download progress',",
 		'})',
 		'',
@@ -68,9 +68,9 @@ export const linearLoadingIndicatorPage: DemoPage = {
 		{
 			title: 'Primary Progress & Secondary Buffer',
 			paragraphs: [
-				'`BrLinearLoadingIndicator` renders two internal bars: an optional secondary '
-					+ '`buffer` track (`--br-linear-loading-buffer`) behind the primary progress '
-					+ 'bar (`--br-linear-loading-progress`). Setting `value` to `undefined` '
+				'`BrLinearProgressIndicator` renders two internal bars: an optional secondary '
+					+ '`buffer` track (`--br-linear-progress-buffer`) behind the primary progress '
+					+ 'bar (`--br-linear-progress`). Setting `value` to `undefined` '
 					+ 'switches the primary bar to an indeterminate sweep while keeping `buffer` visible.',
 			],
 		},
@@ -96,7 +96,7 @@ export const linearLoadingIndicatorPage: DemoPage = {
 		},
 		{
 			name: 'size',
-			type: 'OptionalStateData<BrLinearLoadingIndicatorSize>',
+			type: 'OptionalStateData<BrLinearProgressIndicatorSize>',
 			defaultValue: "'medium'",
 			description: "Height preset ('small', 'medium', or 'large').",
 		},
@@ -111,37 +111,37 @@ export const linearLoadingIndicatorPage: DemoPage = {
 		{ name: 'value / buffer', signature: 'indicator.value', returns: 'number | undefined', description: 'Clamped primary and secondary buffer values.' },
 		{ name: 'progress / bufferProgress', signature: 'indicator.progress', returns: 'number', description: 'Normalized progress ratios in [0, 1].' },
 		{ name: 'isIndeterminate', signature: 'indicator.isIndeterminate', returns: 'boolean', description: 'Whether indeterminate mode is active.' },
-		{ name: 'size', signature: 'indicator.size', returns: 'BrLinearLoadingIndicatorSize', description: 'Resolved visual height preset.' },
+		{ name: 'size', signature: 'indicator.size', returns: 'BrLinearProgressIndicatorSize', description: 'Resolved visual height preset.' },
 	],
 	constants: [
 		{
-			name: 'BrLinearLoadingIndicator.Classes & Attributes',
+			name: 'BrLinearProgressIndicator.Classes & Attributes',
 			entries: [
-				{ key: 'Classes.LinearLoadingIndicator', value: "'br:linear-loading-indicator'" },
+				{ key: 'Classes.LinearProgressIndicator', value: "'br:linear-progress-indicator'" },
 				{ key: 'Attributes.Size', value: "'br:size'" },
 				{ key: 'Attributes.Indeterminate', value: "'br:indeterminate'" },
 			],
 		},
 		{
-			name: 'BrLinearLoadingIndicator.Size',
+			name: 'BrLinearProgressIndicator.Size',
 			entries: [
 				{ key: 'Small / Medium / Large', value: "'small' | 'medium' | 'large'" },
 			],
 		},
 	],
-	related: ['circular-loading-indicator', 'video', 'slider', 'default'],
+	related: ['circular-progress-indicator', 'video', 'slider', 'default'],
 	render: () => {
 		const indeterminate = new State(false)
 		const numericValue = new State(45)
 		const bufferValue = new State(75)
-		const size = new State<BrLinearLoadingIndicatorSize>(
-			BrLinearLoadingIndicator.Size.Medium
+		const size = new State<BrLinearProgressIndicatorSize>(
+			BrLinearProgressIndicator.Size.Medium
 		)
 		const effectiveValue = State.computed<number | undefined>(() => (
 			indeterminate.value ? undefined : numericValue.value
 		))
 
-		const indicator = new BrLinearLoadingIndicator({
+		const indicator = new BrLinearProgressIndicator({
 			value: effectiveValue,
 			buffer: bufferValue,
 			size,
@@ -151,7 +151,7 @@ export const linearLoadingIndicatorPage: DemoPage = {
 		})
 
 		const sizeRadios = SIZE_OPTIONS.map(opt => {
-			const checked = new State(opt.value === BrLinearLoadingIndicator.Size.Medium)
+			const checked = new State(opt.value === BrLinearProgressIndicator.Size.Medium)
 			checked.subscribe(v => v && size.set(opt.value))
 			return new BrRadioButton({
 				name: 'demo-linear-size',

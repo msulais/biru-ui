@@ -1,27 +1,28 @@
+import { compile } from "sass"
 import { beforeEach, describe, expect, it } from "vitest"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
-import { BrLinearLoadingIndicator } from "../components/linear-loading-indicator"
+import { BrLinearProgressIndicator } from "../components/linear-progress-indicator"
 
-describe("BrLinearLoadingIndicator", () => {
+describe("BrLinearProgressIndicator", () => {
 	beforeEach(() => {
 		document.body.replaceChildren()
 	})
 
 	it("exports static constants", () => {
-		expect(BrLinearLoadingIndicator.Classes.LinearLoadingIndicator).toBe(
-			"br:linear-loading-indicator"
+		expect(BrLinearProgressIndicator.Classes.LinearProgressIndicator).toBe(
+			"br:linear-progress-indicator"
 		)
-		expect(BrLinearLoadingIndicator.Attributes).toEqual({
+		expect(BrLinearProgressIndicator.Attributes).toEqual({
 			Size: "br:size",
 			Indeterminate: "br:indeterminate",
 		})
-		expect(BrLinearLoadingIndicator.CSSVars).toEqual({
-			Progress: "--br-linear-loading-progress",
-			Buffer: "--br-linear-loading-buffer",
-			Height: "--br-linear-loading-height",
+		expect(BrLinearProgressIndicator.CSSVars).toEqual({
+			Progress: "--br-linear-progress",
+			Buffer: "--br-linear-progress-buffer",
+			Height: "--br-linear-progress-height",
 		})
-		expect(BrLinearLoadingIndicator.Size).toEqual({
+		expect(BrLinearProgressIndicator.Size).toEqual({
 			Small: "small",
 			Medium: "medium",
 			Large: "large",
@@ -29,11 +30,11 @@ describe("BrLinearLoadingIndicator", () => {
 	})
 
 	it("renders indeterminate linear progressbar with buffer and primary bars", () => {
-		const indicator = new BrLinearLoadingIndicator()
+		const indicator = new BrLinearProgressIndicator()
 		const el = indicator.element() as unknown as MockElement
 
 		expect(el.tagName).toBe("DIV")
-		expect(el.classList.contains("br:linear-loading-indicator")).toBe(true)
+		expect(el.classList.contains("br:linear-progress-indicator")).toBe(true)
 		expect(el.getAttribute("role")).toBe("progressbar")
 		expect(el.getAttribute("aria-label")).toBe("Loading")
 		expect(el.getAttribute("br:size")).toBe("medium")
@@ -52,10 +53,10 @@ describe("BrLinearLoadingIndicator", () => {
 		const min = new State(0)
 		const max = new State(100)
 		const size = new State<"small" | "medium" | "large">(
-			BrLinearLoadingIndicator.Size.Small
+			BrLinearProgressIndicator.Size.Small
 		)
 
-		const indicator = new BrLinearLoadingIndicator({
+		const indicator = new BrLinearProgressIndicator({
 			value,
 			buffer,
 			min,
@@ -68,8 +69,8 @@ describe("BrLinearLoadingIndicator", () => {
 		expect(el.getAttribute("br:size")).toBe("small")
 		expect(el.getAttribute("br:indeterminate")).toBeNull()
 		expect(el.getAttribute("aria-valuenow")).toBe("25")
-		expect(el.style.getPropertyValue("--br-linear-loading-progress")).toBe("0.25")
-		expect(el.style.getPropertyValue("--br-linear-loading-buffer")).toBe("0.75")
+		expect(el.style.getPropertyValue("--br-linear-progress")).toBe("0.25")
+		expect(el.style.getPropertyValue("--br-linear-progress-buffer")).toBe("0.75")
 		expect(indicator.progress).toBe(0.25)
 		expect(indicator.bufferProgress).toBe(0.75)
 
@@ -79,26 +80,26 @@ describe("BrLinearLoadingIndicator", () => {
 		expect(indicator.buffer).toBe(50)
 		expect(indicator.bufferProgress).toBe(1)
 
-		size.set(BrLinearLoadingIndicator.Size.Large)
+		size.set(BrLinearProgressIndicator.Size.Large)
 		expect(el.getAttribute("br:size")).toBe("large")
 
 		value.set(undefined)
 		expect(indicator.isIndeterminate).toBe(true)
 		expect(el.getAttribute("br:indeterminate")).toBe("")
 		expect(el.getAttribute("aria-valuenow")).toBeNull()
-		expect(el.style.getPropertyValue("--br-linear-loading-progress")).toBe("")
-		expect(el.style.getPropertyValue("--br-linear-loading-buffer")).toBe("1")
+		expect(el.style.getPropertyValue("--br-linear-progress")).toBe("")
+		expect(el.style.getPropertyValue("--br-linear-progress-buffer")).toBe("1")
 
 		buffer.set(undefined)
-		expect(el.style.getPropertyValue("--br-linear-loading-buffer")).toBe("")
+		expect(el.style.getPropertyValue("--br-linear-progress-buffer")).toBe("")
 
 		indicator.remove()
 	})
 
-	it("supports BrLinearLoadingIndicator.Default and clean remove/reopen", () => {
-		const indicator = new BrLinearLoadingIndicator({ value: 40 })
-		const scope = new BrLinearLoadingIndicator.Default({
-			size: BrLinearLoadingIndicator.Size.Small,
+	it("supports BrLinearProgressIndicator.Default and clean remove/reopen", () => {
+		const indicator = new BrLinearProgressIndicator({ value: 40 })
+		const scope = new BrLinearProgressIndicator.Default({
+			size: BrLinearProgressIndicator.Size.Small,
 			min: 0,
 			max: 80,
 		}, {}, [indicator])
@@ -117,5 +118,34 @@ describe("BrLinearLoadingIndicator", () => {
 		const reopened = indicator.element() as unknown as MockElement
 		expect(reopened).not.toBe(el)
 		indicator.remove()
+	})
+
+	it("uses ease-in-out timing for determinate transitions and indeterminate sweep", () => {
+		const scssUrl = new URL(
+			"../components/linear-progress-indicator.scss",
+			import.meta.url
+		)
+		const scssPath = decodeURIComponent(scssUrl.pathname).replace(
+			/^\/([A-Za-z]:)/,
+			"$1"
+		)
+		const { css } = compile(scssPath)
+
+		expect(css).toContain("transition-timing-function: ease-in-out;")
+		expect(css).not.toContain("var(--g-transition-spring)")
+		expect(css).toContain(
+			"br-linear-progress-indeterminate-translate 1.4s ease-in-out infinite"
+		)
+		expect(css).toContain(
+			"br-linear-progress-indeterminate-scale 1.4s ease-in-out infinite"
+		)
+
+		const translateKeyframes = css.match(
+			/@keyframes br-linear-progress-indeterminate-translate\s*\{[\s\S]*?\n\}/
+		)?.[0]
+		expect(translateKeyframes).toBeDefined()
+		expect(translateKeyframes).toContain("0%")
+		expect(translateKeyframes).toContain("100%")
+		expect(translateKeyframes).not.toContain("50%")
 	})
 })

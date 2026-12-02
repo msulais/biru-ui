@@ -183,7 +183,7 @@ const toolbar = new BrButton.Default({
 - **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
 - **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
 - **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
-- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrCircularLoadingIndicator.Default`, `BrLinearLoadingIndicator.Default`, `BrPopover.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, and `BrVideo.Default`.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrPopover.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, and `BrVideo.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
 ## `BrIf<T>` (`src/components/if.ts`)
@@ -1255,23 +1255,23 @@ const combo = new BrComboBox({
 - **`BrComboBoxItem.Classes`**: `Button` (`'br:button'`)
 - **`BrComboBoxItem.Attributes`**: `Active` (`'br:active'`), `Size` (`'br:size'`)
 
-## `BrCircularLoadingIndicator` (`src/components/circular-loading-indicator.ts`)
+## `BrCircularProgressIndicator` (`src/components/circular-progress-indicator.ts`)
 
 ```ts
-new BrCircularLoadingIndicator(options?: BrCircularLoadingIndicatorOptions)
+new BrCircularProgressIndicator(options?: BrCircularProgressIndicatorOptions)
 ```
 
-Extends `BrElement<'div'>` to render a reactive circular `role="progressbar"` loading indicator (`<div class="br:circular-loading-indicator">`) using inline SVG track and progress circles (`src/components/circular-loading-indicator.scss`). Supports both indeterminate spinning (when `value` is `undefined`, writing `br:indeterminate` and omitting `aria-valuenow`) and clamped determinate progress in `[min, max]`.
+Extends `BrElement<'div'>` to render a reactive circular `role="progressbar"` progress indicator (`<div class="br:circular-progress-indicator">`) using inline SVG track and progress circles (`src/components/circular-progress-indicator.scss`). Supports both indeterminate spinning (when `value` is `undefined`, writing `br:indeterminate` and omitting `aria-valuenow`) and clamped determinate progress in `[min, max]`.
 
 ```ts
-import { BrCircularLoadingIndicator } from '../components/circular-loading-indicator'
+import { BrCircularProgressIndicator } from '../components/circular-progress-indicator'
 import { State } from '../utils/state'
 
 const progress = new State<number | undefined>(undefined)
 
-const spinner = new BrCircularLoadingIndicator({
+const spinner = new BrCircularProgressIndicator({
 	value: progress,
-	size: BrCircularLoadingIndicator.Size.Medium,
+	size: BrCircularProgressIndicator.Size.Medium,
 	ariaLabel: 'Uploading media',
 })
 
@@ -1283,41 +1283,41 @@ progress.set(64)
 
 - `.min` / `.max` / `.value` / `.progress` / `.isIndeterminate` / `.size` — Current numeric bounds, clamped `value`, normalized `progress` (`[0, 1]`), indeterminate state, and active size preset.
 
-### `BrCircularLoadingIndicatorOptions`
+### `BrCircularProgressIndicatorOptions`
 
 Extends `BrElementOptions<'div'>`:
 - `value?: OptionalStateData<number>` — Determinate progress value (`undefined` renders indeterminate).
 - `min?: OptionalStateData<number>` / `max?: OptionalStateData<number>` — Numeric bounds (`0` and `100` defaults).
-- `size?: OptionalStateData<BrCircularLoadingIndicatorSize>` — `'small' | 'medium' | 'large'` (`'medium'` default).
+- `size?: OptionalStateData<BrCircularProgressIndicatorSize>` — `'small' | 'medium' | 'large'` (`'medium'` default).
 - `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` / `ariaValueText?: OptionalStateData<string>` — Accessible progressbar labels (`ariaLabel` defaults to `'Loading'` when no label attributes are given).
 
 ### Static Constants
 
-- **`BrCircularLoadingIndicator.Default`** — Scoped `.Default` provider (`'style' | 'min' | 'max' | 'size' | 'ariaLabel'`).
-- **`BrCircularLoadingIndicator.Classes`**: `CircularLoadingIndicator` (`'br:circular-loading-indicator'`)
-- **`BrCircularLoadingIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`)
-- **`BrCircularLoadingIndicator.CSSVars`**: `Progress` (`'--br-circular-loading-progress'`), `Size` (`'--br-circular-loading-size'`), `Thickness` (`'--br-circular-loading-thickness'`)
-- **`BrCircularLoadingIndicator.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
+- **`BrCircularProgressIndicator.Default`** — Scoped `.Default` provider (`'style' | 'min' | 'max' | 'size' | 'ariaLabel'`).
+- **`BrCircularProgressIndicator.Classes`**: `CircularProgressIndicator` (`'br:circular-progress-indicator'`)
+- **`BrCircularProgressIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`)
+- **`BrCircularProgressIndicator.CSSVars`**: `Progress` (`'--br-circular-progress'`), `Size` (`'--br-circular-progress-size'`), `Thickness` (`'--br-circular-progress-thickness'`)
+- **`BrCircularProgressIndicator.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
 
-## `BrLinearLoadingIndicator` (`src/components/linear-loading-indicator.ts`)
+## `BrLinearProgressIndicator` (`src/components/linear-progress-indicator.ts`)
 
 ```ts
-new BrLinearLoadingIndicator(options?: BrLinearLoadingIndicatorOptions)
+new BrLinearProgressIndicator(options?: BrLinearProgressIndicatorOptions)
 ```
 
-Extends `BrElement<'div'>` to render a horizontal `role="progressbar"` loading track (`<div class="br:linear-loading-indicator">`) with nested secondary buffer and primary indicator bars (`src/components/linear-loading-indicator.scss`). Supports indeterminate dual-bar animation (when `value` is `undefined`), determinate `value` progress, and optional `buffer` progress in `[min, max]`.
+Extends `BrElement<'div'>` to render a horizontal `role="progressbar"` progress track (`<div class="br:linear-progress-indicator">`) with nested secondary buffer and primary indicator bars (`src/components/linear-progress-indicator.scss`). Supports indeterminate dual-bar animation (when `value` is `undefined`), determinate `value` progress, and optional `buffer` progress in `[min, max]`, using `ease-in-out` timing for both determinate progress/buffer transitions and the indeterminate sweep.
 
 ```ts
-import { BrLinearLoadingIndicator } from '../components/linear-loading-indicator'
+import { BrLinearProgressIndicator } from '../components/linear-progress-indicator'
 import { State } from '../utils/state'
 
 const value = new State(35)
 const buffer = new State(70)
 
-const bar = new BrLinearLoadingIndicator({
+const bar = new BrLinearProgressIndicator({
 	value,
 	buffer,
-	size: BrLinearLoadingIndicator.Size.Small,
+	size: BrLinearProgressIndicator.Size.Small,
 	ariaLabel: 'Stream buffering',
 })
 
@@ -1328,21 +1328,21 @@ document.body.append(bar.element())
 
 - `.min` / `.max` / `.value` / `.buffer` / `.progress` / `.bufferProgress` / `.isIndeterminate` / `.size` — Current bounds, clamped `value`/`buffer`, normalized `[0, 1]` ratios, indeterminate state, and size preset.
 
-### `BrLinearLoadingIndicatorOptions`
+### `BrLinearProgressIndicatorOptions`
 
 Extends `BrElementOptions<'div'>`:
 - `value?: OptionalStateData<number>` / `buffer?: OptionalStateData<number>` — Primary determinate value (`undefined` for indeterminate) and secondary buffered value.
 - `min?: OptionalStateData<number>` / `max?: OptionalStateData<number>` — Numeric bounds (`0` and `100` defaults).
-- `size?: OptionalStateData<BrLinearLoadingIndicatorSize>` — `'small' | 'medium' | 'large'` (`'medium'` default).
+- `size?: OptionalStateData<BrLinearProgressIndicatorSize>` — `'small' | 'medium' | 'large'` (`'medium'` default).
 - `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` / `ariaValueText?: OptionalStateData<string>` — Accessible progressbar labels (`ariaLabel` defaults to `'Loading'`).
 
 ### Static Constants
 
-- **`BrLinearLoadingIndicator.Default`** — Scoped `.Default` provider (`'style' | 'min' | 'max' | 'size' | 'ariaLabel'`).
-- **`BrLinearLoadingIndicator.Classes`**: `LinearLoadingIndicator` (`'br:linear-loading-indicator'`)
-- **`BrLinearLoadingIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`)
-- **`BrLinearLoadingIndicator.CSSVars`**: `Progress` (`'--br-linear-loading-progress'`), `Buffer` (`'--br-linear-loading-buffer'`), `Height` (`'--br-linear-loading-height'`)
-- **`BrLinearLoadingIndicator.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
+- **`BrLinearProgressIndicator.Default`** — Scoped `.Default` provider (`'style' | 'min' | 'max' | 'size' | 'ariaLabel'`).
+- **`BrLinearProgressIndicator.Classes`**: `LinearProgressIndicator` (`'br:linear-progress-indicator'`)
+- **`BrLinearProgressIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`)
+- **`BrLinearProgressIndicator.CSSVars`**: `Progress` (`'--br-linear-progress'`), `Buffer` (`'--br-linear-progress-buffer'`), `Height` (`'--br-linear-progress-height'`)
+- **`BrLinearProgressIndicator.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
 
 ## `BrMenu`, `BrSubMenu`, and Menu Items (`src/components/menu.ts`)
 
@@ -1404,7 +1404,7 @@ await BrMenu.open(menu, { anchor: triggerButton })
 new BrVideo(options?: BrVideoOptions)
 ```
 
-Extends `BrElement<'div'>` to render a custom-controlled HTML5 video player (`<div class="br:video" role="region" tabindex="0">`) wrapping `<video>`, an optional `overlay` slot (`[br:slot="overlay"]`), a canvas interaction stage (`[br:layer="stage"]` with center play/replay badge, buffering `BrCircularLoadingIndicator`, error retry view, and touchscreen double-tap seek feedback pills), a floating HUD control bar (`[br:layer="controls"]` with buffered/buffering `BrLinearLoadingIndicator`, hover timestamp tooltip, `BrSlider` scrubber, Play/Pause/Replay, Mute + hover-expanding volume `BrSlider`, clickable remaining-time toggle, Captions, themed Settings `BrMenu` with nested `BrSubMenu` quality/playback-speed radio groups, Picture-in-Picture, and Fullscreen), and scoped `BrVideo.Default` support. Internal controls are mounted inside `withoutDefaults()` so outer `.Default` providers do not alter player chrome, while the settings menu follows the active page light/dark theme. Styles are loaded from `src/components/video.scss`.
+Extends `BrElement<'div'>` to render a custom-controlled HTML5 video player (`<div class="br:video" role="region" tabindex="0">`) wrapping `<video>`, an optional `overlay` slot (`[br:slot="overlay"]`), a canvas interaction stage (`[br:layer="stage"]` with center play/replay badge, buffering `BrCircularProgressIndicator`, error retry view, and touchscreen double-tap seek feedback pills), a floating HUD control bar (`[br:layer="controls"]` with buffered/buffering `BrLinearProgressIndicator`, hover timestamp tooltip, `BrSlider` scrubber, Play/Pause/Replay, Mute + hover-expanding volume `BrSlider`, clickable remaining-time toggle, Captions, themed Settings `BrMenu` with nested `BrSubMenu` quality/playback-speed radio groups, Picture-in-Picture, and Fullscreen), and scoped `BrVideo.Default` support. Internal controls are mounted inside `withoutDefaults()` so outer `.Default` providers do not alter player chrome, while the settings menu follows the active page light/dark theme. Styles are loaded from `src/components/video.scss`.
 
 ```ts
 import { BrVideo } from '../components/video'

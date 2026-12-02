@@ -2,7 +2,7 @@ import type { BrRouter } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
 import { buttonPage } from './button'
 import { checkboxPage } from './checkbox'
-import { circularLoadingIndicatorPage } from './circular-loading-indicator'
+import { circularProgressIndicatorPage } from './circular-progress-indicator'
 import { comboboxPage } from './combobox'
 import { componentPage } from './component'
 import { defaultPage } from './default'
@@ -16,7 +16,7 @@ import { headingPage } from './heading'
 import { iconPage } from './icon'
 import { ifPage } from './if'
 import { inputPage } from './input'
-import { linearLoadingIndicatorPage } from './linear-loading-indicator'
+import { linearProgressIndicatorPage } from './linear-progress-indicator'
 import { linkButtonPage } from './link-button'
 import { linkPage } from './link'
 import { menuPage } from './menu'
@@ -73,8 +73,8 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		menuPage,
 		dialogPage,
 		drawerPage,
-		circularLoadingIndicatorPage,
-		linearLoadingIndicatorPage,
+		circularProgressIndicatorPage,
+		linearProgressIndicatorPage,
 		videoPage,
 		fragmentPage,
 		ifPage,

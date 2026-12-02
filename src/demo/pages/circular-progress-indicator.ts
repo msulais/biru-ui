@@ -1,26 +1,26 @@
 import type { DemoPage } from '../types'
-import type { BrCircularLoadingIndicatorSize } from '../../components/circular-loading-indicator'
+import type { BrCircularProgressIndicatorSize } from '../../components/circular-progress-indicator'
 import { Autorenew } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrCircularLoadingIndicator } from '../../components/circular-loading-indicator'
+import { BrCircularProgressIndicator } from '../../components/circular-progress-indicator'
 import { BrElement } from '../../components/element'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSlider } from '../../components/slider'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground } from '../helpers'
 
-const SIZE_OPTIONS: { label: string, value: BrCircularLoadingIndicatorSize }[] = [
-	{ label: 'Small', value: BrCircularLoadingIndicator.Size.Small },
-	{ label: 'Medium', value: BrCircularLoadingIndicator.Size.Medium },
-	{ label: 'Large', value: BrCircularLoadingIndicator.Size.Large },
+const SIZE_OPTIONS: { label: string, value: BrCircularProgressIndicatorSize }[] = [
+	{ label: 'Small', value: BrCircularProgressIndicator.Size.Small },
+	{ label: 'Medium', value: BrCircularProgressIndicator.Size.Medium },
+	{ label: 'Large', value: BrCircularProgressIndicator.Size.Large },
 ]
 
-/** Demo page definition for `BrCircularLoadingIndicator`. */
-export const circularLoadingIndicatorPage: DemoPage = {
-	id: 'circular-loading-indicator',
+/** Demo page definition for `BrCircularProgressIndicator`. */
+export const circularProgressIndicatorPage: DemoPage = {
+	id: 'circular-progress-indicator',
 	category: 'Feedback',
-	title: 'Circular Loading',
-	subtitle: 'BrCircularLoadingIndicator',
+	title: 'Circular Progress',
+	subtitle: 'BrCircularProgressIndicator',
 	icon: Autorenew,
 	keywords: [
 		'loading',
@@ -34,29 +34,29 @@ export const circularLoadingIndicatorPage: DemoPage = {
 	description: 'SVG-based circular progressbar supporting indeterminate spinning, '
 		+ 'determinate progress arcs, and small/medium/large size presets.',
 	api: {
-		importFrom: './components/circular-loading-indicator',
+		importFrom: './components/circular-progress-indicator',
 		exports: [
-			'BrCircularLoadingIndicator',
-			'type BrCircularLoadingIndicatorOptions',
-			'type BrCircularLoadingIndicatorSize',
-			'type BrCircularLoadingIndicatorDefaultOptions',
+			'BrCircularProgressIndicator',
+			'type BrCircularProgressIndicatorOptions',
+			'type BrCircularProgressIndicatorSize',
+			'type BrCircularProgressIndicatorDefaultOptions',
 		],
-		signatures: ['new BrCircularLoadingIndicator(options?: BrCircularLoadingIndicatorOptions)'],
+		signatures: ['new BrCircularProgressIndicator(options?: BrCircularProgressIndicatorOptions)'],
 		extends: "BrElement<'div'>",
 		extendsPageId: 'element',
 		domElement: '<div role="progressbar"> + <svg>',
-		rootClass: 'br:circular-loading-indicator',
-		stylesheet: 'src/components/circular-loading-indicator.scss',
+		rootClass: 'br:circular-progress-indicator',
+		stylesheet: 'src/components/circular-progress-indicator.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrCircularLoadingIndicator } from './components/circular-loading-indicator'",
+		"import { BrCircularProgressIndicator } from './components/circular-progress-indicator'",
 		'',
 		'const progress = new State<number | undefined>(undefined)',
 		'',
-		'const spinner = new BrCircularLoadingIndicator({',
+		'const spinner = new BrCircularProgressIndicator({',
 		'\tvalue: progress,',
-		'\tsize: BrCircularLoadingIndicator.Size.Large,',
+		'\tsize: BrCircularProgressIndicator.Size.Large,',
 		"\tariaLabel: 'Uploading file',",
 		'})',
 		'',
@@ -91,7 +91,7 @@ export const circularLoadingIndicatorPage: DemoPage = {
 		},
 		{
 			name: 'size',
-			type: 'OptionalStateData<BrCircularLoadingIndicatorSize>',
+			type: 'OptionalStateData<BrCircularProgressIndicatorSize>',
 			defaultValue: "'medium'",
 			description: "Visual size preset ('small', 'medium', or 'large').",
 		},
@@ -106,36 +106,36 @@ export const circularLoadingIndicatorPage: DemoPage = {
 		{ name: 'value', signature: 'indicator.value', returns: 'number | undefined', description: 'Clamped numeric value or undefined when indeterminate.' },
 		{ name: 'progress', signature: 'indicator.progress', returns: 'number', description: 'Normalized progress in [0, 1].' },
 		{ name: 'isIndeterminate', signature: 'indicator.isIndeterminate', returns: 'boolean', description: 'Whether indeterminate mode is active.' },
-		{ name: 'size', signature: 'indicator.size', returns: 'BrCircularLoadingIndicatorSize', description: 'Resolved visual size preset.' },
+		{ name: 'size', signature: 'indicator.size', returns: 'BrCircularProgressIndicatorSize', description: 'Resolved visual size preset.' },
 	],
 	constants: [
 		{
-			name: 'BrCircularLoadingIndicator.Classes & Attributes',
+			name: 'BrCircularProgressIndicator.Classes & Attributes',
 			entries: [
-				{ key: 'Classes.CircularLoadingIndicator', value: "'br:circular-loading-indicator'" },
+				{ key: 'Classes.CircularProgressIndicator', value: "'br:circular-progress-indicator'" },
 				{ key: 'Attributes.Size', value: "'br:size'" },
 				{ key: 'Attributes.Indeterminate', value: "'br:indeterminate'" },
 			],
 		},
 		{
-			name: 'BrCircularLoadingIndicator.Size',
+			name: 'BrCircularProgressIndicator.Size',
 			entries: [
 				{ key: 'Small / Medium / Large', value: "'small' | 'medium' | 'large'" },
 			],
 		},
 	],
-	related: ['linear-loading-indicator', 'video', 'slider', 'default'],
+	related: ['linear-progress-indicator', 'video', 'slider', 'default'],
 	render: () => {
 		const indeterminate = new State(true)
 		const numericValue = new State(65)
-		const size = new State<BrCircularLoadingIndicatorSize>(
-			BrCircularLoadingIndicator.Size.Large
+		const size = new State<BrCircularProgressIndicatorSize>(
+			BrCircularProgressIndicator.Size.Large
 		)
 		const effectiveValue = State.computed<number | undefined>(() => (
 			indeterminate.value ? undefined : numericValue.value
 		))
 
-		const indicator = new BrCircularLoadingIndicator({
+		const indicator = new BrCircularProgressIndicator({
 			value: effectiveValue,
 			size,
 			ariaValueText: State.computed(() => (
@@ -144,7 +144,7 @@ export const circularLoadingIndicatorPage: DemoPage = {
 		})
 
 		const sizeRadios = SIZE_OPTIONS.map(opt => {
-			const checked = new State(opt.value === BrCircularLoadingIndicator.Size.Large)
+			const checked = new State(opt.value === BrCircularProgressIndicator.Size.Large)
 			checked.subscribe(v => v && size.set(opt.value))
 			return new BrRadioButton({
 				name: 'demo-circular-size',

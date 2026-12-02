@@ -1,0 +1,90 @@
+/* Animate translate and scale separately so ease-in-out spans the full horizontal sweep. */
+@keyframes br-linear-progress-indeterminate-translate {
+	0% {
+		translate: -67.5% 0;
+	}
+
+	100% {
+		translate: 67.5% 0;
+	}
+}
+
+@keyframes br-linear-progress-indeterminate-scale {
+	0%, 100% {
+		scale: 0.35 1;
+	}
+
+	50% {
+		scale: 0.6 1;
+	}
+}
+
+.br\:linear-progress-indicator {
+	--br-linear-progress-height: 0.25rem;
+
+	background-color: rgba(var(--g-color-on-surface), 0.16);
+	border-radius: 999px;
+	display: block;
+	height: var(--br-linear-progress-height);
+	overflow: hidden;
+	position: relative;
+	width: 100%;
+
+	&[br\:size="small"] {
+		--br-linear-progress-height: 0.125rem;
+	}
+
+	&[br\:size="large"] {
+		--br-linear-progress-height: 0.5rem;
+	}
+
+	& > span {
+		border-radius: inherit;
+		height: 100%;
+		left: 0;
+		position: absolute;
+		top: 0;
+		transform-origin: left center;
+		transition-duration: var(--g-duration-transition);
+		transition-property: transform;
+		transition-timing-function: ease-in-out;
+		width: 100%;
+
+		&:first-child {
+			background-color: rgba(var(--g-color-accent), 0.32);
+			transform: scaleX(var(--br-linear-progress-buffer, 0));
+		}
+
+		&:last-child {
+			background-color: rgb(var(--g-color-accent));
+			transform: scaleX(var(--br-linear-progress, 0));
+		}
+	}
+
+	&[br\:indeterminate] > span:last-child {
+		animation:
+			br-linear-progress-indeterminate-translate 1.4s ease-in-out infinite,
+			br-linear-progress-indeterminate-scale 1.4s ease-in-out infinite;
+		scale: 0.35 1;
+		transform: none;
+		transform-origin: center center;
+		transition: none;
+		translate: -67.5% 0;
+	}
+}
+
+:root[data-animation="off"] .br\:linear-progress-indicator[br\:indeterminate] > span:last-child {
+	animation: none;
+	scale: 0.5 1;
+	translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root[data-animation="system"]
+	.br\:linear-progress-indicator[br\:indeterminate]
+	> span:last-child {
+		animation: none;
+		scale: 0.5 1;
+		translate: 0 0;
+	}
+}

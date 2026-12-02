@@ -187,14 +187,14 @@ describe("BrVideo", () => {
 		expect(root.getAttribute("br:state")).toBe("paused")
 		expect(playIconPath.getAttribute("d")).toBe(PlayArrow)
 
-		// Buffering state toggles BrCircularLoadingIndicator & indeterminate BrLinearLoadingIndicator
+		// Buffering state toggles BrCircularProgressIndicator & indeterminate BrLinearProgressIndicator
 		const circularSpinner = findFirst(
 			root,
-			el => el.classList.contains("br:circular-loading-indicator")
+			el => el.classList.contains("br:circular-progress-indicator")
 		)!
 		const linearBar = findFirst(
 			root,
-			el => el.classList.contains("br:linear-loading-indicator")
+			el => el.classList.contains("br:linear-progress-indicator")
 		)!
 		expect(circularSpinner).toBeDefined()
 		expect(linearBar).toBeDefined()
@@ -265,9 +265,9 @@ describe("BrVideo", () => {
 
 		const linearBar = findFirst(
 			root,
-			el => el.classList.contains("br:linear-loading-indicator")
+			el => el.classList.contains("br:linear-progress-indicator")
 		)!
-		expect(linearBar.style.getPropertyValue("--br-linear-loading-buffer")).toBe("0.5")
+		expect(linearBar.style.getPropertyValue("--br-linear-progress-buffer")).toBe("0.5")
 
 		const timeBtn = findFirst(root, el => el.getAttribute("br:time") === "")!
 		expect(timeBtn.textContent).toBe("0:00 / 2:00")

@@ -83,7 +83,7 @@
 			}
 		}
 
-		& > .br\:circular-loading-indicator {
+		& > .br\:circular-progress-indicator {
 			display: none;
 			position: absolute;
 		}
@@ -148,7 +148,7 @@
 	}
 
 	&[aria-busy="true"] > [br\:layer="stage"] {
-		& > .br\:circular-loading-indicator {
+		& > .br\:circular-progress-indicator {
 			display: inline-flex;
 		}
 
@@ -216,7 +216,7 @@
 			position: relative;
 			width: 100%;
 
-			& > .br\:linear-loading-indicator {
+			& > .br\:linear-progress-indicator {
 				background-color: transparent;
 				left: 0;
 				pointer-events: none;
