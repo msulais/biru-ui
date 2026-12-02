@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import { Settings } from '../../enums/icons.enum'
+import { ToggleOn } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrRadioButton } from '../../components/radio-button'
@@ -13,7 +13,7 @@ export const switchPage: DemoPage = {
 	category: 'Form Controls',
 	title: 'Switch',
 	subtitle: 'BrSwitch',
-	icon: Settings,
+	icon: ToggleOn,
 	keywords: ['switch', 'toggle', 'role="switch"', 'boolean', 'checkbox', 'form'],
 	description: 'Binary toggle switch rendering <input type="checkbox" role="switch"> '
 		+ 'with a spring-animated pill track and two-way checked State synchronization.',

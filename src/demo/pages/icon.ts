@@ -1,57 +1,28 @@
+import type { ComponentChildren } from '../../components/_utils'
 import type { DemoPage } from '../types'
-import {
-	Add,
-	Check,
-	Close,
-	Delete,
-	Download,
-	Edit,
-	Filter,
-	Folder,
-	Home,
-	Info,
-	Menu,
-	Notifications,
-	Palette,
-	Refresh,
-	Save,
-	Search,
-	Settings,
-	StarShine,
-	Visibility,
-} from '../../enums/icons.enum'
+import * as Icons from '../../enums/icons.enum'
 import { Colors } from '../../enums/css-variables'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
+import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
+import { BrInput } from '../../components/input'
 import { BrSlider } from '../../components/slider'
 import { BrSwitch } from '../../components/switch'
 import { codeTag, controlField, el, playground, sectionBlock } from '../helpers'
-import { BrElement } from '../../components/element'
 
 type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
+type _IconEntry = { name: string, path: string }
 
-const ICON_SAMPLES: { name: string, path: string }[] = [
-	{ name: 'StarShine', path: StarShine },
-	{ name: 'Home', path: Home },
-	{ name: 'Menu', path: Menu },
-	{ name: 'Close', path: Close },
-	{ name: 'Check', path: Check },
-	{ name: 'Add', path: Add },
-	{ name: 'Edit', path: Edit },
-	{ name: 'Delete', path: Delete },
-	{ name: 'Search', path: Search },
-	{ name: 'Settings', path: Settings },
-	{ name: 'Palette', path: Palette },
-	{ name: 'Filter', path: Filter },
-	{ name: 'Folder', path: Folder },
-	{ name: 'Save', path: Save },
-	{ name: 'Download', path: Download },
-	{ name: 'Refresh', path: Refresh },
-	{ name: 'Info', path: Info },
-	{ name: 'Visibility', path: Visibility },
-	{ name: 'Notifications', path: Notifications },
-]
+const ALL_ICONS: _IconEntry[] = Object.entries(Icons)
+	.filter(([, path]) => typeof path === 'string')
+	.sort(([a], [b]) => a.toLowerCase().localeCompare(b.toLowerCase(), 'en') || a.localeCompare(b, 'en'))
+	.map(([name, path]) => ({ name, path }))
+
+const DEFAULT_ICON: _IconEntry = (
+	ALL_ICONS.find(entry => entry.name === 'StarShine')
+	?? ALL_ICONS[0]!
+)
 
 /** Demo page definition for `BrIcon`. */
 export const iconPage: DemoPage = {
@@ -59,9 +30,9 @@ export const iconPage: DemoPage = {
 	category: 'Typography',
 	title: 'Icon',
 	subtitle: 'BrIcon',
-	icon: StarShine,
+	icon: Icons.StarShine,
 	keywords: ['icon', 'svg', 'path', 'icons.enum', 'currentColor', 'vector'],
-	description: 'Tree-shakeable 16x16 SVG icon component accepting named path constants '
+	description: 'Tree-shakeable 20x20 SVG icon component accepting named path constants '
 		+ 'from src/enums/icons.enum.ts or custom reactive SVG path data.',
 	api: {
 		importFrom: './components/icon',
@@ -71,7 +42,7 @@ export const iconPage: DemoPage = {
 		],
 		extends: 'BrComponent<SVGSVGElement>',
 		extendsPageId: 'component',
-		domElement: '<svg viewBox="0 0 16 16">',
+		domElement: '<svg viewBox="0 0 20 20">',
 		rootClass: 'br:icon',
 		stylesheet: 'src/components/icon.scss',
 	},
@@ -102,10 +73,10 @@ export const iconPage: DemoPage = {
 			title: 'Tree-Shakeable Named Exports & Custom Paths',
 			paragraphs: [
 				'`src/enums/icons.enum.ts` exports each glyph as a standalone constant string '
-					+ 'containing SVG `<path d="...">` geometry normalized to a `16x16` viewBox. '
+					+ 'containing SVG `<path d="...">` geometry normalized to a `20x20` viewBox. '
 					+ 'Import individual icons directly so bundlers strip unused glyphs.',
 				'When an icon is purely decorative inside a labeled `BrButton` or indicator, '
-					+ '`icon.scss` applies `1rem` sizing and `fill: currentColor` automatically.',
+					+ '`icon.scss` applies `1.25rem` sizing and `fill: currentColor` automatically.',
 			],
 			callouts: [
 				{
@@ -129,15 +100,20 @@ export const iconPage: DemoPage = {
 		{
 			name: 'BrIcon.Classes',
 			entries: [
-				{ key: 'Icon', value: "'br:icon'", note: '1rem x 1rem block SVG with fill: currentColor' },
+				{
+					key: 'Icon',
+					value: "'br:icon'",
+					note: '1.25rem x 1.25rem block SVG with fill: currentColor',
+				},
 			],
 		},
 	],
 	related: ['button', 'theming', 'component', 'checkbox'],
 	render: () => {
-		const selected = new State(ICON_SAMPLES[0]!)
+		const selected = new State<_IconEntry>(DEFAULT_ICON)
 		const sizeScale = new State(4)
 		const useAccent = new State(true)
+		const searchQuery = new State('')
 
 		const sizeRem = State.computed(() => `${sizeScale.value * 0.5}rem`)
 		const iconPreview = new BrIcon(State.computed(() => selected.value.path), {
@@ -150,21 +126,84 @@ export const iconPage: DemoPage = {
 			},
 		})
 
-		const gallery = ICON_SAMPLES.map(sample => (
-			new BrButton({
-				variant: State.computed<_ButtonVariant[]>(() => (
-					selected.value.name === sample.name
-						? [BrButton.Variant.Tonal, BrButton.Variant.Colored]
-						: [BrButton.Variant.Outlined]
-				)),
-				events: {
-					click: () => selected.set(sample),
-				},
-			}, [
-				new BrIcon(sample.path),
-				sample.name,
-			])
-		))
+		const filteredIcons = State.computed(() => {
+			const query = searchQuery.value.trim().toLowerCase()
+			if (query === '') {
+				return ALL_ICONS
+			}
+
+			return ALL_ICONS.filter(entry => entry.name.toLowerCase().includes(query))
+		})
+
+		const searchInput = new BrInput({
+			name: 'demo-icon-search',
+			type: BrInput.Type.Search,
+			value: searchQuery,
+			placeholder: `Filter ${ALL_ICONS.length} icons...`,
+			ariaLabel: 'Filter icons',
+			leading: new BrIcon(Icons.Search),
+			trailing: State.computed<BrElement<any> | undefined>(() => (
+				searchQuery.value !== ''
+					? new BrButton({
+						variant: [BrButton.Variant.Icon],
+						onCreate: (ref) => ref.setAttribute('aria-label', 'Clear icon filter'),
+						events: {
+							click: () => {
+								searchQuery.set('')
+								searchInput.focus()
+							},
+						},
+					}, [new BrIcon(Icons.Close)])
+					: undefined
+			)),
+		})
+
+		const countLabel = new BrElement('span', {}, [
+			State.computed(() => (
+				`Showing ${filteredIcons.value.length} of ${ALL_ICONS.length} icons`
+			)),
+		])
+
+		const galleryContent = State.computed<ComponentChildren>(() => {
+			const matches = filteredIcons.value
+			if (matches.length === 0) {
+				return [
+					el('div', {
+						attrs: { 'data-demo': 'nav-empty' },
+					}, [
+						new BrElement('p', {}, [
+							`No icons match "${searchQuery.value.trim()}".`,
+						]),
+						new BrButton({
+							variant: [BrButton.Variant.Outlined],
+							events: { click: () => searchQuery.set('') },
+						}, ['Clear filter']),
+					]),
+				]
+			}
+
+			return [
+				el(
+					'div',
+					{ attrs: { 'data-demo': 'icon-grid' } },
+					matches.map(sample => (
+						new BrButton({
+							variant: State.computed<_ButtonVariant[]>(() => (
+								selected.value.name === sample.name
+									? [BrButton.Variant.Tonal, BrButton.Variant.Colored]
+									: [BrButton.Variant.Outlined]
+							)),
+							events: {
+								click: () => selected.set(sample),
+							},
+						}, [
+							new BrIcon(sample.path),
+							sample.name,
+						])
+					))
+				),
+			]
+		})
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
@@ -204,9 +243,13 @@ export const iconPage: DemoPage = {
 					]),
 				],
 			}),
-			sectionBlock('Icon Catalog Sample', [
-				el('div', { attrs: { 'data-demo': 'icon-grid' } }, gallery),
-			], 'Click any icon button to inspect it reactively in the stage above.'),
+			sectionBlock('Icon Catalog', [
+				el('div', { attrs: { 'data-demo': 'icon-toolbar' } }, [
+					searchInput,
+					countLabel,
+				]),
+				el('div', {}, galleryContent),
+			], 'Filter and click any icon to inspect it reactively in the stage above.'),
 		])
 	},
 }

@@ -18,10 +18,10 @@ import type {
 } from './types'
 import {
 	Check,
-	FileCopy,
-	Info,
-	NotificationsActive,
+	ContentCopy,
+	InfoFilled,
 	StarShine,
+	WarningFilled,
 } from '../enums/icons.enum'
 import { State } from '../utils/state'
 import { BrButton } from '../components/button'
@@ -277,7 +277,7 @@ function _createCopyButton(source: string): {
 			click: handleCopy,
 		},
 	}, [
-		new BrIcon(State.computed<string>(() => copied.value ? Check : FileCopy)),
+		new BrIcon(State.computed<string>(() => copied.value ? Check : ContentCopy)),
 		State.computed<string>(() => copied.value ? 'Copied' : 'Copy'),
 	])
 
@@ -343,9 +343,9 @@ export function exampleSection(
 }
 
 const CALLOUT_ICONS: Record<DemoCallout['variant'], string> = {
-	info: Info,
+	info: InfoFilled,
 	tip: StarShine,
-	warning: NotificationsActive,
+	warning: WarningFilled,
 }
 
 /** Renders a documentation callout (`info`, `tip`, or `warning`) with icon and title. */

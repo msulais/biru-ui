@@ -3,7 +3,7 @@ import type { BrComboBoxSize, BrComboBoxVariant } from '../../components/combobo
 import {
 	Database,
 	ExpandAll,
-	Filter,
+	FilterList,
 	Home,
 	Palette,
 	Person,
@@ -314,7 +314,7 @@ export const comboboxPage: DemoPage = {
 		const invalid = new State(false)
 
 		const leadingSlot = State.computed<BrComponent<any> | undefined>(() => (
-			showLeading.value ? new BrIcon(Filter) : undefined
+			showLeading.value ? new BrIcon(FilterList) : undefined
 		))
 
 		const previewCombo = new BrComboBox(

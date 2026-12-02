@@ -4,7 +4,7 @@ import type {
 	BrSliderStep,
 	BrSliderTickPlacement,
 } from '../../components/slider'
-import { SwapVert } from '../../enums/icons.enum'
+import { Tune } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrRadioButton } from '../../components/radio-button'
@@ -39,7 +39,7 @@ export const sliderPage: DemoPage = {
 	category: 'Form Controls',
 	title: 'Slider',
 	subtitle: 'BrSlider',
-	icon: SwapVert,
+	icon: Tune,
 	keywords: [
 		'slider',
 		'range',

@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import { FormatListBulleted } from '../../enums/icons.enum'
+import { RadioButtonChecked } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrRadioButton, type BrRadioButtonSize } from '../../components/radio-button'
@@ -13,7 +13,7 @@ export const radioButtonPage: DemoPage = {
 	category: 'Form Controls',
 	title: 'Radio Button',
 	subtitle: 'BrRadioButton',
-	icon: FormatListBulleted,
+	icon: RadioButtonChecked,
 	keywords: ['radio', 'group', 'exclusive', 'name', 'form', 'select'],
 	description: 'Mutually exclusive radio control scoped by its required name attribute '
 		+ 'and ancestor form/root, automatically syncing peer checked States.',

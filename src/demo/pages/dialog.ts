@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import { CoPresent } from '../../enums/icons.enum'
+import { WebAsset } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrHeading } from '../../components/heading'
@@ -17,7 +17,7 @@ export const dialogPage: DemoPage = {
 	category: 'Overlays',
 	title: 'Dialog',
 	subtitle: 'BrDialog',
-	icon: CoPresent,
+	icon: WebAsset,
 	keywords: ['dialog', 'modal', 'showModal', 'alertdialog', 'confirm', 'returnValue'],
 	description: 'Modal <dialog> component opened via showModal() with optional header '
 		+ 'and footer slots, Escape dismissibility, and promise-based return values.',

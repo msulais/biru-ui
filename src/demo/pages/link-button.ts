@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import { OpenInFull } from '../../enums/icons.enum'
+import { OpenInNew } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrCheckBox } from '../../components/checkbox'
 import { BrIcon } from '../../components/icon'
@@ -34,7 +34,7 @@ export const linkButtonPage: DemoPage = {
 	category: 'Actions',
 	title: 'Link Button',
 	subtitle: 'BrLinkButton',
-	icon: OpenInFull,
+	icon: OpenInNew,
 	keywords: ['link-button', 'anchor', 'button', 'aria-disabled', 'navigation', 'spa', 'router'],
 	description: 'Anchor element styled identically to BrButton. When disabled is true, '
 		+ 'aria-disabled="true" is applied and href is automatically removed.',
@@ -51,7 +51,7 @@ export const linkButtonPage: DemoPage = {
 		stylesheet: 'src/components/button.scss',
 	},
 	example: [
-		"import { OpenInFull } from './enums/icons.enum'",
+		"import { OpenInNew } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
 		"import { BrRouter } from './router'",
 		"import { BrIcon } from './components/icon'",
@@ -67,7 +67,7 @@ export const linkButtonPage: DemoPage = {
 		'\tsize: BrLinkButton.Size.Medium,',
 		'\tdisabled,',
 		'}, [',
-		'\tnew BrIcon(OpenInFull),',
+		'\tnew BrIcon(OpenInNew),',
 		"\t'Open Dialog Docs',",
 		'])',
 		'',
@@ -172,7 +172,7 @@ export const linkButtonPage: DemoPage = {
 			size: activeSize,
 			disabled,
 		}, [
-			new BrIcon(OpenInFull),
+			new BrIcon(OpenInNew),
 			'Jump to Overview',
 		])
 

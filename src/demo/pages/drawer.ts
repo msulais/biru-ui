@@ -1,6 +1,6 @@
 import type { DemoPage } from '../types'
 import type { BrDrawerSide } from '../../components/drawer'
-import { Close, ViewColumn } from '../../enums/icons.enum'
+import { Close, LeftPanelOpen } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrDrawer } from '../../components/drawer'
@@ -24,7 +24,7 @@ export const drawerPage: DemoPage = {
 	category: 'Overlays',
 	title: 'Drawer',
 	subtitle: 'BrDrawer',
-	icon: ViewColumn,
+	icon: LeftPanelOpen,
 	keywords: ['drawer', 'sheet', 'sidebar', 'slide', 'dialog', 'modal', 'side'],
 	description: 'Slide-over modal drawer anchored to left, right, top, or bottom viewport '
 		+ 'edges. Powers the responsive mobile sidebar in this documentation app.',

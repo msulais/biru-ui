@@ -4,8 +4,8 @@ import {
 	ContentPaste,
 	Delete,
 	Edit,
+	Hd,
 	Menu,
-	Settings,
 } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
@@ -213,7 +213,7 @@ export const menuPage: DemoPage = {
 			}, ['Paste']),
 			new BrSubMenu({
 				label: 'Quality',
-				leading: new BrIcon(Settings),
+				leading: new BrIcon(Hd),
 				trailing: quality,
 			}, [
 				new BrMenuItemHeader({}, ['Resolution']),

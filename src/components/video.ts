@@ -5,17 +5,23 @@ import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import {
 	ClosedCaption,
-	CloseFullscreen,
+	ClosedCaptionFilled,
 	Download,
-	OpenInFull,
-	Pause,
+	Fullscreen,
+	FullscreenExit,
+	PauseFilled,
 	PictureInPictureAlt,
-	PlayArrow,
+	PictureInPictureAltFilled,
+	PlayArrowFilled,
+	Replay,
 	RestartAlt,
 	Settings,
-	VolumeDown,
-	VolumeOff,
-	VolumeUp,
+	SettingsFilled,
+	Speed,
+	Subtitles,
+	VolumeDownFilled,
+	VolumeOffFilled,
+	VolumeUpFilled,
 } from "../enums/icons.enum"
 import { withoutDefaults, type BrComponent } from "./component"
 import { BrButton } from "./button"
@@ -783,14 +789,14 @@ export class BrVideo extends BrElement<'div'> {
 		const playIcon = State.computed<string>(() => {
 			const s = this.#playbackState.value
 			if (s === BrVideo.State.Playing) {
-				return Pause
+				return PauseFilled
 			}
 
 			if (s === BrVideo.State.Ended) {
-				return RestartAlt
+				return Replay
 			}
 
-			return PlayArrow
+			return PlayArrowFilled
 		})
 		const playLabel = State.computed(() => {
 			const s = this.#playbackState.value
@@ -866,6 +872,9 @@ export class BrVideo extends BrElement<'div'> {
 		const endGroup = document.createElement('div')
 		endGroup.setAttribute('br:group', 'end')
 
+		const ccIcon = State.computed<string>(() => (
+			this.#activeTrackIndex.value >= 0 ? ClosedCaptionFilled : ClosedCaption
+		))
 		const ccBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
@@ -876,9 +885,12 @@ export class BrVideo extends BrElement<'div'> {
 			events: {
 				click: () => this.#toggleCaptions(),
 			},
-		}, [new BrIcon(ClosedCaption)])
+		}, [new BrIcon(ccIcon)])
 		this.#ccBtn = ccBtn
 
+		const settingsIcon = State.computed<string>(() => (
+			this.#settingsOpen.value ? SettingsFilled : Settings
+		))
 		const settingsBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
@@ -909,9 +921,12 @@ export class BrVideo extends BrElement<'div'> {
 					}
 				},
 			},
-		}, [new BrIcon(Settings)])
+		}, [new BrIcon(settingsIcon)])
 		this.#settingsBtn = settingsBtn
 
+		const pipIcon = State.computed<string>(() => (
+			this.#pipState.value ? PictureInPictureAltFilled : PictureInPictureAlt
+		))
 		const pipBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
@@ -926,11 +941,11 @@ export class BrVideo extends BrElement<'div'> {
 					void this.togglePip()
 				},
 			},
-		}, [new BrIcon(PictureInPictureAlt)])
+		}, [new BrIcon(pipIcon)])
 		this.#pipBtn = pipBtn
 
 		const fsIcon = State.computed<string>(() => (
-			this.#fullscreenState.value ? CloseFullscreen : OpenInFull
+			this.#fullscreenState.value ? FullscreenExit : Fullscreen
 		))
 		const fsLabel = State.computed(() => (
 			this.#fullscreenState.value ? 'Exit fullscreen' : 'Fullscreen'
@@ -964,10 +979,10 @@ export class BrVideo extends BrElement<'div'> {
 	#createVolumeIcon(): State<string> {
 		return State.computed<string>(() => {
 			if (this.#mutedState.value || this.#volumeState.value === 0) {
-				return VolumeOff
+				return VolumeOffFilled
 			}
 
-			return this.#volumeState.value < 0.5 ? VolumeDown : VolumeUp
+			return this.#volumeState.value < 0.5 ? VolumeDownFilled : VolumeUpFilled
 		})
 	}
 
@@ -1080,6 +1095,7 @@ export class BrVideo extends BrElement<'div'> {
 				]
 				nextItems.push(new BrSubMenu({
 					label: 'Speed',
+					leading: new BrIcon(Speed),
 					trailing: State.computed(() => (
 						this.#rateState.value === 1 ? 'Normal' : `${this.#rateState.value}x`
 					)),
@@ -1119,6 +1135,7 @@ export class BrVideo extends BrElement<'div'> {
 				]
 				nextItems.push(new BrSubMenu({
 					label: 'Captions',
+					leading: new BrIcon(Subtitles),
 					trailing: captionLabel,
 					position: BrPopover.Position.LeftCenterToTop,
 				}, captionItems))

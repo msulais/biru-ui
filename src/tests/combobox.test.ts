@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { BrComboBoxSize, BrComboBoxVariant } from "../components/combobox"
 import type { ComponentChildren } from "../components/_utils"
 import { MockElement } from "./_mock-dom"
-import { Filter, Home } from "../enums/icons.enum"
+import { FilterList, Home } from "../enums/icons.enum"
 import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from "../components/combobox"
 import { BrComponent } from "../components/component"
 import { BrElement } from "../components/element"
@@ -164,7 +164,7 @@ describe("BrComboBox", () => {
 		const disabled = new State(false)
 		const required = new State(true)
 		const ariaInvalid = new State(false)
-		const leading = new State<BrComponent<any> | undefined>(new BrIcon(Filter))
+		const leading = new State<BrComponent<any> | undefined>(new BrIcon(FilterList))
 
 		const combo = new BrComboBox({
 			variant,
@@ -757,7 +757,7 @@ describe("BrComboBox", () => {
 			name: "fruit",
 			className: "combo-wrap",
 			attributes: { "data-combo": "fruit" },
-			leading: new BrIcon(Filter),
+			leading: new BrIcon(FilterList),
 			parts: {
 				trigger: { className: triggerClass, attributes: { "data-part": "trigger" } },
 				leading: { className: "combo-lead" },

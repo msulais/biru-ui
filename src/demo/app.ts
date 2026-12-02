@@ -4,6 +4,11 @@ import {
 	ChevronLeft,
 	ChevronRight,
 	Close,
+	Contrast,
+	DarkMode,
+	DarkModeFilled,
+	LightMode,
+	LightModeFilled,
 	Menu,
 	Palette,
 	Search,
@@ -271,6 +276,22 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	}
 
 	const createSidebarFooter = (idPrefix: string) => {
+		const themeIconFor = (mode: _ThemeMode): string | State<string> => {
+			if (mode === 'light') {
+				return State.computed<string>(() => (
+					theme.value === 'light' ? LightModeFilled : LightMode
+				))
+			}
+
+			if (mode === 'dark') {
+				return State.computed<string>(() => (
+					theme.value === 'dark' ? DarkModeFilled : DarkMode
+				))
+			}
+
+			return Contrast
+		}
+
 		const themeButtons = THEME_MODES.map(mode => (
 			new BrButton({
 				variant: [BrButton.Variant.Outlined],
@@ -283,7 +304,10 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				events: {
 					click: () => theme.set(mode.value),
 				},
-			}, [mode.label])
+			}, [
+				new BrIcon(themeIconFor(mode.value)),
+				mode.label,
+			])
 		))
 
 		return el('div', {

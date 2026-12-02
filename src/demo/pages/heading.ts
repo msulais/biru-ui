@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import { Description } from '../../enums/icons.enum'
+import { Title } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrComponent } from '../../components/component'
 import { BrHeading } from '../../components/heading'
@@ -24,7 +24,7 @@ export const headingPage: DemoPage = {
 	category: 'Typography',
 	title: 'Heading',
 	subtitle: 'BrHeading',
-	icon: Description,
+	icon: Title,
 	keywords: ['heading', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'typography', 'title'],
 	description: 'Semantic <h1>–<h6> heading component with reactive children and '
 		+ 'typography scale presets mapped from --g-font-size-xxl down to --g-font-size-m.',

@@ -2,12 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
 import {
-	Pause,
-	PlayArrow,
-	RestartAlt,
-	VolumeDown,
-	VolumeOff,
-	VolumeUp,
+	ClosedCaption,
+	ClosedCaptionFilled,
+	Fullscreen,
+	FullscreenExit,
+	PauseFilled,
+	PictureInPictureAlt,
+	PictureInPictureAltFilled,
+	PlayArrowFilled,
+	Replay,
+	Settings,
+	SettingsFilled,
+	VolumeDownFilled,
+	VolumeOffFilled,
+	VolumeUpFilled,
 } from "../enums/icons.enum"
 import { BrButton } from "../components/button"
 import { BrElement } from "../components/element"
@@ -177,18 +185,18 @@ describe("BrVideo", () => {
 
 		const playBtn = findFirst(root, el => el.getAttribute("br:action") === "play")!
 		const playIconPath = findFirst(playBtn, el => el.tagName === "PATH")!
-		expect(playIconPath.getAttribute("d")).toBe(PlayArrow)
+		expect(playIconPath.getAttribute("d")).toBe(PlayArrowFilled)
 
 		playBtn.dispatchEvent({ type: "click" })
 		expect(player.isPlaying).toBe(true)
 		expect(playing.value).toBe(true)
 		expect(root.getAttribute("br:state")).toBe("playing")
-		expect(playIconPath.getAttribute("d")).toBe(Pause)
+		expect(playIconPath.getAttribute("d")).toBe(PauseFilled)
 
 		playing.set(false)
 		expect(player.isPlaying).toBe(false)
 		expect(root.getAttribute("br:state")).toBe("paused")
-		expect(playIconPath.getAttribute("d")).toBe(PlayArrow)
+		expect(playIconPath.getAttribute("d")).toBe(PlayArrowFilled)
 
 		// Buffering state toggles BrCircularProgressIndicator & indeterminate BrLinearProgressIndicator
 		const circularSpinner = findFirst(
@@ -220,7 +228,7 @@ describe("BrVideo", () => {
 		video.dispatchEvent({ type: "ended" })
 		expect(player.isEnded).toBe(true)
 		expect(root.getAttribute("br:state")).toBe("ended")
-		expect(playIconPath.getAttribute("d")).toBe(RestartAlt)
+		expect(playIconPath.getAttribute("d")).toBe(Replay)
 
 		playBtn.dispatchEvent({ type: "click" })
 		expect(video.currentTime).toBe(0)
@@ -320,10 +328,10 @@ describe("BrVideo", () => {
 		// Volume BrPopover is not mounted in DOM while closed
 		expect(findFirst(root, el => el.getAttribute("br:popover") === "volume")).toBeUndefined()
 		expect(volumeBtn.getAttribute("aria-expanded")).toBe("false")
-		expect(volumePath.getAttribute("d")).toBe(VolumeUp)
+		expect(volumePath.getAttribute("d")).toBe(VolumeUpFilled)
 
 		volume.set(0.3)
-		expect(volumePath.getAttribute("d")).toBe(VolumeDown)
+		expect(volumePath.getAttribute("d")).toBe(VolumeDownFilled)
 
 		// Clicking volume button opens floating BrPopover with mute toggle and horizontal slider
 		volumeBtn.dispatchEvent({ type: "click" })
@@ -338,14 +346,14 @@ describe("BrVideo", () => {
 			popover,
 			el => el.tagName === "INPUT" && el.getAttribute("aria-label") === "Volume"
 		)!
-		expect(mutePath.getAttribute("d")).toBe(VolumeDown)
+		expect(mutePath.getAttribute("d")).toBe(VolumeDownFilled)
 
 		muteBtn.dispatchEvent({ type: "click" })
 		expect(muted.value).toBe(true)
 		expect(player.isMuted).toBe(true)
 		expect(muteBtn.getAttribute("aria-pressed")).toBe("true")
-		expect(mutePath.getAttribute("d")).toBe(VolumeOff)
-		expect(volumePath.getAttribute("d")).toBe(VolumeOff)
+		expect(mutePath.getAttribute("d")).toBe(VolumeOffFilled)
+		expect(volumePath.getAttribute("d")).toBe(VolumeOffFilled)
 		expect(volSlider.value).toBe("0")
 
 		// Dragging volume slider above 0 unmutes
@@ -353,8 +361,8 @@ describe("BrVideo", () => {
 		volSlider.dispatchEvent({ type: "input" })
 		expect(muted.value).toBe(false)
 		expect(volume.value).toBe(0.6)
-		expect(mutePath.getAttribute("d")).toBe(VolumeUp)
-		expect(volumePath.getAttribute("d")).toBe(VolumeUp)
+		expect(mutePath.getAttribute("d")).toBe(VolumeUpFilled)
+		expect(volumePath.getAttribute("d")).toBe(VolumeUpFilled)
 
 		// Clicking volume trigger again closes and unmounts popover
 		volumeBtn.dispatchEvent({ type: "click" })
@@ -384,7 +392,13 @@ describe("BrVideo", () => {
 		const video = player.videoElement as unknown as MockElement
 		video.textTracks = [{ mode: "disabled" }, { mode: "disabled" }]
 
+		const ccBtn = findFirst(root, el => el.getAttribute("br:action") === "captions")!
+		const ccPath = findFirst(ccBtn, el => el.tagName === "PATH")!
+		expect(ccPath.getAttribute("d")).toBe(ClosedCaption)
+
 		const settingsBtn = findFirst(root, el => el.getAttribute("br:action") === "settings")!
+		const settingsPath = findFirst(settingsBtn, el => el.tagName === "PATH")!
+		expect(settingsPath.getAttribute("d")).toBe(Settings)
 		// Settings BrMenu is not mounted in DOM while closed
 		expect(findFirst(root, el => el.classList.contains("br:menu"))).toBeUndefined()
 
@@ -393,6 +407,7 @@ describe("BrVideo", () => {
 		expect(menu).toBeDefined()
 		expect(menu.popoverOpen).toBe(true)
 		expect(settingsBtn.getAttribute("aria-expanded")).toBe("true")
+		expect(settingsPath.getAttribute("d")).toBe(SettingsFilled)
 		// Settings BrMenu follows page theme rather than forced dark HUD surface
 		expect(menu.style.getPropertyValue("--g-color-surface")).toBe("")
 		// Nested submenu popovers stay out of DOM until opened
@@ -439,8 +454,10 @@ describe("BrVideo", () => {
 		idTrackBtn.dispatchEvent({ type: "click" })
 		expect(video.textTracks[0]!.mode).toBe("disabled")
 		expect(video.textTracks[1]!.mode).toBe("showing")
+		expect(ccPath.getAttribute("d")).toBe(ClosedCaptionFilled)
 		await Promise.resolve()
 		expect(findFirst(root, el => el.classList.contains("br:menu"))).toBeUndefined()
+		expect(settingsPath.getAttribute("d")).toBe(Settings)
 
 		settingsBtn.dispatchEvent({ type: "click" })
 		menu = findFirst(root, el => el.classList.contains("br:menu"))!
@@ -469,21 +486,29 @@ describe("BrVideo", () => {
 
 		// Fullscreen toggle
 		const fsBtn = findFirst(root, el => el.getAttribute("br:action") === "fullscreen")!
+		const fsPath = findFirst(fsBtn, el => el.tagName === "PATH")!
+		expect(fsPath.getAttribute("d")).toBe(Fullscreen)
 		await fsBtn.dispatchEvent({ type: "click" })
 		expect(player.isFullscreen).toBe(true)
 		expect(fullscreen.value).toBe(true)
+		expect(fsPath.getAttribute("d")).toBe(FullscreenExit)
 
 		// Mouse double-click toggles fullscreen off
 		video.dispatchEvent({ type: "dblclick", bubbles: true })
 		expect(player.isFullscreen).toBe(false)
 		expect(fullscreen.value).toBe(false)
+		expect(fsPath.getAttribute("d")).toBe(Fullscreen)
 
 		// PiP toggle
 		const pipBtn = findFirst(root, el => el.getAttribute("br:action") === "pip")!
+		const pipPath = findFirst(pipBtn, el => el.tagName === "PATH")!
+		expect(pipPath.getAttribute("d")).toBe(PictureInPictureAlt)
 		await pipBtn.dispatchEvent({ type: "click" })
 		expect(pipBtn.getAttribute("aria-pressed")).toBe("true")
+		expect(pipPath.getAttribute("d")).toBe(PictureInPictureAltFilled)
 		await player.togglePip()
 		expect(pipBtn.getAttribute("aria-pressed")).toBe("false")
+		expect(pipPath.getAttribute("d")).toBe(PictureInPictureAlt)
 
 		// Touch double-tap right zone seeks forward and accumulates streak
 		stage.dispatchEvent({

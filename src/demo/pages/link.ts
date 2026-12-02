@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import { AddLink } from '../../enums/icons.enum'
+import { Link } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrLink } from '../../components/link'
 import { BrRadioButton } from '../../components/radio-button'
@@ -15,7 +15,7 @@ export const linkPage: DemoPage = {
 	category: 'Actions',
 	title: 'Link',
 	subtitle: 'BrLink',
-	icon: AddLink,
+	icon: Link,
 	keywords: ['link', 'anchor', 'a', 'href', 'spa', 'navigation', 'aria-current', 'router'],
 	description: 'Reactive <a> anchor primitive with hover/active transitions and '
 		+ 'automatic muted styling when href is omitted.',

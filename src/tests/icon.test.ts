@@ -10,14 +10,14 @@ describe("BrIcon", () => {
 		expect(BrIcon.Classes.Icon).toBe("br:icon")
 	})
 
-	it("renders 16x16 svg and path from icons.enum.ts or custom SVG path string", () => {
+	it("renders 20x20 svg and path from icons.enum.ts or custom SVG path string", () => {
 		const builtIn = new BrIcon(Add)
 		const builtInEl = builtIn.element() as unknown as MockElement
 		const builtInPath = builtInEl.children[0] as MockElement
 
 		expect(builtInEl.tagName).toBe("SVG")
 		expect(builtInEl.classList.contains("br:icon")).toBe(true)
-		expect(builtInEl.getAttribute("viewBox")).toBe("0 0 16 16")
+		expect(builtInEl.getAttribute("viewBox")).toBe("0 0 20 20")
 		expect(builtInEl.children.length).toBe(1)
 		expect(builtInPath.tagName).toBe("PATH")
 		expect(builtInPath.getAttribute("d")).toBe(Add)

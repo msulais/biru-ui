@@ -1,6 +1,13 @@
 import type { DemoPage } from '../types'
 import type { BrInputSize, BrInputType, BrInputVariant } from '../../components/input'
-import { AttachMoney, Close, Edit, Search, Visibility } from '../../enums/icons.enum'
+import {
+	AttachMoney,
+	Close,
+	Edit,
+	Search,
+	Visibility,
+	VisibilityOff,
+} from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrComponent } from '../../components/component'
@@ -348,7 +355,7 @@ export const inputPage: DemoPage = {
 				)),
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Toggle password visibility'),
 				events: { click: () => showPassword.set(v => !v) },
-			}, [new BrIcon(Visibility)]),
+			}, [new BrIcon(State.computed<string>(() => showPassword.value ? VisibilityOff : Visibility))]),
 			style: { width: '16rem' },
 		})
 
