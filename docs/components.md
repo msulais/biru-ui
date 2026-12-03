@@ -183,7 +183,7 @@ const toolbar = new BrButton.Default({
 - **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
 - **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
 - **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
-- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrCard.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, `BrImage.Default`, and `BrVideo.Default`.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrToggleButton.Default`, `BrLink.Default`, `BrCard.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, `BrImage.Default`, and `BrVideo.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
 ## `BrIf<T>` (`src/components/if.ts`)
@@ -528,6 +528,68 @@ Extends `BrLinkOptions` with optional reactive button fields:
 - **`BrLinkButton.Variant`**: Re-exports `BrButton.Variant` (`Filled`, `Tonal`, `Colored`, `Transparent`, `Outlined`, `Icon`)
 - **`BrLinkButton.Size`**: Re-exports `BrButton.Size` (`Small`, `Medium`, `Large`)
 - **`BrLinkButton.Target`**: `Self`, `Blank`, `Parent`, `Top`
+
+## `BrToggleButton` (`src/components/toggle-button.ts`)
+
+```ts
+new BrToggleButton(
+	options?: BrToggleButtonOptions,
+	children?: OptionalComponentChildren
+)
+```
+
+Extends `BrElement<'label'>` to render a `<label class="br:button">` styled identically to `BrButton` via `src/components/button.scss`, wrapping a full-bleed visually hidden `<input type="checkbox">` overlay (`pointer-events: auto`) followed by direct button children. While unchecked, `br:variant` uses `options.variant`. When checked, `br:variant` switches to `'filled'` (or `'icon filled'` when `BrToggleButton.Variant.Icon` is included) and restores the configured variant tokens upon unchecking.
+
+```ts
+import { Bookmark } from '../enums/icons.enum'
+import { BrIcon } from '../components/icon'
+import { BrToggleButton } from '../components/toggle-button'
+import { State } from '../utils/state'
+
+const bookmarked = new State(false)
+const toggleBtn = new BrToggleButton({
+	name: 'bookmark',
+	variant: [BrToggleButton.Variant.Outlined],
+	size: BrToggleButton.Size.Medium,
+	checked: bookmarked,
+}, [
+	new BrIcon(Bookmark),
+	State.computed(() => (bookmarked.value ? 'Bookmarked' : 'Bookmark')),
+])
+```
+
+### Methods & Getters
+
+- `.input: HTMLInputElement | undefined` — Underlying `<input type="checkbox">` element when instantiated.
+- `.checked: boolean` (get / set) — Reads or updates the checked state, syncs any reactive `checked` `State`, and updates `br:variant`.
+- `.name: string` — Configured form control `name`.
+- `.value: string` — Configured form control `value` (defaults to `'on'` when unset).
+- `.toggle(force?: boolean): boolean` — Toggles `checked` (or forces it to `force`) and returns the resulting boolean.
+
+### `BrToggleButtonOptions`
+
+Extends `Omit<BrElementOptions<'label'>, 'id'>` with optional reactive fields (routing `id` exclusively to the inner `<input>`):
+- `checked?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` synchronized on native `change` events.
+- `variant?: OptionalStateData<BrToggleButtonVariant[]>` — Unchecked `BrToggleButton.Variant` tokens joined into `br:variant` (switches to `filled` when checked, preserving `icon` if present).
+- `size?: OptionalStateData<BrToggleButtonSize>` — Single `BrToggleButton.Size` preset written to `br:size`.
+- `id?: OptionalStateData<string>` — Forwarded to the inner `<input>` element.
+- `name?: OptionalStateData<string>` — Forwarded to the inner `<input>` element.
+- `value?: OptionalStateData<string>` — Form submission value on `<input>` (defaults to `'on'`).
+- `disabled?: OptionalStateData<boolean>` — Disables the inner `<input>` and applies muted button styling.
+- `required?: OptionalStateData<boolean>` — Sets `required` on the inner `<input>`.
+- `ariaLabel?: OptionalStateData<string>` — Maps to `aria-label` on `<input>`.
+- `ariaLabelledBy?: OptionalStateData<string>` — Maps to `aria-labelledby` on `<input>`.
+- `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` on `<input>`.
+- `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` on `<input>` and applies error border/focus styling.
+- `parts?: BrToggleButtonParts` — Optional descendant `BrElementOptions` (`{ input?: BrElementOptions<'input'> }`).
+
+### Static Constants
+
+- **`BrToggleButton.Default`**: Scoped defaults provider (`style`, `size`, `variant`, `name`, `disabled`, `required`, `ariaDescribedBy`, `ariaInvalid`)
+- **`BrToggleButton.Attributes`**: Re-exports `BrButton.Attributes` (`Variant`, `Size`)
+- **`BrToggleButton.Classes`**: Re-exports `BrButton.Classes` (`Button`)
+- **`BrToggleButton.Variant`**: Re-exports `BrButton.Variant` (`Filled`, `Tonal`, `Colored`, `Transparent`, `Outlined`, `Icon`)
+- **`BrToggleButton.Size`**: Re-exports `BrButton.Size` (`Small`, `Medium`, `Large`)
 
 ## `BrPopover` (`src/components/popover.ts`)
 

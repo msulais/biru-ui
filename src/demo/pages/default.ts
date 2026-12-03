@@ -167,6 +167,7 @@ export const defaultPage: DemoPage = {
 				rows: [
 					['BrButton.Default', 'style, size, variant, type, disabled'],
 					['BrLinkButton.Default', 'style, size, variant, disabled, target, rel, download, router, replace, exact, ariaCurrent'],
+					['BrToggleButton.Default', 'style, size, variant, name, disabled, required, ariaDescribedBy, ariaInvalid'],
 					['BrLink.Default', 'style, target, rel, download, router, replace, exact, ariaCurrent'],
 					['BrCard.Default', 'style, variant, interactive, role'],
 					['BrHeading.Default', 'style, level'],

@@ -31,6 +31,11 @@ import { BrPopover } from "../components/popover"
 import { BrRadioButton } from "../components/radio-button"
 import { BrSlider } from "../components/slider"
 import { BrSwitch } from "../components/switch"
+import {
+	BrToggleButton,
+	type BrToggleButtonSize,
+	type BrToggleButtonVariant,
+} from "../components/toggle-button"
 import { BrTooltip } from "../components/tooltip"
 import { BrView } from "../components/view"
 import { BrViews } from "../components/views"
@@ -676,6 +681,91 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		expect(remountedEl.getAttribute("br:variant")).toBe("tonal")
 		expect(remountedEl.getAttribute("br:interactive")).toBeNull()
 		expect(remountedEl.getAttribute("role")).toBeNull()
+		expect(remountedEl.style.getPropertyValue("width")).toBe("")
+		inherited.remove()
+		standalone.remove()
+	})
+
+	it("applies BrToggleButton.Default, preserves overrides, supports nesting, Reactive State, and standalone remount", () => {
+		const standalone = new BrToggleButton({}, ["Standalone"])
+		const inherited = new BrToggleButton({}, ["Inherited"])
+		const overrideSize = new State<BrToggleButtonSize | undefined>(BrToggleButton.Size.Large)
+		const checked = new State(false)
+		const overridden = new BrToggleButton({
+			size: overrideSize,
+			checked,
+		}, ["Overridden"])
+		const nested = new BrToggleButton({}, ["Nested"])
+
+		const defaultSize = new State<BrToggleButtonSize>(BrToggleButton.Size.Small)
+		const defaultVariant = new State<BrToggleButtonVariant[]>([BrToggleButton.Variant.Outlined])
+		const defaultDisabled = new State(false)
+
+		const scope = new BrToggleButton.Default({
+			size: defaultSize,
+			variant: defaultVariant,
+			name: "toolbar",
+			disabled: defaultDisabled,
+			required: true,
+			ariaDescribedBy: "toolbar-hint",
+			ariaInvalid: true,
+			style: { width: "10rem", color: "blue" },
+		}, {}, [
+			inherited,
+			overridden,
+			new BrToggleButton.Default({
+				size: BrToggleButton.Size.Medium,
+				style: { color: "green" },
+			}, {}, [nested]),
+		])
+
+		const standaloneEl = standalone.element() as unknown as MockElement
+		expect(standaloneEl.getAttribute("br:size")).toBeNull()
+		expect(standaloneEl.getAttribute("br:variant")).toBeNull()
+
+		scope.nodes()
+		const inheritedEl = inherited.element() as unknown as MockElement
+		const overriddenEl = overridden.element() as unknown as MockElement
+		const nestedEl = nested.element() as unknown as MockElement
+
+		expect(inheritedEl.getAttribute("br:size")).toBe("small")
+		expect(inheritedEl.getAttribute("br:variant")).toBe("outlined")
+		expect(inherited.name).toBe("toolbar")
+		expect(inherited.input?.disabled).toBe(false)
+		expect(inherited.input?.required).toBe(true)
+		expect(inherited.input?.getAttribute("aria-describedby")).toBe("toolbar-hint")
+		expect(inherited.input?.getAttribute("aria-invalid")).toBe("true")
+		expect(inheritedEl.style.getPropertyValue("width")).toBe("10rem")
+		expect(inheritedEl.style.getPropertyValue("color")).toBe("blue")
+
+		expect(overriddenEl.getAttribute("br:size")).toBe("large")
+		expect(overriddenEl.getAttribute("br:variant")).toBe("outlined")
+		checked.set(true)
+		expect(overriddenEl.getAttribute("br:variant")).toBe("filled")
+
+		expect(nestedEl.getAttribute("br:size")).toBe("medium")
+		expect(nestedEl.style.getPropertyValue("width")).toBe("10rem")
+		expect(nestedEl.style.getPropertyValue("color")).toBe("green")
+
+		defaultDisabled.set(true)
+		defaultVariant.set([BrToggleButton.Variant.Tonal])
+		expect(inherited.input?.disabled).toBe(true)
+		expect(nested.input?.disabled).toBe(true)
+		expect(inheritedEl.getAttribute("br:variant")).toBe("tonal")
+		expect(overriddenEl.getAttribute("br:variant")).toBe("filled")
+
+		overrideSize.set(undefined)
+		expect(overriddenEl.getAttribute("br:size")).toBe("small")
+		defaultSize.set(BrToggleButton.Size.Large)
+		expect(inheritedEl.getAttribute("br:size")).toBe("large")
+		expect(overriddenEl.getAttribute("br:size")).toBe("large")
+
+		scope.remove()
+		const remountedEl = inherited.element() as unknown as MockElement
+		expect(remountedEl.getAttribute("br:size")).toBeNull()
+		expect(remountedEl.getAttribute("br:variant")).toBeNull()
+		expect(inherited.name).toBe("")
+		expect(inherited.input?.disabled).toBe(false)
 		expect(remountedEl.style.getPropertyValue("width")).toBe("")
 		inherited.remove()
 		standalone.remove()

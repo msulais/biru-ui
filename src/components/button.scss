@@ -21,12 +21,38 @@
 		pointer-events: none;
 	}
 
-	&:is(:disabled, [aria-disabled="true"]) {
+	&:has(> input[type="checkbox"]) {
+		position: relative;
+	}
+
+	& > input[type="checkbox"] {
+		appearance: none;
+		cursor: inherit;
+		height: 100%;
+		inset: 0;
+		margin: 0;
+		opacity: 0;
+		pointer-events: auto;
+		position: absolute;
+		width: 100%;
+	}
+
+	&:has(> input[type="checkbox"]:focus-visible) {
+		outline: 2px solid rgb(var(--g-color-accent));
+		outline-offset: 0.125rem;
+	}
+
+	&:has(> input[type="checkbox"][aria-invalid="true"]:focus-visible) {
+		outline-color: rgb(var(--g-color-error));
+	}
+
+	&:is(:disabled, [aria-disabled="true"]),
+	&:where(:has(> input[type="checkbox"]:disabled)) {
 		cursor: not-allowed;
 		filter: grayscale(1) opacity(0.5);
 	}
 
-	&:not(:disabled, [aria-disabled="true"]) {
+	&:not(:disabled, [aria-disabled="true"]):where(:not(:has(> input[type="checkbox"]:disabled))) {
 		&:hover {
 			background-color: rgba(var(--g-color-on-surface), .12);
 		}
@@ -76,7 +102,7 @@
 			fill: rgb(var(--g-color-on-accent));
 		}
 
-		&:not(:disabled, [aria-disabled="true"]) {
+		&:not(:disabled, [aria-disabled="true"]):where(:not(:has(> input[type="checkbox"]:disabled))) {
 			&:hover {
 				background-color: rgba(var(--g-color-accent), .80);
 			}
@@ -89,5 +115,9 @@
 
 	&[br\:variant~=outlined] {
 		border-color: rgba(var(--g-color-on-surface), .5);
+	}
+
+	&:has(> input[type="checkbox"][aria-invalid="true"]) {
+		border-color: rgb(var(--g-color-error));
 	}
 }

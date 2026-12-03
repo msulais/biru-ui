@@ -139,7 +139,7 @@ export const linkButtonPage: DemoPage = {
 			{ attr: 'aria-current="page"', description: 'Synced automatically when bound to `BrRouter` and matching active path.' },
 		],
 	},
-	related: ['button', 'link', 'router', 'drawer'],
+	related: ['button', 'toggle-button', 'link', 'router', 'drawer'],
 	render: (router) => {
 		const disabled = new State(false)
 		const blank = new State(false)

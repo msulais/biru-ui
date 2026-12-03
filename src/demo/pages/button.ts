@@ -157,7 +157,7 @@ export const buttonPage: DemoPage = {
 			{ keys: ['Space'], description: 'Activates the button on keyup.' },
 		],
 	},
-	related: ['default', 'link-button', 'icon', 'dialog', 'component'],
+	related: ['default', 'link-button', 'toggle-button', 'icon', 'dialog', 'component'],
 	render: () => {
 		const count = new State(0)
 		const disabled = new State(false)

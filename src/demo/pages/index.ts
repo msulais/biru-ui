@@ -31,6 +31,7 @@ import { sliderPage } from './slider'
 import { statePage } from './state'
 import { switchPage } from './switch'
 import { themingPage } from './theming'
+import { toggleButtonPage } from './toggle-button'
 import { tooltipPage } from './tooltip'
 import { videoPage } from './video'
 
@@ -67,6 +68,7 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		buttonPage,
 		linkPage,
 		linkButtonPage,
+		toggleButtonPage,
 		checkboxPage,
 		radioButtonPage,
 		switchPage,
