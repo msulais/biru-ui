@@ -1,6 +1,7 @@
 import type { DemoPage } from '../types'
 import { Animation, Palette } from '../../enums/icons.enum'
 import {
+	Borders,
 	Colors,
 	FontFamilies,
 	FontSizes,
@@ -52,6 +53,21 @@ const SHADOW_CARDS: { name: string, css: string }[] = [
 	{ name: 'Shadow5', css: Shadows.Shadow5 },
 ]
 
+const BORDER_CARDS: { name: string, css: string, shadow: string, note: string }[] = [
+	{
+		name: 'Borders.Surface',
+		css: Borders.Surface,
+		shadow: Shadows.Shadow1,
+		note: 'Resting layout surfaces (Card, Drawer)',
+	},
+	{
+		name: 'Borders.Elevated',
+		css: Borders.Elevated,
+		shadow: Shadows.Shadow3,
+		note: 'Floating overlays (Popover, Menu, ComboBox, Dialog, Tooltip)',
+	},
+]
+
 const EASING_TRACKS: { label: string, curve: string }[] = [
 	{ label: 'Spring', curve: Transitions.Spring },
 	{ label: 'SpringBounce', curve: Transitions.SpringBounce },
@@ -74,6 +90,8 @@ export const themingPage: DemoPage = {
 		'tokens',
 		'css',
 		'variables',
+		'border',
+		'Borders',
 		'Colors',
 		'FontSizes',
 		'FontFamilies',
@@ -86,11 +104,12 @@ export const themingPage: DemoPage = {
 		'data-animation',
 	],
 	description: 'Global :root CSS custom properties for light/dark themes, RGB channel '
-		+ 'color tokens, typography scale, elevation shadows, motion curves, and matching '
-		+ 'TypeScript constants.',
+		+ 'color tokens, surface borders, typography scale, elevation shadows, motion curves, '
+		+ 'and matching TypeScript constants.',
 	api: {
 		importFrom: './enums/css-variables',
 		exports: [
+			'Borders',
 			'Colors',
 			'Durations',
 			'FontFamilies',
@@ -100,7 +119,7 @@ export const themingPage: DemoPage = {
 		],
 		signatures: [
 			"import './styles/variables.scss'",
-			"import { Colors, FontSizes, Shadows, Transitions } from './enums/css-variables'",
+			"import { Borders, Colors, FontSizes, Shadows, Transitions } from './enums/css-variables'",
 		],
 		stylesheet: 'src/styles/variables.scss',
 	},
@@ -147,9 +166,9 @@ export const themingPage: DemoPage = {
 			bullets: [
 				{
 					term: 'data-theme="system | light | dark"',
-					text: 'Defaults to `-light` tokens and switches colors plus `--g-shadow-1..5` '
-						+ 'to `-dark` when `"dark"` is set or when `"system"` matches `@media '
-						+ '(prefers-color-scheme: dark)`.',
+					text: 'Defaults to `-light` tokens and switches colors, `--g-border-surface`, '
+						+ '`--g-border-elevated`, and `--g-shadow-1..5` to `-dark` when `"dark"` is '
+						+ 'set or when `"system"` matches `@media (prefers-color-scheme: dark)`.',
 				},
 				{
 					term: 'data-animation="system | on | off"',
@@ -199,8 +218,18 @@ export const themingPage: DemoPage = {
 			],
 		},
 		{
-			name: 'Shadows, Transitions & Durations',
+			name: 'Borders, Shadows, Transitions & Durations',
 			entries: [
+				{
+					key: 'Borders.Surface',
+					value: 'var(--g-border-surface)',
+					note: 'Light: rgba(15,23,42,0.1) · Dark: rgba(0,0,0,0.28) (resting surfaces)',
+				},
+				{
+					key: 'Borders.Elevated',
+					value: 'var(--g-border-elevated)',
+					note: 'Light: rgba(15,23,42,0.14) · Dark: rgba(0,0,0,0.44) (floating overlays)',
+				},
 				{ key: 'Shadows.Shadow1..5', value: 'var(--g-shadow-1..5)', note: 'Adaptive light/dark elevation' },
 				{ key: 'Transitions.Spring', value: 'cubic-bezier(.25, 0, 0, 1)' },
 				{ key: 'Transitions.SpringBounce', value: 'cubic-bezier(.25, 0, 0, 2)' },
@@ -271,6 +300,19 @@ export const themingPage: DemoPage = {
 			])
 		))
 
+		const borderBoxes = BORDER_CARDS.map(item => (
+			el('div', {
+				attrs: { 'data-demo': 'border-card' },
+				style: {
+					border: `1px solid ${item.css}`,
+					'box-shadow': item.shadow,
+				},
+			}, [
+				codeTag(item.name),
+				el('p', {}, [item.note]),
+			])
+		))
+
 		const motionRows = EASING_TRACKS.map(track => (
 			el('div', {
 				attrs: { 'data-demo': 'motion-row' },
@@ -327,6 +369,10 @@ export const themingPage: DemoPage = {
 			sectionBlock('Elevation Shadows', [
 				el('div', { attrs: { 'data-demo': 'shadow-grid' } }, shadowBoxes),
 			], 'Theme-adaptive box shadows (`--g-shadow-1` through `--g-shadow-5`).'),
+			sectionBlock('Surface Borders', [
+				el('div', { attrs: { 'data-demo': 'border-grid' } }, borderBoxes),
+			], 'Two-tier borders (`--g-border-surface` and `--g-border-elevated`) using '
+				+ 'black-alpha strokes in dark mode with `background-clip: padding-box`.'),
 			sectionBlock('Motion & Spring Curves', [
 				el('div', {}, [
 					new BrButton({

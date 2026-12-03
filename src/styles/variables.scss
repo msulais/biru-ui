@@ -12,6 +12,9 @@
 	--g-shadow-3: var(--g-shadow-dark-3);
 	--g-shadow-4: var(--g-shadow-dark-4);
 	--g-shadow-5: var(--g-shadow-dark-5);
+
+	--g-border-surface : var(--g-border-surface-dark);
+	--g-border-elevated: var(--g-border-elevated-dark);
 }
 
 :root {
@@ -86,6 +89,15 @@
 	--g-shadow-3: var(--g-shadow-light-3);
 	--g-shadow-4: var(--g-shadow-light-4);
 	--g-shadow-5: var(--g-shadow-light-5);
+
+	/* border */
+	--g-border-surface-light : rgba(15, 23, 42, 0.1);
+	--g-border-surface-dark  : rgba(0, 0, 0, 0.28);
+	--g-border-elevated-light: rgba(15, 23, 42, 0.14);
+	--g-border-elevated-dark : rgba(0, 0, 0, 0.44);
+
+	--g-border-surface : var(--g-border-surface-light);
+	--g-border-elevated: var(--g-border-elevated-light);
 
 	/* duration */
 	--g-duration-transition: .2s;

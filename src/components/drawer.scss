@@ -2,8 +2,9 @@
 	--br-drawer-offset: translateX(-100%);
 	--br-drawer-size: 18rem;
 
+	background-clip: padding-box;
 	background-color: rgb(var(--g-color-surface));
-	border: 0 solid rgba(var(--g-color-on-surface), 0.12);
+	border: 0 solid var(--g-border-surface);
 	box-shadow: var(--g-shadow-4);
 	color: rgb(var(--g-color-on-surface));
 	flex-direction: column;

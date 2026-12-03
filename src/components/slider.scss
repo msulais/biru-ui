@@ -174,8 +174,9 @@
 	}
 
 	& > [br\:tooltip] {
+		background-clip: padding-box;
 		background-color: rgb(var(--g-color-surface));
-		border: 1px solid rgba(var(--g-color-on-surface), 0.14);
+		border: 1px solid var(--g-border-elevated);
 		border-radius: 0.25rem;
 		bottom: calc(50% + var(--br-slider-thumb-size) / 2 + 0.5rem);
 		box-shadow: var(--g-shadow-2);

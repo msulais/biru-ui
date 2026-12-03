@@ -52,7 +52,6 @@
 	padding: 0 0.5rem;
 	text-align: left;
 	text-decoration: none;
-	transition-duration: var(--g-duration-transition);
 	transition-property: background-color, color;
 	transition-timing-function: var(--g-transition-spring);
 	user-select: none;
@@ -168,11 +167,6 @@
 	&[role="menuitemradio"][aria-checked="true"] > [br\:indicator]::after {
 		opacity: 1;
 		transform: scale(1);
-	}
-
-	&[aria-checked="true"] > [br\:content] {
-		color: rgb(var(--g-color-accent));
-		font-weight: 500;
 	}
 
 	& > [br\:submenu-arrow] {

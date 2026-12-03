@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { BrButton } from "../components/button"
 import { isValidEnumValue } from "../utils/enums"
 import {
+	Borders,
 	Colors,
 	Durations,
 	FontFamilies,
@@ -25,6 +26,8 @@ describe("enum and CSS variable utilities", () => {
 	})
 
 	it("exports expected CSS variable token references", () => {
+		expect(Borders.Surface).toBe("var(--g-border-surface)")
+		expect(Borders.Elevated).toBe("var(--g-border-elevated)")
 		expect(Colors.Accent).toBe("var(--g-color-accent)")
 		expect(Colors.OnAccent).toBe("var(--g-color-on-accent)")
 		expect(Durations.Transition).toBe("var(--g-duration-transition)")

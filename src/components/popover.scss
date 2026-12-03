@@ -3,8 +3,9 @@
 	--br-popover-x: 0px;
 	--br-popover-y: 0px;
 
+	background-clip: padding-box;
 	background-color: rgb(var(--g-color-surface));
-	border: 1px solid rgba(var(--g-color-on-surface), 0.12);
+	border: 1px solid var(--g-border-elevated);
 	border-radius: 0.5rem;
 	box-shadow: var(--g-shadow-3);
 	color: rgb(var(--g-color-on-surface));

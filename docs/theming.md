@@ -8,7 +8,7 @@ Set on `<html>` (for example `<html lang="en" data-theme="system" data-animation
 
 - **`data-theme="system | light | dark"`**
 	- Defaults to light tokens (`-light`).
-	- Switches active color and shadow tokens (`--g-color-background`, `--g-color-surface`, `--g-color-on-surface`, `--g-color-accent`, `--g-color-on-accent`, `--g-color-error`, `--g-color-on-error`, and `--g-shadow-1`..`--g-shadow-5`) to `-dark` when `data-theme="dark"`, or when `data-theme="system"` and `@media (prefers-color-scheme: dark)` matches.
+	- Switches active color, border, and shadow tokens (`--g-color-background`, `--g-color-surface`, `--g-color-on-surface`, `--g-color-accent`, `--g-color-on-accent`, `--g-color-error`, `--g-color-on-error`, `--g-border-surface`, `--g-border-elevated`, and `--g-shadow-1`..`--g-shadow-5`) to `-dark` when `data-theme="dark"`, or when `data-theme="system"` and `@media (prefers-color-scheme: dark)` matches.
 - **`data-animation="system | on | off"`**
 	- Controls `--g-duration-transition` (default `.25s`).
 	- Resolves to `0s` when `data-animation="off"`, or when `data-animation="system"` and `@media (prefers-reduced-motion: reduce)` matches.
@@ -51,7 +51,7 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 	- `--g-font-family-sans-serif` (`'Figtree'`, sans-serif stack)
 	- `--g-font-family-monospace` (`'Google Sans Code'`, monospace stack)
 
-### Transitions, Duration & Shadows
+### Transitions, Duration, Shadows & Borders
 
 - **Transitions**:
 	- `--g-transition-spring`: `cubic-bezier(.25, 0, 0, 1)` (applied globally as `transition-timing-function` in `src/styles/global.scss`; do not declare it manually)
@@ -62,11 +62,16 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 	- `--g-duration-transition`: `.25s` (`0s` when animations are disabled)
 - **Shadows**:
 	- `--g-shadow-1`..`--g-shadow-5` (aliases `--g-shadow-light-1`..`5` or `--g-shadow-dark-1`..`5` based on active theme)
+- **Borders**:
+	- `--g-border-surface` (aliases `--g-border-surface-light`: `rgba(15, 23, 42, 0.1)` or `--g-border-surface-dark`: `rgba(0, 0, 0, 0.28)`): resting layout surfaces (`Card`, `Drawer`, demo containers).
+	- `--g-border-elevated` (aliases `--g-border-elevated-light`: `rgba(15, 23, 42, 0.14)` or `--g-border-elevated-dark`: `rgba(0, 0, 0, 0.44)`): floating overlays (`Popover`, `Menu`, `ComboBox`, `Dialog`, `Tooltip`, slider tooltip).
+	- Pair surface borders with `background-clip: padding-box` so translucent black dark-mode strokes blend against the canvas behind the surface rather than its `#2B2B2B` fill.
 
 ## TypeScript Token Constants (`src/enums/css-variables.ts`)
 
 Use these `as const` objects when referencing global CSS custom properties in TypeScript:
 
+- `Borders`: `Surface`, `Elevated` (returns `var(--g-border-*)`)
 - `Colors`: `Background`, `Surface`, `OnSurface`, `Accent`, `OnAccent`, `Error`, `OnError` (returns `var(--g-color-*)` RGB triplets for composing `rgb(${Colors.Accent})` or `rgba(${Colors.Accent}, 0.5)`)
 - `Durations`: `Transition`
 - `FontFamilies`: `SansSerif`, `Monospace`

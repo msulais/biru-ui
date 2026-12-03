@@ -1,3 +1,9 @@
+/** CSS custom property references for theme-adaptive surface borders. */
+export const Borders = {
+	Surface : 'var(--g-border-surface)',
+	Elevated: 'var(--g-border-elevated)',
+} as const
+
 /** CSS custom property references for theme color RGB triplets (`rgb(${Colors.Accent})`). */
 export const Colors = {
 	Background: 'var(--g-color-background)',
