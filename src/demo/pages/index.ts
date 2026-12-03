@@ -1,4 +1,4 @@
-import type { BrRouter } from '../../router'
+import type { Router } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
 import { buttonPage } from './button'
 import { cardPage } from './card'
@@ -58,7 +58,7 @@ export const DEMO_CATEGORIES: readonly DemoCategory[] = [
 ] as const
 
 /** Builds the complete ordered list of documentation and demo pages wired to `router`. */
-export function createDemoPages(router?: BrRouter): DemoPage[] {
+export function createDemoPages(router?: Router): DemoPage[] {
 	let pages: DemoPage[] = []
 	const overview = createOverviewPage(() => pages, router)
 	pages = [

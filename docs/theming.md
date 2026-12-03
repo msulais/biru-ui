@@ -4,14 +4,14 @@ Global `:root` design tokens imported by `src/main.ts`, driven by attributes on 
 
 ## Root Attributes
 
-Set on `<html>` (for example `<html lang="en" data-theme="system" data-animation="system">`):
+Set on `<html>` (for example `<html lang="en" br:theme="system" br:animation="system">`):
 
-- **`data-theme="system | light | dark"`**
+- **`br:theme="system | light | dark"`**
 	- Defaults to light tokens (`-light`).
-	- Switches active color, border, and shadow tokens (`--g-color-background`, `--g-color-surface`, `--g-color-on-surface`, `--g-color-accent`, `--g-color-on-accent`, `--g-color-error`, `--g-color-on-error`, `--g-border-surface`, `--g-border-elevated`, and `--g-shadow-1`..`--g-shadow-5`) to `-dark` when `data-theme="dark"`, or when `data-theme="system"` and `@media (prefers-color-scheme: dark)` matches.
-- **`data-animation="system | on | off"`**
+	- Switches active color, border, and shadow tokens (`--g-color-background`, `--g-color-surface`, `--g-color-on-surface`, `--g-color-accent`, `--g-color-on-accent`, `--g-color-error`, `--g-color-on-error`, `--g-border-surface`, `--g-border-elevated`, and `--g-shadow-1`..`--g-shadow-5`) to `-dark` when `br:theme="dark"`, or when `br:theme="system"` and `@media (prefers-color-scheme: dark)` matches.
+- **`br:animation="system | on | off"`**
 	- Controls `--g-duration-transition` (default `.25s`).
-	- Resolves to `0s` when `data-animation="off"`, or when `data-animation="system"` and `@media (prefers-reduced-motion: reduce)` matches.
+	- Resolves to `0s` when `br:animation="off"`, or when `br:animation="system"` and `@media (prefers-reduced-motion: reduce)` matches.
 
 ## CSS Variables
 

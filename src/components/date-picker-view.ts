@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state"
 import type { BrElementOptions } from "./element"
-import type { BrDateParts, BrDateRange } from "./_datetime"
+import type { DateParts, DateRange } from "./_datetime"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { ChevronLeft, ChevronRight, Close, Today } from "../enums/icons.enum"
@@ -24,7 +24,7 @@ import {
 } from "./_datetime"
 import './date-picker-view.scss'
 
-export type { BrDateParts, BrDateRange }
+export type { DateParts, DateRange }
 
 /** Selection behavior preset for `BrDatePickerView` and `BrDatePicker`. */
 export type BrDatePickerSelectionMode =
@@ -48,7 +48,7 @@ export type BrDatePickerViewParts = {
  */
 export type BrDatePickerViewOptions = BrElementOptions<'div'> & {
 	value          ?: OptionalStateData<string | undefined>
-	range          ?: OptionalStateData<BrDateRange>
+	range          ?: OptionalStateData<DateRange>
 	selectionMode  ?: OptionalStateData<BrDatePickerSelectionMode>
 	selectable     ?: OptionalStateData<boolean>
 	view           ?: OptionalStateData<BrDatePickerCalendarView>
@@ -64,7 +64,7 @@ export type BrDatePickerViewOptions = BrElementOptions<'div'> & {
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
-	onSelect       ?: (value: string | undefined, range?: BrDateRange) => unknown
+	onSelect       ?: (value: string | undefined, range?: DateRange) => unknown
 	onNavigate     ?: (year: number, month: number, view: BrDatePickerCalendarView) => unknown
 	parts          ?: BrDatePickerViewParts
 }
@@ -92,7 +92,7 @@ function _readOption<T>(raw: T | _Readable<T> | undefined): T | undefined {
 	return raw instanceof State ? raw.value : raw as T | undefined
 }
 
-function _normalizeRange(raw: BrDateRange | undefined): BrDateRange {
+function _normalizeRange(raw: DateRange | undefined): DateRange {
 	if (!raw) {
 		return [undefined, undefined]
 	}
@@ -106,7 +106,7 @@ function _normalizeRange(raw: BrDateRange | undefined): BrDateRange {
 	return [a, b]
 }
 
-function _sameRange(a: BrDateRange, b: BrDateRange): boolean {
+function _sameRange(a: DateRange, b: DateRange): boolean {
 	return a[0] === b[0] && a[1] === b[1]
 }
 
@@ -132,7 +132,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 	#resolvedOptions  ?: BrDatePickerViewOptions
 	#subscribers       : (() => void)[] = []
 	#selectedValue    ?: string
-	#selectedRange     : BrDateRange = [undefined, undefined]
+	#selectedRange     : DateRange = [undefined, undefined]
 	#hoverDate        ?: string
 	#focusedDate       : string
 	#displayYear       : number
@@ -198,7 +198,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 	}
 
 	/** Currently selected ISO date range `[start, end]`. */
-	public get range(): BrDateRange {
+	public get range(): DateRange {
 		const optRange = this.#options?.range
 		if (!this.#ref && optRange instanceof State) {
 			return _normalizeRange(optRange.value)
@@ -208,7 +208,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 	}
 
 	/** Sets the selected ISO date range and syncs reactive `range` State. */
-	public set range(next: BrDateRange) {
+	public set range(next: DateRange) {
 		const normalized = _normalizeRange(next)
 		this.#selectedRange = normalized
 		const anchor = parseIsoDate(normalized[0]) ?? parseIsoDate(normalized[1])
@@ -452,7 +452,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 
 		if (this.selectionMode === BrDatePickerView.SelectionMode.Range) {
 			const [start, end] = this.#selectedRange
-			let nextRange: BrDateRange
+			let nextRange: DateRange
 			if (!start || (start && end)) {
 				nextRange = [iso, undefined]
 			}
@@ -965,7 +965,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 
 		const base = parseIsoDate(this.#focusedDate)
 			?? { year: this.#displayYear, month: this.#displayMonth, day: 1 }
-		let nextParts: BrDateParts | undefined
+		let nextParts: DateParts | undefined
 
 		switch (ev.key) {
 		case 'ArrowLeft':

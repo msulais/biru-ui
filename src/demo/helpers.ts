@@ -1,5 +1,5 @@
 import type { OptionalStateData, StateData } from '../utils/state'
-import type { BrRouter } from '../router'
+import type { Router } from '../router'
 import type { BrComponent } from '../components/component'
 import type {
 	BrElementAttributesOption,
@@ -136,7 +136,7 @@ export type OptionsSectionConfig = {
 	id         ?: string
 	inherits   ?: string
 	description?: string
-	router     ?: BrRouter
+	router     ?: Router
 }
 
 /** Renders a responsive options reference table for a component or API page. */
@@ -381,7 +381,7 @@ function _formatImportFilename(importFrom: string): string {
  */
 export function apiSummaryCard(
 	api: DemoApiSummary,
-	router?: BrRouter,
+	router?: Router,
 	id = 'api-summary'
 ): BrComponent<HTMLElement> {
 	const runtimeExports: string[] = []
@@ -726,7 +726,7 @@ export function accessibilitySection(
 export function relatedSection(
 	relatedIds: string[],
 	pages: DemoPage[],
-	router?: BrRouter,
+	router?: Router,
 	id = 'related'
 ): BrComponent<HTMLElement> {
 	const links = relatedIds

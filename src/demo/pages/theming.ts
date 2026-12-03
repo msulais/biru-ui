@@ -100,8 +100,8 @@ export const themingPage: DemoPage = {
 		'Durations',
 		'animation',
 		'reduced-motion',
-		'data-theme',
-		'data-animation',
+		'br:theme',
+		'br:animation',
 	],
 	description: 'Global :root CSS custom properties for light/dark themes, RGB channel '
 		+ 'color tokens, surface borders, typography scale, elevation shadows, motion curves, '
@@ -157,7 +157,7 @@ export const themingPage: DemoPage = {
 	],
 	guides: [
 		{
-			title: 'Root Attributes (`data-theme` & `data-animation`)',
+			title: 'Root Attributes (`br:theme` & `br:animation`)',
 			paragraphs: [
 				'Theme and motion modes are controlled on `<html>` (`:root`). Use the Theme '
 					+ 'and Animations controls in the left sidebar at any time to see every token '
@@ -165,13 +165,13 @@ export const themingPage: DemoPage = {
 			],
 			bullets: [
 				{
-					term: 'data-theme="system | light | dark"',
+					term: 'br:theme="system | light | dark"',
 					text: 'Defaults to `-light` tokens and switches colors, `--g-border-surface`, '
 						+ '`--g-border-elevated`, and `--g-shadow-1..5` to `-dark` when `"dark"` is '
 						+ 'set or when `"system"` matches `@media (prefers-color-scheme: dark)`.',
 				},
 				{
-					term: 'data-animation="system | on | off"',
+					term: 'br:animation="system | on | off"',
 					text: 'Sets `--g-duration-transition` to `.2s` by default, or `0s` when `"off"` '
 						+ 'is set or `"system"` matches `@media (prefers-reduced-motion: reduce)`.',
 				},
@@ -180,13 +180,13 @@ export const themingPage: DemoPage = {
 	],
 	options: [
 		{
-			name: 'data-theme',
+			name: 'br:theme',
 			type: "'system' | 'light' | 'dark'",
 			defaultValue: "'system'",
 			description: 'Attribute on `<html>` selecting light, dark, or OS-matched color and shadow tokens.',
 		},
 		{
-			name: 'data-animation',
+			name: 'br:animation',
 			type: "'system' | 'on' | 'off'",
 			defaultValue: "'system'",
 			description: 'Attribute on `<html>` toggling `--g-duration-transition` between `.2s` and `0s`.',

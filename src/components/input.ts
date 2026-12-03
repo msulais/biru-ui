@@ -2,11 +2,9 @@ import type { OptionalStateData } from "../utils/state"
 import type { BrComponent } from "./component"
 import type { BrElementOptions } from "./element"
 import type {
-	BrBaseInputOptions,
-	BrInputEventMap,
-	BrInputSize,
-	BrInputSlot,
-	BrInputVariant,
+	BaseInputOptions,
+	InputEventMap,
+	InputSlot,
 } from "./_input"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
@@ -25,7 +23,7 @@ import {
 } from "./_input"
 import './input.scss'
 
-export type { BrInputSlot, BrInputVariant, BrInputSize, BrInputEventMap }
+export type { InputSlot, InputVariant, InputSize, InputEventMap }
 
 /** Internal descendant element options accepted by `BrInputOptions.parts`. */
 export type BrInputParts = {
@@ -45,7 +43,7 @@ export type BrInputMode = (typeof BrInput.InputMode)[keyof typeof BrInput.InputM
  * `size`, `variant`, `leading`/`trailing` slots, HTML/ARIA attributes,
  * `inputEvents`, and `parts`.
  */
-export type BrInputOptions = BrBaseInputOptions & {
+export type BrInputOptions = BaseInputOptions & {
 	type     ?: OptionalStateData<BrInputType>
 	inputMode?: OptionalStateData<BrInputMode>
 	pattern  ?: OptionalStateData<string>

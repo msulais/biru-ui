@@ -1,5 +1,5 @@
 import type { BrComponent } from '../components/component'
-import type { BrRouter } from '../router'
+import type { Router } from '../router'
 
 /** Sidebar navigation category for grouping documentation and demo pages. */
 export type DemoCategory =
@@ -125,5 +125,5 @@ export type DemoPage = {
 	constants   ?: DemoConstantGroup[]
 	accessibility?: DemoAccessibilityDoc
 	related     ?: string[]
-	render       : (router?: BrRouter) => BrComponent<any>
+	render       : (router?: Router) => BrComponent<any>
 }

@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import type { BrInputSize, BrInputType, BrInputVariant } from '../../components/input'
+import type { InputSize, BrInputType, InputVariant } from '../../components/input'
 import {
 	AttachMoney,
 	Close,
@@ -18,13 +18,13 @@ import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
-const VARIANT_OPTIONS: { label: string, value: BrInputVariant }[] = [
+const VARIANT_OPTIONS: { label: string, value: InputVariant }[] = [
 	{ label: 'Outlined', value: BrInput.Variant.Outlined },
 	{ label: 'Tonal', value: BrInput.Variant.Tonal },
 	{ label: 'Transparent', value: BrInput.Variant.Transparent },
 ]
 
-const SIZE_OPTIONS: { label: string, value: BrInputSize }[] = [
+const SIZE_OPTIONS: { label: string, value: InputSize }[] = [
 	{ label: 'Small', value: BrInput.Size.Small },
 	{ label: 'Medium', value: BrInput.Size.Medium },
 	{ label: 'Large', value: BrInput.Size.Large },
@@ -54,12 +54,12 @@ export const inputPage: DemoPage = {
 			'BrInput',
 			'type BrInputOptions',
 			'type BrInputParts',
-			'type BrInputVariant',
-			'type BrInputSize',
+			'type InputVariant',
+			'type InputSize',
 			'type BrInputType',
 			'type BrInputMode',
-			'type BrInputSlot',
-			'type BrInputEventMap',
+			'type InputSlot',
+			'type InputEventMap',
 		],
 		signatures: ['new BrInput(options?: BrInputOptions)'],
 		extends: "BrElement<'div'>",
@@ -119,7 +119,7 @@ export const inputPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: "BrElementOptions<'div'> (via BrBaseInputOptions)",
+	inheritsArgs: "BrElementOptions<'div'> (via BaseInputOptions)",
 	options: [
 		{
 			name: 'value',
@@ -135,19 +135,19 @@ export const inputPage: DemoPage = {
 		},
 		{
 			name: 'variant',
-			type: 'OptionalStateData<BrInputVariant>',
+			type: 'OptionalStateData<InputVariant>',
 			defaultValue: "'outlined'",
 			description: 'Container surface preset: outlined, tonal, or transparent.',
 		},
 		{
 			name: 'size',
-			type: 'OptionalStateData<BrInputSize>',
+			type: 'OptionalStateData<InputSize>',
 			defaultValue: "'medium'",
 			description: 'Height and typography scale: small, medium, or large.',
 		},
 		{
 			name: 'leading / trailing',
-			type: 'BrInputSlot',
+			type: 'InputSlot',
 			description: 'Single BrComponent or array (static or State-wrapped) rendered beside <input>.',
 		},
 		{
@@ -183,7 +183,7 @@ export const inputPage: DemoPage = {
 		},
 		{
 			name: 'inputEvents',
-			type: 'BrInputEventMap',
+			type: 'InputEventMap',
 			description: 'DOM event listeners bound directly to the inner <input> (e.g. focus, blur, invalid).',
 		},
 		{
@@ -234,8 +234,8 @@ export const inputPage: DemoPage = {
 	related: ['multi-line-input', 'combobox', 'button', 'component'],
 	render: () => {
 		const value = new State('Biru UI')
-		const variant = new State<BrInputVariant>(BrInput.Variant.Outlined)
-		const size = new State<BrInputSize>(BrInput.Size.Medium)
+		const variant = new State<InputVariant>(BrInput.Variant.Outlined)
+		const size = new State<InputSize>(BrInput.Size.Medium)
 		const type = new State<BrInputType>(BrInput.Type.Text)
 		const showLeading = new State(true)
 		const showClear = new State(true)

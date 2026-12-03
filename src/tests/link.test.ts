@@ -4,7 +4,7 @@ import type { MockElement, MockTextNode } from "./_mock-dom"
 import "./_mock-dom"
 import { BrComponent } from "../components/component"
 import { BrLink } from "../components/link"
-import { BrRouter, createBrowserHistory, createHashHistory } from "../router"
+import { Router, createBrowserHistory, createHashHistory } from "../router"
 import { State } from "../utils/state"
 
 describe("BrLink", () => {
@@ -130,8 +130,8 @@ describe("BrLink", () => {
 		expect(el.getAttribute("href")).toBe("/home")
 	})
 
-	it("integrates with BrRouter for resolved hrefs, SPA click interception, aria-current, and cleanup", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/home"] })
+	it("integrates with Router for resolved hrefs, SPA click interception, aria-current, and cleanup", () => {
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/home"] })
 		const docsLink = new BrLink({
 			router,
 			href: "/docs",
@@ -238,13 +238,13 @@ describe("BrLink", () => {
 		win.history = { state: null, pushState() {}, replaceState() {}, go() {} }
 
 		try {
-			const hashRouter = new BrRouter({ history: createHashHistory() })
+			const hashRouter = new Router({ history: createHashHistory() })
 			const hashLink = new BrLink({ router: hashRouter, href: "/docs" }, ["Hash"])
 			expect((hashLink.element() as unknown as MockElement).getAttribute("href")).toBe("#/docs")
 			hashLink.remove()
 			hashRouter.destroy()
 
-			const browserRouter = new BrRouter({ history: createBrowserHistory("/app") })
+			const browserRouter = new Router({ history: createBrowserHistory("/app") })
 			const baseLink = new BrLink({
 				router: browserRouter,
 				href: "/users/1",

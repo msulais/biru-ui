@@ -1,8 +1,8 @@
 import type { OptionalStateData } from "../utils/state"
 import type { BrComponent } from "./component"
 import type { BrElementOptions } from "./element"
-import type { BrInputSize, BrInputSlot, BrInputVariant } from "./_input"
-import type { BrTimeHourCycle, BrTimeParts, BrTimePeriod } from "./_datetime"
+import type { InputSlot } from "./_input"
+import type { TimeParts, TimePeriod } from "./_datetime"
 import type { BrPopoverPosition } from "./popover"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
@@ -25,7 +25,7 @@ import {
 } from "./_datetime"
 import './time-input.scss'
 
-export type { BrInputSize, BrInputSlot, BrInputVariant, BrTimeHourCycle }
+export type { InputSize, InputSlot, InputVariant, TimeHourCycle }
 
 /** Internal descendant element options accepted by `BrTimeInputOptions.parts`. */
 export type BrTimeInputParts = {
@@ -44,16 +44,16 @@ export type BrTimeInputOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	id              ?: OptionalStateData<string>
 	name            ?: OptionalStateData<string>
 	value           ?: OptionalStateData<string | undefined>
-	hourCycle       ?: OptionalStateData<BrTimeHourCycle>
+	hourCycle       ?: OptionalStateData<TimeHourCycle>
 	showSeconds     ?: OptionalStateData<boolean>
 	minuteStep      ?: OptionalStateData<number>
 	secondStep      ?: OptionalStateData<number>
 	min             ?: OptionalStateData<string>
 	max             ?: OptionalStateData<string>
-	size            ?: OptionalStateData<BrInputSize>
-	variant         ?: OptionalStateData<BrInputVariant>
-	leading         ?: BrInputSlot
-	trailing        ?: BrInputSlot
+	size            ?: OptionalStateData<InputSize>
+	variant         ?: OptionalStateData<InputVariant>
+	leading         ?: InputSlot
+	trailing        ?: InputSlot
 	picker          ?: OptionalStateData<boolean>
 	pickerLiveUpdate?: OptionalStateData<boolean>
 	pickerPosition  ?: OptionalStateData<BrPopoverPosition>
@@ -94,7 +94,7 @@ type _SegmentState = {
 	hour  ?: number // 0..23 in 24h, 1..12 in 12h
 	minute?: number
 	second?: number
-	period?: BrTimePeriod
+	period?: TimePeriod
 }
 
 const _timeInputDefault = createDefaultScope<BrTimeInputDefaultOptions>('br:time-input:default')
@@ -125,7 +125,7 @@ function _isInteractiveTarget(target: EventTarget | null, boundary: Element): bo
 	return false
 }
 
-function _parsePastedTime(text: string): BrTimeParts | undefined {
+function _parsePastedTime(text: string): TimeParts | undefined {
 	const iso = parseIsoTime(text)
 	if (iso) {
 		return iso
@@ -139,7 +139,7 @@ function _parsePastedTime(text: string): BrTimeParts | undefined {
 	const hour12 = Number(match[1])
 	const minutes = Number(match[2])
 	const seconds = match[3] !== undefined ? Number(match[3]) : 0
-	const period = match[4]!.toUpperCase() as BrTimePeriod
+	const period = match[4]!.toUpperCase() as TimePeriod
 	if (hour12 < 1 || hour12 > 12 || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59) {
 		return undefined
 	}
@@ -236,7 +236,7 @@ export class BrTimeInput extends BrElement<'div'> {
 	}
 
 	/** Effective clock hour cycle (`12` or `24`). */
-	public get hourCycle(): BrTimeHourCycle {
+	public get hourCycle(): TimeHourCycle {
 		const opt = this.#resolvedOptions ?? this.#options
 		const raw = _readOption(opt?.hourCycle)
 		return raw === TimeHourCycle.H12 ? TimeHourCycle.H12 : TimeHourCycle.H24
@@ -353,7 +353,7 @@ export class BrTimeInput extends BrElement<'div'> {
 		return _readOption(opt?.picker) ?? true
 	}
 
-	#loadFrom24h(parts: BrTimeParts): void {
+	#loadFrom24h(parts: TimeParts): void {
 		if (this.hourCycle === TimeHourCycle.H12) {
 			const { hour12, period } = to12Hour(parts.hours)
 			this.#parts = {

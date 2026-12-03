@@ -52,11 +52,11 @@ export const linkButtonPage: DemoPage = {
 	example: [
 		"import { OpenInNew } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
-		"import { BrRouter } from './router'",
+		"import { Router } from './router'",
 		"import { BrIcon } from './components/icon'",
 		"import { BrLinkButton } from './components/link-button'",
 		'',
-		'const router = new BrRouter()',
+		'const router = new Router()',
 		'const disabled = new State(false)',
 		'',
 		'const navBtn = new BrLinkButton({',
@@ -116,7 +116,7 @@ export const linkButtonPage: DemoPage = {
 		},
 		{
 			name: 'router / replace / exact / ariaCurrent',
-			type: 'BrLinkRouterOptions',
+			type: 'RouterLinkOptions',
 			description: 'Opt-in SPA navigation and active aria-current="page" state tracking.',
 		},
 	],
@@ -135,7 +135,7 @@ export const linkButtonPage: DemoPage = {
 	accessibility: {
 		aria: [
 			{ attr: 'aria-disabled="true"', description: 'Applied when `disabled` is `true` while removing `href`.' },
-			{ attr: 'aria-current="page"', description: 'Synced automatically when bound to `BrRouter` and matching active path.' },
+			{ attr: 'aria-current="page"', description: 'Synced automatically when bound to `Router` and matching active path.' },
 		],
 	},
 	related: ['button', 'toggle-button', 'link', 'router', 'drawer'],

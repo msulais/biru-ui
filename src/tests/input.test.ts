@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import type { StateData } from "../utils/state"
-import type { BrInputMode, BrInputSize, BrInputType, BrInputVariant } from "../components/input"
+import type { BrInputMode, InputSize, BrInputType, InputVariant } from "../components/input"
 import { MockElement, type MockTextNode } from "./_mock-dom"
 import { Close, Search } from "../enums/icons.enum"
 import { BrButton } from "../components/button"
@@ -76,8 +76,8 @@ describe("BrInput", () => {
 	})
 
 	it("applies reactive variant and size with fallback for invalid values", () => {
-		const variant = new State<BrInputVariant>("tonal")
-		const size = new State<BrInputSize>("small")
+		const variant = new State<InputVariant>("tonal")
+		const size = new State<InputSize>("small")
 		const field = new BrInput({ variant, size })
 		const el = field.element() as unknown as MockElement
 
@@ -89,8 +89,8 @@ describe("BrInput", () => {
 		expect(el.getAttribute("br:variant")).toBe("transparent")
 		expect(el.getAttribute("br:size")).toBe("large")
 
-		variant.set("bogus" as unknown as BrInputVariant)
-		size.set("huge" as unknown as BrInputSize)
+		variant.set("bogus" as unknown as InputVariant)
+		size.set("huge" as unknown as InputSize)
 		expect(el.getAttribute("br:variant")).toBe("outlined")
 		expect(el.getAttribute("br:size")).toBe("medium")
 	})

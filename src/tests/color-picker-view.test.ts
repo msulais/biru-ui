@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import type { BrColorFormat } from "../components/color-picker-view"
 import { MockElement } from "./_mock-dom"
 import {
 	BrColorPickerView,
@@ -139,7 +138,7 @@ describe("BrColorPickerView", () => {
 
 	it("supports alpha channel, format cycling, and single color input across HEX, RGB, and HSL", () => {
 		const color = new State("#ff0000")
-		const fmt = new State<BrColorFormat>(BrColorPickerView.Format.Hex)
+		const fmt = new State<ColorFormat>(BrColorPickerView.Format.Hex)
 		const view = new BrColorPickerView({
 			value: color,
 			format: fmt,
@@ -298,7 +297,7 @@ describe("BrColorPickerView", () => {
 
 	it("keeps indicator smooth and stutter-free at L < 50, L = 0, and hue changes at L = 0", () => {
 		const value = new State("hsl(210, 80%, 50%)")
-		const format = new State<BrColorFormat>(BrColorPickerView.Format.Hsl)
+		const format = new State<ColorFormat>(BrColorPickerView.Format.Hsl)
 		const view = new BrColorPickerView({ value, format })
 		const root = view.element() as unknown as MockElement
 

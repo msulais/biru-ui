@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import type { BrInputSize, BrInputVariant, BrTimeHourCycle } from '../../components/time-input'
+import type { InputSize, InputVariant, TimeHourCycle } from '../../components/time-input'
 import { Schedule } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrElement } from '../../components/element'
@@ -8,13 +8,13 @@ import { BrSwitch } from '../../components/switch'
 import { BrTimeInput } from '../../components/time-input'
 import { controlField, el, playground } from '../helpers'
 
-const VARIANT_OPTIONS: { label: string, value: BrInputVariant }[] = [
+const VARIANT_OPTIONS: { label: string, value: InputVariant }[] = [
 	{ label: 'Outlined', value: BrTimeInput.Variant.Outlined },
 	{ label: 'Tonal', value: BrTimeInput.Variant.Tonal },
 	{ label: 'Transparent', value: BrTimeInput.Variant.Transparent },
 ]
 
-const SIZE_OPTIONS: { label: string, value: BrInputSize }[] = [
+const SIZE_OPTIONS: { label: string, value: InputSize }[] = [
 	{ label: 'Small', value: BrTimeInput.Size.Small },
 	{ label: 'Medium', value: BrTimeInput.Size.Medium },
 	{ label: 'Large', value: BrTimeInput.Size.Large },
@@ -37,7 +37,7 @@ export const timeInputPage: DemoPage = {
 			'type BrTimeInputOptions',
 			'type BrTimeInputParts',
 			'type BrTimeInputDefaultOptions',
-			'type BrTimeHourCycle',
+			'type TimeHourCycle',
 		],
 		signatures: [
 			'new BrTimeInput(options?: BrTimeInputOptions)',
@@ -66,10 +66,10 @@ export const timeInputPage: DemoPage = {
 	].join('\n'),
 	options: [
 		{ name: 'value', type: 'OptionalStateData<string | undefined>', description: 'Two-way bound 24h ISO time (HH:mm or HH:mm:ss).' },
-		{ name: 'hourCycle', type: 'OptionalStateData<BrTimeHourCycle>', defaultValue: '24', description: 'Clock display cycle: 12 (with AM/PM) or 24.' },
+		{ name: 'hourCycle', type: 'OptionalStateData<TimeHourCycle>', defaultValue: '24', description: 'Clock display cycle: 12 (with AM/PM) or 24.' },
 		{ name: 'showSeconds', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Adds a seconds segment.' },
-		{ name: 'variant', type: 'OptionalStateData<BrInputVariant>', defaultValue: "'outlined'", description: 'Container style: outlined, tonal, or transparent.' },
-		{ name: 'size', type: 'OptionalStateData<BrInputSize>', defaultValue: "'medium'", description: 'Control height preset: small, medium, or large.' },
+		{ name: 'variant', type: 'OptionalStateData<InputVariant>', defaultValue: "'outlined'", description: 'Container style: outlined, tonal, or transparent.' },
+		{ name: 'size', type: 'OptionalStateData<InputSize>', defaultValue: "'medium'", description: 'Control height preset: small, medium, or large.' },
 		{ name: 'picker', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Renders the trailing clock button wired to BrTimePicker.' },
 		{ name: 'disabled / readOnly', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Disables interaction or marks segments read-only.' },
 	],
@@ -116,10 +116,10 @@ export const timeInputPage: DemoPage = {
 	related: ['time-picker', 'date-input', 'input'],
 	render: () => {
 		const value = new State<string | undefined>('14:30')
-		const hourCycle = new State<BrTimeHourCycle>(BrTimeInput.HourCycle.H24)
+		const hourCycle = new State<TimeHourCycle>(BrTimeInput.HourCycle.H24)
 		const showSeconds = new State(false)
-		const variant = new State<BrInputVariant>(BrTimeInput.Variant.Outlined)
-		const size = new State<BrInputSize>(BrTimeInput.Size.Medium)
+		const variant = new State<InputVariant>(BrTimeInput.Variant.Outlined)
+		const size = new State<InputSize>(BrTimeInput.Size.Medium)
 		const showPicker = new State(true)
 
 		const timeInput = new BrTimeInput({

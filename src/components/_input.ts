@@ -23,13 +23,13 @@ export const InputSize = {
 } as const
 
 /** Visual style variant preset for `BrInput` and `BrMultiLineInput`. */
-export type BrInputVariant = (typeof InputVariant)[keyof typeof InputVariant]
+export type InputVariant = (typeof InputVariant)[keyof typeof InputVariant]
 
 /** Size preset for `BrInput` and `BrMultiLineInput`. */
-export type BrInputSize = (typeof InputSize)[keyof typeof InputSize]
+export type InputSize = (typeof InputSize)[keyof typeof InputSize]
 
 /** DOM event listener map attached directly to the inner `<input>` or `<textarea>`. */
-export type BrInputEventMap = {
+export type InputEventMap = {
 	[K in keyof GlobalEventHandlersEventMap]?: (
 		ev: GlobalEventHandlersEventMap[K]
 	) => unknown
@@ -38,7 +38,7 @@ export type BrInputEventMap = {
 type _SlotValue = ComponentChild | readonly ComponentChild[]
 
 /** Single child or child list accepted by input adornment slots. */
-export type BrInputSlot =
+export type InputSlot =
 	| _SlotValue
 	| undefined
 	| ReadableState<_SlotValue | undefined>
@@ -48,15 +48,15 @@ export type BrInputSlot =
  * combining wrapper `BrElementOptions<'div'>` with inner control attributes,
  * `leading`/`trailing` slots, and `inputEvents`.
  */
-export type BrBaseInputOptions = Omit<BrElementOptions<'div'>, 'id'> & {
+export type BaseInputOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	id             ?: OptionalStateData<string>
 	name           ?: OptionalStateData<string>
 	value          ?: OptionalStateData<string>
 	placeholder    ?: OptionalStateData<string>
-	size           ?: OptionalStateData<BrInputSize>
-	variant        ?: OptionalStateData<BrInputVariant>
-	leading        ?: BrInputSlot
-	trailing       ?: BrInputSlot
+	size           ?: OptionalStateData<InputSize>
+	variant        ?: OptionalStateData<InputVariant>
+	leading        ?: InputSlot
+	trailing       ?: InputSlot
 	disabled       ?: OptionalStateData<boolean>
 	readOnly       ?: OptionalStateData<boolean>
 	required       ?: OptionalStateData<boolean>
@@ -69,7 +69,7 @@ export type BrBaseInputOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
 	ariaInvalid    ?: OptionalStateData<boolean>
-	inputEvents    ?: BrInputEventMap
+	inputEvents    ?: InputEventMap
 }
 
 type _TextControl = HTMLInputElement | HTMLTextAreaElement
@@ -130,11 +130,11 @@ function _isInteractiveTarget(target: EventTarget | null, boundary: Element): bo
 }
 
 /**
- * Synchronizes a `leading` or `trailing` slot (`BrInputSlot`) with `refs`,
+ * Synchronizes a `leading` or `trailing` slot (`InputSlot`) with `refs`,
  * subscribing to outer and inner `State` changes and invoking `onUpdate`.
  */
 export function manageSlot(
-	slot: BrInputSlot | undefined,
+	slot: InputSlot | undefined,
 	refs: BrComponent<any>[],
 	subscribers: (() => void)[],
 	childSubscribers: Map<number, () => void>,
@@ -225,7 +225,7 @@ export function syncSlotElement(
 /** Attaches declarative `inputEvents` listeners directly to `control` with cleanup. */
 export function bindInputEvents(
 	control: _TextControl,
-	inputEvents: BrInputEventMap | undefined,
+	inputEvents: InputEventMap | undefined,
 	subscribers: (() => void)[]
 ): void {
 	for (const [key, value] of Object.entries(inputEvents ?? {})) {
@@ -269,8 +269,8 @@ export function bindWrapperFocusForwarding(
 	subscribers.push(() => wrapper.removeEventListener('mousedown', onMouseDown))
 }
 
-/** Collects all reactive attribute states from `BrBaseInputOptions` for subscription. */
-export function collectCommonAttrStates(opt: BrBaseInputOptions | undefined): unknown[] {
+/** Collects all reactive attribute states from `BaseInputOptions` for subscription. */
+export function collectCommonAttrStates(opt: BaseInputOptions | undefined): unknown[] {
 	if (!opt) {
 		return []
 	}
@@ -299,7 +299,7 @@ export function collectCommonAttrStates(opt: BrBaseInputOptions | undefined): un
 /** Synchronizes `br:variant` and `br:size` attributes on the wrapper `<div>`. */
 export function syncWrapperAttributes(
 	wrapper: HTMLDivElement,
-	opt: BrBaseInputOptions | undefined,
+	opt: BaseInputOptions | undefined,
 	attrs: { Variant: string, Size: string }
 ): void {
 	const variantOpt = opt?.variant
@@ -336,7 +336,7 @@ export function syncIntAttribute(
 /** Synchronizes shared HTML and ARIA attributes on an `<input>` or `<textarea>`. */
 export function syncCommonControlAttributes(
 	control: _TextControl,
-	opt: BrBaseInputOptions | undefined
+	opt: BaseInputOptions | undefined
 ): void {
 	if (opt?.disabled !== undefined) {
 		const disabled = opt.disabled

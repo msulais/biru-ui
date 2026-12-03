@@ -1,26 +1,26 @@
 import type { StateData } from "../utils/state"
-import type { BrLocation } from "./history"
+import type { RouterLocation } from "./history"
 import { State } from "../utils/state"
 import { normalizePathname } from "./history"
 
 /** Parameter validator used by `BrViewConditionObject.validate`. */
-export type BrParamValidator = RegExp | ((value: string) => boolean)
+export type ParamValidator = RegExp | ((value: string) => boolean)
 
 /** Declarative query parameter matcher mapping keys to strings, RegExps, or booleans. */
-export type BrQueryObject = Record<string, string | RegExp | boolean>
+export type QueryObject = Record<string, string | RegExp | boolean>
 
-/** Query matcher accepting a boolean expression string, `BrQueryObject`, or predicate function. */
-export type BrQueryMatcher = string | BrQueryObject | ((params: URLSearchParams) => boolean)
+/** Query matcher accepting a boolean expression string, `QueryObject`, or predicate function. */
+export type QueryMatcher = string | QueryObject | ((params: URLSearchParams) => boolean)
 
-/** Structured condition object accepted by `BrView` and `BrRouter.isActive()`. */
+/** Structured condition object accepted by `BrView` and `Router.isActive()`. */
 export type BrViewConditionObject = {
 	path    ?: string | string[]
-	query   ?: BrQueryMatcher
+	query   ?: QueryMatcher
 	hash    ?: string | string[]
 	media   ?: string
 	when    ?: StateData<boolean>
 	exact   ?: boolean
-	validate?: Record<string, BrParamValidator>
+	validate?: Record<string, ParamValidator>
 }
 
 /** Shorthand condition string (e.g. `"/home?id=10#abc"`) or structured condition object. */
@@ -35,7 +35,7 @@ export type BrViewMatch = {
 
 /** Compiled matcher produced by `compileCondition()`. */
 export type CompiledCondition = {
-	match     : (location: BrLocation, mediaMatches?: boolean) => BrViewMatch | null
+	match     : (location: RouterLocation, mediaMatches?: boolean) => BrViewMatch | null
 	mediaQuery?: string
 	when      ?: StateData<boolean>
 	isCatchAll: boolean
@@ -162,7 +162,7 @@ export function matchQueryExpression(expr: string, params: URLSearchParams): boo
 }
 
 function _compileQueryMatcher(
-	query: BrQueryMatcher
+	query: QueryMatcher
 ): (params: URLSearchParams) => boolean {
 	if (typeof query === 'string') {
 		return compileQueryExpression(query)
@@ -217,7 +217,7 @@ function _decodeSegment(raw: string): string | null {
 function _validateParam(
 	name: string,
 	value: string,
-	validate?: Record<string, BrParamValidator>
+	validate?: Record<string, ParamValidator>
 ): boolean {
 	const validator = validate?.[name]
 	if (!validator) {
@@ -239,7 +239,7 @@ function _validateParam(
 export function compilePathPattern(
 	pattern: string,
 	exact?: boolean,
-	validate?: Record<string, BrParamValidator>
+	validate?: Record<string, ParamValidator>
 ): _PathMatcher {
 	const trimmed = pattern.trim()
 	if (trimmed === '*' || trimmed === '/*') {
@@ -458,7 +458,7 @@ export function compileCondition(
 		mediaQuery,
 		when,
 		isCatchAll,
-		match: (location: BrLocation, mediaMatches?: boolean): BrViewMatch | null => {
+		match: (location: RouterLocation, mediaMatches?: boolean): BrViewMatch | null => {
 			if (!hasAny) {
 				return null
 			}

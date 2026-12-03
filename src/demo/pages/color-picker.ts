@@ -50,7 +50,7 @@ export const colorPickerPage: DemoPage = {
 	].join('\n'),
 	options: [
 		{ name: 'value', type: 'OptionalStateData<string>', defaultValue: "'#01427f'", description: 'Reactive or static color string forwarded to BrColorPickerView.' },
-		{ name: 'format', type: 'OptionalStateData<BrColorFormat>', defaultValue: "'hex'", description: 'Active color string notation.' },
+		{ name: 'format', type: 'OptionalStateData<ColorFormat>', defaultValue: "'hex'", description: 'Active color string notation.' },
 		{ name: 'alpha', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Enables the alpha slider inside the popover.' },
 		{ name: 'swatches', type: 'OptionalStateData<readonly string[]>', description: 'Optional list of swatch preset colors.' },
 		{ name: 'position', type: 'OptionalStateData<BrPopoverPosition>', defaultValue: "'center-bottom-to-right'", description: 'Popover placement preset relative to anchor.' },
@@ -59,7 +59,7 @@ export const colorPickerPage: DemoPage = {
 	methods: [
 		{ name: 'view', signature: 'get view(): BrColorPickerView | undefined', description: 'Underlying BrColorPickerView instance while mounted.' },
 		{ name: 'value', signature: 'get / set value(): string', description: 'Gets or sets the active color value.' },
-		{ name: 'rgba', signature: 'get rgba(): BrRgbColor | undefined', description: 'Current RGBA channels while mounted.' },
+		{ name: 'rgba', signature: 'get rgba(): RgbColor | undefined', description: 'Current RGBA channels while mounted.' },
 	],
 	constants: [
 		{

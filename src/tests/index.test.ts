@@ -1,0 +1,215 @@
+import { describe, expect, it } from "vitest"
+import type {
+	ColorFormat as ColorFormatType,
+	DateParts,
+	DateRange,
+	HslColor,
+	InputSize as InputSizeType,
+	InputVariant as InputVariantType,
+	NavigationGuard,
+	RouterHistory,
+	RouterLocation,
+	TimeHourCycle as TimeHourCycleType,
+	TimeParts,
+} from "../index"
+import type { MockElement, MockTextNode } from "./_mock-dom"
+import "./_mock-dom"
+import {
+	Borders,
+	BrButton,
+	BrCard,
+	BrCheckBox,
+	BrCircularProgressIndicator,
+	BrColorPicker,
+	BrColorPickerView,
+	BrComboBox,
+	BrComboBoxGroup,
+	BrComboBoxItem,
+	BrComponent,
+	BrDateInput,
+	BrDatePicker,
+	BrDatePickerView,
+	BrDefault,
+	BrDialog,
+	BrDrawer,
+	BrElement,
+	BrFor,
+	BrFragment,
+	BrHeading,
+	BrIcon,
+	BrIf,
+	BrImage,
+	BrInput,
+	BrLinearProgressIndicator,
+	BrLink,
+	BrLinkButton,
+	BrMenu,
+	BrMenuItem,
+	BrMenuItemCheckBox,
+	BrMenuItemDivider,
+	BrMenuItemHeader,
+	BrMenuItemRadio,
+	BrMultiLineInput,
+	BrPopover,
+	BrRadioButton,
+	BrSlider,
+	BrSubMenu,
+	BrSwitch,
+	BrTimeInput,
+	BrTimePicker,
+	BrToggleButton,
+	BrTooltip,
+	BrVideo,
+	BrView,
+	BrViews,
+	ColorFormat,
+	Colors,
+	Durations,
+	FontFamilies,
+	FontSizes,
+	Icons,
+	InputSize,
+	InputVariant,
+	Router,
+	Shadows,
+	State,
+	TimeHourCycle,
+	Transitions,
+	bindRouterLink,
+	createDefaultScope,
+	createMediaQuery,
+	createMemoryHistory,
+	isValidEnumValue,
+	parseColor,
+	parseIsoDate,
+	parseIsoTime,
+} from "../index"
+
+describe("src/index barrel entrypoint", () => {
+	it("re-exports reactivity, utilities, tokens, icons, components, and router APIs", () => {
+		expect(State).toBeTypeOf("function")
+		expect(isValidEnumValue).toBeTypeOf("function")
+
+		expect(Borders.Surface).toBe("var(--g-border-surface)")
+		expect(Colors.Accent).toBe("var(--g-color-accent)")
+		expect(Durations.Transition).toBe("var(--g-duration-transition)")
+		expect(FontFamilies.SansSerif).toBe("var(--g-font-family-sans-serif)")
+		expect(FontSizes.XS).toBe("var(--g-font-size-xs)")
+		expect(Shadows.Shadow1).toBe("var(--g-shadow-1)")
+		expect(Transitions.Spring).toBe("var(--g-transition-spring)")
+
+		expect(Icons.Add).toBeTypeOf("string")
+		expect(Icons.DateRange).toBeTypeOf("string")
+
+		expect(BrComponent).toBeTypeOf("function")
+		expect(BrElement).toBeTypeOf("function")
+		expect(BrDefault).toBeTypeOf("function")
+		expect(createDefaultScope).toBeTypeOf("function")
+		expect(BrFragment).toBeTypeOf("function")
+		expect(BrIf).toBeTypeOf("function")
+		expect(BrFor).toBeTypeOf("function")
+
+		const components = [
+			BrButton,
+			BrCard,
+			BrCheckBox,
+			BrCircularProgressIndicator,
+			BrColorPicker,
+			BrColorPickerView,
+			BrComboBox,
+			BrComboBoxGroup,
+			BrComboBoxItem,
+			BrDateInput,
+			BrDatePicker,
+			BrDatePickerView,
+			BrDialog,
+			BrDrawer,
+			BrHeading,
+			BrIcon,
+			BrImage,
+			BrInput,
+			BrLinearProgressIndicator,
+			BrLink,
+			BrLinkButton,
+			BrMenu,
+			BrMenuItem,
+			BrMenuItemCheckBox,
+			BrMenuItemDivider,
+			BrMenuItemHeader,
+			BrMenuItemRadio,
+			BrMultiLineInput,
+			BrPopover,
+			BrRadioButton,
+			BrSlider,
+			BrSubMenu,
+			BrSwitch,
+			BrTimeInput,
+			BrTimePicker,
+			BrToggleButton,
+			BrTooltip,
+			BrVideo,
+		]
+		for (const Component of components) {
+			expect(Component).toBeTypeOf("function")
+		}
+
+		const fmt: ColorFormatType = ColorFormat.Hex
+		const hsl: HslColor = { h: 210, s: 100, l: 50, a: 1 }
+		const variant: InputVariantType = InputVariant.Outlined
+		const size: InputSizeType = InputSize.Medium
+		const cycle: TimeHourCycleType = TimeHourCycle.H24
+		const parts: DateParts = { year: 2026, month: 12, day: 3 }
+		const range: DateRange = ["2026-12-01", "2026-12-03"]
+		const time: TimeParts = { hours: 12, minutes: 30, seconds: 0 }
+		const history: RouterHistory = createMemoryHistory()
+		const loc: RouterLocation = history.read()
+		const guard: NavigationGuard = () => true
+
+		expect(fmt).toBe("hex")
+		expect(hsl.h).toBe(210)
+		expect(variant).toBe("outlined")
+		expect(size).toBe("medium")
+		expect(cycle).toBe(24)
+		expect(parts.year).toBe(2026)
+		expect(range[0]).toBe("2026-12-01")
+		expect(time.minutes).toBe(30)
+		expect(loc.pathname).toBe("/")
+		expect(guard(loc, loc)).toBe(true)
+
+		expect(parseColor).toBeTypeOf("function")
+		expect(parseIsoDate).toBeTypeOf("function")
+		expect(parseIsoTime).toBeTypeOf("function")
+
+		expect(Router).toBeTypeOf("function")
+		expect(BrView).toBeTypeOf("function")
+		expect(BrViews).toBeTypeOf("function")
+		expect(createMemoryHistory).toBeTypeOf("function")
+		expect(createMediaQuery).toBeTypeOf("function")
+		expect(bindRouterLink).toBeTypeOf("function")
+	})
+
+	it("renders and updates a reactive State + BrButton imported from src/index", () => {
+		const count = new State(0)
+		const label = State.computed(() => `Count: ${count.value}`)
+
+		const btn = new BrButton({
+			variant: [BrButton.Variant.Filled],
+			size: BrButton.Size.Medium,
+			events: {
+				click: () => {
+					count.set(v => v + 1)
+				},
+			},
+		}, [label])
+
+		const el = btn.element() as unknown as MockElement
+		expect(el.tagName).toBe("BUTTON")
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Count: 0")
+
+		el.dispatchEvent({ type: "click", bubbles: true })
+		expect(count.value).toBe(1)
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Count: 1")
+
+		btn.remove()
+	})
+})

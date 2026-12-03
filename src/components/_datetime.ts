@@ -1,25 +1,25 @@
 /** Calendar date components (`month: 1..12`, `day: 1..31`). */
-export type BrDateParts = {
+export type DateParts = {
 	year : number
 	month: number
 	day  : number
 }
 
 /** Inclusive ISO date range tuple (`[start, end]`). */
-export type BrDateRange = readonly [start: string | undefined, end: string | undefined]
+export type DateRange = readonly [start: string | undefined, end: string | undefined]
 
 /** Segment identifier used by `BrDateInput`. */
-export type BrDateSegmentKind = 'year' | 'month' | 'day'
+export type DateSegmentKind = 'year' | 'month' | 'day'
 
 /** Wall-clock time components (`hours: 0..23`, `minutes: 0..59`, `seconds: 0..59`). */
-export type BrTimeParts = {
+export type TimeParts = {
 	hours  : number
 	minutes: number
 	seconds: number
 }
 
 /** 12-hour period indicator. */
-export type BrTimePeriod = 'AM' | 'PM'
+export type TimePeriod = 'AM' | 'PM'
 
 /** Supported clock hour cycles (`12` or `24`). */
 export const TimeHourCycle = {
@@ -28,12 +28,12 @@ export const TimeHourCycle = {
 } as const
 
 /** Clock hour cycle preset (`12` or `24`). */
-export type BrTimeHourCycle = (typeof TimeHourCycle)[keyof typeof TimeHourCycle]
+export type TimeHourCycle = (typeof TimeHourCycle)[keyof typeof TimeHourCycle]
 
 /** Cell descriptor returned by `getMonthGrid()`. */
-export type BrCalendarDayCell = {
+export type CalendarDayCell = {
 	date   : string
-	parts  : BrDateParts
+	parts  : DateParts
 	outside: boolean
 }
 
@@ -57,8 +57,8 @@ export function daysInMonth(year: number, month: number): number {
 	}
 }
 
-/** Parses a strict `YYYY-MM-DD` ISO date string into `BrDateParts`, or `undefined` if invalid. */
-export function parseIsoDate(value: string | undefined): BrDateParts | undefined {
+/** Parses a strict `YYYY-MM-DD` ISO date string into `DateParts`, or `undefined` if invalid. */
+export function parseIsoDate(value: string | undefined): DateParts | undefined {
 	if (typeof value !== 'string') {
 		return undefined
 	}
@@ -83,8 +83,8 @@ export function parseIsoDate(value: string | undefined): BrDateParts | undefined
 	return { year, month, day }
 }
 
-/** Formats `BrDateParts` into a zero-padded `YYYY-MM-DD` string. */
-export function formatIsoDate(parts: BrDateParts): string {
+/** Formats `DateParts` into a zero-padded `YYYY-MM-DD` string. */
+export function formatIsoDate(parts: DateParts): string {
 	const y = String(parts.year).padStart(4, '0')
 	const m = String(parts.month).padStart(2, '0')
 	const d = String(parts.day).padStart(2, '0')
@@ -115,7 +115,7 @@ export function todayIsoDate(): string {
 }
 
 /** Returns `parts` shifted by `delta` calendar days using UTC civil arithmetic. */
-export function addDays(parts: BrDateParts, delta: number): BrDateParts {
+export function addDays(parts: DateParts, delta: number): DateParts {
 	const dt = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + delta))
 	return {
 		year: dt.getUTCFullYear(),
@@ -125,7 +125,7 @@ export function addDays(parts: BrDateParts, delta: number): BrDateParts {
 }
 
 /** Returns `parts` shifted by `delta` months, clamping `day` to the target month's length. */
-export function addMonths(parts: BrDateParts, delta: number): BrDateParts {
+export function addMonths(parts: DateParts, delta: number): DateParts {
 	const totalMonths = parts.year * 12 + (parts.month - 1) + delta
 	const year = Math.floor(totalMonths / 12)
 	const month = ((totalMonths % 12) + 12) % 12 + 1
@@ -134,7 +134,7 @@ export function addMonths(parts: BrDateParts, delta: number): BrDateParts {
 }
 
 /** Returns the day of the week (`0 = Sunday .. 6 = Saturday`) for `parts`. */
-export function getDayOfWeek(parts: BrDateParts): number {
+export function getDayOfWeek(parts: DateParts): number {
 	return new Date(Date.UTC(parts.year, parts.month - 1, parts.day)).getUTCDay()
 }
 
@@ -143,14 +143,14 @@ export function getMonthGrid(
 	year: number,
 	month: number,
 	firstDayOfWeek = 0
-): BrCalendarDayCell[] {
+): CalendarDayCell[] {
 	const normalizedStart = ((Math.trunc(firstDayOfWeek) % 7) + 7) % 7
-	const firstOfMonth: BrDateParts = { year, month, day: 1 }
+	const firstOfMonth: DateParts = { year, month, day: 1 }
 	const dow = getDayOfWeek(firstOfMonth)
 	const leadingDays = (dow - normalizedStart + 7) % 7
 	const gridStart = addDays(firstOfMonth, -leadingDays)
 
-	const cells: BrCalendarDayCell[] = []
+	const cells: CalendarDayCell[] = []
 	for (let i = 0; i < 42; i++) {
 		const parts = addDays(gridStart, i)
 		cells.push({
@@ -164,10 +164,10 @@ export function getMonthGrid(
 }
 
 /** Resolves locale-ordered `[year, month, day]` segments via `Intl.DateTimeFormat`. */
-export function getLocaleDateOrder(locale?: string): readonly BrDateSegmentKind[] {
+export function getLocaleDateOrder(locale?: string): readonly DateSegmentKind[] {
 	try {
 		const parts = new Intl.DateTimeFormat(locale).formatToParts(new Date(Date.UTC(2026, 10, 25)))
-		const order: BrDateSegmentKind[] = []
+		const order: DateSegmentKind[] = []
 		for (const part of parts) {
 			if (
 				(part.type === 'year' || part.type === 'month' || part.type === 'day')
@@ -264,8 +264,8 @@ export function getMonthLabels(locale?: string): { short: string, long: string }
 	return result
 }
 
-/** Parses a strict 24-hour `HH:mm` or `HH:mm:ss` string into `BrTimeParts`, or `undefined`. */
-export function parseIsoTime(value: string | undefined): BrTimeParts | undefined {
+/** Parses a strict 24-hour `HH:mm` or `HH:mm:ss` string into `TimeParts`, or `undefined`. */
+export function parseIsoTime(value: string | undefined): TimeParts | undefined {
 	if (typeof value !== 'string') {
 		return undefined
 	}
@@ -285,8 +285,8 @@ export function parseIsoTime(value: string | undefined): BrTimeParts | undefined
 	return { hours, minutes, seconds }
 }
 
-/** Formats `BrTimeParts` into `HH:mm` or `HH:mm:ss`. */
-export function formatIsoTime(parts: BrTimeParts, showSeconds = false): string {
+/** Formats `TimeParts` into `HH:mm` or `HH:mm:ss`. */
+export function formatIsoTime(parts: TimeParts, showSeconds = false): string {
 	const h = String(parts.hours).padStart(2, '0')
 	const m = String(parts.minutes).padStart(2, '0')
 	if (!showSeconds) {
@@ -297,13 +297,13 @@ export function formatIsoTime(parts: BrTimeParts, showSeconds = false): string {
 	return `${h}:${m}:${s}`
 }
 
-/** Converts `BrTimeParts` into total seconds since midnight (`0..86399`). */
-export function timeToSeconds(parts: BrTimeParts): number {
+/** Converts `TimeParts` into total seconds since midnight (`0..86399`). */
+export function timeToSeconds(parts: TimeParts): number {
 	return parts.hours * 3600 + parts.minutes * 60 + parts.seconds
 }
 
-/** Converts total seconds since midnight (`0..86399`, wrapped/clamped) into `BrTimeParts`. */
-export function secondsToTime(total: number): BrTimeParts {
+/** Converts total seconds since midnight (`0..86399`, wrapped/clamped) into `TimeParts`. */
+export function secondsToTime(total: number): TimeParts {
 	const clamped = Math.min(86399, Math.max(0, Math.round(total)))
 	const hours = Math.floor(clamped / 3600)
 	const minutes = Math.floor((clamped % 3600) / 60)
@@ -333,7 +333,7 @@ export function compareIsoTime(a: string, b: string): -1 | 0 | 1 {
 }
 
 /** Returns whether `parts` falls inclusively within optional `min` and `max` ISO times. */
-export function isTimeInRange(parts: BrTimeParts, min?: string, max?: string): boolean {
+export function isTimeInRange(parts: TimeParts, min?: string, max?: string): boolean {
 	const total = timeToSeconds(parts)
 	const minParts = parseIsoTime(min)
 	if (minParts && total < timeToSeconds(minParts)) {
@@ -349,7 +349,7 @@ export function isTimeInRange(parts: BrTimeParts, min?: string, max?: string): b
 }
 
 /** Clamps `parts` to optional `min` and `max` ISO time bounds. */
-export function clampTime(parts: BrTimeParts, min?: string, max?: string): BrTimeParts {
+export function clampTime(parts: TimeParts, min?: string, max?: string): TimeParts {
 	let total = timeToSeconds(parts)
 	const minParts = parseIsoTime(min)
 	if (minParts) {
@@ -365,9 +365,9 @@ export function clampTime(parts: BrTimeParts, min?: string, max?: string): BrTim
 }
 
 /** Converts 24-hour (`0..23`) into 12-hour (`1..12`) and `'AM' | 'PM'`. */
-export function to12Hour(hours24: number): { hour12: number, period: BrTimePeriod } {
+export function to12Hour(hours24: number): { hour12: number, period: TimePeriod } {
 	const normalized = ((Math.trunc(hours24) % 24) + 24) % 24
-	const period: BrTimePeriod = normalized >= 12 ? 'PM' : 'AM'
+	const period: TimePeriod = normalized >= 12 ? 'PM' : 'AM'
 	const mod = normalized % 12
 	return {
 		hour12: mod === 0 ? 12 : mod,
@@ -376,7 +376,7 @@ export function to12Hour(hours24: number): { hour12: number, period: BrTimePerio
 }
 
 /** Converts 12-hour (`1..12`) and `'AM' | 'PM'` into 24-hour (`0..23`). */
-export function to24Hour(hour12: number, period: BrTimePeriod): number {
+export function to24Hour(hour12: number, period: TimePeriod): number {
 	const mod = ((Math.trunc(hour12) % 12) + 12) % 12
 	return period === 'PM' ? mod + 12 : mod
 }

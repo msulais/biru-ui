@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state"
 import type { BrElementOptions } from "./element"
-import type { BrInputEventMap } from "./_input"
+import type { InputEventMap } from "./_input"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
 import { createDefaultScope } from "./default"
@@ -8,7 +8,7 @@ import { BrElement } from "./element"
 import { bindInputEvents } from "./_input"
 import './slider.scss'
 
-export type { BrInputEventMap }
+export type { InputEventMap }
 
 /** Numeric step increment or `'any'` for continuous slider values. */
 export type BrSliderStep = number | 'any'
@@ -55,7 +55,7 @@ export type BrSliderOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	ariaDescribedBy?: OptionalStateData<string>
 	ariaValueText  ?: OptionalStateData<string>
 	ariaInvalid    ?: OptionalStateData<boolean>
-	inputEvents    ?: BrInputEventMap
+	inputEvents    ?: InputEventMap
 	parts          ?: BrSliderParts
 }
 

@@ -1,5 +1,5 @@
 import type { OptionalStateData } from "../utils/state"
-import type { BrDateRange } from "./_datetime"
+import type { DateRange } from "./_datetime"
 import type {
 	BrDatePickerCalendarView,
 	BrDatePickerSelectionMode,
@@ -135,7 +135,7 @@ export class BrDatePicker extends BrPopover {
 	}
 
 	/** Selected ISO date range `[start, end]`. */
-	public get range(): BrDateRange {
+	public get range(): DateRange {
 		if (this.#view) {
 			return this.#view.range
 		}
@@ -145,7 +145,7 @@ export class BrDatePicker extends BrPopover {
 	}
 
 	/** Updates the selected ISO date range and syncs any reactive `range` `State`. */
-	public set range(next: BrDateRange) {
+	public set range(next: DateRange) {
 		if (this.#view) {
 			this.#view.range = next
 			return

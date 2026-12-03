@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import type { BrColorFormat } from '../../components/color-picker-view'
+import type { ColorFormat } from '../../components/color-picker-view'
 import { Colorize } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrColorPickerView } from '../../components/color-picker-view'
@@ -8,7 +8,7 @@ import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground } from '../helpers'
 
-const FORMAT_OPTIONS: { label: string, value: BrColorFormat }[] = [
+const FORMAT_OPTIONS: { label: string, value: ColorFormat }[] = [
 	{ label: 'HEX', value: BrColorPickerView.Format.Hex },
 	{ label: 'RGB', value: BrColorPickerView.Format.Rgb },
 	{ label: 'HSL', value: BrColorPickerView.Format.Hsl },
@@ -44,10 +44,10 @@ export const colorPickerViewPage: DemoPage = {
 			'formatColor',
 			'type BrColorPickerViewOptions',
 			'type BrColorPickerViewParts',
-			'type BrColorFormat',
-			'type BrRgbColor',
-			'type BrHsvColor',
-			'type BrHslColor',
+			'type ColorFormat',
+			'type RgbColor',
+			'type HsvColor',
+			'type HslColor',
 		],
 		signatures: [
 			'new BrColorPickerView(options?: BrColorPickerViewOptions)',
@@ -75,22 +75,22 @@ export const colorPickerViewPage: DemoPage = {
 	].join('\n'),
 	options: [
 		{ name: 'value', type: 'OptionalStateData<string>', defaultValue: "'#01427f'", description: 'Active color string in hex, rgb(), or hsl() format.' },
-		{ name: 'format', type: 'OptionalStateData<BrColorFormat>', defaultValue: "'hex'", description: 'Active input & formatting notation: hex, rgb, or hsl.' },
+		{ name: 'format', type: 'OptionalStateData<ColorFormat>', defaultValue: "'hex'", description: 'Active input & formatting notation: hex, rgb, or hsl.' },
 		{ name: 'alpha', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Enables the alpha opacity slider and alpha channel input.' },
 		{ name: 'swatches', type: 'OptionalStateData<readonly string[]>', description: 'Optional list of clickable preset swatch color strings.' },
 		{ name: 'eyedropper', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Shows the screen EyeDropper button when supported by the browser.' },
 		{ name: 'copyable', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Shows the copy-to-clipboard action button.' },
 		{ name: 'disabled', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Disables all interactive color controls.' },
 		{ name: 'readOnly', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Allows inspection and copying while blocking color edits.' },
-		{ name: 'onChange', type: '(value: string, rgba: BrRgbColor) => unknown', description: 'Invoked when the user interactively changes the color.' },
+		{ name: 'onChange', type: '(value: string, rgba: RgbColor) => unknown', description: 'Invoked when the user interactively changes the color.' },
 		{ name: 'parts', type: 'BrColorPickerViewParts', description: 'Per-part options for spectrum, sliders, controls, and swatches.' },
 	],
 	methods: [
 		{ name: 'value', signature: 'get / set value(): string', description: 'Gets or sets the formatted color string.' },
-		{ name: 'rgba', signature: 'get rgba(): BrRgbColor', description: 'Current RGBA color channels.' },
-		{ name: 'hsv', signature: 'get hsv(): BrHsvColor', description: 'Current HSVA color channels.' },
-		{ name: 'hsl', signature: 'get hsl(): BrHslColor', description: 'Current HSLA color channels.' },
-		{ name: 'format', signature: 'get / set format(): BrColorFormat', description: 'Gets or sets the active color format.' },
+		{ name: 'rgba', signature: 'get rgba(): RgbColor', description: 'Current RGBA color channels.' },
+		{ name: 'hsv', signature: 'get hsv(): HsvColor', description: 'Current HSVA color channels.' },
+		{ name: 'hsl', signature: 'get hsl(): HslColor', description: 'Current HSLA color channels.' },
+		{ name: 'format', signature: 'get / set format(): ColorFormat', description: 'Gets or sets the active color format.' },
 		{ name: 'pickFromScreen()', signature: 'pickFromScreen(): Promise<string | undefined>', description: 'Opens the browser EyeDropper API if supported.' },
 	],
 	constants: [
@@ -123,7 +123,7 @@ export const colorPickerViewPage: DemoPage = {
 	related: ['color-picker', 'slider', 'input'],
 	render: () => {
 		const value = new State('#01427f')
-		const format = new State<BrColorFormat>(BrColorPickerView.Format.Hex)
+		const format = new State<ColorFormat>(BrColorPickerView.Format.Hex)
 		const alpha = new State(true)
 		const showSwatches = new State(true)
 		const disabled = new State(false)

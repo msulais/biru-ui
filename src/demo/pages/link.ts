@@ -32,10 +32,10 @@ export const linkPage: DemoPage = {
 		stylesheet: 'src/components/link.scss',
 	},
 	example: [
-		"import { BrRouter } from './router'",
+		"import { Router } from './router'",
 		"import { BrLink } from './components/link'",
 		'',
-		'const router = new BrRouter()',
+		'const router = new Router()',
 		'',
 		"const docsLink = new BrLink({",
 		"\thref: 'https://example.com',",
@@ -54,7 +54,7 @@ export const linkPage: DemoPage = {
 		{
 			title: 'Opt-In SPA Router Integration (`bindRouterLink`)',
 			paragraphs: [
-				'Pass `router: true` (uses `BrRouter.default`) or `router: myRouter` to enable '
+				'Pass `router: true` (uses `Router.default`) or `router: myRouter` to enable '
 					+ 'SPA click interception, adapter-formatted `href` resolution (hash `#` prefix '
 					+ 'or browser `base`), and reactive `aria-current` synchronization.',
 				'Clicks with modifier keys (`Meta`, `Ctrl`, `Shift`, `Alt`), non-primary mouse '
@@ -63,7 +63,7 @@ export const linkPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: "BrElementOptions<'a'> & BrLinkRouterOptions",
+	inheritsArgs: "BrElementOptions<'a'> & RouterLinkOptions",
 	options: [
 		{
 			name: 'children',
@@ -92,7 +92,7 @@ export const linkPage: DemoPage = {
 		},
 		{
 			name: 'router',
-			type: 'BrRouter | boolean',
+			type: 'Router | boolean',
 			description: 'Enables SPA click interception, resolved hrefs, and active aria-current sync.',
 		},
 		{

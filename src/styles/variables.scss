@@ -107,24 +107,24 @@
 	color: rgb(var(--g-color-on-surface));
 	color-scheme: light;
 
-	&[data-theme="dark"] {
+	&[br\:theme="dark"] {
 		@include dark-tokens;
 		color-scheme: dark;
 	}
 
 	@media (prefers-color-scheme: dark) {
-		&[data-theme="system"] {
+		&[br\:theme="system"] {
 			@include dark-tokens;
 			color-scheme: dark;
 		}
 	}
 
-	&[data-animation="off"] {
+	&[br\:animation="off"] {
 		--g-duration-transition: 0s;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		&[data-animation="system"] {
+		&[br\:animation="system"] {
 			--g-duration-transition: 0s;
 		}
 	}

@@ -1,7 +1,7 @@
 import type { OptionalStateData, StateData } from "../utils/state"
 import type { DefaultsMap } from "./component"
 import type { BrElementOptions } from "./element"
-import type { BrInputSize, BrInputSlot, BrInputVariant } from "./_input"
+import type { InputSlot } from "./_input"
 import type { BrPopoverPosition } from "./popover"
 import type {
 	ComponentChildren,
@@ -35,10 +35,10 @@ import { InputSize, InputVariant, manageSlot } from "./_input"
 import './combobox.scss'
 
 /** Visual container variant preset for `BrComboBox`. */
-export type BrComboBoxVariant = BrInputVariant
+export type BrComboBoxVariant = InputVariant
 
 /** Size preset for `BrComboBox`. */
-export type BrComboBoxSize = BrInputSize
+export type BrComboBoxSize = InputSize
 
 /** Internal descendant element options accepted by `BrComboBoxItemOptions.parts`. */
 export type BrComboBoxItemParts = {
@@ -104,7 +104,7 @@ export type BrComboBoxOptions<T extends string = string> =
 		placeholder      ?: OptionalStateData<string>
 		variant          ?: OptionalStateData<BrComboBoxVariant>
 		size             ?: OptionalStateData<BrComboBoxSize>
-		leading          ?: BrInputSlot
+		leading          ?: InputSlot
 		disabled         ?: OptionalStateData<boolean>
 		required         ?: OptionalStateData<boolean>
 		searchable       ?: OptionalStateData<boolean>
@@ -158,7 +158,7 @@ type _ItemController = {
 	setSelected   : (selected: boolean) => void
 	setActive     : (active: boolean) => void
 	setHidden     : (hidden: boolean) => void
-	setSize       : (size: BrInputSize) => void
+	setSize       : (size: InputSize) => void
 	isHidden      : () => boolean
 	getContentText: () => string
 }
@@ -290,7 +290,7 @@ export class BrComboBoxItem<T extends string = string> extends BrElement<'button
 	#selected        = false
 	#active          = false
 	#hidden          = false
-	#size            : BrInputSize = BrButton.Size.Medium
+	#size            : InputSize = BrButton.Size.Medium
 
 	/** Creates an option item bound to `options.value` and displaying `children`. */
 	constructor(options: BrComboBoxItemOptions<T>, children: OptionalComponentChildren) {
@@ -737,7 +737,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#leadingSubscribers     = new Map<number, () => void>()
 	#selectedGroup         ?: SlotGroup
 	#queryState            ?: State<string | undefined>
-	#popoverSizeState      ?: State<BrInputSize>
+	#popoverSizeState      ?: State<InputSize>
 	#mutationObserver      ?: MutationObserver
 	#resizeListener        ?: () => void
 	#listboxId              : string
@@ -992,7 +992,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			? (opt.searchQuery as State<string | undefined>)
 			: new State<string | undefined>(opt?.searchQuery ?? '')
 		this.#queryState = queryState
-		this.#popoverSizeState = new State<BrInputSize>(this.#resolvePopoverSize())
+		this.#popoverSizeState = new State<InputSize>(this.#resolvePopoverSize())
 
 		const querySb = queryState.subscribe(() => {
 			if (this.#isOpen) {
@@ -1430,7 +1430,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			: InputSize.Medium
 	}
 
-	#resolvePopoverSize(): BrInputSize {
+	#resolvePopoverSize(): InputSize {
 		return this.#resolveSize() === InputSize.Small
 			? InputSize.Small
 			: InputSize.Medium

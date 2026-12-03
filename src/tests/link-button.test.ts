@@ -6,7 +6,7 @@ import { BrComponent } from "../components/component"
 import { BrButton } from "../components/button"
 import { BrLink } from "../components/link"
 import { BrLinkButton } from "../components/link-button"
-import { BrRouter } from "../router"
+import { Router } from "../router"
 import { State } from "../utils/state"
 
 describe("BrLinkButton", () => {
@@ -151,8 +151,8 @@ describe("BrLinkButton", () => {
 		expect(el.children.length).toBe(0)
 	})
 
-	it("supports BrRouter navigation, active aria-current state, and disabled bypass", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/pricing"] })
+	it("supports Router navigation, active aria-current state, and disabled bypass", () => {
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/pricing"] })
 		const disabled = new State(false)
 		const cta = new BrLinkButton({
 			router,

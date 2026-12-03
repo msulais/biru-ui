@@ -1,5 +1,5 @@
 import type { OptionalStateData } from "../utils/state"
-import type { BrLinkRouterOptions, BrRouterLinkBinding } from "../router/link"
+import type { RouterLinkOptions, RouterLinkBinding } from "../router/link"
 import type { BrElementOptions } from "./element"
 import { State } from "../utils/state"
 import { bindRouterLink } from "../router/link"
@@ -13,9 +13,9 @@ type _Target = (typeof BrLink.Target)[keyof typeof BrLink.Target] | (string & {}
 /**
  * Configuration options for `BrLink`, supporting reactive `href`,
  * `target`, `rel`, and `download` attributes alongside `BrElementOptions`
- * and optional router integration (`BrLinkRouterOptions`).
+ * and optional router integration (`RouterLinkOptions`).
  */
-export type BrLinkOptions = BrElementOptions<'a'> & BrLinkRouterOptions & {
+export type BrLinkOptions = BrElementOptions<'a'> & RouterLinkOptions & {
 	href    ?: OptionalStateData<string>
 	target  ?: OptionalStateData<_Target>
 	rel     ?: OptionalStateData<string>
@@ -39,7 +39,7 @@ export class BrLink extends BrElement<'a'> {
 	#options          : BrLinkOptions
 	#resolvedOptions ?: BrLinkOptions
 	#subscribers      : (() => void)[] = []
-	#routerBinding   ?: BrRouterLinkBinding
+	#routerBinding   ?: RouterLinkBinding
 
 	/** Creates an anchor component with `BrLinkOptions` and `children`. */
 	constructor(

@@ -1,10 +1,9 @@
 import type { OptionalStateData } from "../utils/state"
 import type { BrElementOptions } from "./element"
 import type {
-	BrColorFormat,
-	BrHslColor,
-	BrHsvColor,
-	BrRgbColor,
+	HslColor,
+	HsvColor,
+	RgbColor,
 } from "./_color"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
@@ -43,7 +42,7 @@ export {
 	rgbToHsl,
 	rgbToHsv,
 }
-export type { BrColorFormat, BrHslColor, BrHsvColor, BrRgbColor }
+export type { HslColor, HsvColor, RgbColor }
 
 /** Internal descendant element options accepted by `BrColorPickerViewOptions.parts`. */
 export type BrColorPickerViewParts = {
@@ -60,7 +59,7 @@ export type BrColorPickerViewParts = {
  */
 export type BrColorPickerViewOptions = BrElementOptions<'div'> & {
 	value          ?: OptionalStateData<string>
-	format         ?: OptionalStateData<BrColorFormat>
+	format         ?: OptionalStateData<ColorFormat>
 	alpha          ?: OptionalStateData<boolean>
 	swatches       ?: OptionalStateData<readonly string[]>
 	eyedropper     ?: OptionalStateData<boolean>
@@ -70,7 +69,7 @@ export type BrColorPickerViewOptions = BrElementOptions<'div'> & {
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
-	onChange       ?: (value: string, rgba: BrRgbColor) => unknown
+	onChange       ?: (value: string, rgba: RgbColor) => unknown
 	parts          ?: BrColorPickerViewParts
 }
 
@@ -93,7 +92,7 @@ type _EyeDropperConstructor = new () => {
 
 const DEFAULT_COLOR = '#01427f'
 const COPY_RESET_MS = 1500
-const FORMAT_ORDER: readonly BrColorFormat[] = [
+const FORMAT_ORDER: readonly ColorFormat[] = [
 	ColorFormat.Hex,
 	ColorFormat.Rgb,
 	ColorFormat.Hsl,
@@ -109,7 +108,7 @@ function _readOption<T>(raw: T | _Readable<T> | undefined): T | undefined {
 	return raw instanceof State ? raw.value : raw as T | undefined
 }
 
-function _sameRgb(a: BrRgbColor, b: BrRgbColor): boolean {
+function _sameRgb(a: RgbColor, b: RgbColor): boolean {
 	return a.r === b.r
 		&& a.g === b.g
 		&& a.b === b.b
@@ -125,7 +124,7 @@ function _supportsEyeDropper(): boolean {
 		&& typeof (window as unknown as { EyeDropper?: unknown }).EyeDropper === 'function'
 }
 
-function _parseHslInput(raw: string): BrHslColor | undefined {
+function _parseHslInput(raw: string): HslColor | undefined {
 	const trimmed = raw.trim()
 	if (trimmed === '' || trimmed.startsWith('#') || /^rgba?\(/i.test(trimmed)) {
 		return undefined
@@ -223,17 +222,17 @@ export class BrColorPickerView extends BrElement<'div'> {
 	#inputAriaState   = new State<string>('Hex color value')
 	#inputPlaceState  = new State<string>('#rrggbb')
 	#ref_swatches_el ?: BrElement<'div'>
-	#ref_swatch_btns  : { btn: HTMLButtonElement, rgb?: BrRgbColor, icon: BrIcon }[] = []
+	#ref_swatch_btns  : { btn: HTMLButtonElement, rgb?: RgbColor, icon: BrIcon }[] = []
 	#options         ?: BrColorPickerViewOptions
 	#resolvedOptions ?: BrColorPickerViewOptions
 	#subscribers      : (() => void)[] = []
-	#hsv              : BrHsvColor = rgbToHsv(parseColor(DEFAULT_COLOR)!)
-	#hsl              : BrHslColor = rgbToHsl(parseColor(DEFAULT_COLOR)!)
+	#hsv              : HsvColor = rgbToHsv(parseColor(DEFAULT_COLOR)!)
+	#hsl              : HslColor = rgbToHsl(parseColor(DEFAULT_COLOR)!)
 	#rectX            = 0
 	#rectY            = 0
 	#dragRect        ?: DOMRect
 	#pendingValue    ?: string
-	#pendingFormat   ?: BrColorFormat
+	#pendingFormat   ?: ColorFormat
 	#copyTimer       ?: ReturnType<typeof setTimeout>
 	#draggingSpectrum = false
 	#syncingFromSelf  = false
@@ -289,7 +288,7 @@ export class BrColorPickerView extends BrElement<'div'> {
 	}
 
 	/** Current RGBA color channels (`r`/`g`/`b`: `0..255`, `a`: `0..1`). */
-	public get rgba(): BrRgbColor {
+	public get rgba(): RgbColor {
 		const rgb = this.format === ColorFormat.Hsl
 			? hslToRgb(this.#hsl)
 			: hsvToRgb(this.#hsv)
@@ -301,7 +300,7 @@ export class BrColorPickerView extends BrElement<'div'> {
 	}
 
 	/** Current HSVA color channels (`h`: `0..360`, `s`/`v`: `0..100`, `a`: `0..1`). */
-	public get hsv(): BrHsvColor {
+	public get hsv(): HsvColor {
 		return {
 			...this.#hsv,
 			a: this.alpha ? this.#hsv.a : 1,
@@ -309,7 +308,7 @@ export class BrColorPickerView extends BrElement<'div'> {
 	}
 
 	/** Current HSLA color channels (`h`: `0..360`, `s`/`l`: `0..100`, `a`: `0..1`). */
-	public get hsl(): BrHslColor {
+	public get hsl(): HslColor {
 		return {
 			...this.#hsl,
 			a: this.alpha ? this.#hsl.a : 1,
@@ -317,7 +316,7 @@ export class BrColorPickerView extends BrElement<'div'> {
 	}
 
 	/** Active color string format (`'hex'`, `'rgb'`, or `'hsl'`). */
-	public get format(): BrColorFormat {
+	public get format(): ColorFormat {
 		if (this.#pendingFormat !== undefined) {
 			return this.#pendingFormat
 		}
@@ -328,7 +327,7 @@ export class BrColorPickerView extends BrElement<'div'> {
 	}
 
 	/** Sets the active color string format and updates channel inputs. */
-	public set format(next: BrColorFormat) {
+	public set format(next: ColorFormat) {
 		if (!isValidEnumValue(next, ColorFormat)) {
 			return
 		}
@@ -439,7 +438,7 @@ export class BrColorPickerView extends BrElement<'div'> {
 		}
 	}
 
-	#loadFromRgb(parsed: BrRgbColor, preserveSameRgbHue: boolean): void {
+	#loadFromRgb(parsed: RgbColor, preserveSameRgbHue: boolean): void {
 		const nextHsv = rgbToHsv(parsed)
 		const nextHsl = rgbToHsl(parsed)
 		const isAchromatic = parsed.r === parsed.g && parsed.g === parsed.b
@@ -954,7 +953,7 @@ export class BrColorPickerView extends BrElement<'div'> {
 		if (fmt === ColorFormat.Hsl) {
 			const parsedHsl = _parseHslInput(raw)
 			if (parsedHsl) {
-				const nextHsl: BrHslColor = {
+				const nextHsl: HslColor = {
 					...parsedHsl,
 					a: showAlpha ? parsedHsl.a : 1,
 				}

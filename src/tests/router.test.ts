@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest"
-import type { BrLocation } from "../router"
+import type { RouterLocation } from "../router"
 import "./_mock-dom"
 import {
-	BrRouter,
+	Router,
 	compileCondition,
 	compilePathPattern,
 	compileQueryExpression,
@@ -117,7 +117,7 @@ describe("Router URL utilities and history adapters", () => {
 			cleanups.pop()!()
 		}
 
-		BrRouter.setDefault(undefined)
+		Router.setDefault(undefined)
 	})
 
 	it("normalizes bases, pathnames, parses/formats/resolves URLs, and detects external hrefs", () => {
@@ -203,7 +203,7 @@ describe("Router URL utilities and history adapters", () => {
 		history.replace(parseUrl("/"))
 		expect(env.stubLocation.pathname).toBe("/app")
 
-		const pops: BrLocation[] = []
+		const pops: RouterLocation[] = []
 		const stop = history.listen((loc) => pops.push(loc))
 		env.stubLocation.pathname = "/app/about"
 		env.stubLocation.search = "?x=1"
@@ -346,7 +346,7 @@ describe("Query expression, path pattern, and condition matchers", () => {
 	})
 })
 
-describe("createMediaQuery() and BrRouter", () => {
+describe("createMediaQuery() and Router", () => {
 	const cleanups: (() => void)[] = []
 
 	afterEach(() => {
@@ -354,7 +354,7 @@ describe("createMediaQuery() and BrRouter", () => {
 			cleanups.pop()!()
 		}
 
-		BrRouter.setDefault(undefined)
+		Router.setDefault(undefined)
 	})
 
 	it("lazily attaches/detaches window.matchMedia listeners on subscribe/unsubscribe", () => {
@@ -419,7 +419,7 @@ describe("createMediaQuery() and BrRouter", () => {
 			scrollCalls++
 		}
 
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/home"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/home"] })
 		cleanups.push(() => router.destroy())
 
 		const mergedSnapshot: string[] = []

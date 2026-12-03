@@ -205,7 +205,7 @@ export const sliderPage: DemoPage = {
 		},
 		{
 			name: 'inputEvents',
-			type: 'BrInputEventMap',
+			type: 'InputEventMap',
 			description: 'DOM event listeners bound directly to the underlying <input type="range">.',
 		},
 		{

@@ -1,6 +1,6 @@
 import type { DemoPage } from '../types'
-import type { BrDatePickerSelectionMode, BrDateRange } from '../../components/date-picker-view'
-import { DateRange } from '../../enums/icons.enum'
+import type { BrDatePickerSelectionMode, DateRange } from '../../components/date-picker-view'
+import { DateRange as DateRangeIcon } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrDatePickerView } from '../../components/date-picker-view'
 import { BrElement } from '../../components/element'
@@ -14,7 +14,7 @@ export const datePickerViewPage: DemoPage = {
 	category: 'Form Controls',
 	title: 'Date Picker View',
 	subtitle: 'BrDatePickerView',
-	icon: DateRange,
+	icon: DateRangeIcon,
 	keywords: ['calendar', 'date', 'range', 'readonly', 'view-only', 'month', 'year'],
 	description: 'Inline calendar grid supporting single-date and range selection, '
 		+ 'selectable: false read-only viewing, month/year/decade drill-down, and keyboard navigation.',
@@ -26,8 +26,8 @@ export const datePickerViewPage: DemoPage = {
 			'type BrDatePickerViewParts',
 			'type BrDatePickerSelectionMode',
 			'type BrDatePickerCalendarView',
-			'type BrDateParts',
-			'type BrDateRange',
+			'type DateParts',
+			'type DateRange',
 		],
 		signatures: [
 			'new BrDatePickerView(options?: BrDatePickerViewOptions)',
@@ -55,7 +55,7 @@ export const datePickerViewPage: DemoPage = {
 	].join('\n'),
 	options: [
 		{ name: 'value', type: 'OptionalStateData<string | undefined>', description: 'Selected ISO YYYY-MM-DD date in single mode.' },
-		{ name: 'range', type: 'OptionalStateData<BrDateRange>', description: 'Selected [start, end] ISO date tuple in range mode.' },
+		{ name: 'range', type: 'OptionalStateData<DateRange>', description: 'Selected [start, end] ISO date tuple in range mode.' },
 		{ name: 'selectionMode', type: 'OptionalStateData<BrDatePickerSelectionMode>', defaultValue: "'single'", description: 'Selection behavior: single or range.' },
 		{ name: 'selectable', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Set to false for a view-only calendar (navigation works, selection disabled).' },
 		{ name: 'min', type: 'OptionalStateData<string>', description: 'Minimum selectable ISO date.' },
@@ -101,7 +101,7 @@ export const datePickerViewPage: DemoPage = {
 	related: ['date-picker', 'date-input', 'time-picker'],
 	render: () => {
 		const value = new State<string | undefined>('2026-12-03')
-		const range = new State<BrDateRange>(['2026-12-03', '2026-12-10'])
+		const range = new State<DateRange>(['2026-12-03', '2026-12-10'])
 		const selectionMode = new State<BrDatePickerSelectionMode>(BrDatePickerView.SelectionMode.Single)
 		const selectable = new State(true)
 		const mondayFirst = new State(false)

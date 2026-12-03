@@ -1,5 +1,5 @@
 import type { OptionalStateData } from "../utils/state"
-import type { BrRouterLinkBinding } from "../router/link"
+import type { RouterLinkBinding } from "../router/link"
 import type { BrLinkOptions } from "./link"
 import { State } from "../utils/state"
 import { bindRouterLink } from "../router/link"
@@ -50,7 +50,7 @@ export class BrLinkButton extends BrElement<'a'> {
 	#options          : BrLinkButtonOptions
 	#resolvedOptions ?: BrLinkButtonOptions
 	#subscribers      : (() => void)[] = []
-	#routerBinding   ?: BrRouterLinkBinding
+	#routerBinding   ?: RouterLinkBinding
 
 	/** Creates a button-styled anchor component with `BrLinkButtonOptions` and `children`. */
 	constructor(

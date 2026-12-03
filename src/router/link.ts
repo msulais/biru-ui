@@ -1,17 +1,17 @@
-import type { BrLocation } from "./history"
+import type { RouterLocation } from "./history"
 import { isExternalHref, resolveUrl } from "./history"
-import { BrRouter } from "./router"
+import { Router } from "./router"
 
 /** Router-integration options accepted by `BrLink` and `BrLinkButton`. */
-export type BrLinkRouterOptions = {
-	router     ?: BrRouter | boolean
+export type RouterLinkOptions = {
+	router     ?: Router | boolean
 	replace    ?: boolean
 	exact      ?: boolean
 	ariaCurrent?: string | false
 }
 
 /** Binding controller returned by `bindRouterLink()`. */
-export type BrRouterLinkBinding = {
+export type RouterLinkBinding = {
 	resolveHref: (raw: string | undefined) => string | undefined
 	syncActive : () => void
 	cleanup    : () => void
@@ -19,7 +19,7 @@ export type BrRouterLinkBinding = {
 
 function _isLocationActive(
 	rawHref: string,
-	current: BrLocation,
+	current: RouterLocation,
 	exact: boolean
 ): boolean {
 	const target = resolveUrl(rawHref, current)
@@ -56,12 +56,12 @@ function _isLocationActive(
  */
 export function bindRouterLink(
 	el: HTMLAnchorElement,
-	options: BrLinkRouterOptions | undefined,
+	options: RouterLinkOptions | undefined,
 	getRawHref: () => string | undefined,
 	getTarget: () => string | undefined,
 	getDownload: () => boolean | string | undefined,
 	getDisabled?: () => boolean
-): BrRouterLinkBinding {
+): RouterLinkBinding {
 	if (!options?.router) {
 		return {
 			resolveHref: (raw) => raw,
@@ -70,7 +70,7 @@ export function bindRouterLink(
 		}
 	}
 
-	const router = options.router === true ? BrRouter.default : options.router
+	const router = options.router === true ? Router.default : options.router
 	const exact = options.exact ?? true
 	const ariaCurrent = options.ariaCurrent === undefined ? 'page' : options.ariaCurrent
 

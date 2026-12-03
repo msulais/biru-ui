@@ -2,11 +2,9 @@ import type { OptionalStateData } from "../utils/state"
 import type { BrComponent } from "./component"
 import type { BrElementOptions } from "./element"
 import type {
-	BrBaseInputOptions,
-	BrInputEventMap,
-	BrInputSize,
-	BrInputSlot,
-	BrInputVariant,
+	BaseInputOptions,
+	InputEventMap,
+	InputSlot,
 } from "./_input"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
@@ -26,7 +24,7 @@ import {
 } from "./_input"
 import './multi-line-input.scss'
 
-export type { BrInputSlot, BrInputVariant, BrInputSize, BrInputEventMap }
+export type { InputSlot, InputVariant, InputSize, InputEventMap }
 
 /** Internal descendant element options accepted by `BrMultiLineInputOptions.parts`. */
 export type BrMultiLineInputParts = {
@@ -48,7 +46,7 @@ export type BrMultiLineInputWrap =
  * `lines`, `minLines`, `maxLines`, `cols`, `wrap`, `align`, `autoResize`,
  * `leading`/`trailing` slots, HTML/ARIA attributes, `inputEvents`, and `parts`.
  */
-export type BrMultiLineInputOptions = BrBaseInputOptions & {
+export type BrMultiLineInputOptions = BaseInputOptions & {
 	lines     ?: OptionalStateData<number>
 	minLines  ?: OptionalStateData<number>
 	maxLines  ?: OptionalStateData<number>

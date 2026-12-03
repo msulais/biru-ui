@@ -1,8 +1,8 @@
 export type {
-	BrHistory,
-	BrHistoryAction,
-	BrHistoryListener,
-	BrLocation,
+	RouterHistory,
+	HistoryAction,
+	HistoryListener,
+	RouterLocation,
 } from "./history"
 export {
 	createBrowserHistory,
@@ -19,9 +19,9 @@ export {
 export { createMediaQuery } from "./media"
 
 export type {
-	BrParamValidator,
-	BrQueryMatcher,
-	BrQueryObject,
+	ParamValidator,
+	QueryMatcher,
+	QueryObject,
 	BrViewCondition,
 	BrViewConditionObject,
 	BrViewMatch,
@@ -35,18 +35,18 @@ export {
 } from "./matcher"
 
 export type {
-	BrNavigateOptions,
-	BrNavigationGuard,
-	BrRouterMode,
-	BrRouterOptions,
-	BrScrollOption,
-	BrSearchParamsOptions,
+	NavigateOptions,
+	NavigationGuard,
+	RouterMode,
+	RouterOptions,
+	ScrollOption,
+	SearchParamsOptions,
 } from "./router"
-export { BrRouter } from "./router"
+export { Router } from "./router"
 
 export type {
-	BrLinkRouterOptions,
-	BrRouterLinkBinding,
+	RouterLinkOptions,
+	RouterLinkBinding,
 } from "./link"
 export { bindRouterLink } from "./link"
 

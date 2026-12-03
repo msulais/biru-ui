@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state"
 import type { BrElementOptions } from "./element"
-import type { BrTimeHourCycle, BrTimeParts, BrTimePeriod } from "./_datetime"
+import type { TimeParts, TimePeriod } from "./_datetime"
 import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover"
 import { State } from "../utils/state"
 import { ArrowKeyboardDown, ArrowKeyboardUp, Check, Close } from "../enums/icons.enum"
@@ -22,7 +22,7 @@ import {
 } from "./_datetime"
 import './time-picker.scss'
 
-export type { BrTimeHourCycle, BrTimeParts, BrTimePeriod }
+export type { TimeHourCycle, TimeParts, TimePeriod }
 
 /** Options for `BrTimePicker.open()`, specifying lazy mount container and placement overrides. */
 export type BrTimePickerOpenOptions = BrPopoverOpenOptions
@@ -41,7 +41,7 @@ export type BrTimePickerParts = {
  */
 export type BrTimePickerOptions = Omit<BrPopoverOptions, 'children'> & {
 	value      ?: OptionalStateData<string | undefined>
-	hourCycle  ?: OptionalStateData<BrTimeHourCycle>
+	hourCycle  ?: OptionalStateData<TimeHourCycle>
 	showSeconds?: OptionalStateData<boolean>
 	minuteStep ?: OptionalStateData<number>
 	secondStep ?: OptionalStateData<number>
@@ -157,7 +157,7 @@ export class BrTimePicker extends BrPopover {
 	#resolvedOpt    ?: BrTimePickerOptions
 	#subscribers     : (() => void)[] = []
 	#committedValue ?: string
-	#draft           : BrTimeParts = { hours: 0, minutes: 0, seconds: 0 }
+	#draft           : TimeParts = { hours: 0, minutes: 0, seconds: 0 }
 	#openRafId      ?: number
 
 	/** Creates a time picker popover with optional `BrTimePickerOptions`. */
@@ -217,7 +217,7 @@ export class BrTimePicker extends BrPopover {
 	}
 
 	/** Effective clock hour cycle (`12` or `24`). */
-	public get hourCycle(): BrTimeHourCycle {
+	public get hourCycle(): TimeHourCycle {
 		const opt = this.#resolvedOpt ?? this.#pickerOptions
 		const raw = _readOption(opt.hourCycle)
 		return raw === TimeHourCycle.H12 ? TimeHourCycle.H12 : TimeHourCycle.H24
@@ -301,7 +301,7 @@ export class BrTimePicker extends BrPopover {
 		}
 	}
 
-	#clampDraft(parts: BrTimeParts): BrTimeParts {
+	#clampDraft(parts: TimeParts): TimeParts {
 		const { min, max } = this.#getMinMax()
 		const clamped = clampTime({
 			hours: parts.hours,
@@ -763,7 +763,7 @@ export class BrTimePicker extends BrPopover {
 			this.#draft = { ...this.#draft, seconds: Number(val) }
 		}
 		else {
-			const period = val as BrTimePeriod
+			const period = val as TimePeriod
 			const { hour12 } = to12Hour(this.#draft.hours)
 			this.#draft = { ...this.#draft, hours: to24Hour(hour12, period) }
 		}
@@ -830,7 +830,7 @@ export class BrTimePicker extends BrPopover {
 			)
 		}
 
-		const period = val as BrTimePeriod
+		const period = val as TimePeriod
 		const startH = period === 'AM' ? 0 : 12
 		for (let h = startH; h < startH + 12; h++) {
 			if (isTimeInRange({ hours: h, minutes: 0, seconds: 0 }, min, max)

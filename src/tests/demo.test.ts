@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
-import { BrRouter } from "../router"
+import { Router } from "../router"
 import { DEMO_CATEGORIES, createDemoPages } from "../demo/pages"
 import { createDemoApp } from "../demo/app"
 
@@ -35,13 +35,13 @@ function findFirst(
 describe("Biru UI Demo", () => {
 	beforeEach(() => {
 		document.body.replaceChildren()
-		document.documentElement.setAttribute("data-theme", "system")
-		document.documentElement.setAttribute("data-animation", "system")
+		document.documentElement.setAttribute("br:theme", "system")
+		document.documentElement.setAttribute("br:animation", "system")
 		;(document as unknown as { title?: string }).title = ""
 	})
 
 	it("registers unique valid pages and renders/removes every page cleanly", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/"] })
 		const pages = createDemoPages(router)
 		const ids = new Set<string>()
 
@@ -260,7 +260,7 @@ describe("Biru UI Demo", () => {
 	})
 
 	it("supports browser history Back/Forward, document.title, and 404 fallback", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/"] })
 		const app = createDemoApp({ router })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
@@ -305,7 +305,7 @@ describe("Biru UI Demo", () => {
 		router.destroy()
 	})
 
-	it("updates root data-theme and data-animation attributes from sidebar controls", () => {
+	it("updates root br:theme and br:animation attributes from sidebar controls", () => {
 		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
@@ -324,12 +324,12 @@ describe("Biru UI Demo", () => {
 		expect(lightBtn).toBeDefined()
 
 		darkBtn!.dispatchEvent({ type: "click" })
-		expect(document.documentElement.getAttribute("data-theme")).toBe("dark")
+		expect(document.documentElement.getAttribute("br:theme")).toBe("dark")
 		expect(darkBtn!.getAttribute("aria-pressed")).toBe("true")
 		expect(lightBtn!.getAttribute("aria-pressed")).toBe("false")
 
 		lightBtn!.dispatchEvent({ type: "click" })
-		expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+		expect(document.documentElement.getAttribute("br:theme")).toBe("light")
 		expect(lightBtn!.getAttribute("aria-pressed")).toBe("true")
 
 		const animSwitch = findFirst(
@@ -337,11 +337,11 @@ describe("Biru UI Demo", () => {
 			el => el.tagName === "INPUT" && el.getAttribute("role") === "switch"
 		)
 		expect(animSwitch).toBeDefined()
-		expect(document.documentElement.getAttribute("data-animation")).toBe("system")
+		expect(document.documentElement.getAttribute("br:animation")).toBe("system")
 
 		animSwitch!.checked = false
 		animSwitch!.dispatchEvent({ type: "change" })
-		expect(document.documentElement.getAttribute("data-animation")).toBe("off")
+		expect(document.documentElement.getAttribute("br:animation")).toBe("off")
 
 		app.remove()
 	})
@@ -388,7 +388,7 @@ describe("Biru UI Demo", () => {
 	})
 
 	it("supports interactive Fragment, BrIf, BrFor, and Router & Views demo playgrounds", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/fragment"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/fragment"] })
 		const app = createDemoApp({ router })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
@@ -584,7 +584,7 @@ describe("Biru UI Demo", () => {
 	})
 
 	it("renders On-this-page TOC, API summary, methods, constants, keyboard table, and related links", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/combobox"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/combobox"] })
 		const app = createDemoApp({ router })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
@@ -623,7 +623,7 @@ describe("Biru UI Demo", () => {
 		expect(tocButtons[0]!.getAttribute("br:variant")).toBeNull()
 		expect(router.pathname.value).toBe("/combobox")
 
-		// Related link navigates cleanly via BrRouter
+		// Related link navigates cleanly via Router
 		const relatedList = findFirst(main, el => el.getAttribute("data-demo") === "related-list")!
 		const popoverLink = findFirst(
 			relatedList,
@@ -644,7 +644,7 @@ describe("Biru UI Demo", () => {
 			clipboard: { writeText },
 		})
 
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/switch"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/switch"] })
 		const app = createDemoApp({ router })
 		try {
 			const shell = app.element() as unknown as MockElement
@@ -716,8 +716,8 @@ describe("Biru UI Demo", () => {
 	})
 
 	it("supports Getting Started, Reactivity, Component Base, and Theming interactive docs", () => {
-		const router = new BrRouter({
-			mode: BrRouter.Mode.Memory,
+		const router = new Router({
+			mode: Router.Mode.Memory,
 			initialEntries: ["/getting-started"],
 		})
 		const app = createDemoApp({ router })

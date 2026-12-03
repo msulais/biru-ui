@@ -1,6 +1,6 @@
 import type { DemoPage } from '../types'
 import type { BrMultiLineInputAlign } from '../../components/multi-line-input'
-import type { BrInputSize, BrInputVariant } from '../../components/input'
+import type { InputSize, InputVariant } from '../../components/input'
 import { AddCircle, ArrowForward, EditNote } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
@@ -12,13 +12,13 @@ import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
-const VARIANT_OPTIONS: { label: string, value: BrInputVariant }[] = [
+const VARIANT_OPTIONS: { label: string, value: InputVariant }[] = [
 	{ label: 'Outlined', value: BrMultiLineInput.Variant.Outlined },
 	{ label: 'Tonal', value: BrMultiLineInput.Variant.Tonal },
 	{ label: 'Transparent', value: BrMultiLineInput.Variant.Transparent },
 ]
 
-const SIZE_OPTIONS: { label: string, value: BrInputSize }[] = [
+const SIZE_OPTIONS: { label: string, value: InputSize }[] = [
 	{ label: 'Small', value: BrMultiLineInput.Size.Small },
 	{ label: 'Medium', value: BrMultiLineInput.Size.Medium },
 	{ label: 'Large', value: BrMultiLineInput.Size.Large },
@@ -69,10 +69,10 @@ export const multiLineInputPage: DemoPage = {
 			'type BrMultiLineInputParts',
 			'type BrMultiLineInputAlign',
 			'type BrMultiLineInputWrap',
-			'type BrInputSlot',
-			'type BrInputVariant',
-			'type BrInputSize',
-			'type BrInputEventMap',
+			'type InputSlot',
+			'type InputVariant',
+			'type InputSize',
+			'type InputEventMap',
 		],
 		signatures: ['new BrMultiLineInput(options?: BrMultiLineInputOptions)'],
 		extends: "BrElement<'div'>",
@@ -124,7 +124,7 @@ export const multiLineInputPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: "BrBaseInputOptions & BrElementOptions<'div'>",
+	inheritsArgs: "BaseInputOptions & BrElementOptions<'div'>",
 	options: [
 		{
 			name: 'value',
@@ -168,13 +168,13 @@ export const multiLineInputPage: DemoPage = {
 		},
 		{
 			name: 'leading / trailing',
-			type: 'BrInputSlot',
+			type: 'InputSlot',
 			description: 'Single BrComponent or array placed inline beside <textarea>.',
 		},
 		{
 			name: 'id / name / placeholder / disabled / readOnly / required / minLength / maxLength / autocomplete / spellcheck / autofocus',
 			type: 'OptionalStateData<string | boolean | number>',
-			description: 'Shared input attributes inherited from BrBaseInputOptions.',
+			description: 'Shared input attributes inherited from BaseInputOptions.',
 		},
 		{
 			name: 'ariaLabel / ariaLabelledBy / ariaDescribedBy / ariaInvalid',
@@ -183,7 +183,7 @@ export const multiLineInputPage: DemoPage = {
 		},
 		{
 			name: 'inputEvents',
-			type: 'BrInputEventMap',
+			type: 'InputEventMap',
 			description: 'DOM event listeners bound directly to the inner <textarea>.',
 		},
 		{
@@ -232,8 +232,8 @@ export const multiLineInputPage: DemoPage = {
 	related: ['input', 'button', 'component', 'state'],
 	render: () => {
 		const value = new State('First line\nSecond line')
-		const variant = new State<BrInputVariant>(BrMultiLineInput.Variant.Outlined)
-		const size = new State<BrInputSize>(BrMultiLineInput.Size.Medium)
+		const variant = new State<InputVariant>(BrMultiLineInput.Variant.Outlined)
+		const size = new State<InputSize>(BrMultiLineInput.Size.Medium)
 		const align = new State<BrMultiLineInputAlign>(BrMultiLineInput.Align.Top)
 		const lines = new State<number>(3)
 		const minLines = new State<number | undefined>(undefined)

@@ -6,7 +6,7 @@ import { BrElement } from "../components/element"
 import { BrFor } from "../components/for"
 import { BrIf } from "../components/if"
 import { BrInput } from "../components/input"
-import { BrRouter, BrView, BrViews } from "../router"
+import { Router, BrView, BrViews } from "../router"
 import { State } from "../utils/state"
 
 describe("Primitive and reactive text/number children", () => {
@@ -155,7 +155,7 @@ describe("Primitive and reactive text/number children", () => {
 		expect((forHost as unknown as MockElement).textContent).toBe("0")
 		forComp.remove()
 
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/a"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/a"] })
 		const views = new BrViews({ router }, [
 			new BrView("/a", {}, () => ["Page ", 1]),
 			new BrView("/b", {}, () => ["Page ", 2]),

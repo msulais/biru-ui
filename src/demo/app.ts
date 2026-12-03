@@ -1,4 +1,4 @@
-import type { BrHistoryAction, BrLocation } from '../router'
+import type { HistoryAction, RouterLocation } from '../router'
 import type { DemoPage, DemoTocEntry } from './types'
 import {
 	ChevronLeft,
@@ -14,7 +14,7 @@ import {
 	Search,
 } from '../enums/icons.enum'
 import { State } from '../utils/state'
-import { BrRouter, BrView, BrViews, createMediaQuery } from '../router'
+import { Router, BrView, BrViews, createMediaQuery } from '../router'
 import { BrButton } from '../components/button'
 import { BrComponent } from '../components/component'
 import { BrDrawer } from '../components/drawer'
@@ -57,7 +57,7 @@ const THEME_MODES: { label: string, value: _ThemeMode }[] = [
 export type DemoAppOptions = {
 	initialPage?: string
 	syncUrl    ?: boolean
-	router     ?: BrRouter
+	router     ?: Router
 }
 
 /** Maps a demo page ID to its clean router pathname. */
@@ -73,7 +73,7 @@ function _isPageActive(pageId: string, pathname: string): boolean {
 
 function _readInitialTheme(): _ThemeMode {
 	const raw = typeof document !== 'undefined'
-		? document.documentElement?.getAttribute?.('data-theme')
+		? document.documentElement?.getAttribute?.('br:theme')
 		: null
 	if (raw === 'light' || raw === 'dark' || raw === 'system') {
 		return raw
@@ -84,7 +84,7 @@ function _readInitialTheme(): _ThemeMode {
 
 function _readInitialAnimations(): boolean {
 	const raw = typeof document !== 'undefined'
-		? document.documentElement?.getAttribute?.('data-animation')
+		? document.documentElement?.getAttribute?.('br:animation')
 		: null
 	return raw !== 'off'
 }
@@ -123,7 +123,7 @@ function _matchesSearch(page: DemoPage, rawQuery: string): boolean {
 
 /**
  * Builds the responsive Biru UI interactive documentation and showcase shell
- * powered by `BrRouter`, `BrViews`, `BrView`, `BrLinkButton`, `BrInput`, and `createMediaQuery`.
+ * powered by `Router`, `BrViews`, `BrView`, `BrLinkButton`, `BrInput`, and `createMediaQuery`.
  */
 export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElement> {
 	const theme = new State<_ThemeMode>(_readInitialTheme())
@@ -132,7 +132,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	const searchQuery = new State<string>('')
 
 	let mainElRef: HTMLElement | undefined
-	const handleScroll = (_loc: BrLocation, action: BrHistoryAction): void => {
+	const handleScroll = (_loc: RouterLocation, action: HistoryAction): void => {
 		if (action !== 'push') {
 			return
 		}
@@ -147,7 +147,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	}
 
 	const hasBrowser = typeof window !== 'undefined' && Boolean(window.location)
-	let router: BrRouter
+	let router: Router
 	let ownsRouter = false
 
 	if (options?.router) {
@@ -155,16 +155,16 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	}
 	else if (options?.syncUrl === false || !hasBrowser) {
 		ownsRouter = true
-		router = new BrRouter({
-			mode: BrRouter.Mode.Memory,
+		router = new Router({
+			mode: Router.Mode.Memory,
 			initialEntries: [demoPagePath(options?.initialPage ?? 'overview')],
 			scroll: handleScroll,
 		})
 	}
 	else {
 		ownsRouter = true
-		router = new BrRouter({
-			mode: BrRouter.Mode.Browser,
+		router = new Router({
+			mode: Router.Mode.Browser,
 			base: import.meta.env?.BASE_URL,
 			scroll: handleScroll,
 		})
@@ -721,9 +721,9 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 		const stopTokens = State.effect(() => {
 			if (typeof document !== 'undefined' && document.documentElement?.setAttribute) {
-				document.documentElement.setAttribute('data-theme', theme.value)
+				document.documentElement.setAttribute('br:theme', theme.value)
 				document.documentElement.setAttribute(
-					'data-animation',
+					'br:animation',
 					animationsEnabled.value ? 'system' : 'off'
 				)
 			}

@@ -4,7 +4,7 @@ import type {
 	BrMultiLineInputAlign,
 	BrMultiLineInputWrap,
 } from "../components/multi-line-input"
-import type { BrInputSize, BrInputVariant } from "../components/input"
+import type { InputSize, InputVariant } from "../components/input"
 import { MockElement } from "./_mock-dom"
 import { Add, EditNote } from "../enums/icons.enum"
 import { BrButton } from "../components/button"
@@ -83,8 +83,8 @@ describe("BrMultiLineInput", () => {
 	})
 
 	it("applies reactive variant, size, align, line limits, cols, wrap, and HTML/ARIA attributes", () => {
-		const variant = new State<BrInputVariant>("tonal")
-		const size = new State<BrInputSize>("small")
+		const variant = new State<InputVariant>("tonal")
+		const size = new State<InputSize>("small")
 		const align = new State<BrMultiLineInputAlign>("center")
 		const lines = new State<number | undefined>(2.9)
 		const minLines = new State<number | undefined>(2)

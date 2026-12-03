@@ -177,7 +177,7 @@ export const comboboxPage: DemoPage = {
 		},
 		{
 			name: 'leading',
-			type: 'BrInputSlot',
+			type: 'InputSlot',
 			description: 'Static or reactive leading adornment displayed inside the trigger button.',
 		},
 		{

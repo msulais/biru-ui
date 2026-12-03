@@ -1,7 +1,7 @@
 import type {
-	BrHistory,
-	BrHistoryAction,
-	BrLocation,
+	RouterHistory,
+	HistoryAction,
+	RouterLocation,
 } from "./history"
 import type { BrViewCondition } from "./matcher"
 import { State } from "../utils/state"
@@ -15,64 +15,64 @@ import {
 import { compileCondition } from "./matcher"
 import { createMediaQuery } from "./media"
 
-/** Supported history modes for `BrRouter`. */
-export type BrRouterMode = (typeof BrRouter.Mode)[keyof typeof BrRouter.Mode]
+/** Supported history modes for `Router`. */
+export type RouterMode = (typeof Router.Mode)[keyof typeof Router.Mode]
 
 /** Scroll restoration strategy applied after navigation. */
-export type BrScrollOption =
+export type ScrollOption =
 	| 'top'
 	| 'none'
-	| ((location: BrLocation, action: BrHistoryAction) => void)
+	| ((location: RouterLocation, action: HistoryAction) => void)
 
-/** Options accepted by `BrRouter.navigate()`. */
-export type BrNavigateOptions = {
+/** Options accepted by `Router.navigate()`. */
+export type NavigateOptions = {
 	replace?: boolean
 	state  ?: unknown
-	scroll ?: BrScrollOption
+	scroll ?: ScrollOption
 	force  ?: boolean
 }
 
-/** Options accepted by `BrRouter.setSearchParams()`. */
-export type BrSearchParamsOptions = {
+/** Options accepted by `Router.setSearchParams()`. */
+export type SearchParamsOptions = {
 	merge  ?: boolean
 	replace?: boolean
 }
 
 /**
- * Navigation guard invoked before `BrRouter.navigate()` commits a route change.
+ * Navigation guard invoked before `Router.navigate()` commits a route change.
  * Return `false` to cancel navigation or a target string to redirect (`replace: true`).
  */
-export type BrNavigationGuard = (
-	to: BrLocation,
-	from: BrLocation
+export type NavigationGuard = (
+	to: RouterLocation,
+	from: RouterLocation
 ) => boolean | string | void
 
-/** Configuration options for `new BrRouter()`. */
-export type BrRouterOptions = {
-	mode          ?: BrRouterMode
+/** Configuration options for `new Router()`. */
+export type RouterOptions = {
+	mode          ?: RouterMode
 	base          ?: string
 	initialEntries?: string[]
 	initialIndex  ?: number
-	history       ?: BrHistory
-	scroll        ?: BrScrollOption
+	history       ?: RouterHistory
+	scroll        ?: ScrollOption
 }
 
-function _createAdapter(options?: BrRouterOptions): BrHistory {
+function _createAdapter(options?: RouterOptions): RouterHistory {
 	if (options?.history) {
 		return options.history
 	}
 
 	const hasBrowserLocation = typeof window !== 'undefined' && Boolean(window.location)
 	const mode = options?.mode ?? (
-		hasBrowserLocation ? BrRouter.Mode.Browser : BrRouter.Mode.Memory
+		hasBrowserLocation ? Router.Mode.Browser : Router.Mode.Memory
 	)
 
 	switch (mode) {
-	case BrRouter.Mode.Browser:
+	case Router.Mode.Browser:
 		return createBrowserHistory(options?.base)
-	case BrRouter.Mode.Hash:
+	case Router.Mode.Hash:
 		return createHashHistory()
-	case BrRouter.Mode.Memory:
+	case Router.Mode.Memory:
 		return createMemoryHistory(options?.initialEntries, options?.initialIndex)
 	}
 }
@@ -81,11 +81,11 @@ function _createAdapter(options?: BrRouterOptions): BrHistory {
  * Reactive SPA router managing URL state (`location`, `pathname`, `searchParams`, `hash`),
  * history navigation, navigation guards, and active condition matching.
  */
-export class BrRouter {
-	static #default?: BrRouter
+export class Router {
+	static #default?: Router
 
 	/** Current full location snapshot. */
-	public readonly location: State<BrLocation>
+	public readonly location: State<RouterLocation>
 
 	/** Current normalized pathname. */
 	public readonly pathname: State<string>
@@ -96,13 +96,13 @@ export class BrRouter {
 	/** Current URL hash fragment (including leading `#`, or `""`). */
 	public readonly hash: State<string>
 
-	#history        : BrHistory
-	#scroll         : BrScrollOption
-	#guards         = new Set<BrNavigationGuard>()
+	#history        : RouterHistory
+	#scroll         : ScrollOption
+	#guards         = new Set<NavigationGuard>()
 	#unlistenHistory?: () => void
 
-	/** Creates a router backed by browser, hash, memory, or a custom `BrHistory` adapter. */
-	constructor(options?: BrRouterOptions) {
+	/** Creates a router backed by browser, hash, memory, or a custom `RouterHistory` adapter. */
+	constructor(options?: RouterOptions) {
 		this.#history = _createAdapter(options)
 		this.#scroll = options?.scroll ?? 'top'
 
@@ -118,22 +118,22 @@ export class BrRouter {
 		})
 	}
 
-	/** Lazily created global default `BrRouter` used when components omit `options.router`. */
-	public static get default(): BrRouter {
-		if (!BrRouter.#default) {
-			BrRouter.#default = new BrRouter()
+	/** Lazily created global default `Router` used when components omit `options.router`. */
+	public static get default(): Router {
+		if (!Router.#default) {
+			Router.#default = new Router()
 		}
 
-		return BrRouter.#default
+		return Router.#default
 	}
 
-	/** Replaces or clears the global default `BrRouter` instance. */
-	public static setDefault(router: BrRouter | undefined): void {
-		BrRouter.#default = router
+	/** Replaces or clears the global default `Router` instance. */
+	public static setDefault(router: Router | undefined): void {
+		Router.#default = router
 	}
 
 	/** Navigates to a relative/absolute URL string or shifts history by a numeric delta. */
-	public navigate(to: string | number, options?: BrNavigateOptions): boolean {
+	public navigate(to: string | number, options?: NavigateOptions): boolean {
 		if (typeof to === 'number') {
 			this.#history.go(to)
 			return true
@@ -197,7 +197,7 @@ export class BrRouter {
 	/** Updates query parameters on the current path (merging by default) and navigates. */
 	public setSearchParams(
 		next: Record<string, string | null | undefined> | URLSearchParams,
-		options?: BrSearchParamsOptions
+		options?: SearchParamsOptions
 	): boolean {
 		const current = this.location.value
 		const params = options?.merge === false
@@ -264,7 +264,7 @@ export class BrRouter {
 	}
 
 	/** Registers a navigation guard callback and returns an unsubscribe function. */
-	public beforeNavigate(guard: BrNavigationGuard): () => boolean {
+	public beforeNavigate(guard: NavigationGuard): () => boolean {
 		this.#guards.add(guard)
 		return () => this.#guards.delete(guard)
 	}
@@ -276,7 +276,7 @@ export class BrRouter {
 		this.#guards.clear()
 	}
 
-	#commit(next: BrLocation): void {
+	#commit(next: RouterLocation): void {
 		State.batch(() => {
 			this.location.set(next)
 			this.pathname.set(next.pathname)
@@ -286,9 +286,9 @@ export class BrRouter {
 	}
 
 	#applyScroll(
-		location: BrLocation,
-		action: BrHistoryAction,
-		override?: BrScrollOption
+		location: RouterLocation,
+		action: HistoryAction,
+		override?: ScrollOption
 	): void {
 		const mode = override ?? this.#scroll
 		if (mode === 'none') {
@@ -317,19 +317,19 @@ export class BrRouter {
 	} as const
 }
 
-const _activeRouterStack: BrRouter[] = []
+const _activeRouterStack: Router[] = []
 
-/** Internal stack helper returning the enclosing factory's active `BrRouter`, if any. */
-export function currentActiveRouter(): BrRouter | undefined {
+/** Internal stack helper returning the enclosing factory's active `Router`, if any. */
+export function currentActiveRouter(): Router | undefined {
 	return _activeRouterStack[_activeRouterStack.length - 1]
 }
 
 /** Internal stack helper pushing `router` for the duration of a view factory call. */
-export function pushActiveRouter(router: BrRouter): void {
+export function pushActiveRouter(router: Router): void {
 	_activeRouterStack.push(router)
 }
 
-/** Internal stack helper popping the most recent active `BrRouter`. */
+/** Internal stack helper popping the most recent active `Router`. */
 export function popActiveRouter(): void {
 	_activeRouterStack.pop()
 }

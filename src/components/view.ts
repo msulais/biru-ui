@@ -1,10 +1,10 @@
-import type { BrLocation } from "../router/history"
+import type { RouterLocation } from "../router/history"
 import type {
 	BrViewCondition,
 	BrViewMatch,
 	CompiledCondition,
 } from "../router/matcher"
-import type { BrRouter } from "../router/router"
+import type { Router } from "../router/router"
 import type { BrFragmentOptions } from "./fragment"
 import type { ComponentChildren, SlotGroup } from "./_utils"
 import { State } from "../utils/state"
@@ -12,7 +12,7 @@ import { formatUrl, resolveUrl } from "../router/history"
 import { compileCondition } from "../router/matcher"
 import { createMediaQuery } from "../router/media"
 import {
-	BrRouter as _BrRouter,
+	Router as _BrRouter,
 	currentActiveRouter,
 	popActiveRouter,
 	pushActiveRouter,
@@ -31,10 +31,10 @@ import {
 export type BrViewContext = {
 	params      : State<Record<string, string>>
 	searchParams: State<URLSearchParams>
-	location    : State<BrLocation>
+	location    : State<RouterLocation>
 	hash        : State<string>
-	router      : BrRouter
-	navigate    : BrRouter['navigate']
+	router      : Router
+	navigate    : Router['navigate']
 }
 
 /** View body rendered when matched: static child list or context factory. */
@@ -49,7 +49,7 @@ export type BrViewFallback =
 
 /** Configuration options for `BrView`. */
 export type BrViewOptions = BrFragmentOptions & {
-	router  ?: BrRouter
+	router  ?: Router
 	fallback?: BrViewFallback
 	keyed   ?: boolean
 	redirect?: string
@@ -81,7 +81,7 @@ export class BrView extends BrComponent<DocumentFragment> {
 
 	#compiled     : CompiledCondition
 	#children     : BrViewChildren
-	#routerOption?: BrRouter
+	#routerOption?: Router
 	#fallback    ?: BrViewFallback
 	#label        : string
 	#start       ?: Comment
@@ -139,7 +139,7 @@ export class BrView extends BrComponent<DocumentFragment> {
 	}
 
 	/** Evaluates this view's condition against `location` and current media/when state. */
-	public match(location: BrLocation): BrViewMatch | null {
+	public match(location: RouterLocation): BrViewMatch | null {
 		return this.#compiled.match(location, this.mediaState?.value)
 	}
 
@@ -278,7 +278,7 @@ export class BrView extends BrComponent<DocumentFragment> {
 		})
 	}
 
-	#sync(router: BrRouter): void {
+	#sync(router: Router): void {
 		if (!this.#mounted) {
 			return
 		}

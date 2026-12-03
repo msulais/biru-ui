@@ -1,4 +1,4 @@
-import type { BrRouter } from '../../router'
+import type { Router } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
 import { ChevronRight, Home, RocketLaunch } from '../../enums/icons.enum'
 import { BrHeading } from '../../components/heading'
@@ -23,7 +23,7 @@ const COMPONENT_CATEGORIES: DemoCategory[] = [
 /** Creates the overview landing page displaying categorized documentation directory cards. */
 export function createOverviewPage(
 	getPages: () => DemoPage[],
-	router?: BrRouter
+	router?: Router
 ): DemoPage {
 	return {
 		id: 'overview',
@@ -87,7 +87,7 @@ export function createOverviewPage(
 					{
 						term: 'Native web platform primitives',
 						text: 'Built directly on Popover API (`BrPopover`), modal `<dialog>` (`BrDialog`, '
-							+ '`BrDrawer`), `field-sizing: content` (`BrMultiLineInput`), and History API (`BrRouter`).',
+							+ '`BrDrawer`), `field-sizing: content` (`BrMultiLineInput`), and History API (`Router`).',
 					},
 				],
 			},
@@ -148,7 +148,7 @@ export function createOverviewPage(
 						codeTag(`${pages.length} Documented Modules`),
 						codeTag('State / Effect / Batch'),
 						codeTag('BrFragment / BrIf / BrFor'),
-						codeTag('BrRouter / BrView / BrViews'),
+						codeTag('Router / BrView / BrViews'),
 						codeTag('Light / Dark / System'),
 					]),
 					el('div', {

@@ -1,8 +1,32 @@
 {
   "name": "biru-ui",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "description": "Lightweight, zero-VDOM reactive UI library built with vanilla TypeScript, native DOM APIs, and SCSS design tokens.",
+  "license": "MIT",
+  "homepage": "https://github.com/msulais/biru-ui#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/msulais/biru-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/msulais/biru-ui/issues"
+  },
+  "keywords": [
+    "ui",
+    "components",
+    "reactive",
+    "signals",
+    "typescript",
+    "dom",
+    "zero-vdom",
+    "biru-ui"
+  ],
+  "author": {
+    "email": "sulaismuhammad@gmail.com",
+    "name": "Muhammad Sulais"
+  },
   "scripts": {
     "dev": "vite",
     "test": "vitest run --disable-console-intercept && bunx --bun playwright test",

@@ -52,7 +52,7 @@ export const datePickerPage: DemoPage = {
 	].join('\n'),
 	options: [
 		{ name: 'value', type: 'OptionalStateData<string | undefined>', description: 'Selected ISO date in single mode.' },
-		{ name: 'range', type: 'OptionalStateData<BrDateRange>', description: 'Selected ISO date tuple in range mode.' },
+		{ name: 'range', type: 'OptionalStateData<DateRange>', description: 'Selected ISO date tuple in range mode.' },
 		{ name: 'selectionMode', type: 'OptionalStateData<BrDatePickerSelectionMode>', defaultValue: "'single'", description: 'Selection behavior: single or range.' },
 		{ name: 'selectable', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Set to false for read-only viewing inside the popover.' },
 		{ name: 'closeOnSelect', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Automatically hides the popover after completing selection.' },
@@ -61,7 +61,7 @@ export const datePickerPage: DemoPage = {
 	methods: [
 		{ name: 'view', signature: 'get view(): BrDatePickerView | undefined', description: 'Underlying BrDatePickerView instance while mounted.' },
 		{ name: 'value', signature: 'get / set value(): string | undefined', description: 'Gets or sets the selected ISO date.' },
-		{ name: 'range', signature: 'get / set range(): BrDateRange', description: 'Gets or sets the selected ISO date range.' },
+		{ name: 'range', signature: 'get / set range(): DateRange', description: 'Gets or sets the selected ISO date range.' },
 	],
 	constants: [
 		{

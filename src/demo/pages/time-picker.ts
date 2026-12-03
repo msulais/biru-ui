@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import type { BrTimeHourCycle } from '../../components/time-picker'
+import type { TimeHourCycle } from '../../components/time-picker'
 import { Schedule } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
@@ -28,7 +28,7 @@ export const timePickerPage: DemoPage = {
 			'type BrTimePickerOpenOptions',
 			'type BrTimePickerParts',
 			'type BrTimePickerDefaultOptions',
-			'type BrTimeHourCycle',
+			'type TimeHourCycle',
 		],
 		signatures: [
 			'new BrTimePicker(options?: BrTimePickerOptions)',
@@ -59,7 +59,7 @@ export const timePickerPage: DemoPage = {
 	].join('\n'),
 	options: [
 		{ name: 'value', type: 'OptionalStateData<string | undefined>', description: '24-hour ISO time string (HH:mm or HH:mm:ss).' },
-		{ name: 'hourCycle', type: 'OptionalStateData<BrTimeHourCycle>', defaultValue: '24', description: 'Clock cycle: 12 (with AM/PM) or 24.' },
+		{ name: 'hourCycle', type: 'OptionalStateData<TimeHourCycle>', defaultValue: '24', description: 'Clock cycle: 12 (with AM/PM) or 24.' },
 		{ name: 'showSeconds', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Adds a seconds column and formats HH:mm:ss.' },
 		{ name: 'minuteStep / secondStep', type: 'OptionalStateData<number>', defaultValue: '1', description: 'Positive integer step interval for minute/second columns.' },
 		{ name: 'liveUpdate', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Commits changes immediately without Confirm/Cancel footer.' },
@@ -98,7 +98,7 @@ export const timePickerPage: DemoPage = {
 	related: ['time-input', 'date-picker', 'popover'],
 	render: () => {
 		const time = new State<string | undefined>('14:30')
-		const hourCycle = new State<BrTimeHourCycle>(BrTimePicker.HourCycle.H24)
+		const hourCycle = new State<TimeHourCycle>(BrTimePicker.HourCycle.H24)
 		const showSeconds = new State(false)
 		const liveUpdate = new State(false)
 

@@ -4,7 +4,7 @@ import type { OptionalStateData, StateData } from "../utils/state"
 import type { MockComment } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { AddCircle, StarShine } from "../enums/icons.enum"
-import { BrRouter } from "../router"
+import { Router } from "../router"
 import { State } from "../utils/state"
 import { BrButton } from "../components/button"
 import { BrCard, type BrCardVariant } from "../components/card"
@@ -152,8 +152,8 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		const items = new State<string[]>([])
 		const slotState = new State<ComponentChildValue>("Placeholder")
 		const triggerEffect = new State(false)
-		const router = new BrRouter({
-			mode: BrRouter.Mode.Memory,
+		const router = new Router({
+			mode: Router.Mode.Memory,
 			initialEntries: ["/start"],
 		})
 
@@ -232,8 +232,8 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 	})
 
 	it("applies defaults to BrHeading, BrIcon, BrLink, and BrLinkButton", () => {
-		const router = new BrRouter({
-			mode: BrRouter.Mode.Memory,
+		const router = new Router({
+			mode: Router.Mode.Memory,
 			initialEntries: ["/docs"],
 		})
 

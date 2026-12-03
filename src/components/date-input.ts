@@ -1,8 +1,8 @@
 import type { OptionalStateData } from "../utils/state"
 import type { BrComponent } from "./component"
 import type { BrElementOptions } from "./element"
-import type { BrInputSize, BrInputSlot, BrInputVariant } from "./_input"
-import type { BrDateParts, BrDateSegmentKind } from "./_datetime"
+import type { InputSlot } from "./_input"
+import type { DateParts, DateSegmentKind } from "./_datetime"
 import type { BrPopoverPosition } from "./popover"
 import { State } from "../utils/state"
 import { isValidEnumValue } from "../utils/enums"
@@ -25,7 +25,7 @@ import {
 } from "./_datetime"
 import './date-input.scss'
 
-export type { BrInputSize, BrInputSlot, BrInputVariant }
+export type { InputSize, InputSlot, InputVariant }
 
 /** Internal descendant element options accepted by `BrDateInputOptions.parts`. */
 export type BrDateInputParts = {
@@ -49,10 +49,10 @@ export type BrDateInputOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	isDateDisabled ?: (date: string) => boolean
 	locale         ?: OptionalStateData<string>
 	firstDayOfWeek ?: OptionalStateData<number>
-	size           ?: OptionalStateData<BrInputSize>
-	variant        ?: OptionalStateData<BrInputVariant>
-	leading        ?: BrInputSlot
-	trailing       ?: BrInputSlot
+	size           ?: OptionalStateData<InputSize>
+	variant        ?: OptionalStateData<InputVariant>
+	leading        ?: InputSlot
+	trailing       ?: InputSlot
 	picker         ?: OptionalStateData<boolean>
 	showTodayButton?: OptionalStateData<boolean>
 	showClearButton?: OptionalStateData<boolean>
@@ -126,7 +126,7 @@ type _MonthLabel = {
 	long : string
 }
 
-const SEGMENT_ORDER: readonly BrDateSegmentKind[] = ['day', 'month', 'year']
+const SEGMENT_ORDER: readonly DateSegmentKind[] = ['day', 'month', 'year']
 
 const _EN_MONTH_SHORT = [
 	'jan', 'feb', 'mar', 'apr', 'may', 'jun',
@@ -204,7 +204,7 @@ function _isValidCivilDate(year: number, month: number, day: number): boolean {
 	return day >= 1 && day <= daysInMonth(year, month)
 }
 
-function _parsePastedDate(text: string, labels: readonly _MonthLabel[]): BrDateParts | undefined {
+function _parsePastedDate(text: string, labels: readonly _MonthLabel[]): DateParts | undefined {
 	const iso = parseIsoDate(text)
 	if (iso) {
 		return iso
@@ -264,7 +264,7 @@ export class BrDateInput extends BrElement<'div'> {
 	#picker             ?: BrDatePicker
 	#pickerValueState    = new State<string | undefined>(undefined)
 	#segmentEls          : HTMLSpanElement[] = []
-	#segmentKinds        : BrDateSegmentKind[] = []
+	#segmentKinds        : DateSegmentKind[] = []
 	#monthLabels         : _MonthLabel[] = []
 	#options            ?: BrDateInputOptions
 	#resolvedOptions    ?: BrDateInputOptions
@@ -693,7 +693,7 @@ export class BrDateInput extends BrElement<'div'> {
 		segments.replaceChildren(...nodes)
 	}
 
-	#onSegmentKeyDown(idx: number, kind: BrDateSegmentKind, ev: KeyboardEvent): void {
+	#onSegmentKeyDown(idx: number, kind: DateSegmentKind, ev: KeyboardEvent): void {
 		if (this.disabled) {
 			return
 		}
@@ -781,7 +781,7 @@ export class BrDateInput extends BrElement<'div'> {
 		}
 	}
 
-	#stepSegment(kind: BrDateSegmentKind, delta: number): void {
+	#stepSegment(kind: DateSegmentKind, delta: number): void {
 		const today = parseIsoDate(todayIsoDate())!
 		const next = { ...this.#parts }
 
@@ -804,7 +804,7 @@ export class BrDateInput extends BrElement<'div'> {
 		this.#applyParts(next, true)
 	}
 
-	#handleDigitInput(idx: number, kind: BrDateSegmentKind, digit: string): void {
+	#handleDigitInput(idx: number, kind: DateSegmentKind, digit: string): void {
 		const maxLen = kind === 'year' ? 4 : 2
 		let buf = (this.#digitBuffer + digit).slice(-maxLen)
 		let num = Number(buf)

@@ -6,10 +6,10 @@ export const ColorFormat = {
 } as const
 
 /** Color format preset string (`'hex'`, `'rgb'`, or `'hsl'`). */
-export type BrColorFormat = (typeof ColorFormat)[keyof typeof ColorFormat]
+export type ColorFormat = (typeof ColorFormat)[keyof typeof ColorFormat]
 
 /** RGBA color channels (`r`/`g`/`b` in `0..255`, `a` in `0..1`). */
-export type BrRgbColor = {
+export type RgbColor = {
 	r: number
 	g: number
 	b: number
@@ -17,7 +17,7 @@ export type BrRgbColor = {
 }
 
 /** HSVA color channels (`h` in `0..360`, `s`/`v` in `0..100`, `a` in `0..1`). */
-export type BrHsvColor = {
+export type HsvColor = {
 	h: number
 	s: number
 	v: number
@@ -25,7 +25,7 @@ export type BrHsvColor = {
 }
 
 /** HSLA color channels (`h` in `0..360`, `s`/`l` in `0..100`, `a` in `0..1`). */
-export type BrHslColor = {
+export type HslColor = {
 	h: number
 	s: number
 	l: number
@@ -116,7 +116,7 @@ function _parsePercentToken(raw: string): number | undefined {
 	return Number.isFinite(val) ? _clamp(val, 0, 100) : undefined
 }
 
-function _parseHex(input: string): BrRgbColor | undefined {
+function _parseHex(input: string): RgbColor | undefined {
 	const hex = input.startsWith('#') ? input.slice(1) : input
 	if (!/^[0-9a-fA-F]+$/.test(hex)) {
 		return undefined
@@ -176,7 +176,7 @@ function _splitFunctionalArgs(inner: string): { parts: string[], alpha?: string 
  * Parses a `#hex`, `rgb(...)`, `rgba(...)`, `hsl(...)`, or `hsla(...)` color string
  * into normalized RGBA channels (`r/g/b: 0..255`, `a: 0..1`).
  */
-export function parseColor(input: string | undefined): BrRgbColor | undefined {
+export function parseColor(input: string | undefined): RgbColor | undefined {
 	if (typeof input !== 'string') {
 		return undefined
 	}
@@ -234,8 +234,8 @@ export function parseColor(input: string | undefined): BrRgbColor | undefined {
 	return undefined
 }
 
-/** Converts normalized `BrRgbColor` channels into `BrHsvColor`. */
-export function rgbToHsv(rgb: BrRgbColor): BrHsvColor {
+/** Converts normalized `RgbColor` channels into `HsvColor`. */
+export function rgbToHsv(rgb: RgbColor): HsvColor {
 	const r = _clamp(rgb.r, 0, 255) / 255
 	const g = _clamp(rgb.g, 0, 255) / 255
 	const b = _clamp(rgb.b, 0, 255) / 255
@@ -270,8 +270,8 @@ export function rgbToHsv(rgb: BrRgbColor): BrHsvColor {
 	}
 }
 
-/** Converts `BrHsvColor` channels into normalized integer `BrRgbColor`. */
-export function hsvToRgb(hsv: BrHsvColor): BrRgbColor {
+/** Converts `HsvColor` channels into normalized integer `RgbColor`. */
+export function hsvToRgb(hsv: HsvColor): RgbColor {
 	const h = ((hsv.h % 360) + 360) % 360
 	const s = _clamp(hsv.s, 0, 100) / 100
 	const v = _clamp(hsv.v, 0, 100) / 100
@@ -315,8 +315,8 @@ export function hsvToRgb(hsv: BrHsvColor): BrRgbColor {
 	}
 }
 
-/** Converts `BrRgbColor` channels into `BrHslColor`. */
-export function rgbToHsl(rgb: BrRgbColor): BrHslColor {
+/** Converts `RgbColor` channels into `HslColor`. */
+export function rgbToHsl(rgb: RgbColor): HslColor {
 	const r = _clamp(rgb.r, 0, 255) / 255
 	const g = _clamp(rgb.g, 0, 255) / 255
 	const b = _clamp(rgb.b, 0, 255) / 255
@@ -351,8 +351,8 @@ export function rgbToHsl(rgb: BrRgbColor): BrHslColor {
 	}
 }
 
-/** Converts `BrHsvColor` channels into `BrHslColor` without losing `h` or `s` at `l = 0`/`100`. */
-export function hsvToHsl(hsv: BrHsvColor): BrHslColor {
+/** Converts `HsvColor` channels into `HslColor` without losing `h` or `s` at `l = 0`/`100`. */
+export function hsvToHsl(hsv: HsvColor): HslColor {
 	const h = ((hsv.h % 360) + 360) % 360
 	const s = _clamp(hsv.s, 0, 100) / 100
 	const v = _clamp(hsv.v, 0, 100) / 100
@@ -367,8 +367,8 @@ export function hsvToHsl(hsv: BrHsvColor): BrHslColor {
 	}
 }
 
-/** Converts `BrHslColor` channels into `BrHsvColor` without losing `h` at `v = 0`. */
-export function hslToHsv(hsl: BrHslColor): BrHsvColor {
+/** Converts `HslColor` channels into `HsvColor` without losing `h` at `v = 0`. */
+export function hslToHsv(hsl: HslColor): HsvColor {
 	const h = ((hsl.h % 360) + 360) % 360
 	const s = _clamp(hsl.s, 0, 100) / 100
 	const l = _clamp(hsl.l, 0, 100) / 100
@@ -382,8 +382,8 @@ export function hslToHsv(hsl: BrHslColor): BrHsvColor {
 	}
 }
 
-/** Converts `BrHslColor` channels into normalized integer `BrRgbColor`. */
-export function hslToRgb(hsl: BrHslColor): BrRgbColor {
+/** Converts `HslColor` channels into normalized integer `RgbColor`. */
+export function hslToRgb(hsl: HslColor): RgbColor {
 	const h = ((hsl.h % 360) + 360) % 360
 	const s = _clamp(hsl.s, 0, 100) / 100
 	const l = _clamp(hsl.l, 0, 100) / 100
@@ -431,9 +431,9 @@ function _toHexByte(n: number): string {
 	return Math.round(_clamp(n, 0, 255)).toString(16).padStart(2, '0')
 }
 
-/** Formats a `BrRgbColor` as `#rrggbb` or `#rrggbbaa`. */
+/** Formats a `RgbColor` as `#rrggbb` or `#rrggbbaa`. */
 export function rgbToHex(
-	rgb: BrRgbColor,
+	rgb: RgbColor,
 	includeAlpha = false,
 	forceAlpha = false
 ): string {
@@ -446,10 +446,10 @@ export function rgbToHex(
 	return base
 }
 
-/** Formats a `BrRgbColor` into `'hex'`, `'rgb'`, or `'hsl'` CSS string notation. */
+/** Formats a `RgbColor` into `'hex'`, `'rgb'`, or `'hsl'` CSS string notation. */
 export function formatColor(
-	rgb: BrRgbColor,
-	format: BrColorFormat,
+	rgb: RgbColor,
+	format: ColorFormat,
 	includeAlpha = false
 ): string {
 	const alpha = _roundAlpha(rgb.a)
@@ -476,7 +476,7 @@ export function formatColor(
 }
 
 /** Returns whether `rgb` (composited over white) has high perceived luminance for dark-ink contrast. */
-export function isLightColor(rgb: BrRgbColor): boolean {
+export function isLightColor(rgb: RgbColor): boolean {
 	const alpha = _clamp(rgb.a, 0, 1)
 	if (alpha < 0.4) {
 		return true

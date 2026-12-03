@@ -76,7 +76,7 @@ export const gettingStartedPage: DemoPage = {
 			description: 'Configure default theme and motion preference attributes on `<html>`.',
 			code: [
 				'<!doctype html>',
-				'<html lang="en" data-theme="system" data-animation="system">',
+				'<html lang="en" br:theme="system" br:animation="system">',
 				'\t<head>',
 				'\t\t<meta charset="UTF-8" />',
 				'\t\t<title>Biru UI</title>',
@@ -160,7 +160,7 @@ export const gettingStartedPage: DemoPage = {
 				rows: [
 					['src/utils/', '`State<T>` reactivity engine and `isValidEnumValue()` helper'],
 					['src/components/', 'Base `BrComponent`, control flow, typography, actions, inputs, and overlays'],
-					['src/router/', '`BrRouter`, history adapters, condition matcher, `createMediaQuery()`, `bindRouterLink()`'],
+					['src/router/', '`Router`, history adapters, condition matcher, `createMediaQuery()`, `bindRouterLink()`'],
 					['src/styles/', 'Global `:root` design tokens (`variables.scss`) and base resets (`global.scss`)'],
 					['src/enums/', 'CSS token constants (`css-variables.ts`) and tree-shakeable SVG paths (`icons.enum.ts`)'],
 					['src/demo/', 'Interactive documentation & showcase application'],
@@ -171,13 +171,13 @@ export const gettingStartedPage: DemoPage = {
 	],
 	options: [
 		{
-			name: 'data-theme',
+			name: 'br:theme',
 			type: "'system' | 'light' | 'dark'",
 			defaultValue: "'system'",
 			description: 'Set on `<html>` to switch active color and elevation shadow tokens.',
 		},
 		{
-			name: 'data-animation',
+			name: 'br:animation',
 			type: "'system' | 'on' | 'off'",
 			defaultValue: "'system'",
 			description: 'Set on `<html>` to override `--g-duration-transition` (`0s` when `off`).',

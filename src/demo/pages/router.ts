@@ -1,7 +1,7 @@
 import type { DemoPage } from '../types'
 import { ArrowBack, ArrowForward, GridView } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrRouter, BrView, BrViews, formatUrl } from '../../router'
+import { Router, BrView, BrViews, formatUrl } from '../../router'
 import { BrButton } from '../../components/button'
 import { BrIcon } from '../../components/icon'
 import { BrLinkButton } from '../../components/link-button'
@@ -20,12 +20,12 @@ const MINI_LINKS: { label: string, href: string }[] = [
 	{ label: '/unknown (404)', href: '/unknown' },
 ]
 
-/** Demo page definition for `BrRouter`, `BrView`, and `BrViews`. */
+/** Demo page definition for `Router`, `BrView`, and `BrViews`. */
 export const routerPage: DemoPage = {
 	id: 'router',
 	category: 'Routing',
 	title: 'Router & Views',
-	subtitle: 'BrRouter · BrView · BrViews',
+	subtitle: 'Router · BrView · BrViews',
 	icon: GridView,
 	keywords: [
 		'router',
@@ -50,9 +50,9 @@ export const routerPage: DemoPage = {
 		+ 'BrView conditions (path, query expressions, hash, media, when), and router-aware links.',
 	api: {
 		importFrom: './router',
-		exports: ['BrRouter', 'BrView', 'BrViews', 'createMediaQuery'],
+		exports: ['Router', 'BrView', 'BrViews', 'createMediaQuery'],
 		signatures: [
-			'new BrRouter(options?: BrRouterOptions)',
+			'new Router(options?: RouterOptions)',
 			'new BrView(condition: BrViewCondition, options: BrViewOptions, children: BrViewChildren = [])',
 			'new BrViews(options: BrViewsOptions, views: BrView[])',
 			'createMediaQuery(query: string): State<boolean>',
@@ -61,16 +61,16 @@ export const routerPage: DemoPage = {
 	},
 	example: [
 		{
-			title: 'BrRouter, BrViews & BrLinkButton',
+			title: 'Router, BrViews & BrLinkButton',
 			description: 'Exclusive specificity-scored routing with static, parameterized, '
 				+ 'redirect, and catch-all views paired with router-aware links.',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrRouter, BrView, BrViews } from './router'",
+				"import { Router, BrView, BrViews } from './router'",
 				"import { BrElement } from './components/element'",
 				"import { BrLinkButton } from './components/link-button'",
 				'',
-				'const router = new BrRouter({ mode: BrRouter.Mode.Browser })',
+				'const router = new Router({ mode: Router.Mode.Browser })',
 				'',
 				'const outlet = new BrViews({ router }, [',
 				"\tnew BrView('/', {",
@@ -102,10 +102,10 @@ export const routerPage: DemoPage = {
 			description: 'Standalone BrView mounts independently whenever its query expression, '
 				+ 'hash, or responsive media query matches the current location.',
 			code: [
-				"import { BrRouter, BrView } from './router'",
+				"import { Router, BrView } from './router'",
 				"import { BrElement } from './components/element'",
 				'',
-				'const router = new BrRouter()',
+				'const router = new Router()',
 				'',
 				'const inspector = new BrView({',
 				"\tquery: 'debug & !silent',",
@@ -145,8 +145,8 @@ export const routerPage: DemoPage = {
 			paragraphs: [
 				'`BrView` and `BrViews` resolve their router in three steps: (1) explicit '
 					+ '`options.router`, (2) inherited active router inside an enclosing factory '
-					+ '`() => [...]`, or (3) global fallback `BrRouter.default` (configurable once '
-					+ 'via `BrRouter.setDefault(router)`).',
+					+ '`() => [...]`, or (3) global fallback `Router.default` (configurable once '
+					+ 'via `Router.setDefault(router)`).',
 			],
 			bullets: [
 				{
@@ -197,13 +197,13 @@ export const routerPage: DemoPage = {
 	],
 	options: [
 		{
-			name: 'mode (BrRouter)',
+			name: 'mode (Router)',
 			type: "'browser' | 'hash' | 'memory'",
 			defaultValue: "'browser'",
-			description: 'History storage adapter used by BrRouter (falls back to memory without window.location).',
+			description: 'History storage adapter used by Router (falls back to memory without window.location).',
 		},
 		{
-			name: 'base (BrRouter)',
+			name: 'base (Router)',
 			type: 'string',
 			description: 'Optional URL base path stripped and prepended in browser mode.',
 		},
@@ -213,7 +213,7 @@ export const routerPage: DemoPage = {
 			description: 'Initial history stack entries and cursor index for memory history mode.',
 		},
 		{
-			name: 'scroll (BrRouter)',
+			name: 'scroll (Router)',
 			type: "'top' | 'none' | ((loc, action) => void)",
 			defaultValue: "'top'",
 			description: 'Scroll restoration strategy executed on navigation.',
@@ -224,7 +224,7 @@ export const routerPage: DemoPage = {
 			title: 'BrView & BrViews Options',
 			options: [
 				{ name: 'condition (BrView)', type: 'BrViewCondition', description: 'Shorthand ("/home?id=10#abc") or structured BrViewConditionObject.' },
-				{ name: 'router', type: 'BrRouter', description: 'Router instance (defaults to enclosing factory router or BrRouter.default).' },
+				{ name: 'router', type: 'Router', description: 'Router instance (defaults to enclosing factory router or Router.default).' },
 				{ name: 'fallback', type: 'BrViewFallback', description: 'Branch rendered when a standalone BrView or BrViews group has no match.' },
 				{ name: 'keyed (BrView)', type: 'boolean', defaultValue: 'false', description: 'Remounts on param/path changes when true; updates ctx.params reactively when false.' },
 				{ name: 'redirect (BrView)', type: 'string', description: 'Target URL navigated via replace when the view matches.' },
@@ -236,29 +236,29 @@ export const routerPage: DemoPage = {
 			title: 'BrViewConditionObject & BrViewContext',
 			options: [
 				{ name: 'path / hash', type: 'string | string[]', description: 'One or more path patterns or hash fragments (`#...`) to match.' },
-				{ name: 'query', type: 'string | BrQueryObject | ((params) => boolean)', description: 'Boolean expression string, key-matcher record, or predicate.' },
+				{ name: 'query', type: 'string | QueryObject | ((params) => boolean)', description: 'Boolean expression string, key-matcher record, or predicate.' },
 				{ name: 'media', type: 'string', description: 'CSS media query string tracked lazily via createMediaQuery().' },
 				{ name: 'when', type: 'StateData<boolean>', description: 'Additional static or reactive boolean guard.' },
-				{ name: 'exact / validate', type: 'boolean / Record<string, BrParamValidator>', description: 'Disable trailing-exact matching or validate `:param` segments.' },
+				{ name: 'exact / validate', type: 'boolean / Record<string, ParamValidator>', description: 'Disable trailing-exact matching or validate `:param` segments.' },
 				{ name: 'ctx (factory)', type: '{ params, searchParams, location, hash, router, navigate }', description: 'Reactive route context passed to `BrView` factory functions.' },
 			],
 		},
 	],
 	methods: [
 		{ name: 'location / pathname / searchParams / hash', signature: 'router.location / pathname / searchParams / hash', returns: 'State<...>', description: 'Reactive location states updated atomically inside `State.batch()`.' },
-		{ name: 'navigate', signature: 'router.navigate(to: string | number, opts?: BrNavigateOptions)', returns: 'boolean', description: 'Navigates to relative/absolute URL (or history delta), running registered guards.' },
-		{ name: 'setSearchParams', signature: 'router.setSearchParams(next, opts?: BrSearchParamsOptions)', returns: 'boolean', description: 'Merges (`merge !== false`) or replaces query parameters and navigates.' },
+		{ name: 'navigate', signature: 'router.navigate(to: string | number, opts?: NavigateOptions)', returns: 'boolean', description: 'Navigates to relative/absolute URL (or history delta), running registered guards.' },
+		{ name: 'setSearchParams', signature: 'router.setSearchParams(next, opts?: SearchParamsOptions)', returns: 'boolean', description: 'Merges (`merge !== false`) or replaces query parameters and navigates.' },
 		{ name: 'back / forward', signature: 'router.back() / router.forward()', returns: 'void', description: 'Moves backward or forward one history entry.' },
 		{ name: 'resolve', signature: 'router.resolve(to: string)', returns: 'string', description: 'Formats `to` using active adapter (`base` in browser mode or `#` in hash mode).' },
 		{ name: 'isActive', signature: 'router.isActive(condition: BrViewCondition, opts?: { exact?: boolean })', returns: 'State<boolean>', description: 'Returns a lazily activated `State<boolean>` indicating whether `condition` matches.' },
 		{ name: 'beforeNavigate', signature: 'router.beforeNavigate(guard)', returns: '() => boolean', description: 'Registers a guard returning `false` to cancel or a URL string to redirect.' },
 		{ name: 'destroy', signature: 'router.destroy()', returns: 'void', description: 'Detaches window history listeners and clears registered guards.' },
-		{ name: 'default / setDefault', signature: 'BrRouter.default / BrRouter.setDefault(router)', returns: 'BrRouter / void', isStatic: true, description: 'Gets or configures the lazily created global fallback router.' },
+		{ name: 'default / setDefault', signature: 'Router.default / Router.setDefault(router)', returns: 'Router / void', isStatic: true, description: 'Gets or configures the lazily created global fallback router.' },
 		{ name: 'createMediaQuery', signature: 'createMediaQuery(query: string)', returns: 'State<boolean>', description: 'Lazily listens to `window.matchMedia(query)` only while subscribers exist.' },
 	],
 	constants: [
 		{
-			name: 'BrRouter.Mode',
+			name: 'Router.Mode',
 			entries: [
 				{ key: 'Browser', value: "'browser'", note: 'History pushState / popstate' },
 				{ key: 'Hash', value: "'hash'", note: 'URL #/... fragment routing' },
@@ -268,8 +268,8 @@ export const routerPage: DemoPage = {
 	],
 	related: ['link', 'link-button', 'if', 'state'],
 	render: () => {
-		const miniRouter = new BrRouter({
-			mode: BrRouter.Mode.Memory,
+		const miniRouter = new Router({
+			mode: Router.Mode.Memory,
 			initialEntries: ['/home'],
 			scroll: 'none',
 		})

@@ -1,5 +1,5 @@
 /** Normalized router location snapshot. */
-export type BrLocation = {
+export type RouterLocation = {
 	pathname    : string
 	search      : string
 	searchParams: URLSearchParams
@@ -8,19 +8,19 @@ export type BrLocation = {
 }
 
 /** Source action describing how a location change occurred. */
-export type BrHistoryAction = 'push' | 'replace' | 'pop'
+export type HistoryAction = 'push' | 'replace' | 'pop'
 
 /** Callback invoked on external history changes (`popstate` / `hashchange`). */
-export type BrHistoryListener = (location: BrLocation, action: BrHistoryAction) => void
+export type HistoryListener = (location: RouterLocation, action: HistoryAction) => void
 
-/** History adapter interface used by `BrRouter` to read, format, and mutate URLs. */
-export type BrHistory = {
-	read   : () => BrLocation
-	href   : (location: BrLocation) => string
-	push   : (location: BrLocation) => void
-	replace: (location: BrLocation) => void
+/** History adapter interface used by `Router` to read, format, and mutate URLs. */
+export type RouterHistory = {
+	read   : () => RouterLocation
+	href   : (location: RouterLocation) => string
+	push   : (location: RouterLocation) => void
+	replace: (location: RouterLocation) => void
 	go     : (delta: number) => void
-	listen : (listener: BrHistoryListener) => () => void
+	listen : (listener: HistoryListener) => () => void
 }
 
 const _DUMMY_ORIGIN = 'http://br.local'
@@ -54,8 +54,8 @@ export function normalizePathname(pathname: string): string {
 	return normalized
 }
 
-/** Parses a URL path/search/hash string into a normalized `BrLocation`. */
-export function parseUrl(input: string, state: unknown = null): BrLocation {
+/** Parses a URL path/search/hash string into a normalized `RouterLocation`. */
+export function parseUrl(input: string, state: unknown = null): RouterLocation {
 	const url = new URL(input || '/', _DUMMY_ORIGIN)
 	const hash = url.hash === '#' ? '' : url.hash
 	return {
@@ -67,17 +67,17 @@ export function parseUrl(input: string, state: unknown = null): BrLocation {
 	}
 }
 
-/** Formats a `BrLocation` back into `pathname + search + hash`. */
-export function formatUrl(location: Pick<BrLocation, 'pathname' | 'search' | 'hash'>): string {
+/** Formats a `RouterLocation` back into `pathname + search + hash`. */
+export function formatUrl(location: Pick<RouterLocation, 'pathname' | 'search' | 'hash'>): string {
 	return `${location.pathname}${location.search}${location.hash}`
 }
 
 /** Resolves a relative or absolute navigation target `to` against `current`. */
 export function resolveUrl(
 	to: string,
-	current: BrLocation,
+	current: RouterLocation,
 	state: unknown = null
-): BrLocation {
+): RouterLocation {
 	const base = `${_DUMMY_ORIGIN}${formatUrl(current)}`
 	const url = new URL(to, base)
 	const hash = url.hash === '#' ? '' : url.hash
@@ -122,10 +122,10 @@ function _withBase(pathname: string, base: string): string {
 }
 
 /** Creates an HTML5 History API adapter (`pushState`/`replaceState`/`popstate`). */
-export function createBrowserHistory(base?: string): BrHistory {
+export function createBrowserHistory(base?: string): RouterHistory {
 	const normBase = normalizeBase(base)
 
-	const read = (): BrLocation => {
+	const read = (): RouterLocation => {
 		if (typeof window === 'undefined' || !window.location) {
 			return parseUrl('/')
 		}
@@ -144,17 +144,17 @@ export function createBrowserHistory(base?: string): BrHistory {
 		}
 	}
 
-	const href = (location: BrLocation): string => {
+	const href = (location: RouterLocation): string => {
 		return `${_withBase(location.pathname, normBase)}${location.search}${location.hash}`
 	}
 
-	const push = (location: BrLocation): void => {
+	const push = (location: RouterLocation): void => {
 		if (typeof window !== 'undefined' && typeof window.history?.pushState === 'function') {
 			window.history.pushState(location.state ?? null, '', href(location))
 		}
 	}
 
-	const replace = (location: BrLocation): void => {
+	const replace = (location: RouterLocation): void => {
 		if (typeof window !== 'undefined' && typeof window.history?.replaceState === 'function') {
 			window.history.replaceState(location.state ?? null, '', href(location))
 		}
@@ -166,7 +166,7 @@ export function createBrowserHistory(base?: string): BrHistory {
 		}
 	}
 
-	const listen = (listener: BrHistoryListener): () => void => {
+	const listen = (listener: HistoryListener): () => void => {
 		if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
 			return () => {}
 		}
@@ -185,8 +185,8 @@ export function createBrowserHistory(base?: string): BrHistory {
 }
 
 /** Creates a hash-based history adapter (`#/path?query#hash`) requiring zero server rewrites. */
-export function createHashHistory(): BrHistory {
-	const read = (): BrLocation => {
+export function createHashHistory(): RouterHistory {
+	const read = (): RouterLocation => {
 		if (typeof window === 'undefined' || !window.location) {
 			return parseUrl('/')
 		}
@@ -198,7 +198,7 @@ export function createHashHistory(): BrHistory {
 		return parseUrl(target, state)
 	}
 
-	const href = (location: BrLocation): string => {
+	const href = (location: RouterLocation): string => {
 		return `#${formatUrl(location)}`
 	}
 
@@ -206,12 +206,12 @@ export function createHashHistory(): BrHistory {
 	let lastUrl = formatUrl(initial)
 	let lastState = initial.state
 
-	const record = (location: BrLocation): void => {
+	const record = (location: RouterLocation): void => {
 		lastUrl = formatUrl(location)
 		lastState = location.state
 	}
 
-	const push = (location: BrLocation): void => {
+	const push = (location: RouterLocation): void => {
 		record(location)
 		if (typeof window === 'undefined') {
 			return
@@ -226,7 +226,7 @@ export function createHashHistory(): BrHistory {
 		}
 	}
 
-	const replace = (location: BrLocation): void => {
+	const replace = (location: RouterLocation): void => {
 		record(location)
 		if (typeof window === 'undefined') {
 			return
@@ -247,7 +247,7 @@ export function createHashHistory(): BrHistory {
 		}
 	}
 
-	const listen = (listener: BrHistoryListener): () => void => {
+	const listen = (listener: HistoryListener): () => void => {
 		if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
 			return () => {}
 		}
@@ -278,29 +278,29 @@ export function createHashHistory(): BrHistory {
 export function createMemoryHistory(
 	initialEntries: string[] = ['/'],
 	initialIndex?: number
-): BrHistory {
-	const entries: BrLocation[] = (initialEntries.length > 0 ? initialEntries : ['/'])
+): RouterHistory {
+	const entries: RouterLocation[] = (initialEntries.length > 0 ? initialEntries : ['/'])
 		.map(entry => parseUrl(entry))
 	let index = initialIndex === undefined
 		? entries.length - 1
 		: Math.max(0, Math.min(entries.length - 1, initialIndex))
-	const listeners = new Set<BrHistoryListener>()
+	const listeners = new Set<HistoryListener>()
 
-	const read = (): BrLocation => {
+	const read = (): RouterLocation => {
 		return entries[index]!
 	}
 
-	const href = (location: BrLocation): string => {
+	const href = (location: RouterLocation): string => {
 		return formatUrl(location)
 	}
 
-	const push = (location: BrLocation): void => {
+	const push = (location: RouterLocation): void => {
 		entries.splice(index + 1)
 		entries.push(location)
 		index = entries.length - 1
 	}
 
-	const replace = (location: BrLocation): void => {
+	const replace = (location: RouterLocation): void => {
 		entries[index] = location
 	}
 
@@ -317,7 +317,7 @@ export function createMemoryHistory(
 		}
 	}
 
-	const listen = (listener: BrHistoryListener): () => void => {
+	const listen = (listener: HistoryListener): () => void => {
 		listeners.add(listener)
 		return () => {
 			listeners.delete(listener)

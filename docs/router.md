@@ -5,7 +5,7 @@ Declarative, zero-wrapper SPA and condition routing built on Biru UI's reactive 
 ## Quick Start
 
 Modules in `src/router/`:
-- `router.ts` — `BrRouter` controller for reactive location state, navigation, guards, and `isActive()`.
+- `router.ts` — `Router` controller for reactive location state, navigation, guards, and `isActive()`.
 - `history.ts` — History adapters (`createBrowserHistory`, `createHashHistory`, `createMemoryHistory`) and URL helpers.
 - `matcher.ts` — Condition compiler (`compileCondition`, `compilePathPattern`, `compileQueryExpression`) and specificity scorer.
 - `media.ts` — `createMediaQuery()` lazy `State<boolean>` wrapper over `window.matchMedia`.
@@ -14,11 +14,11 @@ Modules in `src/router/`:
 
 ```ts
 import { State } from '../utils/state'
-import { BrRouter, BrView, BrViews } from '../router'
+import { Router, BrView, BrViews } from '../router'
 import { BrElement } from '../components/element'
 import { BrLink } from '../components/link'
 
-const router = new BrRouter({ mode: BrRouter.Mode.Browser })
+const router = new Router({ mode: Router.Mode.Browser })
 
 const homeLink = new BrLink({ router, href: '/' }, ['Home'])
 const userLink = new BrLink({ router, href: '/users/42' }, ['User 42'])
@@ -47,15 +47,15 @@ document.body.append(
 )
 ```
 
-## `BrRouter` (`src/router/router.ts`)
+## `Router` (`src/router/router.ts`)
 
 Manages URL history (`browser`, `hash`, or `memory`), batched reactive location states, navigation guards, and active link matching.
 
 ```ts
-import { BrRouter } from '../router'
+import { Router } from '../router'
 
-const router = new BrRouter({
-	mode: BrRouter.Mode.Browser, // 'browser' | 'hash' | 'memory'
+const router = new Router({
+	mode: Router.Mode.Browser, // 'browser' | 'hash' | 'memory'
 	base: '/app',                // optional base path (browser mode)
 })
 
@@ -66,45 +66,45 @@ router.back()
 
 ### Modes & History Adapters (`src/router/history.ts`)
 
-- **`BrRouter.Mode.Browser`** (`createBrowserHistory(base?)`) — Uses `history.pushState` / `replaceState` and `popstate`. Defaults to this mode when `window.location` is available.
-- **`BrRouter.Mode.Hash`** (`createHashHistory()`) — Uses `#/path?query#hash` URL fragments and `hashchange`/`popstate`. Useful for static hosts without SPA server rewrites.
-- **`BrRouter.Mode.Memory`** (`createMemoryHistory(initialEntries?, initialIndex?)`) — In-memory history stack and cursor. Ideal for unit tests and non-DOM environments.
+- **`Router.Mode.Browser`** (`createBrowserHistory(base?)`) — Uses `history.pushState` / `replaceState` and `popstate`. Defaults to this mode when `window.location` is available.
+- **`Router.Mode.Hash`** (`createHashHistory()`) — Uses `#/path?query#hash` URL fragments and `hashchange`/`popstate`. Useful for static hosts without SPA server rewrites.
+- **`Router.Mode.Memory`** (`createMemoryHistory(initialEntries?, initialIndex?)`) — In-memory history stack and cursor. Ideal for unit tests and non-DOM environments.
 
 ### Reactive States
 
 Updated atomically inside `State.batch()` on every navigation or history pop:
-- `.location: State<BrLocation>` — `{ pathname, search, searchParams, hash, state }`
+- `.location: State<RouterLocation>` — `{ pathname, search, searchParams, hash, state }`
 - `.pathname: State<string>`
 - `.searchParams: State<URLSearchParams>`
 - `.hash: State<string>`
 
 ### Methods & Static Helpers
 
-- `.navigate(to: string | number, options?: BrNavigateOptions): boolean` — Resolves relative/absolute URLs (`./`, `../`, `?query`, `#hash`) or shifts history by a numeric delta. Supports `{ replace?, state?, scroll?, force? }`.
-- `.setSearchParams(next: Record<string, string | null | undefined> | URLSearchParams, options?: BrSearchParamsOptions): boolean` — Merges (`merge !== false`) or replaces query parameters on the current path and navigates. Passing `null`/`undefined` deletes keys.
+- `.navigate(to: string | number, options?: NavigateOptions): boolean` — Resolves relative/absolute URLs (`./`, `../`, `?query`, `#hash`) or shifts history by a numeric delta. Supports `{ replace?, state?, scroll?, force? }`.
+- `.setSearchParams(next: Record<string, string | null | undefined> | URLSearchParams, options?: SearchParamsOptions): boolean` — Merges (`merge !== false`) or replaces query parameters on the current path and navigates. Passing `null`/`undefined` deletes keys.
 - `.back()` / `.forward()` — Navigates backward or forward one history entry.
 - `.resolve(to: string): string` — Formats `to` using the active history adapter (prepending `base` in browser mode or `#` in hash mode).
 - `.isActive(condition: BrViewCondition, options?: { exact?: boolean }): State<boolean>` — Returns a lazily activated derived `State<boolean>` tracking whether `condition` matches.
 - `.beforeNavigate(guard: (to, from) => boolean | string | void): () => boolean` — Registers a pre-navigation guard; return `false` to cancel or a URL string to redirect (`replace: true`).
 - `.destroy(): void` — Detaches window history listeners and clears guards.
-- `BrRouter.default` / `BrRouter.setDefault(router)` — Lazily created global router used when `BrView` or `BrViews` omit an explicit `router` (and when `BrLink` or `BrLinkButton` pass `router: true`).
+- `Router.default` / `Router.setDefault(router)` — Lazily created global router used when `BrView` or `BrViews` omit an explicit `router` (and when `BrLink` or `BrLinkButton` pass `router: true`).
 
 ### Router Resolution (When to Pass `{ router }`)
 
 `BrView` and `BrViews` resolve their router in three steps:
 1. Explicit `options.router`
 2. Inherited from an enclosing `BrView` (or `BrViews` route) factory (`() => [...]`) via `currentActiveRouter()`
-3. Global fallback `BrRouter.default`
+3. Global fallback `Router.default`
 
 When to pass vs omit `{ router }`:
 - **Direct children of `BrViews`**: Never need `{ router }`. `BrViews` evaluates them with its own router (any `router` passed on direct child `BrView`s is ignored).
-- **Single-router apps**: Omit `{ router }` on `BrView` and `BrViews` (optionally call `BrRouter.setDefault(new BrRouter(...))` once at startup for `Hash` mode or `base`), and pass `router: true` on `BrLink` / `BrLinkButton`.
+- **Single-router apps**: Omit `{ router }` on `BrView` and `BrViews` (optionally call `Router.setDefault(new Router(...))` once at startup for `Hash` mode or `base`), and pass `router: true` on `BrLink` / `BrLinkButton`.
 - **Multiple routers & tests**: Pass `{ router }` explicitly on top-level `BrViews`, standalone `BrView`s, and links (for example, an embedded `Memory` mini-router or isolated unit tests).
 
 ```ts
-BrRouter.setDefault(new BrRouter({ mode: BrRouter.Mode.Hash }))
+Router.setDefault(new Router({ mode: Router.Mode.Hash }))
 
-// Uses BrRouter.default without passing { router }
+// Uses Router.default without passing { router }
 const pages = new BrViews({}, [
 	new BrView('/', {}, ['Home']),
 ])
@@ -114,7 +114,7 @@ const homeLink = new BrLink({ router: true, href: '/' }, ['Home'])
 
 ## Condition Matching (`src/router/matcher.ts`)
 
-`BrView` and `BrRouter.isActive()` accept either a **shorthand string** or a **structured object** (`BrViewCondition`).
+`BrView` and `Router.isActive()` accept either a **shorthand string** or a **structured object** (`BrViewCondition`).
 
 ### Shorthand Strings
 
@@ -188,7 +188,7 @@ new BrView('/docs/*', { router }, () => [
 ```
 
 Three rules apply when nesting views:
-1. **Use a factory `() => [...]` to auto-inherit `router`**: Factories run while the outer view's router is pushed active (`pushActiveRouter`). Passing a static array `[new BrView(...)]` evaluates inner views before the outer view mounts, so they fall back to `BrRouter.default` unless `{ router }` is passed explicitly.
+1. **Use a factory `() => [...]` to auto-inherit `router`**: Factories run while the outer view's router is pushed active (`pushActiveRouter`). Passing a static array `[new BrView(...)]` evaluates inner views before the outer view mounts, so they fall back to `Router.default` unless `{ router }` is passed explicitly.
 2. **Paths are always full paths, not relative**: Every `BrView` matches against the full `location.pathname` (write `'/docs/button'` inside `'/docs/*'`, not `'/button'`). Query, hash, `media`, and `when` conditions do not check the path and compose directly.
 3. **Outer views stay mounted when `keyed` is `false` (default)**: Navigating across child routes under a prefix (e.g. `/docs/a` → `/docs/b`) or changing params (`/users/1` → `/users/2`) keeps outer DOM and local state intact unless `keyed: true` is set.
 
@@ -219,7 +219,7 @@ document.body.append(
 ### `BrViewOptions`
 
 Extends `BrFragmentOptions` with:
-- `router?: BrRouter` — Router instance (defaults to enclosing factory's router or `BrRouter.default`).
+- `router?: Router` — Router instance (defaults to enclosing factory's router or `Router.default`).
 - `fallback?: BrViewFallback` — Static child list or factory rendered while unmatched (standalone mode).
 - `keyed?: boolean` — When `false` (default), keeps the view mounted on `/users/1` → `/users/2` and updates `ctx.params` reactively; when `true`, remounts fresh whenever matched pathname or params change.
 - `redirect?: string` — Redirects via `router.navigate(..., { replace: true })` when matched.
@@ -229,8 +229,8 @@ Extends `BrFragmentOptions` with:
 
 Router integration on `BrLink` and `BrLinkButton` is opt-in:
 - Omit `router` (or pass `false`) to keep a standard non-SPA `<a>` link.
-- Pass `router: true` to use `BrRouter.default`.
-- Pass `router: myRouter` to bind to a specific `BrRouter` instance.
+- Pass `router: true` to use `Router.default`.
+- Pass `router: myRouter` to bind to a specific `Router` instance.
 
 When enabled, it resolves adapter-aware `href` values, intercepts unmodified primary clicks for SPA navigation, and toggles `aria-current="page"` reactively:
 

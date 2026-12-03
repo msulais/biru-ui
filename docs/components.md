@@ -473,12 +473,12 @@ const link = new BrLink({
 
 ### `BrLinkOptions`
 
-Extends `BrElementOptions<'a'>` and `BrLinkRouterOptions` with optional reactive fields:
+Extends `BrElementOptions<'a'>` and `RouterLinkOptions` with optional reactive fields:
 - `href?: OptionalStateData<string>` — Target URL for the `href` attribute (removed when `undefined`). Resolved through `router.resolve()` when `router` is configured.
 - `target?: OptionalStateData<BrLink.Target | string>` — Anchor browsing context (`_self`, `_blank`, `_parent`, `_top`, or a custom target name; removed when empty or `undefined`).
 - `rel?: OptionalStateData<string>` — Relationship string written to `rel` (removed when empty or `undefined`).
 - `download?: OptionalStateData<boolean | string>` — Sets `download=""` when `true`, `download="<filename>"` when a string, or removes the attribute when `false`/`undefined`.
-- `router?: BrRouter | boolean` — Enables SPA click interception and active `aria-current` tracking (`true` uses `BrRouter.default`).
+- `router?: Router | boolean` — Enables SPA click interception and active `aria-current` tracking (`true` uses `Router.default`).
 - `replace?: boolean` — Replaces the current history entry instead of pushing when navigating via SPA click.
 - `exact?: boolean` — Whether active `aria-current` matching requires an exact path match (defaults to `true`; set `false` for prefix matching).
 - `ariaCurrent?: string | false` — Value written to `aria-current` while active (defaults to `'page'`; pass `false` to disable automatic `aria-current`).
@@ -1172,7 +1172,7 @@ Extends `Omit<BrElementOptions<'div'>, 'id'>` with optional reactive fields:
 - `ariaDescribedBy?: OptionalStateData<string>` — Maps to `aria-describedby` on `<input>` (removed when empty or `undefined`).
 - `ariaValueText?: OptionalStateData<string>` — Maps to `aria-valuetext` on `<input>` (removed when empty or `undefined`).
 - `ariaInvalid?: OptionalStateData<boolean>` — Sets `aria-invalid="true"` on `<input>` when `true` (removed otherwise).
-- `inputEvents?: BrInputEventMap` — DOM event listeners attached directly to the inner `<input type="range">`.
+- `inputEvents?: InputEventMap` — DOM event listeners attached directly to the inner `<input type="range">`.
 - `parts?: BrSliderParts` — Optional `BrElementOptions` for internal `input`, `track`, `fill`, `thumb`, `ticks`, and `tooltip` elements.
 
 ### Static Constants
@@ -1243,19 +1243,19 @@ const searchInput = new BrInput({
 
 ### `BrInputOptions`
 
-Extends `BrElementOptions<'div'>` (via shared `BrBaseInputOptions` in `src/components/_input.ts`, routing top-level `id` exclusively to `<input>` and keeping `parts.*` attributes/IDs intact when top-level options are `undefined`) with optional fields:
+Extends `BrElementOptions<'div'>` (via shared `BaseInputOptions` in `src/components/_input.ts`, routing top-level `id` exclusively to `<input>` and keeping `parts.*` attributes/IDs intact when top-level options are `undefined`) with optional fields:
 - `value?: OptionalStateData<string>` — Initial or two-way reactive `State<string>` value synced on `input` and `change`.
 - `type?: OptionalStateData<BrInputType>` — Text/data entry `<input>` type (`BrInput.Type.*`; defaults to `'text'`).
-- `variant?: OptionalStateData<BrInputVariant>` — Container variant (`'outlined'`, `'tonal'`, `'transparent'`; defaults to `'outlined'`).
-- `size?: OptionalStateData<BrInputSize>` — Container size (`'small'`, `'medium'`, `'large'`; defaults to `'medium'`).
-- `leading?: BrInputSlot` / `trailing?: BrInputSlot` — Single child (`BrComponent`, `string`, `number`, or `State`) or array (static or `State`-wrapped) rendered in optional `<div>` slots around `<input>`.
+- `variant?: OptionalStateData<InputVariant>` — Container variant (`'outlined'`, `'tonal'`, `'transparent'`; defaults to `'outlined'`).
+- `size?: OptionalStateData<InputSize>` — Container size (`'small'`, `'medium'`, `'large'`; defaults to `'medium'`).
+- `leading?: InputSlot` / `trailing?: InputSlot` — Single child (`BrComponent`, `string`, `number`, or `State`) or array (static or `State`-wrapped) rendered in optional `<div>` slots around `<input>`.
 - `id?: OptionalStateData<string>` / `name?: OptionalStateData<string>` / `placeholder?: OptionalStateData<string>` / `autocomplete?: OptionalStateData<string>` / `pattern?: OptionalStateData<string>` / `list?: OptionalStateData<string>` — Applied to `<input>` (removed when empty or `undefined`).
 - `min?: OptionalStateData<string | number>` / `max?: OptionalStateData<string | number>` / `step?: OptionalStateData<string | number>` — Numeric/date input bounds and step applied to `<input>`.
 - `minLength?: OptionalStateData<number>` / `maxLength?: OptionalStateData<number>` — Character length bounds (`minlength` / `maxlength`).
 - `disabled?: OptionalStateData<boolean>` / `readOnly?: OptionalStateData<boolean>` / `required?: OptionalStateData<boolean>` / `spellcheck?: OptionalStateData<boolean>` / `autofocus?: OptionalStateData<boolean>` — Boolean control flags applied to `<input>`.
 - `inputMode?: OptionalStateData<BrInputMode>` — Virtual keyboard hint (`BrInput.InputMode.*`).
 - `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` / `ariaInvalid?: OptionalStateData<boolean>` — Accessibility attributes on `<input>`.
-- `inputEvents?: BrInputEventMap` — Event listeners attached directly to the inner `<input>` (for non-bubbling events like `focus`, `blur`, `invalid`, `select`), keeping `events` on the outer wrapper `<div>`.
+- `inputEvents?: InputEventMap` — Event listeners attached directly to the inner `<input>` (for non-bubbling events like `focus`, `blur`, `invalid`, `select`), keeping `events` on the outer wrapper `<div>`.
 - `parts?: BrInputParts` — Optional `BrElementOptions` (`leading`, `input`, `trailing`) for the internal slot containers and `<input>` element (never including the root wrapper `<div>`).
 
 ### Static Constants
@@ -1317,7 +1317,7 @@ const composer = new BrMultiLineInput({
 
 ### `BrMultiLineInputOptions`
 
-Extends `BrBaseInputOptions` (`src/components/_input.ts`, extending `BrElementOptions<'div'>` while routing `id` to `<textarea>`, sharing `value`, `variant`, `size`, `leading`, `trailing`, `id`, `name`, `placeholder`, `disabled`, `readOnly`, `required`, `minLength`, `maxLength`, `autocomplete`, `spellcheck`, `autofocus`, ARIA fields, and `inputEvents`, and keeping `parts.*` attributes/IDs intact when top-level options are `undefined`) with:
+Extends `BaseInputOptions` (`src/components/_input.ts`, extending `BrElementOptions<'div'>` while routing `id` to `<textarea>`, sharing `value`, `variant`, `size`, `leading`, `trailing`, `id`, `name`, `placeholder`, `disabled`, `readOnly`, `required`, `minLength`, `maxLength`, `autocomplete`, `spellcheck`, `autofocus`, ARIA fields, and `inputEvents`, and keeping `parts.*` attributes/IDs intact when top-level options are `undefined`) with:
 - `lines?: OptionalStateData<number>` — Default visible line count (`>= 1` integer; defaults to `3`) applied via `--br-multi-line-input-lines`.
 - `minLines?: OptionalStateData<number>` — Minimum visible line count (`>= 1` integer) applied via `--br-multi-line-input-min-lines`.
 - `maxLines?: OptionalStateData<number>` — Maximum visible line count (`>= 1` integer, clamped to at least `minLines`) applied via `--br-multi-line-input-max-lines`.

@@ -4,7 +4,7 @@ import type { MockComment, MockElement } from "./_mock-dom"
 import "./_mock-dom"
 import { BrButton } from "../components/button"
 import { BrDialog } from "../components/dialog"
-import { BrRouter, BrView, BrViews } from "../router"
+import { Router, BrView, BrViews } from "../router"
 import { el } from "../demo/helpers"
 import { State } from "../utils/state"
 
@@ -58,11 +58,11 @@ describe("BrView (standalone)", () => {
 			cleanups.pop()!()
 		}
 
-		BrRouter.setDefault(undefined)
+		Router.setDefault(undefined)
 	})
 
 	it("matches shorthand path, query, hash, and combined conditions additively", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/home"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/home"] })
 		cleanups.push(() => router.destroy())
 
 		const homeView = new BrView("/home", {
@@ -99,7 +99,7 @@ describe("BrView (standalone)", () => {
 		const mq = _stubMatchMedia(false)
 		cleanups.push(mq.restore)
 
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/old"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/old"] })
 		cleanups.push(() => router.destroy())
 		const gate = new State(false)
 		let fallbackCreates = 0
@@ -154,7 +154,7 @@ describe("BrView (standalone)", () => {
 	})
 
 	it("updates params reactively when keyed is false and remounts when keyed is true", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/users/1"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/users/1"] })
 		cleanups.push(() => router.destroy())
 
 		let nonKeyedBuilds = 0
@@ -219,7 +219,7 @@ describe("BrView (standalone)", () => {
 	})
 
 	it("evaluates lazily, integrates inside containers, and reopens after remove()", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/home"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/home"] })
 		cleanups.push(() => router.destroy())
 
 		let creates = 0
@@ -275,11 +275,11 @@ describe("BrViews (exclusive scored switch)", () => {
 			cleanups.pop()!()
 		}
 
-		BrRouter.setDefault(undefined)
+		Router.setDefault(undefined)
 	})
 
 	it("picks the highest-scoring route regardless of declaration order and handles fallback", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/users/new"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/users/new"] })
 		cleanups.push(() => router.destroy())
 
 		const views = new BrViews({
@@ -337,7 +337,7 @@ describe("BrViews (exclusive scored switch)", () => {
 	})
 
 	it("keeps persistent prefix layouts mounted across nested child route switches", () => {
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/docs"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/docs"] })
 		cleanups.push(() => router.destroy())
 
 		let layoutMounts = 0
@@ -394,7 +394,7 @@ describe("BrViews (exclusive scored switch)", () => {
 		const mq = _stubMatchMedia(false)
 		cleanups.push(mq.restore)
 
-		const router = new BrRouter({ mode: BrRouter.Mode.Memory, initialEntries: ["/legacy"] })
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/legacy"] })
 		cleanups.push(() => router.destroy())
 		const mobileEnabled = new State(true)
 		let itemBuilds = 0

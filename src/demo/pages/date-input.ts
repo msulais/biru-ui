@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import type { BrInputSize, BrInputVariant } from '../../components/date-input'
+import type { InputSize, InputVariant } from '../../components/date-input'
 import { Today } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrDateInput } from '../../components/date-input'
@@ -8,13 +8,13 @@ import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground } from '../helpers'
 
-const VARIANT_OPTIONS: { label: string, value: BrInputVariant }[] = [
+const VARIANT_OPTIONS: { label: string, value: InputVariant }[] = [
 	{ label: 'Outlined', value: BrDateInput.Variant.Outlined },
 	{ label: 'Tonal', value: BrDateInput.Variant.Tonal },
 	{ label: 'Transparent', value: BrDateInput.Variant.Transparent },
 ]
 
-const SIZE_OPTIONS: { label: string, value: BrInputSize }[] = [
+const SIZE_OPTIONS: { label: string, value: InputSize }[] = [
 	{ label: 'Small', value: BrDateInput.Size.Small },
 	{ label: 'Medium', value: BrDateInput.Size.Medium },
 	{ label: 'Large', value: BrDateInput.Size.Large },
@@ -67,8 +67,8 @@ export const dateInputPage: DemoPage = {
 	options: [
 		{ name: 'value', type: 'OptionalStateData<string | undefined>', description: 'Two-way bound ISO YYYY-MM-DD date value.' },
 		{ name: 'locale', type: 'OptionalStateData<string>', description: 'Locale string used for short/long month names and calendar labels.' },
-		{ name: 'variant', type: 'OptionalStateData<BrInputVariant>', defaultValue: "'outlined'", description: 'Container style: outlined, tonal, or transparent.' },
-		{ name: 'size', type: 'OptionalStateData<BrInputSize>', defaultValue: "'medium'", description: 'Control height preset: small, medium, or large.' },
+		{ name: 'variant', type: 'OptionalStateData<InputVariant>', defaultValue: "'outlined'", description: 'Container style: outlined, tonal, or transparent.' },
+		{ name: 'size', type: 'OptionalStateData<InputSize>', defaultValue: "'medium'", description: 'Control height preset: small, medium, or large.' },
 		{ name: 'picker', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Renders the trailing calendar button wired to BrDatePicker.' },
 		{ name: 'min / max', type: 'OptionalStateData<string>', description: 'Inclusive ISO date bounds validated by checkValidity() and BrDatePicker.' },
 		{ name: 'disabled / readOnly', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Disables interaction or marks segments read-only.' },
@@ -110,8 +110,8 @@ export const dateInputPage: DemoPage = {
 	related: ['date-picker', 'date-picker-view', 'input'],
 	render: () => {
 		const value = new State<string | undefined>('2026-12-03')
-		const variant = new State<BrInputVariant>(BrDateInput.Variant.Outlined)
-		const size = new State<BrInputSize>(BrDateInput.Size.Medium)
+		const variant = new State<InputVariant>(BrDateInput.Variant.Outlined)
+		const size = new State<InputSize>(BrDateInput.Size.Medium)
 		const showPicker = new State(true)
 		const disabled = new State(false)
 

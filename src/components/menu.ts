@@ -1,7 +1,7 @@
 import type { OptionalStateData, StateData } from "../utils/state"
 import type { BrComponent, DefaultsMap } from "./component"
 import type { BrElementOptions } from "./element"
-import type { BrInputSlot } from "./_input"
+import type { InputSlot } from "./_input"
 import type {
 	BrPopoverOpenOptions,
 	BrPopoverOptions,
@@ -24,7 +24,7 @@ import './menu.scss'
 export type BrMenuSize = (typeof BrMenu.Size)[keyof typeof BrMenu.Size]
 
 /** Single child or child list accepted by menu item `leading` and `trailing` slots. */
-export type BrMenuSlot = BrInputSlot
+export type BrMenuSlot = InputSlot
 
 /** Options for `BrMenu.open()`, specifying lazy mount container and placement overrides. */
 export type BrMenuOpenOptions = BrPopoverOpenOptions

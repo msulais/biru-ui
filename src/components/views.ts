@@ -1,11 +1,11 @@
 import type { BrViewMatch } from "../router/matcher"
-import type { BrRouter } from "../router/router"
+import type { Router } from "../router/router"
 import type { BrFragmentOptions } from "./fragment"
 import type { BrView, BrViewContext, BrViewFallback } from "./view"
 import type { ComponentChildren, SlotGroup } from "./_utils"
 import { State } from "../utils/state"
 import { formatUrl, resolveUrl } from "../router/history"
-import { BrRouter as _BrRouter, currentActiveRouter } from "../router/router"
+import { Router as _BrRouter, currentActiveRouter } from "../router/router"
 import { BrComponent, currentDefaultsMap, withDefaultsMap } from "./component"
 import {
 	clearRange,
@@ -18,7 +18,7 @@ import {
 
 /** Configuration options for `BrViews`. */
 export type BrViewsOptions = BrFragmentOptions & {
-	router  ?: BrRouter
+	router  ?: Router
 	fallback?: BrViewFallback
 }
 
@@ -29,7 +29,7 @@ export type BrViewsOptions = BrFragmentOptions & {
  */
 export class BrViews extends BrComponent<DocumentFragment> {
 	#views         : BrView[]
-	#routerOption ?: BrRouter
+	#routerOption ?: Router
 	#fallback     ?: BrViewFallback
 	#label         : string
 	#start        ?: Comment
@@ -189,7 +189,7 @@ export class BrViews extends BrComponent<DocumentFragment> {
 			: view.title
 	}
 
-	#sync(router: BrRouter): void {
+	#sync(router: Router): void {
 		if (!this.#mounted) {
 			return
 		}

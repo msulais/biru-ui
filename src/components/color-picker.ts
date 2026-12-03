@@ -1,4 +1,4 @@
-import type { BrColorFormat, BrRgbColor } from "./_color"
+import type { RgbColor } from "./_color"
 import type {
 	BrColorPickerViewOptions,
 	BrColorPickerViewParts,
@@ -128,12 +128,12 @@ export class BrColorPicker extends BrPopover {
 	}
 
 	/** Current RGBA color channels when mounted. */
-	public get rgba(): BrRgbColor | undefined {
+	public get rgba(): RgbColor | undefined {
 		return this.#view?.rgba
 	}
 
 	/** Active color format (`'hex'`, `'rgb'`, or `'hsl'`). */
-	public get format(): BrColorFormat {
+	public get format(): ColorFormat {
 		if (this.#view) {
 			return this.#view.format
 		}
@@ -143,7 +143,7 @@ export class BrColorPicker extends BrPopover {
 	}
 
 	/** Updates the active color format. */
-	public set format(next: BrColorFormat) {
+	public set format(next: ColorFormat) {
 		if (this.#view) {
 			this.#view.format = next
 			return
