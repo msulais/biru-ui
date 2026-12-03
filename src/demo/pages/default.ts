@@ -178,6 +178,7 @@ export const defaultPage: DemoPage = {
 					['BrComboBox.Default', 'style, variant, size, placeholder, disabled, required, searchable, searchPlaceholder, emptyText, position, gap, ariaDescribedBy, ariaInvalid'],
 					['BrComboBoxItem.Default / BrComboBoxGroup.Default', 'style, disabled (item) · style (group)'],
 					['BrPopover.Default', 'style, mode, role, position, gap, padding, margin'],
+					['BrTooltip.Default', 'style, disabled, target, position, gap, padding, margin, openDelay, closeDelay, followPointer, interactive, closeOnClick, ariaMode, container'],
 					['BrDialog.Default / BrDrawer.Default', 'style, dismissible, role · plus side (drawer)'],
 				],
 			},

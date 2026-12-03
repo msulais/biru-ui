@@ -183,7 +183,7 @@ const toolbar = new BrButton.Default({
 - **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
 - **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
 - **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
-- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrPopover.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, and `BrVideo.Default`.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, and `BrVideo.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
 ## `BrIf<T>` (`src/components/if.ts`)
@@ -637,6 +637,75 @@ Extends `BrElementOptions<'div'>` (inheriting reactive `id`, `className`, and `a
 	- Right column: `RightTop` (`'right-top'`), `RightCenterToBottom` (`'right-center-to-bottom'`), `RightCenter` (`'right-center'`), `RightCenterToTop` (`'right-center-to-top'`), `RightBottom` (`'right-bottom'`)
 	- Center column (top/bottom edges): `CenterTopToRight` (`'center-top-to-right'`), `CenterTop` (`'center-top'`), `CenterTopToLeft` (`'center-top-to-left'`), `CenterBottomToRight` (`'center-bottom-to-right'`), `CenterBottom` (`'center-bottom'`), `CenterBottomToLeft` (`'center-bottom-to-left'`)
 	- Center overlay presets: `CenterCenterLeftTop` (`'center-center-left-top'`), `CenterCenterLeft` (`'center-center-left'`), `CenterCenterLeftBottom` (`'center-center-left-bottom'`), `CenterCenterTop` (`'center-center-top'`), `CenterCenter` (`'center-center'`), `CenterCenterBottom` (`'center-center-bottom'`), `CenterCenterRightTop` (`'center-center-right-top'`), `CenterCenterRight` (`'center-center-right'`), `CenterCenterRightBottom` (`'center-center-right-bottom'`)
+
+## `BrTooltip` (`src/components/tooltip.ts`)
+
+```ts
+new BrTooltip(
+	options: BrTooltipOptions,
+	children?: OptionalComponentChildren
+)
+```
+
+Extends `BrFragment` to attach hover and keyboard (`:focus-visible`) tooltip behavior directly onto wrapped trigger elements without inserting any wrapper DOM nodes. Lazily mounts an internal `BrPopover` (`role="tooltip"`, using `popover="hint"` when supported or `"manual"` fallback so open `auto` popovers are never light-dismissed) only while open. Defaults to plain-text `content` and pointer-based positioning (`target: BrTooltip.Target.Pointer`, `position: BrTooltip.Position.CenterTop`, `gap: 16`), with opt-in `BrTooltip.Target.Anchor` (`gap: 8`), optional rich `BrComponent` children (`[br:rich]`), keyboard `:focus-visible` anchor fallback, optional `interactive` hover bridge, `Escape` dismissal without moving focus, token-safe `aria-describedby` / `aria-labelledby` linking, and `BrTooltip.Default`. Styles are loaded from `src/components/tooltip.scss`.
+
+```ts
+import { BrButton } from '../components/button'
+import { BrElement } from '../components/element'
+import { BrTooltip } from '../components/tooltip'
+
+// Plain-text pointer default (no wrapper DOM element)
+const plainTip = new BrTooltip({
+	content: 'Save changes',
+}, [
+	new BrButton({}, ['Save']),
+])
+
+// Opt-in anchor mode with rich content
+const richTip = new BrTooltip({
+	target: BrTooltip.Target.Anchor,
+	position: BrTooltip.Position.CenterBottom,
+	content: ['Save ', new BrElement('kbd', {}, ['Ctrl+S'])],
+}, [
+	new BrButton({}, ['Save As']),
+])
+```
+
+### Methods & Getters
+
+- `.isOpen: boolean` — Whether the tooltip popover is currently open.
+- `.popover: BrPopover | undefined` — Lazily created internal `BrPopover` instance once opened, or `undefined` while idle.
+- `.show(options?: BrTooltipShowOptions): void` — Opens the tooltip immediately, optionally overriding `anchor` or `pointer`.
+- `.hide(): void` — Closes the tooltip immediately and restores any linked trigger ARIA attributes.
+- `.reposition(): void` — Recomputes tooltip placement while open.
+
+### `BrTooltipOptions`
+
+Extends `BrFragmentOptions` with optional reactive fields:
+- `content?: BrTooltipContent` — Plain text, reactive `State`, or rich `ComponentChild` array (empty/undefined suppresses opening).
+- `open?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling open state.
+- `disabled?: OptionalStateData<boolean>` — Disables opening and closes immediately when set `true`.
+- `target?: OptionalStateData<BrTooltipTarget>` — `'pointer'` (default) or `'anchor'` for hover triggers; `:focus-visible` always anchors to the trigger element.
+- `position?: OptionalStateData<BrTooltipPosition>` — Any `BrPopover.Position` preset (defaults to `BrTooltip.Position.CenterTop`).
+- `gap?: OptionalStateData<number>` — Spacing in px from pointer/anchor (defaults to `16` for pointer, `8` for anchor).
+- `padding?: OptionalStateData<number>` / `margin?: OptionalStateData<number>` — Alignment offset and viewport margin forwarded to `BrPopover`.
+- `openDelay?: OptionalStateData<number>` — Hover open delay in ms (defaults to `450`).
+- `closeDelay?: OptionalStateData<number>` — Hover close delay in ms (defaults to `0`, or `100` when `interactive` is `true`).
+- `followPointer?: OptionalStateData<boolean>` — Continuously updates coordinates on `pointermove` while open in pointer mode.
+- `interactive?: OptionalStateData<boolean>` — Sets `br:interactive` (`pointer-events: auto`) and keeps the tooltip open while hovered.
+- `closeOnClick?: OptionalStateData<boolean>` — Closes immediately on `pointerdown` / `click` (defaults to `true`).
+- `ariaMode?: OptionalStateData<BrTooltipAriaMode>` — `'describedby'` (default), `'labelledby'`, or `'none'`, preserving pre-existing ARIA ID tokens.
+- `container?: OptionalStateData<ParentNode>` — Optional mount target for the lazy tooltip popover (defaults to `document.body`; useful inside fullscreen elements).
+- `style?: StyleOption` / `parts?: BrTooltipParts` — Inline styles and `BrElementOptions<'div'>` for the internal `tooltip` popover element.
+
+### Static Constants & Scoped Defaults
+
+- **`BrTooltip.Default`**: Scoped default provider (`BrTooltipDefaultOptions`: `style`, `disabled`, `target`, `position`, `gap`, `padding`, `margin`, `openDelay`, `closeDelay`, `followPointer`, `interactive`, `closeOnClick`, `ariaMode`, `container`). Rich `content` components inherit outer `.Default` providers while internal `BrPopover` chrome is isolated via `withoutDefaults()`.
+- **`BrTooltip.Classes`**: `Popover` (`'br:popover'`), `Tooltip` (`'br:tooltip'`)
+- **`BrTooltip.Attributes`**: `Interactive` (`'br:interactive'`), `Rich` (`'br:rich'`), `Target` (`'br:target'`)
+- **`BrTooltip.Target`**: `Pointer` (`'pointer'`), `Anchor` (`'anchor'`)
+- **`BrTooltip.AriaMode`**: `DescribedBy` (`'describedby'`), `LabelledBy` (`'labelledby'`), `None` (`'none'`)
+- **`BrTooltip.Position`**: Re-exported `BrPopover.Position` (25 presets)
 
 ## `BrDialog` (`src/components/dialog.ts`)
 
@@ -1434,7 +1503,7 @@ await BrMenu.open(menu, { anchor: triggerButton })
 new BrVideo(options?: BrVideoOptions)
 ```
 
-Extends `BrElement<'div'>` to render a custom-controlled HTML5 video player (`<div class="br:video" role="region" tabindex="0">`) wrapping `<video>`, an optional `overlay` slot (`[br:slot="overlay"]`), a canvas interaction stage (`[br:layer="stage"]` with buffering `BrCircularProgressIndicator`, error retry view, tap-to-toggle playback, and touchscreen double-tap seek feedback pills), a floating card HUD control bar (`[br:layer="controls"]` with buffered/buffering `BrLinearProgressIndicator`, hover timestamp tooltip, `BrSlider` scrubber, Play/Pause/Replay, floating volume `BrPopover` (Mute toggle + horizontal `BrSlider`), clickable remaining-time toggle, Captions, themed Settings `BrMenu` with nested `BrSubMenu` quality/playback-speed radio groups, Picture-in-Picture, and Fullscreen), and scoped `BrVideo.Default` support. Internal controls are mounted inside `withoutDefaults()` so outer `.Default` providers do not alter player chrome, and both the card HUD and settings menu follow the active page light/dark theme. Styles are loaded from `src/components/video.scss`.
+Extends `BrElement<'div'>` to render a custom-controlled HTML5 video player (`<div class="br:video" role="region" tabindex="0">`) wrapping `<video>`, an optional `overlay` slot (`[br:slot="overlay"]`), a canvas interaction stage (`[br:layer="stage"]` with buffering `BrCircularProgressIndicator`, error retry view, tap-to-toggle playback, and touchscreen double-tap seek feedback pills), a floating card HUD control bar (`[br:layer="controls"]` with buffered/buffering `BrLinearProgressIndicator`, hover timestamp tooltip, `BrSlider` scrubber, Play/Pause/Replay, floating volume `BrPopover` (Mute toggle + horizontal `BrSlider`), clickable remaining-time toggle, Captions, themed Settings `BrMenu` with nested `BrSubMenu` quality/playback-speed radio groups, Picture-in-Picture, Fullscreen, and `BrTooltip` hints on all control buttons), and scoped `BrVideo.Default` support. Internal controls are mounted inside `withoutDefaults()` so outer `.Default` providers do not alter player chrome, and both the card HUD and settings menu follow the active page light/dark theme. Styles are loaded from `src/components/video.scss`.
 
 ```ts
 import { BrVideo } from '../components/video'

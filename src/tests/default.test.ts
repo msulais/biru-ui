@@ -30,6 +30,7 @@ import { BrPopover } from "../components/popover"
 import { BrRadioButton } from "../components/radio-button"
 import { BrSlider } from "../components/slider"
 import { BrSwitch } from "../components/switch"
+import { BrTooltip } from "../components/tooltip"
 import { BrView } from "../components/view"
 import { BrViews } from "../components/views"
 import { renderChildren } from "../components/_utils"
@@ -568,5 +569,41 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		expect(chipEl.style.getPropertyValue("margin")).toBe("0.5rem")
 
 		scope.remove()
+	})
+
+	it("applies BrTooltip.Default while isolating internal BrPopover and preserving outer defaults for rich content", () => {
+		const tipIcon = new BrIcon(StarShine)
+		const btn = new BrButton({}, ["Help"])
+		const tooltip = new BrTooltip({
+			content: [tipIcon, " Help hint"],
+		}, [btn])
+
+		const tree = new BrIcon.Default({ style: { width: "1.5rem" } }, {}, [
+			new BrPopover.Default({ role: BrPopover.Role.Dialog, margin: 40 }, {}, [
+				new BrTooltip.Default({
+					target: BrTooltip.Target.Anchor,
+					position: BrTooltip.Position.CenterBottom,
+					interactive: true,
+					style: { padding: "0.75rem" },
+				}, {}, [tooltip]),
+			]),
+		])
+
+		document.body.append(...(tree.nodes() as unknown as Node[]))
+		tooltip.show()
+
+		const popEl = tooltip.popover!.element() as unknown as MockElement
+		expect(popEl.getAttribute("role")).toBe("tooltip")
+		expect(popEl.getAttribute(BrTooltip.Attributes.Target)).toBe("anchor")
+		expect(popEl.getAttribute(BrTooltip.Attributes.Interactive)).toBe("")
+		expect(popEl.getAttribute(BrTooltip.Attributes.Rich)).toBe("")
+		expect(popEl.style.getPropertyValue("padding")).toBe("0.75rem")
+		// Isolated from outer BrPopover.Default margin=40
+		expect(popEl.style.getPropertyValue(BrPopover.CSSVars.Margin)).toBe("")
+		// Rich content inherits outer BrIcon.Default
+		expect((tipIcon.element() as unknown as MockElement).style.getPropertyValue("width"))
+			.toBe("1.5rem")
+
+		tree.remove()
 	})
 })

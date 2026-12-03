@@ -21,6 +21,7 @@ import { BrButton } from "../components/button"
 import { BrElement } from "../components/element"
 import { BrPopover } from "../components/popover"
 import { BrSlider } from "../components/slider"
+import { BrTooltip } from "../components/tooltip"
 import { BrVideo } from "../components/video"
 
 function findAll(
@@ -831,11 +832,16 @@ describe("BrVideo", () => {
 				new BrPopover.Default({
 					position: BrPopover.Position.RightBottom,
 				}, {}, [
-					new BrVideo.Default({
-						fit: BrVideo.Fit.Cover,
-						allowFullscreen: false,
-						autoHideDelay: 0,
-					}, {}, [player]),
+					new BrTooltip.Default({
+						target: BrTooltip.Target.Pointer,
+						disabled: true,
+					}, {}, [
+						new BrVideo.Default({
+							fit: BrVideo.Fit.Cover,
+							allowFullscreen: false,
+							autoHideDelay: 0,
+						}, {}, [player]),
+					]),
 				]),
 			]),
 		])
@@ -870,6 +876,146 @@ describe("BrVideo", () => {
 		expect(volSlider.getAttribute("max")).toBe("1")
 		expect(volSlider.getAttribute("step")).toBe("0.05")
 
+		// Internal control tooltips must ignore outer BrTooltip.Default (pointer + disabled)
+		playBtn.focusVisible = true
+		playBtn.dispatchEvent({ type: "focusin", target: playBtn })
+		const isolatedTip = findFirst(root, el => el.classList.contains(BrTooltip.Classes.Tooltip))!
+		expect(isolatedTip).toBeDefined()
+		expect(isolatedTip.textContent).toBe("Play (K)")
+		expect(isolatedTip.getAttribute(BrTooltip.Attributes.Target)).toBe("anchor")
+
 		scope.remove()
+	})
+
+	it("mounts anchor tooltips inside .br:video for all controls with reactive labels and auto-hide cleanup", async () => {
+		vi.useFakeTimers()
+		vi.setSystemTime(Date.now() + 1000)
+
+		const player = new BrVideo({
+			src: "https://example.com/clip.mp4",
+			tracks: [{ src: "https://example.com/en.vtt", label: "English", srclang: "en" }],
+			autoHideDelay: 2500,
+		})
+		const root = player.element() as unknown as MockElement
+		const video = player.videoElement as unknown as MockElement
+		document.body.append(root as unknown as Node)
+
+		const findTipInRoot = () => findFirst(
+			root,
+			el => el.classList.contains(BrTooltip.Classes.Tooltip)
+		)
+		const findTipInBody = () => (document.body as unknown as MockElement).children.find(
+			c => c instanceof MockElement && c.classList.contains(BrTooltip.Classes.Tooltip)
+		)
+
+		const playBtn = findFirst(root, el => el.getAttribute("br:action") === "play")!
+		const volumeBtn = findFirst(root, el => el.getAttribute("br:action") === "volume")!
+		const timeBtn = findFirst(root, el => el.getAttribute("br:time") === "")!
+		const ccBtn = findFirst(root, el => el.getAttribute("br:action") === "captions")!
+		const settingsBtn = findFirst(root, el => el.getAttribute("br:action") === "settings")!
+		const pipBtn = findFirst(root, el => el.getAttribute("br:action") === "pip")!
+		const fsBtn = findFirst(root, el => el.getAttribute("br:action") === "fullscreen")!
+
+		// Hovering Play mounts tooltip inside .br:video (fullscreen-safe, not document.body)
+		playBtn.dispatchEvent({ type: "pointerenter", clientX: 20, clientY: 20, pointerType: "mouse" })
+		vi.advanceTimersByTime(450)
+		expect(findTipInBody()).toBeUndefined()
+		const playTip = findTipInRoot()!
+		expect(playTip).toBeDefined()
+		expect(playTip.textContent).toBe("Play (K)")
+		expect(playTip.getAttribute(BrTooltip.Attributes.Target)).toBe("anchor")
+
+		// Reactive Play -> Pause -> Replay
+		await player.play()
+		expect(findTipInRoot()!.textContent).toBe("Pause (K)")
+
+		video.duration = 30
+		video.dispatchEvent({ type: "durationchange" })
+		video.paused = true
+		video.ended = true
+		video.dispatchEvent({ type: "ended" })
+		expect(findTipInRoot()!.textContent).toBe("Replay (K)")
+		playBtn.dispatchEvent({ type: "pointerleave", pointerType: "mouse" })
+
+		// Timecode toggle tooltip
+		timeBtn.focusVisible = true
+		timeBtn.dispatchEvent({ type: "focusin", target: timeBtn })
+		expect(findTipInRoot()!.textContent).toBe("Show remaining time")
+		timeBtn.dispatchEvent({ type: "click" })
+		timeBtn.dispatchEvent({ type: "focusin", target: timeBtn })
+		expect(findTipInRoot()!.textContent).toBe("Show elapsed time")
+		timeBtn.dispatchEvent({ type: "focusout", relatedTarget: document.body })
+
+		// Captions tooltip
+		ccBtn.focusVisible = true
+		ccBtn.dispatchEvent({ type: "focusin", target: ccBtn })
+		expect(findTipInRoot()!.textContent).toBe("Captions (C)")
+		ccBtn.dispatchEvent({ type: "click" })
+		ccBtn.dispatchEvent({ type: "focusin", target: ccBtn })
+		expect(findTipInRoot()!.textContent).toBe("Turn off captions (C)")
+		ccBtn.dispatchEvent({ type: "focusout", relatedTarget: document.body })
+
+		// PiP & Fullscreen tooltips
+		pipBtn.focusVisible = true
+		pipBtn.dispatchEvent({ type: "focusin", target: pipBtn })
+		expect(findTipInRoot()!.textContent).toBe("Picture-in-Picture")
+		await player.togglePip()
+		expect(findTipInRoot()!.textContent).toBe("Exit Picture-in-Picture")
+		pipBtn.dispatchEvent({ type: "focusout", relatedTarget: document.body })
+
+		fsBtn.focusVisible = true
+		fsBtn.dispatchEvent({ type: "focusin", target: fsBtn })
+		expect(findTipInRoot()!.textContent).toBe("Fullscreen (F)")
+		await player.toggleFullscreen()
+		expect(findTipInRoot()!.textContent).toBe("Exit fullscreen (F)")
+		fsBtn.dispatchEvent({ type: "focusout", relatedTarget: document.body })
+
+		// Volume & Settings tooltips are disabled while their own popover/menu is open
+		volumeBtn.focusVisible = true
+		volumeBtn.dispatchEvent({ type: "focusin", target: volumeBtn })
+		expect(findTipInRoot()!.textContent).toBe("Volume")
+		volumeBtn.dispatchEvent({ type: "click" })
+		const volPopover = findFirst(root, el => el.getAttribute("br:popover") === "volume")!
+		expect(volPopover.popoverOpen).toBe(true)
+		volumeBtn.dispatchEvent({ type: "focusin", target: volumeBtn })
+		expect(findTipInRoot()?.popoverOpen ?? false).toBe(false)
+
+		// Mute button inside volume popover shows reactive Mute/Unmute tooltip without dismissing popover
+		const muteBtn = findFirst(volPopover, el => el.getAttribute("br:action") === "mute")!
+		muteBtn.focusVisible = true
+		muteBtn.dispatchEvent({ type: "focusin", target: muteBtn })
+		expect(volPopover.popoverOpen).toBe(true)
+		expect(findTipInRoot()!.textContent).toBe("Mute (M)")
+		player.toggleMute()
+		expect(findTipInRoot()!.textContent).toBe("Unmute (M)")
+		volPopover.hidePopover()
+
+		settingsBtn.focusVisible = true
+		settingsBtn.dispatchEvent({ type: "focusin", target: settingsBtn })
+		expect(findTipInRoot()!.textContent).toBe("Settings")
+		settingsBtn.dispatchEvent({ type: "click" })
+		const settingsMenu = findFirst(root, el => el.classList.contains("br:menu"))!
+		expect(settingsMenu.popoverOpen).toBe(true)
+		settingsBtn.dispatchEvent({ type: "focusin", target: settingsBtn })
+		expect(findTipInRoot()?.popoverOpen ?? false).toBe(false)
+		settingsMenu.hidePopover()
+
+		// Auto-hiding HUD controls closes active control tooltip
+		video.ended = false
+		await player.play()
+		playBtn.focusVisible = true
+		playBtn.dispatchEvent({ type: "focusin", target: playBtn })
+		expect(findTipInRoot()?.popoverOpen).toBe(true)
+		vi.advanceTimersByTime(2500)
+		expect(root.getAttribute("br:controls")).toBe("hidden")
+		expect(findTipInRoot()?.popoverOpen ?? false).toBe(false)
+
+		// Removing BrVideo cleans up active tooltips
+		root.dispatchEvent({ type: "pointermove", clientX: 50, clientY: 50 })
+		playBtn.dispatchEvent({ type: "focusin", target: playBtn })
+		const activeTip = findTipInRoot()!
+		expect(activeTip.popoverOpen).toBe(true)
+		player.remove()
+		expect(activeTip.removed).toBe(true)
 	})
 })

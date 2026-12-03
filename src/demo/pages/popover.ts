@@ -209,7 +209,7 @@ export const popoverPage: DemoPage = {
 			{ keys: ['Escape'], context: 'mode="auto"', description: 'Dismisses the top-most auto popover automatically via native Popover API.' },
 		],
 	},
-	related: ['combobox', 'dialog', 'drawer', 'button'],
+	related: ['tooltip', 'combobox', 'dialog', 'drawer', 'button'],
 	render: () => {
 		const mode = new State<_PopoverMode>(BrPopover.Mode.Auto)
 		const position = new State<BrPopoverPosition>(BrPopover.Position.CenterBottomToRight)

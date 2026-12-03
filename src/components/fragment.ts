@@ -63,6 +63,9 @@ export class BrFragment extends BrComponent<DocumentFragment> {
 		return result
 	}
 
+	/** Invoked after child nodes are synchronized between boundary markers. */
+	protected onChildrenUpdate(_nodes: Node[]): void {}
+
 	#onCreate(ref: DocumentFragment): void {
 		this.#start = document.createComment(this.#label)
 		this.#end = document.createComment(`/${this.#label}`)
@@ -115,5 +118,6 @@ export class BrFragment extends BrComponent<DocumentFragment> {
 		}
 
 		syncRange(this.#start, this.#end, nextNodes)
+		this.onChildrenUpdate(nextNodes)
 	}
 }

@@ -41,6 +41,7 @@ import {
 } from "./menu"
 import { BrPopover } from "./popover"
 import { BrSlider } from "./slider"
+import { BrTooltip, type BrTooltipContent } from "./tooltip"
 import { manageChildren, renderChildren } from "./_utils"
 import './video.scss'
 
@@ -266,6 +267,7 @@ export class BrVideo extends BrElement<'div'> {
 	#tooltipEl      ?: HTMLSpanElement
 	#seekBackEl     ?: HTMLSpanElement
 	#seekFwdEl      ?: HTMLSpanElement
+	#timeBtnComp    ?: BrElement<'button'>
 	#timeBtnEl      ?: HTMLButtonElement
 	#retryBtn       ?: BrButton
 	#playBtn        ?: BrButton
@@ -279,6 +281,7 @@ export class BrVideo extends BrElement<'div'> {
 	#volumeSlider   ?: BrSlider
 	#volumePopover  ?: BrPopover
 	#settingsMenu   ?: BrMenu
+	#controlTooltips : BrTooltip[] = []
 
 	#options            : BrVideoOptions
 	#resolvedOptions   ?: BrVideoOptions
@@ -291,6 +294,9 @@ export class BrVideo extends BrElement<'div'> {
 
 	#playbackState      = new State<BrVideoState>('idle')
 	#controlsVisible    = new State<boolean>(true)
+	#controlsHidden     = State.computed(() => (
+		!this.#controlsVisible.value && this.#playbackState.value === BrVideo.State.Playing
+	))
 	#bufferingState     = new State<boolean>(false)
 	#durationState      = new State<number>(0)
 	#currentTimeState   = new State<number>(0)
@@ -857,16 +863,38 @@ export class BrVideo extends BrElement<'div'> {
 		this.#volumeBtn = volumeBtn
 
 		// Timecode toggle button
-		const timeBtn = document.createElement('button')
-		timeBtn.type = 'button'
-		timeBtn.setAttribute('br:time', '')
-		timeBtn.setAttribute('aria-label', 'Toggle remaining time')
-		timeBtn.addEventListener('click', () => {
-			this.#showRemaining.set(v => !v)
+		const timeBtnComp = new BrElement('button', {
+			attributes: {
+				type: 'button',
+				'br:time': '',
+				'aria-label': 'Toggle remaining time',
+			},
+			events: {
+				click: () => {
+					this.#showRemaining.set(v => !v)
+				},
+			},
 		})
-		this.#timeBtnEl = timeBtn
+		this.#timeBtnComp = timeBtnComp
+		this.#timeBtnEl = timeBtnComp.element()
 
-		startGroup.append(playBtn.element(), volumeBtn.element(), timeBtn)
+		const playTip = this.#wrapControlTooltip(
+			State.computed(() => `${playLabel.value} (K)`),
+			playBtn
+		)
+		const volumeTip = this.#wrapControlTooltip(
+			'Volume',
+			volumeBtn,
+			State.computed(() => this.#controlsHidden.value || this.#volumeOpen.value)
+		)
+		const timeTip = this.#wrapControlTooltip(
+			State.computed(() => (
+				this.#showRemaining.value ? 'Show elapsed time' : 'Show remaining time'
+			)),
+			timeBtnComp
+		)
+
+		startGroup.append(...playTip.nodes(), ...volumeTip.nodes(), ...timeTip.nodes())
 
 		// End group
 		const endGroup = document.createElement('div')
@@ -927,12 +955,13 @@ export class BrVideo extends BrElement<'div'> {
 		const pipIcon = State.computed<string>(() => (
 			this.#pipState.value ? PictureInPictureAltFilled : PictureInPictureAlt
 		))
+		const pipLabel = State.computed(() => (
+			this.#pipState.value ? 'Exit Picture-in-Picture' : 'Picture-in-Picture'
+		))
 		const pipBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
-				'aria-label': State.computed(() => (
-					this.#pipState.value ? 'Exit Picture-in-Picture' : 'Picture-in-Picture'
-				)),
+				'aria-label': pipLabel,
 				'aria-pressed': State.computed(() => String(this.#pipState.value)),
 				'br:action': 'pip',
 			},
@@ -965,15 +994,49 @@ export class BrVideo extends BrElement<'div'> {
 		}, [new BrIcon(fsIcon)])
 		this.#fsBtn = fsBtn
 
+		const ccTip = this.#wrapControlTooltip(
+			State.computed(() => (
+				this.#activeTrackIndex.value >= 0 ? 'Turn off captions (C)' : 'Captions (C)'
+			)),
+			ccBtn
+		)
+		const settingsTip = this.#wrapControlTooltip(
+			'Settings',
+			settingsBtn,
+			State.computed(() => this.#controlsHidden.value || this.#settingsOpen.value)
+		)
+		const pipTip = this.#wrapControlTooltip(pipLabel, pipBtn)
+		const fsTip = this.#wrapControlTooltip(
+			State.computed(() => `${fsLabel.value} (F)`),
+			fsBtn
+		)
+
 		endGroup.append(
-			ccBtn.element(),
-			settingsBtn.element(),
-			pipBtn.element(),
-			fsBtn.element()
+			...ccTip.nodes(),
+			...settingsTip.nodes(),
+			...pipTip.nodes(),
+			...fsTip.nodes()
 		)
 
 		barRow.append(startGroup, endGroup)
 		controlsEl.append(timelineRow, barRow)
+	}
+
+	#wrapControlTooltip(
+		content: BrTooltipContent,
+		trigger: BrComponent<any>,
+		disabledState?: State<boolean>
+	): BrTooltip {
+		const tip = new BrTooltip({
+			content,
+			target: BrTooltip.Target.Anchor,
+			position: BrTooltip.Position.CenterTop,
+			gap: 8,
+			container: this.#ref,
+			disabled: disabledState ?? this.#controlsHidden,
+		}, [trigger])
+		this.#controlTooltips.push(tip)
+		return tip
 	}
 
 	#createVolumeIcon(): State<string> {
@@ -1037,6 +1100,12 @@ export class BrVideo extends BrElement<'div'> {
 		})
 		this.#subscribers.push(sbVolSlider)
 
+		const muteTip = this.#wrapControlTooltip(
+			State.computed(() => `${muteLabel.value} (M)`),
+			muteBtn,
+			State.computed(() => !this.#volumeOpen.value)
+		)
+
 		const popover = new BrPopover({
 			mode: BrPopover.Mode.Auto,
 			role: BrPopover.Role.Dialog,
@@ -1047,7 +1116,7 @@ export class BrVideo extends BrElement<'div'> {
 			attributes: {
 				'br:popover': 'volume',
 			},
-		}, [muteBtn, volumeSlider])
+		}, [muteTip, volumeSlider])
 		this.#volumePopover = popover
 
 		this.#bindPopoverAutoHide(this.#volumeOpen)
@@ -2339,11 +2408,17 @@ export class BrVideo extends BrElement<'div'> {
 		this.#overlaySubscribers.clear()
 		this.#settingsMenuItems.set([])
 
+		for (const tip of this.#controlTooltips) {
+			tip.remove()
+		}
+		this.#controlTooltips.length = 0
+
 		this.#bufferingSpin?.remove()
 		this.#retryBtn?.remove()
 		this.#playBtn?.remove()
 		this.#volumeBtn?.remove()
 		this.#muteBtn?.remove()
+		this.#timeBtnComp?.remove()
 		this.#ccBtn?.remove()
 		this.#settingsBtn?.remove()
 		this.#pipBtn?.remove()
@@ -2373,6 +2448,7 @@ export class BrVideo extends BrElement<'div'> {
 		this.#tooltipEl = undefined
 		this.#seekBackEl = undefined
 		this.#seekFwdEl = undefined
+		this.#timeBtnComp = undefined
 		this.#timeBtnEl = undefined
 		this.#retryBtn = undefined
 		this.#playBtn = undefined

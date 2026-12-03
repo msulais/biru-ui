@@ -49,6 +49,7 @@ export class MockElement {
 	public parentNode: MockParent | null = null
 	public animations: { finished: Promise<unknown> }[] = []
 	public popoverOpen = false
+	public focusVisible = false
 	public lastPopoverSource: MockElement | undefined
 	public open = false
 	public returnValue = ""
@@ -421,10 +422,14 @@ export class MockElement {
 		return false
 	}
 
-	/** Returns whether this element matches `selector` (supports `:popover-open`). */
+	/** Returns whether this element matches `selector` (supports `:popover-open` and `:focus-visible`). */
 	public matches(selector: string): boolean {
 		if (selector === ":popover-open") {
 			return this.popoverOpen
+		}
+
+		if (selector === ":focus-visible") {
+			return this.focusVisible
 		}
 
 		return false

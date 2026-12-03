@@ -29,6 +29,7 @@ import { sliderPage } from './slider'
 import { statePage } from './state'
 import { switchPage } from './switch'
 import { themingPage } from './theming'
+import { tooltipPage } from './tooltip'
 import { videoPage } from './video'
 
 /** Ordered sidebar navigation categories for the Biru UI documentation. */
@@ -70,6 +71,7 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		multiLineInputPage,
 		comboboxPage,
 		popoverPage,
+		tooltipPage,
 		menuPage,
 		dialogPage,
 		drawerPage,

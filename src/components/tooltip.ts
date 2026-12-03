@@ -1,0 +1,1166 @@
+import type { OptionalStateData } from "../utils/state"
+import type { DefaultsMap, StyleOption } from "./component"
+import type { BrElementOptions } from "./element"
+import type { BrFragmentOptions } from "./fragment"
+import type {
+	BrPopoverAnchor,
+	BrPopoverOpenOptions,
+	BrPopoverPoint,
+	BrPopoverPosition,
+} from "./popover"
+import type {
+	ComponentChild,
+	ComponentChildValue,
+	OptionalComponentChildren,
+	ReadableState,
+} from "./_utils"
+import { State } from "../utils/state"
+import { isValidEnumValue } from "../utils/enums"
+import {
+	BrComponent,
+	currentDefaultsMap,
+	mergeStyleOptions,
+	setComponentDefaultsTransformer,
+	withDefaultsMap,
+	withoutDefaults,
+} from "./component"
+import { createDefaultScope } from "./default"
+import { BrFragment } from "./fragment"
+import { BrPopover } from "./popover"
+import './tooltip.scss'
+
+/** Placement preset accepted by `BrTooltip` (`BrPopover.Position`). */
+export type BrTooltipPosition = BrPopoverPosition
+
+/** Positioning target mode for pointer-triggered `BrTooltip` instances. */
+export type BrTooltipTarget = (typeof BrTooltip.Target)[keyof typeof BrTooltip.Target]
+
+/** WAI-ARIA relationship attribute used to link a trigger to its tooltip. */
+export type BrTooltipAriaMode = (typeof BrTooltip.AriaMode)[keyof typeof BrTooltip.AriaMode]
+
+/** Plain-text, rich component array, or reactive `State` content accepted by `BrTooltip`. */
+export type BrTooltipContent =
+	| ComponentChild
+	| OptionalComponentChildren
+	| ReadableState<ComponentChildValue | readonly ComponentChild[] | undefined>
+
+/** Internal descendant element options accepted by `BrTooltipOptions.parts`. */
+export type BrTooltipParts = {
+	tooltip?: BrElementOptions<'div'>
+}
+
+/** Per-call positioning overrides accepted by `BrTooltip.show()`. */
+export type BrTooltipShowOptions = {
+	anchor ?: BrPopoverAnchor
+	pointer?: BrPopoverPoint
+}
+
+/**
+ * Configuration options for `BrTooltip`, supporting plain-text or rich `content`,
+ * pointer/anchor `target` positioning, hover delays, interactive hover bridge,
+ * keyboard focus handling, and token-safe ARIA linking.
+ */
+export type BrTooltipOptions = BrFragmentOptions & {
+	content      ?: BrTooltipContent
+	open         ?: OptionalStateData<boolean>
+	disabled     ?: OptionalStateData<boolean>
+	target       ?: OptionalStateData<BrTooltipTarget>
+	position     ?: OptionalStateData<BrTooltipPosition>
+	gap          ?: OptionalStateData<number>
+	padding      ?: OptionalStateData<number>
+	margin       ?: OptionalStateData<number>
+	openDelay    ?: OptionalStateData<number>
+	closeDelay   ?: OptionalStateData<number>
+	followPointer?: OptionalStateData<boolean>
+	interactive  ?: OptionalStateData<boolean>
+	closeOnClick ?: OptionalStateData<boolean>
+	ariaMode     ?: OptionalStateData<BrTooltipAriaMode>
+	container    ?: OptionalStateData<ParentNode>
+	style        ?: StyleOption
+	parts        ?: BrTooltipParts
+}
+
+/** Scoped default options inherited by descendant `BrTooltip` instances via `BrTooltip.Default`. */
+export type BrTooltipDefaultOptions = Pick<
+	BrTooltipOptions,
+	| 'style'
+	| 'disabled'
+	| 'target'
+	| 'position'
+	| 'gap'
+	| 'padding'
+	| 'margin'
+	| 'openDelay'
+	| 'closeDelay'
+	| 'followPointer'
+	| 'interactive'
+	| 'closeOnClick'
+	| 'ariaMode'
+	| 'container'
+>
+
+type _TriggerBinding = {
+	detach: () => void
+}
+
+type _LinkedAria = {
+	el  : Element
+	attr: 'aria-describedby' | 'aria-labelledby'
+	id  : string
+}
+
+const _tooltipDefault = createDefaultScope<BrTooltipDefaultOptions>('br:tooltip:default')
+
+const DEFAULT_OPEN_DELAY_MS = 450
+const DEFAULT_CLOSE_DELAY_MS = 0
+const DEFAULT_INTERACTIVE_CLOSE_DELAY_MS = 100
+const DEFAULT_POINTER_GAP = 16
+const DEFAULT_ANCHOR_GAP = 8
+const DEFAULT_POSITION = BrPopover.Position.CenterTop
+
+let _tooltipIdCounter = 0
+let _activeTooltip: BrTooltip | undefined
+let _escapeListenerAttached = false
+let _hintModeSupported: boolean | undefined
+
+function _supportsPopoverHint(): boolean {
+	if (_hintModeSupported !== undefined) {
+		return _hintModeSupported
+	}
+
+	if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+		_hintModeSupported = false
+		return false
+	}
+
+	try {
+		const probe = document.createElement('div') as HTMLDivElement & { popover?: string }
+		if (!('popover' in probe)) {
+			_hintModeSupported = false
+			return false
+		}
+
+		probe.popover = BrPopover.Mode.Hint
+		_hintModeSupported = probe.popover === BrPopover.Mode.Hint
+	}
+	catch {
+		_hintModeSupported = false
+	}
+
+	return _hintModeSupported
+}
+
+function _onDocumentKeyDown(ev: Event): void {
+	if ((ev as KeyboardEvent).key !== 'Escape') {
+		return
+	}
+
+	if (_activeTooltip && _activeTooltip.isOpen) {
+		_activeTooltip.hide()
+	}
+}
+
+function _syncEscapeListener(): void {
+	if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') {
+		return
+	}
+
+	if (_activeTooltip && !_escapeListenerAttached) {
+		document.addEventListener('keydown', _onDocumentKeyDown)
+		_escapeListenerAttached = true
+	}
+	else if (!_activeTooltip && _escapeListenerAttached) {
+		document.removeEventListener('keydown', _onDocumentKeyDown)
+		_escapeListenerAttached = false
+	}
+}
+
+function _readOption<T>(prop: OptionalStateData<T> | undefined): T | undefined {
+	return prop instanceof State ? prop.value : prop
+}
+
+function _readDelay(prop: OptionalStateData<number> | undefined, fallback: number): number {
+	const raw = _readOption(prop)
+	if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 0) {
+		return fallback
+	}
+
+	return raw
+}
+
+function _readOptionalNumber(prop: OptionalStateData<number> | undefined): number | undefined {
+	const raw = _readOption(prop)
+	if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 0) {
+		return undefined
+	}
+
+	return raw
+}
+
+function _isRichValue(value: unknown): boolean {
+	if (value instanceof State) {
+		return _isRichValue(value.value)
+	}
+
+	if (value instanceof BrComponent) {
+		return true
+	}
+
+	if (Array.isArray(value)) {
+		return value.some(item => _isRichValue(item))
+	}
+
+	return false
+}
+
+function _hasContentValue(value: unknown): boolean {
+	if (value instanceof State) {
+		return _hasContentValue(value.value)
+	}
+
+	if (value instanceof BrComponent) {
+		return true
+	}
+
+	if (Array.isArray(value)) {
+		return value.some(item => _hasContentValue(item))
+	}
+
+	if (value === undefined || value === null || value === '') {
+		return false
+	}
+
+	return String(value).length > 0
+}
+
+function _normalizeContent(content: BrTooltipContent | undefined): OptionalComponentChildren {
+	if (content === undefined) {
+		return undefined
+	}
+
+	if (content instanceof State) {
+		return State.computed<readonly ComponentChild[] | undefined>(() => {
+			const val = content.value
+			if (val === undefined || val === null || val === '') {
+				return []
+			}
+
+			return Array.isArray(val) ? val : [val]
+		})
+	}
+
+	if (Array.isArray(content)) {
+		return content as OptionalComponentChildren
+	}
+
+	return [content as ComponentChild]
+}
+
+function _isFocusVisible(el: Element): boolean {
+	if (typeof el.matches !== 'function') {
+		return true
+	}
+
+	try {
+		return el.matches(':focus-visible')
+	}
+	catch {
+		return true
+	}
+}
+
+function _containsNode(parent: Element, target: unknown): boolean {
+	if (!target) {
+		return false
+	}
+
+	if (target === parent) {
+		return true
+	}
+
+	if (typeof Node !== 'undefined' && target instanceof Node) {
+		return parent.contains(target)
+	}
+
+	return typeof parent.contains === 'function' ? parent.contains(target as Node) : false
+}
+
+function _resolveAnchorElement(anchor?: BrPopoverAnchor): Element | undefined {
+	if (!anchor) {
+		return undefined
+	}
+
+	const el = anchor instanceof BrComponent ? anchor.element() : anchor
+	return el instanceof Element ? el : undefined
+}
+
+function _addAriaToken(
+	el: Element,
+	attr: 'aria-describedby' | 'aria-labelledby',
+	id: string
+): void {
+	const existing = el.getAttribute(attr)
+	const tokens = existing ? existing.split(/\s+/).filter(Boolean) : []
+	if (!tokens.includes(id)) {
+		tokens.push(id)
+	}
+
+	el.setAttribute(attr, tokens.join(' '))
+}
+
+function _removeAriaToken(
+	el: Element,
+	attr: 'aria-describedby' | 'aria-labelledby',
+	id: string
+): void {
+	const existing = el.getAttribute(attr)
+	if (!existing) {
+		return
+	}
+
+	const tokens = existing.split(/\s+/).filter(token => token && token !== id)
+	if (tokens.length === 0) {
+		el.removeAttribute(attr)
+	}
+	else {
+		el.setAttribute(attr, tokens.join(' '))
+	}
+}
+
+class _TooltipContentFragment extends BrFragment {
+	#capturedDefaults: DefaultsMap
+	#onUpdate: () => void
+
+	constructor(
+		content: OptionalComponentChildren,
+		capturedDefaults: DefaultsMap,
+		onUpdate: () => void
+	) {
+		super({ label: 'br:tooltip:content' }, content)
+		this.#capturedDefaults = capturedDefaults
+		this.#onUpdate = onUpdate
+		// Restore outer defaults for user-supplied rich content inside the isolated popover
+		setComponentDefaultsTransformer(this, () => capturedDefaults)
+	}
+
+	public override nodes(): Node[] {
+		return withDefaultsMap(this.#capturedDefaults, () => super.nodes())
+	}
+
+	protected override onChildrenUpdate(): void {
+		this.#onUpdate()
+	}
+}
+
+/**
+ * Zero-wrapper `BrFragment` tooltip trigger backed by a lazily mounted `BrPopover`.
+ * Supports plain-text or rich `content`, pointer-based default positioning with
+ * opt-in anchor positioning, keyboard `:focus-visible`, interactive hover bridge,
+ * token-safe ARIA attributes, and `BrTooltip.Default`.
+ */
+export class BrTooltip extends BrFragment {
+	#options          : BrTooltipOptions
+	#resolvedOptions ?: BrTooltipOptions
+	#capturedDefaults?: DefaultsMap
+	#mounted          = false
+	#lastNodes        : Node[] = []
+	#triggers         = new Map<Element, _TriggerBinding>()
+	#subscribers      : (() => void)[] = []
+	#popover         ?: BrPopover
+	#popoverRef      ?: HTMLDivElement
+	#tooltipId        : string
+	#isOpen           = false
+	#openedByPointer  = false
+	#pointerX         = 0
+	#pointerY         = 0
+	#hoveredTrigger  ?: Element
+	#focusedTrigger  ?: Element
+	#ariaFocusTarget ?: Element
+	#activeTrigger   ?: Element
+	#openOverride    ?: BrTooltipShowOptions
+	#pointerInsideTip = false
+	#openTimer       ?: ReturnType<typeof setTimeout>
+	#closeTimer      ?: ReturnType<typeof setTimeout>
+	#linkedAria      ?: _LinkedAria
+
+	/** Creates a tooltip fragment wrapping trigger `children` with `options`. */
+	constructor(
+		options: BrTooltipOptions,
+		children?: OptionalComponentChildren
+	) {
+		super({
+			effect: options.effect,
+			onCreate: options.onCreate,
+			onRemove: options.onRemove,
+			label: options.label?.trim() || 'br:tooltip',
+		}, children)
+		this.#options = options
+		this.#tooltipId = `br-tooltip-${++_tooltipIdCounter}`
+		super.onCreate(() => this.#onTooltipCreate())
+		super.onRemove(() => this.#onTooltipRemove())
+	}
+
+	/** Whether the tooltip popover is currently open. */
+	public get isOpen(): boolean {
+		return this.#isOpen
+	}
+
+	/** Lazily created internal `BrPopover` instance once opened, or `undefined` while idle. */
+	public get popover(): BrPopover | undefined {
+		return this.#popover
+	}
+
+	/** Opens the tooltip immediately, optionally overriding `anchor` or `pointer`. */
+	public show(options?: BrTooltipShowOptions): void {
+		if (!this.#mounted || this.#isDisabled() || !this.#hasContent()) {
+			return
+		}
+
+		this.#clearTimers()
+		this.#openOverride = options
+		if (options?.pointer) {
+			this.#openedByPointer = true
+			this.#pointerX = options.pointer.x
+			this.#pointerY = options.pointer.y
+			this.#activeTrigger = _resolveAnchorElement(options.anchor) ?? this.#firstTrigger()
+		}
+		else if (options?.anchor) {
+			this.#openedByPointer = false
+			this.#activeTrigger = _resolveAnchorElement(options.anchor)
+		}
+		else if (this.#hoveredTrigger) {
+			this.#openedByPointer = true
+			this.#activeTrigger = this.#hoveredTrigger
+		}
+		else {
+			this.#openedByPointer = false
+			this.#activeTrigger = this.#focusedTrigger ?? this.#firstTrigger()
+		}
+
+		this.#openNow()
+	}
+
+	/** Closes the tooltip immediately and restores any linked trigger ARIA attributes. */
+	public hide(): void {
+		this.#clearTimers()
+		this.#hideNow()
+	}
+
+	/** Recomputes tooltip placement while open. */
+	public reposition(): void {
+		if (!this.#isOpen || !this.#popover) {
+			return
+		}
+
+		this.#popover.reposition()
+	}
+
+	protected override onChildrenUpdate(nodes: Node[]): void {
+		this.#lastNodes = nodes
+		if (this.#mounted) {
+			this.#syncTriggers()
+		}
+	}
+
+	#onTooltipCreate(): void {
+		this.#capturedDefaults = currentDefaultsMap()
+		this.#resolvedOptions = _tooltipDefault.resolve(this.#options)
+		this.#mounted = true
+
+		const opt = this.#resolvedOptions ?? this.#options
+		if (opt.disabled instanceof State) {
+			this.#subscribers.push(opt.disabled.subscribe((disabled) => {
+				if (disabled) {
+					this.hide()
+				}
+			}))
+		}
+
+		if (opt.content instanceof State) {
+			this.#subscribers.push(opt.content.subscribe(() => this.#onContentChanged()))
+		}
+
+		const layoutStates = [
+			opt.target,
+			opt.position,
+			opt.gap,
+			opt.padding,
+			opt.margin,
+			opt.interactive,
+			opt.ariaMode,
+		]
+		for (const prop of layoutStates) {
+			if (prop instanceof State) {
+				this.#subscribers.push(prop.subscribe(() => {
+					this.#syncPopoverAttributes()
+					if (this.#isOpen) {
+						this.#syncAriaLink()
+						this.#popover?.show(this.#buildOpenOptions())
+					}
+				}))
+			}
+		}
+
+		if (opt.open instanceof State) {
+			this.#subscribers.push(opt.open.subscribe((nextOpen) => {
+				const want = Boolean(nextOpen)
+				if (want && !this.#isOpen) {
+					this.show()
+				}
+				else if (!want && this.#isOpen) {
+					this.hide()
+				}
+			}))
+		}
+
+		this.#syncTriggers()
+
+		const initialOpen = _readOption(opt.open) ?? false
+		if (initialOpen) {
+			this.show()
+		}
+	}
+
+	#onTooltipRemove(): void {
+		this.#mounted = false
+		this.#clearTimers()
+		this.#hideNow()
+
+		for (const binding of this.#triggers.values()) {
+			binding.detach()
+		}
+		this.#triggers.clear()
+
+		const popover = this.#popover
+		this.#popover = undefined
+		this.#popoverRef = undefined
+		popover?.remove()
+
+		this.#subscribers.forEach(fn => fn())
+		this.#subscribers.length = 0
+
+		this.#lastNodes = []
+		this.#capturedDefaults = undefined
+		this.#resolvedOptions = undefined
+		this.#hoveredTrigger = undefined
+		this.#focusedTrigger = undefined
+		this.#ariaFocusTarget = undefined
+		this.#activeTrigger = undefined
+		this.#openOverride = undefined
+		this.#pointerInsideTip = false
+	}
+
+	#syncTriggers(): void {
+		const nextTriggers = new Set<Element>()
+		for (const node of this.#lastNodes) {
+			if (node instanceof Element) {
+				nextTriggers.add(node)
+			}
+		}
+
+		for (const [el, binding] of this.#triggers) {
+			if (!nextTriggers.has(el)) {
+				binding.detach()
+				this.#triggers.delete(el)
+				if (this.#hoveredTrigger === el) {
+					this.#hoveredTrigger = undefined
+				}
+				if (this.#focusedTrigger === el) {
+					this.#focusedTrigger = undefined
+					this.#ariaFocusTarget = undefined
+				}
+				if (this.#activeTrigger === el) {
+					this.hide()
+					this.#activeTrigger = undefined
+				}
+			}
+		}
+
+		for (const el of nextTriggers) {
+			if (!this.#triggers.has(el)) {
+				this.#triggers.set(el, this.#attachTrigger(el))
+			}
+		}
+	}
+
+	#attachTrigger(el: Element): _TriggerBinding {
+		const onPointerEnter = (rawEv: Event) => {
+			const ev = rawEv as PointerEvent
+			if (ev.pointerType === 'touch') {
+				return
+			}
+
+			if (Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY)) {
+				this.#pointerX = ev.clientX
+				this.#pointerY = ev.clientY
+			}
+
+			this.#hoveredTrigger = el
+			this.#clearCloseTimer()
+			this.#schedulePointerOpen(el)
+		}
+
+		const onPointerMove = (rawEv: Event) => {
+			const ev = rawEv as PointerEvent
+			if (ev.pointerType === 'touch') {
+				return
+			}
+
+			if (Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY)) {
+				this.#pointerX = ev.clientX
+				this.#pointerY = ev.clientY
+			}
+
+			if (
+				this.#isOpen
+				&& this.#openedByPointer
+				&& this.#isFollowPointer()
+				&& this.#readTarget() === BrTooltip.Target.Pointer
+			) {
+				this.#popover?.show(this.#buildOpenOptions())
+			}
+		}
+
+		const onPointerLeave = (rawEv: Event) => {
+			const ev = rawEv as PointerEvent
+			if (ev.pointerType === 'touch') {
+				return
+			}
+
+			if (this.#hoveredTrigger === el) {
+				this.#hoveredTrigger = undefined
+			}
+
+			this.#clearOpenTimer()
+			if (this.#focusedTrigger === el) {
+				return
+			}
+
+			this.#scheduleClose()
+		}
+
+		const onFocusIn = (rawEv: Event) => {
+			const ev = rawEv as FocusEvent
+			const focusTarget = ev.target instanceof Element ? ev.target : el
+			if (!_isFocusVisible(focusTarget)) {
+				return
+			}
+
+			this.#focusedTrigger = el
+			this.#ariaFocusTarget = focusTarget
+			this.#clearTimers()
+			if (this.#isDisabled() || !this.#hasContent()) {
+				return
+			}
+
+			this.#openedByPointer = false
+			this.#activeTrigger = el
+			this.#openOverride = undefined
+			this.#openNow()
+		}
+
+		const onFocusOut = (rawEv: Event) => {
+			const ev = rawEv as FocusEvent
+			if (ev.relatedTarget && _containsNode(el, ev.relatedTarget)) {
+				return
+			}
+
+			if (this.#focusedTrigger === el) {
+				this.#focusedTrigger = undefined
+				this.#ariaFocusTarget = undefined
+			}
+
+			if (this.#hoveredTrigger === el) {
+				return
+			}
+
+			if (this.#isInteractive() && this.#pointerInsideTip) {
+				return
+			}
+
+			this.hide()
+		}
+
+		const onPress = () => {
+			if (!this.#shouldCloseOnClick()) {
+				return
+			}
+
+			this.hide()
+		}
+
+		el.addEventListener('pointerenter', onPointerEnter)
+		el.addEventListener('pointermove', onPointerMove)
+		el.addEventListener('pointerleave', onPointerLeave)
+		el.addEventListener('focusin', onFocusIn)
+		el.addEventListener('focusout', onFocusOut)
+		el.addEventListener('pointerdown', onPress)
+		el.addEventListener('click', onPress)
+
+		return {
+			detach: () => {
+				el.removeEventListener('pointerenter', onPointerEnter)
+				el.removeEventListener('pointermove', onPointerMove)
+				el.removeEventListener('pointerleave', onPointerLeave)
+				el.removeEventListener('focusin', onFocusIn)
+				el.removeEventListener('focusout', onFocusOut)
+				el.removeEventListener('pointerdown', onPress)
+				el.removeEventListener('click', onPress)
+			},
+		}
+	}
+
+	#schedulePointerOpen(el: Element): void {
+		this.#clearOpenTimer()
+		if (this.#isDisabled() || !this.#hasContent()) {
+			return
+		}
+
+		const delay = this.#readOpenDelay()
+		const triggerOpen = () => {
+			this.#openTimer = undefined
+			if (!this.#mounted || this.#hoveredTrigger !== el || this.#isDisabled()) {
+				return
+			}
+
+			if (!this.#hasContent()) {
+				return
+			}
+
+			this.#openedByPointer = true
+			this.#activeTrigger = el
+			this.#openOverride = undefined
+			this.#openNow()
+		}
+
+		if (delay === 0) {
+			triggerOpen()
+			return
+		}
+
+		this.#openTimer = setTimeout(triggerOpen, delay)
+	}
+
+	#scheduleClose(): void {
+		this.#clearCloseTimer()
+		if (!this.#isOpen) {
+			return
+		}
+
+		const delay = this.#readCloseDelay()
+		if (delay === 0) {
+			if (!this.#pointerInsideTip) {
+				this.#hideNow()
+			}
+			return
+		}
+
+		this.#closeTimer = setTimeout(() => {
+			this.#closeTimer = undefined
+			if (this.#hoveredTrigger || this.#focusedTrigger) {
+				return
+			}
+
+			if (this.#isInteractive() && this.#pointerInsideTip) {
+				return
+			}
+
+			this.#hideNow()
+		}, delay)
+	}
+
+	#openNow(): void {
+		if (!this.#mounted || this.#isDisabled() || !this.#hasContent()) {
+			return
+		}
+
+		if (_activeTooltip && _activeTooltip !== this) {
+			_activeTooltip.hide()
+		}
+
+		const popover = this.#ensurePopover()
+		const openOptions = this.#buildOpenOptions(this.#openOverride)
+
+		this.#isOpen = true
+		_activeTooltip = this
+		_syncEscapeListener()
+
+		this.#syncPopoverAttributes()
+		this.#syncAriaLink()
+		this.#syncExternalOpenState(true)
+
+		void withoutDefaults(() => BrPopover.open(popover, openOptions))
+		this.#syncPopoverAttributes()
+		this.#syncAriaLink()
+	}
+
+	#hideNow(): void {
+		const wasOpen = this.#isOpen
+		this.#isOpen = false
+		this.#pointerInsideTip = false
+		this.#openOverride = undefined
+
+		if (_activeTooltip === this) {
+			_activeTooltip = undefined
+			_syncEscapeListener()
+		}
+
+		this.#clearAriaLink()
+
+		if (wasOpen && this.#popover?.isOpen) {
+			this.#popover.hide()
+		}
+
+		if (wasOpen) {
+			this.#syncExternalOpenState(false)
+		}
+	}
+
+	#ensurePopover(): BrPopover {
+		if (this.#popover) {
+			return this.#popover
+		}
+
+		const opt = this.#resolvedOptions ?? this.#options
+		const partTooltip = opt.parts?.tooltip
+		const capturedDefaults = this.#capturedDefaults ?? currentDefaultsMap()
+		const contentFragment = new _TooltipContentFragment(
+			_normalizeContent(opt.content),
+			capturedDefaults,
+			() => this.#onContentChanged()
+		)
+
+		const userOnCreate = partTooltip?.onCreate
+		const userOnRemove = partTooltip?.onRemove
+		const userEvents = partTooltip?.events
+		let cleanupToggle: (() => void) | undefined
+
+		const popover = withoutDefaults(() => new BrPopover({
+			id: partTooltip?.id ?? this.#tooltipId,
+			className: partTooltip?.className,
+			attributes: partTooltip?.attributes,
+			style: mergeStyleOptions(opt.style, partTooltip?.style),
+			effect: partTooltip?.effect,
+			mode: _supportsPopoverHint() ? BrPopover.Mode.Hint : BrPopover.Mode.Manual,
+			role: BrPopover.Role.Tooltip,
+			events: {
+				...userEvents,
+				pointerenter: (ev) => {
+					userEvents?.pointerenter?.(ev)
+					if (!this.#isInteractive()) {
+						return
+					}
+
+					this.#pointerInsideTip = true
+					this.#clearCloseTimer()
+				},
+				pointerleave: (ev) => {
+					userEvents?.pointerleave?.(ev)
+					this.#pointerInsideTip = false
+					if (this.#hoveredTrigger || this.#focusedTrigger) {
+						return
+					}
+
+					this.#scheduleClose()
+				},
+			},
+			onCreate: (ref) => {
+				this.#popoverRef = ref
+				ref.classList.add(BrTooltip.Classes.Tooltip)
+				userOnCreate?.(ref)
+				this.#syncPopoverAttributes()
+
+				const onToggle = (ev: Event) => {
+					if ((ev as ToggleEvent).newState !== 'closed') {
+						return
+					}
+
+					if (this.#isOpen) {
+						this.#isOpen = false
+						this.#pointerInsideTip = false
+						this.#openOverride = undefined
+						if (_activeTooltip === this) {
+							_activeTooltip = undefined
+							_syncEscapeListener()
+						}
+
+						this.#clearAriaLink()
+						this.#syncExternalOpenState(false)
+					}
+				}
+				ref.addEventListener('toggle', onToggle)
+				cleanupToggle = () => ref.removeEventListener('toggle', onToggle)
+			},
+			onRemove: (ref) => {
+				cleanupToggle?.()
+				cleanupToggle = undefined
+				this.#popoverRef = undefined
+				userOnRemove?.(ref)
+			},
+		}, contentFragment ? [contentFragment] : undefined))
+
+		this.#popover = popover
+		return popover
+	}
+
+	#buildOpenOptions(override?: BrTooltipShowOptions): BrPopoverOpenOptions {
+		const opt = this.#resolvedOptions ?? this.#options
+		const usingPointer = this.#isUsingPointer(override)
+		const openOptions: BrPopoverOpenOptions = {
+			position: this.#readPosition(),
+			gap: this.#readGap(usingPointer),
+		}
+
+		if (usingPointer) {
+			openOptions.pointer = override?.pointer ?? { x: this.#pointerX, y: this.#pointerY }
+		}
+		else {
+			const anchor = _resolveAnchorElement(override?.anchor)
+				?? this.#activeTrigger
+				?? this.#firstTrigger()
+			if (anchor) {
+				openOptions.anchor = anchor
+			}
+		}
+
+		const padding = _readOptionalNumber(opt.padding)
+		if (padding !== undefined) {
+			openOptions.padding = padding
+		}
+
+		const margin = _readOptionalNumber(opt.margin)
+		if (margin !== undefined) {
+			openOptions.margin = margin
+		}
+
+		const container = _readOption(opt.container)
+		if (container) {
+			openOptions.container = container
+		}
+
+		return openOptions
+	}
+
+	#onContentChanged(): void {
+		if (!this.#mounted) {
+			return
+		}
+
+		if (!this.#hasContent()) {
+			this.hide()
+			return
+		}
+
+		if (this.#isOpen) {
+			this.#syncPopoverAttributes()
+			this.#popover?.show(this.#buildOpenOptions(this.#openOverride))
+		}
+	}
+
+	#syncPopoverAttributes(): void {
+		const ref = this.#popoverRef
+		if (!ref) {
+			return
+		}
+
+		if (this.#isRich()) {
+			ref.setAttribute(BrTooltip.Attributes.Rich, '')
+		}
+		else {
+			ref.removeAttribute(BrTooltip.Attributes.Rich)
+		}
+
+		if (this.#isInteractive()) {
+			ref.setAttribute(BrTooltip.Attributes.Interactive, '')
+		}
+		else {
+			ref.removeAttribute(BrTooltip.Attributes.Interactive)
+		}
+
+		const targetMode = this.#isUsingPointer(this.#openOverride)
+			? BrTooltip.Target.Pointer
+			: BrTooltip.Target.Anchor
+		ref.setAttribute(BrTooltip.Attributes.Target, targetMode)
+	}
+
+	#syncAriaLink(): void {
+		this.#clearAriaLink()
+		if (!this.#isOpen) {
+			return
+		}
+
+		const ariaMode = this.#readAriaMode()
+		if (ariaMode === BrTooltip.AriaMode.None) {
+			return
+		}
+
+		const target = this.#ariaFocusTarget ?? this.#activeTrigger ?? this.#firstTrigger()
+		if (!target) {
+			return
+		}
+
+		const id = this.#popoverRef?.getAttribute('id') || this.#tooltipId
+		const attr = ariaMode === BrTooltip.AriaMode.LabelledBy
+			? 'aria-labelledby'
+			: 'aria-describedby'
+		_addAriaToken(target, attr, id)
+		this.#linkedAria = { el: target, attr, id }
+	}
+
+	#clearAriaLink(): void {
+		const linked = this.#linkedAria
+		if (!linked) {
+			return
+		}
+
+		this.#linkedAria = undefined
+		_removeAriaToken(linked.el, linked.attr, linked.id)
+	}
+
+	#syncExternalOpenState(nextOpen: boolean): void {
+		const openState = this.#options.open
+		if (openState instanceof State && openState.value !== nextOpen) {
+			openState.set(nextOpen)
+		}
+	}
+
+	#clearOpenTimer(): void {
+		if (this.#openTimer !== undefined) {
+			clearTimeout(this.#openTimer)
+			this.#openTimer = undefined
+		}
+	}
+
+	#clearCloseTimer(): void {
+		if (this.#closeTimer !== undefined) {
+			clearTimeout(this.#closeTimer)
+			this.#closeTimer = undefined
+		}
+	}
+
+	#clearTimers(): void {
+		this.#clearOpenTimer()
+		this.#clearCloseTimer()
+	}
+
+	#firstTrigger(): Element | undefined {
+		return this.#triggers.keys().next().value
+	}
+
+	#isDisabled(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return Boolean(_readOption(opt.disabled))
+	}
+
+	#hasContent(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return _hasContentValue(opt.content)
+	}
+
+	#isRich(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return _isRichValue(opt.content)
+	}
+
+	#readTarget(): BrTooltipTarget {
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = _readOption(opt.target)
+		return isValidEnumValue(raw, BrTooltip.Target)
+			? raw
+			: BrTooltip.Target.Pointer
+	}
+
+	#isUsingPointer(override?: BrTooltipShowOptions): boolean {
+		if (override?.pointer) {
+			return true
+		}
+
+		if (override?.anchor) {
+			return false
+		}
+
+		return this.#openedByPointer && this.#readTarget() === BrTooltip.Target.Pointer
+	}
+
+	#readPosition(): BrTooltipPosition {
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = _readOption(opt.position)
+		return isValidEnumValue(raw, BrPopover.Position)
+			? raw
+			: DEFAULT_POSITION
+	}
+
+	#readGap(usingPointer: boolean): number {
+		const opt = this.#resolvedOptions ?? this.#options
+		const fallback = usingPointer ? DEFAULT_POINTER_GAP : DEFAULT_ANCHOR_GAP
+		return _readDelay(opt.gap, fallback)
+	}
+
+	#readOpenDelay(): number {
+		const opt = this.#resolvedOptions ?? this.#options
+		return _readDelay(opt.openDelay, DEFAULT_OPEN_DELAY_MS)
+	}
+
+	#readCloseDelay(): number {
+		const opt = this.#resolvedOptions ?? this.#options
+		const fallback = this.#isInteractive()
+			? DEFAULT_INTERACTIVE_CLOSE_DELAY_MS
+			: DEFAULT_CLOSE_DELAY_MS
+		return _readDelay(opt.closeDelay, fallback)
+	}
+
+	#isFollowPointer(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return Boolean(_readOption(opt.followPointer))
+	}
+
+	#isInteractive(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return Boolean(_readOption(opt.interactive))
+	}
+
+	#shouldCloseOnClick(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return _readOption(opt.closeOnClick) ?? true
+	}
+
+	#readAriaMode(): BrTooltipAriaMode {
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = _readOption(opt.ariaMode)
+		return isValidEnumValue(raw, BrTooltip.AriaMode)
+			? raw
+			: BrTooltip.AriaMode.DescribedBy
+	}
+
+	/** Scoped default provider propagating `BrTooltipDefaultOptions` to descendant tooltips. */
+	static Default = _tooltipDefault.Default
+
+	/** CSS class names applied to the tooltip popover surface. */
+	static Classes = {
+		Popover: BrPopover.Classes.Popover,
+		Tooltip: 'br:tooltip',
+	} as const
+
+	/** Custom `br:*` attributes written onto the tooltip element. */
+	static Attributes = {
+		Interactive: 'br:interactive',
+		Rich       : 'br:rich',
+		Target     : 'br:target',
+	} as const
+
+	/** Positioning target modes for pointer-triggered tooltips. */
+	static Target = {
+		Pointer: 'pointer',
+		Anchor : 'anchor',
+	} as const
+
+	/** WAI-ARIA trigger-linking modes. */
+	static AriaMode = {
+		DescribedBy: 'describedby',
+		LabelledBy : 'labelledby',
+		None       : 'none',
+	} as const
+
+	/** Re-exported `BrPopover.Position` placement presets. */
+	static Position = BrPopover.Position
+}
