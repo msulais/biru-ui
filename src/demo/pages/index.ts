@@ -4,8 +4,13 @@ import { buttonPage } from './button'
 import { cardPage } from './card'
 import { checkboxPage } from './checkbox'
 import { circularProgressIndicatorPage } from './circular-progress-indicator'
+import { colorPickerPage } from './color-picker'
+import { colorPickerViewPage } from './color-picker-view'
 import { comboboxPage } from './combobox'
 import { componentPage } from './component'
+import { dateInputPage } from './date-input'
+import { datePickerPage } from './date-picker'
+import { datePickerViewPage } from './date-picker-view'
 import { defaultPage } from './default'
 import { dialogPage } from './dialog'
 import { drawerPage } from './drawer'
@@ -31,6 +36,8 @@ import { sliderPage } from './slider'
 import { statePage } from './state'
 import { switchPage } from './switch'
 import { themingPage } from './theming'
+import { timeInputPage } from './time-input'
+import { timePickerPage } from './time-picker'
 import { toggleButtonPage } from './toggle-button'
 import { tooltipPage } from './tooltip'
 import { videoPage } from './video'
@@ -76,9 +83,16 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		inputPage,
 		multiLineInputPage,
 		comboboxPage,
+		colorPickerViewPage,
+		datePickerViewPage,
+		dateInputPage,
+		timeInputPage,
 		popoverPage,
 		tooltipPage,
 		menuPage,
+		colorPickerPage,
+		datePickerPage,
+		timePickerPage,
 		dialogPage,
 		drawerPage,
 		circularProgressIndicatorPage,

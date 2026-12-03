@@ -183,7 +183,7 @@ const toolbar = new BrButton.Default({
 - **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
 - **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
 - **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
-- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrToggleButton.Default`, `BrLink.Default`, `BrCard.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, `BrImage.Default`, and `BrVideo.Default`.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrToggleButton.Default`, `BrLink.Default`, `BrCard.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrColorPickerView.Default`, `BrColorPicker.Default`, `BrDatePickerView.Default`, `BrDatePicker.Default`, `BrDateInput.Default`, `BrTimePicker.Default`, `BrTimeInput.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, `BrImage.Default`, and `BrVideo.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
 ## `BrIf<T>` (`src/components/if.ts`)
@@ -1728,3 +1728,83 @@ Extends `BrElementOptions<'div'>` with optional reactive fields:
 - **`BrCard.Classes`**: `Card` (`'br:card'`)
 - **`BrCard.Attributes`**: `Variant` (`'br:variant'`), `Interactive` (`'br:interactive'`)
 - **`BrCard.Variant`**: `Tonal` (`'tonal'`), `Outlined` (`'outlined'`)
+
+
+## `BrColorPickerView` (`src/components/color-picker-view.ts`)
+
+```ts
+new BrColorPickerView(options?: BrColorPickerViewOptions)
+```
+
+Extends `BrElement<'div'>` to render an inline `<div class="br:color-picker-view">` color picker with a 2D saturation/brightness spectrum (`role="slider"`), hue and optional `alpha` sliders, live preview chip with browser `EyeDropper` and clipboard copy actions, `HEX` / `RGB` / `HSL` format switching with a single color input, and optional `swatches`. Styles are loaded from `src/components/color-picker-view.scss`.
+
+- **Options**: `value` (`'#01427f'`), `format` (`'hex' | 'rgb' | 'hsl'`), `alpha` (`false`), `swatches`, `eyedropper` (`true`), `copyable` (`true`), `disabled`, `readOnly`, `ariaLabel*`, `onChange`, `parts`, plus `BrColorPickerView.Default`.
+- **Members**: `.value` (get/set), `.rgba`, `.hsv`, `.hsl`, `.format` (get/set), `.pickFromScreen()`.
+
+## `BrColorPicker` (`src/components/color-picker.ts`)
+
+```ts
+new BrColorPicker(options?: BrColorPickerOptions)
+BrColorPicker.open(picker: BrColorPicker, options?: BrColorPickerOpenOptions): Promise<void>
+```
+
+Extends `BrPopover` to present `BrColorPickerView` inside a `<div popover role="dialog" class="br:popover br:color-picker">`. Styles are loaded from `src/components/color-picker.scss`.
+
+- **Options**: All `BrPopoverOptions` (`anchor`, `pointer`, `position`, `gap`, `mode`, `open`) plus `BrColorPickerViewOptions` (`value`, `format`, `alpha`, `swatches`, `eyedropper`, `copyable`, `disabled`, `readOnly`, `onChange`, `viewParts`), `onClose`, and `BrColorPicker.Default`.
+- **Members**: `.view`, `.value` (get/set), `.rgba`, `.format` (get/set).
+
+## `BrDatePickerView` (`src/components/date-picker-view.ts`)
+
+```ts
+new BrDatePickerView(options?: BrDatePickerViewOptions)
+```
+
+Extends `BrElement<'div'>` to render an inline `<div class="br:date-picker-view">` calendar widget with localized weekday headers, 6×7 civil date grid (`role="grid"`), month/year/decade drill-down, single-date (`selectionMode: 'single'`) or range (`selectionMode: 'range'`) selection with hover preview, `selectable: false` read-only viewing, `min`/`max` bounds, custom `isDateDisabled`, roving keyboard navigation, and optional Today/Clear footer. Styles are loaded from `src/components/date-picker-view.scss`.
+
+- **Options**: `value` (`YYYY-MM-DD`), `range` (`[start, end]`), `selectionMode` (`'single' | 'range'`), `selectable` (`true`), `view` (`'days' | 'months' | 'years'`), `focusedDate`, `min`, `max`, `isDateDisabled`, `firstDayOfWeek`, `locale`, `showTodayButton`, `showClearButton`, `disabled`, `ariaLabel*`, `onSelect`, `onNavigate`, `parts`, plus `BrDatePickerView.Default`.
+- **Members**: `.value`, `.range`, `.view`, `.selectionMode`, `.selectable`, `.displayYear`, `.displayMonth`, `.goToDate()`, `.goToToday()`, `.previous()`, `.next()`, `.clear()`.
+
+## `BrDatePicker` (`src/components/date-picker.ts`)
+
+```ts
+new BrDatePicker(options?: BrDatePickerOptions)
+BrDatePicker.open(picker: BrDatePicker, options?: BrDatePickerOpenOptions): Promise<void>
+```
+
+Extends `BrPopover` to present `BrDatePickerView` inside a `<div popover role="dialog" class="br:popover br:date-picker">`, automatically resetting to `'days'` view on open and optionally closing on selection (`closeOnSelect`, default `true`). Styles are loaded from `src/components/date-picker.scss`.
+
+- **Members**: `.view`, `.value` (get/set), `.range` (get/set), plus `BrDatePicker.Default`.
+
+## `BrDateInput` (`src/components/date-input.ts`)
+
+```ts
+new BrDateInput(options?: BrDateInputOptions)
+```
+
+Extends `BrElement<'div'>` to render a `BrInput`-styled segmented keyboard date input (`<div class="br:date-input">`) in unambiguous `DD MMM YYYY` format (`day`/`month`/`year` `role="spinbutton"` segments with localized short month abbreviations), supporting smart digit auto-advance, alphabetic month type-ahead, leap-year clamping, clipboard paste parsing (`YYYY-MM-DD`, `DD MMM YYYY`, `DD/MM/YYYY`), `leading`/`trailing` adornment slots, hidden `<input type="hidden">` form submission, and an optional trailing `BrDatePicker` trigger (`picker: true`). Styles are loaded from `src/components/date-input.scss`.
+
+- **Options**: `id`, `name`, `value`, `min`, `max`, `isDateDisabled`, `locale`, `firstDayOfWeek`, `size`, `variant`, `leading`, `trailing`, `picker`, `showTodayButton`, `showClearButton`, `pickerPosition`, `disabled`, `readOnly`, `required`, `ariaLabel*`, `ariaInvalid`, `onChange`, `parts`, plus `BrDateInput.Default`.
+- **Members**: `.value`, `.picker`, `.isPickerOpen`, `.openPicker()`, `.closePicker()`, `.focus()`, `.blur()`, `.clear()`, `.checkValidity()`.
+
+## `BrTimePicker` (`src/components/time-picker.ts`)
+
+```ts
+new BrTimePicker(options?: BrTimePickerOptions)
+BrTimePicker.open(picker: BrTimePicker, options?: BrTimePickerOpenOptions): Promise<void>
+```
+
+Extends `BrPopover` to render a multi-column scroll-wheel time picker (`<div popover role="dialog" class="br:popover br:time-picker">`) supporting `12` (`AM`/`PM`) and `24` hour cycles, optional seconds (`showSeconds`), configurable `minuteStep`/`secondStep`, `min`/`max` bounds, keyboard column navigation, and Confirm/Cancel footer or `liveUpdate: true`. Styles are loaded from `src/components/time-picker.scss`.
+
+- **Options**: All `BrPopoverOptions` plus `value` (`HH:mm` or `HH:mm:ss`), `hourCycle` (`12 | 24`), `showSeconds`, `minuteStep`, `secondStep`, `min`, `max`, `liveUpdate`, `disabled`, `onChange`, `onConfirm`, `onCancel`, `onClose`, `parts`, plus `BrTimePicker.Default`.
+- **Members**: `.value` (get/set), `.confirm()`, `.cancel()`.
+
+## `BrTimeInput` (`src/components/time-input.ts`)
+
+```ts
+new BrTimeInput(options?: BrTimeInputOptions)
+```
+
+Extends `BrElement<'div'>` to render a `BrInput`-styled segmented keyboard time input (`<div class="br:time-input">`) with `hour`/`minute`/`second`/`period` `role="spinbutton"` segments, `12`/`24` hour cycles, `A`/`P` period shortcuts, smart digit auto-advance, paste parsing, `leading`/`trailing` slots, hidden `<input type="hidden">` form submission, and an optional trailing `BrTimePicker` trigger (`picker: true`). Styles are loaded from `src/components/time-input.scss`.
+
+- **Options**: `id`, `name`, `value`, `hourCycle`, `showSeconds`, `minuteStep`, `secondStep`, `min`, `max`, `size`, `variant`, `leading`, `trailing`, `picker`, `pickerLiveUpdate`, `pickerPosition`, `disabled`, `readOnly`, `required`, `ariaLabel*`, `ariaInvalid`, `onChange`, `parts`, plus `BrTimeInput.Default`.
+- **Members**: `.value`, `.picker`, `.isPickerOpen`, `.openPicker()`, `.closePicker()`, `.focus()`, `.blur()`, `.clear()`, `.checkValidity()`.

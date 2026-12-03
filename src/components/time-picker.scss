@@ -1,0 +1,121 @@
+.br\:popover.br\:time-picker {
+	flex-direction: column;
+	gap: 0.5rem;
+	overflow: hidden;
+	padding: 0.5rem;
+
+	&:popover-open {
+		display: flex;
+	}
+
+	&[br\:disabled] {
+		cursor: not-allowed;
+		filter: grayscale(1) opacity(0.5);
+	}
+
+	& > [br\:columns] {
+		align-items: stretch;
+		display: flex;
+		gap: 0.25rem;
+		position: relative;
+
+		&::before {
+			background-color: rgba(var(--g-color-accent), 0.12);
+			border: 1px solid rgba(var(--g-color-accent), 0.24);
+			border-radius: 0.25rem;
+			content: '';
+			height: 2rem;
+			left: 0;
+			pointer-events: none;
+			position: absolute;
+			right: 0;
+			top: 50%;
+			transform: translateY(-50%);
+		}
+
+		& > [br\:column] {
+			align-items: center;
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+			width: 3.5rem;
+
+			& > .br\:button {
+				flex-shrink: 0;
+				width: 100%;
+			}
+
+			& > [role="listbox"] {
+				display: flex;
+				flex-direction: column;
+				height: 10rem;
+				outline: none;
+				overflow-y: auto;
+				padding: 4rem 0;
+				position: relative;
+				scroll-snap-type: y mandatory;
+				scrollbar-width: none;
+				width: 100%;
+
+				&::-webkit-scrollbar {
+					display: none;
+				}
+
+				&:focus-visible {
+					outline: 2px solid rgb(var(--g-color-accent));
+					outline-offset: -2px;
+				}
+
+				& > button {
+					align-items: center;
+					background-color: transparent;
+					border: 0;
+					border-radius: 0.25rem;
+					color: rgba(var(--g-color-on-surface), 0.72);
+					cursor: pointer;
+					display: inline-flex;
+					flex-shrink: 0;
+					font-size: var(--g-font-size-xs);
+					font-variant-numeric: tabular-nums;
+					height: 2rem;
+					justify-content: center;
+					padding: 0;
+					position: relative;
+					scroll-snap-align: center;
+					transition-duration: var(--g-duration-transition);
+					transition-property: background-color, color;
+					width: 100%;
+					z-index: 1;
+
+					&[aria-selected="true"],
+					&[br\:selected] {
+						color: rgb(var(--g-color-accent));
+						font-weight: 600;
+					}
+
+					&:not(:disabled):hover {
+						background-color: rgba(var(--g-color-on-surface), 0.08);
+					}
+
+					&:disabled {
+						color: rgba(var(--g-color-on-surface), 0.3);
+						cursor: not-allowed;
+					}
+				}
+			}
+		}
+	}
+
+	& > [br\:footer] {
+		align-items: center;
+		border-top: 1px solid rgba(var(--g-color-on-surface), 0.08);
+		display: flex;
+		gap: 0.25rem;
+		justify-content: flex-end;
+		padding-top: 0.5rem;
+
+		& > .br\:button {
+			flex: 1 1 0;
+		}
+	}
+}

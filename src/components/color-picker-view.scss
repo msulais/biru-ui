@@ -1,0 +1,286 @@
+.br\:color-picker-view {
+	--br-color-hue: 209;
+	--br-color-x: 99%;
+	--br-color-y: 50%;
+	--br-color-current: #01427f;
+	--br-color-solid: #01427f;
+
+	display: flex;
+	flex-direction: column;
+	font-size: var(--g-font-size-xs);
+	gap: 0.75rem;
+	user-select: none;
+	width: 17rem;
+
+	&[br\:disabled] {
+		cursor: not-allowed;
+		filter: grayscale(1) opacity(0.5);
+	}
+
+	& > [br\:spectrum] {
+		background-color: hsl(var(--br-color-hue), 100%, 50%);
+		background-image:
+			linear-gradient(to top, #000, transparent),
+			linear-gradient(to right, #fff, transparent);
+		border-radius: 0.25rem;
+		cursor: crosshair;
+		height: 10rem;
+		outline: none;
+		position: relative;
+		touch-action: none;
+		width: 100%;
+
+		&:focus-visible {
+			outline: 2px solid rgb(var(--g-color-accent));
+			outline-offset: 2px;
+		}
+
+		& > [br\:thumb] {
+			background-color: var(--br-color-solid);
+			border: 2px solid var(--br-color-thumb-border, #fff);
+			border-radius: 50%;
+			box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), var(--g-shadow-1);
+			height: 1rem;
+			left: var(--br-color-x);
+			pointer-events: none;
+			position: absolute;
+			top: var(--br-color-y);
+			transform: translate(-50%, -50%);
+			width: 1rem;
+		}
+	}
+
+	&[br\:format="hsl"] > [br\:spectrum] {
+		background-color: transparent;
+		background-image:
+			linear-gradient(to bottom, #fff, rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0) 50%, #000),
+			linear-gradient(to right, #808080, hsl(var(--br-color-hue), 100%, 50%));
+	}
+
+	& > [br\:sliders] {
+		align-items: center;
+		display: flex;
+		gap: 0.5rem;
+
+		& > [br\:preview] {
+			background-image:
+				linear-gradient(45deg, rgba(var(--g-color-on-surface), 0.14) 25%, transparent 25%),
+				linear-gradient(-45deg, rgba(var(--g-color-on-surface), 0.14) 25%, transparent 25%),
+				linear-gradient(45deg, transparent 75%, rgba(var(--g-color-on-surface), 0.14) 75%),
+				linear-gradient(-45deg, transparent 75%, rgba(var(--g-color-on-surface), 0.14) 75%);
+			background-position: 0 0, 0 0.25rem, 0.25rem -0.25rem, -0.25rem 0;
+			background-size: 0.5rem 0.5rem;
+			border: 1px solid var(--g-border-elevated);
+			border-radius: 0.25rem;
+			flex-shrink: 0;
+			height: 2rem;
+			overflow: hidden;
+			position: relative;
+			width: 2rem;
+
+			&::after {
+				background-color: var(--br-color-current);
+				content: '';
+				inset: 0;
+				position: absolute;
+			}
+		}
+
+		& > div:not([br\:preview], [br\:actions]) {
+			display: flex;
+			flex: 1 1 auto;
+			flex-direction: column;
+			gap: 0.5rem;
+			min-width: 0;
+
+			& > [br\:channel] {
+				--br-color-progress: 0;
+
+				align-items: center;
+				border: 1px solid var(--g-border-surface);
+				border-radius: 999px;
+				cursor: pointer;
+				display: flex;
+				height: 0.75rem;
+				position: relative;
+				touch-action: none;
+
+				&[br\:channel="hue"] {
+					background: linear-gradient(
+						to right,
+						#ff0000 0%,
+						#ffff00 17%,
+						#00ff00 33%,
+						#00ffff 50%,
+						#0000ff 67%,
+						#ff00ff 83%,
+						#ff0000 100%
+					);
+
+					& > [br\:thumb] {
+						border-color: var(--br-color-hue-border, #fff);
+
+						&::after {
+							background-color: hsl(var(--br-color-hue), 100%, 50%);
+						}
+					}
+				}
+
+				&[br\:channel="alpha"] {
+					background-color: rgb(var(--g-color-surface));
+					background-image:
+						linear-gradient(to right, transparent, var(--br-color-solid)),
+						linear-gradient(45deg, rgba(var(--g-color-on-surface), 0.14) 25%, transparent 25%),
+						linear-gradient(-45deg, rgba(var(--g-color-on-surface), 0.14) 25%, transparent 25%),
+						linear-gradient(45deg, transparent 75%, rgba(var(--g-color-on-surface), 0.14) 75%),
+						linear-gradient(-45deg, transparent 75%, rgba(var(--g-color-on-surface), 0.14) 75%);
+					background-position: 0 0, 0 0, 0 0.25rem, 0.25rem -0.25rem, -0.25rem 0;
+					background-size: 100% 100%, 0.5rem 0.5rem, 0.5rem 0.5rem, 0.5rem 0.5rem, 0.5rem 0.5rem;
+				}
+
+				& > input[type="range"] {
+					-moz-appearance: none;
+					-webkit-appearance: none;
+					appearance: none;
+					background: transparent;
+					cursor: inherit;
+					height: 1.25rem;
+					inset: -0.25rem 0;
+					margin: 0;
+					opacity: 0;
+					position: absolute;
+					width: 100%;
+					z-index: 2;
+				}
+
+				& > [br\:thumb] {
+					background-color: rgb(var(--g-color-surface));
+					border: 2px solid rgb(var(--g-color-surface));
+					border-radius: 50%;
+					box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), var(--g-shadow-1);
+					height: 1rem;
+					left: calc((100% - 1rem) * var(--br-color-progress));
+					pointer-events: none;
+					position: absolute;
+					top: 50%;
+					transform: translateY(-50%);
+					width: 1rem;
+					z-index: 1;
+
+					&::after {
+						background-color: rgb(var(--g-color-accent));
+						border-radius: 50%;
+						content: '';
+						display: block;
+						height: 100%;
+						width: 100%;
+					}
+				}
+
+				&:has(> input[type="range"]:focus-visible) > [br\:thumb] {
+					outline: 2px solid rgb(var(--g-color-accent));
+					outline-offset: 2px;
+				}
+			}
+		}
+
+		& > [br\:actions] {
+			align-items: center;
+			display: inline-flex;
+			flex-shrink: 0;
+			gap: 0.25rem;
+		}
+	}
+
+	& > [br\:controls] {
+		align-items: center;
+		display: flex;
+		gap: 0.25rem;
+
+		& > .br\:button {
+			flex-shrink: 0;
+			gap: 0.25rem;
+			padding: 0 0.5rem;
+
+			& > .br\:icon {
+				height: 1rem;
+				width: 1rem;
+			}
+		}
+
+		& > .br\:input {
+			flex: 1 1 auto;
+			font-variant-numeric: tabular-nums;
+			min-width: 0;
+
+			& > input {
+				font-family: var(--g-font-family-monospace);
+				text-align: left;
+			}
+		}
+	}
+
+	& > [br\:swatches] {
+		display: grid;
+		gap: 0.25rem;
+		grid-template-columns: repeat(8, minmax(0, 1fr));
+
+		& > button {
+			align-items: center;
+			aspect-ratio: 1;
+			border: 1px solid var(--g-border-elevated);
+			border-radius: 0.25rem;
+			cursor: pointer;
+			display: inline-flex;
+			justify-content: center;
+			padding: 0;
+			position: relative;
+			transition-duration: var(--g-duration-transition);
+			transition-property: transform, box-shadow;
+
+			& > .br\:icon {
+				fill: #fff;
+				height: 0.875rem;
+				opacity: 0;
+				pointer-events: none;
+				transition-duration: var(--g-duration-transition);
+				transition-property: opacity;
+				width: 0.875rem;
+			}
+
+			&[br\:light] > .br\:icon {
+				fill: rgb(var(--g-color-on-surface-light));
+			}
+
+			&[aria-pressed="true"] {
+				box-shadow: 0 0 0 2px rgb(var(--g-color-surface)), 0 0 0 3px rgb(var(--g-color-accent));
+
+				& > .br\:icon {
+					opacity: 1;
+				}
+			}
+
+			&:hover:not(:disabled) {
+				transform: scale(1.08);
+			}
+
+			&:focus-visible {
+				outline: 2px solid rgb(var(--g-color-accent));
+				outline-offset: 2px;
+			}
+
+			&:disabled {
+				cursor: not-allowed;
+				opacity: 0.5;
+			}
+		}
+	}
+
+	&[br\:readonly] {
+		& > [br\:spectrum],
+		& > [br\:sliders] [br\:channel],
+		& > [br\:swatches] > button {
+			cursor: default;
+		}
+	}
+}
