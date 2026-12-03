@@ -1,6 +1,6 @@
-import type { RouterLocation } from "./history"
-import { isExternalHref, resolveUrl } from "./history"
-import { Router } from "./router"
+import type { RouterLocation } from "./history.ts"
+import { isExternalHref, resolveUrl } from "./history.ts"
+import { Router } from "./router.ts"
 
 /** Router-integration options accepted by `BrLink` and `BrLinkButton`. */
 export type RouterLinkOptions = {

@@ -1,7 +1,7 @@
-import type { ComponentArgs } from "./component"
-import { State } from "../utils/state"
-import { BrComponent } from "./component"
-import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
+import type { ComponentArgs } from "./component.ts"
+import { State } from "../utils/state.ts"
+import { BrComponent } from "./component.ts"
+import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils.ts"
 
 /** Supported HTML tag name (standard `HTMLElementTagNameMap` keys or custom element tags). */
 export type BrElementTag = keyof HTMLElementTagNameMap | (string & {})

@@ -1,12 +1,12 @@
-import type { BrViewMatch } from "../router/matcher"
-import type { Router } from "../router/router"
-import type { BrFragmentOptions } from "./fragment"
-import type { BrView, BrViewContext, BrViewFallback } from "./view"
-import type { ComponentChildren, SlotGroup } from "./_utils"
-import { State } from "../utils/state"
-import { formatUrl, resolveUrl } from "../router/history"
-import { Router as _BrRouter, currentActiveRouter } from "../router/router"
-import { BrComponent, currentDefaultsMap, withDefaultsMap } from "./component"
+import type { BrViewMatch } from "../router/matcher.ts"
+import type { Router } from "../router/router.ts"
+import type { BrFragmentOptions } from "./fragment.ts"
+import type { BrView, BrViewContext, BrViewFallback } from "./view.ts"
+import type { ComponentChildren, SlotGroup } from "./_utils.ts"
+import { State } from "../utils/state.ts"
+import { formatUrl, resolveUrl } from "../router/history.ts"
+import { Router as _BrRouter, currentActiveRouter } from "../router/router.ts"
+import { BrComponent, currentDefaultsMap, withDefaultsMap } from "./component.ts"
 import {
 	clearRange,
 	collectSlotNodes,
@@ -14,7 +14,7 @@ import {
 	shallowEqualRecord,
 	syncRange,
 	unmountSlotGroup,
-} from "./_utils"
+} from "./_utils.ts"
 
 /** Configuration options for `BrViews`. */
 export type BrViewsOptions = BrFragmentOptions & {

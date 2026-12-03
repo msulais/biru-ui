@@ -449,9 +449,19 @@ export class MockElement {
 		return [...this.animations]
 	}
 
+	/** First child node within this element's child list, or `null`. */
+	public get firstChild(): MockNode | null {
+		return this.children[0] ?? null
+	}
+
 	/** Appends child nodes and propagates connection state. */
 	public append(...nodes: (MockNode | MockDocumentFragment)[]): void {
 		_appendToParent(this, this.isConnected, nodes)
+	}
+
+	/** Appends a single child node and returns it. */
+	public appendChild<T extends MockNode | MockDocumentFragment>(node: T): T {
+		return this.insertBefore(node, null)
 	}
 
 	/** Replaces child nodes with `nodes`. */
@@ -775,11 +785,15 @@ function _createEventTarget() {
 	}
 }
 
+const mockHead = new MockElement("head")
+mockHead.isConnected = true
+
 const mockBody = new MockElement("body")
 mockBody.isConnected = true
 
 const mockDocument = {
 	..._createEventTarget(),
+	head: mockHead,
 	body: mockBody,
 	documentElement: Object.assign(new MockElement("html"), {
 		clientWidth: 1024,

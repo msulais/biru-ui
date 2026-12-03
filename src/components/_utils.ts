@@ -1,10 +1,10 @@
-import { State } from "../utils/state"
+import { State } from "../utils/state.ts"
 import {
 	BrComponent,
 	currentDefaultsMap,
 	withDefaultsMap,
 	type DefaultsMap,
-} from "./component"
+} from "./component.ts"
 
 /** Covariant read-only view of `State<T>` for child and slot inputs. */
 export type ReadableState<T> = Pick<State<T>, 'value' | 'subscribe'>

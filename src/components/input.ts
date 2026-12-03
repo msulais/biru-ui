@@ -1,15 +1,16 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrComponent } from "./component"
-import type { BrElementOptions } from "./element"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrComponent } from "./component.ts"
+import type { BrDefaultScope } from "./default.ts"
+import type { BrElementOptions } from "./element.ts"
 import type {
 	BaseInputOptions,
 	InputEventMap,
 	InputSlot,
-} from "./_input"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
+} from "./_input.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
 import {
 	InputSize,
 	InputVariant,
@@ -20,8 +21,8 @@ import {
 	syncCommonControlAttributes,
 	syncSlotElement,
 	syncWrapperAttributes,
-} from "./_input"
-import './input.scss'
+} from "./_input.ts"
+import './input.css.ts'
 
 export type { InputSlot, InputVariant, InputSize, InputEventMap }
 
@@ -78,7 +79,7 @@ export type BrInputDefaultOptions = Pick<
 	| 'ariaInvalid'
 >
 
-const _inputDefault = createDefaultScope<BrInputDefaultOptions>('br:input:default')
+const _inputDefault: BrDefaultScope<BrInputDefaultOptions> = createDefaultScope('br:input:default')
 
 /**
  * Reactive single-line `<input>` wrapper component with optional `leading` and

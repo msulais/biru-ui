@@ -1,23 +1,23 @@
-import type { RouterLocation } from "../router/history"
+import type { RouterLocation } from "../router/history.ts"
 import type {
 	BrViewCondition,
 	BrViewMatch,
 	CompiledCondition,
-} from "../router/matcher"
-import type { Router } from "../router/router"
-import type { BrFragmentOptions } from "./fragment"
-import type { ComponentChildren, SlotGroup } from "./_utils"
-import { State } from "../utils/state"
-import { formatUrl, resolveUrl } from "../router/history"
-import { compileCondition } from "../router/matcher"
-import { createMediaQuery } from "../router/media"
+} from "../router/matcher.ts"
+import type { Router } from "../router/router.ts"
+import type { BrFragmentOptions } from "./fragment.ts"
+import type { ComponentChildren, SlotGroup } from "./_utils.ts"
+import { State } from "../utils/state.ts"
+import { formatUrl, resolveUrl } from "../router/history.ts"
+import { compileCondition } from "../router/matcher.ts"
+import { createMediaQuery } from "../router/media.ts"
 import {
 	Router as _BrRouter,
 	currentActiveRouter,
 	popActiveRouter,
 	pushActiveRouter,
-} from "../router/router"
-import { BrComponent, currentDefaultsMap, withDefaultsMap } from "./component"
+} from "../router/router.ts"
+import { BrComponent, currentDefaultsMap, withDefaultsMap } from "./component.ts"
 import {
 	clearRange,
 	collectSlotNodes,
@@ -25,7 +25,7 @@ import {
 	shallowEqualRecord,
 	syncRange,
 	unmountSlotGroup,
-} from "./_utils"
+} from "./_utils.ts"
 
 /** Reactive route context supplied to `BrView` factory functions. */
 export type BrViewContext = {

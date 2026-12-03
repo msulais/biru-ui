@@ -1,7 +1,7 @@
-import type { StateData } from "../utils/state"
-import type { RouterLocation } from "./history"
-import { State } from "../utils/state"
-import { normalizePathname } from "./history"
+import type { StateData } from "../utils/state.ts"
+import type { RouterLocation } from "./history.ts"
+import { State } from "../utils/state.ts"
+import { normalizePathname } from "./history.ts"
 
 /** Parameter validator used by `BrViewConditionObject.validate`. */
 export type ParamValidator = RegExp | ((value: string) => boolean)

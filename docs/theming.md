@@ -78,3 +78,8 @@ Use these `as const` objects when referencing global CSS custom properties in Ty
 - `FontSizes`: `S`, `XS`, `XXS`, `M`, `XM`, `XXM`, `L`, `XL`, `XXL`, `D`, `XD`, `XXD`
 - `Shadows`: `Shadow1`..`Shadow5`
 - `Transitions`: `Spring`, `SpringBounce`, `SpringInverse`, `SpringBounceInverse`
+
+## Runtime Style Injection & JSR Compatibility
+
+- SCSS sources in `src/styles/*.scss` and `src/components/*.scss` are compiled to TypeScript modules (`*.css.ts`) via `node scripts/build-styles.mjs` (`bun run build:styles`), and kept up to date automatically during `vite` dev.
+- Each generated `*.css.ts` module registers its compiled CSS once in `document.head` through `injectStyle()` ([`src/utils/styles.ts`](../src/utils/styles.ts)), preserving `base` → `component` → user stylesheet cascade order and returning `false` cleanly in non-DOM environments.

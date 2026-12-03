@@ -1,14 +1,15 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { Check } from "../enums/icons.enum"
-import { BrComponent, withoutDefaults } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { BrIcon } from "./icon"
-import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
-import './checkbox.scss'
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { Check } from "../enums/icons.enum.ts"
+import { BrComponent, withoutDefaults } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { BrIcon } from "./icon.ts"
+import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils.ts"
+import './checkbox.css.ts'
 
 /** Size preset for `BrCheckBox`. */
 export type BrCheckBoxSize = (typeof BrCheckBox.Size)[keyof typeof BrCheckBox.Size]
@@ -47,7 +48,9 @@ export type BrCheckBoxDefaultOptions = Pick<
 	'style' | 'size' | 'name' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
 >
 
-const _checkBoxDefault = createDefaultScope<BrCheckBoxDefaultOptions>('br:checkbox:default')
+const _checkBoxDefault: BrDefaultScope<BrCheckBoxDefaultOptions> = createDefaultScope(
+	'br:checkbox:default'
+)
 
 /**
  * Reactive checkbox `<label>` component wrapping `<input type="checkbox">` and a

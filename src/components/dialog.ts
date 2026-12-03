@@ -1,12 +1,13 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { BrComponent } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { afterAnimations, manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
-import './dialog.scss'
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { BrComponent } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { afterAnimations, manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils.ts"
+import './dialog.css.ts'
 
 type _Role = (typeof BrDialog.Role)[keyof typeof BrDialog.Role]
 
@@ -45,7 +46,9 @@ export type BrDialogDefaultOptions = Pick<
 	'style' | 'dismissible' | 'role'
 >
 
-const _dialogDefault = createDefaultScope<BrDialogDefaultOptions>('br:dialog:default')
+const _dialogDefault: BrDefaultScope<BrDialogDefaultOptions> = createDefaultScope(
+	'br:dialog:default'
+)
 
 /**
  * Reactive modal `<dialog>` component opening via `showModal()`, structured into

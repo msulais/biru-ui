@@ -1,12 +1,13 @@
-import type { OptionalStateData } from "../utils/state"
-import type { RouterLinkBinding } from "../router/link"
-import type { BrLinkOptions } from "./link"
-import { State } from "../utils/state"
-import { bindRouterLink } from "../router/link"
-import { BrButton } from "./button"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import type { OptionalComponentChildren } from "./_utils"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { RouterLinkBinding } from "../router/link.ts"
+import type { BrLinkOptions } from "./link.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { bindRouterLink } from "../router/link.ts"
+import { BrButton } from "./button.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import type { OptionalComponentChildren } from "./_utils.ts"
 
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
@@ -37,7 +38,7 @@ export type BrLinkButtonDefaultOptions = Pick<
 	| 'ariaCurrent'
 >
 
-const _linkButtonDefault = createDefaultScope<BrLinkButtonDefaultOptions>(
+const _linkButtonDefault: BrDefaultScope<BrLinkButtonDefaultOptions> = createDefaultScope(
 	'br:link-button:default'
 )
 

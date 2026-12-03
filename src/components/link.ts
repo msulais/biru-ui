@@ -1,12 +1,13 @@
-import type { OptionalStateData } from "../utils/state"
-import type { RouterLinkOptions, RouterLinkBinding } from "../router/link"
-import type { BrElementOptions } from "./element"
-import { State } from "../utils/state"
-import { bindRouterLink } from "../router/link"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import './link.scss'
-import type { OptionalComponentChildren } from "./_utils"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { RouterLinkOptions, RouterLinkBinding } from "../router/link.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { bindRouterLink } from "../router/link.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import './link.css.ts'
+import type { OptionalComponentChildren } from "./_utils.ts"
 
 type _Target = (typeof BrLink.Target)[keyof typeof BrLink.Target] | (string & {})
 
@@ -28,7 +29,7 @@ export type BrLinkDefaultOptions = Pick<
 	'style' | 'target' | 'rel' | 'download' | 'router' | 'replace' | 'exact' | 'ariaCurrent'
 >
 
-const _linkDefault = createDefaultScope<BrLinkDefaultOptions>('br:link:default')
+const _linkDefault: BrDefaultScope<BrLinkDefaultOptions> = createDefaultScope('br:link:default')
 
 /**
  * Reactive `<a>` anchor component supporting static or reactive child

@@ -1,12 +1,13 @@
-import type { OptionalStateData, StateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { BrComponent } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
-import './radio-button.scss'
+import type { OptionalStateData, StateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { BrComponent } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils.ts"
+import './radio-button.css.ts'
 
 const _activeRadioButtons = new Set<BrRadioButton>()
 
@@ -46,7 +47,7 @@ export type BrRadioButtonDefaultOptions = Pick<
 	'style' | 'size' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
 >
 
-const _radioButtonDefault = createDefaultScope<BrRadioButtonDefaultOptions>(
+const _radioButtonDefault: BrDefaultScope<BrRadioButtonDefaultOptions> = createDefaultScope(
 	'br:radio-button:default'
 )
 

@@ -3,13 +3,15 @@
  * routing APIs, design tokens, icons, utilities, and TypeScript types.
  */
 
-import './styles/variables.scss'
-import './styles/global.scss'
+import './styles/variables.css.ts'
+import './styles/global.css.ts'
 
 // Reactivity & utilities
-export { State } from './utils/state'
-export type { OptionalStateData, StateData } from './utils/state'
-export { isValidEnumValue } from './utils/enums'
+export { State } from './utils/state.ts'
+export type { OptionalStateData, StateData } from './utils/state.ts'
+export { injectStyle } from './utils/styles.ts'
+export type { InjectStyleOptions, StyleLayer } from './utils/styles.ts'
+export { isValidEnumValue } from './utils/enums.ts'
 
 // Design tokens & icons
 export {
@@ -20,8 +22,8 @@ export {
 	FontSizes,
 	Shadows,
 	Transitions,
-} from './enums/css-variables'
-export * as Icons from './enums/icons.enum'
+} from './enums/css-variables.ts'
+export * as Icons from './enums/icons.enum.ts'
 
 // Core component infrastructure & scoped defaults
 export {
@@ -32,15 +34,15 @@ export {
 	setComponentDefaultsTransformer,
 	withDefaultsMap,
 	withoutDefaults,
-} from './components/component'
+} from './components/component.ts'
 export type {
 	ComponentArgs,
 	DefaultsMap,
 	StyleOption,
 	StyleRecord,
-} from './components/component'
+} from './components/component.ts'
 
-export { BrElement } from './components/element'
+export { BrElement } from './components/element.ts'
 export type {
 	BrElementAttributeEntry,
 	BrElementAttributes,
@@ -53,15 +55,15 @@ export type {
 	BrElementTag,
 	BrElementTagInput,
 	BrElementTarget,
-} from './components/element'
+} from './components/element.ts'
 
-export { BrDefault, createDefaultScope } from './components/default'
+export { BrDefault, createDefaultScope } from './components/default.ts'
 export type {
 	BrDefaultChildren,
 	BrDefaultProvider,
 	BrDefaultProviderOptions,
 	BrDefaultScope,
-} from './components/default'
+} from './components/default.ts'
 
 export {
 	afterAnimations,
@@ -74,7 +76,7 @@ export {
 	shallowEqualRecord,
 	syncRange,
 	unmountSlotGroup,
-} from './components/_utils'
+} from './components/_utils.ts'
 export type {
 	ComponentChild,
 	ComponentChildren,
@@ -83,103 +85,103 @@ export type {
 	OptionalComponentChildren,
 	ReadableState,
 	SlotGroup,
-} from './components/_utils'
+} from './components/_utils.ts'
 
 // Control flow
-export { BrFragment } from './components/fragment'
-export type { BrFragmentOptions } from './components/fragment'
+export { BrFragment } from './components/fragment.ts'
+export type { BrFragmentOptions } from './components/fragment.ts'
 
-export { BrIf } from './components/if'
+export { BrIf } from './components/if.ts'
 export type {
 	BrIfChildren,
 	BrIfFallback,
 	BrIfKeyedChildren,
 	BrIfOptions,
 	Truthy,
-} from './components/if'
+} from './components/if.ts'
 
-export { BrFor } from './components/for'
+export { BrFor } from './components/for.ts'
 export type {
 	BrForEach,
 	BrForFallback,
 	BrForItem,
 	BrForOptions,
 	BrForRender,
-} from './components/for'
+} from './components/for.ts'
 
 // Layout, typography & icons
-export { BrCard } from './components/card'
+export { BrCard } from './components/card.ts'
 export type {
 	BrCardDefaultOptions,
 	BrCardOptions,
 	BrCardVariant,
-} from './components/card'
+} from './components/card.ts'
 
-export { BrHeading } from './components/heading'
+export { BrHeading } from './components/heading.ts'
 export type {
 	BrHeadingDefaultOptions,
 	BrHeadingOptions,
 	BrHeadingTag,
-} from './components/heading'
+} from './components/heading.ts'
 
-export { BrIcon } from './components/icon'
-export type { BrIconDefaultOptions, BrIconOptions } from './components/icon'
+export { BrIcon } from './components/icon.ts'
+export type { BrIconDefaultOptions, BrIconOptions } from './components/icon.ts'
 
 // Actions
-export { BrButton } from './components/button'
-export type { BrButtonDefaultOptions, BrButtonOptions } from './components/button'
+export { BrButton } from './components/button.ts'
+export type { BrButtonDefaultOptions, BrButtonOptions } from './components/button.ts'
 
-export { BrLink } from './components/link'
-export type { BrLinkDefaultOptions, BrLinkOptions } from './components/link'
+export { BrLink } from './components/link.ts'
+export type { BrLinkDefaultOptions, BrLinkOptions } from './components/link.ts'
 
-export { BrLinkButton } from './components/link-button'
+export { BrLinkButton } from './components/link-button.ts'
 export type {
 	BrLinkButtonDefaultOptions,
 	BrLinkButtonOptions,
-} from './components/link-button'
+} from './components/link-button.ts'
 
-export { BrToggleButton } from './components/toggle-button'
+export { BrToggleButton } from './components/toggle-button.ts'
 export type {
 	BrToggleButtonDefaultOptions,
 	BrToggleButtonOptions,
 	BrToggleButtonParts,
 	BrToggleButtonSize,
 	BrToggleButtonVariant,
-} from './components/toggle-button'
+} from './components/toggle-button.ts'
 
 // Form controls & input / color / datetime helpers
-export { InputSize, InputVariant } from './components/_input'
+export { InputSize, InputVariant } from './components/_input.ts'
 export type {
 	BaseInputOptions,
 	InputEventMap,
 	InputSlot,
-} from './components/_input'
+} from './components/_input.ts'
 
-export { BrCheckBox } from './components/checkbox'
+export { BrCheckBox } from './components/checkbox.ts'
 export type {
 	BrCheckBoxDefaultOptions,
 	BrCheckBoxOptions,
 	BrCheckBoxParts,
 	BrCheckBoxSize,
-} from './components/checkbox'
+} from './components/checkbox.ts'
 
-export { BrRadioButton } from './components/radio-button'
+export { BrRadioButton } from './components/radio-button.ts'
 export type {
 	BrRadioButtonDefaultOptions,
 	BrRadioButtonOptions,
 	BrRadioButtonParts,
 	BrRadioButtonSize,
-} from './components/radio-button'
+} from './components/radio-button.ts'
 
-export { BrSwitch } from './components/switch'
+export { BrSwitch } from './components/switch.ts'
 export type {
 	BrSwitchDefaultOptions,
 	BrSwitchOptions,
 	BrSwitchParts,
 	BrSwitchSize,
-} from './components/switch'
+} from './components/switch.ts'
 
-export { BrSlider } from './components/slider'
+export { BrSlider } from './components/slider.ts'
 export type {
 	BrSliderDefaultOptions,
 	BrSliderOptions,
@@ -187,27 +189,27 @@ export type {
 	BrSliderParts,
 	BrSliderStep,
 	BrSliderTickPlacement,
-} from './components/slider'
+} from './components/slider.ts'
 
-export { BrInput } from './components/input'
+export { BrInput } from './components/input.ts'
 export type {
 	BrInputDefaultOptions,
 	BrInputMode,
 	BrInputOptions,
 	BrInputParts,
 	BrInputType,
-} from './components/input'
+} from './components/input.ts'
 
-export { BrMultiLineInput } from './components/multi-line-input'
+export { BrMultiLineInput } from './components/multi-line-input.ts'
 export type {
 	BrMultiLineInputAlign,
 	BrMultiLineInputDefaultOptions,
 	BrMultiLineInputOptions,
 	BrMultiLineInputParts,
 	BrMultiLineInputWrap,
-} from './components/multi-line-input'
+} from './components/multi-line-input.ts'
 
-export { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from './components/combobox'
+export { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from './components/combobox.ts'
 export type {
 	BrComboBoxDefaultOptions,
 	BrComboBoxGroupDefaultOptions,
@@ -220,7 +222,7 @@ export type {
 	BrComboBoxParts,
 	BrComboBoxSize,
 	BrComboBoxVariant,
-} from './components/combobox'
+} from './components/combobox.ts'
 
 export {
 	ColorFormat,
@@ -234,22 +236,22 @@ export {
 	rgbToHex,
 	rgbToHsl,
 	rgbToHsv,
-} from './components/_color'
-export type { HslColor, HsvColor, RgbColor } from './components/_color'
+} from './components/_color.ts'
+export type { HslColor, HsvColor, RgbColor } from './components/_color.ts'
 
-export { BrColorPickerView } from './components/color-picker-view'
+export { BrColorPickerView } from './components/color-picker-view.ts'
 export type {
 	BrColorPickerViewDefaultOptions,
 	BrColorPickerViewOptions,
 	BrColorPickerViewParts,
-} from './components/color-picker-view'
+} from './components/color-picker-view.ts'
 
-export { BrColorPicker } from './components/color-picker'
+export { BrColorPicker } from './components/color-picker.ts'
 export type {
 	BrColorPickerDefaultOptions,
 	BrColorPickerOpenOptions,
 	BrColorPickerOptions,
-} from './components/color-picker'
+} from './components/color-picker.ts'
 
 export {
 	addDays,
@@ -276,7 +278,7 @@ export {
 	to12Hour,
 	to24Hour,
 	todayIsoDate,
-} from './components/_datetime'
+} from './components/_datetime.ts'
 export type {
 	CalendarDayCell,
 	DateParts,
@@ -284,48 +286,48 @@ export type {
 	DateSegmentKind,
 	TimeParts,
 	TimePeriod,
-} from './components/_datetime'
+} from './components/_datetime.ts'
 
-export { BrDatePickerView } from './components/date-picker-view'
+export { BrDatePickerView } from './components/date-picker-view.ts'
 export type {
 	BrDatePickerCalendarView,
 	BrDatePickerSelectionMode,
 	BrDatePickerViewDefaultOptions,
 	BrDatePickerViewOptions,
 	BrDatePickerViewParts,
-} from './components/date-picker-view'
+} from './components/date-picker-view.ts'
 
-export { BrDatePicker } from './components/date-picker'
+export { BrDatePicker } from './components/date-picker.ts'
 export type {
 	BrDatePickerDefaultOptions,
 	BrDatePickerOpenOptions,
 	BrDatePickerOptions,
-} from './components/date-picker'
+} from './components/date-picker.ts'
 
-export { BrDateInput } from './components/date-input'
+export { BrDateInput } from './components/date-input.ts'
 export type {
 	BrDateInputDefaultOptions,
 	BrDateInputOptions,
 	BrDateInputParts,
-} from './components/date-input'
+} from './components/date-input.ts'
 
-export { BrTimePicker } from './components/time-picker'
+export { BrTimePicker } from './components/time-picker.ts'
 export type {
 	BrTimePickerDefaultOptions,
 	BrTimePickerOpenOptions,
 	BrTimePickerOptions,
 	BrTimePickerParts,
-} from './components/time-picker'
+} from './components/time-picker.ts'
 
-export { BrTimeInput } from './components/time-input'
+export { BrTimeInput } from './components/time-input.ts'
 export type {
 	BrTimeInputDefaultOptions,
 	BrTimeInputOptions,
 	BrTimeInputParts,
-} from './components/time-input'
+} from './components/time-input.ts'
 
 // Overlays & menus
-export { BrPopover } from './components/popover'
+export { BrPopover } from './components/popover.ts'
 export type {
 	BrPopoverAnchor,
 	BrPopoverDefaultOptions,
@@ -335,9 +337,9 @@ export type {
 	BrPopoverPosition,
 	BrPopoverShowOptions,
 	BrPopoverToggleOptions,
-} from './components/popover'
+} from './components/popover.ts'
 
-export { BrTooltip } from './components/tooltip'
+export { BrTooltip } from './components/tooltip.ts'
 export type {
 	BrTooltipAriaMode,
 	BrTooltipContent,
@@ -347,7 +349,7 @@ export type {
 	BrTooltipPosition,
 	BrTooltipShowOptions,
 	BrTooltipTarget,
-} from './components/tooltip'
+} from './components/tooltip.ts'
 
 export {
 	BrMenu,
@@ -357,7 +359,7 @@ export {
 	BrMenuItemHeader,
 	BrMenuItemRadio,
 	BrSubMenu,
-} from './components/menu'
+} from './components/menu.ts'
 export type {
 	BrMenuDefaultOptions,
 	BrMenuItemCheckBoxDefaultOptions,
@@ -380,42 +382,42 @@ export type {
 	BrSubMenuDefaultOptions,
 	BrSubMenuOptions,
 	BrSubMenuParts,
-} from './components/menu'
+} from './components/menu.ts'
 
-export { BrDialog } from './components/dialog'
+export { BrDialog } from './components/dialog.ts'
 export type {
 	BrDialogDefaultOptions,
 	BrDialogOpenOptions,
 	BrDialogOptions,
 	BrDialogParts,
-} from './components/dialog'
+} from './components/dialog.ts'
 
-export { BrDrawer } from './components/drawer'
+export { BrDrawer } from './components/drawer.ts'
 export type {
 	BrDrawerDefaultOptions,
 	BrDrawerOpenOptions,
 	BrDrawerOptions,
 	BrDrawerParts,
 	BrDrawerSide,
-} from './components/drawer'
+} from './components/drawer.ts'
 
 // Feedback
-export { BrCircularProgressIndicator } from './components/circular-progress-indicator'
+export { BrCircularProgressIndicator } from './components/circular-progress-indicator.ts'
 export type {
 	BrCircularProgressIndicatorDefaultOptions,
 	BrCircularProgressIndicatorOptions,
 	BrCircularProgressIndicatorSize,
-} from './components/circular-progress-indicator'
+} from './components/circular-progress-indicator.ts'
 
-export { BrLinearProgressIndicator } from './components/linear-progress-indicator'
+export { BrLinearProgressIndicator } from './components/linear-progress-indicator.ts'
 export type {
 	BrLinearProgressIndicatorDefaultOptions,
 	BrLinearProgressIndicatorOptions,
 	BrLinearProgressIndicatorSize,
-} from './components/linear-progress-indicator'
+} from './components/linear-progress-indicator.ts'
 
 // Media
-export { BrImage } from './components/image'
+export { BrImage } from './components/image.ts'
 export type {
 	BrImageCrossOrigin,
 	BrImageDecoding,
@@ -427,9 +429,9 @@ export type {
 	BrImageParts,
 	BrImageSource,
 	BrImageState,
-} from './components/image'
+} from './components/image.ts'
 
-export { BrVideo } from './components/video'
+export { BrVideo } from './components/video.ts'
 export type {
 	BrVideoControlsMode,
 	BrVideoCrossOrigin,
@@ -441,7 +443,7 @@ export type {
 	BrVideoSource,
 	BrVideoState,
 	BrVideoTrack,
-} from './components/video'
+} from './components/video.ts'
 
 // Routing
 export {
@@ -463,7 +465,7 @@ export {
 	parseUrl,
 	resolveUrl,
 	Router,
-} from './router/index'
+} from './router/index.ts'
 export type {
 	BrViewChildren,
 	BrViewCondition,
@@ -489,4 +491,4 @@ export type {
 	RouterOptions,
 	ScrollOption,
 	SearchParamsOptions,
-} from './router/index'
+} from './router/index.ts'

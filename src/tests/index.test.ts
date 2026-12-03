@@ -79,6 +79,7 @@ import {
 	createDefaultScope,
 	createMediaQuery,
 	createMemoryHistory,
+	injectStyle,
 	isValidEnumValue,
 	parseColor,
 	parseIsoDate,
@@ -88,6 +89,7 @@ import {
 describe("src/index barrel entrypoint", () => {
 	it("re-exports reactivity, utilities, tokens, icons, components, and router APIs", () => {
 		expect(State).toBeTypeOf("function")
+		expect(injectStyle).toBeTypeOf("function")
 		expect(isValidEnumValue).toBeTypeOf("function")
 
 		expect(Borders.Surface).toBe("var(--g-border-surface)")

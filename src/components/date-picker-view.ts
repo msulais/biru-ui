@@ -1,14 +1,15 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import type { DateParts, DateRange } from "./_datetime"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { ChevronLeft, ChevronRight, Close, Today } from "../enums/icons.enum"
-import { BrButton } from "./button"
-import { withoutDefaults } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { BrIcon } from "./icon"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { DateParts, DateRange } from "./_datetime.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { ChevronLeft, ChevronRight, Close, Today } from "../enums/icons.enum.ts"
+import { BrButton } from "./button.ts"
+import { withoutDefaults } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { BrIcon } from "./icon.ts"
 import {
 	addDays,
 	addMonths,
@@ -21,8 +22,8 @@ import {
 	getWeekdayLabels,
 	parseIsoDate,
 	todayIsoDate,
-} from "./_datetime"
-import './date-picker-view.scss'
+} from "./_datetime.ts"
+import './date-picker-view.css.ts'
 
 export type { DateParts, DateRange }
 
@@ -82,7 +83,7 @@ export type BrDatePickerViewDefaultOptions = Pick<
 	| 'disabled'
 >
 
-const _datePickerViewDefault = createDefaultScope<BrDatePickerViewDefaultOptions>(
+const _datePickerViewDefault: BrDefaultScope<BrDatePickerViewDefaultOptions> = createDefaultScope(
 	'br:date-picker-view:default'
 )
 

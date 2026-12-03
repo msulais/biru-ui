@@ -113,6 +113,12 @@ bun install
 # Start the Vite dev server (interactive docs & showcase)
 bun run dev
 
+# Compile SCSS sources into TypeScript style modules (*.css.ts)
+bun run build:styles
+
+# Verify generated *.css.ts modules match their SCSS sources
+bun run check:styles
+
 # Type-check without emitting files
 bun run typecheck
 

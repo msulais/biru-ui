@@ -1,9 +1,10 @@
-import type { BrElementOptions } from "./element"
-import { isValidEnumValue } from "../utils/enums"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import './heading.scss'
-import type { OptionalComponentChildren } from "./_utils"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import './heading.css.ts'
+import type { OptionalComponentChildren } from "./_utils.ts"
 
 type _Level = (typeof BrHeading.Level)[keyof typeof BrHeading.Level]
 
@@ -21,7 +22,9 @@ export type BrHeadingOptions = BrElementOptions<BrHeadingTag> & {
 /** Scoped default options inherited by descendant `BrHeading` instances via `BrHeading.Default`. */
 export type BrHeadingDefaultOptions = Pick<BrHeadingOptions, 'style' | 'level'>
 
-const _headingDefault = createDefaultScope<BrHeadingDefaultOptions>('br:heading:default')
+const _headingDefault: BrDefaultScope<BrHeadingDefaultOptions> = createDefaultScope(
+	'br:heading:default'
+)
 
 /**
  * Reactive `<h1>`–`<h6>` heading component supporting static or reactive child

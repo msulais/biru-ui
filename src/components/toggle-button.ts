@@ -1,12 +1,13 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import type { OptionalComponentChildren } from "./_utils"
-import { State } from "../utils/state"
-import { BrButton } from "./button"
-import { BrComponent } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { manageChildren } from "./_utils"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { OptionalComponentChildren } from "./_utils.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { BrButton } from "./button.ts"
+import { BrComponent } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { manageChildren } from "./_utils.ts"
 
 /** Visual style variant preset for `BrToggleButton`. */
 export type BrToggleButtonVariant = (typeof BrToggleButton.Variant)[keyof typeof BrToggleButton.Variant]
@@ -53,7 +54,7 @@ export type BrToggleButtonDefaultOptions = Pick<
 	| 'ariaInvalid'
 >
 
-const _toggleButtonDefault = createDefaultScope<BrToggleButtonDefaultOptions>(
+const _toggleButtonDefault: BrDefaultScope<BrToggleButtonDefaultOptions> = createDefaultScope(
 	'br:toggle-button:default'
 )
 

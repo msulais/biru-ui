@@ -1,9 +1,9 @@
-import type { StateData } from "../utils/state"
-import type { BrFragmentOptions } from "./fragment"
-import { State } from "../utils/state"
-import { currentDefaultsMap, withDefaultsMap } from "./component"
-import { BrFragment } from "./fragment"
-import type { ComponentChildren } from "./_utils"
+import type { StateData } from "../utils/state.ts"
+import type { BrFragmentOptions } from "./fragment.ts"
+import { State } from "../utils/state.ts"
+import { currentDefaultsMap, withDefaultsMap } from "./component.ts"
+import { BrFragment } from "./fragment.ts"
+import type { ComponentChildren } from "./_utils.ts"
 
 /** Removes JavaScript falsy types from `T`. */
 export type Truthy<T> = Exclude<T, false | 0 | '' | null | undefined>

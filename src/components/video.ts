@@ -1,8 +1,9 @@
-import type { OptionalStateData } from "../utils/state"
-import type { OptionalComponentChildren } from "./_utils"
-import type { BrElementOptions } from "./element"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { OptionalComponentChildren } from "./_utils.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
 import {
 	ClosedCaption,
 	ClosedCaptionFilled,
@@ -22,14 +23,14 @@ import {
 	VolumeDownFilled,
 	VolumeOffFilled,
 	VolumeUpFilled,
-} from "../enums/icons.enum"
-import { withoutDefaults, type BrComponent } from "./component"
-import { BrButton } from "./button"
-import { BrCircularProgressIndicator } from "./circular-progress-indicator"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { BrIcon } from "./icon"
-import { BrLinearProgressIndicator } from "./linear-progress-indicator"
+} from "../enums/icons.enum.ts"
+import { withoutDefaults, type BrComponent } from "./component.ts"
+import { BrButton } from "./button.ts"
+import { BrCircularProgressIndicator } from "./circular-progress-indicator.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { BrIcon } from "./icon.ts"
+import { BrLinearProgressIndicator } from "./linear-progress-indicator.ts"
 import {
 	BrMenu,
 	BrMenuItem,
@@ -38,12 +39,12 @@ import {
 	BrMenuItemHeader,
 	BrMenuItemRadio,
 	BrSubMenu,
-} from "./menu"
-import { BrPopover } from "./popover"
-import { BrSlider } from "./slider"
-import { BrTooltip, type BrTooltipContent } from "./tooltip"
-import { manageChildren, renderChildren } from "./_utils"
-import './video.scss'
+} from "./menu.ts"
+import { BrPopover } from "./popover.ts"
+import { BrSlider } from "./slider.ts"
+import { BrTooltip, type BrTooltipContent } from "./tooltip.ts"
+import { manageChildren, renderChildren } from "./_utils.ts"
+import './video.css.ts'
 
 /** Media `<source>` descriptor accepted by `BrVideoOptions.sources`. */
 export type BrVideoSource = {
@@ -142,7 +143,7 @@ export type BrVideoDefaultOptions = Pick<
 	| 'allowDownload'
 >
 
-const _videoDefault = createDefaultScope<BrVideoDefaultOptions>('br:video:default')
+const _videoDefault: BrDefaultScope<BrVideoDefaultOptions> = createDefaultScope('br:video:default')
 
 const DEFAULT_AUTO_HIDE_DELAY = 2500
 const DEFAULT_SEEK_STEP = 5

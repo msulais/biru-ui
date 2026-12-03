@@ -1,12 +1,12 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrComponent } from "./component"
-import type { BrElementOptions } from "./element"
-import type { ComponentChild, ReadableState } from "./_utils"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { currentDefaultsMap, withDefaultsMap } from "./component"
-import { BrElement } from "./element"
-import { mountChildSlot, renderChildren } from "./_utils"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrComponent } from "./component.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { ComponentChild, ReadableState } from "./_utils.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { currentDefaultsMap, withDefaultsMap } from "./component.ts"
+import { BrElement } from "./element.ts"
+import { mountChildSlot, renderChildren } from "./_utils.ts"
 
 /** Visual container variants shared by `BrInput` and `BrMultiLineInput`. */
 export const InputVariant = {

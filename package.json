@@ -28,10 +28,12 @@
     "name": "Muhammad Sulais"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/build-styles.mjs && vite",
     "test": "vitest run --disable-console-intercept && bunx --bun playwright test",
     "typecheck": "tsc --noEmit",
-    "build": "tsc && vite build",
+    "build:styles": "node scripts/build-styles.mjs",
+    "check:styles": "node scripts/build-styles.mjs --check",
+    "build": "node scripts/build-styles.mjs && tsc && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {

@@ -1,21 +1,22 @@
-import type { OptionalStateData } from "../utils/state"
-import type { DefaultsMap, StyleOption } from "./component"
-import type { BrElementOptions } from "./element"
-import type { BrFragmentOptions } from "./fragment"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { DefaultsMap, StyleOption } from "./component.ts"
+import type { BrDefaultScope } from "./default.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrFragmentOptions } from "./fragment.ts"
 import type {
 	BrPopoverAnchor,
 	BrPopoverOpenOptions,
 	BrPopoverPoint,
 	BrPopoverPosition,
-} from "./popover"
+} from "./popover.ts"
 import type {
 	ComponentChild,
 	ComponentChildValue,
 	OptionalComponentChildren,
 	ReadableState,
-} from "./_utils"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
+} from "./_utils.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
 import {
 	BrComponent,
 	currentDefaultsMap,
@@ -23,11 +24,11 @@ import {
 	setComponentDefaultsTransformer,
 	withDefaultsMap,
 	withoutDefaults,
-} from "./component"
-import { createDefaultScope } from "./default"
-import { BrFragment } from "./fragment"
-import { BrPopover } from "./popover"
-import './tooltip.scss'
+} from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrFragment } from "./fragment.ts"
+import { BrPopover } from "./popover.ts"
+import './tooltip.css.ts'
 
 /** Placement preset accepted by `BrTooltip` (`BrPopover.Position`). */
 export type BrTooltipPosition = BrPopoverPosition
@@ -109,7 +110,9 @@ type _LinkedAria = {
 	id  : string
 }
 
-const _tooltipDefault = createDefaultScope<BrTooltipDefaultOptions>('br:tooltip:default')
+const _tooltipDefault: BrDefaultScope<BrTooltipDefaultOptions> = createDefaultScope(
+	'br:tooltip:default'
+)
 
 const DEFAULT_OPEN_DELAY_MS = 450
 const DEFAULT_CLOSE_DELAY_MS = 0

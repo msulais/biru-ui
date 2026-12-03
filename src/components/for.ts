@@ -1,15 +1,15 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrFragmentOptions } from "./fragment"
-import type { ComponentChild, ComponentChildren, SlotGroup } from "./_utils"
-import { State } from "../utils/state"
-import { BrComponent, currentDefaultsMap, withDefaultsMap } from "./component"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrFragmentOptions } from "./fragment.ts"
+import type { ComponentChild, ComponentChildren, SlotGroup } from "./_utils.ts"
+import { State } from "../utils/state.ts"
+import { BrComponent, currentDefaultsMap, withDefaultsMap } from "./component.ts"
 import {
 	clearRange,
 	collectSlotNodes,
 	mountSlotGroup,
 	syncRange,
 	unmountSlotGroup,
-} from "./_utils"
+} from "./_utils.ts"
 
 /** Static or reactive list input accepted by `BrFor`. */
 export type BrForEach<T> = OptionalStateData<T[]> | OptionalStateData<readonly T[]>

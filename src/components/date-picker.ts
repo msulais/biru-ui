@@ -1,18 +1,19 @@
-import type { OptionalStateData } from "../utils/state"
-import type { DateRange } from "./_datetime"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { DateRange } from "./_datetime.ts"
 import type {
 	BrDatePickerCalendarView,
 	BrDatePickerSelectionMode,
 	BrDatePickerViewOptions,
 	BrDatePickerViewParts,
-} from "./date-picker-view"
-import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover"
-import { State } from "../utils/state"
-import { withoutDefaults } from "./component"
-import { createDefaultScope } from "./default"
-import { BrDatePickerView } from "./date-picker-view"
-import { BrPopover } from "./popover"
-import './date-picker.scss'
+} from "./date-picker-view.ts"
+import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { withoutDefaults } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrDatePickerView } from "./date-picker-view.ts"
+import { BrPopover } from "./popover.ts"
+import './date-picker.css.ts'
 
 /** Options for `BrDatePicker.open()`, specifying lazy mount container and placement overrides. */
 export type BrDatePickerOpenOptions = BrPopoverOpenOptions
@@ -52,7 +53,7 @@ export type BrDatePickerDefaultOptions = Pick<
 >
 
 const DEFAULT_GAP = 4
-const _datePickerDefault = createDefaultScope<BrDatePickerDefaultOptions>(
+const _datePickerDefault: BrDefaultScope<BrDatePickerDefaultOptions> = createDefaultScope(
 	'br:date-picker:default'
 )
 

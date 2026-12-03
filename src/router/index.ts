@@ -3,7 +3,7 @@ export type {
 	HistoryAction,
 	HistoryListener,
 	RouterLocation,
-} from "./history"
+} from "./history.ts"
 export {
 	createBrowserHistory,
 	createHashHistory,
@@ -14,9 +14,9 @@ export {
 	normalizePathname,
 	parseUrl,
 	resolveUrl,
-} from "./history"
+} from "./history.ts"
 
-export { createMediaQuery } from "./media"
+export { createMediaQuery } from "./media.ts"
 
 export type {
 	ParamValidator,
@@ -26,13 +26,13 @@ export type {
 	BrViewConditionObject,
 	BrViewMatch,
 	CompiledCondition,
-} from "./matcher"
+} from "./matcher.ts"
 export {
 	compileCondition,
 	compilePathPattern,
 	compileQueryExpression,
 	matchQueryExpression,
-} from "./matcher"
+} from "./matcher.ts"
 
 export type {
 	NavigateOptions,
@@ -41,22 +41,22 @@ export type {
 	RouterOptions,
 	ScrollOption,
 	SearchParamsOptions,
-} from "./router"
-export { Router } from "./router"
+} from "./router.ts"
+export { Router } from "./router.ts"
 
 export type {
 	RouterLinkOptions,
 	RouterLinkBinding,
-} from "./link"
-export { bindRouterLink } from "./link"
+} from "./link.ts"
+export { bindRouterLink } from "./link.ts"
 
 export type {
 	BrViewChildren,
 	BrViewContext,
 	BrViewFallback,
 	BrViewOptions,
-} from "../components/view"
-export { BrView } from "../components/view"
+} from "../components/view.ts"
+export { BrView } from "../components/view.ts"
 
-export type { BrViewsOptions } from "../components/views"
-export { BrViews } from "../components/views"
+export type { BrViewsOptions } from "../components/views.ts"
+export { BrViews } from "../components/views.ts"

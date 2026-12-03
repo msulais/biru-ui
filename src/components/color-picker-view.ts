@@ -1,19 +1,20 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrDefaultScope } from "./default.ts"
+import type { BrElementOptions } from "./element.ts"
 import type {
 	HslColor,
 	HsvColor,
 	RgbColor,
-} from "./_color"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { Check, Colorize, ContentCopy, SwapVert } from "../enums/icons.enum"
-import { BrButton } from "./button"
-import { withoutDefaults } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { BrIcon } from "./icon"
-import { BrInput } from "./input"
+} from "./_color.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { Check, Colorize, ContentCopy, SwapVert } from "../enums/icons.enum.ts"
+import { BrButton } from "./button.ts"
+import { withoutDefaults } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { BrIcon } from "./icon.ts"
+import { BrInput } from "./input.ts"
 import {
 	ColorFormat,
 	formatColor,
@@ -26,8 +27,8 @@ import {
 	rgbToHex,
 	rgbToHsl,
 	rgbToHsv,
-} from "./_color"
-import './color-picker-view.scss'
+} from "./_color.ts"
+import './color-picker-view.css.ts'
 
 export {
 	ColorFormat,
@@ -98,7 +99,7 @@ const FORMAT_ORDER: readonly ColorFormat[] = [
 	ColorFormat.Hsl,
 ]
 
-const _colorPickerViewDefault = createDefaultScope<BrColorPickerViewDefaultOptions>(
+const _colorPickerViewDefault: BrDefaultScope<BrColorPickerViewDefaultOptions> = createDefaultScope(
 	'br:color-picker-view:default'
 )
 

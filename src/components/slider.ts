@@ -1,12 +1,13 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import type { InputEventMap } from "./_input"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { bindInputEvents } from "./_input"
-import './slider.scss'
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { InputEventMap } from "./_input.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { bindInputEvents } from "./_input.ts"
+import './slider.css.ts'
 
 export type { InputEventMap }
 
@@ -77,7 +78,9 @@ export type BrSliderDefaultOptions = Pick<
 
 const _MAX_TICKS = 100
 
-const _sliderDefault = createDefaultScope<BrSliderDefaultOptions>('br:slider:default')
+const _sliderDefault: BrDefaultScope<BrSliderDefaultOptions> = createDefaultScope(
+	'br:slider:default'
+)
 
 type _Readable<T> = { readonly value: T }
 

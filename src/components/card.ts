@@ -1,11 +1,12 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import type { OptionalComponentChildren } from "./_utils"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import './card.scss'
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { OptionalComponentChildren } from "./_utils.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import './card.css.ts'
 
 /** Visual style variant preset for `BrCard`. */
 export type BrCardVariant = (typeof BrCard.Variant)[keyof typeof BrCard.Variant]
@@ -29,7 +30,7 @@ export type BrCardDefaultOptions = Pick<
 	'style' | 'variant' | 'interactive' | 'role'
 >
 
-const _cardDefault = createDefaultScope<BrCardDefaultOptions>('br:card:default')
+const _cardDefault: BrDefaultScope<BrCardDefaultOptions> = createDefaultScope('br:card:default')
 
 const _INTERACTIVE_TAGS = new Set([
 	'BUTTON',

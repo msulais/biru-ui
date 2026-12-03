@@ -1,15 +1,16 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import type { TimeParts, TimePeriod } from "./_datetime"
-import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover"
-import { State } from "../utils/state"
-import { ArrowKeyboardDown, ArrowKeyboardUp, Check, Close } from "../enums/icons.enum"
-import { BrButton } from "./button"
-import { withoutDefaults } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { BrIcon } from "./icon"
-import { BrPopover } from "./popover"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { TimeParts, TimePeriod } from "./_datetime.ts"
+import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { ArrowKeyboardDown, ArrowKeyboardUp, Check, Close } from "../enums/icons.enum.ts"
+import { BrButton } from "./button.ts"
+import { withoutDefaults } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { BrIcon } from "./icon.ts"
+import { BrPopover } from "./popover.ts"
 import {
 	TimeHourCycle,
 	clampTime,
@@ -19,8 +20,8 @@ import {
 	parseIsoTime,
 	to12Hour,
 	to24Hour,
-} from "./_datetime"
-import './time-picker.scss'
+} from "./_datetime.ts"
+import './time-picker.css.ts'
 
 export type { TimeHourCycle, TimeParts, TimePeriod }
 
@@ -107,7 +108,7 @@ type _ColumnHandle = {
 const DEFAULT_GAP = 4
 const DEFAULT_ITEM_HEIGHT = 32
 const WHEEL_COPIES = 3
-const _timePickerDefault = createDefaultScope<BrTimePickerDefaultOptions>(
+const _timePickerDefault: BrDefaultScope<BrTimePickerDefaultOptions> = createDefaultScope(
 	'br:time-picker:default'
 )
 

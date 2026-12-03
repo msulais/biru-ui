@@ -1,4 +1,4 @@
-import { State } from "../utils/state"
+import { State } from "../utils/state.ts"
 
 function _readMatches(query: string): boolean {
 	if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {

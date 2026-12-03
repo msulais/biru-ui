@@ -2,18 +2,18 @@ import type {
 	RouterHistory,
 	HistoryAction,
 	RouterLocation,
-} from "./history"
-import type { BrViewCondition } from "./matcher"
-import { State } from "../utils/state"
+} from "./history.ts"
+import type { BrViewCondition } from "./matcher.ts"
+import { State } from "../utils/state.ts"
 import {
 	createBrowserHistory,
 	createHashHistory,
 	createMemoryHistory,
 	formatUrl,
 	resolveUrl,
-} from "./history"
-import { compileCondition } from "./matcher"
-import { createMediaQuery } from "./media"
+} from "./history.ts"
+import { compileCondition } from "./matcher.ts"
+import { createMediaQuery } from "./media.ts"
 
 /** Supported history modes for `Router`. */
 export type RouterMode = (typeof Router.Mode)[keyof typeof Router.Mode]

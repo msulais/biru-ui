@@ -1,12 +1,13 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { BrComponent } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { afterAnimations, type OptionalComponentChildren } from "./_utils"
-import './popover.scss'
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { BrComponent } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { afterAnimations, type OptionalComponentChildren } from "./_utils.ts"
+import './popover.css.ts'
 
 type _Mode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
 type _Role = (typeof BrPopover.Role)[keyof typeof BrPopover.Role] | (string & {})
@@ -93,7 +94,9 @@ export type BrPopoverDefaultOptions = Pick<
 	'style' | 'mode' | 'role' | 'position' | 'gap' | 'padding' | 'margin'
 >
 
-const _popoverDefault = createDefaultScope<BrPopoverDefaultOptions>('br:popover:default')
+const _popoverDefault: BrDefaultScope<BrPopoverDefaultOptions> = createDefaultScope(
+	'br:popover:default'
+)
 
 const DEFAULT_POPOVER_GAP = 8
 const DEFAULT_POPOVER_PADDING = 0

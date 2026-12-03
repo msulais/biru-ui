@@ -1,15 +1,16 @@
-import type { RgbColor } from "./_color"
+import type { RgbColor } from "./_color.ts"
 import type {
 	BrColorPickerViewOptions,
 	BrColorPickerViewParts,
-} from "./color-picker-view"
-import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover"
-import { State } from "../utils/state"
-import { withoutDefaults } from "./component"
-import { createDefaultScope } from "./default"
-import { BrColorPickerView, ColorFormat } from "./color-picker-view"
-import { BrPopover } from "./popover"
-import './color-picker.scss'
+} from "./color-picker-view.ts"
+import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { withoutDefaults } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrColorPickerView, ColorFormat } from "./color-picker-view.ts"
+import { BrPopover } from "./popover.ts"
+import './color-picker.css.ts'
 
 /** Options for `BrColorPicker.open()`, specifying lazy mount container and placement overrides. */
 export type BrColorPickerOpenOptions = BrPopoverOpenOptions
@@ -45,7 +46,7 @@ export type BrColorPickerDefaultOptions = Pick<
 >
 
 const DEFAULT_GAP = 4
-const _colorPickerDefault = createDefaultScope<BrColorPickerDefaultOptions>(
+const _colorPickerDefault: BrDefaultScope<BrColorPickerDefaultOptions> = createDefaultScope(
 	'br:color-picker:default'
 )
 

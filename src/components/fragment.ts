@@ -1,6 +1,6 @@
-import type { ComponentArgs } from "./component"
-import { BrComponent } from "./component"
-import { clearRange, manageChildren, syncRange, type OptionalComponentChildren } from "./_utils"
+import type { ComponentArgs } from "./component.ts"
+import { BrComponent } from "./component.ts"
+import { clearRange, manageChildren, syncRange, type OptionalComponentChildren } from "./_utils.ts"
 
 /** Configuration options for `BrFragment`. */
 export type BrFragmentOptions =

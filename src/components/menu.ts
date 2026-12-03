@@ -1,24 +1,25 @@
-import type { OptionalStateData, StateData } from "../utils/state"
-import type { BrComponent, DefaultsMap } from "./component"
-import type { BrElementOptions } from "./element"
-import type { InputSlot } from "./_input"
+import type { OptionalStateData, StateData } from "../utils/state.ts"
+import type { BrComponent, DefaultsMap } from "./component.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { InputSlot } from "./_input.ts"
 import type {
 	BrPopoverOpenOptions,
 	BrPopoverOptions,
 	BrPopoverPosition,
-} from "./popover"
-import type { OptionalComponentChildren } from "./_utils"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { Check, ChevronRight } from "../enums/icons.enum"
-import { currentDefaultsMap, withDefaultsMap, withoutDefaults } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { BrIcon } from "./icon"
-import { BrPopover } from "./popover"
-import { manageSlot } from "./_input"
-import { manageChildren, renderChildren } from "./_utils"
-import './menu.scss'
+} from "./popover.ts"
+import type { OptionalComponentChildren } from "./_utils.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { Check, ChevronRight } from "../enums/icons.enum.ts"
+import { currentDefaultsMap, withDefaultsMap, withoutDefaults } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { BrIcon } from "./icon.ts"
+import { BrPopover } from "./popover.ts"
+import { manageSlot } from "./_input.ts"
+import { manageChildren, renderChildren } from "./_utils.ts"
+import './menu.css.ts'
 
 /** Size preset for `BrMenu`. */
 export type BrMenuSize = (typeof BrMenu.Size)[keyof typeof BrMenu.Size]
@@ -161,23 +162,23 @@ export type BrMenuItemHeaderOptions = BrElementOptions<'div'>
 /** Scoped default options inherited via `BrMenuItemHeader.Default`. */
 export type BrMenuItemHeaderDefaultOptions = Pick<BrMenuItemHeaderOptions, 'style'>
 
-const _menuDefault = createDefaultScope<BrMenuDefaultOptions>('br:menu:default')
-const _menuItemDefault = createDefaultScope<BrMenuItemDefaultOptions>(
+const _menuDefault: BrDefaultScope<BrMenuDefaultOptions> = createDefaultScope('br:menu:default')
+const _menuItemDefault: BrDefaultScope<BrMenuItemDefaultOptions> = createDefaultScope(
 	'br:menu-item:default'
 )
-const _menuItemCheckBoxDefault = createDefaultScope<BrMenuItemCheckBoxDefaultOptions>(
+const _menuItemCheckBoxDefault: BrDefaultScope<BrMenuItemCheckBoxDefaultOptions> = createDefaultScope(
 	'br:menu-item-checkbox:default'
 )
-const _menuItemRadioDefault = createDefaultScope<BrMenuItemRadioDefaultOptions>(
+const _menuItemRadioDefault: BrDefaultScope<BrMenuItemRadioDefaultOptions> = createDefaultScope(
 	'br:menu-item-radio:default'
 )
-const _subMenuDefault = createDefaultScope<BrSubMenuDefaultOptions>(
+const _subMenuDefault: BrDefaultScope<BrSubMenuDefaultOptions> = createDefaultScope(
 	'br:submenu:default'
 )
-const _menuDividerDefault = createDefaultScope<BrMenuItemDividerDefaultOptions>(
+const _menuDividerDefault: BrDefaultScope<BrMenuItemDividerDefaultOptions> = createDefaultScope(
 	'br:menu-divider:default'
 )
-const _menuHeaderDefault = createDefaultScope<BrMenuItemHeaderDefaultOptions>(
+const _menuHeaderDefault: BrDefaultScope<BrMenuItemHeaderDefaultOptions> = createDefaultScope(
 	'br:menu-header:default'
 )
 

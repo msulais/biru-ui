@@ -1,12 +1,13 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { BrComponent } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
-import './switch.scss'
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { BrComponent } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils.ts"
+import './switch.css.ts'
 
 /** Size preset for `BrSwitch`. */
 export type BrSwitchSize = (typeof BrSwitch.Size)[keyof typeof BrSwitch.Size]
@@ -44,7 +45,9 @@ export type BrSwitchDefaultOptions = Pick<
 	'style' | 'size' | 'name' | 'disabled' | 'required' | 'ariaDescribedBy' | 'ariaInvalid'
 >
 
-const _switchDefault = createDefaultScope<BrSwitchDefaultOptions>('br:switch:default')
+const _switchDefault: BrDefaultScope<BrSwitchDefaultOptions> = createDefaultScope(
+	'br:switch:default'
+)
 
 /**
  * Reactive toggle switch `<label>` component wrapping `<input type="checkbox" role="switch">`

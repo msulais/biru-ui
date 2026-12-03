@@ -1,20 +1,21 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrComponent } from "./component"
-import type { BrElementOptions } from "./element"
-import type { InputSlot } from "./_input"
-import type { DateParts, DateSegmentKind } from "./_datetime"
-import type { BrPopoverPosition } from "./popover"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { CalendarMonth } from "../enums/icons.enum"
-import { BrButton } from "./button"
-import { withoutDefaults } from "./component"
-import { createDefaultScope } from "./default"
-import { BrDatePicker } from "./date-picker"
-import { BrElement } from "./element"
-import { BrIcon } from "./icon"
-import { InputSize, InputVariant, manageSlot } from "./_input"
-import { renderChildren } from "./_utils"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrComponent } from "./component.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { InputSlot } from "./_input.ts"
+import type { DateParts, DateSegmentKind } from "./_datetime.ts"
+import type { BrPopoverPosition } from "./popover.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { CalendarMonth } from "../enums/icons.enum.ts"
+import { BrButton } from "./button.ts"
+import { withoutDefaults } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrDatePicker } from "./date-picker.ts"
+import { BrElement } from "./element.ts"
+import { BrIcon } from "./icon.ts"
+import { InputSize, InputVariant, manageSlot } from "./_input.ts"
+import { renderChildren } from "./_utils.ts"
 import {
 	compareIsoDate,
 	daysInMonth,
@@ -22,8 +23,8 @@ import {
 	getMonthLabels,
 	parseIsoDate,
 	todayIsoDate,
-} from "./_datetime"
-import './date-input.scss'
+} from "./_datetime.ts"
+import './date-input.css.ts'
 
 export type { InputSize, InputSlot, InputVariant }
 
@@ -93,7 +94,9 @@ type _SegmentState = {
 	day  ?: number
 }
 
-const _dateInputDefault = createDefaultScope<BrDateInputDefaultOptions>('br:date-input:default')
+const _dateInputDefault: BrDefaultScope<BrDateInputDefaultOptions> = createDefaultScope(
+	'br:date-input:default'
+)
 
 type _Readable<T> = { readonly value: T }
 

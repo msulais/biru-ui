@@ -1,13 +1,13 @@
-import type { DefaultsMap, StyleOption } from "./component"
-import type { BrFragmentOptions } from "./fragment"
-import type { OptionalComponentChildren } from "./_utils"
+import type { DefaultsMap, StyleOption } from "./component.ts"
+import type { BrFragmentOptions } from "./fragment.ts"
+import type { OptionalComponentChildren } from "./_utils.ts"
 import {
 	currentDefaultsMap,
 	mergeDefaultOptions,
 	setComponentDefaultsTransformer,
 	withDefaultsMap,
-} from "./component"
-import { BrFragment } from "./fragment"
+} from "./component.ts"
+import { BrFragment } from "./fragment.ts"
 
 /** Static or reactive child component list accepted by `.Default` providers. */
 export type BrDefaultChildren = OptionalComponentChildren

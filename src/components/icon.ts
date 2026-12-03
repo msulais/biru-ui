@@ -1,9 +1,10 @@
-import type { StateData } from "../utils/state"
-import type { ComponentArgs } from "./component"
-import { State } from "../utils/state"
-import { BrComponent } from "./component"
-import { createDefaultScope } from "./default"
-import './icon.scss'
+import type { StateData } from "../utils/state.ts"
+import type { ComponentArgs } from "./component.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { BrComponent } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import './icon.css.ts'
 
 /** Configuration options for `BrIcon`. */
 export type BrIconOptions = ComponentArgs<SVGSVGElement>
@@ -11,7 +12,7 @@ export type BrIconOptions = ComponentArgs<SVGSVGElement>
 /** Scoped default options inherited by descendant `BrIcon` instances via `BrIcon.Default`. */
 export type BrIconDefaultOptions = Pick<BrIconOptions, 'style'>
 
-const _iconDefault = createDefaultScope<BrIconDefaultOptions>('br:icon:default')
+const _iconDefault: BrDefaultScope<BrIconDefaultOptions> = createDefaultScope('br:icon:default')
 
 /**
  * Reactive 20x20 `<svg>` icon component rendering a `<path>` from

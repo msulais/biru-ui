@@ -1,12 +1,13 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { BrComponent } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { afterAnimations, manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils"
-import './drawer.scss'
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { BrComponent } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { afterAnimations, manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils.ts"
+import './drawer.css.ts'
 
 type _Role = (typeof BrDrawer.Role)[keyof typeof BrDrawer.Role]
 
@@ -49,7 +50,9 @@ export type BrDrawerDefaultOptions = Pick<
 	'style' | 'side' | 'dismissible' | 'role'
 >
 
-const _drawerDefault = createDefaultScope<BrDrawerDefaultOptions>('br:drawer:default')
+const _drawerDefault: BrDefaultScope<BrDrawerDefaultOptions> = createDefaultScope(
+	'br:drawer:default'
+)
 
 function _isPointInsideRect(ev: MouseEvent, rect: DOMRect): boolean {
 	return (

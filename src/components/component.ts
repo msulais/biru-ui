@@ -1,4 +1,4 @@
-import { State, type OptionalStateData } from "../utils/state"
+import { State, type OptionalStateData } from "../utils/state.ts"
 
 type _CSSProperty = string
 type _CSSValue = string

@@ -1,9 +1,10 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrComponent } from "./component"
-import type { BrElementOptions } from "./element"
-import type { OptionalComponentChildren, ReadableState } from "./_utils"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrComponent } from "./component.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { OptionalComponentChildren, ReadableState } from "./_utils.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
 import {
 	BrokenImage,
 	Close,
@@ -11,16 +12,16 @@ import {
 	RestartAlt,
 	ZoomIn,
 	ZoomOut,
-} from "../enums/icons.enum"
-import { withoutDefaults } from "./component"
-import { BrButton } from "./button"
-import { BrCircularProgressIndicator } from "./circular-progress-indicator"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { BrIcon } from "./icon"
-import { BrTooltip, type BrTooltipContent } from "./tooltip"
-import { afterAnimations, manageChildren, renderChildren } from "./_utils"
-import './image.scss'
+} from "../enums/icons.enum.ts"
+import { withoutDefaults } from "./component.ts"
+import { BrButton } from "./button.ts"
+import { BrCircularProgressIndicator } from "./circular-progress-indicator.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { BrIcon } from "./icon.ts"
+import { BrTooltip, type BrTooltipContent } from "./tooltip.ts"
+import { afterAnimations, manageChildren, renderChildren } from "./_utils.ts"
+import './image.css.ts'
 
 /** Responsive `<source>` descriptor accepted by `BrImageOptions.sources`. */
 export type BrImageSource = {
@@ -125,7 +126,7 @@ export type BrImageDefaultOptions = Pick<
 	| 'draggable'
 >
 
-const _imageDefault = createDefaultScope<BrImageDefaultOptions>('br:image:default')
+const _imageDefault: BrDefaultScope<BrImageDefaultOptions> = createDefaultScope('br:image:default')
 
 const DEFAULT_MIN_ZOOM = 1
 const DEFAULT_MAX_ZOOM = 4

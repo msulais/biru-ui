@@ -1,38 +1,39 @@
-import type { OptionalStateData, StateData } from "../utils/state"
-import type { DefaultsMap } from "./component"
-import type { BrElementOptions } from "./element"
-import type { InputSlot } from "./_input"
-import type { BrPopoverPosition } from "./popover"
+import type { OptionalStateData, StateData } from "../utils/state.ts"
+import type { DefaultsMap } from "./component.ts"
+import type { BrDefaultScope } from "./default.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { InputSlot } from "./_input.ts"
+import type { BrPopoverPosition } from "./popover.ts"
 import type {
 	ComponentChildren,
 	OptionalComponentChildren,
 	SlotGroup,
-} from "./_utils"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { ArrowKeyboardDown, Check, Close, Search } from "../enums/icons.enum"
+} from "./_utils.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { ArrowKeyboardDown, Check, Close, Search } from "../enums/icons.enum.ts"
 import {
 	BrComponent,
 	currentDefaultsMap,
 	withDefaultsMap,
 	withoutDefaults,
-} from "./component"
-import { BrButton } from "./button"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { BrIf } from "./if"
-import { BrInput } from "./input"
-import { BrIcon } from "./icon"
-import { BrPopover } from "./popover"
+} from "./component.ts"
+import { BrButton } from "./button.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { BrIf } from "./if.ts"
+import { BrInput } from "./input.ts"
+import { BrIcon } from "./icon.ts"
+import { BrPopover } from "./popover.ts"
 import {
 	collectSlotNodes,
 	manageChildren,
 	mountSlotGroup,
 	renderChildren,
 	unmountSlotGroup,
-} from "./_utils"
-import { InputSize, InputVariant, manageSlot } from "./_input"
-import './combobox.scss'
+} from "./_utils.ts"
+import { InputSize, InputVariant, manageSlot } from "./_input.ts"
+import './combobox.css.ts'
 
 /** Visual container variant preset for `BrComboBox`. */
 export type BrComboBoxVariant = InputVariant
@@ -141,13 +142,13 @@ export type BrComboBoxDefaultOptions = Pick<
 	| 'ariaInvalid'
 >
 
-const _comboBoxDefault = createDefaultScope<BrComboBoxDefaultOptions>(
+const _comboBoxDefault: BrDefaultScope<BrComboBoxDefaultOptions> = createDefaultScope(
 	'br:combobox:default'
 )
-const _comboBoxItemDefault = createDefaultScope<BrComboBoxItemDefaultOptions>(
+const _comboBoxItemDefault: BrDefaultScope<BrComboBoxItemDefaultOptions> = createDefaultScope(
 	'br:combobox-item:default'
 )
-const _comboBoxGroupDefault = createDefaultScope<BrComboBoxGroupDefaultOptions>(
+const _comboBoxGroupDefault: BrDefaultScope<BrComboBoxGroupDefaultOptions> = createDefaultScope(
 	'br:combobox-group:default'
 )
 

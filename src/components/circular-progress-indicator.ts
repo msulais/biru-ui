@@ -1,10 +1,11 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import './circular-progress-indicator.scss'
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import './circular-progress-indicator.css.ts'
 
 /** Size preset for `BrCircularProgressIndicator`. */
 export type BrCircularProgressIndicatorSize =
@@ -32,7 +33,7 @@ export type BrCircularProgressIndicatorDefaultOptions = Pick<
 	'style' | 'min' | 'max' | 'size' | 'ariaLabel'
 >
 
-const _circularProgressDefault = createDefaultScope<BrCircularProgressIndicatorDefaultOptions>(
+const _circularProgressDefault: BrDefaultScope<BrCircularProgressIndicatorDefaultOptions> = createDefaultScope(
 	'br:circular-progress-indicator:default'
 )
 

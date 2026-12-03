@@ -1,10 +1,11 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrElementOptions } from "./element"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import './linear-progress-indicator.scss'
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import './linear-progress-indicator.css.ts'
 
 /** Size preset for `BrLinearProgressIndicator`. */
 export type BrLinearProgressIndicatorSize =
@@ -33,7 +34,7 @@ export type BrLinearProgressIndicatorDefaultOptions = Pick<
 	'style' | 'min' | 'max' | 'size' | 'ariaLabel'
 >
 
-const _linearProgressDefault = createDefaultScope<BrLinearProgressIndicatorDefaultOptions>(
+const _linearProgressDefault: BrDefaultScope<BrLinearProgressIndicatorDefaultOptions> = createDefaultScope(
 	'br:linear-progress-indicator:default'
 )
 

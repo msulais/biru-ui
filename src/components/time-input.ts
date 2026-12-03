@@ -1,20 +1,21 @@
-import type { OptionalStateData } from "../utils/state"
-import type { BrComponent } from "./component"
-import type { BrElementOptions } from "./element"
-import type { InputSlot } from "./_input"
-import type { TimeParts, TimePeriod } from "./_datetime"
-import type { BrPopoverPosition } from "./popover"
-import { State } from "../utils/state"
-import { isValidEnumValue } from "../utils/enums"
-import { Schedule } from "../enums/icons.enum"
-import { BrButton } from "./button"
-import { withoutDefaults } from "./component"
-import { createDefaultScope } from "./default"
-import { BrElement } from "./element"
-import { BrIcon } from "./icon"
-import { BrTimePicker } from "./time-picker"
-import { InputSize, InputVariant, manageSlot } from "./_input"
-import { renderChildren } from "./_utils"
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrComponent } from "./component.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { InputSlot } from "./_input.ts"
+import type { TimeParts, TimePeriod } from "./_datetime.ts"
+import type { BrPopoverPosition } from "./popover.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { Schedule } from "../enums/icons.enum.ts"
+import { BrButton } from "./button.ts"
+import { withoutDefaults } from "./component.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { BrIcon } from "./icon.ts"
+import { BrTimePicker } from "./time-picker.ts"
+import { InputSize, InputVariant, manageSlot } from "./_input.ts"
+import { renderChildren } from "./_utils.ts"
 import {
 	TimeHourCycle,
 	formatIsoTime,
@@ -22,8 +23,8 @@ import {
 	parseIsoTime,
 	to12Hour,
 	to24Hour,
-} from "./_datetime"
-import './time-input.scss'
+} from "./_datetime.ts"
+import './time-input.css.ts'
 
 export type { InputSize, InputSlot, InputVariant, TimeHourCycle }
 
@@ -97,7 +98,9 @@ type _SegmentState = {
 	period?: TimePeriod
 }
 
-const _timeInputDefault = createDefaultScope<BrTimeInputDefaultOptions>('br:time-input:default')
+const _timeInputDefault: BrDefaultScope<BrTimeInputDefaultOptions> = createDefaultScope(
+	'br:time-input:default'
+)
 
 type _Readable<T> = { readonly value: T }
 
