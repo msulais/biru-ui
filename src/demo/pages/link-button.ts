@@ -17,7 +17,6 @@ const VARIANTS: { label: string, value: _Variant }[] = [
 	{ label: 'Filled', value: BrLinkButton.Variant.Filled },
 	{ label: 'Tonal', value: BrLinkButton.Variant.Tonal },
 	{ label: 'Colored', value: BrLinkButton.Variant.Colored },
-	{ label: 'Transparent', value: BrLinkButton.Variant.Transparent },
 	{ label: 'Outlined', value: BrLinkButton.Variant.Outlined },
 	{ label: 'Icon', value: BrLinkButton.Variant.Icon },
 ]
@@ -148,7 +147,6 @@ export const linkButtonPage: DemoPage = {
 			[BrLinkButton.Variant.Filled, new State(false)],
 			[BrLinkButton.Variant.Tonal, new State(true)],
 			[BrLinkButton.Variant.Colored, new State(true)],
-			[BrLinkButton.Variant.Transparent, new State(false)],
 			[BrLinkButton.Variant.Outlined, new State(false)],
 			[BrLinkButton.Variant.Icon, new State(false)],
 		])

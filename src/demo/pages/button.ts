@@ -17,7 +17,6 @@ const VARIANTS: { label: string, value: _Variant }[] = [
 	{ label: 'Filled', value: BrButton.Variant.Filled },
 	{ label: 'Tonal', value: BrButton.Variant.Tonal },
 	{ label: 'Colored', value: BrButton.Variant.Colored },
-	{ label: 'Transparent', value: BrButton.Variant.Transparent },
 	{ label: 'Outlined', value: BrButton.Variant.Outlined },
 	{ label: 'Icon', value: BrButton.Variant.Icon },
 ]
@@ -168,7 +167,6 @@ export const buttonPage: DemoPage = {
 			[BrButton.Variant.Filled, new State(true)],
 			[BrButton.Variant.Tonal, new State(false)],
 			[BrButton.Variant.Colored, new State(false)],
-			[BrButton.Variant.Transparent, new State(false)],
 			[BrButton.Variant.Outlined, new State(false)],
 			[BrButton.Variant.Icon, new State(false)],
 		])

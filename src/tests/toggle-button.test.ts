@@ -60,7 +60,6 @@ describe("BrToggleButton", () => {
 		const cases: [BrToggleButtonVariant[], string][] = [
 			[[BrToggleButton.Variant.Outlined], "outlined"],
 			[[BrToggleButton.Variant.Tonal, BrToggleButton.Variant.Colored], "tonal colored"],
-			[[BrToggleButton.Variant.Transparent], "transparent"],
 		]
 		for (const [variant, expectedUnchecked] of cases) {
 			const checked = new State(false)

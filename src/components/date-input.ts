@@ -941,7 +941,7 @@ export class BrDateInput extends BrElement<'div'> {
 		const hasPicker = this.#isPickerEnabled()
 		if (hasPicker && !this.#ref_picker_btn) {
 			this.#ref_picker_btn = withoutDefaults(() => new BrButton({
-				variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
+				variant: [BrButton.Variant.Icon],
 				size: BrButton.Size.Small,
 				onCreate: (b) => {
 					b.setAttribute('aria-label', 'Open calendar')

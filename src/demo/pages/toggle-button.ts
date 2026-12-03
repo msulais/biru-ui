@@ -24,7 +24,6 @@ const VARIANTS: { label: string, value: BrToggleButtonVariant }[] = [
 	{ label: 'Filled', value: BrToggleButton.Variant.Filled },
 	{ label: 'Tonal', value: BrToggleButton.Variant.Tonal },
 	{ label: 'Colored', value: BrToggleButton.Variant.Colored },
-	{ label: 'Transparent', value: BrToggleButton.Variant.Transparent },
 	{ label: 'Outlined', value: BrToggleButton.Variant.Outlined },
 	{ label: 'Icon', value: BrToggleButton.Variant.Icon },
 ]
@@ -207,7 +206,6 @@ export const toggleButtonPage: DemoPage = {
 			[BrToggleButton.Variant.Filled, new State(false)],
 			[BrToggleButton.Variant.Tonal, new State(false)],
 			[BrToggleButton.Variant.Colored, new State(false)],
-			[BrToggleButton.Variant.Transparent, new State(false)],
 			[BrToggleButton.Variant.Outlined, new State(true)],
 			[BrToggleButton.Variant.Icon, new State(false)],
 		])

@@ -149,7 +149,6 @@ export class BrButton extends BrElement<'button'> {
 		Filled     : 'filled',
 		Tonal      : 'tonal',
 		Colored    : 'colored',
-		Transparent: 'transparent',
 		Outlined   : 'outlined',
 		Icon       : 'icon',
 	} as const

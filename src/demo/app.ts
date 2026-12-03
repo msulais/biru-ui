@@ -237,7 +237,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 						new BrLinkButton({
 							router,
 							href: demoPagePath(page.id),
-							variant: [BrLinkButton.Variant.Transparent],
+							variant: [],
 							events: onSelect
 								? {
 									click: (ev) => {
@@ -342,7 +342,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		header: [
 			createBrand(),
 			new BrButton({
-				variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
+				variant: [BrButton.Variant.Icon],
 				onCreate: (ref) => ref.setAttribute('aria-label', 'Close navigation'),
 				events: {
 					click: () => mobileDrawer.close(),
@@ -358,7 +358,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	])
 
 	const menuButton = new BrButton({
-		variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
+		variant: [BrButton.Variant.Icon],
 		onCreate: (ref) => ref.setAttribute('aria-label', 'Open navigation'),
 		effect: (ref) => {
 			ref.setAttribute('aria-expanded', drawerOpen.value ? 'true' : 'false')
@@ -570,7 +570,6 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		const activeTocId = new State(tocEntries[0]!.id)
 		const tocItems = tocEntries.map(entry => (
 			new BrButton({
-				variant: [BrButton.Variant.Transparent],
 				effect: (ref) => {
 					if (activeTocId.value === entry.id) {
 						ref.setAttribute('aria-current', 'location')

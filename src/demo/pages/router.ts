@@ -294,7 +294,6 @@ export const routerPage: DemoPage = {
 			new BrLinkButton({
 				router: miniRouter,
 				href: item.href,
-				variant: [BrLinkButton.Variant.Transparent],
 				size: BrLinkButton.Size.Small,
 			}, [item.label])
 		))

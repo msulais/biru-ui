@@ -15,7 +15,6 @@ describe("BrButton", () => {
 		expect(BrButton.Variant.Filled).toBe("filled")
 		expect(BrButton.Variant.Tonal).toBe("tonal")
 		expect(BrButton.Variant.Colored).toBe("colored")
-		expect(BrButton.Variant.Transparent).toBe("transparent")
 		expect(BrButton.Variant.Outlined).toBe("outlined")
 		expect(BrButton.Variant.Icon).toBe("icon")
 

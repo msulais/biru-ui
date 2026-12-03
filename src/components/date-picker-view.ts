@@ -525,14 +525,13 @@ export class BrDatePickerView extends BrElement<'div'> {
 		header.setAttribute(BrDatePickerView.Attributes.Header, '')
 
 		const titleBtn = withoutDefaults(() => new BrButton({
-			variant: [BrButton.Variant.Transparent],
 			events: {
 				click: () => this.#cycleViewUp(),
 			},
 		}, [this.#titleState]))
 
 		const prevBtn = withoutDefaults(() => new BrButton({
-			variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
+			variant: [BrButton.Variant.Icon],
 			onCreate: (b) => b.setAttribute('aria-label', 'Previous'),
 			events: {
 				click: () => this.previous(),
@@ -540,7 +539,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 		}, [new BrIcon(ChevronLeft)]))
 
 		const nextBtn = withoutDefaults(() => new BrButton({
-			variant: [BrButton.Variant.Icon, BrButton.Variant.Transparent],
+			variant: [BrButton.Variant.Icon],
 			onCreate: (b) => b.setAttribute('aria-label', 'Next'),
 			events: {
 				click: () => this.next(),
@@ -1061,7 +1060,6 @@ export class BrDatePickerView extends BrElement<'div'> {
 
 		if (showToday && !this.#ref_today_btn) {
 			this.#ref_today_btn = withoutDefaults(() => new BrButton({
-				variant: [BrButton.Variant.Transparent],
 				events: {
 					click: () => this.goToToday(
 						this.selectable && this.selectionMode === BrDatePickerView.SelectionMode.Single
@@ -1076,7 +1074,6 @@ export class BrDatePickerView extends BrElement<'div'> {
 
 		if (showClear && !this.#ref_clear_btn) {
 			this.#ref_clear_btn = withoutDefaults(() => new BrButton({
-				variant: [BrButton.Variant.Transparent],
 				events: {
 					click: () => this.clear(),
 				},
