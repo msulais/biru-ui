@@ -118,19 +118,6 @@
 	& > .br\:button {
 		justify-content: flex-start;
 		width: 100%;
-
-		&[aria-current="page"] {
-			background-color: rgba(var(--g-color-accent), 0.14);
-			color: rgb(var(--g-color-accent));
-
-			& .br\:icon {
-				fill: rgb(var(--g-color-accent));
-			}
-
-			&:hover {
-				background-color: rgba(var(--g-color-accent), 0.2);
-			}
-		}
 	}
 }
 
@@ -654,13 +641,11 @@ nav[data-demo="toc-list"] {
 	gap: 0.125rem;
 
 	& > .br\:button {
-		color: rgba(var(--g-color-on-surface), 0.75);
 		justify-content: flex-start;
 		text-align: left;
 		width: 100%;
 
 		&[aria-current="location"] {
-			background-color: rgba(var(--g-color-accent), 0.12);
 			color: rgb(var(--g-color-accent));
 		}
 	}

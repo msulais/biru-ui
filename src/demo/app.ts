@@ -42,6 +42,10 @@ import { BrElement } from '../components/element'
 import type { ComponentChildren, OptionalComponentChildren } from '../components/_utils'
 
 type _ThemeMode = 'system' | 'light' | 'dark'
+type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
+
+const TONAL_VARIANT: _ButtonVariant[] = [BrButton.Variant.Tonal, BrButton.Variant.Colored]
+const NO_VARIANT: _ButtonVariant[] = []
 
 const THEME_MODES: { label: string, value: _ThemeMode }[] = [
 	{ label: 'System', value: 'system' },
@@ -59,6 +63,12 @@ export type DemoAppOptions = {
 /** Maps a demo page ID to its clean router pathname. */
 export function demoPagePath(id: string): string {
 	return id === 'overview' ? '/' : `/${id}`
+}
+
+function _isPageActive(pageId: string, pathname: string): boolean {
+	return pageId === 'overview'
+		? pathname === '/' || pathname === '/overview'
+		: pathname === demoPagePath(pageId)
 }
 
 function _readInitialTheme(): _ThemeMode {
@@ -237,7 +247,9 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 						new BrLinkButton({
 							router,
 							href: demoPagePath(page.id),
-							variant: [],
+							variant: State.computed<_ButtonVariant[]>(() => (
+								_isPageActive(page.id, router.pathname.value) ? TONAL_VARIANT : NO_VARIANT
+							)),
 							events: onSelect
 								? {
 									click: (ev) => {
@@ -370,11 +382,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 	const activePageTitle = State.computed(() => {
 		const path = router.pathname.value
-		const found = pages.find(p => (
-			p.id === 'overview'
-				? path === '/' || path === '/overview'
-				: path === demoPagePath(p.id)
-		))
+		const found = pages.find(p => _isPageActive(p.id, path))
 		return found ? found.title : 'Not Found'
 	})
 
@@ -570,6 +578,9 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		const activeTocId = new State(tocEntries[0]!.id)
 		const tocItems = tocEntries.map(entry => (
 			new BrButton({
+				variant: State.computed<_ButtonVariant[]>(() => (
+					activeTocId.value === entry.id ? TONAL_VARIANT : NO_VARIANT
+				)),
 				effect: (ref) => {
 					if (activeTocId.value === entry.id) {
 						ref.setAttribute('aria-current', 'location')

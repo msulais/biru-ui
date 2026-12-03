@@ -147,6 +147,7 @@ describe("Biru UI Demo", () => {
 		)
 		expect(activeNav?.textContent).toBe("Overview")
 		expect(activeNav?.getAttribute("href")).toBe("/")
+		expect(activeNav?.getAttribute("br:variant")).toBe("tonal")
 
 		// Click Button link in left sidebar
 		const buttonNav = findFirst(
@@ -155,12 +156,15 @@ describe("Biru UI Demo", () => {
 		)
 		expect(buttonNav).toBeDefined()
 		expect(buttonNav!.getAttribute("href")).toBe("/button")
+		expect(buttonNav!.getAttribute("br:variant")).toBeNull()
 		buttonNav!.dispatchEvent({ type: "click" })
 
 		const nextHeading = findFirst(main!, el => el.tagName === "H1")
 		expect(nextHeading?.textContent).toBe("Button")
 		expect(buttonNav!.getAttribute("aria-current")).toBe("page")
+		expect(buttonNav!.getAttribute("br:variant")).toBe("tonal")
 		expect(activeNav!.getAttribute("aria-current")).toBeNull()
+		expect(activeNav!.getAttribute("br:variant")).toBeNull()
 
 		const optionsTable = findFirst(
 			main!,
@@ -250,6 +254,7 @@ describe("Biru UI Demo", () => {
 			el => el.tagName === "A" && el.getAttribute("aria-current") === "page"
 		)
 		expect(activeDrawerNav?.textContent).toBe("Slider")
+		expect(activeDrawerNav?.getAttribute("br:variant")).toBe("tonal")
 
 		app.remove()
 	})
@@ -606,12 +611,16 @@ describe("Biru UI Demo", () => {
 		const tocButtons = findAll(toc!, el => el.tagName === "BUTTON")
 		expect(tocButtons.length).toBeGreaterThanOrEqual(5)
 		expect(tocButtons[0]!.getAttribute("aria-current")).toBe("location")
+		expect(tocButtons[0]!.getAttribute("br:variant")).toBe("tonal")
 
 		const methodsTocBtn = tocButtons.find(b => b.textContent === "Methods & Getters")!
 		expect(methodsTocBtn).toBeDefined()
+		expect(methodsTocBtn.getAttribute("br:variant")).toBeNull()
 		methodsTocBtn.dispatchEvent({ type: "click" })
 		expect(methodsTocBtn.getAttribute("aria-current")).toBe("location")
+		expect(methodsTocBtn.getAttribute("br:variant")).toBe("tonal")
 		expect(tocButtons[0]!.getAttribute("aria-current")).toBeNull()
+		expect(tocButtons[0]!.getAttribute("br:variant")).toBeNull()
 		expect(router.pathname.value).toBe("/combobox")
 
 		// Related link navigates cleanly via BrRouter
