@@ -72,6 +72,10 @@ export class MockElement {
 	public poster = ""
 	public preload = ""
 	public src = ""
+	public complete = false
+	public naturalWidth = 0
+	public naturalHeight = 0
+	public currentSrc = ""
 	public crossOrigin: string | null = null
 	public buffered = {
 		length: 0,
@@ -245,6 +249,11 @@ export class MockElement {
 		}
 
 		return !ev.defaultPrevented
+	}
+
+	/** Simulates a native `click()` invocation dispatching a bubbling `click` event. */
+	public click(): void {
+		this.dispatchEvent({ type: "click", bubbles: true })
 	}
 
 	/** Simulates native `showPopover()`. */

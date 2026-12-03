@@ -7,6 +7,7 @@ import { AddCircle, StarShine } from "../enums/icons.enum"
 import { BrRouter } from "../router"
 import { State } from "../utils/state"
 import { BrButton } from "../components/button"
+import { BrCard, type BrCardVariant } from "../components/card"
 import { BrCheckBox } from "../components/checkbox"
 import {
 	BrComboBox,
@@ -605,5 +606,78 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 			.toBe("1.5rem")
 
 		tree.remove()
+	})
+
+	it("applies BrCard.Default, preserves overrides, supports nesting, Reactive State, and standalone remount", () => {
+		const standalone = new BrCard({}, ["Standalone"])
+		const inherited = new BrCard({}, ["Inherited"])
+		const overrideVariant = new State<BrCardVariant | undefined>(BrCard.Variant.Tonal)
+		const overridden = new BrCard({
+			variant: overrideVariant,
+			style: { width: "24rem" },
+		}, ["Overridden"])
+		const nested = new BrCard({}, ["Nested"])
+
+		const defaultVariant = new State<BrCardVariant>(BrCard.Variant.Outlined)
+		const defaultInteractive = new State(true)
+		const defaultRole = new State<string | undefined>("listitem")
+
+		const scope = new BrCard.Default({
+			variant: defaultVariant,
+			interactive: defaultInteractive,
+			role: defaultRole,
+			style: { padding: "1.25rem", width: "16rem" },
+		}, {}, [
+			inherited,
+			overridden,
+			new BrCard.Default({
+				style: { width: "20rem" },
+			}, {}, [nested]),
+		])
+
+		const standaloneEl = standalone.element() as unknown as MockElement
+		expect(standaloneEl.getAttribute("br:variant")).toBe("tonal")
+		expect(standaloneEl.getAttribute("br:interactive")).toBeNull()
+
+		scope.nodes()
+		const inheritedEl = inherited.element() as unknown as MockElement
+		const overriddenEl = overridden.element() as unknown as MockElement
+		const nestedEl = nested.element() as unknown as MockElement
+
+		expect(inheritedEl.getAttribute("br:variant")).toBe("outlined")
+		expect(inheritedEl.getAttribute("br:interactive")).toBe("")
+		expect(inheritedEl.getAttribute("role")).toBe("listitem")
+		expect(inheritedEl.getAttribute("tabindex")).toBe("0")
+		expect(inheritedEl.style.getPropertyValue("padding")).toBe("1.25rem")
+		expect(inheritedEl.style.getPropertyValue("width")).toBe("16rem")
+
+		expect(overriddenEl.getAttribute("br:variant")).toBe("tonal")
+		expect(overriddenEl.getAttribute("br:interactive")).toBe("")
+		expect(overriddenEl.style.getPropertyValue("width")).toBe("24rem")
+
+		expect(nestedEl.getAttribute("br:variant")).toBe("outlined")
+		expect(nestedEl.style.getPropertyValue("padding")).toBe("1.25rem")
+		expect(nestedEl.style.getPropertyValue("width")).toBe("20rem")
+
+		defaultInteractive.set(false)
+		defaultRole.set(undefined)
+		expect(inheritedEl.getAttribute("br:interactive")).toBeNull()
+		expect(inheritedEl.getAttribute("role")).toBeNull()
+		expect(inheritedEl.getAttribute("tabindex")).toBeNull()
+
+		overrideVariant.set(undefined)
+		expect(overriddenEl.getAttribute("br:variant")).toBe("outlined")
+		defaultVariant.set(BrCard.Variant.Tonal)
+		expect(inheritedEl.getAttribute("br:variant")).toBe("tonal")
+		expect(overriddenEl.getAttribute("br:variant")).toBe("tonal")
+
+		scope.remove()
+		const remountedEl = inherited.element() as unknown as MockElement
+		expect(remountedEl.getAttribute("br:variant")).toBe("tonal")
+		expect(remountedEl.getAttribute("br:interactive")).toBeNull()
+		expect(remountedEl.getAttribute("role")).toBeNull()
+		expect(remountedEl.style.getPropertyValue("width")).toBe("")
+		inherited.remove()
+		standalone.remove()
 	})
 })

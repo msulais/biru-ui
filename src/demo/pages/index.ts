@@ -1,6 +1,7 @@
 import type { BrRouter } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
 import { buttonPage } from './button'
+import { cardPage } from './card'
 import { checkboxPage } from './checkbox'
 import { circularProgressIndicatorPage } from './circular-progress-indicator'
 import { comboboxPage } from './combobox'
@@ -15,6 +16,7 @@ import { gettingStartedPage } from './getting-started'
 import { headingPage } from './heading'
 import { iconPage } from './icon'
 import { ifPage } from './if'
+import { imagePage } from './image'
 import { inputPage } from './input'
 import { linearProgressIndicatorPage } from './linear-progress-indicator'
 import { linkButtonPage } from './link-button'
@@ -36,6 +38,7 @@ import { videoPage } from './video'
 export const DEMO_CATEGORIES: readonly DemoCategory[] = [
 	'Overview',
 	'Foundations',
+	'Layout',
 	'Typography',
 	'Actions',
 	'Form Controls',
@@ -58,6 +61,7 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		elementPage,
 		defaultPage,
 		themingPage,
+		cardPage,
 		headingPage,
 		iconPage,
 		buttonPage,
@@ -77,6 +81,7 @@ export function createDemoPages(router?: BrRouter): DemoPage[] {
 		drawerPage,
 		circularProgressIndicatorPage,
 		linearProgressIndicatorPage,
+		imagePage,
 		videoPage,
 		fragmentPage,
 		ifPage,

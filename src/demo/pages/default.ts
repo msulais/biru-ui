@@ -168,6 +168,7 @@ export const defaultPage: DemoPage = {
 					['BrButton.Default', 'style, size, variant, type, disabled'],
 					['BrLinkButton.Default', 'style, size, variant, disabled, target, rel, download, router, replace, exact, ariaCurrent'],
 					['BrLink.Default', 'style, target, rel, download, router, replace, exact, ariaCurrent'],
+					['BrCard.Default', 'style, variant, interactive, role'],
 					['BrHeading.Default', 'style, level'],
 					['BrIcon.Default', 'style'],
 					['BrCheckBox.Default / BrSwitch.Default', 'style, name, disabled, required, ariaDescribedBy, ariaInvalid'],

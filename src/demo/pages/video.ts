@@ -328,6 +328,7 @@ export const videoPage: DemoPage = {
 		],
 	},
 	related: [
+		'image',
 		'menu',
 		'circular-progress-indicator',
 		'linear-progress-indicator',

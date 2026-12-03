@@ -9,6 +9,7 @@ import { BrElement } from '../../components/element'
 
 const COMPONENT_CATEGORIES: DemoCategory[] = [
 	'Foundations',
+	'Layout',
 	'Typography',
 	'Actions',
 	'Form Controls',

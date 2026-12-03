@@ -63,7 +63,7 @@ new BrElement<K extends BrElementTag = keyof HTMLElementTagNameMap>(
 )
 ```
 
-Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrButton`, `BrLink`, `BrLinkButton`, `BrHeading`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--g-font-size-xxs)`) is styled in `src/styles/global.scss`.
+Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrButton`, `BrCard`, `BrLink`, `BrLinkButton`, `BrHeading`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--g-font-size-xxs)`) is styled in `src/styles/global.scss`.
 
 ```ts
 import { BrElement } from '../components/element'
@@ -183,7 +183,7 @@ const toolbar = new BrButton.Default({
 - **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
 - **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
 - **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
-- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, and `BrVideo.Default`.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrLink.Default`, `BrCard.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, `BrImage.Default`, and `BrVideo.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
 ## `BrIf<T>` (`src/components/if.ts`)
@@ -1554,3 +1554,115 @@ Extends `BrElementOptions<'div'>` with optional reactive fields:
 - **`BrVideo.Fit`**: `Contain` (`'contain'`), `Cover` (`'cover'`), `Fill` (`'fill'`)
 - **`BrVideo.Preload`**: `None` (`'none'`), `Metadata` (`'metadata'`), `Auto` (`'auto'`)
 - **`BrVideo.Controls`**: `Custom` (`'custom'`), `Native` (`'native'`)
+
+## `BrImage` (`src/components/image.ts`)
+
+```ts
+new BrImage(options?: BrImageOptions)
+```
+
+Extends `BrElement<'figure'>` to render a responsive `<figure class="br:image">` wrapping `[br:frame] > <picture> > <img>`, layered placeholder (`[br:layer="placeholder"]` with reduced-motion-aware `[br:skeleton]` shimmer, blurred `placeholderSrc` LQIP, or custom `placeholder` slot), error fallback (`[br:layer="fallback"]` with `BrokenImage` icon and optional Retry `BrButton`, or custom `fallback` slot), optional `[br:slot="overlay"]`, optional `<figcaption>` (`caption`), opt-in modal lightbox `<dialog class="br:image-preview">` (`preview: true`) with zoom/pan/download HUD, and scoped `BrImage.Default` support. Built-in fallback and lightbox controls are isolated via `withoutDefaults()`, while user-provided `placeholder`, `fallback`, `overlay`, and `caption` slots inherit outer `.Default` providers. Styles are loaded from `src/components/image.scss`.
+
+```ts
+import { BrImage } from '../components/image'
+
+const photo = new BrImage({
+	src: '/assets/hero.png',
+	alt: 'Hero artwork',
+	aspectRatio: '16 / 9',
+	fit: BrImage.Fit.Cover,
+	preview: true,
+	allowDownload: true,
+	caption: ['Click to open lightbox preview.'],
+})
+
+document.body.append(photo.element())
+```
+
+### Methods & Getters
+
+- `.imageElement: HTMLImageElement | undefined` — Underlying `<img>` element when mounted.
+- `.state` / `.isLoading` / `.isLoaded` / `.isError` — Live loading lifecycle status (`'idle' | 'loading' | 'loaded' | 'error'`).
+- `.naturalWidth` / `.naturalHeight` / `.currentSrc` — Intrinsic dimensions and effective image URL.
+- `.isPreviewOpen` / `.zoom` — Live lightbox open state and current zoom multiplier.
+- `.reload(): void` — Resets `fallbackSrc` state and reloads the primary image source.
+- `.openPreview(): void` / `.closePreview(): void` / `.togglePreview(): void` — Programmatic lightbox controls.
+- `.zoomIn(): void` / `.zoomOut(): void` / `.resetZoom(): void` — Lightbox zoom controls clamped to `[minZoom, maxZoom]`.
+
+### `BrImageOptions`
+
+Extends `BrElementOptions<'figure'>` with optional reactive fields:
+- `src?: OptionalStateData<string>` / `srcSet?: OptionalStateData<string>` / `sizes?: OptionalStateData<string>` / `sources?: OptionalStateData<readonly BrImageSource[]>` — Primary URL, `<img>` responsive candidates, and `<picture>` `<source>` descriptors.
+- `alt?: OptionalStateData<string>` / `width?: OptionalStateData<number | string>` / `height?: OptionalStateData<number | string>` — Accessible alt text (`''` default) and intrinsic dimensions.
+- `loading?: OptionalStateData<BrImageLoading>` / `decoding?: OptionalStateData<BrImageDecoding>` / `fetchPriority?: OptionalStateData<BrImageFetchPriority>` — Native browser hints (`'eager'` and `'async'` defaults).
+- `crossOrigin?: OptionalStateData<BrImageCrossOrigin>` / `referrerPolicy?: OptionalStateData<ReferrerPolicy>` / `draggable?: OptionalStateData<boolean>` — CORS, referrer policy, and drag behavior.
+- `fit?: OptionalStateData<BrImageFit>` / `position?: OptionalStateData<string>` / `aspectRatio?: OptionalStateData<string>` / `fade?: OptionalStateData<boolean>` — Object-fit (`'contain'` default), `--br-image-position` (`'center'`), `--br-image-aspect-ratio`, and load fade-in (`true` default; disabled on instant cache hits).
+- `placeholderSrc?: OptionalStateData<string>` / `placeholder?: OptionalComponentChildren` — Blurred LQIP image URL or custom loading slot.
+- `fallbackSrc?: OptionalStateData<string>` / `fallback?: OptionalComponentChildren` / `retryable?: OptionalStateData<boolean>` — Single automatic fallback URL attempt on primary error, custom error slot, and Retry button toggle (`true` default).
+- `overlay?: OptionalComponentChildren` / `caption?: OptionalComponentChildren` / `parts?: BrImageParts` — Optional overlay slot inside `[br:frame]`, `<figcaption>` below it, and per-part `BrElementOptions` (`frame`, `img`, `overlay`, `caption`).
+- `preview?: OptionalStateData<boolean>` / `previewSrc?: OptionalStateData<string>` / `previewOpen?: OptionalStateData<boolean>` / `allowDownload?: OptionalStateData<boolean>` / `minZoom?: OptionalStateData<number>` / `maxZoom?: OptionalStateData<number>` / `zoomStep?: OptionalStateData<number>` — Opt-in lightbox preview (`false` default), optional high-res URL, two-way open `State`, download button (`false` default), and zoom bounds (`1`, `4`, `0.5`).
+- `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` — Accessible labels on `<figure>`.
+
+### Static Constants
+
+- **`BrImage.Classes`**: `Image` (`'br:image'`), `Preview` (`'br:image-preview'`)
+- **`BrImage.Attributes`**: `State` (`'br:state'`), `Fit` (`'br:fit'`), `Preview` (`'br:preview'`), `Fade` (`'br:fade'`)
+- **`BrImage.CSSVars`**: `AspectRatio` (`'--br-image-aspect-ratio'`), `Position` (`'--br-image-position'`)
+- **`BrImage.State`**: `Idle` (`'idle'`), `Loading` (`'loading'`), `Loaded` (`'loaded'`), `Error` (`'error'`)
+- **`BrImage.Fit`**: `Contain` (`'contain'`), `Cover` (`'cover'`), `Fill` (`'fill'`), `None` (`'none'`), `ScaleDown` (`'scale-down'`)
+- **`BrImage.Loading`**: `Eager` (`'eager'`), `Lazy` (`'lazy'`)
+- **`BrImage.Decoding`**: `Async` (`'async'`), `Sync` (`'sync'`), `Auto` (`'auto'`)
+- **`BrImage.FetchPriority`**: `High` (`'high'`), `Low` (`'low'`), `Auto` (`'auto'`)
+
+## `BrCard` (`src/components/card.ts`)
+
+```ts
+new BrCard(
+	options?: BrCardOptions,
+	children?: OptionalComponentChildren
+)
+```
+
+Extends `BrElement<'div'>` to render a simple `<div class="br:card">` box container holding direct static or reactive `children` without fixed internal slots. Supports `tonal` (`--g-color-surface` background with subtle border and `--g-shadow-1`) and `outlined` (transparent background with crisp border and no resting shadow) surface variants, optional `interactive` background-color hover/active feedback with `Enter` / `Space` keyboard activation, and scoped `BrCard.Default` defaults. Styles are loaded from `src/components/card.scss`.
+
+```ts
+import { BrCard } from '../components/card'
+import { BrElement } from '../components/element'
+import { BrHeading } from '../components/heading'
+
+const card = new BrCard({
+	variant: BrCard.Variant.Tonal,
+	interactive: true,
+	ariaLabel: 'Open release notes',
+	events: {
+		click: () => console.log('Card activated'),
+	},
+}, [
+	new BrHeading({ level: BrHeading.Level.H5 }, ['Release Notes']),
+	new BrElement('p', {}, ['Direct children without fixed slots.']),
+])
+
+document.body.append(card.element())
+```
+
+### Interactive Behavior
+
+- Setting `interactive: true` applies `br:interactive` (shifting `background-color` on hover/active without changing border, shadow, or transform) and non-destructively adds `tabindex="0"` and `role="button"` unless explicit `role` or `attributes.tabindex` / `attributes.role` values are already present.
+- Pressing `Enter` or `Space` while focused triggers `.click()` on the card, while ignoring modifier keys (`Ctrl`/`Meta`/`Alt`), `defaultPrevented` events, and key events originating inside nested interactive descendants (`button`, `a`, `input`, `textarea`, `select`, `label`, `summary`, ARIA interactive roles, `[tabindex]`, or `[contenteditable]`).
+
+### `BrCardOptions`
+
+Extends `BrElementOptions<'div'>` with optional reactive fields:
+- `variant?: OptionalStateData<BrCardVariant>` — Surface preset written to `br:variant`: `BrCard.Variant.Tonal` (`'tonal'`, default) or `BrCard.Variant.Outlined` (`'outlined'`). Invalid or `undefined` values fall back to `'tonal'`.
+- `interactive?: OptionalStateData<boolean>` — Enables background-color hover/active feedback, `:focus-visible` ring, `tabindex="0"`, `role="button"`, and `Enter`/`Space` keyboard activation (defaults to `false`).
+- `role?: OptionalStateData<string>` — Explicit ARIA `role` overriding the automatic `'button'` role in interactive mode.
+- `ariaLabel?: OptionalStateData<string>` — Accessible label written to `aria-label` (removed when empty or `undefined`).
+- `ariaLabelledBy?: OptionalStateData<string>` — Element ID list written to `aria-labelledby` (removed when empty or `undefined`).
+- `ariaDescribedBy?: OptionalStateData<string>` — Element ID list written to `aria-describedby` (removed when empty or `undefined`).
+
+### Static Constants & Scoped Defaults
+
+- **`BrCard.Default`**: Scoped default provider (`BrCardDefaultOptions`: `style`, `variant`, `interactive`, `role`).
+- **`BrCard.Classes`**: `Card` (`'br:card'`)
+- **`BrCard.Attributes`**: `Variant` (`'br:variant'`), `Interactive` (`'br:interactive'`)
+- **`BrCard.Variant`**: `Tonal` (`'tonal'`), `Outlined` (`'outlined'`)

@@ -5,6 +5,7 @@ import type { BrRouter } from '../router'
 export type DemoCategory =
 	| 'Overview'
 	| 'Foundations'
+	| 'Layout'
 	| 'Typography'
 	| 'Actions'
 	| 'Form Controls'
