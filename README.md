@@ -21,19 +21,10 @@ Biru UI (`@biru/biru-ui`) is a lightweight, zero-VDOM reactive UI library built 
 Install [`@biru/biru-ui`](https://jsr.io/@biru/biru-ui) from JSR using your package manager:
 
 ```bash
-# Deno
 deno add jsr:@biru/biru-ui
-
-# Bun
 bunx jsr add @biru/biru-ui
-
-# npm
 npx jsr add @biru/biru-ui
-
-# pnpm
 pnpm i jsr:@biru/biru-ui
-
-# Yarn
 yarn add jsr:@biru/biru-ui
 ```
 
@@ -46,14 +37,14 @@ yarn add jsr:@biru/biru-ui
 ```html
 <!doctype html>
 <html lang="en" br:theme="system" br:animation="system">
-	<head>
-		<meta charset="UTF-8" />
-		<title>Biru UI App</title>
-	</head>
-	<body>
-		<div id="app"></div>
-		<script type="module" src="/src/main.ts"></script>
-	</body>
+    <head>
+        <meta charset="UTF-8" />
+        <title>Biru UI App</title>
+    </head>
+    <body>
+        <div id="app"></div>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
 </html>
 ```
 
@@ -63,24 +54,24 @@ yarn add jsr:@biru/biru-ui
 import { BrButton, State } from '@biru/biru-ui'
 
 function main(): void {
-	const root = document.querySelector('#app') ?? document.body
-	const count = new State(0)
-	const label = State.computed(() => `Count: ${count.value}`)
+    const root = document.querySelector('#app') ?? document.body
+    const count = new State(0)
+    const label = State.computed(() => `Count: ${count.value}`)
 
-	const btn = new BrButton({
-		variant: [BrButton.Variant.Filled],
-		size: BrButton.Size.Medium,
-		style: {
-			'font-size': State.computed(() => `${Math.max(14, 14 + count.value)}px`),
-		},
-		events: {
-			click: () => {
-				count.set(v => v + 1)
-			},
-		},
-	}, [label])
+    const btn = new BrButton({
+        variant: [BrButton.Variant.Filled],
+        size: BrButton.Size.Medium,
+        style: {
+            'font-size': State.computed(() => `${Math.max(14, 14 + count.value)}px`),
+        },
+        events: {
+            click: () => {
+                count.set(v => v + 1)
+            },
+        },
+    }, [label])
 
-	root.append(btn.element())
+    root.append(btn.element())
 }
 
 main()
@@ -100,12 +91,12 @@ const last = new State('UI')
 const fullName = State.computed(() => `${first.value} ${last.value}`)
 
 const stop = State.effect(() => {
-	console.log(fullName.value)
+    console.log(fullName.value)
 })
 
 State.batch(() => {
-	first.set('Hello')
-	last.set('World')
+    first.set('Hello')
+    last.set('World')
 })
 
 stop()
@@ -130,19 +121,19 @@ import { BrElement, BrFor, BrIf, State } from '@biru/biru-ui'
 const items = new State(['Signals', 'Components', 'Router'])
 
 const list = new BrIf(
-	State.computed(() => items.value.length > 0),
-	{
-		fallback: () => [new BrElement('p', {}, ['No items yet.'])],
-	},
-	[
-		new BrElement('ul', {}, [
-			new BrFor(items, { key: (item) => item }, (item, index) => (
-				new BrElement('li', {}, [
-					State.computed(() => `${index.value + 1}. ${item.value}`),
-				])
-			)),
-		]),
-	]
+    State.computed(() => items.value.length > 0),
+    {
+        fallback: () => [new BrElement('p', {}, ['No items yet.'])],
+    },
+    [
+        new BrElement('ul', {}, [
+            new BrFor(items, { key: (item) => item }, (item, index) => (
+                new BrElement('li', {}, [
+                    State.computed(() => `${index.value + 1}. ${item.value}`),
+                ])
+            )),
+        ]),
+    ]
 )
 ```
 
@@ -154,15 +145,15 @@ Share static or reactive defaults across any subtree without extra DOM wrappers:
 import { BrButton } from '@biru/biru-ui'
 
 const toolbar = new BrButton.Default(
-	{
-		variant: [BrButton.Variant.Tonal],
-		size: BrButton.Size.Small,
-	},
-	{},
-	[
-		new BrButton({}, ['Save']),
-		new BrButton({ variant: [BrButton.Variant.Filled] }, ['Publish']),
-	]
+    {
+        variant: [BrButton.Variant.Tonal],
+        size: BrButton.Size.Small,
+    },
+    {},
+    [
+        new BrButton({}, ['Save']),
+        new BrButton({ variant: [BrButton.Variant.Filled] }, ['Publish']),
+    ]
 )
 ```
 
@@ -173,10 +164,10 @@ const toolbar = new BrButton.Default(
 
 ```css
 .my-panel {
-	background-color: rgb(var(--g-color-surface));
-	color: rgb(var(--g-color-on-surface));
-	border: 1px solid rgba(var(--g-color-border-surface));
-	box-shadow: var(--g-shadow-2);
+    background-color: rgb(var(--g-color-surface));
+    color: rgb(var(--g-color-on-surface));
+    border: 1px solid rgba(var(--g-color-border-surface));
+    box-shadow: var(--g-shadow-2);
 }
 ```
 

@@ -48,9 +48,9 @@ describe("BrIcon", () => {
 		expect(pathEl.getAttribute("d")).toBe(Check)
 	})
 
-	it("compiles default 1.5rem size in icon stylesheet", () => {
+	it("compiles default 1.25rem size in icon stylesheet", () => {
 		expect(iconCss).toContain(".br\\:icon{")
-		expect(iconCss).toContain("height:1.5rem")
-		expect(iconCss).toContain("width:1.5rem")
+		expect(iconCss).toContain("height:1.25rem")
+		expect(iconCss).toContain("width:1.25rem")
 	})
 })

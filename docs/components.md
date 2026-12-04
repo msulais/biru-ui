@@ -303,7 +303,7 @@ const defs = new BrFor(entries, {
 new BrIcon(icon: StateData<string>, options?: BrIconOptions)
 ```
 
-Extends `BrComponent<SVGSVGElement>` to render a 24x24 `<svg viewBox="0 0 24 24">` containing a `<path>` element. Pass either a named path import from `src/enums/icons.enum.ts` (for tree-shaking) or any custom SVG path string, statically or wrapped in a `State<string>`. Styles are loaded from `src/components/icon.scss` using the `.br:icon` class selector (`1.5rem` / `24px` width/height, `fill: currentColor`).
+Extends `BrComponent<SVGSVGElement>` to render a 24x24 `<svg viewBox="0 0 24 24">` containing a `<path>` element. Pass either a named path import from `src/enums/icons.enum.ts` (for tree-shaking) or any custom SVG path string, statically or wrapped in a `State<string>`. Styles are loaded from `src/components/icon.scss` using the `.br:icon` class selector (`1.25rem` / `20px` width/height, `fill: currentColor`).
 
 ```ts
 import { BrIcon } from '../components/icon'

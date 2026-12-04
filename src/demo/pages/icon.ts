@@ -76,7 +76,7 @@ export const iconPage: DemoPage = {
 					+ 'containing SVG `<path d="...">` geometry normalized to a `24x24` viewBox. '
 					+ 'Import individual icons directly so bundlers strip unused glyphs.',
 				'When an icon is purely decorative inside a labeled `BrButton` or indicator, '
-					+ '`icon.scss` applies `1.5rem` sizing and `fill: currentColor` automatically.',
+					+ '`icon.scss` applies `1.25rem` sizing and `fill: currentColor` automatically.',
 			],
 			callouts: [
 				{
@@ -103,7 +103,7 @@ export const iconPage: DemoPage = {
 				{
 					key: 'Icon',
 					value: "'br:icon'",
-					note: '1.5rem x 1.5rem block SVG with fill: currentColor',
+					note: '1.25rem x 1.25rem block SVG with fill: currentColor',
 				},
 			],
 		},
