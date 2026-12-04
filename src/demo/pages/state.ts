@@ -147,9 +147,9 @@ export const statePage: DemoPage = {
 					title: 'Why `.notify()` instead of `.set()`',
 					text: 'Calling `.set(arr.value)` after an in-place mutation is skipped by '
 						+ '`Object.is` because the reference did not change, whereas `.notify()` '
-						+ 'emits without copying. `State.computed()` also uses `Object.is`, so '
-						+ 'return a derived value such as `arr.value.length` rather than the same '
-						+ 'mutated reference.',
+						+ 'emits without copying and propagates through `State.computed()` for '
+						+ 'object and array references (while unchanged primitive results still '
+						+ 'deduplicate via `Object.is`).',
 				},
 			],
 		},

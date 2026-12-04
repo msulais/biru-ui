@@ -179,4 +179,73 @@ describe("State", () => {
 		stopSum()
 		stopSub()
 	})
+
+	it("propagates explicit notify() through State.computed() for object and array references", () => {
+		const items = new State([1, 2, 3])
+		const items2 = State.computed(() => items.value)
+		const items3 = State.computed(() => items2.value)
+		const seen: number[][] = []
+
+		const stop = items3.subscribe(value => seen.push([...value]))
+
+		items.value.push(10)
+		items.notify()
+		expect(seen).toEqual([[1, 2, 3, 10]])
+
+		State.batch(() => {
+			items.value.push(20)
+			items.notify()
+			items.value.push(30)
+			items.notify()
+		})
+		expect(seen).toEqual([
+			[1, 2, 3, 10],
+			[1, 2, 3, 10, 20, 30],
+		])
+
+		stop()
+	})
+
+	it("propagates nested object mutations through chained State.computed() on notify()", () => {
+		const user = new State({ profile: { name: "Biru" } })
+		const profile = State.computed(() => user.value.profile)
+		const name = State.computed(() => profile.value.name)
+		const names: string[] = []
+
+		const stop = name.subscribe(v => names.push(v))
+
+		user.value.profile.name = "Biru UI"
+		user.notify()
+		expect(names).toEqual(["Biru UI"])
+
+		stop()
+	})
+
+	it("skips unchanged primitive State.computed() on notify() and reused objects on set()", () => {
+		const arr = new State([1, 2, 3])
+		const length = State.computed(() => arr.value.length)
+		let lengthCalls = 0
+		const stopLen = length.subscribe(() => {
+			lengthCalls++
+		})
+
+		arr.value.push(100)
+		arr.value.pop()
+		arr.notify()
+		expect(lengthCalls).toBe(0)
+
+		const count = new State(1)
+		const cached = { ok: true }
+		const derived = State.computed(() => (count.value > 0 ? cached : undefined))
+		let derivedCalls = 0
+		const stopDerived = derived.subscribe(() => {
+			derivedCalls++
+		})
+
+		count.set(2)
+		expect(derivedCalls).toBe(0)
+
+		stopDerived()
+		stopLen()
+	})
 })

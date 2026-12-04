@@ -1,6 +1,7 @@
-const _pendingStateNotifications = new Set<State>()
+const _pendingStateNotifications = new Map<State, boolean>()
 const _trackingStack: (Set<State<any>> | undefined)[] = []
 let _batchDepth = 0
+let _forcedNotify = false
 
 /** Static value or reactive `State` wrapping `T`. */
 export type StateData<T> = T | State<T>
@@ -64,7 +65,7 @@ export class State<T = any> {
 
 		this.#value = newValue
 		if (notify) {
-			this.notify()
+			this.#notify(false)
 		}
 	}
 
@@ -82,11 +83,18 @@ export class State<T = any> {
 	 * ```
 	 */
 	public notify(): void {
+		this.#notify(true)
+	}
+
+	#notify(forced: boolean): void {
 		if (_batchDepth > 0) {
-			_pendingStateNotifications.add(this)
+			const prev = _pendingStateNotifications.get(this) ?? false
+			_pendingStateNotifications.set(this, prev || forced)
 			return
 		}
 
+		const prevForced = _forcedNotify
+		_forcedNotify = forced
 		_trackingStack.push(undefined)
 		try {
 			for (const subscriber of [...this.#subscribers]) {
@@ -95,6 +103,7 @@ export class State<T = any> {
 		}
 		finally {
 			_trackingStack.pop()
+			_forcedNotify = prevForced
 		}
 	}
 
@@ -106,8 +115,25 @@ export class State<T = any> {
 	public subscribe(fn: (value: T) => unknown, immediate = false): () => void {
 		if (this.#compute && !this.#stopEffect) {
 			const compute = this.#compute
+			let initialized = false
 			this.#stopEffect = State.effect(() => {
-				this.set(compute())
+				const next = compute()
+				if (!initialized) {
+					initialized = true
+					this.#value = next
+					return
+				}
+
+				if (Object.is(next, this.#value)) {
+					if (_forcedNotify && typeof next === 'object' && next !== null) {
+						this.#notify(true)
+					}
+
+					return
+				}
+
+				this.#value = next
+				this.#notify(false)
 			})
 		}
 
@@ -154,7 +180,7 @@ export class State<T = any> {
 			const pending = [..._pendingStateNotifications]
 			_pendingStateNotifications.clear()
 			_batchDepth = 0
-			pending.forEach(v => v.notify())
+			pending.forEach(([state, forced]) => state.#notify(forced))
 		}
 	}
 

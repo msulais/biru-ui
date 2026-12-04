@@ -55,7 +55,7 @@ user.value.count++
 user.notify()
 ```
 
-> `State.computed()` also uses `Object.is` to check whether its output changed, so return a primitive or newly derived value (for example `arr.value.length`) rather than returning the same mutated object or array reference directly.
+> Explicit `.notify()` also propagates through `State.computed()` whenever a computation returns an object or array reference (including chained `State.computed()` derivations), while primitive results still deduplicate via `Object.is`.
 
 ### Subscribing
 
