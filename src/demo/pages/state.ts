@@ -24,6 +24,10 @@ export const statePage: DemoPage = {
 		'derived',
 		'subscribe',
 		'unsubscribe',
+		'notify',
+		'array',
+		'object',
+		'mutate',
 		'StateData',
 		'OptionalStateData',
 		'Object.is',
@@ -109,6 +113,47 @@ export const statePage: DemoPage = {
 			],
 		},
 		{
+			title: 'Updating Objects & Arrays',
+			paragraphs: [
+				'You do not need to clone an object or copy a large array just to trigger a '
+					+ 'reactive update. Mutate `.value` directly in place and call `.notify()` once '
+					+ 'all changes are complete.',
+				'This avoids unnecessary copying and allocations, notifies subscribers only once '
+					+ 'across multiple mutations, and participates in `State.batch()` coalescing.',
+			],
+			code: [
+				{
+					title: 'Updating Arrays',
+					code: [
+						'const arr = new State([1, 2, 3])',
+						'arr.value.push(100)',
+						'arr.value.pop()',
+						'arr.notify()',
+					].join('\n'),
+				},
+				{
+					title: 'Updating Objects',
+					code: [
+						"const user = new State({ name: 'Biru', count: 0 })",
+						"user.value.name = 'Biru UI'",
+						'user.value.count++',
+						'user.notify()',
+					].join('\n'),
+				},
+			],
+			callouts: [
+				{
+					variant: 'tip',
+					title: 'Why `.notify()` instead of `.set()`',
+					text: 'Calling `.set(arr.value)` after an in-place mutation is skipped by '
+						+ '`Object.is` because the reference did not change, whereas `.notify()` '
+						+ 'emits without copying. `State.computed()` also uses `Object.is`, so '
+						+ 'return a derived value such as `arr.value.length` rather than the same '
+						+ 'mutated reference.',
+				},
+			],
+		},
+		{
 			title: 'Auto-Tracked Effects & Dependency Cleanup',
 			paragraphs: [
 				'`State.effect(callback)` invokes `callback` immediately while recording every '
@@ -171,7 +216,7 @@ export const statePage: DemoPage = {
 			name: 'notify',
 			signature: 'state.notify()',
 			returns: 'void',
-			description: 'Notifies a snapshot of subscribers untracked, or queues until outermost `State.batch()` exits.',
+			description: 'Notifies a snapshot of subscribers untracked (recommended after in-place object/array mutations on `.value`), or queues until outermost `State.batch()` exits.',
 		},
 		{
 			name: 'subscribe',

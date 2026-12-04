@@ -120,4 +120,63 @@ describe("State", () => {
 
 		stop()
 	})
+
+	it("notifies subscribers, effects, and computed states after in-place object/array mutations", () => {
+		const arr = new State([1, 2, 3])
+		const user = new State({ name: "Biru", count: 0 })
+
+		const sum = State.computed(() => arr.value.reduce((acc, n) => acc + n, 0))
+		const summary = State.computed(() => `${user.value.name}:${user.value.count}`)
+
+		const arrSnapshots: number[][] = []
+		const effectSummaries: string[] = []
+		const stopSub = arr.subscribe(list => arrSnapshots.push([...list]))
+		const stopSum = sum.subscribe(() => undefined)
+		const stopEffect = State.effect(() => {
+			effectSummaries.push(`${summary.value}|${sum.value}`)
+		})
+
+		expect(effectSummaries).toEqual(["Biru:0|6"])
+
+		// In-place mutation passed back to .set() keeps the same reference and is skipped
+		arr.value.push(4)
+		arr.set(arr.value)
+		expect(arrSnapshots).toEqual([])
+		expect(sum.value).toBe(6)
+
+		// Mutating in place and calling .notify() triggers once with updated state
+		arr.value.push(100)
+		arr.value.pop()
+		arr.notify()
+		expect(arrSnapshots).toEqual([[1, 2, 3, 4]])
+		expect(sum.value).toBe(10)
+		expect(effectSummaries).toEqual(["Biru:0|6", "Biru:0|10"])
+
+		// Object mutation + .notify()
+		user.value.name = "Biru UI"
+		user.value.count++
+		user.notify()
+		expect(summary.value).toBe("Biru UI:1")
+		expect(effectSummaries).toEqual(["Biru:0|6", "Biru:0|10", "Biru UI:1|10"])
+
+		// Multiple .notify() calls on the same state inside State.batch() coalesce into one
+		State.batch(() => {
+			arr.value.push(5)
+			arr.notify()
+			arr.value.push(6)
+			arr.notify()
+		})
+		expect(arrSnapshots).toEqual([[1, 2, 3, 4], [1, 2, 3, 4, 5, 6]])
+		expect(sum.value).toBe(21)
+		expect(effectSummaries).toEqual([
+			"Biru:0|6",
+			"Biru:0|10",
+			"Biru UI:1|10",
+			"Biru UI:1|21",
+		])
+
+		stopEffect()
+		stopSum()
+		stopSub()
+	})
 })

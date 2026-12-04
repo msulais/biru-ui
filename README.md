@@ -111,6 +111,15 @@ State.batch(() => {
 stop()
 ```
 
+For objects and arrays, avoid unnecessary copying by mutating `.value` directly in place and calling `.notify()` once after all mutations complete:
+
+```ts
+const arr = new State([1, 2, 3])
+arr.value.push(100)
+arr.value.pop()
+arr.notify()
+```
+
 ### Control Flow (`BrIf`, `BrFor`)
 
 Render conditional branches and keyed lists directly between `Comment` markers without wrapper elements:

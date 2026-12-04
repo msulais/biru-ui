@@ -68,7 +68,19 @@ export class State<T = any> {
 		}
 	}
 
-	/** Notifies all subscribers with the current value, or queues notification until the active batch ends. */
+	/**
+	 * Notifies all subscribers with the current value, or queues notification until the active
+	 * batch ends. Recommended after mutating an object or array in place via `.value` so you
+	 * can trigger updates without copying large structures.
+	 *
+	 * @example
+	 * ```ts
+	 * const arr = new State([1, 2, 3])
+	 * arr.value.push(100)
+	 * arr.value.pop()
+	 * arr.notify()
+	 * ```
+	 */
 	public notify(): void {
 		if (_batchDepth > 0) {
 			_pendingStateNotifications.add(this)

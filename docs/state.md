@@ -35,6 +35,28 @@ count.set(1)
 count.set(prev => prev + 1)
 ```
 
+### Updating Objects & Arrays
+
+You do not need to clone an object or copy a large array just to trigger a reactive update. The recommended approach is to mutate `.value` directly in place and call `.notify()` once after all edits are complete.
+
+This avoids unnecessary copying and allocations (even for very large arrays), triggers subscribers only once across multiple mutations, and still coalesces inside `State.batch()`. Calling `.set(state.value)` after an in-place mutation is skipped because `.set()` uses `Object.is` reference equality, so call `.notify()` instead:
+
+```ts
+const arr = new State([1, 2, 3])
+arr.value.push(100)
+arr.value.pop()
+arr.notify()
+```
+
+```ts
+const user = new State({ name: 'Biru', count: 0 })
+user.value.name = 'Biru UI'
+user.value.count++
+user.notify()
+```
+
+> `State.computed()` also uses `Object.is` to check whether its output changed, so return a primitive or newly derived value (for example `arr.value.length`) rather than returning the same mutated object or array reference directly.
+
 ### Subscribing
 
 - `.subscribe(fn: (value: T) => unknown, immediate = false): () => void` — Registers a listener and returns an unsubscribe function. Passing `immediate = true` invokes `fn` right away with the current value. For a `State.computed()` state, the first subscriber activates its upstream effect.
