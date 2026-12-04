@@ -15,7 +15,7 @@ export type BrIconDefaultOptions = Pick<BrIconOptions, 'style'>
 const _iconDefault: BrDefaultScope<BrIconDefaultOptions> = createDefaultScope('br:icon:default')
 
 /**
- * Reactive 20x20 `<svg>` icon component rendering a `<path>` from
+ * Reactive 24x24 `<svg>` icon component rendering a `<path>` from
  * `src/enums/icons.enum.ts` or a custom SVG path string.
  */
 export class BrIcon extends BrComponent<SVGSVGElement> {
@@ -39,7 +39,7 @@ export class BrIcon extends BrComponent<SVGSVGElement> {
 	#onCreate(ref: SVGSVGElement): void {
 		this.#ref = ref
 		this.#ref.classList.add(BrIcon.Classes.Icon)
-		this.#ref.setAttribute('viewBox', '0 0 20 20')
+		this.#ref.setAttribute('viewBox', '0 0 24 24')
 
 		const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
 		this.#ref_path = path

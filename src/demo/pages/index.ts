@@ -39,6 +39,7 @@ import { themingPage } from './theming'
 import { timeInputPage } from './time-input'
 import { timePickerPage } from './time-picker'
 import { toggleButtonPage } from './toggle-button'
+import { toolbarPage } from './toolbar'
 import { tooltipPage } from './tooltip'
 import { videoPage } from './video'
 
@@ -70,6 +71,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		defaultPage,
 		themingPage,
 		cardPage,
+		toolbarPage,
 		headingPage,
 		iconPage,
 		buttonPage,

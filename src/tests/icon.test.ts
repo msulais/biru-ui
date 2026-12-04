@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { MockElement } from "./_mock-dom"
 import "./_mock-dom"
 import { BrIcon } from "../components/icon"
+import { css as iconCss } from "../components/icon.css"
 import { Add, Check, Close } from "../enums/icons.enum"
 import { State } from "../utils/state"
 
@@ -10,14 +11,14 @@ describe("BrIcon", () => {
 		expect(BrIcon.Classes.Icon).toBe("br:icon")
 	})
 
-	it("renders 20x20 svg and path from icons.enum.ts or custom SVG path string", () => {
+	it("renders 24x24 svg and path from icons.enum.ts or custom SVG path string", () => {
 		const builtIn = new BrIcon(Add)
 		const builtInEl = builtIn.element() as unknown as MockElement
 		const builtInPath = builtInEl.children[0] as MockElement
 
 		expect(builtInEl.tagName).toBe("SVG")
 		expect(builtInEl.classList.contains("br:icon")).toBe(true)
-		expect(builtInEl.getAttribute("viewBox")).toBe("0 0 20 20")
+		expect(builtInEl.getAttribute("viewBox")).toBe("0 0 24 24")
 		expect(builtInEl.children.length).toBe(1)
 		expect(builtInPath.tagName).toBe("PATH")
 		expect(builtInPath.getAttribute("d")).toBe(Add)
@@ -45,5 +46,11 @@ describe("BrIcon", () => {
 
 		pathState.set(Close)
 		expect(pathEl.getAttribute("d")).toBe(Check)
+	})
+
+	it("compiles default 1.5rem size in icon stylesheet", () => {
+		expect(iconCss).toContain(".br\\:icon{")
+		expect(iconCss).toContain("height:1.5rem")
+		expect(iconCss).toContain("width:1.5rem")
 	})
 })

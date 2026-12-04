@@ -51,7 +51,7 @@ describe("BrCheckBox", () => {
 		expect(box.children.length).toBe(1)
 		expect(svg.tagName).toBe("SVG")
 		expect(svg.classList.contains("br:icon")).toBe(true)
-		expect(svg.getAttribute("viewBox")).toBe("0 0 20 20")
+		expect(svg.getAttribute("viewBox")).toBe("0 0 24 24")
 		expect(path.tagName).toBe("PATH")
 		expect(path.getAttribute("d")).toBe(Check)
 

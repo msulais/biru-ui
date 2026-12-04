@@ -116,6 +116,15 @@ export type {
 	BrCardVariant,
 } from './components/card.ts'
 
+export { BrToolBar } from './components/toolbar.ts'
+export type {
+	BrToolBarDefaultOptions,
+	BrToolBarOptions,
+	BrToolBarOrientation,
+	BrToolBarParts,
+	BrToolBarSlot,
+} from './components/toolbar.ts'
+
 export { BrHeading } from './components/heading.ts'
 export type {
 	BrHeadingDefaultOptions,

@@ -303,7 +303,7 @@ const defs = new BrFor(entries, {
 new BrIcon(icon: StateData<string>, options?: BrIconOptions)
 ```
 
-Extends `BrComponent<SVGSVGElement>` to render a 20x20 `<svg viewBox="0 0 20 20">` containing a `<path>` element. Pass either a named path import from `src/enums/icons.enum.ts` (for tree-shaking) or any custom SVG path string, statically or wrapped in a `State<string>`. Styles are loaded from `src/components/icon.scss` using the `.br:icon` class selector (`1.25rem` / `20px` width/height, `fill: currentColor`).
+Extends `BrComponent<SVGSVGElement>` to render a 24x24 `<svg viewBox="0 0 24 24">` containing a `<path>` element. Pass either a named path import from `src/enums/icons.enum.ts` (for tree-shaking) or any custom SVG path string, statically or wrapped in a `State<string>`. Styles are loaded from `src/components/icon.scss` using the `.br:icon` class selector (`1.5rem` / `24px` width/height, `fill: currentColor`).
 
 ```ts
 import { BrIcon } from '../components/icon'
@@ -1728,6 +1728,61 @@ Extends `BrElementOptions<'div'>` with optional reactive fields:
 - **`BrCard.Classes`**: `Card` (`'br:card'`)
 - **`BrCard.Attributes`**: `Variant` (`'br:variant'`), `Interactive` (`'br:interactive'`)
 - **`BrCard.Variant`**: `Elevated` (`'elevated'`), `Outlined` (`'outlined'`)
+
+
+## `BrToolBar` (`src/components/toolbar.ts`)
+
+```ts
+new BrToolBar(
+	options?: BrToolBarOptions,
+	children?: OptionalComponentChildren
+)
+```
+
+Extends `BrElement<'div'>` to render a multipurpose `<div class="br:toolbar">` flexbox toolbar and app-bar container (`padding: 0.5rem`, no default background, border, or shadow) with optional `leading`, middle (`children`), and `trailing` slots and `horizontal` (default) or `vertical` orientation. Empty slots are omitted from the DOM, `[br:content]` grows and centers via `flex: 1 1 auto; justify-content: center`, and `[br:trailing]` anchors to the end via `margin-inline-start: auto` (`margin-block-start: auto` when `aria-orientation="vertical"`). Styles are loaded from `src/components/toolbar.scss`.
+
+```ts
+import { BrButton } from '../components/button'
+import { BrHeading } from '../components/heading'
+import { BrIcon } from '../components/icon'
+import { BrToolBar } from '../components/toolbar'
+import { Menu, Search, Settings } from '../enums/icons.enum'
+
+const toolbar = new BrToolBar({
+	ariaLabel: 'Application bar',
+	leading: new BrButton({ variant: [BrButton.Variant.Icon] }, [new BrIcon(Menu)]),
+	trailing: [
+		new BrButton({ variant: [BrButton.Variant.Icon] }, [new BrIcon(Search)]),
+		new BrButton({ variant: [BrButton.Variant.Icon] }, [new BrIcon(Settings)]),
+	],
+}, [
+	new BrHeading({ level: BrHeading.Level.H5 }, ['Biru UI']),
+])
+
+document.body.append(toolbar.element())
+```
+
+### Properties & Options (`BrToolBarOptions`)
+
+- `.orientation: BrToolBarOrientation` — Getter returning the resolved orientation (`'horizontal'` or `'vertical'`).
+
+Extends `BrElementOptions<'div'>` with optional reactive fields:
+- `orientation?: OptionalStateData<BrToolBarOrientation>` — Flex direction reflected to `aria-orientation`: `BrToolBar.Orientation.Horizontal` (`'horizontal'`, default) or `BrToolBar.Orientation.Vertical` (`'vertical'`). Invalid or `undefined` values fall back to `'horizontal'`.
+- `leading?: BrToolBarSlot` — Optional start-aligned single child, child list, or `State` rendered inside `[br:leading]`.
+- `trailing?: BrToolBarSlot` — Optional end-aligned single child, child list, or `State` rendered inside `[br:trailing]`.
+- `role?: OptionalStateData<string>` — ARIA `role` on `<div>` (defaults to `'toolbar'` unless `role` or `attributes.role` is set; empty string removes `role`).
+- `ariaLabel?: OptionalStateData<string>` — Accessible label written to `aria-label` (removed when empty or `undefined`).
+- `ariaLabelledBy?: OptionalStateData<string>` — Element ID list written to `aria-labelledby` (removed when empty or `undefined`).
+- `ariaDescribedBy?: OptionalStateData<string>` — Element ID list written to `aria-describedby` (removed when empty or `undefined`).
+- `parts?: BrToolBarParts` — Optional `BrElementOptions<'div'>` overrides for `leading`, `content`, and `trailing` slot containers.
+
+### Static Constants, CSS Variables & Scoped Defaults
+
+- **`BrToolBar.Default`**: Scoped default provider (`BrToolBarDefaultOptions`: `style`, `orientation`, `role`).
+- **`BrToolBar.Classes`**: `ToolBar` (`'br:toolbar'`)
+- **`BrToolBar.Attributes`**: `Leading` (`'br:leading'`), `Content` (`'br:content'`), `Trailing` (`'br:trailing'`)
+- **`BrToolBar.CSSVars`**: `Gap` (`'--br-toolbar-gap'`)
+- **`BrToolBar.Orientation`**: `Horizontal` (`'horizontal'`), `Vertical` (`'vertical'`)
 
 
 ## `BrColorPickerView` (`src/components/color-picker-view.ts`)

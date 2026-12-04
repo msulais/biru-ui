@@ -32,7 +32,7 @@ export const iconPage: DemoPage = {
 	subtitle: 'BrIcon',
 	icon: Icons.StarShine,
 	keywords: ['icon', 'svg', 'path', 'icons.enum', 'currentColor', 'vector'],
-	description: 'Tree-shakeable 20x20 SVG icon component accepting named path constants '
+	description: 'Tree-shakeable 24x24 SVG icon component accepting named path constants '
 		+ 'from src/enums/icons.enum.ts or custom reactive SVG path data.',
 	api: {
 		importFrom: './components/icon',
@@ -42,7 +42,7 @@ export const iconPage: DemoPage = {
 		],
 		extends: 'BrComponent<SVGSVGElement>',
 		extendsPageId: 'component',
-		domElement: '<svg viewBox="0 0 20 20">',
+		domElement: '<svg viewBox="0 0 24 24">',
 		rootClass: 'br:icon',
 		stylesheet: 'src/components/icon.scss',
 	},
@@ -73,10 +73,10 @@ export const iconPage: DemoPage = {
 			title: 'Tree-Shakeable Named Exports & Custom Paths',
 			paragraphs: [
 				'`src/enums/icons.enum.ts` exports each glyph as a standalone constant string '
-					+ 'containing SVG `<path d="...">` geometry normalized to a `20x20` viewBox. '
+					+ 'containing SVG `<path d="...">` geometry normalized to a `24x24` viewBox. '
 					+ 'Import individual icons directly so bundlers strip unused glyphs.',
 				'When an icon is purely decorative inside a labeled `BrButton` or indicator, '
-					+ '`icon.scss` applies `1.25rem` sizing and `fill: currentColor` automatically.',
+					+ '`icon.scss` applies `1.5rem` sizing and `fill: currentColor` automatically.',
 			],
 			callouts: [
 				{
@@ -103,7 +103,7 @@ export const iconPage: DemoPage = {
 				{
 					key: 'Icon',
 					value: "'br:icon'",
-					note: '1.25rem x 1.25rem block SVG with fill: currentColor',
+					note: '1.5rem x 1.5rem block SVG with fill: currentColor',
 				},
 			],
 		},

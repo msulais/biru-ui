@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type {
+	BrToolBarOrientation,
 	ColorFormat as ColorFormatType,
 	DateParts,
 	DateRange,
@@ -57,6 +58,7 @@ import {
 	BrTimeInput,
 	BrTimePicker,
 	BrToggleButton,
+	BrToolBar,
 	BrTooltip,
 	BrVideo,
 	BrView,
@@ -149,6 +151,7 @@ describe("src/index barrel entrypoint", () => {
 			BrTimeInput,
 			BrTimePicker,
 			BrToggleButton,
+			BrToolBar,
 			BrTooltip,
 			BrVideo,
 		]
@@ -161,6 +164,7 @@ describe("src/index barrel entrypoint", () => {
 		const variant: InputVariantType = InputVariant.Outlined
 		const size: InputSizeType = InputSize.Medium
 		const cycle: TimeHourCycleType = TimeHourCycle.H24
+		const orientation: BrToolBarOrientation = BrToolBar.Orientation.Horizontal
 		const parts: DateParts = { year: 2026, month: 12, day: 3 }
 		const range: DateRange = ["2026-12-01", "2026-12-03"]
 		const time: TimeParts = { hours: 12, minutes: 30, seconds: 0 }
@@ -173,6 +177,7 @@ describe("src/index barrel entrypoint", () => {
 		expect(variant).toBe("outlined")
 		expect(size).toBe("medium")
 		expect(cycle).toBe(24)
+		expect(orientation).toBe("horizontal")
 		expect(parts.year).toBe(2026)
 		expect(range[0]).toBe("2026-12-01")
 		expect(time.minutes).toBe(30)
