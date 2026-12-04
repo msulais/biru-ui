@@ -1,7 +1,6 @@
 {
   "name": "biru-ui",
-  "private": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "description": "Lightweight, zero-VDOM reactive UI library built with vanilla TypeScript, native DOM APIs, and SCSS design tokens.",
   "license": "MIT",
