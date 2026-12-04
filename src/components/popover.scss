@@ -5,7 +5,7 @@
 
 	background-clip: padding-box;
 	background-color: rgb(var(--g-color-surface));
-	border: 1px solid var(--g-border-elevated);
+	border: 1px solid rgba(var(--g-color-border-elevated));
 	border-radius: 0.5rem;
 	box-shadow: var(--g-shadow-3);
 	color: rgb(var(--g-color-on-surface));

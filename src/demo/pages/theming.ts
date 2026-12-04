@@ -1,7 +1,6 @@
 import type { DemoPage } from '../types'
 import { Animation, Palette } from '../../enums/icons.enum'
 import {
-	Borders,
 	Colors,
 	FontFamilies,
 	FontSizes,
@@ -55,14 +54,14 @@ const SHADOW_CARDS: { name: string, css: string }[] = [
 
 const BORDER_CARDS: { name: string, css: string, shadow: string, note: string }[] = [
 	{
-		name: 'Borders.Surface',
-		css: Borders.Surface,
+		name: 'Colors.BorderSurface',
+		css: Colors.BorderSurface,
 		shadow: Shadows.Shadow1,
 		note: 'Resting layout surfaces (Card, Drawer)',
 	},
 	{
-		name: 'Borders.Elevated',
-		css: Borders.Elevated,
+		name: 'Colors.BorderElevated',
+		css: Colors.BorderElevated,
 		shadow: Shadows.Shadow3,
 		note: 'Floating overlays (Popover, Menu, ComboBox, Dialog, Tooltip)',
 	},
@@ -91,7 +90,6 @@ export const themingPage: DemoPage = {
 		'css',
 		'variables',
 		'border',
-		'Borders',
 		'Colors',
 		'FontSizes',
 		'FontFamilies',
@@ -109,7 +107,6 @@ export const themingPage: DemoPage = {
 	api: {
 		importFrom: './enums/css-variables',
 		exports: [
-			'Borders',
 			'Colors',
 			'Durations',
 			'FontFamilies',
@@ -119,7 +116,7 @@ export const themingPage: DemoPage = {
 		],
 		signatures: [
 			"import './styles/variables.scss'",
-			"import { Borders, Colors, FontSizes, Shadows, Transitions } from './enums/css-variables'",
+			"import { Colors, FontSizes, Shadows, Transitions } from './enums/css-variables'",
 		],
 		stylesheet: 'src/styles/variables.scss',
 	},
@@ -166,9 +163,10 @@ export const themingPage: DemoPage = {
 			bullets: [
 				{
 					term: 'br:theme="system | light | dark"',
-					text: 'Defaults to `-light` tokens and switches colors, `--g-border-surface`, '
-						+ '`--g-border-elevated`, and `--g-shadow-1..5` to `-dark` when `"dark"` is '
-						+ 'set or when `"system"` matches `@media (prefers-color-scheme: dark)`.',
+					text: 'Defaults to `-light` tokens and switches colors (`--g-color-*`, including '
+						+ '`--g-color-surface-layer` and `--g-color-border-*`) and `--g-shadow-1..5` '
+						+ 'to `-dark` when `"dark"` is set or when `"system"` matches '
+						+ '`@media (prefers-color-scheme: dark)`.',
 				},
 				{
 					term: 'br:animation="system | on | off"',
@@ -199,11 +197,14 @@ export const themingPage: DemoPage = {
 			entries: [
 				{ key: 'Colors.Background', value: 'var(--g-color-background)', note: 'Light: 243,243,243 · Dark: 32,32,32' },
 				{ key: 'Colors.Surface', value: 'var(--g-color-surface)', note: 'Light: 255,255,255 · Dark: 43,43,43' },
+				{ key: 'Colors.SurfaceLayer', value: 'var(--g-color-surface-layer)', note: 'Light: 255,255,255,0.86 · Dark: 255,255,255,0.06 (stackable RGBA)' },
 				{ key: 'Colors.OnSurface', value: 'var(--g-color-on-surface)', note: 'Light: 15,23,42 · Dark: 250,250,250' },
 				{ key: 'Colors.Accent', value: 'var(--g-color-accent)', note: 'Light: 1,66,127 · Dark: 110,185,255' },
 				{ key: 'Colors.OnAccent', value: 'var(--g-color-on-accent)', note: 'Light: 255,255,255 · Dark: 0,1,2' },
 				{ key: 'Colors.Error', value: 'var(--g-color-error)', note: 'Light: 220,38,38 · Dark: 248,113,113' },
 				{ key: 'Colors.OnError', value: 'var(--g-color-on-error)', note: 'Light: 255,255,255 · Dark: 15,23,42' },
+				{ key: 'Colors.BorderSurface', value: 'var(--g-color-border-surface)', note: 'Light: 15,23,42,0.1 · Dark: 0,0,0,0.28 (resting surfaces)' },
+				{ key: 'Colors.BorderElevated', value: 'var(--g-color-border-elevated)', note: 'Light: 15,23,42,0.14 · Dark: 0,0,0,0.44 (floating overlays)' },
 			],
 		},
 		{
@@ -218,18 +219,8 @@ export const themingPage: DemoPage = {
 			],
 		},
 		{
-			name: 'Borders, Shadows, Transitions & Durations',
+			name: 'Shadows, Transitions & Durations',
 			entries: [
-				{
-					key: 'Borders.Surface',
-					value: 'var(--g-border-surface)',
-					note: 'Light: rgba(15,23,42,0.1) · Dark: rgba(0,0,0,0.28) (resting surfaces)',
-				},
-				{
-					key: 'Borders.Elevated',
-					value: 'var(--g-border-elevated)',
-					note: 'Light: rgba(15,23,42,0.14) · Dark: rgba(0,0,0,0.44) (floating overlays)',
-				},
 				{ key: 'Shadows.Shadow1..5', value: 'var(--g-shadow-1..5)', note: 'Adaptive light/dark elevation' },
 				{ key: 'Transitions.Spring', value: 'cubic-bezier(.25, 0, 0, 1)' },
 				{ key: 'Transitions.SpringBounce', value: 'cubic-bezier(.25, 0, 0, 2)' },
@@ -304,7 +295,7 @@ export const themingPage: DemoPage = {
 			el('div', {
 				attrs: { 'data-demo': 'border-card' },
 				style: {
-					border: `1px solid ${item.css}`,
+					border: `1px solid rgba(${item.css})`,
 					'box-shadow': item.shadow,
 				},
 			}, [
@@ -312,6 +303,46 @@ export const themingPage: DemoPage = {
 				el('p', {}, [item.note]),
 			])
 		))
+
+		const surfaceLayerPreview = el('div', {
+			style: {
+				'background-clip': 'padding-box',
+				'background-color': `rgba(${Colors.SurfaceLayer})`,
+				border: `1px solid rgba(${Colors.BorderSurface})`,
+				'border-radius': '0.5rem',
+				display: 'flex',
+				'flex-direction': 'column',
+				gap: '0.5rem',
+				padding: '0.75rem',
+			},
+		}, [
+			codeTag('Colors.SurfaceLayer — Layer 1'),
+			el('div', {
+				style: {
+					'background-clip': 'padding-box',
+					'background-color': `rgba(${Colors.SurfaceLayer})`,
+					border: `1px solid rgba(${Colors.BorderSurface})`,
+					'border-radius': '0.5rem',
+					display: 'flex',
+					'flex-direction': 'column',
+					gap: '0.5rem',
+					padding: '0.75rem',
+				},
+			}, [
+				codeTag('Colors.SurfaceLayer — Layer 2'),
+				el('div', {
+					style: {
+						'background-clip': 'padding-box',
+						'background-color': `rgba(${Colors.SurfaceLayer})`,
+						border: `1px solid rgba(${Colors.BorderSurface})`,
+						'border-radius': '0.5rem',
+						padding: '0.75rem',
+					},
+				}, [
+					codeTag('Colors.SurfaceLayer — Layer 3'),
+				]),
+			]),
+		])
 
 		const motionRows = EASING_TRACKS.map(track => (
 			el('div', {
@@ -371,8 +402,12 @@ export const themingPage: DemoPage = {
 			], 'Theme-adaptive box shadows (`--g-shadow-1` through `--g-shadow-5`).'),
 			sectionBlock('Surface Borders', [
 				el('div', { attrs: { 'data-demo': 'border-grid' } }, borderBoxes),
-			], 'Two-tier borders (`--g-border-surface` and `--g-border-elevated`) using '
+			], 'Two-tier borders (`--g-color-border-surface` and `--g-color-border-elevated`) using '
 				+ 'black-alpha strokes in dark mode with `background-clip: padding-box`.'),
+			sectionBlock('Surface Layer', [
+				surfaceLayerPreview,
+			], 'Translucent `rgba(var(--g-color-surface-layer))` (`Colors.SurfaceLayer`) fill '
+				+ 'allowing nested elevated cards to stack with distinct visual luminance.'),
 			sectionBlock('Motion & Spring Curves', [
 				el('div', {}, [
 					new BrButton({

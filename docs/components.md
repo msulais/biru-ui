@@ -1685,7 +1685,7 @@ new BrCard(
 )
 ```
 
-Extends `BrElement<'div'>` to render a simple `<div class="br:card">` box container holding direct static or reactive `children` without fixed internal slots. Supports `tonal` (`--g-color-surface` background with subtle border and `--g-shadow-1`) and `outlined` (transparent background with crisp border and no resting shadow) surface variants, optional `interactive` background-color hover/active feedback with `Enter` / `Space` keyboard activation, and scoped `BrCard.Default` defaults. Styles are loaded from `src/components/card.scss`.
+Extends `BrElement<'div'>` to render a simple `<div class="br:card">` box container holding direct static or reactive `children` without fixed internal slots. Supports `elevated` (translucent, stackable `rgba(var(--g-color-surface-layer))` fill with subtle border and `--g-shadow-1`) and `outlined` (transparent background with crisp border and no resting shadow) surface variants, optional `interactive` background-color hover/active feedback with `Enter` / `Space` keyboard activation, and scoped `BrCard.Default` defaults. Styles are loaded from `src/components/card.scss`.
 
 ```ts
 import { BrCard } from '../components/card'
@@ -1693,7 +1693,7 @@ import { BrElement } from '../components/element'
 import { BrHeading } from '../components/heading'
 
 const card = new BrCard({
-	variant: BrCard.Variant.Tonal,
+	variant: BrCard.Variant.Elevated,
 	interactive: true,
 	ariaLabel: 'Open release notes',
 	events: {
@@ -1715,7 +1715,7 @@ document.body.append(card.element())
 ### `BrCardOptions`
 
 Extends `BrElementOptions<'div'>` with optional reactive fields:
-- `variant?: OptionalStateData<BrCardVariant>` — Surface preset written to `br:variant`: `BrCard.Variant.Tonal` (`'tonal'`, default) or `BrCard.Variant.Outlined` (`'outlined'`). Invalid or `undefined` values fall back to `'tonal'`.
+- `variant?: OptionalStateData<BrCardVariant>` — Surface preset written to `br:variant`: `BrCard.Variant.Elevated` (`'elevated'`, default) or `BrCard.Variant.Outlined` (`'outlined'`). Invalid or `undefined` values fall back to `'elevated'`.
 - `interactive?: OptionalStateData<boolean>` — Enables background-color hover/active feedback, `:focus-visible` ring, `tabindex="0"`, `role="button"`, and `Enter`/`Space` keyboard activation (defaults to `false`).
 - `role?: OptionalStateData<string>` — Explicit ARIA `role` overriding the automatic `'button'` role in interactive mode.
 - `ariaLabel?: OptionalStateData<string>` — Accessible label written to `aria-label` (removed when empty or `undefined`).
@@ -1727,7 +1727,7 @@ Extends `BrElementOptions<'div'>` with optional reactive fields:
 - **`BrCard.Default`**: Scoped default provider (`BrCardDefaultOptions`: `style`, `variant`, `interactive`, `role`).
 - **`BrCard.Classes`**: `Card` (`'br:card'`)
 - **`BrCard.Attributes`**: `Variant` (`'br:variant'`), `Interactive` (`'br:interactive'`)
-- **`BrCard.Variant`**: `Tonal` (`'tonal'`), `Outlined` (`'outlined'`)
+- **`BrCard.Variant`**: `Elevated` (`'elevated'`), `Outlined` (`'outlined'`)
 
 
 ## `BrColorPickerView` (`src/components/color-picker-view.ts`)

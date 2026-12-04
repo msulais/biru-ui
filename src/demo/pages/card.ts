@@ -11,7 +11,7 @@ import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANTS: { label: string, value: BrCardVariant }[] = [
-	{ label: 'Tonal', value: BrCard.Variant.Tonal },
+	{ label: 'Elevated', value: BrCard.Variant.Elevated },
 	{ label: 'Outlined', value: BrCard.Variant.Outlined },
 ]
 
@@ -27,13 +27,13 @@ export const cardPage: DemoPage = {
 		'surface',
 		'container',
 		'box',
-		'tonal',
+		'elevated',
 		'outlined',
 		'interactive',
 		'layout',
 	],
-	description: 'Simple box card container (<div>) hosting direct children with tonal '
-		+ 'surface and outlined variants, plus optional interactive background-color hover '
+	description: 'Simple box card container (<div>) hosting direct children with elevated '
+		+ 'surface layer and outlined variants, plus optional interactive background-color hover '
 		+ 'and keyboard activation.',
 	api: {
 		importFrom: './components/card',
@@ -65,7 +65,7 @@ export const cardPage: DemoPage = {
 				'const clicks = new State(0)',
 				'',
 				'const card = new BrCard({',
-				'\tvariant: BrCard.Variant.Tonal,',
+				'\tvariant: BrCard.Variant.Elevated,',
 				'\tinteractive: true,',
 				'\tariaLabel: \'Open project summary\',',
 				'\tevents: {',
@@ -91,8 +91,8 @@ export const cardPage: DemoPage = {
 				'}, {}, [',
 				'\tnew BrCard({}, [new BrElement(\'p\', {}, [\'First item\'])]),',
 				'\tnew BrCard({}, [new BrElement(\'p\', {}, [\'Second item\'])]),',
-				'\tnew BrCard({ variant: BrCard.Variant.Tonal }, [',
-				'\t\tnew BrElement(\'p\', {}, [\'Tonal override\']),',
+				'\tnew BrCard({ variant: BrCard.Variant.Elevated }, [',
+				'\t\tnew BrElement(\'p\', {}, [\'Elevated override\']),',
 				'\t]),',
 				'])',
 			].join('\n'),
@@ -105,9 +105,10 @@ export const cardPage: DemoPage = {
 				'`BrCard` renders a `<div class="br:card">` container with fixed '
 					+ '`1rem` padding and no imposed internal slots — pass any `BrElement`, '
 					+ '`BrHeading`, text, or reactive `State` children directly.',
-				'The default `tonal` variant uses `--g-color-surface` with a subtle border and '
-					+ '`--g-shadow-1` elevation, while `outlined` uses a transparent background with '
-					+ 'a higher-contrast border and no shadow.',
+				'The default `elevated` variant uses `rgba(var(--g-color-surface-layer))` (a '
+					+ 'translucent theme-adaptive fill with a subtle border and `--g-shadow-1`) so '
+					+ 'stacked elevated cards remain visually distinct, while `outlined` uses a '
+					+ 'transparent background with a higher-contrast border and no shadow.',
 			],
 		},
 		{
@@ -132,8 +133,8 @@ export const cardPage: DemoPage = {
 		{
 			name: 'variant',
 			type: 'OptionalStateData<BrCardVariant>',
-			defaultValue: "'tonal'",
-			description: 'Surface style written to `br:variant`: `tonal` (`--g-color-surface`) or `outlined`.',
+			defaultValue: "'elevated'",
+			description: 'Surface style written to `br:variant`: `elevated` (`rgba(var(--g-color-surface-layer))`) or `outlined`.',
 		},
 		{
 			name: 'interactive',
@@ -174,7 +175,7 @@ export const cardPage: DemoPage = {
 		{
 			name: 'BrCard.Variant',
 			entries: [
-				{ key: 'Variant.Tonal', value: "'tonal'" },
+				{ key: 'Variant.Elevated', value: "'elevated'" },
 				{ key: 'Variant.Outlined', value: "'outlined'" },
 			],
 		},
@@ -193,13 +194,13 @@ export const cardPage: DemoPage = {
 	},
 	related: ['element', 'default', 'button', 'dialog'],
 	render: () => {
-		const variant = new State<BrCardVariant>(BrCard.Variant.Tonal)
+		const variant = new State<BrCardVariant>(BrCard.Variant.Elevated)
 		const interactive = new State(true)
 		const activations = new State(0)
 		const nestedClicks = new State(0)
 
 		const variantRadios = VARIANTS.map(v => {
-			const checked = new State(v.value === BrCard.Variant.Tonal)
+			const checked = new State(v.value === BrCard.Variant.Elevated)
 			checked.subscribe(on => on && variant.set(v.value))
 			return new BrRadioButton({
 				name: 'demo-card-variant',
@@ -249,12 +250,12 @@ export const cardPage: DemoPage = {
 			},
 		}, [
 			new BrCard({
-				variant: BrCard.Variant.Tonal,
+				variant: BrCard.Variant.Elevated,
 			}, [
 				el('div', { attrs: { 'data-demo': 'stack-tight' } }, [
-					new BrHeading({ level: BrHeading.Level.H6 }, ['Tonal']),
+					new BrHeading({ level: BrHeading.Level.H6 }, ['Elevated']),
 					new BrElement('p', {}, [
-						'Uses `--g-color-surface` background with subtle border and `--g-shadow-1`.',
+						'Uses `rgba(var(--g-color-surface-layer))` with subtle border and `--g-shadow-1`.',
 					]),
 				]),
 			]),
@@ -265,6 +266,34 @@ export const cardPage: DemoPage = {
 					new BrHeading({ level: BrHeading.Level.H6 }, ['Outlined']),
 					new BrElement('p', {}, [
 						'Transparent surface with a crisp border and zero resting box shadow.',
+					]),
+				]),
+			]),
+		])
+
+		const stackedCards = new BrCard({
+			variant: BrCard.Variant.Elevated,
+		}, [
+			el('div', { attrs: { 'data-demo': 'stack-tight' } }, [
+				new BrHeading({ level: BrHeading.Level.H6 }, ['Level 1 (Outer Elevated Card)']),
+				new BrCard({
+					variant: BrCard.Variant.Elevated,
+				}, [
+					el('div', { attrs: { 'data-demo': 'stack-tight' } }, [
+						new BrHeading({ level: BrHeading.Level.H6 }, ['Level 2 (Nested Elevated Card)']),
+						new BrCard({
+							variant: BrCard.Variant.Elevated,
+							interactive: true,
+						}, [
+							el('div', { attrs: { 'data-demo': 'stack-tight' } }, [
+								new BrHeading({ level: BrHeading.Level.H6 }, [
+									'Level 3 (Interactive Nested Card)',
+								]),
+								new BrElement('p', {}, [
+									'Translucent `rgba(var(--g-color-surface-layer))` layers visibly in light and dark themes.',
+								]),
+							]),
+						]),
 					]),
 				]),
 			]),
@@ -287,9 +316,9 @@ export const cardPage: DemoPage = {
 					new BrElement('p', {}, ['Inherited outlined']),
 				]),
 				new BrCard({
-					variant: BrCard.Variant.Tonal,
+					variant: BrCard.Variant.Elevated,
 				}, [
-					new BrElement('p', {}, ['Overridden tonal']),
+					new BrElement('p', {}, ['Overridden elevated']),
 				]),
 			]),
 		])
@@ -320,7 +349,12 @@ export const cardPage: DemoPage = {
 			sectionBlock(
 				'Variant Comparison',
 				[comparisonGrid],
-				'Side-by-side comparison of tonal (--g-color-surface) and outlined cards.'
+				'Side-by-side comparison of elevated (rgba(var(--g-color-surface-layer))) and outlined cards.'
+			),
+			sectionBlock(
+				'Stacked Elevated Cards',
+				[stackedCards],
+				'Nested elevated cards stay visually distinct across levels using translucent --g-color-surface-layer fills.'
 			),
 			sectionBlock(
 				'Scoped Defaults (BrCard.Default)',

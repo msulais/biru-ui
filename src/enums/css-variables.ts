@@ -1,18 +1,18 @@
-/** CSS custom property references for theme-adaptive surface borders. */
-export const Borders = {
-	Surface : 'var(--g-border-surface)',
-	Elevated: 'var(--g-border-elevated)',
-} as const
-
-/** CSS custom property references for theme color RGB triplets (`rgb(${Colors.Accent})`). */
+/**
+ * CSS custom property references for theme color RGB triplets (`rgb(${Colors.Accent})`)
+ * and RGBA channel lists (`rgba(${Colors.SurfaceLayer})`, `rgba(${Colors.BorderSurface})`).
+ */
 export const Colors = {
-	Background: 'var(--g-color-background)',
-	Surface   : 'var(--g-color-surface)',
-	OnSurface : 'var(--g-color-on-surface)',
-	Accent    : 'var(--g-color-accent)',
-	OnAccent  : 'var(--g-color-on-accent)',
-	Error     : 'var(--g-color-error)',
-	OnError   : 'var(--g-color-on-error)',
+	Background    : 'var(--g-color-background)',
+	Surface       : 'var(--g-color-surface)',
+	SurfaceLayer  : 'var(--g-color-surface-layer)',
+	OnSurface     : 'var(--g-color-on-surface)',
+	Accent        : 'var(--g-color-accent)',
+	OnAccent      : 'var(--g-color-on-accent)',
+	Error         : 'var(--g-color-error)',
+	OnError       : 'var(--g-color-on-error)',
+	BorderSurface : 'var(--g-color-border-surface)',
+	BorderElevated: 'var(--g-color-border-elevated)',
 } as const
 
 /** CSS custom property references for transition durations. */

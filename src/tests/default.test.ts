@@ -616,7 +616,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 	it("applies BrCard.Default, preserves overrides, supports nesting, Reactive State, and standalone remount", () => {
 		const standalone = new BrCard({}, ["Standalone"])
 		const inherited = new BrCard({}, ["Inherited"])
-		const overrideVariant = new State<BrCardVariant | undefined>(BrCard.Variant.Tonal)
+		const overrideVariant = new State<BrCardVariant | undefined>(BrCard.Variant.Elevated)
 		const overridden = new BrCard({
 			variant: overrideVariant,
 			style: { width: "24rem" },
@@ -641,7 +641,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		])
 
 		const standaloneEl = standalone.element() as unknown as MockElement
-		expect(standaloneEl.getAttribute("br:variant")).toBe("tonal")
+		expect(standaloneEl.getAttribute("br:variant")).toBe("elevated")
 		expect(standaloneEl.getAttribute("br:interactive")).toBeNull()
 
 		scope.nodes()
@@ -656,7 +656,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		expect(inheritedEl.style.getPropertyValue("padding")).toBe("1.25rem")
 		expect(inheritedEl.style.getPropertyValue("width")).toBe("16rem")
 
-		expect(overriddenEl.getAttribute("br:variant")).toBe("tonal")
+		expect(overriddenEl.getAttribute("br:variant")).toBe("elevated")
 		expect(overriddenEl.getAttribute("br:interactive")).toBe("")
 		expect(overriddenEl.style.getPropertyValue("width")).toBe("24rem")
 
@@ -672,13 +672,13 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 
 		overrideVariant.set(undefined)
 		expect(overriddenEl.getAttribute("br:variant")).toBe("outlined")
-		defaultVariant.set(BrCard.Variant.Tonal)
-		expect(inheritedEl.getAttribute("br:variant")).toBe("tonal")
-		expect(overriddenEl.getAttribute("br:variant")).toBe("tonal")
+		defaultVariant.set(BrCard.Variant.Elevated)
+		expect(inheritedEl.getAttribute("br:variant")).toBe("elevated")
+		expect(overriddenEl.getAttribute("br:variant")).toBe("elevated")
 
 		scope.remove()
 		const remountedEl = inherited.element() as unknown as MockElement
-		expect(remountedEl.getAttribute("br:variant")).toBe("tonal")
+		expect(remountedEl.getAttribute("br:variant")).toBe("elevated")
 		expect(remountedEl.getAttribute("br:interactive")).toBeNull()
 		expect(remountedEl.getAttribute("role")).toBeNull()
 		expect(remountedEl.style.getPropertyValue("width")).toBe("")

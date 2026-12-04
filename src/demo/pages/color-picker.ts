@@ -99,7 +99,7 @@ export const colorPickerPage: DemoPage = {
 		const swatchDot = el('span', {
 			style: {
 				'background-color': color,
-				border: '1px solid var(--g-border-elevated)',
+				border: '1px solid rgba(var(--g-color-border-elevated))',
 				'border-radius': '0.25rem',
 				display: 'inline-block',
 				height: '1rem',

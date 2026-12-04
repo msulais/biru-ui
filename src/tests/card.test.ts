@@ -4,6 +4,8 @@ import { MockElement } from "./_mock-dom"
 import { BrButton } from "../components/button"
 import { BrCard, type BrCardVariant } from "../components/card"
 import { BrElement } from "../components/element"
+import { css as cardCss } from "../components/card.css"
+import { css as variablesCss } from "../styles/variables.css"
 import { State } from "../utils/state"
 
 describe("BrCard", () => {
@@ -15,11 +17,11 @@ describe("BrCard", () => {
 		expect(BrCard.Classes.Card).toBe("br:card")
 		expect(BrCard.Attributes.Variant).toBe("br:variant")
 		expect(BrCard.Attributes.Interactive).toBe("br:interactive")
-		expect(BrCard.Variant.Tonal).toBe("tonal")
+		expect(BrCard.Variant.Elevated).toBe("elevated")
 		expect(BrCard.Variant.Outlined).toBe("outlined")
 	})
 
-	it("renders <div> with br:card, default tonal variant, and children", () => {
+	it("renders <div> with br:card, default elevated variant, and children", () => {
 		const card = new BrCard({}, [
 			"Title",
 			new BrElement("p", {}, ["Summary"]),
@@ -28,7 +30,7 @@ describe("BrCard", () => {
 
 		expect(el.tagName).toBe("DIV")
 		expect(el.classList.contains("br:card")).toBe(true)
-		expect(el.getAttribute("br:variant")).toBe("tonal")
+		expect(el.getAttribute("br:variant")).toBe("elevated")
 		expect(el.getAttribute("br:size")).toBeNull()
 		expect(el.getAttribute("br:interactive")).toBeNull()
 		expect(el.getAttribute("tabindex")).toBeNull()
@@ -46,14 +48,14 @@ describe("BrCard", () => {
 
 		expect(el.getAttribute("br:variant")).toBe("outlined")
 
-		variant.set(BrCard.Variant.Tonal)
-		expect(el.getAttribute("br:variant")).toBe("tonal")
+		variant.set(BrCard.Variant.Elevated)
+		expect(el.getAttribute("br:variant")).toBe("elevated")
 
 		variant.set("invalid" as BrCardVariant)
-		expect(el.getAttribute("br:variant")).toBe("tonal")
+		expect(el.getAttribute("br:variant")).toBe("elevated")
 
 		variant.set(undefined)
-		expect(el.getAttribute("br:variant")).toBe("tonal")
+		expect(el.getAttribute("br:variant")).toBe("elevated")
 	})
 
 	it("toggles reactive interactive attribute, tabindex, and role non-destructively", () => {
@@ -243,5 +245,28 @@ describe("BrCard", () => {
 		expect(onClick).toHaveBeenCalledTimes(1)
 
 		card.remove()
+	})
+
+	it("uses theme-adaptive translucent --g-color-surface-layer fills for elevated cards", () => {
+		expect(variablesCss).toContain("--g-color-surface-layer-light: 255, 255, 255, 0.86")
+		expect(variablesCss).toContain("--g-color-surface-layer-dark: 255, 255, 255, 0.06")
+		expect(variablesCss).toContain("--g-color-surface-layer: var(--g-color-surface-layer-light)")
+		expect(variablesCss).toContain(
+			":root[br\\:theme=dark]{",
+		)
+		expect(variablesCss).toContain("--g-color-surface-layer: var(--g-color-surface-layer-dark)")
+		expect(variablesCss).toContain("--g-color-border-surface-light: 15, 23, 42, 0.1")
+		expect(variablesCss).toContain("--g-color-border-surface-dark: 0, 0, 0, 0.28")
+
+		expect(cardCss).toContain("background-color:rgba(var(--g-color-surface-layer))")
+		expect(cardCss).toContain("border:1px solid rgba(var(--g-color-border-surface))")
+		expect(cardCss).toContain(
+			"color-mix(in srgb, rgba(var(--g-color-surface-layer)), "
+				+ "rgb(var(--g-color-on-surface)) 4%)"
+		)
+		expect(cardCss).toContain(
+			"color-mix(in srgb, rgba(var(--g-color-surface-layer)), "
+				+ "rgb(var(--g-color-on-surface)) 8%)"
+		)
 	})
 })

@@ -8,7 +8,7 @@ Set on `<html>` (for example `<html lang="en" br:theme="system" br:animation="sy
 
 - **`br:theme="system | light | dark"`**
 	- Defaults to light tokens (`-light`).
-	- Switches active color, border, and shadow tokens (`--g-color-background`, `--g-color-surface`, `--g-color-on-surface`, `--g-color-accent`, `--g-color-on-accent`, `--g-color-error`, `--g-color-on-error`, `--g-border-surface`, `--g-border-elevated`, and `--g-shadow-1`..`--g-shadow-5`) to `-dark` when `br:theme="dark"`, or when `br:theme="system"` and `@media (prefers-color-scheme: dark)` matches.
+	- Switches active color and shadow tokens (`--g-color-background`, `--g-color-surface`, `--g-color-surface-layer`, `--g-color-on-surface`, `--g-color-accent`, `--g-color-on-accent`, `--g-color-error`, `--g-color-on-error`, `--g-color-border-surface`, `--g-color-border-elevated`, and `--g-shadow-1`..`--g-shadow-5`) to `-dark` when `br:theme="dark"`, or when `br:theme="system"` and `@media (prefers-color-scheme: dark)` matches.
 - **`br:animation="system | on | off"`**
 	- Controls `--g-duration-transition` (default `.25s`).
 	- Resolves to `0s` when `br:animation="off"`, or when `br:animation="system"` and `@media (prefers-reduced-motion: reduce)` matches.
@@ -29,8 +29,11 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 
 - `--g-color-background` (`--g-color-background-light`, `--g-color-background-dark`)
 - `--g-color-surface`, `--g-color-on-surface` (`-light`, `-dark`)
+- `--g-color-surface-layer` (`--g-color-surface-layer-light`: `255, 255, 255, 0.86`, `--g-color-surface-layer-dark`: `255, 255, 255, 0.06`) — RGBA channel list used with `rgba(var(--g-color-surface-layer))` for stackable `BrCard` (`variant="elevated"`) surfaces while `--g-color-surface` stays opaque for overlays and inputs.
 - `--g-color-accent`, `--g-color-on-accent` (`-light`, `-dark`)
 - `--g-color-error`, `--g-color-on-error` (`-light`, `-dark`)
+- `--g-color-border-surface` (`-light`: `15, 23, 42, 0.1`, `-dark`: `0, 0, 0, 0.28`) — RGBA channel list used with `rgba(var(--g-color-border-surface))` for resting layout surfaces (`Card`, `Drawer`, demo containers).
+- `--g-color-border-elevated` (`-light`: `15, 23, 42, 0.14`, `-dark`: `0, 0, 0, 0.44`) — RGBA channel list used with `rgba(var(--g-color-border-elevated))` for floating overlays (`Popover`, `Menu`, `ComboBox`, `Dialog`, `Tooltip`, slider tooltip). Pair surface borders with `background-clip: padding-box` so translucent black dark-mode strokes blend against the canvas behind the surface rather than its `#2B2B2B` fill.
 
 ### Typography
 
@@ -51,7 +54,7 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 	- `--g-font-family-sans-serif` (`'Figtree'`, sans-serif stack)
 	- `--g-font-family-monospace` (`'Google Sans Code'`, monospace stack)
 
-### Transitions, Duration, Shadows & Borders
+### Transitions, Duration & Shadows
 
 - **Transitions**:
 	- `--g-transition-spring`: `cubic-bezier(.25, 0, 0, 1)` (applied globally as `transition-timing-function` in `src/styles/global.scss`; do not declare it manually)
@@ -62,17 +65,12 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 	- `--g-duration-transition`: `.25s` (`0s` when animations are disabled)
 - **Shadows**:
 	- `--g-shadow-1`..`--g-shadow-5` (aliases `--g-shadow-light-1`..`5` or `--g-shadow-dark-1`..`5` based on active theme)
-- **Borders**:
-	- `--g-border-surface` (aliases `--g-border-surface-light`: `rgba(15, 23, 42, 0.1)` or `--g-border-surface-dark`: `rgba(0, 0, 0, 0.28)`): resting layout surfaces (`Card`, `Drawer`, demo containers).
-	- `--g-border-elevated` (aliases `--g-border-elevated-light`: `rgba(15, 23, 42, 0.14)` or `--g-border-elevated-dark`: `rgba(0, 0, 0, 0.44)`): floating overlays (`Popover`, `Menu`, `ComboBox`, `Dialog`, `Tooltip`, slider tooltip).
-	- Pair surface borders with `background-clip: padding-box` so translucent black dark-mode strokes blend against the canvas behind the surface rather than its `#2B2B2B` fill.
 
 ## TypeScript Token Constants (`src/enums/css-variables.ts`)
 
 Use these `as const` objects when referencing global CSS custom properties in TypeScript:
 
-- `Borders`: `Surface`, `Elevated` (returns `var(--g-border-*)`)
-- `Colors`: `Background`, `Surface`, `OnSurface`, `Accent`, `OnAccent`, `Error`, `OnError` (returns `var(--g-color-*)` RGB triplets for composing `rgb(${Colors.Accent})` or `rgba(${Colors.Accent}, 0.5)`)
+- `Colors`: `Background`, `Surface`, `SurfaceLayer`, `OnSurface`, `Accent`, `OnAccent`, `Error`, `OnError`, `BorderSurface`, `BorderElevated` (returns `var(--g-color-*)` RGB triplets or RGBA channels for composing `rgb(${Colors.Accent})`, `rgba(${Colors.Accent}, 0.5)`, `rgba(${Colors.SurfaceLayer})`, or `rgba(${Colors.BorderSurface})`)
 - `Durations`: `Transition`
 - `FontFamilies`: `SansSerif`, `Monospace`
 - `FontSizes`: `S`, `XS`, `XXS`, `M`, `XM`, `XXM`, `L`, `XL`, `XXL`, `D`, `XD`, `XXD`

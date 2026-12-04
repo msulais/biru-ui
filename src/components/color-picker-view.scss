@@ -70,7 +70,7 @@
 				linear-gradient(-45deg, transparent 75%, rgba(var(--g-color-on-surface), 0.14) 75%);
 			background-position: 0 0, 0 0.25rem, 0.25rem -0.25rem, -0.25rem 0;
 			background-size: 0.5rem 0.5rem;
-			border: 1px solid var(--g-border-elevated);
+			border: 1px solid rgba(var(--g-color-border-elevated));
 			border-radius: 0.25rem;
 			flex-shrink: 0;
 			height: 2rem;
@@ -97,7 +97,7 @@
 				--br-color-progress: 0;
 
 				align-items: center;
-				border: 1px solid var(--g-border-surface);
+				border: 1px solid rgba(var(--g-color-border-surface));
 				border-radius: 999px;
 				cursor: pointer;
 				display: flex;
@@ -228,7 +228,7 @@
 		& > button {
 			align-items: center;
 			aspect-ratio: 1;
-			border: 1px solid var(--g-border-elevated);
+			border: 1px solid rgba(var(--g-color-border-elevated));
 			border-radius: 0.25rem;
 			cursor: pointer;
 			display: inline-flex;

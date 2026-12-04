@@ -15,7 +15,6 @@ export { isValidEnumValue } from './utils/enums.ts'
 
 // Design tokens & icons
 export {
-	Borders,
 	Colors,
 	Durations,
 	FontFamilies,

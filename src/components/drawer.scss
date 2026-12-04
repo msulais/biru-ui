@@ -4,7 +4,7 @@
 
 	background-clip: padding-box;
 	background-color: rgb(var(--g-color-surface));
-	border: 0 solid var(--g-border-surface);
+	border: 0 solid rgba(var(--g-color-border-surface));
 	box-shadow: var(--g-shadow-4);
 	color: rgb(var(--g-color-on-surface));
 	flex-direction: column;

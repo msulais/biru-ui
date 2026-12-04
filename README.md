@@ -160,13 +160,13 @@ const toolbar = new BrButton.Default(
 ### Theming & Custom Styles
 
 - Control color scheme and animations via `br:theme="system | light | dark"` and `br:animation="system | on | off"` on `<html>`.
-- Reference global `:root` tokens in TypeScript with `Colors`, `FontSizes`, `Borders`, `Shadows`, `Durations`, `FontFamilies`, and `Transitions`, or in CSS via `var(--g-*)`:
+- Reference global `:root` tokens in TypeScript with `Colors`, `FontSizes`, `Shadows`, `Durations`, `FontFamilies`, and `Transitions`, or in CSS via `var(--g-*)`:
 
 ```css
 .my-panel {
 	background-color: rgb(var(--g-color-surface));
 	color: rgb(var(--g-color-on-surface));
-	border: 1px solid var(--g-border-surface);
+	border: 1px solid rgba(var(--g-color-border-surface));
 	box-shadow: var(--g-shadow-2);
 }
 ```
@@ -186,7 +186,7 @@ const toolbar = new BrButton.Default(
 | **Feedback** | `BrCircularProgressIndicator`, `BrLinearProgressIndicator` |
 | **Media** | `BrImage`, `BrVideo` |
 | **Routing** | `Router`, `BrView`, `BrViews`, `createBrowserHistory`, `createHashHistory`, `createMemoryHistory`, `createMediaQuery`, `bindRouterLink` |
-| **Theming & Utilities** | `State`, `Colors`, `FontSizes`, `FontFamilies`, `Borders`, `Shadows`, `Durations`, `Transitions`, `Icons`, `injectStyle` |
+| **Theming & Utilities** | `State`, `Colors`, `FontSizes`, `FontFamilies`, `Shadows`, `Durations`, `Transitions`, `Icons`, `injectStyle` |
 
 ## Documentation
 

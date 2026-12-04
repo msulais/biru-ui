@@ -15,7 +15,6 @@ import type {
 import type { MockElement, MockTextNode } from "./_mock-dom"
 import "./_mock-dom"
 import {
-	Borders,
 	BrButton,
 	BrCard,
 	BrCheckBox,
@@ -92,8 +91,10 @@ describe("src/index barrel entrypoint", () => {
 		expect(injectStyle).toBeTypeOf("function")
 		expect(isValidEnumValue).toBeTypeOf("function")
 
-		expect(Borders.Surface).toBe("var(--g-border-surface)")
 		expect(Colors.Accent).toBe("var(--g-color-accent)")
+		expect(Colors.SurfaceLayer).toBe("var(--g-color-surface-layer)")
+		expect(Colors.BorderSurface).toBe("var(--g-color-border-surface)")
+		expect(Colors.BorderElevated).toBe("var(--g-color-border-elevated)")
 		expect(Durations.Transition).toBe("var(--g-duration-transition)")
 		expect(FontFamilies.SansSerif).toBe("var(--g-font-family-sans-serif)")
 		expect(FontSizes.XS).toBe("var(--g-font-size-xs)")

@@ -1,7 +1,7 @@
 .br\:card {
 	background-clip: padding-box;
-	background-color: rgb(var(--g-color-surface));
-	border: 1px solid var(--g-border-surface);
+	background-color: rgba(var(--g-color-surface-layer));
+	border: 1px solid rgba(var(--g-color-border-surface));
 	border-radius: 0.5rem;
 	box-shadow: var(--g-shadow-1);
 	color: rgb(var(--g-color-on-surface));
@@ -22,7 +22,7 @@
 		&:hover {
 			background-color: color-mix(
 				in srgb,
-				rgb(var(--g-color-surface)),
+				rgba(var(--g-color-surface-layer)),
 				rgb(var(--g-color-on-surface)) 4%
 			);
 		}
@@ -30,7 +30,7 @@
 		&:active {
 			background-color: color-mix(
 				in srgb,
-				rgb(var(--g-color-surface)),
+				rgba(var(--g-color-surface-layer)),
 				rgb(var(--g-color-on-surface)) 8%
 			);
 		}

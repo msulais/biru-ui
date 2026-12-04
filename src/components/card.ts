@@ -87,7 +87,7 @@ function _isInteractiveTarget(target: EventTarget | null, boundary: Element): bo
 }
 
 /**
- * Simple box card container (`<div>`) supporting `tonal` and `outlined`
+ * Simple box card container (`<div>`) supporting `elevated` and `outlined`
  * variants and optional `interactive` background-color hover and keyboard activation.
  */
 export class BrCard extends BrElement<'div'> {
@@ -179,7 +179,7 @@ export class BrCard extends BrElement<'div'> {
 		const rawVariant = variantOpt instanceof State ? variantOpt.value : variantOpt
 		const variant = isValidEnumValue(rawVariant, BrCard.Variant)
 			? rawVariant
-			: BrCard.Variant.Tonal
+			: BrCard.Variant.Elevated
 		this.#ref.setAttribute(BrCard.Attributes.Variant, variant)
 
 		const interactive = this.#isInteractive()
@@ -261,7 +261,7 @@ export class BrCard extends BrElement<'div'> {
 
 	/** Available card surface variants. */
 	static Variant = {
-		Tonal   : 'tonal',
+		Elevated: 'elevated',
 		Outlined: 'outlined',
 	} as const
 }

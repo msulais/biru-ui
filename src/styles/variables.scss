@@ -1,20 +1,20 @@
 @mixin dark-tokens {
-	--g-color-background  : var(--g-color-background-dark);
-	--g-color-surface     : var(--g-color-surface-dark);
-	--g-color-on-surface  : var(--g-color-on-surface-dark);
-	--g-color-accent      : var(--g-color-accent-dark);
-	--g-color-on-accent   : var(--g-color-on-accent-dark);
-	--g-color-error       : var(--g-color-error-dark);
-	--g-color-on-error    : var(--g-color-on-error-dark);
+	--g-color-background     : var(--g-color-background-dark);
+	--g-color-surface        : var(--g-color-surface-dark);
+	--g-color-surface-layer  : var(--g-color-surface-layer-dark);
+	--g-color-on-surface     : var(--g-color-on-surface-dark);
+	--g-color-accent         : var(--g-color-accent-dark);
+	--g-color-on-accent      : var(--g-color-on-accent-dark);
+	--g-color-error          : var(--g-color-error-dark);
+	--g-color-on-error       : var(--g-color-on-error-dark);
+	--g-color-border-surface : var(--g-color-border-surface-dark);
+	--g-color-border-elevated: var(--g-color-border-elevated-dark);
 
 	--g-shadow-1: var(--g-shadow-dark-1);
 	--g-shadow-2: var(--g-shadow-dark-2);
 	--g-shadow-3: var(--g-shadow-dark-3);
 	--g-shadow-4: var(--g-shadow-dark-4);
 	--g-shadow-5: var(--g-shadow-dark-5);
-
-	--g-border-surface : var(--g-border-surface-dark);
-	--g-border-elevated: var(--g-border-elevated-dark);
 }
 
 :root {
@@ -24,12 +24,15 @@
 	--g-color-background      : var(--g-color-background-light);
 
 	/* surface */
-	--g-color-surface-light   : 255, 255, 255;
-	--g-color-on-surface-light:  15,  23,  42;
-	--g-color-surface-dark    :  43,  43,  43;
-	--g-color-on-surface-dark : 250, 250, 250;
-	--g-color-surface         : var(--g-color-surface-light);
-	--g-color-on-surface      : var(--g-color-on-surface-light);
+	--g-color-surface-light      : 255, 255, 255;
+	--g-color-surface-layer-light: 255, 255, 255, 0.86;
+	--g-color-on-surface-light   :  15,  23,  42;
+	--g-color-surface-dark       :  43,  43,  43;
+	--g-color-surface-layer-dark : 255, 255, 255, 0.06;
+	--g-color-on-surface-dark    : 250, 250, 250;
+	--g-color-surface            : var(--g-color-surface-light);
+	--g-color-surface-layer      : var(--g-color-surface-layer-light);
+	--g-color-on-surface         : var(--g-color-on-surface-light);
 
 	/* accent */
 	--g-color-accent-light   :   1,  66, 127;
@@ -46,6 +49,14 @@
 	--g-color-on-error-dark :  15,  23,  42;
 	--g-color-error         : var(--g-color-error-light);
 	--g-color-on-error      : var(--g-color-on-error-light);
+
+	/* border */
+	--g-color-border-surface-light : 15, 23, 42, 0.1;
+	--g-color-border-surface-dark  :  0,  0,  0, 0.28;
+	--g-color-border-elevated-light: 15, 23, 42, 0.14;
+	--g-color-border-elevated-dark :  0,  0,  0, 0.44;
+	--g-color-border-surface       : var(--g-color-border-surface-light);
+	--g-color-border-elevated      : var(--g-color-border-elevated-light);
 
 	/* font-sizes */
 	--g-font-size-s  : 0.75rem;
@@ -89,15 +100,6 @@
 	--g-shadow-3: var(--g-shadow-light-3);
 	--g-shadow-4: var(--g-shadow-light-4);
 	--g-shadow-5: var(--g-shadow-light-5);
-
-	/* border */
-	--g-border-surface-light : rgba(15, 23, 42, 0.1);
-	--g-border-surface-dark  : rgba(0, 0, 0, 0.28);
-	--g-border-elevated-light: rgba(15, 23, 42, 0.14);
-	--g-border-elevated-dark : rgba(0, 0, 0, 0.44);
-
-	--g-border-surface : var(--g-border-surface-light);
-	--g-border-elevated: var(--g-border-elevated-light);
 
 	/* duration */
 	--g-duration-transition: .2s;
