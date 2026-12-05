@@ -12,7 +12,7 @@ export const statePage: DemoPage = {
 	id: 'state',
 	category: 'Foundations',
 	title: 'Reactivity',
-	subtitle: 'State · batch · effect · computed',
+	subtitle: 'State · subscribe · batch · effect · computed',
 	icon: Autorenew,
 	keywords: [
 		'state',
@@ -33,13 +33,16 @@ export const statePage: DemoPage = {
 		'Object.is',
 	],
 	description: 'Fine-grained reactive container with Object.is equality checks, '
-		+ 'batched notifications (State.batch), auto-tracked side effects (State.effect), '
-		+ 'and lazily activated derived states (State.computed).',
+		+ 'direct listener subscriptions (state.subscribe), batched notifications (State.batch), '
+		+ 'auto-tracked side effects (State.effect), and lazily activated derived states '
+		+ '(State.computed).',
 	api: {
 		importFrom: './utils/state',
 		exports: ['State', 'type StateData', 'type OptionalStateData'],
 		signatures: [
 			'new State<T>(defaultValue: T)',
+			'state.subscribe(fn: (value: T) => unknown, immediate = false): () => void',
+			'state.unsubscribe(fn: (value: T) => unknown): void',
 			'State.batch(callback: () => unknown): void',
 			'State.effect(callback: () => unknown): () => void',
 			'State.computed<T>(callback: () => T): State<T>',
@@ -154,6 +157,68 @@ export const statePage: DemoPage = {
 			],
 		},
 		{
+			title: 'Subscribing & Unsubscribing (state.subscribe)',
+			paragraphs: [
+				'Call `state.subscribe(fn, immediate = false)` to attach a listener directly '
+					+ 'to a single `State<T>` without creating an auto-tracked `State.effect()`. '
+					+ 'It returns an unsubscribe cleanup function, or you can remove the listener '
+					+ 'later with `state.unsubscribe(fn)` using the same callback reference.',
+				'By default (`immediate = false`), `fn` only fires on future changes; passing '
+					+ '`immediate = true` invokes `fn` synchronously right away with the current '
+					+ 'value before future updates arrive.',
+			],
+			code: [
+				{
+					title: 'Future Changes vs. Immediate Invocation',
+					code: [
+						'const count = new State(0)',
+						'',
+						'// Fires only on future updates (default immediate = false)',
+						'const stopFuture = count.subscribe((value) => {',
+						'\tconsole.log(`Next value: ${value}`)',
+						'})',
+						'',
+						'// Fires immediately with 0, then on every subsequent change',
+						'const stopImmediate = count.subscribe((value) => {',
+						'\tconsole.log(`Current or next: ${value}`)',
+						'}, true)',
+						'',
+						'count.set(1)',
+						'stopFuture()',
+						'stopImmediate()',
+					].join('\n'),
+				},
+				{
+					title: 'Manual Unsubscribe by Function Reference',
+					code: [
+						'const count = new State(0)',
+						'const onCount = (value: number) => console.log(value)',
+						'',
+						'count.subscribe(onCount)',
+						'count.set(5)',
+						'count.unsubscribe(onCount)',
+					].join('\n'),
+				},
+			],
+			callouts: [
+				{
+					variant: 'info',
+					title: 'When to use .subscribe() vs. State.effect()',
+					text: 'Use `state.subscribe(fn)` when observing a single known `State` '
+						+ '(especially when you want to skip the initial value with `immediate = false`). '
+						+ 'Use `State.effect()` when coordinating multiple or conditional dependencies.',
+				},
+				{
+					variant: 'tip',
+					title: 'Snapshot notifications & computed activation',
+					text: 'Notifications iterate over a listener snapshot, so adding or removing '
+						+ 'subscribers mid-pass does not affect the current pass. On `State.computed()`, '
+						+ 'the first `.subscribe()` wakes its upstream effect and the last '
+						+ 'unsubscribe puts it back to sleep.',
+				},
+			],
+		},
+		{
 			title: 'Auto-Tracked Effects & Dependency Cleanup',
 			paragraphs: [
 				'`State.effect(callback)` invokes `callback` immediately while recording every '
@@ -257,6 +322,10 @@ export const statePage: DemoPage = {
 		const price = new State(20)
 		const qty = new State(2)
 		const effectRuns = new State(0)
+		const subActive = new State(false)
+		const subImmediate = new State(false)
+		const subCalls = new State(0)
+		const lastSubValue = new State<number | undefined>(undefined)
 		const mergeWatched = new State(false)
 		const mergeComputes = new State(0)
 
@@ -268,6 +337,8 @@ export const statePage: DemoPage = {
 		const total = State.computed(() => price.value * qty.value)
 
 		let stopEffect: (() => void) | undefined
+		let stopPriceSub: (() => void) | undefined
+		let stopSubSwitch: (() => void) | undefined
 		let stopLazy: (() => void) | undefined
 		let stopWatchSwitch: (() => void) | undefined
 
@@ -301,6 +372,7 @@ export const statePage: DemoPage = {
 			codeTag(State.computed(() => `price=${price.value}`)),
 			codeTag(State.computed(() => `qty=${qty.value}`)),
 			codeTag(State.computed(() => `total=${total.value}`)),
+			codeTag(State.computed(() => `subCalls=${subCalls.value} (last=${lastSubValue.value ?? '—'})`)),
 			codeTag(State.computed(() => `effectRuns=${effectRuns.value}`)),
 			codeTag(State.computed(() => `lazyDouble computes=${mergeComputes.value}`)),
 		])
@@ -313,6 +385,16 @@ export const statePage: DemoPage = {
 					void qty.value
 					effectRuns.set(r => r + 1)
 				})
+				stopSubSwitch = subActive.subscribe((active) => {
+					stopPriceSub?.()
+					stopPriceSub = undefined
+					if (active) {
+						stopPriceSub = price.subscribe((value) => {
+							subCalls.set(c => c + 1)
+							lastSubValue.set(value)
+						}, subImmediate.value)
+					}
+				}, true)
 				stopWatchSwitch = mergeWatched.subscribe((active) => {
 					stopLazy?.()
 					stopLazy = undefined
@@ -324,6 +406,10 @@ export const statePage: DemoPage = {
 			onRemove: () => {
 				stopEffect?.()
 				stopEffect = undefined
+				stopPriceSub?.()
+				stopPriceSub = undefined
+				stopSubSwitch?.()
+				stopSubSwitch = undefined
 				stopLazy?.()
 				stopLazy = undefined
 				stopWatchSwitch?.()
@@ -335,7 +421,8 @@ export const statePage: DemoPage = {
 				status: [
 					new BrElement('p', {}, [
 						State.computed(() => (
-							`effectRuns=${effectRuns.value} • `
+							`subscribe (${subActive.value ? 'active' : 'stopped'}) calls=${subCalls.value} • `
+							+ `effectRuns=${effectRuns.value} • `
 							+ `lazyDouble (${mergeWatched.value ? 'awake' : 'sleeping'}) `
 							+ `computed=${mergeComputes.value} time(s)`
 						)),
@@ -359,6 +446,17 @@ export const statePage: DemoPage = {
 							variant: [BrButton.Variant.Outlined],
 							events: { click: reset },
 						}, [new BrIcon(RestartAlt), 'Reset']),
+					]),
+					controlField('Direct state.subscribe()', [
+						new BrSwitch({
+							name: 'demo-state-subscribe',
+							checked: subActive,
+						}, ['Subscribe to price']),
+						new BrSwitch({
+							name: 'demo-state-subscribe-immediate',
+							checked: subImmediate,
+							disabled: subActive,
+						}, ['immediate = true']),
 					]),
 					controlField('Lazy State.computed()', [
 						new BrSwitch({

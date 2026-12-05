@@ -71,8 +71,8 @@ export function createOverviewPage(
 				bullets: [
 					{
 						term: 'Fine-grained reactivity',
-						text: '`State<T>` containers with `State.batch()`, auto-tracked `State.effect()`, '
-							+ 'and lazy sleep/wake `State.computed()` derived values.',
+						text: '`State<T>` containers with `.subscribe()`, `State.batch()`, auto-tracked '
+							+ '`State.effect()`, and lazy sleep/wake `State.computed()` derived values.',
 					},
 					{
 						term: 'Lazy DOM lifecycle',

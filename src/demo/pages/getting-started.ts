@@ -101,8 +101,8 @@ export const gettingStartedPage: DemoPage = {
 			bullets: [
 				{
 					term: 'Fine-grained State',
-					text: 'Signals with `State.batch()`, auto-tracked `State.effect()`, and '
-						+ 'lazily activated derived `State.computed()` values.',
+					text: 'Signals with `.subscribe()`, `State.batch()`, auto-tracked `State.effect()`, '
+						+ 'and lazily activated derived `State.computed()` values.',
 				},
 				{
 					term: 'Lazy BrComponent lifecycle',

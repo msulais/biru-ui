@@ -735,23 +735,59 @@ describe("Biru UI Demo", () => {
 			.dispatchEvent({ type: "click" })
 		expect(gsStatus()).toContain("count=0")
 
-		// 2. Reactivity (State) batching & lazy State.computed
+		// 2. Reactivity (State) subscribe, batching & lazy State.computed
 		router.navigate("/state")
+		const stateApiCard = findFirst(main, el => el.getAttribute("data-demo") === "api-card")!
+		expect(stateApiCard.textContent).toContain("state.subscribe(")
+		expect(main.textContent).toContain("Subscribing & Unsubscribing (state.subscribe)")
+
 		const stateStatus = () => findFirst(main, el => el.getAttribute("data-demo") === "status")!.textContent
+		expect(stateStatus()).toContain("subscribe (stopped) calls=0")
 		expect(stateStatus()).toContain("effectRuns=1")
 		expect(stateStatus()).toContain("lazyDouble (sleeping) computed=0")
 
+		const subSwitch = findFirst(
+			main,
+			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-state-subscribe"
+		)!
+		const subImmediateSwitch = findFirst(
+			main,
+			el => el.tagName === "INPUT" && el.getAttribute("name") === "demo-state-subscribe-immediate"
+		)!
+
+		subSwitch.checked = true
+		subSwitch.dispatchEvent({ type: "change" })
+		expect(stateStatus()).toContain("subscribe (active) calls=0")
+
 		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Update +10 (unbatched)")!
 			.dispatchEvent({ type: "click" })
+		expect(stateStatus()).toContain("subscribe (active) calls=2")
 		expect(stateStatus()).toContain("effectRuns=3")
 
 		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Update +10 (State.batch)")!
 			.dispatchEvent({ type: "click" })
+		expect(stateStatus()).toContain("subscribe (active) calls=3")
 		expect(stateStatus()).toContain("effectRuns=4")
 
 		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Set same value (Object.is skip)")!
 			.dispatchEvent({ type: "click" })
+		expect(stateStatus()).toContain("subscribe (active) calls=3")
 		expect(stateStatus()).toContain("effectRuns=4")
+
+		subSwitch.checked = false
+		subSwitch.dispatchEvent({ type: "change" })
+		expect(stateStatus()).toContain("subscribe (stopped) calls=3")
+
+		findFirst(main, el => el.tagName === "BUTTON" && el.textContent === "Update +10 (State.batch)")!
+			.dispatchEvent({ type: "click" })
+		expect(stateStatus()).toContain("subscribe (stopped) calls=3")
+		expect(stateStatus()).toContain("effectRuns=5")
+
+		subImmediateSwitch.checked = true
+		subImmediateSwitch.dispatchEvent({ type: "change" })
+		subSwitch.checked = true
+		subSwitch.dispatchEvent({ type: "change" })
+		expect(stateStatus()).toContain("subscribe (active) calls=4")
 
 		const lazySwitch = findFirst(
 			main,
