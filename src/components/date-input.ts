@@ -17,12 +17,15 @@ import { BrIcon } from "./icon.ts"
 import { InputSize, InputVariant, manageSlot } from "./_input.ts"
 import { renderChildren } from "./_utils.ts"
 import {
-	compareIsoDate,
+	compareDate,
+	createDate,
+	dateToParts,
 	daysInMonth,
 	formatIsoDate,
 	getMonthLabels,
+	normalizeDate,
 	parseIsoDate,
-	todayIsoDate,
+	todayDate,
 } from "./_datetime.ts"
 import './date-input.css.ts'
 
@@ -44,10 +47,10 @@ export type BrDateInputParts = {
 export type BrDateInputOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	id             ?: OptionalStateData<string>
 	name           ?: OptionalStateData<string>
-	value          ?: OptionalStateData<string | undefined>
-	min            ?: OptionalStateData<string>
-	max            ?: OptionalStateData<string>
-	isDateDisabled ?: (date: string) => boolean
+	value          ?: OptionalStateData<Date | undefined>
+	min            ?: OptionalStateData<Date>
+	max            ?: OptionalStateData<Date>
+	isDateDisabled ?: (date: Date) => boolean
 	locale         ?: OptionalStateData<string>
 	firstDayOfWeek ?: OptionalStateData<number>
 	size           ?: OptionalStateData<InputSize>
@@ -65,7 +68,7 @@ export type BrDateInputOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
 	ariaInvalid    ?: OptionalStateData<boolean>
-	onChange       ?: (value: string | undefined) => unknown
+	onChange       ?: (value: Date | undefined) => unknown
 	parts          ?: BrDateInputParts
 }
 
@@ -265,7 +268,7 @@ export class BrDateInput extends BrElement<'div'> {
 	#ref_hidden         ?: HTMLInputElement
 	#ref_picker_btn     ?: BrButton
 	#picker             ?: BrDatePicker
-	#pickerValueState    = new State<string | undefined>(undefined)
+	#pickerValueState    = new State<Date | undefined>(undefined)
 	#segmentEls          : HTMLSpanElement[] = []
 	#segmentKinds        : DateSegmentKind[] = []
 	#monthLabels         : _MonthLabel[] = []
@@ -290,7 +293,7 @@ export class BrDateInput extends BrElement<'div'> {
 		super('div', options ? wrapperOptions : undefined, undefined, _dateInputDefault.key)
 		this.#options = options
 
-		const initial = parseIsoDate(_readOption(options?.value))
+		const initial = dateToParts(_readOption(options?.value))
 		if (initial) {
 			this.#parts = { ...initial }
 		}
@@ -299,23 +302,23 @@ export class BrDateInput extends BrElement<'div'> {
 		super.onRemove(() => this.#onRemove())
 	}
 
-	/** Current complete ISO date (`YYYY-MM-DD`), or `undefined` when incomplete/empty. */
-	public get value(): string | undefined {
+	/** Current complete local civil `Date`, or `undefined` when incomplete/empty. */
+	public get value(): Date | undefined {
 		const optVal = this.#options?.value
 		if (!this.#ref && optVal instanceof State) {
-			return optVal.value
+			return normalizeDate(optVal.value)
 		}
 
-		return this.#composeIso()
+		return this.#composeDate()
 	}
 
-	/** Sets the current ISO date (`YYYY-MM-DD` or `undefined`) and updates segments & State. */
-	public set value(next: string | undefined) {
-		const parsed = parseIsoDate(next)
+	/** Sets the current `Date` (normalized to local midnight, or `undefined`) and updates segments & State. */
+	public set value(next: Date | undefined) {
+		const parsed = dateToParts(next)
 		this.#parts = parsed ? { ...parsed } : {}
 		this.#digitBuffer = ''
 		this.#clearMonthSearch()
-		const normalized = parsed ? formatIsoDate(parsed) : undefined
+		const normalized = parsed ? createDate(parsed) : undefined
 
 		this.#syncingFromSelf = true
 		try {
@@ -392,17 +395,17 @@ export class BrDateInput extends BrElement<'div'> {
 		}
 
 		if (val) {
-			const min = _readOption(opt?.min)
-			if (min && parseIsoDate(min) && compareIsoDate(val, min) < 0) {
+			const min = normalizeDate(_readOption(opt?.min))
+			if (min && compareDate(val, min) < 0) {
 				return false
 			}
 
-			const max = _readOption(opt?.max)
-			if (max && parseIsoDate(max) && compareIsoDate(val, max) > 0) {
+			const max = normalizeDate(_readOption(opt?.max))
+			if (max && compareDate(val, max) > 0) {
 				return false
 			}
 
-			if (opt?.isDateDisabled?.(val)) {
+			if (opt?.isDateDisabled?.(new Date(val.getTime()))) {
 				return false
 			}
 		}
@@ -427,7 +430,7 @@ export class BrDateInput extends BrElement<'div'> {
 		return _readOption(opt?.picker) ?? true
 	}
 
-	#composeIso(): string | undefined {
+	#composeParts(): DateParts | undefined {
 		const { year, month, day } = this.#parts
 		if (year === undefined || month === undefined || day === undefined) {
 			return undefined
@@ -435,7 +438,12 @@ export class BrDateInput extends BrElement<'div'> {
 
 		const maxDay = daysInMonth(year, month)
 		const clampedDay = Math.min(day, maxDay)
-		return formatIsoDate({ year, month, day: clampedDay })
+		return { year, month, day: clampedDay }
+	}
+
+	#composeDate(): Date | undefined {
+		const parts = this.#composeParts()
+		return parts ? createDate(parts) : undefined
 	}
 
 	#applyParts(next: _SegmentState, emitChange: boolean): void {
@@ -445,14 +453,14 @@ export class BrDateInput extends BrElement<'div'> {
 		}
 
 		this.#parts = nextParts
-		const iso = this.#composeIso()
-		this.#pickerValueState.set(iso)
+		const date = this.#composeDate()
+		this.#pickerValueState.set(date)
 
 		const opt = this.#resolvedOptions ?? this.#options
 		this.#syncingFromSelf = true
 		try {
 			if (opt?.value instanceof State) {
-				opt.value.set(iso)
+				opt.value.set(date)
 			}
 		}
 		finally {
@@ -461,7 +469,7 @@ export class BrDateInput extends BrElement<'div'> {
 
 		this.#syncDisplay()
 		if (emitChange) {
-			opt?.onChange?.(iso)
+			opt?.onChange?.(date)
 		}
 	}
 
@@ -481,7 +489,7 @@ export class BrDateInput extends BrElement<'div'> {
 			showTodayButton: opt?.showTodayButton,
 			showClearButton: opt?.showClearButton,
 			onSelect: (selected) => {
-				const parsed = parseIsoDate(selected)
+				const parsed = dateToParts(selected)
 				this.#digitBuffer = ''
 				this.#clearMonthSearch()
 				this.#applyParts(parsed ? { ...parsed } : {}, true)
@@ -511,10 +519,10 @@ export class BrDateInput extends BrElement<'div'> {
 		this.#ref = ref
 		ref.classList.add(BrDateInput.Classes.DateInput)
 
-		const initial = parseIsoDate(_readOption(opt?.value))
+		const initial = dateToParts(_readOption(opt?.value))
 		if (initial) {
 			this.#parts = { ...initial }
-			this.#pickerValueState.set(formatIsoDate(initial))
+			this.#pickerValueState.set(createDate(initial))
 		}
 
 		const segmentsEl = new BrElement('div', opt?.parts?.segments)
@@ -585,11 +593,11 @@ export class BrDateInput extends BrElement<'div'> {
 					return
 				}
 
-				const parsed = parseIsoDate(raw)
+				const parsed = dateToParts(raw)
 				this.#parts = parsed ? { ...parsed } : {}
 				this.#digitBuffer = ''
 				this.#clearMonthSearch()
-				this.#pickerValueState.set(parsed ? formatIsoDate(parsed) : undefined)
+				this.#pickerValueState.set(parsed ? createDate(parsed) : undefined)
 				this.#syncDisplay()
 			}))
 		}
@@ -785,7 +793,7 @@ export class BrDateInput extends BrElement<'div'> {
 	}
 
 	#stepSegment(kind: DateSegmentKind, delta: number): void {
-		const today = parseIsoDate(todayIsoDate())!
+		const today = dateToParts(todayDate())!
 		const next = { ...this.#parts }
 
 		if (kind === 'month') {
@@ -1116,9 +1124,9 @@ export class BrDateInput extends BrElement<'div'> {
 	}
 
 	#syncDisplay(): void {
-		const iso = this.#composeIso()
+		const parts = this.#composeParts()
 		if (this.#ref_hidden) {
-			this.#ref_hidden.value = iso ?? ''
+			this.#ref_hidden.value = parts ? formatIsoDate(parts) : ''
 		}
 
 		this.#segmentKinds.forEach((kind, idx) => {

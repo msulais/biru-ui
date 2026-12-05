@@ -1478,13 +1478,14 @@ Extends `BrElementOptions<'div'>`:
 - `value?: OptionalStateData<number>` — Determinate progress value (`undefined` renders indeterminate).
 - `min?: OptionalStateData<number>` / `max?: OptionalStateData<number>` — Numeric bounds (`0` and `100` defaults).
 - `size?: OptionalStateData<BrCircularProgressIndicatorSize>` — `'small' | 'medium' | 'large'` (`'medium'` default).
+- `hideTrack?: OptionalStateData<boolean>` — Hides the background track circle (`false` default).
 - `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` / `ariaValueText?: OptionalStateData<string>` — Accessible progressbar labels (`ariaLabel` defaults to `'Loading'` when no label attributes are given).
 
 ### Static Constants
 
-- **`BrCircularProgressIndicator.Default`** — Scoped `.Default` provider (`'style' | 'min' | 'max' | 'size' | 'ariaLabel'`).
+- **`BrCircularProgressIndicator.Default`** — Scoped `.Default` provider (`'style' | 'min' | 'max' | 'size' | 'hideTrack' | 'ariaLabel'`).
 - **`BrCircularProgressIndicator.Classes`**: `CircularProgressIndicator` (`'br:circular-progress-indicator'`)
-- **`BrCircularProgressIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`)
+- **`BrCircularProgressIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`), `HideTrack` (`'br:hide-track'`)
 - **`BrCircularProgressIndicator.CSSVars`**: `Progress` (`'--br-circular-progress'`), `Size` (`'--br-circular-progress-size'`), `Thickness` (`'--br-circular-progress-thickness'`)
 - **`BrCircularProgressIndicator.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
 
@@ -1515,7 +1516,7 @@ document.body.append(bar.element())
 
 ### Getters
 
-- `.min` / `.max` / `.value` / `.buffer` / `.progress` / `.bufferProgress` / `.isIndeterminate` / `.size` — Current bounds, clamped `value`/`buffer`, normalized `[0, 1]` ratios, indeterminate state, and size preset.
+- `.min` / `.max` / `.value` / `.buffer` / `.progress` / `.bufferProgress` / `.isIndeterminate` / `.size` / `.hideTrack` — Current bounds, clamped `value`/`buffer`, normalized `[0, 1]` ratios, indeterminate state, size preset, and track visibility.
 
 ### `BrLinearProgressIndicatorOptions`
 
@@ -1523,13 +1524,14 @@ Extends `BrElementOptions<'div'>`:
 - `value?: OptionalStateData<number>` / `buffer?: OptionalStateData<number>` — Primary determinate value (`undefined` for indeterminate) and secondary buffered value.
 - `min?: OptionalStateData<number>` / `max?: OptionalStateData<number>` — Numeric bounds (`0` and `100` defaults).
 - `size?: OptionalStateData<BrLinearProgressIndicatorSize>` — `'small' | 'medium' | 'large'` (`'medium'` default).
+- `hideTrack?: OptionalStateData<boolean>` — Hides the background track; the `buffer` bar stays visible (`false` default).
 - `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` / `ariaValueText?: OptionalStateData<string>` — Accessible progressbar labels (`ariaLabel` defaults to `'Loading'`).
 
 ### Static Constants
 
-- **`BrLinearProgressIndicator.Default`** — Scoped `.Default` provider (`'style' | 'min' | 'max' | 'size' | 'ariaLabel'`).
+- **`BrLinearProgressIndicator.Default`** — Scoped `.Default` provider (`'style' | 'min' | 'max' | 'size' | 'hideTrack' | 'ariaLabel'`).
 - **`BrLinearProgressIndicator.Classes`**: `LinearProgressIndicator` (`'br:linear-progress-indicator'`)
-- **`BrLinearProgressIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`)
+- **`BrLinearProgressIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`), `HideTrack` (`'br:hide-track'`)
 - **`BrLinearProgressIndicator.CSSVars`**: `Progress` (`'--br-linear-progress'`), `Buffer` (`'--br-linear-progress-buffer'`), `Height` (`'--br-linear-progress-height'`)
 - **`BrLinearProgressIndicator.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
 
@@ -1892,8 +1894,8 @@ new BrDatePickerView(options?: BrDatePickerViewOptions)
 
 Extends `BrElement<'div'>` to render an inline `<div class="br:date-picker-view">` calendar widget with localized weekday headers, 6×7 civil date grid (`role="grid"`), month/year/decade drill-down, single-date (`selectionMode: 'single'`) or range (`selectionMode: 'range'`) selection with hover preview, `selectable: false` read-only viewing, `min`/`max` bounds, custom `isDateDisabled`, roving keyboard navigation, and optional Today/Clear footer. Styles are loaded from `src/components/date-picker-view.scss`.
 
-- **Options**: `value` (`YYYY-MM-DD`), `range` (`[start, end]`), `selectionMode` (`'single' | 'range'`), `selectable` (`true`), `view` (`'days' | 'months' | 'years'`), `focusedDate`, `min`, `max`, `isDateDisabled`, `firstDayOfWeek`, `locale`, `showTodayButton`, `showClearButton`, `disabled`, `ariaLabel*`, `onSelect`, `onNavigate`, `parts`, plus `BrDatePickerView.Default`.
-- **Members**: `.value`, `.range`, `.view`, `.selectionMode`, `.selectable`, `.displayYear`, `.displayMonth`, `.goToDate()`, `.goToToday()`, `.previous()`, `.next()`, `.clear()`.
+- **Options**: `value` (`Date | undefined`, normalized to local midnight), `range` (`DateRange`, `[Date | undefined, Date | undefined]`), `selectionMode` (`'single' | 'range'`), `selectable` (`true`), `view` (`'days' | 'months' | 'years'`), `focusedDate` (`Date`), `min` (`Date`), `max` (`Date`), `isDateDisabled` (`(date: Date) => boolean`), `firstDayOfWeek`, `locale`, `showTodayButton`, `showClearButton`, `disabled`, `ariaLabel*`, `onSelect` (`(value: Date | undefined, range?: DateRange) => unknown`), `onNavigate`, `parts`, plus `BrDatePickerView.Default`.
+- **Members**: `.value`, `.range`, `.view`, `.selectionMode`, `.selectable`, `.displayYear`, `.displayMonth`, `.goToDate(date: Date)`, `.goToToday()`, `.previous()`, `.next()`, `.clear()`.
 
 ## `BrDatePicker` (`src/components/date-picker.ts`)
 
@@ -1904,7 +1906,7 @@ BrDatePicker.open(picker: BrDatePicker, options?: BrDatePickerOpenOptions): Prom
 
 Extends `BrPopover` to present `BrDatePickerView` inside a `<div popover role="dialog" class="br:popover br:date-picker">`, automatically resetting to `'days'` view on open and optionally closing on selection (`closeOnSelect`, default `true`). Styles are loaded from `src/components/date-picker.scss`.
 
-- **Members**: `.view`, `.value` (get/set), `.range` (get/set), plus `BrDatePicker.Default`.
+- **Members**: `.view`, `.value` (`Date | undefined` get/set), `.range` (`DateRange` get/set), plus `BrDatePicker.Default`.
 
 ## `BrDateInput` (`src/components/date-input.ts`)
 
@@ -1912,9 +1914,9 @@ Extends `BrPopover` to present `BrDatePickerView` inside a `<div popover role="d
 new BrDateInput(options?: BrDateInputOptions)
 ```
 
-Extends `BrElement<'div'>` to render a `BrInput`-styled segmented keyboard date input (`<div class="br:date-input">`) in unambiguous `DD MMM YYYY` format (`day`/`month`/`year` `role="spinbutton"` segments with localized short month abbreviations), supporting smart digit auto-advance, alphabetic month type-ahead, leap-year clamping, clipboard paste parsing (`YYYY-MM-DD`, `DD MMM YYYY`, `DD/MM/YYYY`), `leading`/`trailing` adornment slots, hidden `<input type="hidden">` form submission, and an optional trailing `BrDatePicker` trigger (`picker: true`). Styles are loaded from `src/components/date-input.scss`.
+Extends `BrElement<'div'>` to render a `BrInput`-styled segmented keyboard date input (`<div class="br:date-input">`) in unambiguous `DD MMM YYYY` format (`day`/`month`/`year` `role="spinbutton"` segments with localized short month abbreviations), supporting smart digit auto-advance, alphabetic month type-ahead, leap-year clamping, clipboard paste parsing (`YYYY-MM-DD`, `DD MMM YYYY`, `DD/MM/YYYY`), `leading`/`trailing` adornment slots, hidden `<input type="hidden">` form submission (`YYYY-MM-DD`), and an optional trailing `BrDatePicker` trigger (`picker: true`). Styles are loaded from `src/components/date-input.scss`.
 
-- **Options**: `id`, `name`, `value`, `min`, `max`, `isDateDisabled`, `locale`, `firstDayOfWeek`, `size`, `variant`, `leading`, `trailing`, `picker`, `showTodayButton`, `showClearButton`, `pickerPosition`, `disabled`, `readOnly`, `required`, `ariaLabel*`, `ariaInvalid`, `onChange`, `parts`, plus `BrDateInput.Default`.
+- **Options**: `id`, `name`, `value` (`Date | undefined`), `min` (`Date`), `max` (`Date`), `isDateDisabled` (`(date: Date) => boolean`), `locale`, `firstDayOfWeek`, `size`, `variant`, `leading`, `trailing`, `picker`, `showTodayButton`, `showClearButton`, `pickerPosition`, `disabled`, `readOnly`, `required`, `ariaLabel*`, `ariaInvalid`, `onChange` (`(value: Date | undefined) => unknown`), `parts`, plus `BrDateInput.Default`.
 - **Members**: `.value`, `.picker`, `.isPickerOpen`, `.openPicker()`, `.closePicker()`, `.focus()`, `.blur()`, `.clear()`, `.checkValidity()`.
 
 ## `BrTimePicker` (`src/components/time-picker.ts`)

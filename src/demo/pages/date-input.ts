@@ -2,11 +2,17 @@ import type { DemoPage } from '../types'
 import type { InputSize, InputVariant } from '../../components/date-input'
 import { Today } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
+import { dateToParts, formatIsoDate } from '../../components/_datetime'
 import { BrDateInput } from '../../components/date-input'
 import { BrElement } from '../../components/element'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground } from '../helpers'
+
+function formatDate(d: Date | undefined): string {
+	const parts = dateToParts(d)
+	return parts ? formatIsoDate(parts) : 'undefined'
+}
 
 const VARIANT_OPTIONS: { label: string, value: InputVariant }[] = [
 	{ label: 'Outlined', value: BrDateInput.Variant.Outlined },
@@ -53,7 +59,7 @@ export const dateInputPage: DemoPage = {
 		"import { State } from './utils/state'",
 		"import { BrDateInput } from './components/date-input'",
 		'',
-		"const birthDate = new State<string | undefined>('2026-12-03')",
+		'const birthDate = new State<Date | undefined>(new Date(2026, 11, 3))',
 		'',
 		'const input = new BrDateInput({',
 		"\tname: 'birthdate',",
@@ -65,12 +71,12 @@ export const dateInputPage: DemoPage = {
 		'document.body.append(input.element())',
 	].join('\n'),
 	options: [
-		{ name: 'value', type: 'OptionalStateData<string | undefined>', description: 'Two-way bound ISO YYYY-MM-DD date value.' },
+		{ name: 'value', type: 'OptionalStateData<Date | undefined>', description: 'Two-way bound local civil Date value.' },
 		{ name: 'locale', type: 'OptionalStateData<string>', description: 'Locale string used for short/long month names and calendar labels.' },
 		{ name: 'variant', type: 'OptionalStateData<InputVariant>', defaultValue: "'outlined'", description: 'Container style: outlined, tonal, or transparent.' },
 		{ name: 'size', type: 'OptionalStateData<InputSize>', defaultValue: "'medium'", description: 'Control height preset: small, medium, or large.' },
 		{ name: 'picker', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Renders the trailing calendar button wired to BrDatePicker.' },
-		{ name: 'min / max', type: 'OptionalStateData<string>', description: 'Inclusive ISO date bounds validated by checkValidity() and BrDatePicker.' },
+		{ name: 'min / max', type: 'OptionalStateData<Date>', description: 'Inclusive Date bounds validated by checkValidity() and BrDatePicker.' },
 		{ name: 'disabled / readOnly', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Disables interaction or marks segments read-only.' },
 	],
 	methods: [
@@ -109,7 +115,7 @@ export const dateInputPage: DemoPage = {
 	},
 	related: ['date-picker', 'date-picker-view', 'input'],
 	render: () => {
-		const value = new State<string | undefined>('2026-12-03')
+		const value = new State<Date | undefined>(new Date(2026, 11, 3))
 		const variant = new State<InputVariant>(BrDateInput.Variant.Outlined)
 		const size = new State<InputSize>(BrDateInput.Size.Medium)
 		const showPicker = new State(true)
@@ -144,7 +150,7 @@ export const dateInputPage: DemoPage = {
 				preview: [dateInput],
 				status: [
 					new BrElement('p', {}, [
-						State.computed(() => `value=${value.value ?? 'undefined'} • variant=${variant.value} • size=${size.value}`),
+						State.computed(() => `value=${formatDate(value.value)} • variant=${variant.value} • size=${size.value}`),
 					]),
 				],
 				controls: [

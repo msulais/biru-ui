@@ -13,15 +13,18 @@ import { BrIcon } from "./icon.ts"
 import {
 	addDays,
 	addMonths,
-	compareIsoDate,
+	compareDate,
+	createDate,
+	dateToParts,
 	daysInMonth,
 	formatIsoDate,
 	getDayOfWeek,
 	getMonthGrid,
 	getMonthLabels,
 	getWeekdayLabels,
-	parseIsoDate,
-	todayIsoDate,
+	isSameDate,
+	normalizeDate,
+	todayDate,
 } from "./_datetime.ts"
 import './date-picker-view.css.ts'
 
@@ -48,15 +51,15 @@ export type BrDatePickerViewParts = {
  * `min`/`max` bounds, custom `isDateDisabled`, `firstDayOfWeek`, and `locale`.
  */
 export type BrDatePickerViewOptions = BrElementOptions<'div'> & {
-	value          ?: OptionalStateData<string | undefined>
+	value          ?: OptionalStateData<Date | undefined>
 	range          ?: OptionalStateData<DateRange>
 	selectionMode  ?: OptionalStateData<BrDatePickerSelectionMode>
 	selectable     ?: OptionalStateData<boolean>
 	view           ?: OptionalStateData<BrDatePickerCalendarView>
-	focusedDate    ?: OptionalStateData<string>
-	min            ?: OptionalStateData<string>
-	max            ?: OptionalStateData<string>
-	isDateDisabled ?: (date: string) => boolean
+	focusedDate    ?: OptionalStateData<Date>
+	min            ?: OptionalStateData<Date>
+	max            ?: OptionalStateData<Date>
+	isDateDisabled ?: (date: Date) => boolean
 	firstDayOfWeek ?: OptionalStateData<number>
 	locale         ?: OptionalStateData<string>
 	showTodayButton?: OptionalStateData<boolean>
@@ -65,7 +68,7 @@ export type BrDatePickerViewOptions = BrElementOptions<'div'> & {
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
-	onSelect       ?: (value: string | undefined, range?: DateRange) => unknown
+	onSelect       ?: (value: Date | undefined, range?: DateRange) => unknown
 	onNavigate     ?: (year: number, month: number, view: BrDatePickerCalendarView) => unknown
 	parts          ?: BrDatePickerViewParts
 }
@@ -98,9 +101,9 @@ function _normalizeRange(raw: DateRange | undefined): DateRange {
 		return [undefined, undefined]
 	}
 
-	const a = parseIsoDate(raw[0]) ? raw[0] : undefined
-	const b = parseIsoDate(raw[1]) ? raw[1] : undefined
-	if (a && b && compareIsoDate(a, b) > 0) {
+	const a = normalizeDate(raw[0])
+	const b = normalizeDate(raw[1])
+	if (a && b && compareDate(a, b) > 0) {
 		return [b, a]
 	}
 
@@ -108,7 +111,11 @@ function _normalizeRange(raw: DateRange | undefined): DateRange {
 }
 
 function _sameRange(a: DateRange, b: DateRange): boolean {
-	return a[0] === b[0] && a[1] === b[1]
+	return isSameDate(a[0], b[0]) && isSameDate(a[1], b[1])
+}
+
+function _partsKey(parts: DateParts): number {
+	return parts.year * 10000 + parts.month * 100 + parts.day
 }
 
 /**
@@ -128,14 +135,14 @@ export class BrDatePickerView extends BrElement<'div'> {
 	#ref_footer_el    ?: BrElement<'div'>
 	#ref_today_btn    ?: BrButton
 	#ref_clear_btn    ?: BrButton
-	#dayButtons        = new Map<string, HTMLButtonElement>()
+	#dayButtons        = new Map<number, { date: Date, button: HTMLButtonElement }>()
 	#options          ?: BrDatePickerViewOptions
 	#resolvedOptions  ?: BrDatePickerViewOptions
 	#subscribers       : (() => void)[] = []
-	#selectedValue    ?: string
+	#selectedValue    ?: Date
 	#selectedRange     : DateRange = [undefined, undefined]
-	#hoverDate        ?: string
-	#focusedDate       : string
+	#hoverDate        ?: Date
+	#focusedDate       : Date
 	#displayYear       : number
 	#displayMonth      : number
 	#currentView       : BrDatePickerCalendarView = 'days'
@@ -145,16 +152,16 @@ export class BrDatePickerView extends BrElement<'div'> {
 		super('div', options, undefined, _datePickerViewDefault.key)
 		this.#options = options
 
-		const initialVal = parseIsoDate(_readOption(options?.value))
+		const initialVal = dateToParts(_readOption(options?.value))
 		const initialRange = _normalizeRange(_readOption(options?.range))
-		const initialRangeStart = parseIsoDate(initialRange[0])
-		const initialFocused = parseIsoDate(_readOption(options?.focusedDate))
-		const today = parseIsoDate(todayIsoDate())!
+		const initialRangeStart = dateToParts(initialRange[0])
+		const initialFocused = dateToParts(_readOption(options?.focusedDate))
+		const today = dateToParts(todayDate())!
 		const anchor = initialFocused ?? initialVal ?? initialRangeStart ?? today
 
-		this.#selectedValue = initialVal ? formatIsoDate(initialVal) : undefined
+		this.#selectedValue = initialVal ? createDate(initialVal) : undefined
 		this.#selectedRange = initialRange
-		this.#focusedDate = formatIsoDate(anchor)
+		this.#focusedDate = createDate(anchor)
 		this.#displayYear = anchor.year
 		this.#displayMonth = anchor.month
 
@@ -167,23 +174,23 @@ export class BrDatePickerView extends BrElement<'div'> {
 		super.onRemove(() => this.#onRemove())
 	}
 
-	/** Currently selected ISO date (`YYYY-MM-DD`) in single mode, or `undefined`. */
-	public get value(): string | undefined {
+	/** Currently selected local civil `Date` in single mode, or `undefined`. */
+	public get value(): Date | undefined {
 		const optVal = this.#options?.value
 		if (!this.#ref && optVal instanceof State) {
-			return optVal.value
+			return normalizeDate(optVal.value)
 		}
 
 		return this.#selectedValue
 	}
 
-	/** Sets the selected ISO date (`YYYY-MM-DD` or `undefined`) and updates display/State. */
-	public set value(next: string | undefined) {
-		const parsed = parseIsoDate(next)
-		const normalized = parsed ? formatIsoDate(parsed) : undefined
+	/** Sets the selected `Date` (normalized to local midnight, or `undefined`) and updates display/State. */
+	public set value(next: Date | undefined) {
+		const parsed = dateToParts(next)
+		const normalized = parsed ? createDate(parsed) : undefined
 		this.#selectedValue = normalized
-		if (parsed) {
-			this.#focusedDate = normalized!
+		if (parsed && normalized) {
+			this.#focusedDate = normalized
 			this.#displayYear = parsed.year
 			this.#displayMonth = parsed.month
 		}
@@ -198,7 +205,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 		}
 	}
 
-	/** Currently selected ISO date range `[start, end]`. */
+	/** Currently selected `Date` range `[start, end]`. */
 	public get range(): DateRange {
 		const optRange = this.#options?.range
 		if (!this.#ref && optRange instanceof State) {
@@ -208,13 +215,13 @@ export class BrDatePickerView extends BrElement<'div'> {
 		return this.#selectedRange
 	}
 
-	/** Sets the selected ISO date range and syncs reactive `range` State. */
+	/** Sets the selected `Date` range and syncs reactive `range` State. */
 	public set range(next: DateRange) {
 		const normalized = _normalizeRange(next)
 		this.#selectedRange = normalized
-		const anchor = parseIsoDate(normalized[0]) ?? parseIsoDate(normalized[1])
+		const anchor = dateToParts(normalized[0]) ?? dateToParts(normalized[1])
 		if (anchor) {
-			this.#focusedDate = formatIsoDate(anchor)
+			this.#focusedDate = createDate(anchor)
 			this.#displayYear = anchor.year
 			this.#displayMonth = anchor.month
 		}
@@ -282,16 +289,16 @@ export class BrDatePickerView extends BrElement<'div'> {
 		return this.#displayMonth
 	}
 
-	/** Navigates the calendar display to the month containing `isoDate` without selecting it. */
-	public goToDate(isoDate: string): void {
-		const parsed = parseIsoDate(isoDate)
+	/** Navigates the calendar display to the month containing `date` without selecting it. */
+	public goToDate(date: Date): void {
+		const parsed = dateToParts(date)
 		if (!parsed) {
 			return
 		}
 
 		this.#displayYear = parsed.year
 		this.#displayMonth = parsed.month
-		this.#focusedDate = formatIsoDate(parsed)
+		this.#focusedDate = createDate(parsed)
 		if (this.#ref) {
 			this.#renderGrid()
 			this.#emitNavigate()
@@ -300,7 +307,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 
 	/** Navigates to today's month, optionally selecting today when `select` is `true` and selectable. */
 	public goToToday(select = false): void {
-		const today = todayIsoDate()
+		const today = todayDate()
 		this.goToDate(today)
 		if (this.#currentView !== BrDatePickerView.View.Days) {
 			this.view = BrDatePickerView.View.Days
@@ -389,10 +396,10 @@ export class BrDatePickerView extends BrElement<'div'> {
 	}
 
 	#syncFocusedIntoDisplayMonth(): void {
-		const curr = parseIsoDate(this.#focusedDate)
+		const curr = dateToParts(this.#focusedDate)
 		const day = curr?.day ?? 1
 		const clampedDay = Math.min(day, daysInMonth(this.#displayYear, this.#displayMonth))
-		this.#focusedDate = formatIsoDate({
+		this.#focusedDate = createDate({
 			year: this.#displayYear,
 			month: this.#displayMonth,
 			day: clampedDay,
@@ -414,19 +421,19 @@ export class BrDatePickerView extends BrElement<'div'> {
 		return 0
 	}
 
-	#isDateUnavailable(iso: string): boolean {
+	#isDateUnavailable(date: Date): boolean {
 		const opt = this.#resolvedOptions ?? this.#options
-		const minStr = _readOption(opt?.min)
-		if (minStr && parseIsoDate(minStr) && compareIsoDate(iso, minStr) < 0) {
+		const minDate = normalizeDate(_readOption(opt?.min))
+		if (minDate && compareDate(date, minDate) < 0) {
 			return true
 		}
 
-		const maxStr = _readOption(opt?.max)
-		if (maxStr && parseIsoDate(maxStr) && compareIsoDate(iso, maxStr) > 0) {
+		const maxDate = normalizeDate(_readOption(opt?.max))
+		if (maxDate && compareDate(date, maxDate) > 0) {
 			return true
 		}
 
-		if (opt?.isDateDisabled?.(iso)) {
+		if (opt?.isDateDisabled?.(new Date(date.getTime()))) {
 			return true
 		}
 
@@ -438,30 +445,33 @@ export class BrDatePickerView extends BrElement<'div'> {
 		opt?.onNavigate?.(this.#displayYear, this.#displayMonth, this.#currentView)
 	}
 
-	#commitDateSelection(iso: string): void {
-		if (this.disabled || !this.selectable || this.#isDateUnavailable(iso)) {
+	#commitDateSelection(date: Date): void {
+		const parsed = dateToParts(date)
+		if (!parsed) {
+			return
+		}
+
+		const normalized = createDate(parsed)
+		if (this.disabled || !this.selectable || this.#isDateUnavailable(normalized)) {
 			return
 		}
 
 		const opt = this.#resolvedOptions ?? this.#options
-		const parsed = parseIsoDate(iso)
-		if (parsed) {
-			this.#focusedDate = iso
-			this.#displayYear = parsed.year
-			this.#displayMonth = parsed.month
-		}
+		this.#focusedDate = normalized
+		this.#displayYear = parsed.year
+		this.#displayMonth = parsed.month
 
 		if (this.selectionMode === BrDatePickerView.SelectionMode.Range) {
 			const [start, end] = this.#selectedRange
 			let nextRange: DateRange
 			if (!start || (start && end)) {
-				nextRange = [iso, undefined]
+				nextRange = [normalized, undefined]
 			}
-			else if (compareIsoDate(iso, start) < 0) {
-				nextRange = [iso, start]
+			else if (compareDate(normalized, start) < 0) {
+				nextRange = [normalized, start]
 			}
 			else {
-				nextRange = [start, iso]
+				nextRange = [start, normalized]
 			}
 
 			this.#hoverDate = undefined
@@ -476,17 +486,17 @@ export class BrDatePickerView extends BrElement<'div'> {
 
 			this.#renderGrid()
 			this.#syncFooter()
-			opt?.onSelect?.(iso, nextRange)
+			opt?.onSelect?.(normalized, nextRange)
 		}
 		else {
-			this.#selectedValue = iso
+			this.#selectedValue = normalized
 			if (opt?.value instanceof State) {
-				opt.value.set(iso)
+				opt.value.set(normalized)
 			}
 
 			this.#renderGrid()
 			this.#syncFooter()
-			opt?.onSelect?.(iso, undefined)
+			opt?.onSelect?.(normalized, undefined)
 		}
 	}
 
@@ -497,9 +507,9 @@ export class BrDatePickerView extends BrElement<'div'> {
 		ref.classList.add(BrDatePickerView.Classes.DatePickerView)
 
 		// Sync initial defaults from resolved options
-		const resVal = parseIsoDate(_readOption(opt?.value))
+		const resVal = dateToParts(_readOption(opt?.value))
 		if (resVal) {
-			this.#selectedValue = formatIsoDate(resVal)
+			this.#selectedValue = createDate(resVal)
 		}
 
 		const resRange = _normalizeRange(_readOption(opt?.range))
@@ -507,10 +517,10 @@ export class BrDatePickerView extends BrElement<'div'> {
 			this.#selectedRange = resRange
 		}
 
-		const resFocused = parseIsoDate(_readOption(opt?.focusedDate))
-		const anchor = resFocused ?? resVal ?? parseIsoDate(resRange[0])
+		const resFocused = dateToParts(_readOption(opt?.focusedDate))
+		const anchor = resFocused ?? resVal ?? dateToParts(resRange[0])
 		if (anchor) {
-			this.#focusedDate = formatIsoDate(anchor)
+			this.#focusedDate = createDate(anchor)
 			this.#displayYear = anchor.year
 			this.#displayMonth = anchor.month
 		}
@@ -596,15 +606,15 @@ export class BrDatePickerView extends BrElement<'div'> {
 
 		if (opt.value instanceof State) {
 			this.#subscribers.push(opt.value.subscribe((raw) => {
-				const parsed = parseIsoDate(raw)
-				const normalized = parsed ? formatIsoDate(parsed) : undefined
-				if (normalized === this.#selectedValue) {
+				const parsed = dateToParts(raw)
+				const normalized = parsed ? createDate(parsed) : undefined
+				if (isSameDate(normalized, this.#selectedValue)) {
 					return
 				}
 
 				this.#selectedValue = normalized
-				if (parsed) {
-					this.#focusedDate = normalized!
+				if (parsed && normalized) {
+					this.#focusedDate = normalized
 					this.#displayYear = parsed.year
 					this.#displayMonth = parsed.month
 				}
@@ -622,9 +632,9 @@ export class BrDatePickerView extends BrElement<'div'> {
 				}
 
 				this.#selectedRange = normalized
-				const anchor = parseIsoDate(normalized[0]) ?? parseIsoDate(normalized[1])
+				const anchor = dateToParts(normalized[0]) ?? dateToParts(normalized[1])
 				if (anchor) {
-					this.#focusedDate = formatIsoDate(anchor)
+					this.#focusedDate = createDate(anchor)
 					this.#displayYear = anchor.year
 					this.#displayMonth = anchor.month
 				}
@@ -720,7 +730,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 		this.#dayButtons.clear()
 
 		const locale = this.#getLocale()
-		const today = todayIsoDate()
+		const today = todayDate()
 		const isDisabled = this.disabled
 		const isSelectable = this.selectable
 
@@ -748,7 +758,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 			})
 
 			const cells = getMonthGrid(this.#displayYear, this.#displayMonth, firstDow)
-			const focusedInCells = cells.some(c => c.date === this.#focusedDate)
+			const focusedInCells = cells.some(c => isSameDate(c.date, this.#focusedDate))
 			const fallbackFocus = cells.find(c => !c.outside)?.date ?? cells[0]?.date
 
 			for (const cell of cells) {
@@ -756,19 +766,19 @@ export class BrDatePickerView extends BrElement<'div'> {
 				btn.type = 'button'
 				btn.setAttribute('type', 'button')
 				btn.setAttribute('role', 'gridcell')
-				btn.setAttribute('data-date', cell.date)
+				btn.setAttribute('data-date', formatIsoDate(cell.parts))
 				btn.textContent = String(cell.parts.day)
 
 				const isRovingFocus = focusedInCells
-					? cell.date === this.#focusedDate
-					: cell.date === fallbackFocus
+					? isSameDate(cell.date, this.#focusedDate)
+					: isSameDate(cell.date, fallbackFocus)
 				btn.setAttribute('tabindex', !isDisabled && isRovingFocus ? '0' : '-1')
 
 				if (cell.outside) {
 					btn.setAttribute(BrDatePickerView.Attributes.Outside, '')
 				}
 
-				if (cell.date === today) {
+				if (isSameDate(cell.date, today)) {
 					btn.setAttribute('aria-current', 'date')
 				}
 
@@ -804,7 +814,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 				})
 
 				days.append(btn)
-				this.#dayButtons.set(cell.date, btn)
+				this.#dayButtons.set(_partsKey(cell.parts), { date: cell.date, button: btn })
 			}
 
 			grid.replaceChildren(weekdays, days)
@@ -816,8 +826,8 @@ export class BrDatePickerView extends BrElement<'div'> {
 			const monthsWrap = document.createElement('div')
 			monthsWrap.setAttribute(BrDatePickerView.Attributes.Months, '')
 			const monthLabels = getMonthLabels(locale)
-			const todayParts = parseIsoDate(today)!
-			const selParts = parseIsoDate(this.#selectedValue ?? this.#selectedRange[0])
+			const todayParts = dateToParts(today)!
+			const selParts = dateToParts(this.#selectedValue ?? this.#selectedRange[0])
 
 			monthLabels.forEach((lbl, idx) => {
 				const m = idx + 1
@@ -856,8 +866,8 @@ export class BrDatePickerView extends BrElement<'div'> {
 		const yearsWrap = document.createElement('div')
 		yearsWrap.setAttribute(BrDatePickerView.Attributes.Years, '')
 		const startYear = Math.floor(this.#displayYear / 12) * 12
-		const todayYear = parseIsoDate(today)!.year
-		const selYear = parseIsoDate(this.#selectedValue ?? this.#selectedRange[0])?.year
+		const todayYear = dateToParts(today)!.year
+		const selYear = dateToParts(this.#selectedValue ?? this.#selectedRange[0])?.year
 
 		for (let y = startYear; y < startYear + 12; y++) {
 			const btn = document.createElement('button')
@@ -894,8 +904,8 @@ export class BrDatePickerView extends BrElement<'div'> {
 		}
 
 		const isRange = this.selectionMode === BrDatePickerView.SelectionMode.Range
-		let rangeStart: string | undefined
-		let rangeEnd: string | undefined
+		let rangeStart: Date | undefined
+		let rangeEnd: Date | undefined
 
 		if (isRange) {
 			const [s, e] = this.#selectedRange
@@ -904,7 +914,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 				rangeEnd = e
 			}
 			else if (s && this.#hoverDate) {
-				if (compareIsoDate(this.#hoverDate, s) < 0) {
+				if (compareDate(this.#hoverDate, s) < 0) {
 					rangeStart = this.#hoverDate
 					rangeEnd = s
 				}
@@ -918,22 +928,23 @@ export class BrDatePickerView extends BrElement<'div'> {
 			}
 		}
 
-		for (const [date, btn] of this.#dayButtons) {
+		for (const { date, button: btn } of this.#dayButtons.values()) {
 			btn.removeAttribute(BrDatePickerView.Attributes.InRange)
 			btn.removeAttribute(BrDatePickerView.Attributes.RangeStart)
 			btn.removeAttribute(BrDatePickerView.Attributes.RangeEnd)
 
 			if (!isRange) {
-				btn.setAttribute('aria-selected', date === this.#selectedValue ? 'true' : 'false')
+				btn.setAttribute('aria-selected', isSameDate(date, this.#selectedValue) ? 'true' : 'false')
 				continue
 			}
 
-			const isEndpoint = date === this.#selectedRange[0] || date === this.#selectedRange[1]
+			const isEndpoint = isSameDate(date, this.#selectedRange[0])
+				|| isSameDate(date, this.#selectedRange[1])
 			btn.setAttribute('aria-selected', isEndpoint ? 'true' : 'false')
 
 			if (rangeStart && rangeEnd) {
-				const cmpStart = compareIsoDate(date, rangeStart)
-				const cmpEnd = compareIsoDate(date, rangeEnd)
+				const cmpStart = compareDate(date, rangeStart)
+				const cmpEnd = compareDate(date, rangeEnd)
 				if (cmpStart >= 0 && cmpEnd <= 0) {
 					btn.setAttribute(BrDatePickerView.Attributes.InRange, '')
 				}
@@ -964,7 +975,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 			return
 		}
 
-		const base = parseIsoDate(this.#focusedDate)
+		const base = dateToParts(this.#focusedDate)
 			?? { year: this.#displayYear, month: this.#displayMonth, day: 1 }
 		let nextParts: DateParts | undefined
 
@@ -1003,10 +1014,10 @@ export class BrDatePickerView extends BrElement<'div'> {
 		case ' ': {
 			ev.preventDefault()
 			ev.stopPropagation()
-			const targetDate = formatIsoDate(base)
+			const targetDate = createDate(base)
 			if (this.selectable && !this.#isDateUnavailable(targetDate)) {
 				this.#commitDateSelection(targetDate)
-				this.#dayButtons.get(targetDate)?.focus?.()
+				this.#dayButtons.get(_partsKey(base))?.button.focus?.()
 			}
 			return
 		}
@@ -1016,10 +1027,10 @@ export class BrDatePickerView extends BrElement<'div'> {
 
 		ev.preventDefault()
 		ev.stopPropagation()
-		const nextIso = formatIsoDate(nextParts)
+		const nextDate = createDate(nextParts)
 		const monthChanged = nextParts.year !== this.#displayYear
 			|| nextParts.month !== this.#displayMonth
-		this.#focusedDate = nextIso
+		this.#focusedDate = nextDate
 		this.#displayYear = nextParts.year
 		this.#displayMonth = nextParts.month
 		this.#renderGrid()
@@ -1027,7 +1038,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 			this.#emitNavigate()
 		}
 
-		this.#dayButtons.get(nextIso)?.focus?.()
+		this.#dayButtons.get(_partsKey(nextParts))?.button.focus?.()
 	}
 
 	#syncFooter(): void {

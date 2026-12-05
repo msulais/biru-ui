@@ -16,6 +16,7 @@ describe("BrCircularProgressIndicator", () => {
 		expect(BrCircularProgressIndicator.Attributes).toEqual({
 			Size: "br:size",
 			Indeterminate: "br:indeterminate",
+			HideTrack: "br:hide-track",
 		})
 		expect(BrCircularProgressIndicator.CSSVars).toEqual({
 			Progress: "--br-circular-progress",
@@ -50,6 +51,28 @@ describe("BrCircularProgressIndicator", () => {
 		expect(svg.children.length).toBe(2)
 
 		indicator.remove()
+	})
+
+	it("toggles br:hide-track reactively and hides the track circle in styles", () => {
+		const hideTrack = new State(false)
+		const indicator = new BrCircularProgressIndicator({ value: 50, hideTrack })
+		const el = indicator.element() as unknown as MockElement
+
+		expect(indicator.hideTrack).toBe(false)
+		expect(el.getAttribute("br:hide-track")).toBeNull()
+
+		hideTrack.set(true)
+		expect(indicator.hideTrack).toBe(true)
+		expect(el.getAttribute("br:hide-track")).toBe("")
+
+		hideTrack.set(false)
+		expect(el.getAttribute("br:hide-track")).toBeNull()
+		indicator.remove()
+
+		const css = compile("src/components/circular-progress-indicator.scss").css
+		expect(css).toMatch(
+			/\[br\\:hide-track\]\s*>\s*svg\s*>\s*circle:first-child\s*\{[^}]*display:\s*none/
+		)
 	})
 
 	it("supports reactive transition between indeterminate and clamped determinate progress", () => {

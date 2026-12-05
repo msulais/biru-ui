@@ -5,8 +5,8 @@ export type DateParts = {
 	day  : number
 }
 
-/** Inclusive ISO date range tuple (`[start, end]`). */
-export type DateRange = readonly [start: string | undefined, end: string | undefined]
+/** Inclusive date range tuple (`[start, end]`). */
+export type DateRange = readonly [start: Date | undefined, end: Date | undefined]
 
 /** Segment identifier used by `BrDateInput`. */
 export type DateSegmentKind = 'year' | 'month' | 'day'
@@ -32,7 +32,7 @@ export type TimeHourCycle = (typeof TimeHourCycle)[keyof typeof TimeHourCycle]
 
 /** Cell descriptor returned by `getMonthGrid()`. */
 export type CalendarDayCell = {
-	date   : string
+	date   : Date
 	parts  : DateParts
 	outside: boolean
 }
@@ -104,6 +104,94 @@ export function compareIsoDate(a: string, b: string): -1 | 0 | 1 {
 	return 0
 }
 
+/** Returns whether `value` is a valid `Date` instance. */
+export function isValidDate(value: unknown): value is Date {
+	return value instanceof Date && !Number.isNaN(value.getTime())
+}
+
+/** Extracts local civil `DateParts` (`year: 1..9999`) from a `Date`, or `undefined`. */
+export function dateToParts(value: Date | undefined): DateParts | undefined {
+	if (!isValidDate(value)) {
+		return undefined
+	}
+
+	const year = value.getFullYear()
+	const month = value.getMonth() + 1
+	const day = value.getDate()
+	if (year < 1 || year > 9999) {
+		return undefined
+	}
+
+	return { year, month, day }
+}
+
+/** Creates a local-midnight `Date` for `parts`, preserving years `1..99`. */
+export function createDate(parts: DateParts): Date {
+	const date = new Date(2000, 0, 1, 0, 0, 0, 0)
+	date.setFullYear(parts.year, parts.month - 1, parts.day)
+	date.setHours(0, 0, 0, 0)
+	return date
+}
+
+/** Normalizes `value` to local midnight `00:00:00.000`, or returns `undefined` if invalid. */
+export function normalizeDate(value: Date | undefined): Date | undefined {
+	const parts = dateToParts(value)
+	return parts ? createDate(parts) : undefined
+}
+
+/** Compares two `Date` values by civil `(year, month, day)` (`-1`, `0`, or `1`). */
+export function compareDate(a: Date, b: Date): -1 | 0 | 1 {
+	const pa = dateToParts(a)
+	const pb = dateToParts(b)
+	if (pa && pb) {
+		if (pa.year !== pb.year) {
+			return pa.year < pb.year ? -1 : 1
+		}
+
+		if (pa.month !== pb.month) {
+			return pa.month < pb.month ? -1 : 1
+		}
+
+		if (pa.day !== pb.day) {
+			return pa.day < pb.day ? -1 : 1
+		}
+
+		return 0
+	}
+
+	const ta = a.getTime()
+	const tb = b.getTime()
+	if (Number.isNaN(ta) && Number.isNaN(tb)) {
+		return 0
+	}
+
+	if (Number.isNaN(ta)) {
+		return -1
+	}
+
+	if (Number.isNaN(tb)) {
+		return 1
+	}
+
+	return ta < tb ? -1 : (ta > tb ? 1 : 0)
+}
+
+/** Returns whether `a` and `b` represent the same civil date (or are both invalid/`undefined`). */
+export function isSameDate(a: Date | undefined, b: Date | undefined): boolean {
+	const pa = dateToParts(a)
+	const pb = dateToParts(b)
+	if (!pa || !pb) {
+		return !pa && !pb
+	}
+
+	return pa.year === pb.year && pa.month === pb.month && pa.day === pb.day
+}
+
+/** Returns today's local civil date normalized to local midnight. */
+export function todayDate(): Date {
+	return normalizeDate(new Date())!
+}
+
 /** Returns today's local civil date as an ISO `YYYY-MM-DD` string. */
 export function todayIsoDate(): string {
 	const now = new Date()
@@ -154,7 +242,7 @@ export function getMonthGrid(
 	for (let i = 0; i < 42; i++) {
 		const parts = addDays(gridStart, i)
 		cells.push({
-			date: formatIsoDate(parts),
+			date: createDate(parts),
 			parts,
 			outside: parts.month !== month || parts.year !== year,
 		})

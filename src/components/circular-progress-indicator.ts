@@ -21,6 +21,7 @@ export type BrCircularProgressIndicatorOptions = BrElementOptions<'div'> & {
 	min            ?: OptionalStateData<number>
 	max            ?: OptionalStateData<number>
 	size           ?: OptionalStateData<BrCircularProgressIndicatorSize>
+	hideTrack      ?: OptionalStateData<boolean>
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
@@ -30,7 +31,7 @@ export type BrCircularProgressIndicatorOptions = BrElementOptions<'div'> & {
 /** Scoped default options inherited via `BrCircularProgressIndicator.Default`. */
 export type BrCircularProgressIndicatorDefaultOptions = Pick<
 	BrCircularProgressIndicatorOptions,
-	'style' | 'min' | 'max' | 'size' | 'ariaLabel'
+	'style' | 'min' | 'max' | 'size' | 'hideTrack' | 'ariaLabel'
 >
 
 const _circularProgressDefault: BrDefaultScope<BrCircularProgressIndicatorDefaultOptions> = createDefaultScope(
@@ -129,6 +130,12 @@ export class BrCircularProgressIndicator extends BrElement<'div'> {
 			: BrCircularProgressIndicator.Size.Medium
 	}
 
+	/** Whether the background track is hidden (`hideTrack`, defaulting to `false`). */
+	public get hideTrack(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return Boolean(_readOption(opt?.hideTrack))
+	}
+
 	#onCreate(ref: HTMLDivElement): void {
 		const opt = _circularProgressDefault.resolve(this.#options)
 		this.#resolvedOptions = opt
@@ -161,6 +168,7 @@ export class BrCircularProgressIndicator extends BrElement<'div'> {
 			opt?.min,
 			opt?.max,
 			opt?.size,
+			opt?.hideTrack,
 			opt?.ariaLabel,
 			opt?.ariaLabelledBy,
 			opt?.ariaDescribedBy,
@@ -183,6 +191,13 @@ export class BrCircularProgressIndicator extends BrElement<'div'> {
 
 		const opt = this.#resolvedOptions ?? this.#options
 		ref.setAttribute(BrCircularProgressIndicator.Attributes.Size, this.size)
+
+		if (this.hideTrack) {
+			ref.setAttribute(BrCircularProgressIndicator.Attributes.HideTrack, '')
+		}
+		else {
+			ref.removeAttribute(BrCircularProgressIndicator.Attributes.HideTrack)
+		}
 
 		const val = this.value
 		if (val === undefined) {
@@ -255,6 +270,7 @@ export class BrCircularProgressIndicator extends BrElement<'div'> {
 	static Attributes = {
 		Size         : 'br:size',
 		Indeterminate: 'br:indeterminate',
+		HideTrack    : 'br:hide-track',
 	} as const
 
 	/** CSS custom property names controlled by `BrCircularProgressIndicator`. */

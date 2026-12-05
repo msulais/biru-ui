@@ -16,6 +16,7 @@ describe("BrLinearProgressIndicator", () => {
 		expect(BrLinearProgressIndicator.Attributes).toEqual({
 			Size: "br:size",
 			Indeterminate: "br:indeterminate",
+			HideTrack: "br:hide-track",
 		})
 		expect(BrLinearProgressIndicator.CSSVars).toEqual({
 			Progress: "--br-linear-progress",
@@ -45,6 +46,30 @@ describe("BrLinearProgressIndicator", () => {
 		expect(indicator.isIndeterminate).toBe(true)
 
 		indicator.remove()
+	})
+
+	it("toggles br:hide-track reactively and hides the track in styles", () => {
+		const hideTrack = new State(false)
+		const indicator = new BrLinearProgressIndicator({ value: 50, hideTrack })
+		const el = indicator.element() as unknown as MockElement
+
+		expect(indicator.hideTrack).toBe(false)
+		expect(el.getAttribute("br:hide-track")).toBeNull()
+
+		hideTrack.set(true)
+		expect(indicator.hideTrack).toBe(true)
+		expect(el.getAttribute("br:hide-track")).toBe("")
+
+		hideTrack.set(false)
+		expect(el.getAttribute("br:hide-track")).toBeNull()
+		indicator.remove()
+
+		const hidden = new BrLinearProgressIndicator({ hideTrack: true })
+		expect((hidden.element() as unknown as MockElement).getAttribute("br:hide-track")).toBe("")
+		hidden.remove()
+
+		const css = compile("src/components/linear-progress-indicator.scss").css
+		expect(css).toMatch(/\[br\\:hide-track\]\s*\{[^}]*background-color:\s*transparent/)
 	})
 
 	it("supports reactive value, buffer, min/max clamping, and size", () => {

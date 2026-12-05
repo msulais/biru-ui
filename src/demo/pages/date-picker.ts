@@ -1,12 +1,18 @@
 import type { DemoPage } from '../types'
 import { CalendarMonth } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
+import { dateToParts, formatIsoDate } from '../../components/_datetime'
 import { BrButton } from '../../components/button'
 import { BrDatePicker } from '../../components/date-picker'
 import { BrElement } from '../../components/element'
 import { BrIcon } from '../../components/icon'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground } from '../helpers'
+
+function formatDate(d: Date | undefined): string {
+	const parts = dateToParts(d)
+	return parts ? formatIsoDate(parts) : 'undefined'
+}
 
 /** Demo page definition for `BrDatePicker`. */
 export const datePickerPage: DemoPage = {
@@ -42,7 +48,7 @@ export const datePickerPage: DemoPage = {
 		"import { BrButton } from './components/button'",
 		"import { BrDatePicker } from './components/date-picker'",
 		'',
-		"const date = new State<string | undefined>('2026-12-03')",
+		'const date = new State<Date | undefined>(new Date(2026, 11, 3))',
 		'const picker = new BrDatePicker({ value: date, showTodayButton: true })',
 		'',
 		'const trigger = new BrButton({',
@@ -51,8 +57,8 @@ export const datePickerPage: DemoPage = {
 		"}, ['Select Date'])",
 	].join('\n'),
 	options: [
-		{ name: 'value', type: 'OptionalStateData<string | undefined>', description: 'Selected ISO date in single mode.' },
-		{ name: 'range', type: 'OptionalStateData<DateRange>', description: 'Selected ISO date tuple in range mode.' },
+		{ name: 'value', type: 'OptionalStateData<Date | undefined>', description: 'Selected local civil Date in single mode.' },
+		{ name: 'range', type: 'OptionalStateData<DateRange>', description: 'Selected [start, end] Date tuple in range mode.' },
 		{ name: 'selectionMode', type: 'OptionalStateData<BrDatePickerSelectionMode>', defaultValue: "'single'", description: 'Selection behavior: single or range.' },
 		{ name: 'selectable', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Set to false for read-only viewing inside the popover.' },
 		{ name: 'closeOnSelect', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Automatically hides the popover after completing selection.' },
@@ -60,8 +66,8 @@ export const datePickerPage: DemoPage = {
 	],
 	methods: [
 		{ name: 'view', signature: 'get view(): BrDatePickerView | undefined', description: 'Underlying BrDatePickerView instance while mounted.' },
-		{ name: 'value', signature: 'get / set value(): string | undefined', description: 'Gets or sets the selected ISO date.' },
-		{ name: 'range', signature: 'get / set range(): DateRange', description: 'Gets or sets the selected ISO date range.' },
+		{ name: 'value', signature: 'get / set value(): Date | undefined', description: 'Gets or sets the selected Date.' },
+		{ name: 'range', signature: 'get / set range(): DateRange', description: 'Gets or sets the selected Date range.' },
 	],
 	constants: [
 		{
@@ -89,7 +95,7 @@ export const datePickerPage: DemoPage = {
 	},
 	related: ['date-picker-view', 'date-input', 'popover'],
 	render: () => {
-		const date = new State<string | undefined>('2026-12-03')
+		const date = new State<Date | undefined>(new Date(2026, 11, 3))
 		const closeOnSelect = new State(true)
 		const picker = new BrDatePicker({
 			value: date,
@@ -113,12 +119,12 @@ export const datePickerPage: DemoPage = {
 						},
 					}, [
 						new BrIcon(CalendarMonth),
-						State.computed(() => date.value ?? 'Pick a date'),
+						State.computed(() => (date.value ? formatDate(date.value) : 'Pick a date')),
 					]),
 				],
 				status: [
 					new BrElement('p', {}, [
-						State.computed(() => `value=${date.value ?? 'undefined'} • closeOnSelect=${closeOnSelect.value}`),
+						State.computed(() => `value=${formatDate(date.value)} • closeOnSelect=${closeOnSelect.value}`),
 					]),
 				],
 				controls: [

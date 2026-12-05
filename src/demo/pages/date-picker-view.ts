@@ -2,11 +2,17 @@ import type { DemoPage } from '../types'
 import type { BrDatePickerSelectionMode, DateRange } from '../../components/date-picker-view'
 import { DateRange as DateRangeIcon } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
+import { dateToParts, formatIsoDate } from '../../components/_datetime'
 import { BrDatePickerView } from '../../components/date-picker-view'
 import { BrElement } from '../../components/element'
 import { BrRadioButton } from '../../components/radio-button'
 import { BrSwitch } from '../../components/switch'
 import { controlField, el, playground } from '../helpers'
+
+function formatDate(d: Date | undefined): string {
+	const parts = dateToParts(d)
+	return parts ? formatIsoDate(parts) : '—'
+}
 
 /** Demo page definition for `BrDatePickerView`. */
 export const datePickerViewPage: DemoPage = {
@@ -43,7 +49,7 @@ export const datePickerViewPage: DemoPage = {
 		"import { State } from './utils/state'",
 		"import { BrDatePickerView } from './components/date-picker-view'",
 		'',
-		"const date = new State<string | undefined>('2026-12-03')",
+		'const date = new State<Date | undefined>(new Date(2026, 11, 3))',
 		'',
 		'const calendar = new BrDatePickerView({',
 		'\tvalue: date,',
@@ -54,18 +60,18 @@ export const datePickerViewPage: DemoPage = {
 		'document.body.append(calendar.element())',
 	].join('\n'),
 	options: [
-		{ name: 'value', type: 'OptionalStateData<string | undefined>', description: 'Selected ISO YYYY-MM-DD date in single mode.' },
-		{ name: 'range', type: 'OptionalStateData<DateRange>', description: 'Selected [start, end] ISO date tuple in range mode.' },
+		{ name: 'value', type: 'OptionalStateData<Date | undefined>', description: 'Selected local civil Date in single mode.' },
+		{ name: 'range', type: 'OptionalStateData<DateRange>', description: 'Selected [start, end] Date tuple in range mode.' },
 		{ name: 'selectionMode', type: 'OptionalStateData<BrDatePickerSelectionMode>', defaultValue: "'single'", description: 'Selection behavior: single or range.' },
 		{ name: 'selectable', type: 'OptionalStateData<boolean>', defaultValue: 'true', description: 'Set to false for a view-only calendar (navigation works, selection disabled).' },
-		{ name: 'min', type: 'OptionalStateData<string>', description: 'Minimum selectable ISO date.' },
-		{ name: 'max', type: 'OptionalStateData<string>', description: 'Maximum selectable ISO date.' },
+		{ name: 'min', type: 'OptionalStateData<Date>', description: 'Minimum selectable Date.' },
+		{ name: 'max', type: 'OptionalStateData<Date>', description: 'Maximum selectable Date.' },
 		{ name: 'firstDayOfWeek', type: 'OptionalStateData<number>', defaultValue: '0', description: 'First weekday index (0 = Sunday, 1 = Monday).' },
 		{ name: 'showTodayButton', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Shows a footer Today jump button.' },
 		{ name: 'showClearButton', type: 'OptionalStateData<boolean>', defaultValue: 'false', description: 'Shows a footer Clear selection button when selectable.' },
 	],
 	methods: [
-		{ name: 'goToDate()', signature: 'goToDate(isoDate: string): void', description: 'Navigates the visible month to isoDate without selecting.' },
+		{ name: 'goToDate()', signature: 'goToDate(date: Date): void', description: 'Navigates the visible month to date without selecting.' },
 		{ name: 'goToToday()', signature: 'goToToday(select?: boolean): void', description: 'Navigates to today and optionally selects it.' },
 		{ name: 'previous() / next()', signature: 'previous(): void / next(): void', description: 'Moves backward or forward by month, year, or decade.' },
 		{ name: 'clear()', signature: 'clear(): void', description: 'Clears the active date or range selection.' },
@@ -100,8 +106,8 @@ export const datePickerViewPage: DemoPage = {
 	},
 	related: ['date-picker', 'date-input', 'time-picker'],
 	render: () => {
-		const value = new State<string | undefined>('2026-12-03')
-		const range = new State<DateRange>(['2026-12-03', '2026-12-10'])
+		const value = new State<Date | undefined>(new Date(2026, 11, 3))
+		const range = new State<DateRange>([new Date(2026, 11, 3), new Date(2026, 11, 10)])
 		const selectionMode = new State<BrDatePickerSelectionMode>(BrDatePickerView.SelectionMode.Single)
 		const selectable = new State(true)
 		const mondayFirst = new State(false)
@@ -128,8 +134,8 @@ export const datePickerViewPage: DemoPage = {
 					new BrElement('p', {}, [
 						State.computed(() => (
 							selectionMode.value === 'range'
-								? `range=[${range.value[0] ?? '—'}, ${range.value[1] ?? '—'}] • selectable=${selectable.value}`
-								: `value=${value.value ?? '—'} • selectable=${selectable.value}`
+								? `range=[${formatDate(range.value[0])}, ${formatDate(range.value[1])}] • selectable=${selectable.value}`
+								: `value=${formatDate(value.value)} • selectable=${selectable.value}`
 						)),
 					]),
 				],

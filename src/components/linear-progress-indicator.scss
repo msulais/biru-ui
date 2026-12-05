@@ -38,6 +38,10 @@
 		--br-linear-progress-height: 0.5rem;
 	}
 
+	&[br\:hide-track] {
+		background-color: transparent;
+	}
+
 	& > span {
 		border-radius: inherit;
 		height: 100%;

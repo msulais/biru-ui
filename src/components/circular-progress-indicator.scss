@@ -71,6 +71,10 @@
 		}
 	}
 
+	&[br\:hide-track] > svg > circle:first-child {
+		display: none;
+	}
+
 	&[br\:indeterminate] > svg {
 		animation: br-circular-progress-rotate 2s linear infinite;
 

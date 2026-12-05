@@ -25,7 +25,7 @@ describe("BrDatePicker", () => {
 	})
 
 	it("wraps BrDatePickerView in BrPopover and auto-closes on selection by default", () => {
-		const value = new State<string | undefined>("2026-12-03")
+		const value = new State<Date | undefined>(new Date(2026, 11, 3, 10, 15))
 		const onClose = vi.fn()
 		const anchor = new MockElement("button")
 		document.body.append(anchor as unknown as Node)
@@ -35,6 +35,8 @@ describe("BrDatePicker", () => {
 			value,
 			onClose,
 		})
+		expect(picker.value).toEqual(new Date(2026, 11, 3))
+
 		const el = picker.element() as unknown as MockElement
 		document.body.append(el as unknown as Node)
 
@@ -47,7 +49,8 @@ describe("BrDatePicker", () => {
 
 		const cell15 = findFirst(el, c => c.getAttribute("data-date") === "2026-12-15")!
 		cell15.dispatchEvent({ type: "click" })
-		expect(value.value).toBe("2026-12-15")
+		expect(value.value).toBeInstanceOf(Date)
+		expect(value.value).toEqual(new Date(2026, 11, 15))
 		expect(picker.isOpen).toBe(false)
 		expect(onClose).toHaveBeenCalledTimes(1)
 
@@ -55,10 +58,10 @@ describe("BrDatePicker", () => {
 	})
 
 	it("keeps range picker open until range end is chosen, and supports BrDatePicker.open()", async () => {
-		const range = new State<readonly [string | undefined, string | undefined]>([undefined, undefined])
+		const range = new State<readonly [Date | undefined, Date | undefined]>([undefined, undefined])
 		const picker = new BrDatePicker({
 			selectionMode: BrDatePicker.SelectionMode.Range,
-			focusedDate: "2026-12-01",
+			focusedDate: new Date(2026, 11, 1),
 			range,
 		})
 		const openPromise = BrDatePicker.open(picker)
@@ -66,23 +69,31 @@ describe("BrDatePicker", () => {
 		expect(picker.isOpen).toBe(true)
 
 		findFirst(el, c => c.getAttribute("data-date") === "2026-12-05")!.dispatchEvent({ type: "click" })
-		expect(range.value).toEqual(["2026-12-05", undefined])
+		expect(range.value).toEqual([new Date(2026, 11, 5), undefined])
 		expect(picker.isOpen).toBe(true)
 
 		findFirst(el, c => c.getAttribute("data-date") === "2026-12-10")!.dispatchEvent({ type: "click" })
-		expect(range.value).toEqual(["2026-12-05", "2026-12-10"])
+		expect(range.value).toEqual([new Date(2026, 11, 5), new Date(2026, 11, 10)])
 		expect(picker.isOpen).toBe(false)
 
 		await openPromise
 		expect((document.body as unknown as MockElement).children.length).toBe(0)
 	})
 
-	it("respects BrDatePicker.Default", () => {
+	it("supports pre-mount value/range getters and setters and BrDatePicker.Default", () => {
+		const picker = new BrDatePicker()
+		picker.value = new Date(2026, 11, 8, 9, 30)
+		expect(picker.value).toEqual(new Date(2026, 11, 8))
+
+		picker.range = [new Date(2026, 11, 20, 15, 0), new Date(2026, 11, 10, 12, 0)]
+		expect(picker.range).toEqual([new Date(2026, 11, 10), new Date(2026, 11, 20)])
+		picker.remove()
+
 		const scoped = new BrDatePicker.Default({
 			selectable: false,
 			firstDayOfWeek: 1,
 		}, {}, [
-			new BrDatePicker({ value: "2026-12-03" }),
+			new BrDatePicker({ value: new Date(2026, 11, 3) }),
 		])
 		const nodes = scoped.nodes()
 		const el = nodes.find(

@@ -22,6 +22,7 @@ export type BrLinearProgressIndicatorOptions = BrElementOptions<'div'> & {
 	min            ?: OptionalStateData<number>
 	max            ?: OptionalStateData<number>
 	size           ?: OptionalStateData<BrLinearProgressIndicatorSize>
+	hideTrack      ?: OptionalStateData<boolean>
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
@@ -31,7 +32,7 @@ export type BrLinearProgressIndicatorOptions = BrElementOptions<'div'> & {
 /** Scoped default options inherited via `BrLinearProgressIndicator.Default`. */
 export type BrLinearProgressIndicatorDefaultOptions = Pick<
 	BrLinearProgressIndicatorOptions,
-	'style' | 'min' | 'max' | 'size' | 'ariaLabel'
+	'style' | 'min' | 'max' | 'size' | 'hideTrack' | 'ariaLabel'
 >
 
 const _linearProgressDefault: BrDefaultScope<BrLinearProgressIndicatorDefaultOptions> = createDefaultScope(
@@ -143,6 +144,12 @@ export class BrLinearProgressIndicator extends BrElement<'div'> {
 			: BrLinearProgressIndicator.Size.Medium
 	}
 
+	/** Whether the background track is hidden (`hideTrack`, defaulting to `false`). */
+	public get hideTrack(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return Boolean(_readOption(opt?.hideTrack))
+	}
+
 	#onCreate(ref: HTMLDivElement): void {
 		const opt = _linearProgressDefault.resolve(this.#options)
 		this.#resolvedOptions = opt
@@ -166,6 +173,7 @@ export class BrLinearProgressIndicator extends BrElement<'div'> {
 			opt?.min,
 			opt?.max,
 			opt?.size,
+			opt?.hideTrack,
 			opt?.ariaLabel,
 			opt?.ariaLabelledBy,
 			opt?.ariaDescribedBy,
@@ -188,6 +196,13 @@ export class BrLinearProgressIndicator extends BrElement<'div'> {
 
 		const opt = this.#resolvedOptions ?? this.#options
 		ref.setAttribute(BrLinearProgressIndicator.Attributes.Size, this.size)
+
+		if (this.hideTrack) {
+			ref.setAttribute(BrLinearProgressIndicator.Attributes.HideTrack, '')
+		}
+		else {
+			ref.removeAttribute(BrLinearProgressIndicator.Attributes.HideTrack)
+		}
 
 		const min = this.min
 		const max = this.max
@@ -270,6 +285,7 @@ export class BrLinearProgressIndicator extends BrElement<'div'> {
 	static Attributes = {
 		Size         : 'br:size',
 		Indeterminate: 'br:indeterminate',
+		HideTrack    : 'br:hide-track',
 	} as const
 
 	/** CSS custom property names controlled by `BrLinearProgressIndicator`. */

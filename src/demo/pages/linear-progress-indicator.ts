@@ -101,6 +101,12 @@ export const linearProgressIndicatorPage: DemoPage = {
 			description: "Height preset ('small', 'medium', or 'large').",
 		},
 		{
+			name: 'hideTrack',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'false',
+			description: 'Hides the background track (sets br:hide-track); the buffer bar stays visible.',
+		},
+		{
 			name: 'ariaLabel / ariaLabelledBy / ariaDescribedBy / ariaValueText',
 			type: 'OptionalStateData<string>',
 			defaultValue: "'Loading'",
@@ -120,6 +126,7 @@ export const linearProgressIndicatorPage: DemoPage = {
 				{ key: 'Classes.LinearProgressIndicator', value: "'br:linear-progress-indicator'" },
 				{ key: 'Attributes.Size', value: "'br:size'" },
 				{ key: 'Attributes.Indeterminate', value: "'br:indeterminate'" },
+				{ key: 'Attributes.HideTrack', value: "'br:hide-track'" },
 			],
 		},
 		{
@@ -134,6 +141,7 @@ export const linearProgressIndicatorPage: DemoPage = {
 		const indeterminate = new State(false)
 		const numericValue = new State(45)
 		const bufferValue = new State(75)
+		const hideTrack = new State(false)
 		const size = new State<BrLinearProgressIndicatorSize>(
 			BrLinearProgressIndicator.Size.Medium
 		)
@@ -145,6 +153,7 @@ export const linearProgressIndicatorPage: DemoPage = {
 			value: effectiveValue,
 			buffer: bufferValue,
 			size,
+			hideTrack,
 			style: {
 				'max-width': '24rem',
 			},
@@ -181,6 +190,10 @@ export const linearProgressIndicatorPage: DemoPage = {
 							name: 'demo-linear-indeterminate',
 							checked: indeterminate,
 						}, ['Indeterminate']),
+						new BrSwitch({
+							name: 'demo-linear-hide-track',
+							checked: hideTrack,
+						}, ['Hide track']),
 					]),
 					controlField('Progress Value', [
 						new BrSlider({

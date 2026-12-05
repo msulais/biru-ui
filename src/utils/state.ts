@@ -1,4 +1,4 @@
-const _pendingStateNotifications = new Map<State, boolean>()
+const _pendingStateNotifications = new Map<State<any>, boolean>()
 const _trackingStack: (Set<State<any>> | undefined)[] = []
 let _batchDepth = 0
 let _forcedNotify = false
@@ -14,7 +14,7 @@ export type OptionalStateData<T> = StateData<T> | StateData<T | undefined>
  * Supports batched updates, auto-tracked side effects (`State.effect`), and
  * lazily activated derived values (`State.computed`).
  */
-export class State<T = any> {
+export class State<T = undefined> {
 	#value: T
 	#subscribers = new Set<(value: T) => unknown>()
 
@@ -25,8 +25,8 @@ export class State<T = any> {
 	#stopEffect?: () => void
 
 	/** Creates a reactive state initialized with `defaultValue`. */
-	constructor(defaultValue: T) {
-		this.#value = defaultValue
+	constructor(defaultValue?: T) {
+		this.#value = defaultValue as any
 	}
 
 	/**

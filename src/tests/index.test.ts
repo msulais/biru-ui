@@ -94,16 +94,23 @@ import {
 	colorContrastPercentage,
 	colorContrastRatio,
 	colorLuminance,
+	compareDate,
+	createDate,
 	createDefaultScope,
 	createMediaQuery,
 	createMemoryHistory,
+	dateToParts,
 	generateAccentPalette,
 	generateColorAccent,
 	injectStyle,
+	isSameDate,
+	isValidDate,
 	isValidEnumValue,
+	normalizeDate,
 	parseColor,
 	parseIsoDate,
 	parseIsoTime,
+	todayDate,
 } from "../index"
 
 describe("src/index barrel entrypoint", () => {
@@ -197,7 +204,7 @@ describe("src/index barrel entrypoint", () => {
 		const tabsVariant: BrTabsVariant = BrTabs.Variant.Transparent
 		const tabsActivation: BrTabsActivation = BrTabs.Activation.Automatic
 		const parts: DateParts = { year: 2026, month: 12, day: 3 }
-		const range: DateRange = ["2026-12-01", "2026-12-03"]
+		const range: DateRange = [new Date(2026, 11, 1), new Date(2026, 11, 3)]
 		const time: TimeParts = { hours: 12, minutes: 30, seconds: 0 }
 		const history: RouterHistory = createMemoryHistory()
 		const loc: RouterLocation = history.read()
@@ -218,7 +225,7 @@ describe("src/index barrel entrypoint", () => {
 		expect(tabsVariant).toBe("transparent")
 		expect(tabsActivation).toBe("automatic")
 		expect(parts.year).toBe(2026)
-		expect(range[0]).toBe("2026-12-01")
+		expect(range[0]).toEqual(new Date(2026, 11, 1))
 		expect(time.minutes).toBe(30)
 		expect(loc.pathname).toBe("/")
 		expect(guard(loc, loc)).toBe(true)
@@ -231,6 +238,13 @@ describe("src/index barrel entrypoint", () => {
 		expect(generateAccentPalette).toBeTypeOf("function")
 		expect(parseIsoDate).toBeTypeOf("function")
 		expect(parseIsoTime).toBeTypeOf("function")
+		expect(createDate).toBeTypeOf("function")
+		expect(dateToParts).toBeTypeOf("function")
+		expect(normalizeDate).toBeTypeOf("function")
+		expect(compareDate).toBeTypeOf("function")
+		expect(isSameDate).toBeTypeOf("function")
+		expect(isValidDate).toBeTypeOf("function")
+		expect(todayDate).toBeTypeOf("function")
 
 		const palette: AccentPalette = generateAccentPalette({ r: 16, g: 185, b: 129, a: 1 })
 		const cfgColor: BrConfigColor = "#10b981"

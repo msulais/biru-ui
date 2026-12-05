@@ -96,6 +96,12 @@ export const circularProgressIndicatorPage: DemoPage = {
 			description: "Visual size preset ('small', 'medium', or 'large').",
 		},
 		{
+			name: 'hideTrack',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'false',
+			description: 'Hides the background track circle (sets br:hide-track).',
+		},
+		{
 			name: 'ariaLabel / ariaLabelledBy / ariaDescribedBy / ariaValueText',
 			type: 'OptionalStateData<string>',
 			defaultValue: "'Loading'",
@@ -115,6 +121,7 @@ export const circularProgressIndicatorPage: DemoPage = {
 				{ key: 'Classes.CircularProgressIndicator', value: "'br:circular-progress-indicator'" },
 				{ key: 'Attributes.Size', value: "'br:size'" },
 				{ key: 'Attributes.Indeterminate', value: "'br:indeterminate'" },
+				{ key: 'Attributes.HideTrack', value: "'br:hide-track'" },
 			],
 		},
 		{
@@ -128,6 +135,7 @@ export const circularProgressIndicatorPage: DemoPage = {
 	render: () => {
 		const indeterminate = new State(true)
 		const numericValue = new State(65)
+		const hideTrack = new State(false)
 		const size = new State<BrCircularProgressIndicatorSize>(
 			BrCircularProgressIndicator.Size.Large
 		)
@@ -138,6 +146,7 @@ export const circularProgressIndicatorPage: DemoPage = {
 		const indicator = new BrCircularProgressIndicator({
 			value: effectiveValue,
 			size,
+			hideTrack,
 			ariaValueText: State.computed(() => (
 				indeterminate.value ? 'Loading' : `${Math.round(numericValue.value)}%`
 			)),
@@ -173,6 +182,10 @@ export const circularProgressIndicatorPage: DemoPage = {
 							name: 'demo-circular-indeterminate',
 							checked: indeterminate,
 						}, ['Indeterminate']),
+						new BrSwitch({
+							name: 'demo-circular-hide-track',
+							checked: hideTrack,
+						}, ['Hide track']),
 					]),
 					controlField('Value (determinate)', [
 						new BrSlider({

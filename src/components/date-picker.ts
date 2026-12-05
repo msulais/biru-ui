@@ -9,6 +9,7 @@ import type {
 import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover.ts"
 import type { BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
+import { compareDate, normalizeDate } from "./_datetime.ts"
 import { withoutDefaults } from "./component.ts"
 import { createDefaultScope } from "./default.ts"
 import { BrDatePickerView } from "./date-picker-view.ts"
@@ -57,6 +58,20 @@ const _datePickerDefault: BrDefaultScope<BrDatePickerDefaultOptions> = createDef
 	'br:date-picker:default'
 )
 
+function _normalizeRange(raw: DateRange | undefined): DateRange {
+	if (!raw) {
+		return [undefined, undefined]
+	}
+
+	const a = normalizeDate(raw[0])
+	const b = normalizeDate(raw[1])
+	if (a && b && compareDate(a, b) > 0) {
+		return [b, a]
+	}
+
+	return [a, b]
+}
+
 function _pickPopoverOptions(options: BrDatePickerOptions): BrPopoverOptions {
 	return {
 		id: options.id,
@@ -92,7 +107,7 @@ export class BrDatePicker extends BrPopover {
 	/** Creates a date picker popover with optional `BrDatePickerOptions`. */
 	constructor(options: BrDatePickerOptions = {}) {
 		super(_pickPopoverOptions(options), undefined, _datePickerDefault.key)
-		this.#pickerOptions = options
+		this.#pickerOptions = { ...options }
 		super.onCreate((ref) => this.#onPickerCreate(ref))
 		super.onRemove(() => this.#onPickerRemove())
 	}
@@ -113,47 +128,55 @@ export class BrDatePicker extends BrPopover {
 		return this.#view
 	}
 
-	/** Selected ISO date string (`YYYY-MM-DD`) in single mode, or `undefined`. */
-	public get value(): string | undefined {
+	/** Selected local civil `Date` in single mode, or `undefined`. */
+	public get value(): Date | undefined {
 		if (this.#view) {
 			return this.#view.value
 		}
 
 		const val = this.#pickerOptions.value
-		return val instanceof State ? val.value : val
+		return normalizeDate(val instanceof State ? val.value : val)
 	}
 
-	/** Updates the selected ISO date and syncs any reactive `value` `State`. */
-	public set value(next: string | undefined) {
+	/** Updates the selected `Date` (normalized to local midnight) and syncs any reactive `value` `State`. */
+	public set value(next: Date | undefined) {
 		if (this.#view) {
 			this.#view.value = next
 			return
 		}
 
+		const normalized = normalizeDate(next)
 		if (this.#pickerOptions.value instanceof State) {
-			this.#pickerOptions.value.set(next)
+			this.#pickerOptions.value.set(normalized)
+		}
+		else {
+			this.#pickerOptions.value = normalized
 		}
 	}
 
-	/** Selected ISO date range `[start, end]`. */
+	/** Selected `Date` range `[start, end]`. */
 	public get range(): DateRange {
 		if (this.#view) {
 			return this.#view.range
 		}
 
 		const r = this.#pickerOptions.range
-		return (r instanceof State ? r.value : r) ?? [undefined, undefined]
+		return _normalizeRange(r instanceof State ? r.value : r)
 	}
 
-	/** Updates the selected ISO date range and syncs any reactive `range` `State`. */
+	/** Updates the selected `Date` range and syncs any reactive `range` `State`. */
 	public set range(next: DateRange) {
 		if (this.#view) {
 			this.#view.range = next
 			return
 		}
 
+		const normalized = _normalizeRange(next)
 		if (this.#pickerOptions.range instanceof State) {
-			this.#pickerOptions.range.set(next)
+			this.#pickerOptions.range.set(normalized)
+		}
+		else {
+			this.#pickerOptions.range = normalized
 		}
 	}
 
