@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { BrComponent } from "./component.ts"
@@ -1149,7 +1149,7 @@ export class BrPopover extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrPopoverDefaultOptions` to descendant `BrPopover` components. */
-	static Default = _popoverDefault.Default
+	static Default: BrDefaultProvider<BrPopoverDefaultOptions> = _popoverDefault.Default
 
 	/** CSS class names applied by `BrPopover`. */
 	static Classes = {

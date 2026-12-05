@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { Check } from "../enums/icons.enum.ts"
@@ -424,7 +424,7 @@ export class BrCheckBox extends BrElement<'label'> {
 	}
 
 	/** Scoped default provider propagating `BrCheckBoxDefaultOptions` to descendant `BrCheckBox` components. */
-	static Default = _checkBoxDefault.Default
+	static Default: BrDefaultProvider<BrCheckBoxDefaultOptions> = _checkBoxDefault.Default
 
 	/** Attribute names managed by `BrCheckBox`. */
 	static Attributes = {

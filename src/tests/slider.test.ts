@@ -35,7 +35,7 @@ describe("BrSlider", () => {
 		expect(BrSlider.TickPlacement).toEqual({ Top: "top", Bottom: "bottom", Both: "both" })
 	})
 
-	it("renders FluentUI wrapper structure, overlaid range input, progress CSS var, and defaults", () => {
+	it("renders wrapper structure, overlaid range input, progress CSS var, and defaults", () => {
 		const slider = new BrSlider()
 		const root = slider.element() as unknown as MockElement
 		const { input, track, fill, thumb, ticks, tooltip } = getParts(root)

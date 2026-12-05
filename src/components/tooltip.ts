@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { DefaultsMap, StyleOption } from "./component.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { BrFragmentOptions } from "./fragment.ts"
 import type {
@@ -1142,7 +1142,7 @@ export class BrTooltip extends BrFragment {
 	}
 
 	/** Scoped default provider propagating `BrTooltipDefaultOptions` to descendant tooltips. */
-	static Default = _tooltipDefault.Default
+	static Default: BrDefaultProvider<BrTooltipDefaultOptions> = _tooltipDefault.Default
 
 	/** CSS class names applied to the tooltip popover surface. */
 	static Classes = {

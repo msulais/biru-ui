@@ -4,7 +4,7 @@ import type { BrElementOptions } from "./element.ts"
 import type { InputSlot } from "./_input.ts"
 import type { DateParts, DateSegmentKind } from "./_datetime.ts"
 import type { BrPopoverPosition } from "./popover.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { CalendarMonth } from "../enums/icons.enum.ts"
@@ -1202,7 +1202,7 @@ export class BrDateInput extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrDateInputDefaultOptions`. */
-	static Default = _dateInputDefault.Default
+	static Default: BrDefaultProvider<BrDateInputDefaultOptions> = _dateInputDefault.Default
 
 	/** CSS class names applied by `BrDateInput`. */
 	static Classes = {

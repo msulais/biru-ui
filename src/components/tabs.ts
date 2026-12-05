@@ -1,6 +1,6 @@
 import type { OptionalStateData, StateData } from "../utils/state.ts"
 import type { DefaultsMap } from "./component.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { InputSlot } from "./_input.ts"
 import type { OptionalComponentChildren } from "./_utils.ts"
@@ -655,7 +655,7 @@ export class BrTabPanel extends BrComponent<DocumentFragment> {
 	}
 
 	/** Scoped default provider propagating `BrTabPanelDefaultOptions` to descendant `BrTabPanel`s. */
-	static Default = _tabPanelDefault.Default
+	static Default: BrDefaultProvider<BrTabPanelDefaultOptions> = _tabPanelDefault.Default
 
 	/** CSS class names applied by `BrTabPanel`. */
 	static Classes = {
@@ -1123,7 +1123,7 @@ export class BrTab<T extends string = string> extends BrElement<'button'> {
 	}
 
 	/** Scoped default provider propagating `BrTabDefaultOptions` to descendant `BrTab`s. */
-	static Default = _tabDefault.Default
+	static Default: BrDefaultProvider<BrTabDefaultOptions> = _tabDefault.Default
 
 	/** CSS class names applied by `BrTab`. */
 	static Classes = {
@@ -1140,7 +1140,7 @@ export class BrTab<T extends string = string> extends BrElement<'button'> {
 }
 
 /**
- * Fluent UI TabList-styled container (`<div>` wrapping `role="tablist"`) coordinating
+ * TabList container (`<div>` wrapping `role="tablist"`) coordinating
  * `BrTab` selection, sliding accent indicator animation, keyboard navigation,
  * optional `BrTabPanel` visibility, and `leading`/`trailing` slots.
  */
@@ -1767,7 +1767,7 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrTabsDefaultOptions` to descendant `BrTabs`. */
-	static Default = _tabsDefault.Default
+	static Default: BrDefaultProvider<BrTabsDefaultOptions> = _tabsDefault.Default
 
 	/** CSS class names applied by `BrTabs`. */
 	static Classes = {

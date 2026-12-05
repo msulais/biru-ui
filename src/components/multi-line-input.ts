@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrComponent } from "./component.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import type { BrElementOptions } from "./element.ts"
 import type {
 	BaseInputOptions,
@@ -473,7 +473,7 @@ export class BrMultiLineInput extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrMultiLineInputDefaultOptions` to descendant `BrMultiLineInput` components. */
-	static Default = _multiLineInputDefault.Default
+	static Default: BrDefaultProvider<BrMultiLineInputDefaultOptions> = _multiLineInputDefault.Default
 
 	/** Attribute names managed by `BrMultiLineInput`. */
 	static Attributes = {

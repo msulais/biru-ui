@@ -1,6 +1,6 @@
 import type { StateData } from "../utils/state.ts"
 import type { ComponentArgs } from "./component.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { BrComponent } from "./component.ts"
 import { createDefaultScope } from "./default.ts"
@@ -67,7 +67,7 @@ export class BrIcon extends BrComponent<SVGSVGElement> {
 	}
 
 	/** Scoped default provider propagating `BrIconDefaultOptions` to descendant `BrIcon` components. */
-	static Default = _iconDefault.Default
+	static Default: BrDefaultProvider<BrIconDefaultOptions> = _iconDefault.Default
 
 	/** CSS class names applied by `BrIcon`. */
 	static Classes = {

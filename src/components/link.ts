@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { RouterLinkOptions, RouterLinkBinding } from "../router/link.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { bindRouterLink } from "../router/link.ts"
 import { createDefaultScope } from "./default.ts"
@@ -165,7 +165,7 @@ export class BrLink extends BrElement<'a'> {
 	}
 
 	/** Scoped default provider propagating `BrLinkDefaultOptions` to descendant `BrLink` components. */
-	static Default = _linkDefault.Default
+	static Default: BrDefaultProvider<BrLinkDefaultOptions> = _linkDefault.Default
 
 	/** CSS class names applied by `BrLink`. */
 	static Classes = {

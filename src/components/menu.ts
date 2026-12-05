@@ -8,7 +8,7 @@ import type {
 	BrPopoverPosition,
 } from "./popover.ts"
 import type { OptionalComponentChildren } from "./_utils.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { Check, ChevronRight } from "../enums/icons.enum.ts"
@@ -654,7 +654,7 @@ export class BrMenu extends BrPopover {
 	}
 
 	/** Scoped default provider propagating `BrMenuDefaultOptions` to descendant `BrMenu`s. */
-	static Default = _menuDefault.Default
+	static Default: BrDefaultProvider<BrMenuDefaultOptions> = _menuDefault.Default
 
 	/** CSS class names applied by `BrMenu`. */
 	static Classes = {
@@ -915,7 +915,7 @@ export class BrMenuItem extends BrElement<'button' | 'a'> {
 	}
 
 	/** Scoped default provider propagating `BrMenuItemDefaultOptions`. */
-	static Default = _menuItemDefault.Default
+	static Default: BrDefaultProvider<BrMenuItemDefaultOptions> = _menuItemDefault.Default
 
 	/** CSS class names applied by `BrMenuItem`. */
 	static Classes = {
@@ -1129,7 +1129,7 @@ export class BrMenuItemCheckBox extends BrElement<'button'> {
 	}
 
 	/** Scoped default provider propagating `BrMenuItemCheckBoxDefaultOptions`. */
-	static Default = _menuItemCheckBoxDefault.Default
+	static Default: BrDefaultProvider<BrMenuItemCheckBoxDefaultOptions> = _menuItemCheckBoxDefault.Default
 
 	/** CSS class names applied by `BrMenuItemCheckBox`. */
 	static Classes = {
@@ -1418,7 +1418,7 @@ export class BrMenuItemRadio extends BrElement<'button'> {
 	}
 
 	/** Scoped default provider propagating `BrMenuItemRadioDefaultOptions`. */
-	static Default = _menuItemRadioDefault.Default
+	static Default: BrDefaultProvider<BrMenuItemRadioDefaultOptions> = _menuItemRadioDefault.Default
 
 	/** CSS class names applied by `BrMenuItemRadio`. */
 	static Classes = {
@@ -1775,7 +1775,7 @@ export class BrSubMenu extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrSubMenuDefaultOptions`. */
-	static Default = _subMenuDefault.Default
+	static Default: BrDefaultProvider<BrSubMenuDefaultOptions> = _subMenuDefault.Default
 
 	/** CSS class names applied by `BrSubMenu`. */
 	static Classes = {
@@ -1797,7 +1797,7 @@ export class BrMenuItemDivider extends BrElement<'hr'> {
 	}
 
 	/** Scoped default provider propagating `BrMenuItemDividerDefaultOptions`. */
-	static Default = _menuDividerDefault.Default
+	static Default: BrDefaultProvider<BrMenuItemDividerDefaultOptions> = _menuDividerDefault.Default
 
 	/** CSS class names applied by `BrMenuItemDivider`. */
 	static Classes = {
@@ -1822,7 +1822,7 @@ export class BrMenuItemHeader extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrMenuItemHeaderDefaultOptions`. */
-	static Default = _menuHeaderDefault.Default
+	static Default: BrDefaultProvider<BrMenuItemHeaderDefaultOptions> = _menuHeaderDefault.Default
 
 	/** CSS class names applied by `BrMenuItemHeader`. */
 	static Classes = {

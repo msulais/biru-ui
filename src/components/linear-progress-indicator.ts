@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { createDefaultScope } from "./default.ts"
@@ -274,7 +274,7 @@ export class BrLinearProgressIndicator extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrLinearProgressIndicatorDefaultOptions`. */
-	static Default = _linearProgressDefault.Default
+	static Default: BrDefaultProvider<BrLinearProgressIndicatorDefaultOptions> = _linearProgressDefault.Default
 
 	/** CSS class names applied by `BrLinearProgressIndicator`. */
 	static Classes = {

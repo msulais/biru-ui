@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { OptionalComponentChildren } from "./_utils.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { BrButton } from "./button.ts"
 import { BrComponent } from "./component.ts"
@@ -394,7 +394,7 @@ export class BrToggleButton extends BrElement<'label'> {
 	}
 
 	/** Scoped default provider propagating `BrToggleButtonDefaultOptions` to descendant `BrToggleButton` components. */
-	static Default = _toggleButtonDefault.Default
+	static Default: BrDefaultProvider<BrToggleButtonDefaultOptions> = _toggleButtonDefault.Default
 
 	/** Attribute names managed by `BrToggleButton`. */
 	static Attributes = BrButton.Attributes

@@ -4,7 +4,7 @@ import type { BrElementOptions } from "./element.ts"
 import type { InputSlot } from "./_input.ts"
 import type { TimeParts, TimePeriod } from "./_datetime.ts"
 import type { BrPopoverPosition } from "./popover.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { Schedule } from "../enums/icons.enum.ts"
@@ -1168,7 +1168,7 @@ export class BrTimeInput extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrTimeInputDefaultOptions`. */
-	static Default = _timeInputDefault.Default
+	static Default: BrDefaultProvider<BrTimeInputDefaultOptions> = _timeInputDefault.Default
 
 	/** CSS class names applied by `BrTimeInput`. */
 	static Classes = {

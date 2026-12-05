@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { BrComponent } from "./component.ts"
@@ -505,7 +505,7 @@ export class BrDrawer extends BrElement<'dialog'> {
 	}
 
 	/** Scoped default provider propagating `BrDrawerDefaultOptions` to descendant `BrDrawer` components. */
-	static Default = _drawerDefault.Default
+	static Default: BrDefaultProvider<BrDrawerDefaultOptions> = _drawerDefault.Default
 
 	/** Attribute names managed by `BrDrawer`. */
 	static Attributes = {

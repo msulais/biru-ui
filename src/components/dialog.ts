@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { BrComponent } from "./component.ts"
@@ -426,7 +426,7 @@ export class BrDialog extends BrElement<'dialog'> {
 	}
 
 	/** Scoped default provider propagating `BrDialogDefaultOptions` to descendant `BrDialog` components. */
-	static Default = _dialogDefault.Default
+	static Default: BrDefaultProvider<BrDialogDefaultOptions> = _dialogDefault.Default
 
 	/** CSS class names applied by `BrDialog`. */
 	static Classes = {

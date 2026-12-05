@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { RouterLinkBinding } from "../router/link.ts"
 import type { BrLinkOptions } from "./link.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { bindRouterLink } from "../router/link.ts"
 import { BrButton } from "./button.ts"
@@ -224,7 +224,7 @@ export class BrLinkButton extends BrElement<'a'> {
 	}
 
 	/** Scoped default provider propagating `BrLinkButtonDefaultOptions` to descendant `BrLinkButton` components. */
-	static Default = _linkButtonDefault.Default
+	static Default: BrDefaultProvider<BrLinkButtonDefaultOptions> = _linkButtonDefault.Default
 
 	/** Attribute names managed by `BrLinkButton`. */
 	static Attributes = BrButton.Attributes

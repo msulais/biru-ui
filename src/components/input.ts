@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrComponent } from "./component.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import type { BrElementOptions } from "./element.ts"
 import type {
 	BaseInputOptions,
@@ -408,7 +408,7 @@ export class BrInput extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrInputDefaultOptions` to descendant `BrInput` components. */
-	static Default = _inputDefault.Default
+	static Default: BrDefaultProvider<BrInputDefaultOptions> = _inputDefault.Default
 
 	/** Attribute names managed by `BrInput`. */
 	static Attributes = {

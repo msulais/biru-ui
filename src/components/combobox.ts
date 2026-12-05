@@ -1,6 +1,6 @@
 import type { OptionalStateData, StateData } from "../utils/state.ts"
 import type { DefaultsMap } from "./component.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { InputSlot } from "./_input.ts"
 import type { BrPopoverPosition } from "./popover.ts"
@@ -561,7 +561,7 @@ export class BrComboBoxItem<T extends string = string> extends BrElement<'button
 	}
 
 	/** Scoped default provider propagating `BrComboBoxItemDefaultOptions` to descendant `BrComboBoxItem` components. */
-	static Default = _comboBoxItemDefault.Default
+	static Default: BrDefaultProvider<BrComboBoxItemDefaultOptions> = _comboBoxItemDefault.Default
 
 	/** Attribute names managed by `BrComboBoxItem`. */
 	static Attributes = {
@@ -704,7 +704,7 @@ export class BrComboBoxGroup extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrComboBoxGroupDefaultOptions` to descendant `BrComboBoxGroup` components. */
-	static Default = _comboBoxGroupDefault.Default
+	static Default: BrDefaultProvider<BrComboBoxGroupDefaultOptions> = _comboBoxGroupDefault.Default
 }
 
 /**
@@ -2205,7 +2205,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrComboBoxDefaultOptions` to descendant `BrComboBox` components. */
-	static Default = _comboBoxDefault.Default
+	static Default: BrDefaultProvider<BrComboBoxDefaultOptions> = _comboBoxDefault.Default
 
 	/** Attribute names managed by `BrComboBox`. */
 	static Attributes = {

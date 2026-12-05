@@ -4,7 +4,7 @@ import type {
 	BrColorPickerViewParts,
 } from "./color-picker-view.ts"
 import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { withoutDefaults } from "./component.ts"
 import { createDefaultScope } from "./default.ts"
@@ -202,7 +202,7 @@ export class BrColorPicker extends BrPopover {
 	}
 
 	/** Scoped default provider propagating `BrColorPickerDefaultOptions`. */
-	static Default = _colorPickerDefault.Default
+	static Default: BrDefaultProvider<BrColorPickerDefaultOptions>	= _colorPickerDefault.Default
 
 	/** CSS class names applied by `BrColorPicker`. */
 	static Classes = {

@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { OptionalComponentChildren, ReadableState } from "./_utils.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { generateAccentPalette, parseColor, type RgbColor } from "./_color.ts"
@@ -203,7 +203,7 @@ export class BrConfig extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrConfigDefaultOptions` to descendant `BrConfig`s. */
-	static Default = _configDefault.Default
+	static Default: BrDefaultProvider<BrConfigDefaultOptions> = _configDefault.Default
 
 	/** CSS class names applied by `BrConfig`. */
 	static Classes = {

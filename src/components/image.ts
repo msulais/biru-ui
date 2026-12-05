@@ -2,7 +2,7 @@ import type { OptionalStateData } from "../utils/state.ts"
 import type { BrComponent } from "./component.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { OptionalComponentChildren, ReadableState } from "./_utils.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import {
@@ -1711,7 +1711,7 @@ export class BrImage extends BrElement<'figure'> {
 	}
 
 	/** Scoped default provider propagating `BrImageDefaultOptions` to descendant `BrImage` components. */
-	static Default = _imageDefault.Default
+	static Default: BrDefaultProvider<BrImageDefaultOptions> = _imageDefault.Default
 
 	/** CSS class names applied by `BrImage`. */
 	static Classes = {

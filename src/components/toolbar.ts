@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrComponent } from "./component.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { InputSlot } from "./_input.ts"
 import type { OptionalComponentChildren } from "./_utils.ts"
@@ -284,7 +284,7 @@ export class BrToolBar extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrToolBarDefaultOptions` to descendant `BrToolBar`s. */
-	static Default = _toolBarDefault.Default
+	static Default: BrDefaultProvider<BrToolBarDefaultOptions> = _toolBarDefault.Default
 
 	/** CSS class names applied by `BrToolBar`. */
 	static Classes = {

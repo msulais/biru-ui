@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { createDefaultScope } from "./default.ts"
@@ -259,7 +259,7 @@ export class BrCircularProgressIndicator extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrCircularProgressIndicatorDefaultOptions`. */
-	static Default = _circularProgressDefault.Default
+	static Default: BrDefaultProvider<BrCircularProgressIndicatorDefaultOptions> = _circularProgressDefault.Default
 
 	/** CSS class names applied by `BrCircularProgressIndicator`. */
 	static Classes = {

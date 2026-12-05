@@ -49,12 +49,11 @@ export const sliderPage: DemoPage = {
 		'ticks',
 		'tooltip',
 		'vertical',
-		'fluentui',
 		'stepUp',
 		'stepDown',
 		'progress',
 	],
-	description: 'FluentUI-styled range slider wrapping <input type="range"> with a '
+	description: 'Range slider wrapping <input type="range"> with a '
 		+ 'rounded active/inactive pill track, double-ring animated thumb, tick marks, '
 		+ 'optional floating tooltip, and horizontal/vertical orientations.',
 	api: {

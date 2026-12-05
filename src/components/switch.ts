@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { BrComponent } from "./component.ts"
@@ -364,7 +364,7 @@ export class BrSwitch extends BrElement<'label'> {
 	}
 
 	/** Scoped default provider propagating `BrSwitchDefaultOptions` to descendant `BrSwitch` components. */
-	static Default = _switchDefault.Default
+	static Default: BrDefaultProvider<BrSwitchDefaultOptions> = _switchDefault.Default
 
 	/** Attribute names managed by `BrSwitch`. */
 	static Attributes = {

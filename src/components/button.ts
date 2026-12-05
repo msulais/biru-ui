@@ -1,6 +1,6 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { createDefaultScope } from "./default.ts"
 import { BrElement } from "./element.ts"
@@ -134,7 +134,7 @@ export class BrButton extends BrElement<'button'> {
 	}
 
 	/** Scoped default provider propagating `BrButtonDefaultOptions` to descendant `BrButton` components. */
-	static Default = _buttonDefault.Default
+	static Default: BrDefaultProvider<BrButtonDefaultOptions> = _buttonDefault.Default
 
 	/** Attribute names managed by `BrButton`. */
 	static Attributes = {

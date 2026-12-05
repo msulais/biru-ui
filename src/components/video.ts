@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { OptionalComponentChildren } from "./_utils.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import {
@@ -2467,7 +2467,7 @@ export class BrVideo extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrVideoDefaultOptions` to descendant `BrVideo` components. */
-	static Default = _videoDefault.Default
+	static Default: BrDefaultProvider<BrVideoDefaultOptions> = _videoDefault.Default
 
 	/** CSS class names applied by `BrVideo`. */
 	static Classes = {

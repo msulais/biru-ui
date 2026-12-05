@@ -1,6 +1,6 @@
 import type { OptionalStateData, StateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { BrComponent } from "./component.ts"
@@ -428,7 +428,7 @@ export class BrRadioButton extends BrElement<'label'> {
 	}
 
 	/** Scoped default provider propagating `BrRadioButtonDefaultOptions` to descendant `BrRadioButton` components. */
-	static Default = _radioButtonDefault.Default
+	static Default: BrDefaultProvider<BrRadioButtonDefaultOptions> = _radioButtonDefault.Default
 
 	/** Attribute names managed by `BrRadioButton`. */
 	static Attributes = {

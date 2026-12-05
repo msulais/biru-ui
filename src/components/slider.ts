@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { InputEventMap } from "./_input.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { createDefaultScope } from "./default.ts"
@@ -153,7 +153,7 @@ function _computeProgress(value: number, min: number, max: number): number {
 }
 
 /**
- * FluentUI-styled reactive range slider `<div class="br:slider">` wrapping an overlaid
+ * Reactive range slider `<div class="br:slider">` wrapping an overlaid
  * native `<input type="range">`, pill track/fill, double-ring thumb, optional tick marks,
  * and floating value tooltip.
  */
@@ -653,7 +653,7 @@ export class BrSlider extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrSliderDefaultOptions` to descendant `BrSlider` components. */
-	static Default = _sliderDefault.Default
+	static Default: BrDefaultProvider<BrSliderDefaultOptions>	= _sliderDefault.Default
 
 	/** CSS class names applied by `BrSlider`. */
 	static Classes = {

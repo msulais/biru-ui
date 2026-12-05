@@ -59,14 +59,13 @@ export const tabsPage: DemoPage = {
 		'tab',
 		'tabpanel',
 		'pivot',
-		'fluent',
 		'navigation',
 		'keepMounted',
 		'lazy',
 		'BrTab',
 		'BrTabPanel',
 	],
-	description: 'Fluent UI TabList-styled navigation strip (BrTabs), accessible tab buttons '
+	description: 'TabList navigation strip (BrTabs), accessible tab buttons '
 		+ '(BrTab), and decoupled lazy/eager tab panels (BrTabPanel) with automatic ARIA wiring '
 		+ 'and a sliding accent indicator.',
 	api: {
@@ -421,7 +420,7 @@ export const tabsPage: DemoPage = {
 			size,
 			variant,
 			activation,
-			ariaLabel: 'Interactive Fluent tabs',
+			ariaLabel: 'Interactive tabs',
 		}, [
 			new BrTab({
 				value: 'overview',

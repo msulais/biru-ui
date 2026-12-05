@@ -1,5 +1,5 @@
 import type { OptionalStateData } from "../utils/state.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import type { BrElementOptions } from "./element.ts"
 import type {
 	HslColor,
@@ -1279,7 +1279,7 @@ export class BrColorPickerView extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrColorPickerViewDefaultOptions`. */
-	static Default = _colorPickerViewDefault.Default
+	static Default: BrDefaultProvider<BrColorPickerViewDefaultOptions> = _colorPickerViewDefault.Default
 
 	/** CSS class names applied by `BrColorPickerView`. */
 	static Classes = {

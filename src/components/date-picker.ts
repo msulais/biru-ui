@@ -7,7 +7,7 @@ import type {
 	BrDatePickerViewParts,
 } from "./date-picker-view.ts"
 import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { compareDate, normalizeDate } from "./_datetime.ts"
 import { withoutDefaults } from "./component.ts"
@@ -262,7 +262,7 @@ export class BrDatePicker extends BrPopover {
 	}
 
 	/** Scoped default provider propagating `BrDatePickerDefaultOptions`. */
-	static Default = _datePickerDefault.Default
+	static Default: BrDefaultProvider<BrDatePickerDefaultOptions> = _datePickerDefault.Default
 
 	/** CSS class names applied by `BrDatePicker`. */
 	static Classes = {

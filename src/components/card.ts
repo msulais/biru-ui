@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { OptionalComponentChildren } from "./_utils.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { createDefaultScope } from "./default.ts"
@@ -246,7 +246,7 @@ export class BrCard extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrCardDefaultOptions` to descendant `BrCard` components. */
-	static Default = _cardDefault.Default
+	static Default: BrDefaultProvider<BrCardDefaultOptions> = _cardDefault.Default
 
 	/** CSS class names applied by `BrCard`. */
 	static Classes = {

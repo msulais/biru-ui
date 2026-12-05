@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { DateParts, DateRange } from "./_datetime.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { ChevronLeft, ChevronRight, Close, Today } from "../enums/icons.enum.ts"
@@ -1199,7 +1199,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 	}
 
 	/** Scoped default provider propagating `BrDatePickerViewDefaultOptions`. */
-	static Default = _datePickerViewDefault.Default
+	static Default: BrDefaultProvider<BrDatePickerViewDefaultOptions> = _datePickerViewDefault.Default
 
 	/** CSS class names applied by `BrDatePickerView`. */
 	static Classes = {

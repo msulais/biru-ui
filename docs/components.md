@@ -1148,7 +1148,7 @@ new BrSlider(options?: BrSliderOptions)
 new BrSlider.Default(defaults: BrSliderDefaultOptions, options: BrDefaultProviderOptions, children?: OptionalComponentChildren)
 ```
 
-Extends `BrElement<'div'>` to render a FluentUI-styled range slider `<div class="br:slider">` wrapping an overlaid native `<input type="range">` (`opacity: 0`), a rounded pill track `<div>` with an accent fill `<span>`, a double-ring animated thumb `<span>`, optional tick marks (`[br:ticks]`), and an optional floating value tooltip (`[br:tooltip]`). Automatically clamps and snaps values to `[min, max]` and `step` (including decimal steps without floating-point drift and `step="any"`), updates `--br-slider-progress` on `[0, 1]`, syncs on both `input` and `change` events, and re-clamps when reactive `min`, `max`, or `step` states change. Supports `horizontal` and `vertical` orientations (`aria-orientation`), scoped `BrSlider.Default`, and `parts`. Styles are loaded from `src/components/slider.scss`.
+Extends `BrElement<'div'>` to render a range slider `<div class="br:slider">` wrapping an overlaid native `<input type="range">` (`opacity: 0`), a rounded pill track `<div>` with an accent fill `<span>`, a double-ring animated thumb `<span>`, optional tick marks (`[br:ticks]`), and an optional floating value tooltip (`[br:tooltip]`). Automatically clamps and snaps values to `[min, max]` and `step` (including decimal steps without floating-point drift and `step="any"`), updates `--br-slider-progress` on `[0, 1]`, syncs on both `input` and `change` events, and re-clamps when reactive `min`, `max`, or `step` states change. Supports `horizontal` and `vertical` orientations (`aria-orientation`), scoped `BrSlider.Default`, and `parts`. Styles are loaded from `src/components/slider.scss`.
 
 ```ts
 import { BrSlider } from '../components/slider'
@@ -1231,7 +1231,7 @@ Extends `Omit<BrElementOptions<'div'>, 'id'>` with optional reactive fields:
 new BrInput(options?: BrInputOptions)
 ```
 
-Extends `BrElement<'div'>` to render a pure single-line `<div class="br:input">` container wrapping a permanently mounted `<input>` alongside optional `leading` and `trailing` adornment slot `<div>`s (omitted when empty). Clicking empty wrapper space or non-interactive adornments forwards focus to `<input>`, while interactive slot children (such as `BrButton`) stay clickable without `<label>` conflict. Supports `outlined` (default), `tonal`, and `transparent` variants, `small`/`medium`/`large` sizes, FluentUI-style bottom borders with an animated `2px` accent bottom indicator on focus/active (switching to the error color when `aria-invalid="true"`), two-way `value: State<string>` binding on `input` and `change` without resetting caret position, and `inputEvents` bound directly to `<input>`. Styles are loaded from `src/components/input.scss` (sharing `src/components/_input.scss`).
+Extends `BrElement<'div'>` to render a pure single-line `<div class="br:input">` container wrapping a permanently mounted `<input>` alongside optional `leading` and `trailing` adornment slot `<div>`s (omitted when empty). Clicking empty wrapper space or non-interactive adornments forwards focus to `<input>`, while interactive slot children (such as `BrButton`) stay clickable without `<label>` conflict. Supports `outlined` (default), `tonal`, and `transparent` variants, `small`/`medium`/`large` sizes, bottom borders with an animated `2px` accent bottom indicator on focus/active (switching to the error color when `aria-invalid="true"`), two-way `value: State<string>` binding on `input` and `change` without resetting caret position, and `inputEvents` bound directly to `<input>`. Styles are loaded from `src/components/input.scss` (sharing `src/components/_input.scss`).
 
 ```ts
 import { Close, Search } from '../enums/icons.enum'
@@ -1303,7 +1303,7 @@ Extends `BrElementOptions<'div'>` (via shared `BaseInputOptions` in `src/compone
 new BrMultiLineInput(options?: BrMultiLineInputOptions)
 ```
 
-Extends `BrElement<'div'>` to render a pure non-resizable multi-line `<div class="br:multi-line-input">` container (`resize: none`) wrapping a permanently mounted `<textarea>` alongside inline `leading` and `trailing` adornment slots with configurable vertical alignment (`align`), line limits (`lines`, `minLines`, `maxLines` driven by CSS custom properties and `lh` units), optional pure-CSS `autoResize` (`field-sizing: content`), and FluentUI-style bottom borders with an animated `2px` accent bottom indicator on focus/active (switching to the error color when `aria-invalid="true"`). Styles are loaded from `src/components/multi-line-input.scss` (sharing `src/components/_input.scss`).
+Extends `BrElement<'div'>` to render a pure non-resizable multi-line `<div class="br:multi-line-input">` container (`resize: none`) wrapping a permanently mounted `<textarea>` alongside inline `leading` and `trailing` adornment slots with configurable vertical alignment (`align`), line limits (`lines`, `minLines`, `maxLines` driven by CSS custom properties and `lh` units), optional pure-CSS `autoResize` (`field-sizing: content`), and bottom borders with an animated `2px` accent bottom indicator on focus/active (switching to the error color when `aria-invalid="true"`). Styles are loaded from `src/components/multi-line-input.scss` (sharing `src/components/_input.scss`).
 
 ```ts
 import { AddCircle, ArrowForward } from '../enums/icons.enum'
@@ -1834,7 +1834,7 @@ new BrTabPanel(
 )
 ```
 
-Fluent UI TabList-styled navigation strip (`<div class="br:tabs">` wrapping `[role="tablist"]`), accessible tab buttons (`<button type="button" role="tab" class="br:tab">`), and decoupled comment-anchored tab panels (`BrTabPanel`, extending `BrComponent<DocumentFragment>` so `<div role="tabpanel" class="br:tab-panel">` is only added to the DOM when selected) with a sliding accent indicator, automatic `id` / `aria-controls` / `aria-labelledby` wiring regardless of mount order, and zero layout shift when active labels bold. Styles are loaded from `src/components/tabs.scss`.
+TabList navigation strip (`<div class="br:tabs">` wrapping `[role="tablist"]`), accessible tab buttons (`<button type="button" role="tab" class="br:tab">`), and decoupled comment-anchored tab panels (`BrTabPanel`, extending `BrComponent<DocumentFragment>` so `<div role="tabpanel" class="br:tab-panel">` is only added to the DOM when selected) with a sliding accent indicator, automatic `id` / `aria-controls` / `aria-labelledby` wiring regardless of mount order, and zero layout shift when active labels bold. Styles are loaded from `src/components/tabs.scss`.
 
 ```ts
 import { BrElement } from '../components/element'

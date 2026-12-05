@@ -1,5 +1,5 @@
 import type { BrElementOptions } from "./element.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
 import { createDefaultScope } from "./default.ts"
 import { BrElement } from "./element.ts"
@@ -55,7 +55,7 @@ export class BrHeading extends BrElement<BrHeadingTag> {
 	}
 
 	/** Scoped default provider propagating `BrHeadingDefaultOptions` to descendant `BrHeading` components. */
-	static Default = _headingDefault.Default
+	static Default: BrDefaultProvider<BrHeadingDefaultOptions> = _headingDefault.Default
 
 	/** CSS class names applied by `BrHeading`. */
 	static Classes = {

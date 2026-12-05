@@ -2,7 +2,7 @@ import type { OptionalStateData } from "../utils/state.ts"
 import type { BrElementOptions } from "./element.ts"
 import type { TimeParts, TimePeriod } from "./_datetime.ts"
 import type { BrPopoverOpenOptions, BrPopoverOptions } from "./popover.ts"
-import type { BrDefaultScope } from "./default.ts"
+import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { ArrowKeyboardDown, ArrowKeyboardUp, Check, Close } from "../enums/icons.enum.ts"
 import { BrButton } from "./button.ts"
@@ -1256,7 +1256,7 @@ export class BrTimePicker extends BrPopover {
 	}
 
 	/** Scoped default provider propagating `BrTimePickerDefaultOptions`. */
-	static Default = _timePickerDefault.Default
+	static Default: BrDefaultProvider<BrTimePickerDefaultOptions> = _timePickerDefault.Default
 
 	/** CSS class names applied by `BrTimePicker`. */
 	static Classes = {
