@@ -1785,6 +1785,54 @@ Extends `BrElementOptions<'div'>` with optional reactive fields:
 - **`BrToolBar.Orientation`**: `Horizontal` (`'horizontal'`), `Vertical` (`'vertical'`)
 
 
+## `BrTabs`, `BrTab`, `BrTabPanel` (`src/components/tabs.ts`)
+
+```ts
+new BrTabs<T extends string = string>(
+	options?: BrTabsOptions<T>,
+	children?: OptionalComponentChildren
+)
+new BrTab<T extends string = string>(
+	options?: BrTabOptions<T>,
+	children?: OptionalComponentChildren
+)
+new BrTabPanel(
+	options?: BrTabPanelOptions,
+	children?: BrTabPanelChildren
+)
+```
+
+Fluent UI TabList-styled navigation strip (`<div class="br:tabs">` wrapping `[role="tablist"]`), accessible tab buttons (`<button type="button" role="tab" class="br:tab">`), and decoupled comment-anchored tab panels (`BrTabPanel`, extending `BrComponent<DocumentFragment>` so `<div role="tabpanel" class="br:tab-panel">` is only added to the DOM when selected) with a sliding accent indicator, automatic `id` / `aria-controls` / `aria-labelledby` wiring regardless of mount order, and zero layout shift when active labels bold. Styles are loaded from `src/components/tabs.scss`.
+
+```ts
+import { BrElement } from '../components/element'
+import { BrTab, BrTabPanel, BrTabs } from '../components/tabs'
+
+const panelHome = new BrTabPanel({}, [new BrElement('p', {}, ['Home content'])])
+const panelKeep = new BrTabPanel({ keepMounted: true }, () => [
+	new BrElement('p', {}, ['Mounted on first select and preserved with hidden']),
+])
+
+const tabs = new BrTabs({}, [
+	new BrTab({ value: 'home', panel: panelHome }, ['Home']),
+	new BrTab({ value: 'keep', panel: panelKeep }, ['Keep Mounted']),
+])
+
+document.body.append(tabs.element(), panelHome.element(), panelKeep.element())
+```
+
+### `BrTabsOptions<T>` & Members
+
+- **Members**: `.value` (get/set), `.selectedTab`, `.tabs`, `.orientation`, `.size`, `.variant`, `.activation`, `.select(target, ev?)`, plus `BrTabs.Default`.
+- **Options**: `value` (controlled or `State`), `orientation` (`'horizontal' | 'vertical'`), `size` (`'small' | 'medium' | 'large'`), `variant` (`'transparent' | 'subtle'`), `activation` (`'automatic' | 'manual'`), `leading` / `trailing` slots, `ariaLabel*`, `onChange`, `parts`.
+- **Keyboard**: `ArrowLeft` / `ArrowRight` (or `ArrowUp` / `ArrowDown` when `vertical`) and `Home` / `End` wrap across enabled tabs (`automatic` activates immediately; `manual` moves focus until `Enter` or `Space`).
+
+### `BrTabOptions<T>` & `BrTabPanelOptions`
+
+- **`BrTab`**: `value`, `panel`, `selected`, `disabled`, `leading` / `trailing` slots, `ariaLabel`, `ariaDescribedBy`, `onSelect`, `parts`, plus `.select()`, `.tabId`, and `BrTab.Default`.
+- **`BrTabPanel`**: `keepMounted` (default `false` — unmounts `<div role="tabpanel">` from DOM on leave; `true` keeps previously selected panels in DOM with `hidden`), `active`, `label`, `ariaLabel*`, and static/reactive children `[...]` or lazy factory `() => [...]`, plus `.mounted`, `.panelElement`, `.startMarker`, `.endMarker`, `.panelId`, and `BrTabPanel.Default`.
+
+
 ## `BrColorPickerView` (`src/components/color-picker-view.ts`)
 
 ```ts

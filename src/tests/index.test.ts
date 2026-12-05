@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
 import type {
+	BrTabsActivation,
+	BrTabsOrientation,
+	BrTabsSize,
+	BrTabsVariant,
 	BrToolBarOrientation,
 	ColorFormat as ColorFormatType,
 	DateParts,
@@ -55,6 +59,9 @@ import {
 	BrSlider,
 	BrSubMenu,
 	BrSwitch,
+	BrTab,
+	BrTabPanel,
+	BrTabs,
 	BrTimeInput,
 	BrTimePicker,
 	BrToggleButton,
@@ -148,6 +155,9 @@ describe("src/index barrel entrypoint", () => {
 			BrSlider,
 			BrSubMenu,
 			BrSwitch,
+			BrTab,
+			BrTabPanel,
+			BrTabs,
 			BrTimeInput,
 			BrTimePicker,
 			BrToggleButton,
@@ -165,6 +175,10 @@ describe("src/index barrel entrypoint", () => {
 		const size: InputSizeType = InputSize.Medium
 		const cycle: TimeHourCycleType = TimeHourCycle.H24
 		const orientation: BrToolBarOrientation = BrToolBar.Orientation.Horizontal
+		const tabsOrientation: BrTabsOrientation = BrTabs.Orientation.Horizontal
+		const tabsSize: BrTabsSize = BrTabs.Size.Medium
+		const tabsVariant: BrTabsVariant = BrTabs.Variant.Transparent
+		const tabsActivation: BrTabsActivation = BrTabs.Activation.Automatic
 		const parts: DateParts = { year: 2026, month: 12, day: 3 }
 		const range: DateRange = ["2026-12-01", "2026-12-03"]
 		const time: TimeParts = { hours: 12, minutes: 30, seconds: 0 }
@@ -178,6 +192,10 @@ describe("src/index barrel entrypoint", () => {
 		expect(size).toBe("medium")
 		expect(cycle).toBe(24)
 		expect(orientation).toBe("horizontal")
+		expect(tabsOrientation).toBe("horizontal")
+		expect(tabsSize).toBe("medium")
+		expect(tabsVariant).toBe("transparent")
+		expect(tabsActivation).toBe("automatic")
 		expect(parts.year).toBe(2026)
 		expect(range[0]).toBe("2026-12-01")
 		expect(time.minutes).toBe(30)

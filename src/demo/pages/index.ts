@@ -35,6 +35,7 @@ import { routerPage } from './router'
 import { sliderPage } from './slider'
 import { statePage } from './state'
 import { switchPage } from './switch'
+import { tabsPage } from './tabs'
 import { themingPage } from './theming'
 import { timeInputPage } from './time-input'
 import { timePickerPage } from './time-picker'
@@ -72,6 +73,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		themingPage,
 		cardPage,
 		toolbarPage,
+		tabsPage,
 		headingPage,
 		iconPage,
 		buttonPage,

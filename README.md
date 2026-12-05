@@ -179,7 +179,7 @@ const toolbar = new BrButton.Default(
 | --- | --- |
 | **Foundations** | `BrComponent`, `BrElement`, `BrDefault` (`<Component>.Default`) |
 | **Control Flow** | `BrFragment`, `BrIf`, `BrFor` |
-| **Layout & Typography** | `BrCard`, `BrHeading`, `BrIcon` |
+| **Layout & Typography** | `BrCard`, `BrToolBar`, `BrTabs`, `BrTab`, `BrTabPanel`, `BrHeading`, `BrIcon` |
 | **Actions** | `BrButton`, `BrLink`, `BrLinkButton`, `BrToggleButton` |
 | **Form Controls** | `BrCheckBox`, `BrRadioButton`, `BrSwitch`, `BrSlider`, `BrInput`, `BrMultiLineInput`, `BrComboBox`, `BrComboBoxItem`, `BrComboBoxGroup`, `BrColorPickerView`, `BrDatePickerView`, `BrDateInput`, `BrTimeInput` |
 | **Overlays & Pickers** | `BrPopover`, `BrTooltip`, `BrMenu`, `BrSubMenu`, `BrMenuItem`, `BrMenuItemCheckBox`, `BrMenuItemRadio`, `BrMenuItemHeader`, `BrMenuItemDivider`, `BrColorPicker`, `BrDatePicker`, `BrTimePicker`, `BrDialog`, `BrDrawer` |

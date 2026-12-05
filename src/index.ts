@@ -125,6 +125,25 @@ export type {
 	BrToolBarSlot,
 } from './components/toolbar.ts'
 
+export { BrTab, BrTabPanel, BrTabs } from './components/tabs.ts'
+export type {
+	BrTabDefaultOptions,
+	BrTabOptions,
+	BrTabPanelChildren,
+	BrTabPanelDefaultOptions,
+	BrTabPanelOptions,
+	BrTabParts,
+	BrTabsActivation,
+	BrTabsDefaultOptions,
+	BrTabSlot,
+	BrTabsOptions,
+	BrTabsOrientation,
+	BrTabsParts,
+	BrTabsSize,
+	BrTabsSlot,
+	BrTabsVariant,
+} from './components/tabs.ts'
+
 export { BrHeading } from './components/heading.ts'
 export type {
 	BrHeadingDefaultOptions,
