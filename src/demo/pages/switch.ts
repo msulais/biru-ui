@@ -58,7 +58,7 @@ export const switchPage: DemoPage = {
 			paragraphs: [
 				'`BrSwitch` wraps a native `<input type="checkbox" role="switch">` paired with '
 					+ 'a decorative pill track (`<span aria-hidden="true">`) whose `::after` thumb '
-					+ 'animates via `--g-duration-transition`. Use `BrSwitch` for immediate binary '
+					+ 'animates via `--br-config-duration-transition`. Use `BrSwitch` for immediate binary '
 					+ 'settings (dark mode, notifications) and `BrCheckBox` for form confirmations or '
 					+ 'indeterminate parent/child trees.',
 			],

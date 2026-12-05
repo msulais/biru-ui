@@ -116,7 +116,7 @@ export const configPage: DemoPage = {
 		{
 			title: 'Multi-Framework & Astro Island Isolation',
 			paragraphs: [
-				'All design tokens (`--g-*`) and scoped element resets live inside `.br:config` '
+				'All design tokens (`--br-config-*`) and scoped element resets live inside `.br:config` '
 					+ 'rather than `:root` or global `*` selectors. Importing Biru UI in an Astro '
 					+ 'page alongside React, Vue, Svelte, or Tailwind will not alter host styles.',
 				'Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, '
@@ -137,19 +137,19 @@ export const configPage: DemoPage = {
 			name: 'animation',
 			type: "OptionalStateData<'system' | 'on' | 'off'>",
 			defaultValue: "'system'",
-			description: 'Sets `br:animation` on the `.br:config` host to toggle `--g-duration-transition`.',
+			description: 'Sets `br:animation` on the `.br:config` host to toggle `--br-config-duration-transition`.',
 		},
 		{
 			name: 'background',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'true',
-			description: 'Paints `rgb(var(--g-color-background))` on `.br:config`; pass `false` for transparent embedding.',
+			description: 'Paints `rgb(var(--br-config-color-background))` on `.br:config`; pass `false` for transparent embedding.',
 		},
 		{
 			name: 'accent',
 			type: 'OptionalStateData<BrConfigColor>',
 			defaultValue: 'undefined',
-			description: 'Seed CSS color (`#hex`, `rgb(...)`, `hsl(...)`) or `RgbColor` used to auto-generate WCAG-contrasted `--g-color-accent-*` and `--g-color-on-accent-*` tokens for both light and dark themes.',
+			description: 'Seed CSS color (`#hex`, `rgb(...)`, `hsl(...)`) or `RgbColor` used to auto-generate WCAG-contrasted `--br-config-color-accent-*` and `--br-config-color-on-accent-*` tokens for both light and dark themes.',
 		},
 	],
 	constants: [
@@ -172,10 +172,10 @@ export const configPage: DemoPage = {
 		{
 			name: 'BrConfig.CSSVars',
 			entries: [
-				{ key: 'AccentLight', value: "'--g-color-accent-light'" },
-				{ key: 'OnAccentLight', value: "'--g-color-on-accent-light'" },
-				{ key: 'AccentDark', value: "'--g-color-accent-dark'" },
-				{ key: 'OnAccentDark', value: "'--g-color-on-accent-dark'" },
+				{ key: 'AccentLight', value: "'--br-config-color-accent-light'" },
+				{ key: 'OnAccentLight', value: "'--br-config-color-on-accent-light'" },
+				{ key: 'AccentDark', value: "'--br-config-color-accent-dark'" },
+				{ key: 'OnAccentDark', value: "'--br-config-color-on-accent-dark'" },
 			],
 		},
 	],

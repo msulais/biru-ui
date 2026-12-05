@@ -76,14 +76,14 @@ describe("BrConfig", () => {
 			theme,
 			animation,
 			background,
-			style: { "--g-color-accent": accent },
+			style: { "--br-config-color-accent": accent },
 		}, ["Content"])
 		const el = cfg.element() as unknown as MockElement
 
 		expect(el.getAttribute("br:theme")).toBe("light")
 		expect(el.getAttribute("br:animation")).toBe("on")
 		expect(el.getAttribute("br:background")).toBe("false")
-		expect(el.style.getPropertyValue("--g-color-accent")).toBe("16, 185, 129")
+		expect(el.style.getPropertyValue("--br-config-color-accent")).toBe("16, 185, 129")
 		expect((el.children[0] as MockTextNode).nodeValue).toBe("Content")
 
 		theme.set(BrConfig.Theme.Dark)
@@ -94,7 +94,7 @@ describe("BrConfig", () => {
 		expect(el.getAttribute("br:theme")).toBe("dark")
 		expect(el.getAttribute("br:animation")).toBe("off")
 		expect(el.getAttribute("br:background")).toBeNull()
-		expect(el.style.getPropertyValue("--g-color-accent")).toBe("139, 92, 246")
+		expect(el.style.getPropertyValue("--br-config-color-accent")).toBe("139, 92, 246")
 
 		// Invalid enum values fall back to 'system'
 		theme.set("sepia" as BrConfigTheme)
@@ -295,10 +295,10 @@ describe("BrConfig", () => {
 		const el = cfg.element() as unknown as MockElement
 
 		expect(BrConfig.CSSVars).toEqual({
-			AccentLight: "--g-color-accent-light",
-			OnAccentLight: "--g-color-on-accent-light",
-			AccentDark: "--g-color-accent-dark",
-			OnAccentDark: "--g-color-on-accent-dark",
+			AccentLight: "--br-config-color-accent-light",
+			OnAccentLight: "--br-config-color-on-accent-light",
+			AccentDark: "--br-config-color-accent-dark",
+			OnAccentDark: "--br-config-color-on-accent-dark",
 		})
 
 		const emeraldPalette = generateAccentPalette(parseColor("#10b981")!)

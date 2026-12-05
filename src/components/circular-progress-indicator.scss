@@ -58,14 +58,14 @@
 			stroke-width: var(--br-circular-progress-thickness);
 
 			&:first-child {
-				stroke: rgba(var(--g-color-on-surface), 0.16);
+				stroke: rgba(var(--br-config-color-on-surface), 0.16);
 			}
 
 			&:last-child {
-				stroke: rgb(var(--g-color-accent));
+				stroke: rgb(var(--br-config-color-accent));
 				stroke-dasharray: 94.2478;
 				stroke-dashoffset: calc(94.2478 * (1 - var(--br-circular-progress, 0)));
-				transition-duration: var(--g-duration-transition);
+				transition-duration: var(--br-config-duration-transition);
 				transition-property: stroke-dashoffset;
 			}
 		}

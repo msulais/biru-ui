@@ -157,7 +157,7 @@ describe("BrLinearProgressIndicator", () => {
 		const { css } = compile(scssPath)
 
 		expect(css).toContain("transition-timing-function: ease-in-out;")
-		expect(css).not.toContain("var(--g-transition-spring)")
+		expect(css).not.toContain("var(--br-config-transition-spring)")
 		expect(css).toContain(
 			"br-linear-progress-indeterminate-translate 1.4s ease-in-out infinite"
 		)

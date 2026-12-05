@@ -219,10 +219,10 @@ export class BrConfig extends BrElement<'div'> {
 
 	/** CSS custom properties managed by `BrConfig.accent`. */
 	static CSSVars = {
-		AccentLight  : '--g-color-accent-light',
-		OnAccentLight: '--g-color-on-accent-light',
-		AccentDark   : '--g-color-accent-dark',
-		OnAccentDark : '--g-color-on-accent-dark',
+		AccentLight  : '--br-config-color-accent-light',
+		OnAccentLight: '--br-config-color-on-accent-light',
+		AccentDark   : '--br-config-color-accent-dark',
+		OnAccentDark : '--br-config-color-on-accent-dark',
 	} as const
 
 	/** Available color scheme modes. */

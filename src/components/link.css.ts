@@ -2,6 +2,6 @@
 import { injectStyle } from '../utils/styles.ts'
 
 /** Compiled CSS for `src/components/link.scss`. */
-export const css: string = ".br\\:link{color:rgb(var(--g-color-accent));cursor:pointer;text-decoration:underline;text-underline-offset:.125rem;transition-duration:var(--g-duration-transition);transition-property:color,opacity}.br\\:link:hover{color:rgba(var(--g-color-accent), 0.8)}.br\\:link:active{color:rgba(var(--g-color-accent), 0.64)}.br\\:link:not([href]){cursor:default;opacity:.5;text-decoration:none}"
+export const css: string = ".br\\:link{color:rgb(var(--br-config-color-accent));cursor:pointer;text-decoration:underline;text-underline-offset:.125rem;transition-duration:var(--br-config-duration-transition);transition-property:color,opacity}.br\\:link:hover{color:rgba(var(--br-config-color-accent), 0.8)}.br\\:link:active{color:rgba(var(--br-config-color-accent), 0.64)}.br\\:link:not([href]){cursor:default;opacity:.5;text-decoration:none}"
 
 injectStyle('br:components:link', css, { layer: 'component' })

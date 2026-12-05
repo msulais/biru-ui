@@ -5,10 +5,10 @@
 	background-color: transparent;
 	border: 1px solid transparent;
 	border-radius: .25rem;
-	color: rgb(var(--g-color-on-surface));
+	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
 	display: inline-flex;
-	font-size: var(--g-font-size-xs);
+	font-size: var(--br-config-font-size-xs);
 	gap: 0.5rem;
 	justify-content: center;
 	min-height: var(--br-button-size);
@@ -38,12 +38,12 @@
 	}
 
 	&:has(> input[type="checkbox"]:focus-visible) {
-		outline: 2px solid rgb(var(--g-color-accent));
+		outline: 2px solid rgb(var(--br-config-color-accent));
 		outline-offset: 0.125rem;
 	}
 
 	&:has(> input[type="checkbox"][aria-invalid="true"]:focus-visible) {
-		outline-color: rgb(var(--g-color-error));
+		outline-color: rgb(var(--br-config-color-error));
 	}
 
 	&:is(:disabled, [aria-disabled="true"]),
@@ -54,11 +54,11 @@
 
 	&:not(:disabled, [aria-disabled="true"]):where(:not(:has(> input[type="checkbox"]:disabled))) {
 		&:hover {
-			background-color: rgba(var(--g-color-on-surface), .12);
+			background-color: rgba(var(--br-config-color-on-surface), .12);
 		}
 
 		&:active {
-			background-color: rgba(var(--g-color-on-surface), .08);
+			background-color: rgba(var(--br-config-color-on-surface), .08);
 		}
 	}
 
@@ -83,41 +83,41 @@
 	}
 
 	&[br\:variant~=colored] {
-		color: rgb(var(--g-color-accent));
+		color: rgb(var(--br-config-color-accent));
 
 		& .br\:icon {
-			fill: rgb(var(--g-color-accent));
+			fill: rgb(var(--br-config-color-accent));
 		}
 	}
 
 	&[br\:variant~=tonal] {
-		background-color: rgba(var(--g-color-on-surface), .08);
+		background-color: rgba(var(--br-config-color-on-surface), .08);
 	}
 
 	&[br\:variant~=filled] {
-		background-color: rgb(var(--g-color-accent));
-		color: rgb(var(--g-color-on-accent));
+		background-color: rgb(var(--br-config-color-accent));
+		color: rgb(var(--br-config-color-on-accent));
 
 		& .br\:icon {
-			fill: rgb(var(--g-color-on-accent));
+			fill: rgb(var(--br-config-color-on-accent));
 		}
 
 		&:not(:disabled, [aria-disabled="true"]):where(:not(:has(> input[type="checkbox"]:disabled))) {
 			&:hover {
-				background-color: rgba(var(--g-color-accent), .80);
+				background-color: rgba(var(--br-config-color-accent), .80);
 			}
 
 			&:active {
-				background-color: rgba(var(--g-color-accent), .72);
+				background-color: rgba(var(--br-config-color-accent), .72);
 			}
 		}
 	}
 
 	&[br\:variant~=outlined] {
-		border-color: rgba(var(--g-color-on-surface), .5);
+		border-color: rgba(var(--br-config-color-on-surface), .5);
 	}
 
 	&:has(> input[type="checkbox"][aria-invalid="true"]) {
-		border-color: rgb(var(--g-color-error));
+		border-color: rgb(var(--br-config-color-error));
 	}
 }

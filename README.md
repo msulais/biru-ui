@@ -149,18 +149,18 @@ const toolbar = new BrButton.Default(
 ### Theming & Custom Styles
 
 - Wrap styled UI subtrees in `BrConfig` (`theme`, `animation`, `background`, `accent`) to scope `br:theme="system | light | dark"` and `br:animation="system | on | off"` without touching `:root` or sibling frameworks, or auto-generate WCAG-contrasted light/dark accent tokens from a single seed color (`accent: '#10b981'`).
-- Reference scoped `.br:config` tokens in TypeScript with `Colors`, `FontSizes`, `Shadows`, `Durations`, `FontFamilies`, and `Transitions`, or in CSS via `var(--g-*)`:
+- Reference scoped `.br:config` tokens in TypeScript with `Colors`, `FontSizes`, `Shadows`, `Durations`, `FontFamilies`, and `Transitions`, or in CSS via `var(--br-config-*)`:
 
 ```css
 .my-panel {
-    background-color: rgb(var(--g-color-surface));
-    color: rgb(var(--g-color-on-surface));
-    border: 1px solid rgba(var(--g-color-border-surface));
-    box-shadow: var(--g-shadow-2);
+    background-color: rgb(var(--br-config-color-surface));
+    color: rgb(var(--br-config-color-on-surface));
+    border: 1px solid rgba(var(--br-config-color-border-surface));
+    box-shadow: var(--br-config-shadow-2);
 }
 ```
 
-- Override tokens on any `BrConfig` instance via `style` (e.g. `style: { '--g-color-accent': '16, 185, 129' }`), or nest `BrConfig` scopes for mixed light/dark sections. Because library styles are injected ahead of your own `<link>` and `<style>` tags (`base` → `component` → user stylesheets), your CSS rules take precedence naturally.
+- Override tokens on any `BrConfig` instance via `style` (e.g. `style: { '--br-config-color-accent': '16, 185, 129' }`), or nest `BrConfig` scopes for mixed light/dark sections. Because library styles are injected ahead of your own `<link>` and `<style>` tags (`base` → `component` → user stylesheets), your CSS rules take precedence naturally.
 
 ## Component Catalog
 

@@ -7,10 +7,10 @@
 	--br-switch-width: 2.25rem;
 
 	align-items: center;
-	color: rgb(var(--g-color-on-surface));
+	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
 	display: inline-flex;
-	font-size: var(--g-font-size-xs);
+	font-size: var(--br-config-font-size-xs);
 	gap: 0.5rem;
 	min-height: 1.5rem;
 	min-width: 1.5rem;
@@ -48,105 +48,105 @@
 		& + span {
 			align-items: center;
 			background-color: transparent;
-			border: 1px solid rgba(var(--g-color-on-surface), 0.75);
+			border: 1px solid rgba(var(--br-config-color-on-surface), 0.75);
 			border-radius: 1rem;
 			display: inline-flex;
 			flex-shrink: 0;
 			height: var(--br-switch-height);
 			padding: calc(0.25rem - 1px);
 			position: relative;
-			transition-duration: var(--g-duration-transition);
+			transition-duration: var(--br-config-duration-transition);
 			transition-property: background-color, border-color;
-			transition-timing-function: var(--g-transition-spring);
+			transition-timing-function: var(--br-config-transition-spring);
 			width: var(--br-switch-width);
 
 			&::after {
-				background-color: rgba(var(--g-color-on-surface), 0.5);
+				background-color: rgba(var(--br-config-color-on-surface), 0.5);
 				border-radius: 50%;
 				content: "";
 				display: block;
 				height: var(--br-switch-thumb-size);
 				transform: translateX(0);
-				transition-duration: var(--g-duration-transition);
+				transition-duration: var(--br-config-duration-transition);
 				transition-property: background-color, transform, width;
-				transition-timing-function: var(--g-transition-spring);
+				transition-timing-function: var(--br-config-transition-spring);
 				width: var(--br-switch-thumb-size);
 			}
 		}
 
 		&:focus-visible + span {
-			outline: 2px solid rgb(var(--g-color-accent));
+			outline: 2px solid rgb(var(--br-config-color-accent));
 			outline-offset: 0.125rem;
 		}
 
 		&:checked + span {
-			background-color: rgb(var(--g-color-accent));
-			border-color: rgb(var(--g-color-accent));
+			background-color: rgb(var(--br-config-color-accent));
+			border-color: rgb(var(--br-config-color-accent));
 
 			&::after {
-				background-color: rgb(var(--g-color-on-accent));
+				background-color: rgb(var(--br-config-color-on-accent));
 				transform: translateX(var(--br-switch-thumb-translate));
 			}
 		}
 
 		&[aria-invalid="true"] {
 			& + span {
-				border-color: rgb(var(--g-color-error));
+				border-color: rgb(var(--br-config-color-error));
 
 				&::after {
-					background-color: rgb(var(--g-color-error));
+					background-color: rgb(var(--br-config-color-error));
 				}
 			}
 
 			&:checked + span {
-				background-color: rgb(var(--g-color-error));
-				border-color: rgb(var(--g-color-error));
+				background-color: rgb(var(--br-config-color-error));
+				border-color: rgb(var(--br-config-color-error));
 
 				&::after {
-					background-color: rgb(var(--g-color-on-error));
+					background-color: rgb(var(--br-config-color-on-error));
 				}
 			}
 
 			&:focus-visible + span {
-				outline-color: rgb(var(--g-color-error));
+				outline-color: rgb(var(--br-config-color-error));
 			}
 		}
 	}
 
 	&:hover > input[type="checkbox"][role="switch"]:not(:disabled) {
 		& + span {
-			background-color: rgba(var(--g-color-on-surface), 0.08);
-			border-color: rgb(var(--g-color-on-surface));
+			background-color: rgba(var(--br-config-color-on-surface), 0.08);
+			border-color: rgb(var(--br-config-color-on-surface));
 
 			&::after {
-				background-color: rgb(var(--g-color-on-surface));
+				background-color: rgb(var(--br-config-color-on-surface));
 			}
 		}
 
 		&:checked + span {
-			background-color: rgba(var(--g-color-accent), 0.8);
+			background-color: rgba(var(--br-config-color-accent), 0.8);
 			border-color: transparent;
 
 			&::after {
-				background-color: rgb(var(--g-color-on-accent));
+				background-color: rgb(var(--br-config-color-on-accent));
 			}
 		}
 
 		&[aria-invalid="true"] + span {
-			background-color: rgba(var(--g-color-error), 0.08);
-			border-color: rgb(var(--g-color-error));
+			background-color: rgba(var(--br-config-color-error), 0.08);
+			border-color: rgb(var(--br-config-color-error));
 
 			&::after {
-				background-color: rgb(var(--g-color-error));
+				background-color: rgb(var(--br-config-color-error));
 			}
 		}
 
 		&[aria-invalid="true"]:checked + span {
-			background-color: rgba(var(--g-color-error), 0.8);
+			background-color: rgba(var(--br-config-color-error), 0.8);
 			border-color: transparent;
 
 			&::after {
-				background-color: rgb(var(--g-color-on-error));
+				background-color: rgb(var(--br-config-color-on-error));
 			}
 		}
 	}

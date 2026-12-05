@@ -105,8 +105,8 @@ export const cardPage: DemoPage = {
 				'`BrCard` renders a `<div class="br:card">` container with fixed '
 					+ '`1rem` padding and no imposed internal slots — pass any `BrElement`, '
 					+ '`BrHeading`, text, or reactive `State` children directly.',
-				'The default `elevated` variant uses `rgba(var(--g-color-surface-layer))` (a '
-					+ 'translucent theme-adaptive fill with a subtle border and `--g-shadow-1`) so '
+				'The default `elevated` variant uses `rgba(var(--br-config-color-surface-layer))` (a '
+					+ 'translucent theme-adaptive fill with a subtle border and `--br-config-shadow-1`) so '
 					+ 'stacked elevated cards remain visually distinct, while `outlined` uses a '
 					+ 'transparent background with a higher-contrast border and no shadow.',
 			],
@@ -134,7 +134,7 @@ export const cardPage: DemoPage = {
 			name: 'variant',
 			type: 'OptionalStateData<BrCardVariant>',
 			defaultValue: "'elevated'",
-			description: 'Surface style written to `br:variant`: `elevated` (`rgba(var(--g-color-surface-layer))`) or `outlined`.',
+			description: 'Surface style written to `br:variant`: `elevated` (`rgba(var(--br-config-color-surface-layer))`) or `outlined`.',
 		},
 		{
 			name: 'interactive',
@@ -255,7 +255,7 @@ export const cardPage: DemoPage = {
 				el('div', { attrs: { 'data-demo': 'stack-tight' } }, [
 					new BrHeading({ level: BrHeading.Level.H6 }, ['Elevated']),
 					new BrElement('p', {}, [
-						'Uses `rgba(var(--g-color-surface-layer))` with subtle border and `--g-shadow-1`.',
+						'Uses `rgba(var(--br-config-color-surface-layer))` with subtle border and `--br-config-shadow-1`.',
 					]),
 				]),
 			]),
@@ -290,7 +290,7 @@ export const cardPage: DemoPage = {
 									'Level 3 (Interactive Nested Card)',
 								]),
 								new BrElement('p', {}, [
-									'Translucent `rgba(var(--g-color-surface-layer))` layers visibly in light and dark themes.',
+									'Translucent `rgba(var(--br-config-color-surface-layer))` layers visibly in light and dark themes.',
 								]),
 							]),
 						]),
@@ -349,12 +349,12 @@ export const cardPage: DemoPage = {
 			sectionBlock(
 				'Variant Comparison',
 				[comparisonGrid],
-				'Side-by-side comparison of elevated (rgba(var(--g-color-surface-layer))) and outlined cards.'
+				'Side-by-side comparison of elevated (rgba(var(--br-config-color-surface-layer))) and outlined cards.'
 			),
 			sectionBlock(
 				'Stacked Elevated Cards',
 				[stackedCards],
-				'Nested elevated cards stay visually distinct across levels using translucent --g-color-surface-layer fills.'
+				'Nested elevated cards stay visually distinct across levels using translucent --br-config-color-surface-layer fills.'
 			),
 			sectionBlock(
 				'Scoped Defaults (BrCard.Default)',

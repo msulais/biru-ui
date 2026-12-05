@@ -1,5 +1,5 @@
 .br\:slider {
-	--br-slider-color: var(--g-color-accent);
+	--br-slider-color: var(--br-config-color-accent);
 	--br-slider-dot-size: 0.75rem;
 	--br-slider-height: 2rem;
 	--br-slider-thumb-size: 1.25rem;
@@ -10,7 +10,7 @@
 	align-items: center;
 	cursor: pointer;
 	display: inline-flex;
-	font-size: var(--g-font-size-xs);
+	font-size: var(--br-config-font-size-xs);
 	height: var(--br-slider-height);
 	min-width: 4rem;
 	position: relative;
@@ -24,7 +24,7 @@
 	}
 
 	&:has(> input[type="range"][aria-invalid="true"]) {
-		--br-slider-color: var(--g-color-error);
+		--br-slider-color: var(--br-config-color-error);
 	}
 
 	& > input[type="range"] {
@@ -61,7 +61,7 @@
 	}
 
 	& > input[type="range"] + div {
-		background-color: rgba(var(--g-color-on-surface), 0.36);
+		background-color: rgba(var(--br-config-color-on-surface), 0.36);
 		border-radius: 999px;
 		height: var(--br-slider-track-size);
 		left: 0;
@@ -70,7 +70,7 @@
 		right: 0;
 		top: 50%;
 		transform: translateY(-50%);
-		transition-duration: var(--g-duration-transition);
+		transition-duration: var(--br-config-duration-transition);
 		transition-property: background-color;
 		z-index: 1;
 
@@ -81,7 +81,7 @@
 			left: 0;
 			position: absolute;
 			top: 0;
-			transition-duration: var(--g-duration-transition);
+			transition-duration: var(--br-config-duration-transition);
 			transition-property: background-color;
 			width: calc(
 				(100% - var(--br-slider-thumb-size)) * var(--br-slider-progress, 0)
@@ -93,10 +93,10 @@
 
 	& > input[type="range"] + div + span {
 		align-items: center;
-		background-color: color-mix(in srgb, rgb(var(--g-color-surface)), #fff 12%);
-		border: 1px solid rgba(var(--g-color-on-surface), 0.16);
+		background-color: color-mix(in srgb, rgb(var(--br-config-color-surface)), #fff 12%);
+		border: 1px solid rgba(var(--br-config-color-on-surface), 0.16);
 		border-radius: 50%;
-		box-shadow: var(--g-shadow-1);
+		box-shadow: var(--br-config-shadow-1);
 		display: inline-flex;
 		height: var(--br-slider-thumb-size);
 		justify-content: center;
@@ -115,7 +115,7 @@
 			display: block;
 			height: var(--br-slider-dot-size);
 			transform: scale(1);
-			transition-duration: var(--g-duration-transition);
+			transition-duration: var(--br-config-duration-transition);
 			transition-property: background-color, transform;
 			width: var(--br-slider-dot-size);
 		}
@@ -145,7 +145,7 @@
 
 			&::before,
 			&::after {
-				background-color: rgba(var(--g-color-on-surface), 0.36);
+				background-color: rgba(var(--br-config-color-on-surface), 0.36);
 				border-radius: 1px;
 				height: var(--br-slider-tick-length);
 				left: 0;
@@ -175,13 +175,13 @@
 
 	& > [br\:tooltip] {
 		background-clip: padding-box;
-		background-color: rgb(var(--g-color-surface));
-		border: 1px solid rgba(var(--g-color-border-elevated));
+		background-color: rgb(var(--br-config-color-surface));
+		border: 1px solid rgba(var(--br-config-color-border-elevated));
 		border-radius: 0.25rem;
 		bottom: calc(50% + var(--br-slider-thumb-size) / 2 + 0.5rem);
-		box-shadow: var(--g-shadow-2);
-		color: rgb(var(--g-color-on-surface));
-		font-size: var(--g-font-size-xs);
+		box-shadow: var(--br-config-shadow-2);
+		color: rgb(var(--br-config-color-on-surface));
+		font-size: var(--br-config-font-size-xs);
 		font-variant-numeric: tabular-nums;
 		left: calc(
 			var(--br-slider-thumb-size) / 2
@@ -193,7 +193,7 @@
 		pointer-events: none;
 		position: absolute;
 		transform: translate(-50%, 0.25rem);
-		transition-duration: var(--g-duration-transition);
+		transition-duration: var(--br-config-duration-transition);
 		transition-property: opacity, transform;
 		white-space: nowrap;
 		z-index: 4;
@@ -201,7 +201,7 @@
 
 	&:hover:not(:has(> input[type="range"]:disabled)) {
 		& > input[type="range"] + div {
-			background-color: rgba(var(--g-color-on-surface), 0.44);
+			background-color: rgba(var(--br-config-color-on-surface), 0.44);
 		}
 
 		& > input[type="range"] + div + span::after {
@@ -325,6 +325,6 @@
 
 @supports not (color: color-mix(in srgb, red, red)) {
 	.br\:slider > input[type="range"] + div + span {
-		background-color: rgb(var(--g-color-surface));
+		background-color: rgb(var(--br-config-color-surface));
 	}
 }

@@ -63,7 +63,7 @@ new BrElement<K extends BrElementTag = keyof HTMLElementTagNameMap>(
 )
 ```
 
-Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrConfig`, `BrButton`, `BrCard`, `BrLink`, `BrLinkButton`, `BrHeading`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--g-font-size-xxs)`) is scoped under `.br:config` in `src/components/config.scss`.
+Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrConfig`, `BrButton`, `BrCard`, `BrLink`, `BrLinkButton`, `BrHeading`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--br-config-font-size-xxs)`) is scoped under `.br:config` in `src/components/config.scss`.
 
 ```ts
 import { BrElement } from '../components/element'
@@ -116,22 +116,22 @@ new BrConfig(
 )
 ```
 
-Extends `BrElement<'div'>` to render `<div class="br:config">`, scoping all Biru UI design tokens (`--g-*`), base element resets, color scheme (`br:theme`), motion preferences (`br:animation`), and canvas background (`br:background`) to its subtree without polluting `:root` or sibling frameworks. Multiple `BrConfig` islands can coexist on one page or nest inside each other, and Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, `BrImage` previews) automatically mount inside their enclosing/active `BrConfig` container.
+Extends `BrElement<'div'>` to render `<div class="br:config">`, scoping all Biru UI design tokens (`--br-config-*`), base element resets, color scheme (`br:theme`), motion preferences (`br:animation`), and canvas background (`br:background`) to its subtree without polluting `:root` or sibling frameworks. Multiple `BrConfig` islands can coexist on one page or nest inside each other, and Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, `BrImage` previews) automatically mount inside their enclosing/active `BrConfig` container.
 
 ### `BrConfigOptions`
 
 Extends `BrElementOptions<'div'>` with:
 - `theme?: OptionalStateData<'system' | 'light' | 'dark'>` — Controls `br:theme` (defaults to `'system'`).
 - `animation?: OptionalStateData<'system' | 'on' | 'off'>` — Controls `br:animation` (defaults to `'system'`).
-- `background?: OptionalStateData<boolean>` — Paints `rgb(var(--g-color-background))` when `true` (default), or sets `br:background="false"` for a transparent background when `false`.
-- `accent?: OptionalStateData<BrConfigColor>` — Static or reactive seed color (`#hex`, `rgb(...)`, `hsl(...)`, or `RgbColor`) used to auto-generate WCAG-contrasted `--g-color-accent-light`, `--g-color-on-accent-light`, `--g-color-accent-dark`, and `--g-color-on-accent-dark` inline variables on `.br:config` via `generateAccentPalette()`.
+- `background?: OptionalStateData<boolean>` — Paints `rgb(var(--br-config-color-background))` when `true` (default), or sets `br:background="false"` for a transparent background when `false`.
+- `accent?: OptionalStateData<BrConfigColor>` — Static or reactive seed color (`#hex`, `rgb(...)`, `hsl(...)`, or `RgbColor`) used to auto-generate WCAG-contrasted `--br-config-color-accent-light`, `--br-config-color-on-accent-light`, `--br-config-color-accent-dark`, and `--br-config-color-on-accent-dark` inline variables on `.br:config` via `generateAccentPalette()`.
 
 ### Static Members
 
 - `BrConfig.Default` — Scoped default provider (`BrConfigDefaultOptions`: `'style' | 'theme' | 'animation' | 'background' | 'accent'`).
 - `BrConfig.Classes` — `{ Config: 'br:config' }`.
 - `BrConfig.Attributes` — `{ Theme: 'br:theme', Animation: 'br:animation', Background: 'br:background' }`.
-- `BrConfig.CSSVars` — `{ AccentLight: '--g-color-accent-light', OnAccentLight: '--g-color-on-accent-light', AccentDark: '--g-color-accent-dark', OnAccentDark: '--g-color-on-accent-dark' }`.
+- `BrConfig.CSSVars` — `{ AccentLight: '--br-config-color-accent-light', OnAccentLight: '--br-config-color-on-accent-light', AccentDark: '--br-config-color-accent-dark', OnAccentDark: '--br-config-color-on-accent-dark' }`.
 - `BrConfig.Theme` — `{ System: 'system', Light: 'light', Dark: 'dark' }`.
 - `BrConfig.Animation` — `{ System: 'system', On: 'on', Off: 'off' }`.
 
@@ -450,7 +450,7 @@ new BrHeading(
 )
 ```
 
-Extends `BrElement<BrHeadingTag>` to render a semantic `<h1>`–`<h6>` heading element with static or reactive child lists, `id`, `className`, and `attributes`. Styles are loaded from `src/components/heading.scss` using `.br:heading` with `&:is(h1)`–`&:is(h6)` tag selectors mapped to `--g-font-size-xxl` down to `--g-font-size-m`.
+Extends `BrElement<BrHeadingTag>` to render a semantic `<h1>`–`<h6>` heading element with static or reactive child lists, `id`, `className`, and `attributes`. Styles are loaded from `src/components/heading.scss` using `.br:heading` with `&:is(h1)`–`&:is(h6)` tag selectors mapped to `--br-config-font-size-xxl` down to `--br-config-font-size-m`.
 
 ```ts
 import { BrHeading } from '../components/heading'
@@ -965,7 +965,7 @@ new BrCheckBox(
 )
 ```
 
-Extends `BrElement<'label'>` to render a `<label>` (at least `24px` / `1.5rem` tall and wide) wrapping an accessible `<input type="checkbox">` (`BrElement<'input'>`), a CSS-styled indicator box (`BrElement<'span'>`) containing a `BrIcon` rendered with `Icons.Check` (`src/enums/icons.enum.ts`), and an optional trailing `<span>` (`BrElement<'span'>`) for label `children`. Supports two-way reactive `checked` and `indeterminate` `State` bindings via native `change` events alongside `toggle()`. Styles are loaded from `src/components/checkbox.scss` using `.br:checkbox`, `&[br:size=small]` (`16px` / `1rem` indicator box, `12px` / `0.75rem` icon, and `--g-font-size-s`), `&:has(> input[type="checkbox"]:disabled)`, `&:checked + span`, `&:indeterminate + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+Extends `BrElement<'label'>` to render a `<label>` (at least `24px` / `1.5rem` tall and wide) wrapping an accessible `<input type="checkbox">` (`BrElement<'input'>`), a CSS-styled indicator box (`BrElement<'span'>`) containing a `BrIcon` rendered with `Icons.Check` (`src/enums/icons.enum.ts`), and an optional trailing `<span>` (`BrElement<'span'>`) for label `children`. Supports two-way reactive `checked` and `indeterminate` `State` bindings via native `change` events alongside `toggle()`. Styles are loaded from `src/components/checkbox.scss` using `.br:checkbox`, `&[br:size=small]` (`16px` / `1rem` indicator box, `12px` / `0.75rem` icon, and `--br-config-font-size-s`), `&:has(> input[type="checkbox"]:disabled)`, `&:checked + span`, `&:indeterminate + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
 
 ```ts
 import { BrCheckBox } from '../components/checkbox'
@@ -1028,7 +1028,7 @@ new BrRadioButton(
 )
 ```
 
-Extends `BrElement<'label'>` to render a `<label>` (at least `24px` / `1.5rem` tall and wide) wrapping an accessible `<input type="radio" name="...">`, a CSS-styled indicator circle `<span aria-hidden="true">` (with an animated `::after` center dot when checked), and an optional trailing `<span>` for label `children`. Requires a non-empty `[name]` attribute (throws `TypeError` when `name` is missing, empty, or whitespace-only) and maintains mutual exclusion across active `BrRadioButton` instances sharing the same `name` and `<form>` (or root node outside a `<form>`), syncing both peer DOM `checked` properties and reactive `checked` `State`s inside `State.batch()`. Styles are loaded from `src/components/radio-button.scss` using `.br:radio-button`, `&[br:size=small]` (`16px` / `1rem` indicator circle and `--g-font-size-s`), `&:has(> input[type="radio"][name]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+Extends `BrElement<'label'>` to render a `<label>` (at least `24px` / `1.5rem` tall and wide) wrapping an accessible `<input type="radio" name="...">`, a CSS-styled indicator circle `<span aria-hidden="true">` (with an animated `::after` center dot when checked), and an optional trailing `<span>` for label `children`. Requires a non-empty `[name]` attribute (throws `TypeError` when `name` is missing, empty, or whitespace-only) and maintains mutual exclusion across active `BrRadioButton` instances sharing the same `name` and `<form>` (or root node outside a `<form>`), syncing both peer DOM `checked` properties and reactive `checked` `State`s inside `State.batch()`. Styles are loaded from `src/components/radio-button.scss` using `.br:radio-button`, `&[br:size=small]` (`16px` / `1rem` indicator circle and `--br-config-font-size-s`), `&:has(> input[type="radio"][name]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
 
 ```ts
 import { BrRadioButton } from '../components/radio-button'
@@ -1092,7 +1092,7 @@ new BrSwitch(
 )
 ```
 
-Extends `BrElement<'label'>` to render a `<label>` (at least `24px` / `1.5rem` tall and wide) wrapping an accessible `<input type="checkbox" role="switch">`, an empty CSS-styled pill track `<span aria-hidden="true">` (`36×20px` / `2.25×1.25rem` medium, `28×16px` / `1.75×1rem` small) with an animated `::after` sliding thumb, and an optional trailing `<span>` for label `children`. Supports two-way reactive `checked` `State` binding via native `change` events alongside `.toggle()`. Styles are loaded from `src/components/switch.scss` using `.br:switch`, `&[br:size=small]` (`28×16px` / `1.75×1rem` track, `8px` / `0.5rem` thumb, and `--g-font-size-s`), `&:has(> input[type="checkbox"][role="switch"]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
+Extends `BrElement<'label'>` to render a `<label>` (at least `24px` / `1.5rem` tall and wide) wrapping an accessible `<input type="checkbox" role="switch">`, an empty CSS-styled pill track `<span aria-hidden="true">` (`36×20px` / `2.25×1.25rem` medium, `28×16px` / `1.75×1rem` small) with an animated `::after` sliding thumb, and an optional trailing `<span>` for label `children`. Supports two-way reactive `checked` `State` binding via native `change` events alongside `.toggle()`. Styles are loaded from `src/components/switch.scss` using `.br:switch`, `&[br:size=small]` (`28×16px` / `1.75×1rem` track, `8px` / `0.5rem` thumb, and `--br-config-font-size-s`), `&:has(> input[type="checkbox"][role="switch"]:disabled)`, `&:checked + span`, `&:focus-visible + span`, and `&[aria-invalid="true"]`.
 
 ```ts
 import { BrSwitch } from '../components/switch'
@@ -1715,7 +1715,7 @@ new BrCard(
 )
 ```
 
-Extends `BrElement<'div'>` to render a simple `<div class="br:card">` box container holding direct static or reactive `children` without fixed internal slots. Supports `elevated` (translucent, stackable `rgba(var(--g-color-surface-layer))` fill with subtle border and `--g-shadow-1`) and `outlined` (transparent background with crisp border and no resting shadow) surface variants, optional `interactive` background-color hover/active feedback with `Enter` / `Space` keyboard activation, and scoped `BrCard.Default` defaults. Styles are loaded from `src/components/card.scss`.
+Extends `BrElement<'div'>` to render a simple `<div class="br:card">` box container holding direct static or reactive `children` without fixed internal slots. Supports `elevated` (translucent, stackable `rgba(var(--br-config-color-surface-layer))` fill with subtle border and `--br-config-shadow-1`) and `outlined` (transparent background with crisp border and no resting shadow) surface variants, optional `interactive` background-color hover/active feedback with `Enter` / `Space` keyboard activation, and scoped `BrCard.Default` defaults. Styles are loaded from `src/components/card.scss`.
 
 ```ts
 import { BrCard } from '../components/card'

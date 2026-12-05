@@ -4,22 +4,22 @@
 	position: relative;
 
 	& > button[role="combobox"] {
-		--br-combobox-border: rgba(var(--g-color-on-surface), 0.14);
+		--br-combobox-border: rgba(var(--br-config-color-on-surface), 0.14);
 		--br-combobox-size: 2rem;
 
 		align-items: center;
-		background-color: rgb(var(--g-color-surface));
+		background-color: rgb(var(--br-config-color-surface));
 		border: 1px solid var(--br-combobox-border);
 		border-radius: 0.25rem;
-		color: rgb(var(--g-color-on-surface));
+		color: rgb(var(--br-config-color-on-surface));
 		cursor: pointer;
 		display: inline-flex;
-		font-size: var(--g-font-size-xs);
+		font-size: var(--br-config-font-size-xs);
 		gap: 0.5rem;
 		min-height: var(--br-combobox-size);
 		min-width: 0;
 		padding: 0.125rem 0.5rem 0.125rem 0.75rem;
-		transition-duration: var(--g-duration-transition);
+		transition-duration: var(--br-config-duration-transition);
 		transition-property: background-color, border-color, box-shadow;
 		user-select: none;
 		width: 100%;
@@ -30,14 +30,14 @@
 
 		& > span:has(+ span + .br\:icon) {
 			align-items: center;
-			color: rgba(var(--g-color-on-surface), 0.72);
+			color: rgba(var(--br-config-color-on-surface), 0.72);
 			display: inline-flex;
 			flex-shrink: 0;
 			gap: 0.25rem;
 
 			& > .br\:icon {
 				color: inherit;
-				fill: rgba(var(--g-color-on-surface), 0.72);
+				fill: rgba(var(--br-config-color-on-surface), 0.72);
 				flex-shrink: 0;
 			}
 		}
@@ -58,16 +58,16 @@
 			}
 
 			&[br\:placeholder] {
-				color: rgba(var(--g-color-on-surface), 0.5);
+				color: rgba(var(--br-config-color-on-surface), 0.5);
 			}
 		}
 
 		& > .br\:icon {
-			color: rgba(var(--g-color-on-surface), 0.72);
+			color: rgba(var(--br-config-color-on-surface), 0.72);
 			fill: currentColor;
 			flex-shrink: 0;
 			margin-left: auto;
-			transition-duration: var(--g-duration-transition);
+			transition-duration: var(--br-config-duration-transition);
 			transition-property: transform;
 		}
 
@@ -77,38 +77,38 @@
 
 		&:not(:disabled) {
 			&:hover {
-				--br-combobox-border: rgba(var(--g-color-on-surface), 0.2);
+				--br-combobox-border: rgba(var(--br-config-color-on-surface), 0.2);
 
 				background-color: color-mix(
 					in srgb,
-					rgb(var(--g-color-surface)),
-					rgb(var(--g-color-on-surface)) 4%
+					rgb(var(--br-config-color-surface)),
+					rgb(var(--br-config-color-on-surface)) 4%
 				);
 			}
 
 			&:focus-visible,
 			&[aria-expanded="true"] {
-				--br-combobox-border: rgb(var(--g-color-accent));
+				--br-combobox-border: rgb(var(--br-config-color-accent));
 
-				background-color: rgb(var(--g-color-surface));
-				box-shadow: 0 0 0 1px rgb(var(--g-color-accent));
+				background-color: rgb(var(--br-config-color-surface));
+				box-shadow: 0 0 0 1px rgb(var(--br-config-color-accent));
 				outline: none;
 			}
 		}
 
 		&[aria-invalid="true"] {
-			--br-combobox-border: rgb(var(--g-color-error));
+			--br-combobox-border: rgb(var(--br-config-color-error));
 
 			&:not(:disabled) {
 				&:hover {
-					--br-combobox-border: rgb(var(--g-color-error));
+					--br-combobox-border: rgb(var(--br-config-color-error));
 				}
 
 				&:focus-visible,
 				&[aria-expanded="true"] {
-					--br-combobox-border: rgb(var(--g-color-error));
+					--br-combobox-border: rgb(var(--br-config-color-error));
 
-					box-shadow: 0 0 0 1px rgb(var(--g-color-error));
+					box-shadow: 0 0 0 1px rgb(var(--br-config-color-error));
 				}
 			}
 		}
@@ -138,7 +138,7 @@
 	&[br\:size=large] > button[role="combobox"] {
 		--br-combobox-size: 2.5rem;
 
-		font-size: var(--g-font-size-xxs);
+		font-size: var(--br-config-font-size-xxs);
 		padding: 0.25rem 0.5rem 0.25rem 0.75rem;
 
 		&:has(> span + span + .br\:icon) {
@@ -149,40 +149,40 @@
 	&[br\:variant=tonal] > button[role="combobox"] {
 		--br-combobox-border: transparent;
 
-		background-color: rgba(var(--g-color-on-surface), 0.08);
+		background-color: rgba(var(--br-config-color-on-surface), 0.08);
 
 		&:not(:disabled) {
 			&:hover {
 				--br-combobox-border: transparent;
 
-				background-color: rgba(var(--g-color-on-surface), 0.12);
+				background-color: rgba(var(--br-config-color-on-surface), 0.12);
 			}
 
 			&:focus-visible,
 			&[aria-expanded="true"] {
-				--br-combobox-border: rgb(var(--g-color-accent));
+				--br-combobox-border: rgb(var(--br-config-color-accent));
 
-				background-color: rgb(var(--g-color-surface));
+				background-color: rgb(var(--br-config-color-surface));
 			}
 		}
 
 		&[aria-invalid="true"] {
-			--br-combobox-border: rgb(var(--g-color-error));
+			--br-combobox-border: rgb(var(--br-config-color-error));
 
-			background-color: rgba(var(--g-color-error), 0.08);
+			background-color: rgba(var(--br-config-color-error), 0.08);
 
 			&:not(:disabled) {
 				&:hover {
-					--br-combobox-border: rgb(var(--g-color-error));
+					--br-combobox-border: rgb(var(--br-config-color-error));
 
-					background-color: rgba(var(--g-color-error), 0.12);
+					background-color: rgba(var(--br-config-color-error), 0.12);
 				}
 
 				&:focus-visible,
 				&[aria-expanded="true"] {
-					--br-combobox-border: rgb(var(--g-color-error));
+					--br-combobox-border: rgb(var(--br-config-color-error));
 
-					background-color: rgb(var(--g-color-surface));
+					background-color: rgb(var(--br-config-color-surface));
 				}
 			}
 		}
@@ -197,28 +197,28 @@
 			&:hover {
 				--br-combobox-border: transparent;
 
-				background-color: rgba(var(--g-color-on-surface), 0.06);
+				background-color: rgba(var(--br-config-color-on-surface), 0.06);
 			}
 
 			&:focus-visible,
 			&[aria-expanded="true"] {
-				--br-combobox-border: rgb(var(--g-color-accent));
+				--br-combobox-border: rgb(var(--br-config-color-accent));
 
 				background-color: transparent;
 			}
 		}
 
 		&[aria-invalid="true"] {
-			--br-combobox-border: rgb(var(--g-color-error));
+			--br-combobox-border: rgb(var(--br-config-color-error));
 
 			&:not(:disabled) {
 				&:hover {
-					--br-combobox-border: rgb(var(--g-color-error));
+					--br-combobox-border: rgb(var(--br-config-color-error));
 				}
 
 				&:focus-visible,
 				&[aria-expanded="true"] {
-					--br-combobox-border: rgb(var(--g-color-error));
+					--br-combobox-border: rgb(var(--br-config-color-error));
 				}
 			}
 		}
@@ -237,7 +237,7 @@
 		}
 
 		& > div:has(> .br\:input) {
-			border-bottom: 1px solid rgba(var(--g-color-on-surface), 0.08);
+			border-bottom: 1px solid rgba(var(--br-config-color-on-surface), 0.08);
 			flex-shrink: 0;
 			padding-bottom: 0.25rem;
 
@@ -266,14 +266,14 @@
 			}
 
 			& + [role="group"] {
-				border-top: 1px solid rgba(var(--g-color-on-surface), 0.08);
+				border-top: 1px solid rgba(var(--br-config-color-on-surface), 0.08);
 				margin-top: 0.25rem;
 				padding-top: 0.25rem;
 			}
 
 			& > div:first-child {
-				color: rgba(var(--g-color-on-surface), 0.6);
-				font-size: var(--g-font-size-s);
+				color: rgba(var(--br-config-color-on-surface), 0.6);
+				font-size: var(--br-config-font-size-s);
 				font-weight: 600;
 				padding: 0.25rem 0.5rem 0.125rem;
 			}
@@ -305,11 +305,11 @@
 			}
 
 			&:not(:disabled, [aria-disabled="true"])[br\:active] {
-				background-color: rgba(var(--g-color-on-surface), 0.12);
+				background-color: rgba(var(--br-config-color-on-surface), 0.12);
 			}
 
 			&:not(:disabled, [aria-disabled="true"]):active {
-				background-color: rgba(var(--g-color-on-surface), 0.08);
+				background-color: rgba(var(--br-config-color-on-surface), 0.08);
 			}
 
 			& > span {
@@ -332,23 +332,23 @@
 				flex-shrink: 0;
 				margin-left: auto;
 				opacity: 0;
-				transition-duration: var(--g-duration-transition);
+				transition-duration: var(--br-config-duration-transition);
 				transition-property: opacity;
 			}
 
 			&[aria-selected="true"] {
-				color: rgb(var(--g-color-accent));
+				color: rgb(var(--br-config-color-accent));
 
 				& > .br\:icon {
-					fill: rgb(var(--g-color-accent));
+					fill: rgb(var(--br-config-color-accent));
 					opacity: 1;
 				}
 			}
 		}
 
 		& > [role="status"] {
-			color: rgba(var(--g-color-on-surface), 0.6);
-			font-size: var(--g-font-size-xs);
+			color: rgba(var(--br-config-color-on-surface), 0.6);
+			font-size: var(--br-config-font-size-xs);
 			padding: 0.5rem;
 			text-align: center;
 

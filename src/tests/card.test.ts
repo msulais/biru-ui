@@ -247,26 +247,26 @@ describe("BrCard", () => {
 		card.remove()
 	})
 
-	it("uses theme-adaptive translucent --g-color-surface-layer fills for elevated cards", () => {
-		expect(configCss).toContain("--g-color-surface-layer-light: 255, 255, 255, 0.86")
-		expect(configCss).toContain("--g-color-surface-layer-dark: 255, 255, 255, 0.06")
-		expect(configCss).toContain("--g-color-surface-layer: var(--g-color-surface-layer-light)")
+	it("uses theme-adaptive translucent --br-config-color-surface-layer fills for elevated cards", () => {
+		expect(configCss).toContain("--br-config-color-surface-layer-light: 255, 255, 255, 0.86")
+		expect(configCss).toContain("--br-config-color-surface-layer-dark: 255, 255, 255, 0.06")
+		expect(configCss).toContain("--br-config-color-surface-layer: var(--br-config-color-surface-layer-light)")
 		expect(configCss).toContain(
 			".br\\:config[br\\:theme=dark]{",
 		)
-		expect(configCss).toContain("--g-color-surface-layer: var(--g-color-surface-layer-dark)")
-		expect(configCss).toContain("--g-color-border-surface-light: 15, 23, 42, 0.1")
-		expect(configCss).toContain("--g-color-border-surface-dark: 0, 0, 0, 0.28")
+		expect(configCss).toContain("--br-config-color-surface-layer: var(--br-config-color-surface-layer-dark)")
+		expect(configCss).toContain("--br-config-color-border-surface-light: 15, 23, 42, 0.1")
+		expect(configCss).toContain("--br-config-color-border-surface-dark: 0, 0, 0, 0.28")
 
-		expect(cardCss).toContain("background-color:rgba(var(--g-color-surface-layer))")
-		expect(cardCss).toContain("border:1px solid rgba(var(--g-color-border-surface))")
+		expect(cardCss).toContain("background-color:rgba(var(--br-config-color-surface-layer))")
+		expect(cardCss).toContain("border:1px solid rgba(var(--br-config-color-border-surface))")
 		expect(cardCss).toContain(
-			"color-mix(in srgb, rgba(var(--g-color-surface-layer)), "
-				+ "rgb(var(--g-color-on-surface)) 4%)"
+			"color-mix(in srgb, rgba(var(--br-config-color-surface-layer)), "
+				+ "rgb(var(--br-config-color-on-surface)) 4%)"
 		)
 		expect(cardCss).toContain(
-			"color-mix(in srgb, rgba(var(--g-color-surface-layer)), "
-				+ "rgb(var(--g-color-on-surface)) 8%)"
+			"color-mix(in srgb, rgba(var(--br-config-color-surface-layer)), "
+				+ "rgb(var(--br-config-color-on-surface)) 8%)"
 		)
 	})
 })

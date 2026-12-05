@@ -22,7 +22,7 @@
 .br\:linear-progress-indicator {
 	--br-linear-progress-height: 0.25rem;
 
-	background-color: rgba(var(--g-color-on-surface), 0.16);
+	background-color: rgba(var(--br-config-color-on-surface), 0.16);
 	border-radius: 999px;
 	display: block;
 	height: var(--br-linear-progress-height);
@@ -49,18 +49,18 @@
 		position: absolute;
 		top: 0;
 		transform-origin: left center;
-		transition-duration: var(--g-duration-transition);
+		transition-duration: var(--br-config-duration-transition);
 		transition-property: transform;
 		transition-timing-function: ease-in-out;
 		width: 100%;
 
 		&:first-child {
-			background-color: rgba(var(--g-color-accent), 0.32);
+			background-color: rgba(var(--br-config-color-accent), 0.32);
 			transform: scaleX(var(--br-linear-progress-buffer, 0));
 		}
 
 		&:last-child {
-			background-color: rgb(var(--g-color-accent));
+			background-color: rgb(var(--br-config-color-accent));
 			transform: scaleX(var(--br-linear-progress, 0));
 		}
 	}

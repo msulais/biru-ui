@@ -127,11 +127,11 @@ export const themingPage: DemoPage = {
 				+ 'can compose solid `rgb(...)` colors or translucent `rgba(..., alpha)` borders.',
 			code: [
 				'.card {',
-				'\tbackground-color: rgb(var(--g-color-surface));',
-				'\tcolor: rgb(var(--g-color-on-surface));',
-				'\tborder: 1px solid rgba(var(--g-color-accent), 0.25);',
-				'\tbox-shadow: var(--g-shadow-2);',
-				'\ttransition: transform var(--g-duration-transition) var(--g-transition-spring);',
+				'\tbackground-color: rgb(var(--br-config-color-surface));',
+				'\tcolor: rgb(var(--br-config-color-on-surface));',
+				'\tborder: 1px solid rgba(var(--br-config-color-accent), 0.25);',
+				'\tbox-shadow: var(--br-config-shadow-2);',
+				'\ttransition: transform var(--br-config-duration-transition) var(--br-config-transition-spring);',
 				'}',
 			].join('\n'),
 		},
@@ -163,19 +163,19 @@ export const themingPage: DemoPage = {
 			bullets: [
 				{
 					term: 'br:theme="system | light | dark"',
-					text: 'Defaults to `-light` tokens and switches colors (`--g-color-*`, including '
-						+ '`--g-color-surface-layer` and `--g-color-border-*`) and `--g-shadow-1..5` '
+					text: 'Defaults to `-light` tokens and switches colors (`--br-config-color-*`, including '
+						+ '`--br-config-color-surface-layer` and `--br-config-color-border-*`) and `--br-config-shadow-1..5` '
 						+ 'to `-dark` when `"dark"` is set or when `"system"` matches '
 						+ '`@media (prefers-color-scheme: dark)`.',
 				},
 				{
 					term: 'br:animation="system | on | off"',
-					text: 'Sets `--g-duration-transition` to `.2s` by default, or `0s` when `"off"` '
+					text: 'Sets `--br-config-duration-transition` to `.2s` by default, or `0s` when `"off"` '
 						+ 'is set or `"system"` matches `@media (prefers-reduced-motion: reduce)`.',
 				},
 				{
 					term: 'br:background="false"',
-					text: 'Paints `rgb(var(--g-color-background))` on `.br:config` by default; pass '
+					text: 'Paints `rgb(var(--br-config-color-background))` on `.br:config` by default; pass '
 						+ '`background: false` on `BrConfig` for a transparent canvas.',
 				},
 			],
@@ -192,7 +192,7 @@ export const themingPage: DemoPage = {
 			name: 'br:animation',
 			type: "'system' | 'on' | 'off'",
 			defaultValue: "'system'",
-			description: 'Attribute on `.br:config` toggling `--g-duration-transition` between `.2s` and `0s`.',
+			description: 'Attribute on `.br:config` toggling `--br-config-duration-transition` between `.2s` and `0s`.',
 		},
 		{
 			name: 'br:background',
@@ -206,16 +206,16 @@ export const themingPage: DemoPage = {
 			name: 'Colors (src/enums/css-variables.ts)',
 			description: 'RGB triplet custom properties used inside `rgb(...)` or `rgba(..., alpha)`.',
 			entries: [
-				{ key: 'Colors.Background', value: 'var(--g-color-background)', note: 'Light: 243,243,243 · Dark: 32,32,32' },
-				{ key: 'Colors.Surface', value: 'var(--g-color-surface)', note: 'Light: 255,255,255 · Dark: 43,43,43' },
-				{ key: 'Colors.SurfaceLayer', value: 'var(--g-color-surface-layer)', note: 'Light: 255,255,255,0.86 · Dark: 255,255,255,0.06 (stackable RGBA)' },
-				{ key: 'Colors.OnSurface', value: 'var(--g-color-on-surface)', note: 'Light: 15,23,42 · Dark: 250,250,250' },
-				{ key: 'Colors.Accent', value: 'var(--g-color-accent)', note: 'Light: 1,66,127 · Dark: 110,185,255' },
-				{ key: 'Colors.OnAccent', value: 'var(--g-color-on-accent)', note: 'Light: 255,255,255 · Dark: 0,1,2' },
-				{ key: 'Colors.Error', value: 'var(--g-color-error)', note: 'Light: 220,38,38 · Dark: 248,113,113' },
-				{ key: 'Colors.OnError', value: 'var(--g-color-on-error)', note: 'Light: 255,255,255 · Dark: 15,23,42' },
-				{ key: 'Colors.BorderSurface', value: 'var(--g-color-border-surface)', note: 'Light: 15,23,42,0.1 · Dark: 0,0,0,0.28 (resting surfaces)' },
-				{ key: 'Colors.BorderElevated', value: 'var(--g-color-border-elevated)', note: 'Light: 15,23,42,0.14 · Dark: 0,0,0,0.44 (floating overlays)' },
+				{ key: 'Colors.Background', value: 'var(--br-config-color-background)', note: 'Light: 243,243,243 · Dark: 32,32,32' },
+				{ key: 'Colors.Surface', value: 'var(--br-config-color-surface)', note: 'Light: 255,255,255 · Dark: 43,43,43' },
+				{ key: 'Colors.SurfaceLayer', value: 'var(--br-config-color-surface-layer)', note: 'Light: 255,255,255,0.86 · Dark: 255,255,255,0.06 (stackable RGBA)' },
+				{ key: 'Colors.OnSurface', value: 'var(--br-config-color-on-surface)', note: 'Light: 15,23,42 · Dark: 250,250,250' },
+				{ key: 'Colors.Accent', value: 'var(--br-config-color-accent)', note: 'Light: 1,66,127 · Dark: 110,185,255' },
+				{ key: 'Colors.OnAccent', value: 'var(--br-config-color-on-accent)', note: 'Light: 255,255,255 · Dark: 0,1,2' },
+				{ key: 'Colors.Error', value: 'var(--br-config-color-error)', note: 'Light: 220,38,38 · Dark: 248,113,113' },
+				{ key: 'Colors.OnError', value: 'var(--br-config-color-on-error)', note: 'Light: 255,255,255 · Dark: 15,23,42' },
+				{ key: 'Colors.BorderSurface', value: 'var(--br-config-color-border-surface)', note: 'Light: 15,23,42,0.1 · Dark: 0,0,0,0.28 (resting surfaces)' },
+				{ key: 'Colors.BorderElevated', value: 'var(--br-config-color-border-elevated)', note: 'Light: 15,23,42,0.14 · Dark: 0,0,0,0.44 (floating overlays)' },
 			],
 		},
 		{
@@ -225,19 +225,19 @@ export const themingPage: DemoPage = {
 				{ key: 'FontSizes.M .. XXM', value: '1.125rem / 1.25rem / 1.5rem', note: 'M, XM, XXM' },
 				{ key: 'FontSizes.L .. XXL', value: '1.75rem / 2rem / 2.25rem', note: 'L, XL, XXL' },
 				{ key: 'FontSizes.D .. XXD', value: '2.75rem / 3.25rem / 3.75rem', note: 'Display D, XD, XXD' },
-				{ key: 'FontFamilies.SansSerif', value: 'var(--g-font-family-sans-serif)', note: "'Figtree', sans-serif stack" },
-				{ key: 'FontFamilies.Monospace', value: 'var(--g-font-family-monospace)', note: "'Google Sans Code', monospace stack" },
+				{ key: 'FontFamilies.SansSerif', value: 'var(--br-config-font-family-sans-serif)', note: "'Figtree', sans-serif stack" },
+				{ key: 'FontFamilies.Monospace', value: 'var(--br-config-font-family-monospace)', note: "'Google Sans Code', monospace stack" },
 			],
 		},
 		{
 			name: 'Shadows, Transitions & Durations',
 			entries: [
-				{ key: 'Shadows.Shadow1..5', value: 'var(--g-shadow-1..5)', note: 'Adaptive light/dark elevation' },
+				{ key: 'Shadows.Shadow1..5', value: 'var(--br-config-shadow-1..5)', note: 'Adaptive light/dark elevation' },
 				{ key: 'Transitions.Spring', value: 'cubic-bezier(.25, 0, 0, 1)' },
 				{ key: 'Transitions.SpringBounce', value: 'cubic-bezier(.25, 0, 0, 2)' },
 				{ key: 'Transitions.SpringInverse', value: 'cubic-bezier(1, 0, 0.75, 1)' },
 				{ key: 'Transitions.SpringBounceInverse', value: 'cubic-bezier(1, -1, 0.75, 1)' },
-				{ key: 'Durations.Transition', value: 'var(--g-duration-transition)', note: '.2s (or 0s when animations off)' },
+				{ key: 'Durations.Transition', value: 'var(--br-config-duration-transition)', note: '.2s (or 0s when animations off)' },
 			],
 		},
 	],
@@ -410,14 +410,14 @@ export const themingPage: DemoPage = {
 			], 'Twelve modular scale steps from FontSizes.S (0.75rem) to FontSizes.XXD (3.75rem).'),
 			sectionBlock('Elevation Shadows', [
 				el('div', { attrs: { 'data-demo': 'shadow-grid' } }, shadowBoxes),
-			], 'Theme-adaptive box shadows (`--g-shadow-1` through `--g-shadow-5`).'),
+			], 'Theme-adaptive box shadows (`--br-config-shadow-1` through `--br-config-shadow-5`).'),
 			sectionBlock('Surface Borders', [
 				el('div', { attrs: { 'data-demo': 'border-grid' } }, borderBoxes),
-			], 'Two-tier borders (`--g-color-border-surface` and `--g-color-border-elevated`) using '
+			], 'Two-tier borders (`--br-config-color-border-surface` and `--br-config-color-border-elevated`) using '
 				+ 'black-alpha strokes in dark mode with `background-clip: padding-box`.'),
 			sectionBlock('Surface Layer', [
 				surfaceLayerPreview,
-			], 'Translucent `rgba(var(--g-color-surface-layer))` (`Colors.SurfaceLayer`) fill '
+			], 'Translucent `rgba(var(--br-config-color-surface-layer))` (`Colors.SurfaceLayer`) fill '
 				+ 'allowing nested elevated cards to stack with distinct visual luminance.'),
 			sectionBlock('Motion & Spring Curves', [
 				el('div', {}, [
@@ -427,7 +427,7 @@ export const themingPage: DemoPage = {
 					}, [new BrIcon(Animation), 'Toggle Motion Preview']),
 				]),
 				el('div', { attrs: { 'data-demo': 'motion-list' } }, motionRows),
-			], 'Spring cubic-bezier curves driven by `--g-duration-transition`.'),
+			], 'Spring cubic-bezier curves driven by `--br-config-duration-transition`.'),
 		])
 	},
 }

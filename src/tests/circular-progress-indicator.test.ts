@@ -187,6 +187,6 @@ describe("BrCircularProgressIndicator", () => {
 
 		expect(css).toContain("br-circular-progress-rotate 2s linear infinite")
 		expect(css).toContain("br-circular-progress-dash 1.5s ease-in-out infinite")
-		expect(css).not.toContain("var(--g-transition-spring)")
+		expect(css).not.toContain("var(--br-config-transition-spring)")
 	})
 })

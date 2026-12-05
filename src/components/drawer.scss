@@ -3,10 +3,10 @@
 	--br-drawer-size: 18rem;
 
 	background-clip: padding-box;
-	background-color: rgb(var(--g-color-surface));
-	border: 0 solid rgba(var(--g-color-border-surface));
-	box-shadow: var(--g-shadow-4);
-	color: rgb(var(--g-color-on-surface));
+	background-color: rgb(var(--br-config-color-surface));
+	border: 0 solid rgba(var(--br-config-color-border-surface));
+	box-shadow: var(--br-config-shadow-4);
+	color: rgb(var(--br-config-color-on-surface));
 	flex-direction: column;
 	inset: auto;
 	margin: 0;
@@ -18,16 +18,16 @@
 	position: fixed;
 	transform: var(--br-drawer-offset);
 	transition-behavior: allow-discrete;
-	transition-duration: var(--g-duration-transition);
+	transition-duration: var(--br-config-duration-transition);
 	transition-property: display, opacity, overlay, transform;
-	transition-timing-function: var(--g-transition-spring);
+	transition-timing-function: var(--br-config-transition-spring);
 
 	&::backdrop {
 		background-color: rgba(0, 0, 0, 0);
 		transition-behavior: allow-discrete;
-		transition-duration: var(--g-duration-transition);
+		transition-duration: var(--br-config-duration-transition);
 		transition-property: background-color, display, overlay;
-		transition-timing-function: var(--g-transition-spring);
+		transition-timing-function: var(--br-config-transition-spring);
 	}
 
 	&:not([br\:side]),
@@ -98,10 +98,10 @@
 
 	& > header {
 		align-items: center;
-		border-bottom: 1px solid rgba(var(--g-color-on-surface), 0.12);
+		border-bottom: 1px solid rgba(var(--br-config-color-on-surface), 0.12);
 		display: flex;
 		flex-shrink: 0;
-		font-size: var(--g-font-size-xm);
+		font-size: var(--br-config-font-size-xm);
 		font-weight: 600;
 		gap: 0.5rem;
 		justify-content: space-between;
@@ -120,7 +120,7 @@
 
 	& > footer {
 		align-items: center;
-		border-top: 1px solid rgba(var(--g-color-on-surface), 0.12);
+		border-top: 1px solid rgba(var(--br-config-color-on-surface), 0.12);
 		display: flex;
 		flex-shrink: 0;
 		flex-wrap: wrap;

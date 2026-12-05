@@ -10,12 +10,12 @@ import { BrElement } from '../../components/element'
 type _HeadingLevel = (typeof BrHeading.Level)[keyof typeof BrHeading.Level]
 
 const LEVELS: { label: string, level: _HeadingLevel, token: string }[] = [
-	{ label: 'H1', level: BrHeading.Level.H1, token: '--g-font-size-xxl' },
-	{ label: 'H2', level: BrHeading.Level.H2, token: '--g-font-size-xl' },
-	{ label: 'H3', level: BrHeading.Level.H3, token: '--g-font-size-l' },
-	{ label: 'H4', level: BrHeading.Level.H4, token: '--g-font-size-xxm' },
-	{ label: 'H5', level: BrHeading.Level.H5, token: '--g-font-size-xm' },
-	{ label: 'H6', level: BrHeading.Level.H6, token: '--g-font-size-m' },
+	{ label: 'H1', level: BrHeading.Level.H1, token: '--br-config-font-size-xxl' },
+	{ label: 'H2', level: BrHeading.Level.H2, token: '--br-config-font-size-xl' },
+	{ label: 'H3', level: BrHeading.Level.H3, token: '--br-config-font-size-l' },
+	{ label: 'H4', level: BrHeading.Level.H4, token: '--br-config-font-size-xxm' },
+	{ label: 'H5', level: BrHeading.Level.H5, token: '--br-config-font-size-xm' },
+	{ label: 'H6', level: BrHeading.Level.H6, token: '--br-config-font-size-m' },
 ]
 
 /** Demo page definition for `BrHeading`. */
@@ -27,7 +27,7 @@ export const headingPage: DemoPage = {
 	icon: Title,
 	keywords: ['heading', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'typography', 'title'],
 	description: 'Semantic <h1>–<h6> heading component with reactive children and '
-		+ 'typography scale presets mapped from --g-font-size-xxl down to --g-font-size-m.',
+		+ 'typography scale presets mapped from --br-config-font-size-xxl down to --br-config-font-size-m.',
 	api: {
 		importFrom: './components/heading',
 		exports: ['BrHeading', 'type BrHeadingOptions'],
@@ -65,12 +65,12 @@ export const headingPage: DemoPage = {
 			table: {
 				headers: ['Level Constant', 'Element', 'Font Size Token'],
 				rows: [
-					['BrHeading.Level.H1 (1)', '<h1>', '--g-font-size-xxl (2.25rem)'],
-					['BrHeading.Level.H2 (2)', '<h2>', '--g-font-size-xl (2rem)'],
-					['BrHeading.Level.H3 (3)', '<h3>', '--g-font-size-l (1.75rem)'],
-					['BrHeading.Level.H4 (4)', '<h4>', '--g-font-size-xxm (1.5rem)'],
-					['BrHeading.Level.H5 (5)', '<h5>', '--g-font-size-xm (1.25rem)'],
-					['BrHeading.Level.H6 (6)', '<h6>', '--g-font-size-m (1.125rem)'],
+					['BrHeading.Level.H1 (1)', '<h1>', '--br-config-font-size-xxl (2.25rem)'],
+					['BrHeading.Level.H2 (2)', '<h2>', '--br-config-font-size-xl (2rem)'],
+					['BrHeading.Level.H3 (3)', '<h3>', '--br-config-font-size-l (1.75rem)'],
+					['BrHeading.Level.H4 (4)', '<h4>', '--br-config-font-size-xxm (1.5rem)'],
+					['BrHeading.Level.H5 (5)', '<h5>', '--br-config-font-size-xm (1.25rem)'],
+					['BrHeading.Level.H6 (6)', '<h6>', '--br-config-font-size-m (1.125rem)'],
 				],
 			},
 		},

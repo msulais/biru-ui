@@ -410,7 +410,7 @@ describe("BrVideo", () => {
 		expect(settingsBtn.getAttribute("aria-expanded")).toBe("true")
 		expect(settingsPath.getAttribute("d")).toBe(SettingsFilled)
 		// Settings BrMenu follows page theme rather than forced dark HUD surface
-		expect(menu.style.getPropertyValue("--g-color-surface")).toBe("")
+		expect(menu.style.getPropertyValue("--br-config-color-surface")).toBe("")
 		// Nested submenu popovers stay out of DOM until opened
 		expect(findAll(menu, el => el.classList.contains("br:menu")).length).toBe(1)
 
