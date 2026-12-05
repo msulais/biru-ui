@@ -13,7 +13,7 @@ Biru UI (`@biru/biru-ui`) is a lightweight, zero-VDOM reactive UI library built 
 - **Zero-wrapper control flow & routing**: `BrFragment`, `BrIf`, `BrFor`, `Router`, `BrView`, `BrViews`, and `createMediaQuery` reconcile DOM ranges between `Comment` markers without wrapper elements that break CSS selectors.
 - **Scoped defaults (`<Component>.Default`)**: Stylable components expose comment-anchored `.Default` providers (`BrButton.Default`, `BrInput.Default`, `BrHeading.Default`, etc.) that cascade static or reactive default options down a subtree.
 - **Native web platform primitives**: Built directly on the Popover API (`BrPopover`), modal `<dialog>` (`BrDialog`, `BrDrawer`), `field-sizing: content` (`BrMultiLineInput`), History API (`Router`), and standard `aria-*` states.
-- **Scoped, zero-config styling & theming**: Compiled component styles and `.br:config` design tokens are automatically injected into `document.head` in `base` → `component` order before your own stylesheets—no SCSS or CSS loader setup required, and safe alongside other frameworks in multi-island setups like AstroJS.
+- **Scoped, zero-config styling & theming**: Compiled component styles and `.br:config` design tokens are automatically injected into `document.head` in `base` → `component` order before your own stylesheets—no SCSS or CSS loader setup required, and safe alongside other frameworks in multi-island setups.
 - **Zero runtime dependencies**: Pure TypeScript and standard browser APIs.
 
 ## Installation
@@ -32,7 +32,7 @@ yarn add jsr:@biru/biru-ui
 
 ## Quick Start
 
-1. Wrap your Biru UI subtree (or Astro island) in `BrConfig` and mount it into the DOM:
+1. Always wrap everything in `BrConfig` as the root container and mount it into the DOM so built-in components receive scoped design tokens, base resets, theming, and Top Layer overlay mounting—unless you are building your own design using only `BrComponent` and `BrElement`:
 
 ```ts
 import { BrButton, BrConfig, State } from '@biru/biru-ui'

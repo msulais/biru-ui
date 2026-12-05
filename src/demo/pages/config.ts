@@ -116,6 +116,9 @@ export const configPage: DemoPage = {
 		{
 			title: 'Multi-Framework & Astro Island Isolation',
 			paragraphs: [
+				'Always wrap everything in `BrConfig` as the root when using Biru UI\'s built-in '
+					+ 'components, unless you are implementing your own design with only '
+					+ '`BrComponent` and `BrElement`.',
 				'All design tokens (`--br-config-*`) and scoped element resets live inside `.br:config` '
 					+ 'rather than `:root` or global `*` selectors. Importing Biru UI in an Astro '
 					+ 'page alongside React, Vue, Svelte, or Tailwind will not alter host styles.',

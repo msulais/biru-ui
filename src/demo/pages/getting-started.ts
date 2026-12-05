@@ -40,8 +40,9 @@ export const gettingStartedPage: DemoPage = {
 	example: [
 		{
 			title: 'Quick Start · src/main.ts',
-			description: 'Wrap your styled UI subtree in `BrConfig` to provide scoped tokens '
-				+ 'and base resets without touching `:root` or sibling frameworks.',
+			description: 'Always wrap everything in `BrConfig` as the root to provide scoped tokens '
+				+ 'and base resets without touching `:root` or sibling frameworks—unless you are '
+				+ 'building your own design with only `BrComponent` and `BrElement`.',
 			code: [
 				"import { State } from './utils/state'",
 				"import { BrButton } from './components/button'",

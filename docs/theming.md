@@ -6,7 +6,7 @@ Scoped `.br:config` design tokens and base resets imported by `BrConfig` (`src/c
 
 All `--br-config-*` CSS custom properties and base resets are scoped strictly to `.br:config` (zero `:root` rules and zero global element resets), so Biru UI islands can be embedded in multi-framework pages such as AstroJS without affecting sibling frameworks or host styles.
 
-- Wrap styled Biru UI subtrees in `new BrConfig({ ... }, [...])` (which renders `<div class="br:config">`).
+- Always wrap everything in `new BrConfig({ ... }, [...])` as the root (rendering `<div class="br:config">`) when using Biru UI's built-in components, unless you are implementing your own design using only `BrComponent` and `BrElement`.
 - Multiple `BrConfig` islands can coexist independently on one page, and `BrConfig` scopes can be nested (for example, a dark preview section inside a light app).
 - Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrColorPicker`, `BrDatePicker`, `BrTimePicker`, `BrDialog`, `BrDrawer`, and `BrImage` previews) automatically resolve and mount inside their enclosing/active `BrConfig` container (unless overridden via `options.container`) so scoped themes, motion settings, and token overrides inherit seamlessly.
 

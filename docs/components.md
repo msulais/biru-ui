@@ -118,6 +118,8 @@ new BrConfig(
 
 Extends `BrElement<'div'>` to render `<div class="br:config">`, scoping all Biru UI design tokens (`--br-config-*`), base element resets, color scheme (`br:theme`), motion preferences (`br:animation`), and canvas background (`br:background`) to its subtree without polluting `:root` or sibling frameworks. Multiple `BrConfig` islands can coexist on one page or nest inside each other, and Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, `BrImage` previews) automatically mount inside their enclosing/active `BrConfig` container.
 
+> **Important:** Always wrap everything in `BrConfig` as the root when using Biru UI's styled components. `BrConfig` is only optional if you are building your own design from scratch using only `BrComponent` and `BrElement`.
+
 ### `BrConfigOptions`
 
 Extends `BrElementOptions<'div'>` with:
