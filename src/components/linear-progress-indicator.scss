@@ -73,14 +73,14 @@
 	}
 }
 
-:root[br\:animation="off"] .br\:linear-progress-indicator[br\:indeterminate] > span:last-child {
+.br\:config[br\:animation="off"] .br\:linear-progress-indicator[br\:indeterminate] > span:last-child {
 	animation: none;
 	scale: 0.5 1;
 	translate: 0 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:root[br\:animation="system"]
+	.br\:config[br\:animation="system"]
 	.br\:linear-progress-indicator[br\:indeterminate]
 	> span:last-child {
 		animation: none;

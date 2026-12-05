@@ -6,7 +6,13 @@ import { isValidEnumValue } from "../utils/enums.ts"
 import { BrComponent } from "./component.ts"
 import { createDefaultScope } from "./default.ts"
 import { BrElement } from "./element.ts"
-import { afterAnimations, manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils.ts"
+import {
+	afterAnimations,
+	manageChildren,
+	renderChildren,
+	resolveConfigContainer,
+	type OptionalComponentChildren,
+} from "./_utils.ts"
 import './dialog.css.ts'
 
 type _Role = (typeof BrDialog.Role)[keyof typeof BrDialog.Role]
@@ -368,9 +374,10 @@ export class BrDialog extends BrElement<'dialog'> {
 	}
 
 	/**
-	 * Mounts an unconnected `dialog` to `options.container` (or `document.body`),
-	 * opens it via `showModal()`, waits for any closing transitions, unmounts it via
-	 * `.remove()`, and resolves with `dialog.returnValue`. Pre-mounted dialogs stay in DOM.
+	 * Mounts an unconnected `dialog` to `options.container` (or the active
+	 * `BrConfig`, falling back to `document.body`), opens it via `showModal()`,
+	 * waits for any closing transitions, unmounts it via `.remove()`, and
+	 * resolves with `dialog.returnValue`. Pre-mounted dialogs stay in DOM.
 	 */
 	static open(dialog: BrDialog, options?: BrDialogOpenOptions): Promise<string> {
 		const el = dialog.element()
@@ -379,9 +386,11 @@ export class BrDialog extends BrElement<'dialog'> {
 		}
 
 		if (!el.isConnected) {
-			const container = options?.container ?? document.body
-			container.append(el)
-			dialog.#autoMounted = true
+			const container = resolveConfigContainer(options?.container)
+			if (container) {
+				container.append(el)
+				dialog.#autoMounted = true
+			}
 		}
 
 		const token = ++dialog.#openToken

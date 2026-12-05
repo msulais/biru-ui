@@ -8,16 +8,13 @@ const ROOT_DIR = path.resolve(__dirname, '..')
 
 const STYLE_GROUPS = [
 	{
-		dir: 'src/styles',
-		layer: 'base',
-		idPrefix: 'br:styles',
-	},
-	{
 		dir: 'src/components',
 		layer: 'component',
 		idPrefix: 'br:components',
 	},
 ]
+
+const BASE_COMPONENT_STYLES = new Set(['config'])
 
 function _toPosix(relPath) {
 	return relPath.split(path.sep).join('/')
@@ -38,7 +35,7 @@ function _renderStyleModule(posixRelScss, id, layer, compiledCss) {
 }
 
 /**
- * Compiles non-partial SCSS sources in `src/styles/` and `src/components/` into
+ * Compiles non-partial SCSS sources in `src/components/` into
  * sibling `*.css.ts` modules that auto-inject CSS via `injectStyle`.
  */
 export function buildStyles({ check = false } = {}) {
@@ -72,9 +69,10 @@ export function buildStyles({ check = false } = {}) {
 			const posixRelScss = _toPosix(path.relative(ROOT_DIR, scssPath))
 			const posixRelTs = _toPosix(path.relative(ROOT_DIR, tsPath))
 			const id = `${group.idPrefix}:${baseName}`
+			const layer = BASE_COMPONENT_STYLES.has(baseName) ? 'base' : group.layer
 
 			const compiled = sass.compile(scssPath, { style: 'compressed' })
-			const nextContent = _renderStyleModule(posixRelScss, id, group.layer, compiled.css)
+			const nextContent = _renderStyleModule(posixRelScss, id, layer, compiled.css)
 
 			if (!fs.existsSync(tsPath)) {
 				if (check) {

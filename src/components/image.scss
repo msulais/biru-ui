@@ -348,12 +348,12 @@
 	}
 }
 
-:root[br\:animation="off"] .br\:image > [br\:frame] > [br\:layer="placeholder"] > [br\:skeleton]::after {
+.br\:config[br\:animation="off"] .br\:image > [br\:frame] > [br\:layer="placeholder"] > [br\:skeleton]::after {
 	animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:root[br\:animation="system"]
+	.br\:config[br\:animation="system"]
 	.br\:image
 	> [br\:frame]
 	> [br\:layer="placeholder"]

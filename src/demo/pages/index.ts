@@ -8,6 +8,7 @@ import { colorPickerPage } from './color-picker'
 import { colorPickerViewPage } from './color-picker-view'
 import { comboboxPage } from './combobox'
 import { componentPage } from './component'
+import { configPage } from './config'
 import { dateInputPage } from './date-input'
 import { datePickerPage } from './date-picker'
 import { datePickerViewPage } from './date-picker-view'
@@ -70,6 +71,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		componentPage,
 		elementPage,
 		defaultPage,
+		configPage,
 		themingPage,
 		cardPage,
 		toolbarPage,

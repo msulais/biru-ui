@@ -6,7 +6,13 @@ import { isValidEnumValue } from "../utils/enums.ts"
 import { BrComponent } from "./component.ts"
 import { createDefaultScope } from "./default.ts"
 import { BrElement } from "./element.ts"
-import { afterAnimations, manageChildren, renderChildren, type OptionalComponentChildren } from "./_utils.ts"
+import {
+	afterAnimations,
+	manageChildren,
+	renderChildren,
+	resolveConfigContainer,
+	type OptionalComponentChildren,
+} from "./_utils.ts"
 import './drawer.css.ts'
 
 type _Role = (typeof BrDrawer.Role)[keyof typeof BrDrawer.Role]
@@ -447,9 +453,10 @@ export class BrDrawer extends BrElement<'dialog'> {
 	}
 
 	/**
-	 * Mounts an unconnected `drawer` to `options.container` (or `document.body`),
-	 * opens it via `showModal()`, waits for any closing transitions, unmounts it via
-	 * `.remove()`, and resolves with `drawer.returnValue`. Pre-mounted drawers stay in DOM.
+	 * Mounts an unconnected `drawer` to `options.container` (or the active
+	 * `BrConfig`, falling back to `document.body`), opens it via `showModal()`,
+	 * waits for any closing transitions, unmounts it via `.remove()`, and
+	 * resolves with `drawer.returnValue`. Pre-mounted drawers stay in DOM.
 	 */
 	static open(drawer: BrDrawer, options?: BrDrawerOpenOptions): Promise<string> {
 		const el = drawer.element()
@@ -458,9 +465,11 @@ export class BrDrawer extends BrElement<'dialog'> {
 		}
 
 		if (!el.isConnected) {
-			const container = options?.container ?? document.body
-			container.append(el)
-			drawer.#autoMounted = true
+			const container = resolveConfigContainer(options?.container)
+			if (container) {
+				container.append(el)
+				drawer.#autoMounted = true
+			}
 		}
 
 		const token = ++drawer.#openToken

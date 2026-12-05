@@ -352,3 +352,84 @@ export function shallowEqualRecord(
 
 	return true
 }
+
+const _configHosts = new Set<HTMLElement>()
+
+/** Registers a mounted `BrConfig` host element for fallback overlay resolution. */
+export function registerConfigHost(el: HTMLElement): void {
+	_configHosts.add(el)
+}
+
+/** Unregisters a `BrConfig` host element upon teardown. */
+export function unregisterConfigHost(el: HTMLElement): void {
+	_configHosts.delete(el)
+}
+
+/** Walks up `parentNode` from `node` to find the nearest `.br:config` container. */
+export function findConfigContainer(node?: Node | EventTarget | null): HTMLElement | undefined {
+	let curr: unknown = node
+	while (curr && typeof curr === 'object') {
+		const el = curr as {
+			classList?: { contains?: (token: string) => boolean }
+			parentNode?: Node | null
+		}
+		if (typeof el.classList?.contains === 'function' && el.classList.contains('br:config')) {
+			return curr as HTMLElement
+		}
+
+		curr = el.parentNode ?? null
+	}
+
+	return undefined
+}
+
+/**
+ * Resolves the mount container for imperative Top Layer overlays in priority order:
+ * explicit `container` -> nearest `.br:config` of `hint` -> nearest `.br:config` of
+ * `document.activeElement` -> sole connected root `BrConfig` host -> `document.body`.
+ */
+export function resolveConfigContainer(
+	explicitContainer?: ParentNode,
+	hint?: Node | EventTarget | null
+): ParentNode | undefined {
+	if (explicitContainer) {
+		return explicitContainer
+	}
+
+	const fromHint = findConfigContainer(hint)
+	if (fromHint) {
+		return fromHint
+	}
+
+	if (typeof document !== 'undefined') {
+		const active = (document as Document & { activeElement?: Element | null }).activeElement
+		const fromActive = findConfigContainer(active)
+		if (fromActive) {
+			return fromActive
+		}
+	}
+
+	let soleRootHost: HTMLElement | undefined
+	let rootCount = 0
+	for (const host of _configHosts) {
+		if (!host.isConnected) {
+			continue
+		}
+
+		if (findConfigContainer(host.parentNode)) {
+			continue
+		}
+
+		soleRootHost = host
+		rootCount += 1
+		if (rootCount > 1) {
+			break
+		}
+	}
+
+	if (rootCount === 1 && soleRootHost) {
+		return soleRootHost
+	}
+
+	return typeof document !== 'undefined' ? document.body : undefined
+}

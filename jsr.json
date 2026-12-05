@@ -11,7 +11,6 @@
 			"src/components/**/*.ts",
 			"src/enums/**/*.ts",
 			"src/router/**/*.ts",
-			"src/styles/**/*.css.ts",
 			"src/utils/**/*.ts"
 		]
 	}

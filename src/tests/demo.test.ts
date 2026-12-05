@@ -35,8 +35,6 @@ function findFirst(
 describe("Biru UI Demo", () => {
 	beforeEach(() => {
 		document.body.replaceChildren()
-		document.documentElement.setAttribute("br:theme", "system")
-		document.documentElement.setAttribute("br:animation", "system")
 		;(document as unknown as { title?: string }).title = ""
 	})
 
@@ -45,7 +43,7 @@ describe("Biru UI Demo", () => {
 		const pages = createDemoPages(router)
 		const ids = new Set<string>()
 
-		expect(pages.length).toBe(43)
+		expect(pages.length).toBe(44)
 		expect(DEMO_CATEGORIES.length).toBe(11)
 
 		for (const page of pages) {
@@ -147,7 +145,7 @@ describe("Biru UI Demo", () => {
 		)
 		expect(activeNav?.textContent).toBe("Overview")
 		expect(activeNav?.getAttribute("href")).toBe("/")
-		expect(activeNav?.getAttribute("br:variant")).toBe("tonal")
+		expect(activeNav?.getAttribute("br:variant")).toBe("tonal colored")
 
 		// Click Button link in left sidebar
 		const buttonNav = findFirst(
@@ -162,7 +160,7 @@ describe("Biru UI Demo", () => {
 		const nextHeading = findFirst(main!, el => el.tagName === "H1")
 		expect(nextHeading?.textContent).toBe("Button")
 		expect(buttonNav!.getAttribute("aria-current")).toBe("page")
-		expect(buttonNav!.getAttribute("br:variant")).toBe("tonal")
+		expect(buttonNav!.getAttribute("br:variant")).toBe("tonal colored")
 		expect(activeNav!.getAttribute("aria-current")).toBeNull()
 		expect(activeNav!.getAttribute("br:variant")).toBeNull()
 
@@ -254,7 +252,7 @@ describe("Biru UI Demo", () => {
 			el => el.tagName === "A" && el.getAttribute("aria-current") === "page"
 		)
 		expect(activeDrawerNav?.textContent).toBe("Slider")
-		expect(activeDrawerNav?.getAttribute("br:variant")).toBe("tonal")
+		expect(activeDrawerNav?.getAttribute("br:variant")).toBe("tonal colored")
 
 		app.remove()
 	})
@@ -305,7 +303,7 @@ describe("Biru UI Demo", () => {
 		router.destroy()
 	})
 
-	it("updates root br:theme and br:animation attributes from sidebar controls", () => {
+	it("updates root BrConfig br:theme and br:animation attributes from sidebar controls", () => {
 		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
@@ -322,14 +320,15 @@ describe("Biru UI Demo", () => {
 
 		expect(darkBtn).toBeDefined()
 		expect(lightBtn).toBeDefined()
+		expect(shell.classList.contains("br:config")).toBe(true)
 
 		darkBtn!.dispatchEvent({ type: "click" })
-		expect(document.documentElement.getAttribute("br:theme")).toBe("dark")
+		expect(shell.getAttribute("br:theme")).toBe("dark")
 		expect(darkBtn!.getAttribute("aria-pressed")).toBe("true")
 		expect(lightBtn!.getAttribute("aria-pressed")).toBe("false")
 
 		lightBtn!.dispatchEvent({ type: "click" })
-		expect(document.documentElement.getAttribute("br:theme")).toBe("light")
+		expect(shell.getAttribute("br:theme")).toBe("light")
 		expect(lightBtn!.getAttribute("aria-pressed")).toBe("true")
 
 		const animSwitch = findFirst(
@@ -337,11 +336,11 @@ describe("Biru UI Demo", () => {
 			el => el.tagName === "INPUT" && el.getAttribute("role") === "switch"
 		)
 		expect(animSwitch).toBeDefined()
-		expect(document.documentElement.getAttribute("br:animation")).toBe("system")
+		expect(shell.getAttribute("br:animation")).toBe("system")
 
 		animSwitch!.checked = false
 		animSwitch!.dispatchEvent({ type: "change" })
-		expect(document.documentElement.getAttribute("br:animation")).toBe("off")
+		expect(shell.getAttribute("br:animation")).toBe("off")
 
 		app.remove()
 	})
@@ -578,7 +577,7 @@ describe("Biru UI Demo", () => {
 		)!
 		clearEmptyBtn.dispatchEvent({ type: "click" })
 		expect(searchInput.value).toBe("")
-		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(43)
+		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(44)
 
 		app.remove()
 	})
@@ -611,14 +610,14 @@ describe("Biru UI Demo", () => {
 		const tocButtons = findAll(toc!, el => el.tagName === "BUTTON")
 		expect(tocButtons.length).toBeGreaterThanOrEqual(5)
 		expect(tocButtons[0]!.getAttribute("aria-current")).toBe("location")
-		expect(tocButtons[0]!.getAttribute("br:variant")).toBe("tonal")
+		expect(tocButtons[0]!.getAttribute("br:variant")).toBe("tonal colored")
 
 		const methodsTocBtn = tocButtons.find(b => b.textContent === "Methods & Getters")!
 		expect(methodsTocBtn).toBeDefined()
 		expect(methodsTocBtn.getAttribute("br:variant")).toBeNull()
 		methodsTocBtn.dispatchEvent({ type: "click" })
 		expect(methodsTocBtn.getAttribute("aria-current")).toBe("location")
-		expect(methodsTocBtn.getAttribute("br:variant")).toBe("tonal")
+		expect(methodsTocBtn.getAttribute("br:variant")).toBe("tonal colored")
 		expect(tocButtons[0]!.getAttribute("aria-current")).toBeNull()
 		expect(tocButtons[0]!.getAttribute("br:variant")).toBeNull()
 		expect(router.pathname.value).toBe("/combobox")
@@ -689,15 +688,14 @@ describe("Biru UI Demo", () => {
 			await Promise.resolve()
 			expect(writeText).toHaveBeenCalledWith("import { BrSwitch } from './components/switch'")
 
-			// Stylesheet-only entry (getting-started) keeps .scss filename and omits Types/Class
+			// Getting Started references BrConfig + config.scss
 			router.navigate("/getting-started")
 			const gsCard = findFirst(main, el => el.getAttribute("data-demo") === "api-card")!
 			const gsHeader = findFirst(gsCard, el => el.getAttribute("data-demo") === "api-header")!
-			expect(gsHeader.textContent).toContain("variables.scss")
-			expect(gsHeader.textContent).not.toContain("variables.scss.ts")
+			expect(gsHeader.textContent).toContain("config.ts")
 
 			const gsImport = findFirst(gsCard, el => el.getAttribute("data-demo") === "api-import")!
-			expect(gsImport.textContent).toBe("import './styles/variables.scss'")
+			expect(gsImport.textContent).toBe("import { BrConfig } from './components/config'")
 			expect(findFirst(gsCard, el => el.getAttribute("data-demo") === "api-chips")).toBeUndefined()
 
 			const gsMetaItems = findAll(gsCard, el => el.getAttribute("data-demo") === "api-meta-item")

@@ -32,7 +32,19 @@ export type HslColor = {
 	a: number
 }
 
+/** Auto-generated light/dark accent colors and legible foreground ink colors. */
+export type AccentPalette = {
+	light  : RgbColor
+	onLight: RgbColor
+	dark   : RgbColor
+	onDark : RgbColor
+}
+
 function _clamp(n: number, min: number, max: number): number {
+	if (!Number.isFinite(n)) {
+		return min
+	}
+
 	return Math.min(max, Math.max(min, n))
 }
 
@@ -487,4 +499,159 @@ export function isLightColor(rgb: RgbColor): boolean {
 	const b = (rgb.b * alpha + 255 * (1 - alpha)) / 255
 	const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
 	return luminance > 0.55
+}
+
+function _linearizeChannel(channel: number): number {
+	const c = _clamp(channel, 0, 255) / 255
+	return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+}
+
+/** Returns WCAG relative luminance (`0..1`) for an `RgbColor` (`0..255` channels). */
+export function colorLuminance(rgb: RgbColor): number {
+	const r = _linearizeChannel(rgb.r)
+	const g = _linearizeChannel(rgb.g)
+	const b = _linearizeChannel(rgb.b)
+	return r * 0.2126 + g * 0.7152 + b * 0.0722
+}
+
+/** Returns the WCAG 2.x contrast ratio (`1..21`) between two `RgbColor` values. */
+export function colorContrastRatio(rgb1: RgbColor, rgb2: RgbColor): number {
+	const l1 = colorLuminance(rgb1)
+	const l2 = colorLuminance(rgb2)
+	return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+}
+
+function _luminanceToLStar(luminance: number): number {
+	if (luminance <= 216 / 24389) {
+		return luminance * (24389 / 27)
+	}
+
+	return Math.pow(luminance, 1 / 3) * 116 - 16
+}
+
+/** Returns perceptual lightness contrast difference (`0..100`) between two `RgbColor` values. */
+export function colorContrastPercentage(rgb1: RgbColor, rgb2: RgbColor): number {
+	const l1 = _luminanceToLStar(colorLuminance(rgb1))
+	const l2 = _luminanceToLStar(colorLuminance(rgb2))
+	return Math.max(l1, l2) - Math.min(l1, l2)
+}
+
+function _normalizeOpaqueRgb(rgb: RgbColor): RgbColor {
+	return {
+		r: Math.round(_clamp(rgb.r, 0, 255)),
+		g: Math.round(_clamp(rgb.g, 0, 255)),
+		b: Math.round(_clamp(rgb.b, 0, 255)),
+		a: 1,
+	}
+}
+
+/**
+ * Adjusts `seed` saturation and lightness (preserving hue) to find the nearest
+ * color in HSL space meeting `minContrast` against `background`.
+ */
+export function generateColorAccent(
+	seed: RgbColor,
+	background: RgbColor,
+	minContrast = 10
+): RgbColor {
+	const normalizedSeed = _normalizeOpaqueRgb(seed)
+	const normalizedBg = _normalizeOpaqueRgb(background)
+	const targetContrast = Number.isFinite(minContrast) ? Math.max(1, minContrast) : 10
+
+	if (colorContrastRatio(normalizedSeed, normalizedBg) >= targetContrast) {
+		return normalizedSeed
+	}
+
+	const hslSeed = rgbToHsl(normalizedSeed)
+	const h = hslSeed.h
+	const sNorm = hslSeed.s / 100
+	const lNorm = hslSeed.l / 100
+	const bgLum = colorLuminance(normalizedBg)
+	const maxDarkLum = (bgLum + 0.05) / targetContrast - 0.05
+	const minLightLum = targetContrast * (bgLum + 0.05) - 0.05
+
+	let best: RgbColor | undefined
+	let bestDist = Number.POSITIVE_INFINITY
+	const sSteps = hslSeed.s === 0 ? 0 : 200
+
+	for (let i = 0; i <= sSteps; i++) {
+		const s = sSteps === 0 ? 0 : i / sSteps
+
+		if (maxDarkLum >= 0) {
+			let lo = 0
+			let hi = 1
+			for (let iter = 0; iter < 14; iter++) {
+				const mid = (lo + hi) / 2
+				const rgb = hslToRgb({ h, s: s * 100, l: mid * 100, a: 1 })
+				if (colorLuminance(rgb) <= maxDarkLum) {
+					lo = mid
+				}
+				else {
+					hi = mid
+				}
+			}
+
+			const candL = Math.min(lNorm, lo)
+			const candRgb = hslToRgb({ h, s: s * 100, l: candL * 100, a: 1 })
+			if (colorContrastRatio(candRgb, normalizedBg) >= targetContrast) {
+				const dist = (s - sNorm) ** 2 + (candL - lNorm) ** 2
+				if (dist < bestDist) {
+					bestDist = dist
+					best = candRgb
+				}
+			}
+		}
+
+		if (minLightLum <= 1) {
+			let lo = 0
+			let hi = 1
+			for (let iter = 0; iter < 14; iter++) {
+				const mid = (lo + hi) / 2
+				const rgb = hslToRgb({ h, s: s * 100, l: mid * 100, a: 1 })
+				if (colorLuminance(rgb) >= minLightLum) {
+					hi = mid
+				}
+				else {
+					lo = mid
+				}
+			}
+
+			const candL = Math.max(lNorm, hi)
+			const candRgb = hslToRgb({ h, s: s * 100, l: candL * 100, a: 1 })
+			if (colorContrastRatio(candRgb, normalizedBg) >= targetContrast) {
+				const dist = (s - sNorm) ** 2 + (candL - lNorm) ** 2
+				if (dist < bestDist) {
+					bestDist = dist
+					best = candRgb
+				}
+			}
+		}
+	}
+
+	return best ?? normalizedSeed
+}
+
+const _WHITE: RgbColor = { r: 255, g: 255, b: 255, a: 1 }
+const _BLACK: RgbColor = { r: 0, g: 0, b: 0, a: 1 }
+
+/**
+ * Generates adaptive light and dark accent tokens plus contrasting foreground ink
+ * colors (`onLight`, `onDark`) from a single `seed` color.
+ */
+export function generateAccentPalette(seed: RgbColor, minContrast = 10): AccentPalette {
+	const light = generateColorAccent(seed, _WHITE, minContrast)
+	const dark = generateColorAccent(seed, _BLACK, minContrast)
+	const onLight = colorContrastRatio(light, _WHITE) >= colorContrastRatio(light, _BLACK)
+		? { ..._WHITE }
+		: { ..._BLACK }
+	const onDark = colorContrastRatio(dark, _WHITE) >= colorContrastRatio(dark, _BLACK)
+		? { ..._WHITE }
+		: { ..._BLACK }
+
+	return {
+		light,
+		onLight,
+		dark,
+		onDark,
+	}
 }

@@ -5,7 +5,7 @@ import { BrButton } from "../components/button"
 import { BrCard, type BrCardVariant } from "../components/card"
 import { BrElement } from "../components/element"
 import { css as cardCss } from "../components/card.css"
-import { css as variablesCss } from "../styles/variables.css"
+import { css as configCss } from "../components/config.css"
 import { State } from "../utils/state"
 
 describe("BrCard", () => {
@@ -248,15 +248,15 @@ describe("BrCard", () => {
 	})
 
 	it("uses theme-adaptive translucent --g-color-surface-layer fills for elevated cards", () => {
-		expect(variablesCss).toContain("--g-color-surface-layer-light: 255, 255, 255, 0.86")
-		expect(variablesCss).toContain("--g-color-surface-layer-dark: 255, 255, 255, 0.06")
-		expect(variablesCss).toContain("--g-color-surface-layer: var(--g-color-surface-layer-light)")
-		expect(variablesCss).toContain(
-			":root[br\\:theme=dark]{",
+		expect(configCss).toContain("--g-color-surface-layer-light: 255, 255, 255, 0.86")
+		expect(configCss).toContain("--g-color-surface-layer-dark: 255, 255, 255, 0.06")
+		expect(configCss).toContain("--g-color-surface-layer: var(--g-color-surface-layer-light)")
+		expect(configCss).toContain(
+			".br\\:config[br\\:theme=dark]{",
 		)
-		expect(variablesCss).toContain("--g-color-surface-layer: var(--g-color-surface-layer-dark)")
-		expect(variablesCss).toContain("--g-color-border-surface-light: 15, 23, 42, 0.1")
-		expect(variablesCss).toContain("--g-color-border-surface-dark: 0, 0, 0, 0.28")
+		expect(configCss).toContain("--g-color-surface-layer: var(--g-color-surface-layer-dark)")
+		expect(configCss).toContain("--g-color-border-surface-light: 15, 23, 42, 0.1")
+		expect(configCss).toContain("--g-color-border-surface-dark: 0, 0, 0, 0.28")
 
 		expect(cardCss).toContain("background-color:rgba(var(--g-color-surface-layer))")
 		expect(cardCss).toContain("border:1px solid rgba(var(--g-color-border-surface))")

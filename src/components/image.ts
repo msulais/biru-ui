@@ -20,7 +20,12 @@ import { createDefaultScope } from "./default.ts"
 import { BrElement } from "./element.ts"
 import { BrIcon } from "./icon.ts"
 import { BrTooltip, type BrTooltipContent } from "./tooltip.ts"
-import { afterAnimations, manageChildren, renderChildren } from "./_utils.ts"
+import {
+	afterAnimations,
+	manageChildren,
+	renderChildren,
+	resolveConfigContainer,
+} from "./_utils.ts"
 import './image.css.ts'
 
 /** Responsive `<source>` descriptor accepted by `BrImageOptions.sources`. */
@@ -1180,7 +1185,7 @@ export class BrImage extends BrElement<'figure'> {
 		this.#updatePreviewCaption()
 		this.#syncPreviewDownloadButton()
 
-		const host = typeof document !== 'undefined' ? document.body : undefined
+		const host = resolveConfigContainer(undefined, this.#ref)
 		if (!dialog.isConnected && host) {
 			host.append(dialog)
 		}

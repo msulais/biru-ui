@@ -63,7 +63,7 @@ new BrElement<K extends BrElementTag = keyof HTMLElementTagNameMap>(
 )
 ```
 
-Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrButton`, `BrCard`, `BrLink`, `BrLinkButton`, `BrHeading`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--g-font-size-xxs)`) is styled in `src/styles/global.scss`.
+Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrConfig`, `BrButton`, `BrCard`, `BrLink`, `BrLinkButton`, `BrHeading`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--g-font-size-xxs)`) is scoped under `.br:config` in `src/components/config.scss`.
 
 ```ts
 import { BrElement } from '../components/element'
@@ -106,6 +106,34 @@ Extends `ComponentArgs<BrElementTarget<K>>` with optional reactive fields:
 - `.nodes(): Node[]` — Returns `[this.element()]`, creating the DOM element on first call.
 - `.remove(): void` — Removes child components, detaches the element, and unsubscribes all attribute, class, id, style, event, effect, and child listeners cleanly so `.element()` can reopen later.
 - `protected onChildrenUpdate(): void` — Optional subclass hook invoked after reactive child updates re-render into the element (used by `BrPopover` to reposition when open).
+
+## `BrConfig` (`src/components/config.ts`)
+
+```ts
+new BrConfig(
+	options?: BrConfigOptions,
+	children?: OptionalComponentChildren
+)
+```
+
+Extends `BrElement<'div'>` to render `<div class="br:config">`, scoping all Biru UI design tokens (`--g-*`), base element resets, color scheme (`br:theme`), motion preferences (`br:animation`), and canvas background (`br:background`) to its subtree without polluting `:root` or sibling frameworks. Multiple `BrConfig` islands can coexist on one page or nest inside each other, and Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, `BrImage` previews) automatically mount inside their enclosing/active `BrConfig` container.
+
+### `BrConfigOptions`
+
+Extends `BrElementOptions<'div'>` with:
+- `theme?: OptionalStateData<'system' | 'light' | 'dark'>` — Controls `br:theme` (defaults to `'system'`).
+- `animation?: OptionalStateData<'system' | 'on' | 'off'>` — Controls `br:animation` (defaults to `'system'`).
+- `background?: OptionalStateData<boolean>` — Paints `rgb(var(--g-color-background))` when `true` (default), or sets `br:background="false"` for a transparent background when `false`.
+- `accent?: OptionalStateData<BrConfigColor>` — Static or reactive seed color (`#hex`, `rgb(...)`, `hsl(...)`, or `RgbColor`) used to auto-generate WCAG-contrasted `--g-color-accent-light`, `--g-color-on-accent-light`, `--g-color-accent-dark`, and `--g-color-on-accent-dark` inline variables on `.br:config` via `generateAccentPalette()`.
+
+### Static Members
+
+- `BrConfig.Default` — Scoped default provider (`BrConfigDefaultOptions`: `'style' | 'theme' | 'animation' | 'background' | 'accent'`).
+- `BrConfig.Classes` — `{ Config: 'br:config' }`.
+- `BrConfig.Attributes` — `{ Theme: 'br:theme', Animation: 'br:animation', Background: 'br:background' }`.
+- `BrConfig.CSSVars` — `{ AccentLight: '--g-color-accent-light', OnAccentLight: '--g-color-on-accent-light', AccentDark: '--g-color-accent-dark', OnAccentDark: '--g-color-on-accent-dark' }`.
+- `BrConfig.Theme` — `{ System: 'system', Light: 'light', Dark: 'dark' }`.
+- `BrConfig.Animation` — `{ System: 'system', On: 'on', Off: 'off' }`.
 
 ## `BrFragment` (`src/components/fragment.ts`)
 

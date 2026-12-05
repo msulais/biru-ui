@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
 import type {
+	AccentPalette,
+	BrConfigAnimation,
+	BrConfigColor,
+	BrConfigDefaultOptions,
+	BrConfigOptions,
+	BrConfigTheme,
 	BrTabsActivation,
 	BrTabsOrientation,
 	BrTabsSize,
@@ -30,6 +36,7 @@ import {
 	BrComboBoxGroup,
 	BrComboBoxItem,
 	BrComponent,
+	BrConfig,
 	BrDateInput,
 	BrDatePicker,
 	BrDatePickerView,
@@ -84,9 +91,14 @@ import {
 	TimeHourCycle,
 	Transitions,
 	bindRouterLink,
+	colorContrastPercentage,
+	colorContrastRatio,
+	colorLuminance,
 	createDefaultScope,
 	createMediaQuery,
 	createMemoryHistory,
+	generateAccentPalette,
+	generateColorAccent,
 	injectStyle,
 	isValidEnumValue,
 	parseColor,
@@ -131,6 +143,7 @@ describe("src/index barrel entrypoint", () => {
 			BrComboBox,
 			BrComboBoxGroup,
 			BrComboBoxItem,
+			BrConfig,
 			BrDateInput,
 			BrDatePicker,
 			BrDatePickerView,
@@ -170,6 +183,10 @@ describe("src/index barrel entrypoint", () => {
 		}
 
 		const fmt: ColorFormatType = ColorFormat.Hex
+		const cfgTheme: BrConfigTheme = BrConfig.Theme.Dark
+		const cfgAnim: BrConfigAnimation = BrConfig.Animation.Off
+		const cfgOpts: BrConfigOptions = { theme: cfgTheme, animation: cfgAnim }
+		const cfgDef: BrConfigDefaultOptions = { background: false }
 		const hsl: HslColor = { h: 210, s: 100, l: 50, a: 1 }
 		const variant: InputVariantType = InputVariant.Outlined
 		const size: InputSizeType = InputSize.Medium
@@ -187,6 +204,10 @@ describe("src/index barrel entrypoint", () => {
 		const guard: NavigationGuard = () => true
 
 		expect(fmt).toBe("hex")
+		expect(cfgTheme).toBe("dark")
+		expect(cfgAnim).toBe("off")
+		expect(cfgOpts.theme).toBe("dark")
+		expect(cfgDef.background).toBe(false)
 		expect(hsl.h).toBe(210)
 		expect(variant).toBe("outlined")
 		expect(size).toBe("medium")
@@ -203,8 +224,18 @@ describe("src/index barrel entrypoint", () => {
 		expect(guard(loc, loc)).toBe(true)
 
 		expect(parseColor).toBeTypeOf("function")
+		expect(colorLuminance).toBeTypeOf("function")
+		expect(colorContrastRatio).toBeTypeOf("function")
+		expect(colorContrastPercentage).toBeTypeOf("function")
+		expect(generateColorAccent).toBeTypeOf("function")
+		expect(generateAccentPalette).toBeTypeOf("function")
 		expect(parseIsoDate).toBeTypeOf("function")
 		expect(parseIsoTime).toBeTypeOf("function")
+
+		const palette: AccentPalette = generateAccentPalette({ r: 16, g: 185, b: 129, a: 1 })
+		const cfgColor: BrConfigColor = "#10b981"
+		expect(palette.onLight).toEqual({ r: 255, g: 255, b: 255, a: 1 })
+		expect(cfgColor).toBe("#10b981")
 
 		expect(Router).toBeTypeOf("function")
 		expect(BrView).toBeTypeOf("function")

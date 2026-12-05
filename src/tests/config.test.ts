@@ -1,0 +1,358 @@
+import { beforeEach, describe, expect, it } from "vitest"
+import type { MockNode, MockTextNode } from "./_mock-dom"
+import { MockElement } from "./_mock-dom"
+import { BrButton } from "../components/button"
+import {
+	colorContrastPercentage,
+	colorContrastRatio,
+	colorLuminance,
+	generateAccentPalette,
+	generateColorAccent,
+	parseColor,
+	type RgbColor,
+} from "../components/_color"
+import {
+	BrConfig,
+	type BrConfigAnimation,
+	type BrConfigTheme,
+} from "../components/config"
+import { css as configCss } from "../components/config.css"
+import { css as circularCss } from "../components/circular-progress-indicator.css"
+import { css as imageCss } from "../components/image.css"
+import { css as linearCss } from "../components/linear-progress-indicator.css"
+import { BrDialog } from "../components/dialog"
+import { BrDrawer } from "../components/drawer"
+import { BrElement } from "../components/element"
+import { BrImage } from "../components/image"
+import { BrPopover } from "../components/popover"
+import { BrTooltip } from "../components/tooltip"
+import { State } from "../utils/state"
+
+describe("BrConfig", () => {
+	beforeEach(() => {
+		document.body.replaceChildren()
+		;(document as unknown as { activeElement?: Element | null }).activeElement = null
+	})
+
+	it("exports Classes, Attributes, Theme, and Animation constants", () => {
+		expect(BrConfig.Classes.Config).toBe("br:config")
+		expect(BrConfig.Attributes.Theme).toBe("br:theme")
+		expect(BrConfig.Attributes.Animation).toBe("br:animation")
+		expect(BrConfig.Attributes.Background).toBe("br:background")
+		expect(BrConfig.Theme).toEqual({
+			System: "system",
+			Light: "light",
+			Dark: "dark",
+		})
+		expect(BrConfig.Animation).toEqual({
+			System: "system",
+			On: "on",
+			Off: "off",
+		})
+	})
+
+	it("renders <div> with br:config, default system theme/animation, and painted background", () => {
+		const cfg = new BrConfig({}, [new BrElement("span", {}, ["Hello"])])
+		const el = cfg.element() as unknown as MockElement
+
+		expect(el.tagName).toBe("DIV")
+		expect(el.classList.contains("br:config")).toBe(true)
+		expect(el.getAttribute("br:theme")).toBe("system")
+		expect(el.getAttribute("br:animation")).toBe("system")
+		expect(el.getAttribute("br:background")).toBeNull()
+		expect(el.children.length).toBe(1)
+		expect((el.children[0] as MockElement).tagName).toBe("SPAN")
+
+		cfg.remove()
+	})
+
+	it("updates br:theme, br:animation, br:background, and inline tokens reactively", () => {
+		const theme = new State<BrConfigTheme>(BrConfig.Theme.Light)
+		const animation = new State<BrConfigAnimation>(BrConfig.Animation.On)
+		const background = new State(false)
+		const accent = new State("16, 185, 129")
+
+		const cfg = new BrConfig({
+			theme,
+			animation,
+			background,
+			style: { "--g-color-accent": accent },
+		}, ["Content"])
+		const el = cfg.element() as unknown as MockElement
+
+		expect(el.getAttribute("br:theme")).toBe("light")
+		expect(el.getAttribute("br:animation")).toBe("on")
+		expect(el.getAttribute("br:background")).toBe("false")
+		expect(el.style.getPropertyValue("--g-color-accent")).toBe("16, 185, 129")
+		expect((el.children[0] as MockTextNode).nodeValue).toBe("Content")
+
+		theme.set(BrConfig.Theme.Dark)
+		animation.set(BrConfig.Animation.Off)
+		background.set(true)
+		accent.set("139, 92, 246")
+
+		expect(el.getAttribute("br:theme")).toBe("dark")
+		expect(el.getAttribute("br:animation")).toBe("off")
+		expect(el.getAttribute("br:background")).toBeNull()
+		expect(el.style.getPropertyValue("--g-color-accent")).toBe("139, 92, 246")
+
+		// Invalid enum values fall back to 'system'
+		theme.set("sepia" as BrConfigTheme)
+		animation.set("instant" as BrConfigAnimation)
+		expect(el.getAttribute("br:theme")).toBe("system")
+		expect(el.getAttribute("br:animation")).toBe("system")
+
+		cfg.remove()
+		expect(el.removed).toBe(true)
+
+		// Subscriptions are cleaned up after remove() and remounting works cleanly
+		theme.set(BrConfig.Theme.Dark)
+		expect(el.getAttribute("br:theme")).toBe("system")
+		const el2 = cfg.element() as unknown as MockElement
+		expect(el2).not.toBe(el)
+		expect(el2.getAttribute("br:theme")).toBe("dark")
+
+		cfg.remove()
+	})
+
+	it("supports BrConfig.Default scoped defaults and nested theme scopes", () => {
+		const outer = new BrConfig({ theme: BrConfig.Theme.Dark }, [
+			new BrConfig.Default(
+				{
+					theme: BrConfig.Theme.Light,
+					animation: BrConfig.Animation.Off,
+					background: false,
+				},
+				{},
+				[new BrConfig({}, ["Nested"])]
+			),
+		])
+
+		const outerEl = outer.element() as unknown as MockElement
+		const innerEl = outerEl.children.find(
+			(n): n is MockElement => n instanceof MockElement && n.classList.contains("br:config")
+		)!
+		expect(outerEl.getAttribute("br:theme")).toBe("dark")
+		expect(innerEl.getAttribute("br:theme")).toBe("light")
+		expect(innerEl.getAttribute("br:animation")).toBe("off")
+		expect(innerEl.getAttribute("br:background")).toBe("false")
+
+		outer.remove()
+	})
+
+	it("scopes all CSS tokens and resets to .br:config with zero :root or global leakage", () => {
+		expect(configCss).toContain(".br\\:config{")
+		expect(configCss).toContain(".br\\:config[br\\:background=false]{background-color:rgba(0,0,0,0)}")
+		expect(configCss).toContain(".br\\:config[br\\:theme=light]{")
+		expect(configCss).toContain(".br\\:config[br\\:theme=dark]{")
+		expect(configCss).toContain(".br\\:config[br\\:animation=on]{")
+		expect(configCss).toContain(".br\\:config[br\\:animation=off]{")
+		expect(configCss).toContain(":where(.br\\:config,.br\\:config *)")
+
+		expect(configCss).not.toContain(":root")
+		expect(configCss).not.toMatch(/(^|[},])(\*|body|html)\{/)
+		expect(circularCss).not.toContain(":root")
+		expect(linearCss).not.toContain(":root")
+		expect(imageCss).not.toContain(":root")
+		expect(circularCss).toContain(".br\\:config[br\\:animation=off]")
+		expect(linearCss).toContain(".br\\:config[br\\:animation=off]")
+		expect(imageCss).toContain(".br\\:config[br\\:animation=off]")
+	})
+
+	it("mounts Top Layer overlays inside their enclosing or active BrConfig island", async () => {
+		const btnA = new BrButton({}, ["Trigger A"])
+		const btnB = new BrButton({}, ["Trigger B"])
+		const imgA = new BrImage({
+			src: "https://example.com/a.png",
+			preview: true,
+		})
+		const tipBtn = new BrButton({}, ["Tip"])
+		const tip = new BrTooltip({
+			content: "Scoped tooltip",
+			openDelay: 0,
+			closeDelay: 0,
+		}, [tipBtn])
+
+		const islandA = new BrConfig({ id: "island-a", theme: BrConfig.Theme.Light }, [
+			btnA,
+			imgA,
+			tip,
+		])
+		const islandB = new BrConfig({ id: "island-b", theme: BrConfig.Theme.Dark }, [
+			btnB,
+		])
+
+		const elA = islandA.element() as unknown as MockElement
+		const elB = islandB.element() as unknown as MockElement
+		document.body.append(elA as unknown as Node, elB as unknown as Node)
+
+		// Popover anchored inside islandB mounts into islandB, not document.body
+		const pop = new BrPopover({}, ["Pop B"])
+		const popPromise = BrPopover.open(pop, { anchor: btnB })
+		const popEl = pop.element() as unknown as MockElement
+		expect(popEl.parentNode).toBe(elB)
+		pop.hide()
+		await popPromise
+
+		// Pointer-mode Tooltip inside islandA mounts into islandA
+		const tipTriggerEl = tipBtn.element() as unknown as MockElement
+		tipTriggerEl.dispatchEvent({ type: "pointerenter", clientX: 12, clientY: 16 })
+		const tipPopover = elA.children.find(
+			(n): n is MockElement => n instanceof MockElement && n.classList.contains("br:popover")
+		)
+		expect(tipPopover).toBeDefined()
+		tip.hide()
+
+		// Image preview <dialog> inside islandA mounts into islandA
+		imgA.openPreview()
+		const previewDialog = elA.children.find(
+			(n): n is MockElement => n instanceof MockElement && n.classList.contains("br:image-preview")
+		)
+		expect(previewDialog).toBeDefined()
+		imgA.closePreview()
+
+		// Dialog resolves activeElement's island when multiple islands exist
+		;(document as unknown as { activeElement?: Element | null }).activeElement =
+			btnB.element() as unknown as Element
+		const dialog = new BrDialog({}, ["Hello B"])
+		const dlgPromise = BrDialog.open(dialog)
+		expect((dialog.element() as unknown as MockElement).parentNode).toBe(elB)
+		dialog.close()
+		await dlgPromise
+
+		// Explicit container always wins
+		const customHost = new MockElement("div")
+		customHost.isConnected = true
+		const drawer = new BrDrawer({}, ["Custom"])
+		const drwPromise = BrDrawer.open(drawer, {
+			container: customHost as unknown as ParentNode,
+		})
+		expect((drawer.element() as unknown as MockElement).parentNode).toBe(customHost)
+		drawer.close()
+		await drwPromise
+
+		islandA.remove()
+		islandB.remove()
+	})
+
+	it("falls back to sole connected root BrConfig even when a nested BrConfig exists", async () => {
+		const nested = new BrConfig({ theme: BrConfig.Theme.Dark }, ["Preview"])
+		const appShell = new BrConfig({ theme: BrConfig.Theme.Light }, [nested])
+		const appEl = appShell.element() as unknown as MockElement
+		document.body.append(appEl as unknown as Node)
+
+		const dialog = new BrDialog({}, ["Root fallback"])
+		const promise = BrDialog.open(dialog)
+		expect((dialog.element() as unknown as MockElement).parentNode).toBe(appEl)
+		dialog.close()
+		await promise
+
+		appShell.remove()
+	})
+
+	it("computes WCAG luminance, contrast ratio, percentage, and accessible accent palettes", () => {
+		const white: RgbColor = { r: 255, g: 255, b: 255, a: 1 }
+		const black: RgbColor = { r: 0, g: 0, b: 0, a: 1 }
+		const biru: RgbColor = { r: 1, g: 66, b: 127, a: 1 }
+		const emerald = parseColor("#10b981")!
+		const gray = parseColor("#808080")!
+
+		expect(colorLuminance(white)).toBeCloseTo(1, 5)
+		expect(colorLuminance(black)).toBeCloseTo(0, 5)
+		expect(colorContrastRatio(white, black)).toBeCloseTo(21, 5)
+		expect(colorContrastPercentage(white, black)).toBeCloseTo(100, 5)
+		expect(colorContrastPercentage(white, white)).toBe(0)
+
+		// Already-high-contrast seed is preserved directly
+		expect(generateColorAccent(biru, white, 10)).toEqual(biru)
+
+		// Neutral gray stays achromatic instead of picking up a red hue
+		const lightGray = generateColorAccent(gray, white, 10)
+		expect(lightGray.r).toBe(lightGray.g)
+		expect(lightGray.g).toBe(lightGray.b)
+		expect(colorContrastRatio(lightGray, white)).toBeGreaterThanOrEqual(10)
+
+		// NaN channel input is safely clamped and impossible contrast falls back cleanly
+		const safe = generateColorAccent({ r: Number.NaN, g: 128, b: 200, a: 1 }, white, 10)
+		expect(Number.isFinite(safe.r)).toBe(true)
+		expect(generateColorAccent(emerald, gray, 30)).toEqual({ ...emerald, a: 1 })
+
+		const palette = generateAccentPalette(emerald)
+		expect(colorContrastRatio(palette.light, white)).toBeGreaterThanOrEqual(10)
+		expect(colorContrastRatio(palette.dark, black)).toBeGreaterThanOrEqual(10)
+		expect(colorContrastRatio(palette.light, palette.onLight)).toBeGreaterThanOrEqual(10)
+		expect(colorContrastRatio(palette.dark, palette.onDark)).toBeGreaterThanOrEqual(10)
+		expect(palette.onLight).toEqual(white)
+		expect(palette.onDark).toEqual(black)
+	})
+
+	it("applies, updates, inherits, and cleans up auto-contrasted BrConfig accent tokens", () => {
+		const accent = new State<string | RgbColor | undefined>("#10b981")
+		const cfg = new BrConfig({
+			accent,
+			style: { padding: "1rem" },
+		}, ["Accent"])
+		const el = cfg.element() as unknown as MockElement
+
+		expect(BrConfig.CSSVars).toEqual({
+			AccentLight: "--g-color-accent-light",
+			OnAccentLight: "--g-color-on-accent-light",
+			AccentDark: "--g-color-accent-dark",
+			OnAccentDark: "--g-color-on-accent-dark",
+		})
+
+		const emeraldPalette = generateAccentPalette(parseColor("#10b981")!)
+		const triplet = (c: RgbColor) => `${c.r}, ${c.g}, ${c.b}`
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.AccentLight)).toBe(
+			triplet(emeraldPalette.light)
+		)
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.OnAccentLight)).toBe("255, 255, 255")
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.AccentDark)).toBe(
+			triplet(emeraldPalette.dark)
+		)
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.OnAccentDark)).toBe("0, 0, 0")
+		expect(el.style.getPropertyValue("padding")).toBe("1rem")
+
+		// Reactive RgbColor object update
+		const violet = parseColor("#8b5cf6")!
+		accent.set(violet)
+		const violetPalette = generateAccentPalette(violet)
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.AccentLight)).toBe(
+			triplet(violetPalette.light)
+		)
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.AccentDark)).toBe(
+			triplet(violetPalette.dark)
+		)
+
+		// Unsetting or passing invalid color clears only managed accent CSS vars
+		accent.set(undefined)
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.AccentLight)).toBe("")
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.OnAccentLight)).toBe("")
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.AccentDark)).toBe("")
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.OnAccentDark)).toBe("")
+		expect(el.style.getPropertyValue("padding")).toBe("1rem")
+
+		// BrConfig.Default propagates accent, and remove() cleans up cleanly
+		accent.set("hsl(38, 92%, 50%)")
+		const scoped = new BrConfig.Default({ accent: "rgb(239, 68, 68)" }, {}, [
+			new BrConfig({}, ["Inherited"]),
+		])
+		const scopedNodes = scoped.nodes() as unknown as MockNode[]
+		const innerEl = scopedNodes.find(
+			(n): n is MockElement => n instanceof MockElement && n.classList.contains("br:config")
+		)!
+		const redPalette = generateAccentPalette({ r: 239, g: 68, b: 68, a: 1 })
+		expect(innerEl.style.getPropertyValue(BrConfig.CSSVars.AccentLight)).toBe(
+			triplet(redPalette.light)
+		)
+
+		scoped.remove()
+		expect(innerEl.style.getPropertyValue(BrConfig.CSSVars.AccentLight)).toBe("")
+
+		cfg.remove()
+		expect(el.style.getPropertyValue(BrConfig.CSSVars.AccentLight)).toBe("")
+		const el2 = cfg.element() as unknown as MockElement
+		expect(el2.style.getPropertyValue(BrConfig.CSSVars.AccentLight)).not.toBe("")
+		cfg.remove()
+	})
+})

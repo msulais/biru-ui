@@ -28,55 +28,58 @@ export const gettingStartedPage: DemoPage = {
 	description: 'Zero-VDOM reactive UI library built on fine-grained State signals, '
 		+ 'lazy BrComponent DOM nodes, Comment-anchored control flow, and SCSS design tokens.',
 	api: {
-		importFrom: './styles/variables.scss',
-		exports: [],
+		importFrom: './components/config',
+		exports: ['BrConfig'],
 		signatures: [
-			"import './styles/variables.scss'",
-			"import './styles/global.scss'",
+			"import { BrConfig } from './components/config'",
 			"import { State } from './utils/state'",
 			"import { BrButton } from './components/button'",
 		],
-		stylesheet: 'src/styles/variables.scss + src/styles/global.scss',
+		stylesheet: 'src/components/config.scss',
 	},
 	example: [
 		{
 			title: 'Quick Start · src/main.ts',
-			description: 'Import the global token and reset stylesheets once at startup, '
-				+ 'create reactive State values, and append component `.element()` nodes.',
+			description: 'Wrap your styled UI subtree in `BrConfig` to provide scoped tokens '
+				+ 'and base resets without touching `:root` or sibling frameworks.',
 			code: [
-				"import './styles/variables.scss'",
-				"import './styles/global.scss'",
 				"import { State } from './utils/state'",
 				"import { BrButton } from './components/button'",
+				"import { BrConfig } from './components/config'",
 				'',
 				'function main(): void {',
 				"\tconst root = document.querySelector('#app') ?? document.body",
 				'\tconst count = new State(0)',
 				'\tconst label = State.computed(() => `Count: ${count.value}`)',
 				'',
-				'\tconst btn = new BrButton({',
-				'\t\tvariant: [BrButton.Variant.Colored],',
-				'\t\tsize: BrButton.Size.Medium,',
-				'\t\tstyle: {',
-				"\t\t\t'font-size': State.computed(() => `${Math.max(14, 14 + count.value)}px`),",
-				'\t\t},',
-				'\t\tevents: {',
-				'\t\t\tclick: () => count.set(v => v + 1),',
-				'\t\t},',
-				'\t}, [label])',
+				'\tconst app = new BrConfig({',
+				'\t\ttheme: BrConfig.Theme.System,',
+				'\t\tanimation: BrConfig.Animation.System,',
+				'\t}, [',
+				'\t\tnew BrButton({',
+				'\t\t\tvariant: [BrButton.Variant.Colored],',
+				'\t\t\tsize: BrButton.Size.Medium,',
+				'\t\t\tstyle: {',
+				"\t\t\t\t'font-size': State.computed(() => `${Math.max(14, 14 + count.value)}px`),",
+				'\t\t\t},',
+				'\t\t\tevents: {',
+				'\t\t\t\tclick: () => count.set(v => v + 1),',
+				'\t\t\t},',
+				'\t\t}, [label]),',
+				'\t])',
 				'',
-				'\troot.append(btn.element())',
+				'\troot.append(app.element())',
 				'}',
 				'',
 				'main()',
 			].join('\n'),
 		},
 		{
-			title: 'Root Attributes · index.html',
-			description: 'Configure default theme and motion preference attributes on `<html>`.',
+			title: 'Host Page · index.html',
+			description: 'No `<html>` attributes or global CSS imports are required on the host page.',
 			code: [
 				'<!doctype html>',
-				'<html lang="en" br:theme="system" br:animation="system">',
+				'<html lang="en">',
 				'\t<head>',
 				'\t\t<meta charset="UTF-8" />',
 				'\t\t<title>Biru UI</title>',
@@ -115,9 +118,9 @@ export const gettingStartedPage: DemoPage = {
 						+ 'ranges between `Comment` markers so CSS combinators stay intact.',
 				},
 				{
-					term: 'Design tokens & modular SCSS',
-					text: 'Global `:root` CSS variables paired with `src/enums/css-variables.ts` '
-						+ 'constants and tree-shakeable SVG icon paths in `src/enums/icons.enum.ts`.',
+					term: 'Scoped design tokens & modular SCSS',
+					text: '`.br:config` CSS variables in `src/components/config.scss` paired with '
+						+ '`src/enums/css-variables.ts` and tree-shakeable SVG icons in `src/enums/icons.enum.ts`.',
 				},
 				{
 					term: 'Zero runtime dependencies',
@@ -127,11 +130,12 @@ export const gettingStartedPage: DemoPage = {
 			],
 			callouts: [
 				{
-					variant: 'warning',
-					title: 'Import global stylesheets once at startup',
-					text: 'Every component imports its own `.scss` file automatically, while '
-						+ '`src/styles/variables.scss` and `src/styles/global.scss` must be '
-						+ 'imported once in your app entry point (`src/main.ts`).',
+					variant: 'info',
+					title: 'Wrap styled subtrees in BrConfig',
+					text: 'Every component imports its own stylesheet automatically via `injectStyle()`. '
+						+ 'Wrap styled UI islands in `BrConfig` to provide design tokens and scoped resets '
+						+ 'without affecting `:root` or sibling frameworks; plain `BrComponent` / `BrElement` '
+						+ 'usage needs no wrapper.',
 				},
 			],
 		},
@@ -158,10 +162,9 @@ export const gettingStartedPage: DemoPage = {
 			table: {
 				headers: ['Directory', 'Contents'],
 				rows: [
-					['src/utils/', '`State<T>` reactivity engine and `isValidEnumValue()` helper'],
-					['src/components/', 'Base `BrComponent`, control flow, typography, actions, inputs, and overlays'],
+					['src/utils/', '`State<T>` reactivity engine, `injectStyle()`, and `isValidEnumValue()`'],
+					['src/components/', '`BrComponent`, `BrConfig`, control flow, typography, actions, inputs, and overlays'],
 					['src/router/', '`Router`, history adapters, condition matcher, `createMediaQuery()`, `bindRouterLink()`'],
-					['src/styles/', 'Global `:root` design tokens (`variables.scss`) and base resets (`global.scss`)'],
 					['src/enums/', 'CSS token constants (`css-variables.ts`) and tree-shakeable SVG paths (`icons.enum.ts`)'],
 					['src/demo/', 'Interactive documentation & showcase application'],
 					['src/tests/', 'Vitest unit tests and lightweight DOM mock (`_mock-dom.ts`)'],
@@ -171,29 +174,25 @@ export const gettingStartedPage: DemoPage = {
 	],
 	options: [
 		{
-			name: 'br:theme',
+			name: 'theme',
 			type: "'system' | 'light' | 'dark'",
 			defaultValue: "'system'",
-			description: 'Set on `<html>` to switch active color and elevation shadow tokens.',
+			description: 'Option on `BrConfig` setting `br:theme` to switch active color and elevation shadow tokens.',
 		},
 		{
-			name: 'br:animation',
+			name: 'animation',
 			type: "'system' | 'on' | 'off'",
 			defaultValue: "'system'",
-			description: 'Set on `<html>` to override `--g-duration-transition` (`0s` when `off`).',
+			description: 'Option on `BrConfig` setting `br:animation` to override `--g-duration-transition` (`0s` when `off`).',
 		},
 		{
-			name: 'variables.scss',
-			type: 'Global CSS tokens',
-			description: 'Must be imported once in `src/main.ts` before mounting components.',
-		},
-		{
-			name: 'global.scss',
-			type: 'Base CSS reset',
-			description: 'Box-sizing, inherited font/color defaults, and spring timing curve.',
+			name: 'background',
+			type: 'boolean',
+			defaultValue: 'true',
+			description: 'Option on `BrConfig` painting `rgb(var(--g-color-background))`; pass `false` for transparent embedding.',
 		},
 	],
-	related: ['state', 'component', 'theming', 'button', 'router'],
+	related: ['state', 'component', 'config', 'theming', 'button', 'router'],
 	render: () => {
 		const count = new State(0)
 		const label = State.computed(() => `Clicked ${count.value} time(s)`)

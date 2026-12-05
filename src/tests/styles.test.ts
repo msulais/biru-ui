@@ -91,14 +91,17 @@ describe("injectStyle & generated style modules", () => {
 		const head = document.head as unknown as MockElement
 		const ids = _styleIds(head)
 
-		expect(ids).toContain("br:styles:variables")
-		expect(ids).toContain("br:styles:global")
+		expect(ids).toContain("br:components:config")
 		expect(ids).toContain("br:components:button")
 
-		const varsIdx = ids.indexOf("br:styles:variables")
-		const globalIdx = ids.indexOf("br:styles:global")
+		const configIdx = ids.indexOf("br:components:config")
 		const btnIdx = ids.indexOf("br:components:button")
-		expect(varsIdx).toBeLessThan(btnIdx)
-		expect(globalIdx).toBeLessThan(btnIdx)
+		expect(configIdx).toBeLessThan(btnIdx)
+
+		const configStyle = head.children.find(
+			(n): n is MockElement =>
+				n instanceof MockElement && n.getAttribute("data-br-style") === "br:components:config"
+		)
+		expect(configStyle?.getAttribute("data-br-style-layer")).toBe("base")
 	})
 })

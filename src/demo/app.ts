@@ -17,6 +17,7 @@ import { State } from '../utils/state'
 import { Router, BrView, BrViews, createMediaQuery } from '../router'
 import { BrButton } from '../components/button'
 import { BrComponent } from '../components/component'
+import { BrConfig, type BrConfigAnimation } from '../components/config'
 import { BrDrawer } from '../components/drawer'
 import { BrHeading } from '../components/heading'
 import { BrIcon } from '../components/icon'
@@ -72,21 +73,11 @@ function _isPageActive(pageId: string, pathname: string): boolean {
 }
 
 function _readInitialTheme(): _ThemeMode {
-	const raw = typeof document !== 'undefined'
-		? document.documentElement?.getAttribute?.('br:theme')
-		: null
-	if (raw === 'light' || raw === 'dark' || raw === 'system') {
-		return raw
-	}
-
 	return 'system'
 }
 
 function _readInitialAnimations(): boolean {
-	const raw = typeof document !== 'undefined'
-		? document.documentElement?.getAttribute?.('br:animation')
-		: null
-	return raw !== 'off'
+	return true
 }
 
 function _isPrimaryNavClick(ev: MouseEvent): boolean {
@@ -705,8 +696,12 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		attrs: { 'data-demo': 'main' },
 	}, [mainViews])
 
-	const shell = el('div', {
+	const shell = new BrConfig({
 		className: 'demo:shell',
+		theme,
+		animation: State.computed<BrConfigAnimation>(() => (
+			animationsEnabled.value ? BrConfig.Animation.System : BrConfig.Animation.Off
+		)),
 	}, [
 		topbar,
 		desktopSidebar,
@@ -718,17 +713,6 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 	shell.onCreate(() => {
 		mainElRef = mainHost.element()
-
-		const stopTokens = State.effect(() => {
-			if (typeof document !== 'undefined' && document.documentElement?.setAttribute) {
-				document.documentElement.setAttribute('br:theme', theme.value)
-				document.documentElement.setAttribute(
-					'br:animation',
-					animationsEnabled.value ? 'system' : 'off'
-				)
-			}
-		})
-		cleanups.push(stopTokens)
 
 		cleanups.push(isDesktop.subscribe((matches) => {
 			if (matches && mobileDrawer.isOpen) {

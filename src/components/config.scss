@@ -1,3 +1,23 @@
+@mixin light-tokens {
+	--g-color-background     : var(--g-color-background-light);
+	--g-color-surface        : var(--g-color-surface-light);
+	--g-color-surface-layer  : var(--g-color-surface-layer-light);
+	--g-color-on-surface     : var(--g-color-on-surface-light);
+	--g-color-accent         : var(--g-color-accent-light);
+	--g-color-on-accent      : var(--g-color-on-accent-light);
+	--g-color-error          : var(--g-color-error-light);
+	--g-color-on-error       : var(--g-color-on-error-light);
+	--g-color-border-surface : var(--g-color-border-surface-light);
+	--g-color-border-elevated: var(--g-color-border-elevated-light);
+
+	--g-shadow-1: var(--g-shadow-light-1);
+	--g-shadow-2: var(--g-shadow-light-2);
+	--g-shadow-3: var(--g-shadow-light-3);
+	--g-shadow-4: var(--g-shadow-light-4);
+	--g-shadow-5: var(--g-shadow-light-5);
+	color-scheme: light;
+}
+
 @mixin dark-tokens {
 	--g-color-background     : var(--g-color-background-dark);
 	--g-color-surface        : var(--g-color-surface-dark);
@@ -15,9 +35,10 @@
 	--g-shadow-3: var(--g-shadow-dark-3);
 	--g-shadow-4: var(--g-shadow-dark-4);
 	--g-shadow-5: var(--g-shadow-dark-5);
+	color-scheme: dark;
 }
 
-:root {
+.br\:config {
 	/* background */
 	--g-color-background-light: 243, 243, 243;
 	--g-color-background-dark :  32,  32,  32;
@@ -105,29 +126,91 @@
 	--g-duration-transition: .2s;
 
 	background-color: rgb(var(--g-color-background));
-	font-family: var(--g-font-family-sans-serif);
 	color: rgb(var(--g-color-on-surface));
 	color-scheme: light;
+	font-family: var(--g-font-family-sans-serif);
+
+	&[br\:background="false"] {
+		background-color: transparent;
+	}
+
+	&[br\:theme="light"] {
+		@include light-tokens;
+	}
 
 	&[br\:theme="dark"] {
 		@include dark-tokens;
-		color-scheme: dark;
+	}
+
+	@media (prefers-color-scheme: light) {
+		&[br\:theme="system"] {
+			@include light-tokens;
+		}
 	}
 
 	@media (prefers-color-scheme: dark) {
 		&[br\:theme="system"] {
 			@include dark-tokens;
-			color-scheme: dark;
 		}
+	}
+
+	&[br\:animation="on"] {
+		--g-duration-transition: .2s;
 	}
 
 	&[br\:animation="off"] {
 		--g-duration-transition: 0s;
 	}
 
+	@media (prefers-reduced-motion: no-preference) {
+		&[br\:animation="system"] {
+			--g-duration-transition: .2s;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		&[br\:animation="system"] {
 			--g-duration-transition: 0s;
 		}
+	}
+}
+
+:where(.br\:config, .br\:config *) {
+	box-sizing: border-box;
+	font-family: inherit;
+	letter-spacing: inherit;
+	margin: 0;
+	padding: 0;
+	transition-timing-function: var(--g-transition-spring);
+}
+
+:where(.br\:config *) {
+	color: inherit;
+}
+
+:where(.br\:config) :where(code) {
+	font-family: var(--g-font-family-monospace);
+}
+
+:where(.br\:config) :where(img) {
+	display: block;
+}
+
+:where(.br\:config) :where(label) {
+	display: block;
+	font-size: var(--g-font-size-xs);
+	user-select: none;
+}
+
+:where(.br\:config) :where(p) {
+	font-size: var(--g-font-size-xxs);
+}
+
+:where(.br\:config) :where(pre > code) {
+	font-family: var(--g-font-family-monospace);
+	white-space: pre;
+
+	& * {
+		font-family: inherit;
 	}
 }

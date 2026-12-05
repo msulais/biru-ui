@@ -6,7 +6,11 @@ import { isValidEnumValue } from "../utils/enums.ts"
 import { BrComponent } from "./component.ts"
 import { createDefaultScope } from "./default.ts"
 import { BrElement } from "./element.ts"
-import { afterAnimations, type OptionalComponentChildren } from "./_utils.ts"
+import {
+	afterAnimations,
+	resolveConfigContainer,
+	type OptionalComponentChildren,
+} from "./_utils.ts"
 import './popover.css.ts'
 
 type _Mode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
@@ -1078,7 +1082,8 @@ export class BrPopover extends BrElement<'div'> {
 	}
 
 	/**
-	 * Mounts an unconnected `popover` to `options.container` (or `document.body`),
+	 * Mounts an unconnected `popover` to `options.container` (or the nearest
+	 * enclosing `BrConfig` / active `BrConfig`, falling back to `document.body`),
 	 * opens it, waits for any closing transitions, and unmounts it via `.remove()`.
 	 * Pre-mounted popovers remain in the DOM on close.
 	 */
@@ -1094,9 +1099,18 @@ export class BrPopover extends BrElement<'div'> {
 		}
 
 		if (!el.isConnected) {
-			const container = options?.container ?? document.body
-			container.append(el)
-			popover.#autoMounted = true
+			const optAnchor = popover.#resolvedOptions?.anchor ?? popover.#options.anchor
+			const resolvedOptAnchor = optAnchor instanceof State
+				? optAnchor.value
+				: optAnchor
+			const hint = _resolveAnchor(options?.anchor)
+				?? options?.source
+				?? _resolveAnchor(resolvedOptAnchor)
+			const container = resolveConfigContainer(options?.container, hint)
+			if (container) {
+				container.append(el)
+				popover.#autoMounted = true
+			}
 		}
 
 		const token = ++popover.#openToken

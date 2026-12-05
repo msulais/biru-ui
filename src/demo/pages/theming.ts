@@ -79,7 +79,7 @@ export const themingPage: DemoPage = {
 	id: 'theming',
 	category: 'Foundations',
 	title: 'Theming & Tokens',
-	subtitle: 'variables.scss · css-variables.ts',
+	subtitle: 'config.scss · css-variables.ts',
 	icon: Palette,
 	keywords: [
 		'theme',
@@ -101,7 +101,7 @@ export const themingPage: DemoPage = {
 		'br:theme',
 		'br:animation',
 	],
-	description: 'Global :root CSS custom properties for light/dark themes, RGB channel '
+	description: 'Scoped `.br:config` CSS custom properties for light/dark themes, RGB channel '
 		+ 'color tokens, surface borders, typography scale, elevation shadows, motion curves, '
 		+ 'and matching TypeScript constants.',
 	api: {
@@ -115,10 +115,10 @@ export const themingPage: DemoPage = {
 			'Transitions',
 		],
 		signatures: [
-			"import './styles/variables.scss'",
+			"import { BrConfig } from './components/config'",
 			"import { Colors, FontSizes, Shadows, Transitions } from './enums/css-variables'",
 		],
-		stylesheet: 'src/styles/variables.scss',
+		stylesheet: 'src/components/config.scss',
 	},
 	example: [
 		{
@@ -154,11 +154,11 @@ export const themingPage: DemoPage = {
 	],
 	guides: [
 		{
-			title: 'Root Attributes (`br:theme` & `br:animation`)',
+			title: 'Config Attributes (`br:theme`, `br:animation`, `br:background`)',
 			paragraphs: [
-				'Theme and motion modes are controlled on `<html>` (`:root`). Use the Theme '
-					+ 'and Animations controls in the left sidebar at any time to see every token '
-					+ 'below update live.',
+				'Theme, motion, and canvas background modes are scoped to `BrConfig` (`.br:config`). '
+					+ 'Use the Theme and Animations controls in the left sidebar at any time to see '
+					+ 'every token below update live, or nest a `BrConfig` to override a subtree.',
 			],
 			bullets: [
 				{
@@ -173,6 +173,11 @@ export const themingPage: DemoPage = {
 					text: 'Sets `--g-duration-transition` to `.2s` by default, or `0s` when `"off"` '
 						+ 'is set or `"system"` matches `@media (prefers-reduced-motion: reduce)`.',
 				},
+				{
+					term: 'br:background="false"',
+					text: 'Paints `rgb(var(--g-color-background))` on `.br:config` by default; pass '
+						+ '`background: false` on `BrConfig` for a transparent canvas.',
+				},
 			],
 		},
 	],
@@ -181,13 +186,19 @@ export const themingPage: DemoPage = {
 			name: 'br:theme',
 			type: "'system' | 'light' | 'dark'",
 			defaultValue: "'system'",
-			description: 'Attribute on `<html>` selecting light, dark, or OS-matched color and shadow tokens.',
+			description: 'Attribute on `.br:config` selecting light, dark, or OS-matched color and shadow tokens.',
 		},
 		{
 			name: 'br:animation',
 			type: "'system' | 'on' | 'off'",
 			defaultValue: "'system'",
-			description: 'Attribute on `<html>` toggling `--g-duration-transition` between `.2s` and `0s`.',
+			description: 'Attribute on `.br:config` toggling `--g-duration-transition` between `.2s` and `0s`.',
+		},
+		{
+			name: 'br:background',
+			type: "'false'",
+			defaultValue: 'omitted (painted)',
+			description: 'When set to `"false"`, keeps the `.br:config` element background transparent.',
 		},
 	],
 	constants: [
@@ -230,7 +241,7 @@ export const themingPage: DemoPage = {
 			],
 		},
 	],
-	related: ['getting-started', 'heading', 'button', 'component'],
+	related: ['getting-started', 'config', 'heading', 'button', 'component'],
 	render: () => {
 		const alpha = new State(0.25)
 		const motionToggled = new State(false)

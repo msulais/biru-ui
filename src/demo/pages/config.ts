@@ -1,0 +1,328 @@
+import type { DemoPage } from '../types'
+import type { StyleRecord } from '../../components/component'
+import type { BrConfigAnimation, BrConfigTheme } from '../../components/config'
+import { Palette, Tune } from '../../enums/icons.enum'
+import { Colors } from '../../enums/css-variables'
+import { State } from '../../utils/state'
+import { BrButton } from '../../components/button'
+import { BrCard } from '../../components/card'
+import { BrColorPicker } from '../../components/color-picker'
+import { BrConfig } from '../../components/config'
+import { BrElement } from '../../components/element'
+import { BrHeading } from '../../components/heading'
+import { BrIcon } from '../../components/icon'
+import { BrSwitch } from '../../components/switch'
+import { controlField, el, playground, sectionBlock } from '../helpers'
+
+type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
+
+const THEMES: { label: string, value: BrConfigTheme }[] = [
+	{ label: 'System', value: BrConfig.Theme.System },
+	{ label: 'Light', value: BrConfig.Theme.Light },
+	{ label: 'Dark', value: BrConfig.Theme.Dark },
+]
+
+const ANIMATIONS: { label: string, value: BrConfigAnimation }[] = [
+	{ label: 'System', value: BrConfig.Animation.System },
+	{ label: 'On', value: BrConfig.Animation.On },
+	{ label: 'Off', value: BrConfig.Animation.Off },
+]
+
+const ACCENT_SWATCHES: { label: string, hex: string | undefined }[] = [
+	{ label: 'Default (Biru)', hex: undefined },
+	{ label: 'Emerald', hex: '#10b981' },
+	{ label: 'Violet', hex: '#8b5cf6' },
+	{ label: 'Amber', hex: '#f59e0b' },
+	{ label: 'Crimson', hex: '#ef4444' },
+	{ label: 'Pink', hex: '#ec4899' },
+]
+
+/** Documentation and interactive playground page for `BrConfig`. */
+export const configPage: DemoPage = {
+	id: 'config',
+	category: 'Foundations',
+	title: 'Config Scope',
+	subtitle: 'BrConfig',
+	icon: Tune,
+	keywords: [
+		'config',
+		'BrConfig',
+		'theme',
+		'animation',
+		'background',
+		'scope',
+		'astro',
+		'island',
+		'isolation',
+		'nested',
+	],
+	description: 'Scoped configuration container (`<div class="br:config">`) that isolates '
+		+ 'Biru UI design tokens, base resets, color scheme, motion preferences, and Top Layer '
+		+ 'overlay mounting to its subtree without polluting `:root` or sibling frameworks.',
+	api: {
+		importFrom: './components/config',
+		exports: [
+			'BrConfig',
+			'type BrConfigOptions',
+			'type BrConfigDefaultOptions',
+			'type BrConfigTheme',
+			'type BrConfigAnimation',
+			'type BrConfigColor',
+		],
+		signatures: [
+			'new BrConfig(options?: BrConfigOptions, children?: OptionalComponentChildren)',
+		],
+		extends: "BrElement<'div'>",
+		extendsPageId: 'element',
+		rootClass: 'br:config',
+		stylesheet: 'src/components/config.scss',
+		domElement: '<div class="br:config">',
+	},
+	example: [
+		{
+			title: 'Wrapping a Biru UI App or Astro Island',
+			code: [
+				"import { BrButton, BrConfig, State } from './index'",
+				'',
+				'const theme = new State(BrConfig.Theme.System)',
+				'',
+				'const root = new BrConfig({',
+				'\ttheme,',
+				'\tanimation: BrConfig.Animation.System,',
+				'}, [',
+				'\tnew BrButton({ variant: [BrButton.Variant.Filled] }, [\'Click me\']),',
+				'])',
+				'',
+				"document.querySelector('#app')?.append(root.element())",
+			].join('\n'),
+		},
+		{
+			title: 'Auto-Contrasted Accent & Nested Theme',
+			code: [
+				"import { BrButton, BrCard, BrConfig } from './index'",
+				'',
+				'// Automatically generates WCAG-contrasted light & dark accent tokens',
+				'const brandSection = new BrConfig({',
+				'\ttheme: BrConfig.Theme.Dark,',
+				"\taccent: '#10b981',",
+				'}, [',
+				"\tnew BrCard({}, ['Isolated dark section with auto-contrasted emerald accent']),",
+				"\tnew BrButton({ variant: [BrButton.Variant.Filled] }, ['Action']),",
+				'])',
+			].join('\n'),
+		},
+	],
+	guides: [
+		{
+			title: 'Multi-Framework & Astro Island Isolation',
+			paragraphs: [
+				'All design tokens (`--g-*`) and scoped element resets live inside `.br:config` '
+					+ 'rather than `:root` or global `*` selectors. Importing Biru UI in an Astro '
+					+ 'page alongside React, Vue, Svelte, or Tailwind will not alter host styles.',
+				'Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, '
+					+ 'and `BrImage` previews) automatically resolve and mount inside their enclosing '
+					+ '`BrConfig` container so scoped themes, motion settings, and token overrides '
+					+ 'inherit seamlessly.',
+			],
+		},
+	],
+	options: [
+		{
+			name: 'theme',
+			type: "OptionalStateData<'system' | 'light' | 'dark'>",
+			defaultValue: "'system'",
+			description: 'Sets `br:theme` on the `.br:config` host to control light/dark tokens.',
+		},
+		{
+			name: 'animation',
+			type: "OptionalStateData<'system' | 'on' | 'off'>",
+			defaultValue: "'system'",
+			description: 'Sets `br:animation` on the `.br:config` host to toggle `--g-duration-transition`.',
+		},
+		{
+			name: 'background',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'true',
+			description: 'Paints `rgb(var(--g-color-background))` on `.br:config`; pass `false` for transparent embedding.',
+		},
+		{
+			name: 'accent',
+			type: 'OptionalStateData<BrConfigColor>',
+			defaultValue: 'undefined',
+			description: 'Seed CSS color (`#hex`, `rgb(...)`, `hsl(...)`) or `RgbColor` used to auto-generate WCAG-contrasted `--g-color-accent-*` and `--g-color-on-accent-*` tokens for both light and dark themes.',
+		},
+	],
+	constants: [
+		{
+			name: 'BrConfig.Theme',
+			entries: [
+				{ key: 'System', value: "'system'" },
+				{ key: 'Light', value: "'light'" },
+				{ key: 'Dark', value: "'dark'" },
+			],
+		},
+		{
+			name: 'BrConfig.Animation',
+			entries: [
+				{ key: 'System', value: "'system'" },
+				{ key: 'On', value: "'on'" },
+				{ key: 'Off', value: "'off'" },
+			],
+		},
+		{
+			name: 'BrConfig.CSSVars',
+			entries: [
+				{ key: 'AccentLight', value: "'--g-color-accent-light'" },
+				{ key: 'OnAccentLight', value: "'--g-color-on-accent-light'" },
+				{ key: 'AccentDark', value: "'--g-color-accent-dark'" },
+				{ key: 'OnAccentDark', value: "'--g-color-on-accent-dark'" },
+			],
+		},
+	],
+	related: ['theming', 'getting-started', 'default', 'element'],
+	render: () => {
+		const scopedTheme = new State<BrConfigTheme>(BrConfig.Theme.Dark)
+		const scopedAnim = new State<BrConfigAnimation>(BrConfig.Animation.System)
+		const scopedBg = new State(true)
+		const accentSeed = new State<string | undefined>('#10b981')
+		const pickerValue = new State('#10b981')
+
+		const scopedStyle: StyleRecord = {
+			'border-radius': '0.5rem',
+			padding: '1rem',
+			width: '100%',
+		}
+
+		const scopedPreview = new BrConfig({
+			theme: scopedTheme,
+			animation: scopedAnim,
+			background: scopedBg,
+			accent: accentSeed,
+			style: scopedStyle,
+		}, [
+			el('div', {
+				style: {
+					display: 'flex',
+					'flex-direction': 'column',
+					gap: '0.75rem',
+				},
+			}, [
+				new BrHeading({ level: BrHeading.Level.H3 }, ['Nested BrConfig Scope']),
+				new BrCard({}, [
+					el('p', {
+						style: { color: `rgb(${Colors.OnSurface})` },
+					}, [
+						State.computed(() => (
+							`theme=${scopedTheme.value} · animation=${scopedAnim.value} `
+							+ `· accent=${accentSeed.value ?? 'default'}`
+						)),
+					]),
+				]),
+				el('div', {
+					style: { display: 'flex', 'flex-wrap': 'wrap', gap: '0.5rem' },
+				}, [
+					new BrButton({
+						variant: [BrButton.Variant.Filled],
+					}, ['Scoped Filled Button']),
+					new BrButton({
+						variant: [BrButton.Variant.Tonal, BrButton.Variant.Colored],
+					}, ['Tonal Colored']),
+				]),
+			]),
+		])
+
+		const themeButtons = THEMES.map(item => (
+			new BrButton({
+				size: BrButton.Size.Small,
+				variant: State.computed<_ButtonVariant[]>(() => (
+					scopedTheme.value === item.value
+						? [BrButton.Variant.Filled]
+						: [BrButton.Variant.Outlined]
+				)),
+				events: { click: () => scopedTheme.set(item.value) },
+			}, [item.label])
+		))
+
+		const animButtons = ANIMATIONS.map(item => (
+			new BrButton({
+				size: BrButton.Size.Small,
+				variant: State.computed<_ButtonVariant[]>(() => (
+					scopedAnim.value === item.value
+						? [BrButton.Variant.Filled]
+						: [BrButton.Variant.Outlined]
+				)),
+				events: { click: () => scopedAnim.set(item.value) },
+			}, [item.label])
+		))
+
+		const accentButtons = ACCENT_SWATCHES.map(item => (
+			new BrButton({
+				size: BrButton.Size.Small,
+				variant: State.computed<_ButtonVariant[]>(() => (
+					accentSeed.value === item.hex
+						? [BrButton.Variant.Filled]
+						: [BrButton.Variant.Outlined]
+				)),
+				events: {
+					click: () => {
+						accentSeed.set(item.hex)
+						if (item.hex) {
+							pickerValue.set(item.hex)
+						}
+					},
+				},
+			}, [item.label])
+		))
+
+		const customPickerBtn = new BrButton({
+			size: BrButton.Size.Small,
+			variant: [BrButton.Variant.Tonal, BrButton.Variant.Colored],
+			events: {
+				click: () => {
+					pickerValue.set(accentSeed.value ?? '#01427f')
+					const picker = new BrColorPicker({
+						value: pickerValue,
+						alpha: false,
+						onChange: (value) => accentSeed.set(value),
+					})
+					void BrColorPicker.open(picker, { anchor: customPickerBtn })
+				},
+			},
+		}, [new BrIcon(Palette), 'Custom Seed…'])
+
+		return el('div', {
+			attrs: { 'data-demo': 'stack' },
+		}, [
+			playground({
+				preview: [scopedPreview],
+				status: [
+					new BrElement('p', {}, [
+						State.computed(() => (
+							`Scoped BrConfig: theme="${scopedTheme.value}", `
+							+ `animation="${scopedAnim.value}", `
+							+ `accent=${accentSeed.value ?? 'default'}, background=${scopedBg.value}`
+						)),
+					]),
+				],
+				controls: [
+					controlField('Scoped Theme', themeButtons),
+					controlField('Scoped Animation', animButtons),
+					controlField('Auto Accent Seed', [...accentButtons, customPickerBtn]),
+					controlField('Canvas Background', [
+						new BrSwitch({
+							checked: scopedBg,
+							ariaLabel: 'Paint BrConfig background',
+						}),
+					]),
+				],
+			}),
+			sectionBlock('Why BrConfig?', [
+				new BrElement('p', {}, [
+					'Every Biru UI variable and base reset is scoped to `.br:config`, so multiple '
+						+ 'independent islands or nested theme scopes coexist on one page without '
+						+ 'touching `:root` or sibling UI frameworks.',
+				]),
+			]),
+		])
+	},
+}

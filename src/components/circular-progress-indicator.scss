@@ -83,7 +83,7 @@
 	}
 }
 
-:root[br\:animation="off"] .br\:circular-progress-indicator[br\:indeterminate] > svg {
+.br\:config[br\:animation="off"] .br\:circular-progress-indicator[br\:indeterminate] > svg {
 	animation-duration: 4s;
 
 	& > circle:last-child {
@@ -93,7 +93,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:root[br\:animation="system"] .br\:circular-progress-indicator[br\:indeterminate] > svg {
+	.br\:config[br\:animation="system"] .br\:circular-progress-indicator[br\:indeterminate] > svg {
 		animation-duration: 4s;
 
 		& > circle:last-child {

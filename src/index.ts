@@ -3,9 +3,6 @@
  * routing APIs, design tokens, icons, utilities, and TypeScript types.
  */
 
-import './styles/variables.css.ts'
-import './styles/global.css.ts'
-
 // Reactivity & utilities
 export { State } from './utils/state.ts'
 export type { OptionalStateData, StateData } from './utils/state.ts'
@@ -63,6 +60,15 @@ export type {
 	BrDefaultProviderOptions,
 	BrDefaultScope,
 } from './components/default.ts'
+
+export { BrConfig } from './components/config.ts'
+export type {
+	BrConfigAnimation,
+	BrConfigColor,
+	BrConfigDefaultOptions,
+	BrConfigOptions,
+	BrConfigTheme,
+} from './components/config.ts'
 
 export {
 	afterAnimations,
@@ -252,8 +258,13 @@ export type {
 } from './components/combobox.ts'
 
 export {
+	colorContrastPercentage,
+	colorContrastRatio,
+	colorLuminance,
 	ColorFormat,
 	formatColor,
+	generateAccentPalette,
+	generateColorAccent,
 	hslToHsv,
 	hslToRgb,
 	hsvToHsl,
@@ -264,7 +275,7 @@ export {
 	rgbToHsl,
 	rgbToHsv,
 } from './components/_color.ts'
-export type { HslColor, HsvColor, RgbColor } from './components/_color.ts'
+export type { AccentPalette, HslColor, HsvColor, RgbColor } from './components/_color.ts'
 
 export { BrColorPickerView } from './components/color-picker-view.ts'
 export type {

@@ -1,0 +1,241 @@
+import type { OptionalStateData } from "../utils/state.ts"
+import type { BrElementOptions } from "./element.ts"
+import type { OptionalComponentChildren, ReadableState } from "./_utils.ts"
+import type { BrDefaultScope } from "./default.ts"
+import { State } from "../utils/state.ts"
+import { isValidEnumValue } from "../utils/enums.ts"
+import { generateAccentPalette, parseColor, type RgbColor } from "./_color.ts"
+import { createDefaultScope } from "./default.ts"
+import { BrElement } from "./element.ts"
+import { registerConfigHost, unregisterConfigHost } from "./_utils.ts"
+import './config.css.ts'
+
+/** Active color scheme mode preset for `BrConfig`. */
+export type BrConfigTheme = (typeof BrConfig.Theme)[keyof typeof BrConfig.Theme]
+
+/** Active motion mode preset for `BrConfig`. */
+export type BrConfigAnimation = (typeof BrConfig.Animation)[keyof typeof BrConfig.Animation]
+
+/** CSS color string (`#hex`, `rgb(...)`, `hsl(...)`) or `RgbColor` accepted by `BrConfig`. */
+export type BrConfigColor = string | RgbColor
+
+/**
+ * Configuration options for `BrConfig`, scoping design tokens, base resets,
+ * `theme`, `animation`, `background`, and auto-contrasted `accent` to its `<div>` subtree.
+ */
+export type BrConfigOptions = BrElementOptions<'div'> & {
+	theme     ?: OptionalStateData<BrConfigTheme>
+	animation ?: OptionalStateData<BrConfigAnimation>
+	background?: OptionalStateData<boolean>
+	accent    ?: BrConfigColor | ReadableState<BrConfigColor | undefined>
+}
+
+/** Scoped default options inherited by descendant `BrConfig` instances via `BrConfig.Default`. */
+export type BrConfigDefaultOptions = Pick<
+	BrConfigOptions,
+	'style' | 'theme' | 'animation' | 'background' | 'accent'
+>
+
+const _configDefault: BrDefaultScope<BrConfigDefaultOptions> = createDefaultScope(
+	'br:config:default'
+)
+
+function _resolveColorInput(value: BrConfigColor | undefined): RgbColor | undefined {
+	if (value === undefined) {
+		return undefined
+	}
+
+	if (typeof value === 'string') {
+		return parseColor(value)
+	}
+
+	if (
+		typeof value === 'object'
+		&& value !== null
+		&& Number.isFinite(value.r)
+		&& Number.isFinite(value.g)
+		&& Number.isFinite(value.b)
+	) {
+		return {
+			r: value.r,
+			g: value.g,
+			b: value.b,
+			a: 1,
+		}
+	}
+
+	return undefined
+}
+
+function _formatRgbTriplet(rgb: RgbColor): string {
+	return `${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)}`
+}
+
+/**
+ * Scoped configuration provider (`<div class="br:config">`) isolating Biru UI
+ * design tokens, base resets, color scheme, motion preferences, and Top Layer
+ * overlay mounting to its subtree.
+ */
+export class BrConfig extends BrElement<'div'> {
+	#ref             ?: HTMLDivElement
+	#options          : BrConfigOptions
+	#resolvedOptions ?: BrConfigOptions
+	#subscribers      : (() => void)[] = []
+	#managedAccent    = false
+
+	/** Creates a config scope component with optional `BrConfigOptions` and `children`. */
+	constructor(options: BrConfigOptions = {}, children?: OptionalComponentChildren) {
+		super('div', options, children, _configDefault.key)
+		this.#options = options
+		super.onCreate((ref) => this.#onCreate(ref))
+		super.onRemove(() => this.#onRemove())
+	}
+
+	#onCreate(ref: HTMLDivElement): void {
+		const opt = _configDefault.resolve(this.#options)
+		this.#resolvedOptions = opt
+		this.#ref = ref
+		this.#ref.classList.add(BrConfig.Classes.Config)
+		registerConfigHost(ref)
+
+		const attrStates = [
+			opt?.theme,
+			opt?.animation,
+			opt?.background,
+		]
+		for (const prop of attrStates) {
+			if (prop instanceof State) {
+				const sb = prop.subscribe(() => this.#updateAttributes())
+				this.#subscribers.push(sb)
+			}
+		}
+
+		if (opt?.accent instanceof State) {
+			const sb = opt.accent.subscribe(() => this.#updateAccent())
+			this.#subscribers.push(sb)
+		}
+
+		this.#updateAttributes()
+		this.#updateAccent()
+	}
+
+	#clearManagedAccent(ref: HTMLDivElement): void {
+		if (!this.#managedAccent) {
+			return
+		}
+
+		ref.style.removeProperty(BrConfig.CSSVars.AccentLight)
+		ref.style.removeProperty(BrConfig.CSSVars.OnAccentLight)
+		ref.style.removeProperty(BrConfig.CSSVars.AccentDark)
+		ref.style.removeProperty(BrConfig.CSSVars.OnAccentDark)
+		this.#managedAccent = false
+	}
+
+	#updateAccent(): void {
+		if (!this.#ref) {
+			return
+		}
+
+		const opt = this.#resolvedOptions ?? this.#options
+		const accentOpt = opt?.accent
+		const rawAccent = accentOpt instanceof State ? accentOpt.value : accentOpt
+		const seed = _resolveColorInput(rawAccent)
+		if (!seed) {
+			this.#clearManagedAccent(this.#ref)
+			return
+		}
+
+		const palette = generateAccentPalette(seed)
+		this.#ref.style.setProperty(BrConfig.CSSVars.AccentLight, _formatRgbTriplet(palette.light))
+		this.#ref.style.setProperty(
+			BrConfig.CSSVars.OnAccentLight,
+			_formatRgbTriplet(palette.onLight)
+		)
+		this.#ref.style.setProperty(BrConfig.CSSVars.AccentDark, _formatRgbTriplet(palette.dark))
+		this.#ref.style.setProperty(
+			BrConfig.CSSVars.OnAccentDark,
+			_formatRgbTriplet(palette.onDark)
+		)
+		this.#managedAccent = true
+	}
+
+	#onRemove(): void {
+		if (this.#ref) {
+			this.#clearManagedAccent(this.#ref)
+			unregisterConfigHost(this.#ref)
+		}
+
+		this.#ref = undefined
+		this.#resolvedOptions = undefined
+		this.#subscribers.forEach(fn => fn())
+		this.#subscribers.length = 0
+	}
+
+	#updateAttributes(): void {
+		if (!this.#ref) {
+			return
+		}
+
+		const opt = this.#resolvedOptions ?? this.#options
+
+		const themeOpt = opt?.theme
+		const rawTheme = themeOpt instanceof State ? themeOpt.value : themeOpt
+		const theme = isValidEnumValue(rawTheme, BrConfig.Theme)
+			? rawTheme
+			: BrConfig.Theme.System
+		this.#ref.setAttribute(BrConfig.Attributes.Theme, theme)
+
+		const animOpt = opt?.animation
+		const rawAnim = animOpt instanceof State ? animOpt.value : animOpt
+		const animation = isValidEnumValue(rawAnim, BrConfig.Animation)
+			? rawAnim
+			: BrConfig.Animation.System
+		this.#ref.setAttribute(BrConfig.Attributes.Animation, animation)
+
+		const bgOpt = opt?.background
+		const background = (bgOpt instanceof State ? bgOpt.value : bgOpt) ?? true
+		if (background) {
+			this.#ref.removeAttribute(BrConfig.Attributes.Background)
+		}
+		else {
+			this.#ref.setAttribute(BrConfig.Attributes.Background, 'false')
+		}
+	}
+
+	/** Scoped default provider propagating `BrConfigDefaultOptions` to descendant `BrConfig`s. */
+	static Default = _configDefault.Default
+
+	/** CSS class names applied by `BrConfig`. */
+	static Classes = {
+		Config: 'br:config'
+	} as const
+
+	/** Attribute names managed by `BrConfig`. */
+	static Attributes = {
+		Theme     : 'br:theme',
+		Animation : 'br:animation',
+		Background: 'br:background',
+	} as const
+
+	/** CSS custom properties managed by `BrConfig.accent`. */
+	static CSSVars = {
+		AccentLight  : '--g-color-accent-light',
+		OnAccentLight: '--g-color-on-accent-light',
+		AccentDark   : '--g-color-accent-dark',
+		OnAccentDark : '--g-color-on-accent-dark',
+	} as const
+
+	/** Available color scheme modes. */
+	static Theme = {
+		System: 'system',
+		Light : 'light',
+		Dark  : 'dark',
+	} as const
+
+	/** Available motion preference modes. */
+	static Animation = {
+		System: 'system',
+		On    : 'on',
+		Off   : 'off',
+	} as const
+}

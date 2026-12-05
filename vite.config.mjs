@@ -4,7 +4,6 @@ import { buildStyles } from './scripts/build-styles.mjs'
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url))
 const STYLES_DIRS = [
-	path.join(ROOT_DIR, 'src', 'styles'),
 	path.join(ROOT_DIR, 'src', 'components'),
 ]
 

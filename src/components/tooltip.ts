@@ -27,6 +27,7 @@ import {
 } from "./component.ts"
 import { createDefaultScope } from "./default.ts"
 import { BrFragment } from "./fragment.ts"
+import { findConfigContainer } from "./_utils.ts"
 import { BrPopover } from "./popover.ts"
 import './tooltip.css.ts'
 
@@ -937,6 +938,11 @@ export class BrTooltip extends BrFragment {
 		}
 
 		const container = _readOption(opt.container)
+			?? findConfigContainer(
+				_resolveAnchorElement(override?.anchor)
+					?? this.#activeTrigger
+					?? this.#firstTrigger()
+			)
 		if (container) {
 			openOptions.container = container
 		}
