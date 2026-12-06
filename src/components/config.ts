@@ -4,6 +4,7 @@ import type { OptionalComponentChildren, ReadableState } from "./_utils.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "./default.ts"
 import { State } from "../utils/state.ts"
 import { isValidEnumValue } from "../utils/enums.ts"
+import { createMediaQuery } from "../router/media.ts"
 import { generateAccentPalette, parseColor, type RgbColor } from "./_color.ts"
 import { createDefaultScope } from "./default.ts"
 import { BrElement } from "./element.ts"
@@ -39,6 +40,8 @@ export type BrConfigDefaultOptions = Pick<
 const _configDefault: BrDefaultScope<BrConfigDefaultOptions> = createDefaultScope(
 	'br:config:default'
 )
+const _systemDarkQuery = createMediaQuery('(prefers-color-scheme: dark)')
+const _systemReducedMotionQuery = createMediaQuery('(prefers-reduced-motion: reduce)')
 
 function _resolveColorInput(value: BrConfigColor | undefined): RgbColor | undefined {
 	if (value === undefined) {
@@ -77,11 +80,11 @@ function _formatRgbTriplet(rgb: RgbColor): string {
  * overlay mounting to its subtree.
  */
 export class BrConfig extends BrElement<'div'> {
-	#ref             ?: HTMLDivElement
-	#options          : BrConfigOptions
-	#resolvedOptions ?: BrConfigOptions
-	#subscribers      : (() => void)[] = []
-	#managedAccent    = false
+	#ref            ?: HTMLDivElement
+	#options         : BrConfigOptions
+	#resolvedOptions = new State<BrConfigOptions | undefined>(undefined)
+	#subscribers     : (() => void)[] = []
+	#managedAccent   = false
 
 	/** Creates a config scope component with optional `BrConfigOptions` and `children`. */
 	constructor(options: BrConfigOptions = {}, children?: OptionalComponentChildren) {
@@ -91,9 +94,78 @@ export class BrConfig extends BrElement<'div'> {
 		super.onRemove(() => this.#onRemove())
 	}
 
+	/**
+	 * Effective light-theme state for this config scope.
+	 * Returns `true` for `'light'`, `false` for `'dark'`, and evaluates
+	 * `prefers-color-scheme` when `theme` is `'system'` (auto-tracks inside
+	 * `State.computed()` / `State.effect()`).
+	 */
+	public get isCurrentThemeLight(): boolean {
+		const theme = this.#resolveTheme()
+		if (theme === BrConfig.Theme.Light) {
+			return true
+		}
+
+		if (theme === BrConfig.Theme.Dark) {
+			return false
+		}
+
+		return !_systemDarkQuery.value
+	}
+
+	/**
+	 * Effective motion state for this config scope.
+	 * Returns `true` for `'on'`, `false` for `'off'`, and evaluates
+	 * `prefers-reduced-motion` when `animation` is `'system'` (auto-tracks inside
+	 * `State.computed()` / `State.effect()`).
+	 */
+	public get isCurrentAnimationOn(): boolean {
+		const animation = this.#resolveAnimation()
+		if (animation === BrConfig.Animation.On) {
+			return true
+		}
+
+		if (animation === BrConfig.Animation.Off) {
+			return false
+		}
+
+		return !_systemReducedMotionQuery.value
+	}
+
+	/**
+	 * Effective transition duration in milliseconds for this config scope.
+	 * Returns `duration` (default `200`) when `isCurrentAnimationOn` is `true`,
+	 * or `0` when motion is disabled (auto-tracks inside `State.computed()` / `State.effect()`).
+	 */
+	public transitionDuration(duration = 200): number {
+		if (!this.isCurrentAnimationOn) {
+			return 0
+		}
+
+		return Number.isFinite(duration) && duration > 0 ? duration : 0
+	}
+
+	#resolveTheme(): BrConfigTheme {
+		const opt = this.#resolvedOptions.value ?? this.#options
+		const themeOpt = opt?.theme
+		const rawTheme = themeOpt instanceof State ? themeOpt.value : themeOpt
+		return isValidEnumValue(rawTheme, BrConfig.Theme)
+			? rawTheme
+			: BrConfig.Theme.System
+	}
+
+	#resolveAnimation(): BrConfigAnimation {
+		const opt = this.#resolvedOptions.value ?? this.#options
+		const animOpt = opt?.animation
+		const rawAnim = animOpt instanceof State ? animOpt.value : animOpt
+		return isValidEnumValue(rawAnim, BrConfig.Animation)
+			? rawAnim
+			: BrConfig.Animation.System
+	}
+
 	#onCreate(ref: HTMLDivElement): void {
 		const opt = _configDefault.resolve(this.#options)
-		this.#resolvedOptions = opt
+		this.#resolvedOptions.set(opt)
 		this.#ref = ref
 		this.#ref.classList.add(BrConfig.Classes.Config)
 		registerConfigHost(ref)
@@ -136,7 +208,7 @@ export class BrConfig extends BrElement<'div'> {
 			return
 		}
 
-		const opt = this.#resolvedOptions ?? this.#options
+		const opt = this.#resolvedOptions.value ?? this.#options
 		const accentOpt = opt?.accent
 		const rawAccent = accentOpt instanceof State ? accentOpt.value : accentOpt
 		const seed = _resolveColorInput(rawAccent)
@@ -166,7 +238,7 @@ export class BrConfig extends BrElement<'div'> {
 		}
 
 		this.#ref = undefined
-		this.#resolvedOptions = undefined
+		this.#resolvedOptions.set(undefined)
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 	}
@@ -176,21 +248,10 @@ export class BrConfig extends BrElement<'div'> {
 			return
 		}
 
-		const opt = this.#resolvedOptions ?? this.#options
+		const opt = this.#resolvedOptions.value ?? this.#options
 
-		const themeOpt = opt?.theme
-		const rawTheme = themeOpt instanceof State ? themeOpt.value : themeOpt
-		const theme = isValidEnumValue(rawTheme, BrConfig.Theme)
-			? rawTheme
-			: BrConfig.Theme.System
-		this.#ref.setAttribute(BrConfig.Attributes.Theme, theme)
-
-		const animOpt = opt?.animation
-		const rawAnim = animOpt instanceof State ? animOpt.value : animOpt
-		const animation = isValidEnumValue(rawAnim, BrConfig.Animation)
-			? rawAnim
-			: BrConfig.Animation.System
-		this.#ref.setAttribute(BrConfig.Attributes.Animation, animation)
+		this.#ref.setAttribute(BrConfig.Attributes.Theme, this.#resolveTheme())
+		this.#ref.setAttribute(BrConfig.Attributes.Animation, this.#resolveAnimation())
 
 		const bgOpt = opt?.background
 		const background = (bgOpt instanceof State ? bgOpt.value : bgOpt) ?? true

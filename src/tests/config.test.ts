@@ -361,4 +361,185 @@ describe("BrConfig", () => {
 		expect(el2.style.getPropertyValue(BrConfig.CSSVars.AccentLight)).not.toBe("")
 		cfg.remove()
 	})
+
+	it("resolves isCurrentThemeLight and isCurrentAnimationOn in explicit and system modes", () => {
+		const win = window as unknown as {
+			matchMedia?: (query: string) => {
+				matches: boolean
+				media: string
+				addEventListener: (type: string, fn: (ev: { matches: boolean }) => void) => void
+				removeEventListener: (type: string, fn: (ev: { matches: boolean }) => void) => void
+			}
+		}
+		const prevMatchMedia = win.matchMedia
+
+		const matchesByQuery = new Map<string, boolean>([
+			["(prefers-color-scheme: dark)", false],
+			["(prefers-reduced-motion: reduce)", false],
+		])
+		const listenersByQuery = new Map<string, Set<(ev: { matches: boolean }) => void>>()
+
+		const setQueryMatch = (query: string, value: boolean) => {
+			matchesByQuery.set(query, value)
+			const listeners = listenersByQuery.get(query)
+			if (listeners) {
+				for (const fn of [...listeners]) {
+					fn({ matches: value })
+				}
+			}
+		}
+
+		try {
+			// Safe fallback when matchMedia is unavailable
+			delete win.matchMedia
+			const fallbackCfg = new BrConfig()
+			expect(fallbackCfg.isCurrentThemeLight).toBe(true)
+			expect(fallbackCfg.isCurrentAnimationOn).toBe(true)
+
+			win.matchMedia = (query: string) => {
+				let listeners = listenersByQuery.get(query)
+				if (!listeners) {
+					listeners = new Set()
+					listenersByQuery.set(query, listeners)
+				}
+
+				return {
+					get matches() {
+						return matchesByQuery.get(query) ?? false
+					},
+					media: query,
+					addEventListener: (_type, fn) => {
+						listeners!.add(fn)
+					},
+					removeEventListener: (_type, fn) => {
+						listeners!.delete(fn)
+					},
+				}
+			}
+
+			// Explicit modes ignore OS preferences
+			setQueryMatch("(prefers-color-scheme: dark)", true)
+			setQueryMatch("(prefers-reduced-motion: reduce)", true)
+			const lightOn = new BrConfig({
+				theme: BrConfig.Theme.Light,
+				animation: BrConfig.Animation.On,
+			})
+			expect(lightOn.isCurrentThemeLight).toBe(true)
+			expect(lightOn.isCurrentAnimationOn).toBe(true)
+			expect(lightOn.transitionDuration()).toBe(200)
+			expect(lightOn.transitionDuration(350)).toBe(350)
+			expect(lightOn.transitionDuration(-10)).toBe(0)
+			expect(lightOn.transitionDuration(Number.NaN)).toBe(0)
+
+			setQueryMatch("(prefers-color-scheme: dark)", false)
+			setQueryMatch("(prefers-reduced-motion: reduce)", false)
+			const darkOff = new BrConfig({
+				theme: BrConfig.Theme.Dark,
+				animation: BrConfig.Animation.Off,
+			})
+			expect(darkOff.isCurrentThemeLight).toBe(false)
+			expect(darkOff.isCurrentAnimationOn).toBe(false)
+			expect(darkOff.transitionDuration()).toBe(0)
+			expect(darkOff.transitionDuration(350)).toBe(0)
+
+			// Reactive State options + live OS preference tracking in system mode
+			const theme = new State<BrConfigTheme>(BrConfig.Theme.System)
+			const animation = new State<BrConfigAnimation>(BrConfig.Animation.System)
+			const reactiveCfg = new BrConfig({ theme, animation })
+
+			const isLight = State.computed(() => reactiveCfg.isCurrentThemeLight)
+			const isAnimOn = State.computed(() => reactiveCfg.isCurrentAnimationOn)
+			const duration = State.computed(() => reactiveCfg.transitionDuration())
+			const lightEvents: boolean[] = []
+			const animEvents: boolean[] = []
+			const durationEvents: number[] = []
+			const unsubLight = isLight.subscribe((v) => lightEvents.push(v), true)
+			const unsubAnim = isAnimOn.subscribe((v) => animEvents.push(v), true)
+			const unsubDuration = duration.subscribe((v) => durationEvents.push(v), true)
+
+			expect(lightEvents).toEqual([true])
+			expect(animEvents).toEqual([true])
+			expect(durationEvents).toEqual([200])
+
+			setQueryMatch("(prefers-color-scheme: dark)", true)
+			setQueryMatch("(prefers-reduced-motion: reduce)", true)
+			expect(reactiveCfg.isCurrentThemeLight).toBe(false)
+			expect(reactiveCfg.isCurrentAnimationOn).toBe(false)
+			expect(reactiveCfg.transitionDuration()).toBe(0)
+			expect(reactiveCfg.transitionDuration(400)).toBe(0)
+			expect(lightEvents).toEqual([true, false])
+			expect(animEvents).toEqual([true, false])
+			expect(durationEvents).toEqual([200, 0])
+
+			// Switching away from system mode overrides OS preference and detaches media listeners
+			theme.set(BrConfig.Theme.Light)
+			animation.set(BrConfig.Animation.On)
+			expect(lightEvents).toEqual([true, false, true])
+			expect(animEvents).toEqual([true, false, true])
+			expect(durationEvents).toEqual([200, 0, 200])
+			expect(listenersByQuery.get("(prefers-color-scheme: dark)")?.size ?? 0).toBe(0)
+			expect(listenersByQuery.get("(prefers-reduced-motion: reduce)")?.size ?? 0).toBe(0)
+
+			// OS changes while not in system mode do not re-trigger
+			setQueryMatch("(prefers-color-scheme: dark)", false)
+			setQueryMatch("(prefers-reduced-motion: reduce)", false)
+			expect(lightEvents).toEqual([true, false, true])
+			expect(animEvents).toEqual([true, false, true])
+			expect(durationEvents).toEqual([200, 0, 200])
+
+			// Invalid enum values fall back to system mode
+			theme.set("sepia" as BrConfigTheme)
+			animation.set("instant" as BrConfigAnimation)
+			setQueryMatch("(prefers-color-scheme: dark)", true)
+			setQueryMatch("(prefers-reduced-motion: reduce)", true)
+			expect(reactiveCfg.isCurrentThemeLight).toBe(false)
+			expect(reactiveCfg.isCurrentAnimationOn).toBe(false)
+			expect(reactiveCfg.transitionDuration()).toBe(0)
+
+			unsubLight()
+			unsubAnim()
+			unsubDuration()
+
+			// BrConfig.Default inheritance updates effective theme and animation on mount
+			const innerCfg = new BrConfig()
+			const inheritedLight = State.computed(() => innerCfg.isCurrentThemeLight)
+			const inheritedAnim = State.computed(() => innerCfg.isCurrentAnimationOn)
+			const inheritedLightEvents: boolean[] = []
+			const inheritedAnimEvents: boolean[] = []
+			const unsubInheritedLight = inheritedLight.subscribe(
+				(v) => inheritedLightEvents.push(v),
+				true
+			)
+			const unsubInheritedAnim = inheritedAnim.subscribe(
+				(v) => inheritedAnimEvents.push(v),
+				true
+			)
+
+			const scoped = new BrConfig.Default(
+				{
+					theme: BrConfig.Theme.Light,
+					animation: BrConfig.Animation.On,
+				},
+				{},
+				[innerCfg]
+			)
+			scoped.nodes()
+			expect(innerCfg.isCurrentThemeLight).toBe(true)
+			expect(innerCfg.isCurrentAnimationOn).toBe(true)
+			expect(inheritedLightEvents).toEqual([false, true])
+			expect(inheritedAnimEvents).toEqual([false, true])
+
+			unsubInheritedLight()
+			unsubInheritedAnim()
+			scoped.remove()
+		}
+		finally {
+			if (prevMatchMedia === undefined) {
+				delete win.matchMedia
+			}
+			else {
+				win.matchMedia = prevMatchMedia
+			}
+		}
+	})
 })

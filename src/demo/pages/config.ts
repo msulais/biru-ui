@@ -154,6 +154,26 @@ export const configPage: DemoPage = {
 			description: 'Seed CSS color (`#hex`, `rgb(...)`, `hsl(...)`) or `RgbColor` used to auto-generate WCAG-contrasted `--br-config-color-accent-*` and `--br-config-color-on-accent-*` tokens for both light and dark themes.',
 		},
 	],
+	methods: [
+		{
+			name: 'isCurrentThemeLight',
+			signature: 'get isCurrentThemeLight(): boolean',
+			returns: 'boolean',
+			description: 'Returns whether the effective theme is light (`true` for `light`, `false` for `dark`, or evaluated against `prefers-color-scheme` when `system`). Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
+			name: 'isCurrentAnimationOn',
+			signature: 'get isCurrentAnimationOn(): boolean',
+			returns: 'boolean',
+			description: 'Returns whether motion is effectively enabled (`true` for `on`, `false` for `off`, or evaluated against `prefers-reduced-motion` when `system`). Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
+			name: 'transitionDuration',
+			signature: 'transitionDuration(duration?: number): number',
+			returns: 'number',
+			description: 'Returns `duration` in milliseconds (default `200`) when `isCurrentAnimationOn` is `true`, or `0` when motion is off. Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+	],
 	constants: [
 		{
 			name: 'BrConfig.Theme',
@@ -312,8 +332,10 @@ export const configPage: DemoPage = {
 				status: [
 					new BrElement('p', {}, [
 						State.computed(() => (
-							`Scoped BrConfig: theme="${scopedTheme.value}", `
-							+ `animation="${scopedAnim.value}", `
+							`Scoped BrConfig: theme="${scopedTheme.value}" `
+							+ `(light=${scopedPreview.isCurrentThemeLight}), `
+							+ `animation="${scopedAnim.value}" `
+							+ `(on=${scopedPreview.isCurrentAnimationOn}), `
 							+ `accent=${accentSeed.value ?? 'default'}, background=${scopedBg.value}`
 						)),
 					]),
