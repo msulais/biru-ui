@@ -465,6 +465,17 @@ export type {
 	BrLinearProgressIndicatorSize,
 } from './components/linear-progress-indicator.ts'
 
+export { BrSnackBar } from './components/snackbar.ts'
+export type {
+	BrSnackBarDefaultOptions,
+	BrSnackBarOpenOptions,
+	BrSnackBarOptions,
+	BrSnackBarParts,
+	BrSnackBarPosition,
+	BrSnackBarRole,
+	BrSnackBarVariant,
+} from './components/snackbar.ts'
+
 // Media
 export { BrImage } from './components/image.ts'
 export type {

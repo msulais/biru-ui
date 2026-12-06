@@ -35,6 +35,7 @@ import { radioButtonPage } from './radio-button'
 import { routerPage } from './router'
 import { scrollAreaPage } from './scroll-area'
 import { sliderPage } from './slider'
+import { snackbarPage } from './snackbar'
 import { statePage } from './state'
 import { switchPage } from './switch'
 import { tabsPage } from './tabs'
@@ -105,6 +106,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		drawerPage,
 		circularProgressIndicatorPage,
 		linearProgressIndicatorPage,
+		snackbarPage,
 		imagePage,
 		videoPage,
 		fragmentPage,

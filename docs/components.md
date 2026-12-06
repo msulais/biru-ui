@@ -116,7 +116,7 @@ new BrConfig(
 )
 ```
 
-Extends `BrElement<'div'>` to render `<div class="br:config">`, scoping all Biru UI design tokens (`--br-config-*`), base element resets, color scheme (`br:theme`), motion preferences (`br:animation`), and canvas background (`br:background`) to its subtree without polluting `:root` or sibling frameworks. Multiple `BrConfig` islands can coexist on one page or nest inside each other, and Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, `BrImage` previews) automatically mount inside their enclosing/active `BrConfig` container.
+Extends `BrElement<'div'>` to render `<div class="br:config">`, scoping all Biru UI design tokens (`--br-config-*`), base element resets, color scheme (`br:theme`), motion preferences (`br:animation`), and canvas background (`br:background`) to its subtree without polluting `:root` or sibling frameworks. Multiple `BrConfig` islands can coexist on one page or nest inside each other, and Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, `BrSnackBar`, `BrImage` previews) automatically mount inside their enclosing/active `BrConfig` container.
 
 > **Important:** Always wrap everything in `BrConfig` as the root when using Biru UI's styled components. `BrConfig` is only optional if you are building your own design from scratch using only `BrComponent` and `BrElement`.
 
@@ -214,7 +214,7 @@ const toolbar = new BrButton.Default({
 - **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
 - **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
 - **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
-- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrToggleButton.Default`, `BrLink.Default`, `BrCard.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrColorPickerView.Default`, `BrColorPicker.Default`, `BrDatePickerView.Default`, `BrDatePicker.Default`, `BrDateInput.Default`, `BrTimePicker.Default`, `BrTimeInput.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, `BrImage.Default`, and `BrVideo.Default`.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrToggleButton.Default`, `BrLink.Default`, `BrCard.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrColorPickerView.Default`, `BrColorPicker.Default`, `BrDatePickerView.Default`, `BrDatePicker.Default`, `BrDateInput.Default`, `BrTimePicker.Default`, `BrTimeInput.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrSnackBar.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, `BrImage.Default`, and `BrVideo.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
 ## `BrIf<T>` (`src/components/if.ts`)
@@ -1537,6 +1537,53 @@ Extends `BrElementOptions<'div'>`:
 - **`BrLinearProgressIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`), `HideTrack` (`'br:hide-track'`)
 - **`BrLinearProgressIndicator.CSSVars`**: `Progress` (`'--br-linear-progress'`), `Buffer` (`'--br-linear-progress-buffer'`), `Height` (`'--br-linear-progress-height'`)
 - **`BrLinearProgressIndicator.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
+
+## `BrSnackBar` (`src/components/snackbar.ts`)
+
+```ts
+new BrSnackBar(
+	options: BrSnackBarOptions,
+	children?: OptionalComponentChildren
+)
+```
+
+Transient feedback snackbar rendered in a shared top-layer `popover="manual"` stack host per `(container, position)` with `maxVisible` queueing, auto-dismiss timers, hover/focus pause, built-in close button, Escape dismissal, and ARIA live-region announcements.
+
+### Imperative Stack API
+
+- `BrSnackBar.open(snackbar: BrSnackBar, options?: BrSnackBarOpenOptions): Promise<string>` — Mounts an unconnected snackbar into the viewport stack host inside `options.container` (or the active `BrConfig`, falling back to `document.body`), queues it when `maxVisible` is reached, opens it, waits for closing transitions, unmounts it via `.remove()`, and resolves with `snackbar.returnValue`.
+- `BrSnackBar.dismissAll(returnValue?: string): void` — Closes all open and queued snackbars.
+- `BrSnackBar.maxVisible` — Global fallback stack cap (`3` default).
+
+### Instance Methods & Properties
+
+- `snackbar.isOpen` / `snackbar.returnValue` / `snackbar.position` / `snackbar.variant` / `snackbar.dismissible` / `snackbar.maxVisible`
+- `snackbar.show()` / `snackbar.close(returnValue?)` / `snackbar.toggle(force?)` / `snackbar.pause()` / `snackbar.resume()`
+
+### `BrSnackBarOptions`
+
+Extends `BrElementOptions<'div'>`:
+- `open?: OptionalStateData<boolean>` — Two-way reactive open state (`false` default).
+- `duration?: OptionalStateData<number>` — Auto-dismiss delay in ms (`4000` default; `0` or `Infinity` for persistent).
+- `pauseOnHover?: OptionalStateData<boolean>` — Pause auto-dismiss on pointer hover or focus-within (`true` default).
+- `position?: OptionalStateData<BrSnackBarPosition>` — Viewport stack anchor (`'bottom-center'` default).
+- `variant?: OptionalStateData<BrSnackBarVariant>` — `'default' | 'accent' | 'error'` (`'default'` default).
+- `dismissible?: OptionalStateData<boolean>` — Renders built-in close button and enables Escape dismissal (`true` default).
+- `closeLabel?: OptionalStateData<string>` — `aria-label` for the built-in close button (`'Dismiss'` default).
+- `maxVisible?: OptionalStateData<number>` — Max concurrently visible snackbars in its stack host (`3` default).
+- `role?: OptionalStateData<BrSnackBarRole>` — `'status'` (`aria-live="polite"`) or `'alert'` (`aria-live="assertive"`).
+- `ariaLabel?: OptionalStateData<string>` — Optional `aria-label` on the snackbar root.
+- `leading?: OptionalComponentChildren` / `actions?: OptionalComponentChildren` — Optional leading slot and trailing action buttons.
+- `parts?: BrSnackBarParts` — Options for internal `leading`, `content`, `actions`, `footer`, and `close` elements.
+
+### Static Constants
+
+- **`BrSnackBar.Default`** — Scoped `.Default` provider (`'style' | 'duration' | 'pauseOnHover' | 'position' | 'variant' | 'dismissible' | 'closeLabel' | 'maxVisible' | 'role'`).
+- **`BrSnackBar.Classes`**: `Host` (`'br:snackbar-host'`), `SnackBar` (`'br:snackbar'`)
+- **`BrSnackBar.Attributes`**: `Open` (`'br:open'`), `Position` (`'br:position'`), `Variant` (`'br:variant'`)
+- **`BrSnackBar.Position`**: `TopLeft`, `TopCenter`, `TopRight`, `BottomLeft`, `BottomCenter`, `BottomRight`
+- **`BrSnackBar.Variant`**: `Default` (`'default'`), `Accent` (`'accent'`), `Error` (`'error'`)
+- **`BrSnackBar.Role`**: `Status` (`'status'`), `Alert` (`'alert'`)
 
 ## `BrMenu`, `BrSubMenu`, and Menu Items (`src/components/menu.ts`)
 
