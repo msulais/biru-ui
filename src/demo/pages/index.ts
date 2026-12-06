@@ -33,6 +33,7 @@ import { createOverviewPage } from './overview'
 import { popoverPage } from './popover'
 import { radioButtonPage } from './radio-button'
 import { routerPage } from './router'
+import { scrollAreaPage } from './scroll-area'
 import { sliderPage } from './slider'
 import { statePage } from './state'
 import { switchPage } from './switch'
@@ -75,6 +76,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		themingPage,
 		cardPage,
 		toolbarPage,
+		scrollAreaPage,
 		tabsPage,
 		headingPage,
 		iconPage,

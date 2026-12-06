@@ -37,7 +37,12 @@ export class MockElement {
 	public checked = false
 	public indeterminate = false
 	public type = ""
+	public scrollLeft = 0
+	public scrollTop = 0
+	public scrollWidth = 0
 	public scrollHeight = 0
+	public clientWidth = 0
+	public clientHeight = 0
 	public focusCalls = 0
 	public blurCalls = 0
 	public selectCalls = 0

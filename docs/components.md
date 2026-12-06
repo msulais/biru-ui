@@ -1817,6 +1817,72 @@ Extends `BrElementOptions<'div'>` with optional reactive fields:
 - **`BrToolBar.Orientation`**: `Horizontal` (`'horizontal'`), `Vertical` (`'vertical'`)
 
 
+## `BrScrollArea` (`src/components/scroll-area.ts`)
+
+```ts
+new BrScrollArea(
+	options?: BrScrollAreaOptions,
+	children?: OptionalComponentChildren
+)
+```
+
+Extends `BrElement<'div'>` to render a horizontal or vertical scroll wrapper (`<div class="br:scroll-area">`) with a scrollable `[br:viewport]`, inner `[br:content]`, and start/end overflow arrow buttons (`[br:control="start"]`, `[br:control="end"]`) that appear automatically when content overflows. Supports `overlay` (default, floating over edge fade masks with zero layout shift) and `inline` (flex sibling) control placement, native scrollbar visibility presets, RTL horizontal scrolling, optional mouse-wheel horizontal scrolling, and reduced-motion-aware smooth scrolling. Styles are loaded from `src/components/scroll-area.scss`.
+
+```ts
+import { BrButton } from '../components/button'
+import { BrScrollArea } from '../components/scroll-area'
+
+const tags = ['All', 'Design', 'Layout', 'Forms', 'Overlays', 'Feedback', 'Media', 'Routing']
+
+const strip = new BrScrollArea({
+	ariaLabel: 'Category filters',
+}, tags.map(label => new BrButton({ variant: [BrButton.Variant.Tonal] }, [label])))
+
+document.body.append(strip.element())
+```
+
+### Properties, Methods & Options (`BrScrollAreaOptions`)
+
+- `.orientation: BrScrollAreaOrientation` — Resolved orientation (`'horizontal'` or `'vertical'`).
+- `.controls: BrScrollAreaControls` — Resolved arrow visibility mode (`'auto'`, `'always'`, or `'never'`).
+- `.controlsPlacement: BrScrollAreaControlsPlacement` — Resolved control placement (`'overlay'` or `'inline'`).
+- `.scrollbar: BrScrollAreaScrollbar` — Resolved scrollbar preset (`'hidden'`, `'auto'`, or `'thin'`).
+- `.viewportElement: HTMLDivElement | undefined` — Underlying scrollable `[br:viewport]` element.
+- `.canScrollStart: boolean` / `.canScrollEnd: boolean` — Whether the viewport can currently scroll toward the start or end edge.
+- `.scrollBy(delta: number, smooth?: boolean): void` — Scrolls by a logical pixel `delta` along the active axis (RTL-aware).
+- `.scrollTo(offset: number, smooth?: boolean): void` — Scrolls to a logical pixel `offset` from the start edge.
+- `.scrollToStart(smooth?: boolean): void` / `.scrollToEnd(smooth?: boolean): void` — Scrolls to the start or end edge.
+- `.scrollPrevious(smooth?: boolean): void` / `.scrollNext(smooth?: boolean): void` — Scrolls one `step` toward the start or end edge.
+- `.refresh(): void` — Manually recalculates overflow state and updates root/control attributes.
+
+Extends `BrElementOptions<'div'>` with optional reactive fields:
+- `orientation?: OptionalStateData<BrScrollAreaOrientation>` — Scroll axis reflected to `aria-orientation`: `'horizontal'` (default) or `'vertical'`.
+- `controls?: OptionalStateData<BrScrollAreaControls>` — Arrow button visibility mode: `'auto'` (default, show only when scrollable in that direction), `'always'` (always visible, disabled at edges), or `'never'` (omits arrow buttons).
+- `controlsPlacement?: OptionalStateData<BrScrollAreaControlsPlacement>` — Arrow button placement: `'overlay'` (default) or `'inline'`.
+- `scrollbar?: OptionalStateData<BrScrollAreaScrollbar>` — Native scrollbar visibility: `'hidden'` (default), `'auto'`, or `'thin'`.
+- `fade?: OptionalStateData<boolean>` — Enables CSS `mask-image` edge fades on overflowing edges (`true` by default).
+- `step?: OptionalStateData<number>` — Pixel scroll distance per arrow click (defaults to 75% of the viewport size along the active axis).
+- `wheelScroll?: OptionalStateData<boolean>` — Maps vertical mouse-wheel deltas to horizontal scrolling when `orientation="horizontal"` and the area can scroll in that direction (`false` by default).
+- `smooth?: OptionalStateData<boolean>` — Enables smooth scrolling (`true` by default; automatically falls back to `'auto'` when `prefers-reduced-motion: reduce` or `BrConfig` `br:animation="off"` is active).
+- `startLabel?: OptionalStateData<string>` / `endLabel?: OptionalStateData<string>` — Custom `aria-label` strings for start/end arrow buttons (default: `'Scroll left'`/`'Scroll right'` or `'Scroll up'`/`'Scroll down'`).
+- `startIcon?: OptionalStateData<string>` / `endIcon?: OptionalStateData<string>` — Custom SVG path data for start/end arrow icons (default: `ChevronLeft`/`ChevronRight` or `ArrowKeyboardUp`/`ArrowKeyboardDown`).
+- `role`, `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy` — Optional reactive ARIA attributes on the root `<div>`.
+- `onScroll?: (ev: Event) => unknown` — Invoked on viewport `scroll` events.
+- `onOverflowChange?: (state: BrScrollAreaOverflowState) => unknown` — Invoked whenever `canScrollStart` or `canScrollEnd` changes.
+- `parts?: BrScrollAreaParts` — Optional element options for `viewport`, `content`, `startControl`, and `endControl`.
+
+### Static Constants, CSS Variables & Scoped Defaults
+
+- **`BrScrollArea.Default`**: Scoped default provider (`BrScrollAreaDefaultOptions`: `style`, `orientation`, `controls`, `controlsPlacement`, `scrollbar`, `fade`, `step`, `wheelScroll`, `smooth`).
+- **`BrScrollArea.Classes`**: `ScrollArea` (`'br:scroll-area'`)
+- **`BrScrollArea.Attributes`**: `Viewport` (`'br:viewport'`), `Content` (`'br:content'`), `Control` (`'br:control'`), `Controls` (`'br:controls'`), `ControlsPlacement` (`'br:controls-placement'`), `Scrollbar` (`'br:scrollbar'`), `Fade` (`'br:fade'`), `CanScrollStart` (`'br:can-scroll-start'`), `CanScrollEnd` (`'br:can-scroll-end'`)
+- **`BrScrollArea.CSSVars`**: `Gap` (`'--br-scroll-area-gap'`), `ControlSize` (`'--br-scroll-area-control-size'`), `ControlOffset` (`'--br-scroll-area-control-offset'`), `FadeSize` (`'--br-scroll-area-fade-size'`)
+- **`BrScrollArea.Orientation`**: `Horizontal` (`'horizontal'`), `Vertical` (`'vertical'`)
+- **`BrScrollArea.Controls`**: `Auto` (`'auto'`), `Always` (`'always'`), `Never` (`'never'`)
+- **`BrScrollArea.ControlsPlacement`**: `Overlay` (`'overlay'`), `Inline` (`'inline'`)
+- **`BrScrollArea.Scrollbar`**: `Hidden` (`'hidden'`), `Auto` (`'auto'`), `Thin` (`'thin'`)
+
+
 ## `BrTabs`, `BrTab`, `BrTabPanel` (`src/components/tabs.ts`)
 
 ```ts

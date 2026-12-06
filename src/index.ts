@@ -131,6 +131,18 @@ export type {
 	BrToolBarSlot,
 } from './components/toolbar.ts'
 
+export { BrScrollArea } from './components/scroll-area.ts'
+export type {
+	BrScrollAreaControls,
+	BrScrollAreaControlsPlacement,
+	BrScrollAreaDefaultOptions,
+	BrScrollAreaOptions,
+	BrScrollAreaOrientation,
+	BrScrollAreaOverflowState,
+	BrScrollAreaParts,
+	BrScrollAreaScrollbar,
+} from './components/scroll-area.ts'
+
 export { BrTab, BrTabPanel, BrTabs } from './components/tabs.ts'
 export type {
 	BrTabDefaultOptions,
