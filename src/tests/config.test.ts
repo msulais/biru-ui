@@ -34,7 +34,7 @@ describe("BrConfig", () => {
 		;(document as unknown as { activeElement?: Element | null }).activeElement = null
 	})
 
-	it("exports Classes, Attributes, Theme, and Animation constants", () => {
+	it("exports Classes, Attributes, Theme, Animation, and Tokens constants", () => {
 		expect(BrConfig.Classes.Config).toBe("br:config")
 		expect(BrConfig.Attributes.Theme).toBe("br:theme")
 		expect(BrConfig.Attributes.Animation).toBe("br:animation")
@@ -49,6 +49,12 @@ describe("BrConfig", () => {
 			On: "on",
 			Off: "off",
 		})
+		expect(BrConfig.Tokens.Colors.Accent).toBe("var(--br-config-color-accent)")
+		expect(BrConfig.Tokens.Durations.Transition).toBe("var(--br-config-duration-transition)")
+		expect(BrConfig.Tokens.FontFamilies.SansSerif).toBe("var(--br-config-font-family-sans-serif)")
+		expect(BrConfig.Tokens.FontSizes.XS).toBe("var(--br-config-font-size-xs)")
+		expect(BrConfig.Tokens.Shadows.Shadow1).toBe("var(--br-config-shadow-1)")
+		expect(BrConfig.Tokens.Transitions.Spring).toBe("var(--br-config-transition-spring)")
 	})
 
 	it("renders <div> with br:config, default system theme/animation, and painted background", () => {

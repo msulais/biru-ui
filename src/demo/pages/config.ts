@@ -2,7 +2,6 @@ import type { DemoPage } from '../types'
 import type { StyleRecord } from '../../components/component'
 import type { BrConfigAnimation, BrConfigTheme } from '../../components/config'
 import { Palette, Tune } from '../../enums/icons.enum'
-import { Colors } from '../../enums/css-variables'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrCard } from '../../components/card'
@@ -181,6 +180,18 @@ export const configPage: DemoPage = {
 				{ key: 'OnAccentDark', value: "'--br-config-color-on-accent-dark'" },
 			],
 		},
+		{
+			name: 'BrConfig.Tokens',
+			description: 'Scoped `var(--br-config-*)` CSS custom property references grouped by category.',
+			entries: [
+				{ key: 'Colors', value: 'Background, Surface, SurfaceLayer, OnSurface, Accent, OnAccent, Error, OnError, BorderSurface, BorderElevated' },
+				{ key: 'Durations', value: 'Transition' },
+				{ key: 'FontFamilies', value: 'SansSerif, Monospace' },
+				{ key: 'FontSizes', value: 'S, XS, XXS, M, XM, XXM, L, XL, XXL, D, XD, XXD' },
+				{ key: 'Shadows', value: 'Shadow1 .. Shadow5' },
+				{ key: 'Transitions', value: 'Spring, SpringBounce, SpringInverse, SpringBounceInverse' },
+			],
+		},
 	],
 	related: ['theming', 'getting-started', 'default', 'element'],
 	render: () => {
@@ -213,7 +224,7 @@ export const configPage: DemoPage = {
 				new BrHeading({ level: BrHeading.Level.H3 }, ['Nested BrConfig Scope']),
 				new BrCard({}, [
 					el('p', {
-						style: { color: `rgb(${Colors.OnSurface})` },
+						style: { color: `rgb(${BrConfig.Tokens.Colors.OnSurface})` },
 					}, [
 						State.computed(() => (
 							`theme=${scopedTheme.value} · animation=${scopedAnim.value} `

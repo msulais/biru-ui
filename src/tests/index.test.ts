@@ -79,18 +79,12 @@ import {
 	BrView,
 	BrViews,
 	ColorFormat,
-	Colors,
-	Durations,
-	FontFamilies,
-	FontSizes,
 	Icons,
 	InputSize,
 	InputVariant,
 	Router,
-	Shadows,
 	State,
 	TimeHourCycle,
-	Transitions,
 	bindRouterLink,
 	colorContrastPercentage,
 	colorContrastRatio,
@@ -120,15 +114,15 @@ describe("src/index barrel entrypoint", () => {
 		expect(injectStyle).toBeTypeOf("function")
 		expect(isValidEnumValue).toBeTypeOf("function")
 
-		expect(Colors.Accent).toBe("var(--br-config-color-accent)")
-		expect(Colors.SurfaceLayer).toBe("var(--br-config-color-surface-layer)")
-		expect(Colors.BorderSurface).toBe("var(--br-config-color-border-surface)")
-		expect(Colors.BorderElevated).toBe("var(--br-config-color-border-elevated)")
-		expect(Durations.Transition).toBe("var(--br-config-duration-transition)")
-		expect(FontFamilies.SansSerif).toBe("var(--br-config-font-family-sans-serif)")
-		expect(FontSizes.XS).toBe("var(--br-config-font-size-xs)")
-		expect(Shadows.Shadow1).toBe("var(--br-config-shadow-1)")
-		expect(Transitions.Spring).toBe("var(--br-config-transition-spring)")
+		expect(BrConfig.Tokens.Colors.Accent).toBe("var(--br-config-color-accent)")
+		expect(BrConfig.Tokens.Colors.SurfaceLayer).toBe("var(--br-config-color-surface-layer)")
+		expect(BrConfig.Tokens.Colors.BorderSurface).toBe("var(--br-config-color-border-surface)")
+		expect(BrConfig.Tokens.Colors.BorderElevated).toBe("var(--br-config-color-border-elevated)")
+		expect(BrConfig.Tokens.Durations.Transition).toBe("var(--br-config-duration-transition)")
+		expect(BrConfig.Tokens.FontFamilies.SansSerif).toBe("var(--br-config-font-family-sans-serif)")
+		expect(BrConfig.Tokens.FontSizes.XS).toBe("var(--br-config-font-size-xs)")
+		expect(BrConfig.Tokens.Shadows.Shadow1).toBe("var(--br-config-shadow-1)")
+		expect(BrConfig.Tokens.Transitions.Spring).toBe("var(--br-config-transition-spring)")
 
 		expect(Icons.Add).toBeTypeOf("string")
 		expect(Icons.DateRange).toBeTypeOf("string")

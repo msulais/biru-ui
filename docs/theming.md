@@ -1,6 +1,6 @@
-# Theming & CSS Variables (`src/components/config.scss` & `src/enums/css-variables.ts`)
+# Theming & CSS Variables (`src/components/config.scss` & `BrConfig.Tokens`)
 
-Scoped `.br:config` design tokens and base resets imported by `BrConfig` (`src/components/config.ts`), driven by attributes on `<div class="br:config">` and OS preference media queries, alongside matching TypeScript token constants in `src/enums/css-variables.ts`.
+Scoped `.br:config` design tokens and base resets imported by `BrConfig` (`src/components/config.ts`), driven by attributes on `<div class="br:config">` and OS preference media queries, alongside matching TypeScript token constants on `BrConfig.Tokens`.
 
 ## `BrConfig` Scoping & Multi-Framework Isolation
 
@@ -79,16 +79,16 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 - **Shadows**:
 	- `--br-config-shadow-1`..`--br-config-shadow-5` (aliases `--br-config-shadow-light-1`..`5` or `--br-config-shadow-dark-1`..`5` based on active theme)
 
-## TypeScript Token Constants (`src/enums/css-variables.ts`)
+## TypeScript Token Constants (`BrConfig.Tokens`)
 
-Use these `as const` objects when referencing global CSS custom properties in TypeScript:
+Use `BrConfig.Tokens` (from `src/components/config.ts`) when referencing scoped `.br:config` CSS custom properties in TypeScript:
 
-- `Colors`: `Background`, `Surface`, `SurfaceLayer`, `OnSurface`, `Accent`, `OnAccent`, `Error`, `OnError`, `BorderSurface`, `BorderElevated` (returns `var(--br-config-color-*)` RGB triplets or RGBA channels for composing `rgb(${Colors.Accent})`, `rgba(${Colors.Accent}, 0.5)`, `rgba(${Colors.SurfaceLayer})`, or `rgba(${Colors.BorderSurface})`)
-- `Durations`: `Transition`
-- `FontFamilies`: `SansSerif`, `Monospace`
-- `FontSizes`: `S`, `XS`, `XXS`, `M`, `XM`, `XXM`, `L`, `XL`, `XXL`, `D`, `XD`, `XXD`
-- `Shadows`: `Shadow1`..`Shadow5`
-- `Transitions`: `Spring`, `SpringBounce`, `SpringInverse`, `SpringBounceInverse`
+- `BrConfig.Tokens.Colors`: `Background`, `Surface`, `SurfaceLayer`, `OnSurface`, `Accent`, `OnAccent`, `Error`, `OnError`, `BorderSurface`, `BorderElevated` (returns `var(--br-config-color-*)` RGB triplets or RGBA channels for composing `rgb(${BrConfig.Tokens.Colors.Accent})`, `rgba(${BrConfig.Tokens.Colors.Accent}, 0.5)`, `rgba(${BrConfig.Tokens.Colors.SurfaceLayer})`, or `rgba(${BrConfig.Tokens.Colors.BorderSurface})`)
+- `BrConfig.Tokens.Durations`: `Transition`
+- `BrConfig.Tokens.FontFamilies`: `SansSerif`, `Monospace`
+- `BrConfig.Tokens.FontSizes`: `S`, `XS`, `XXS`, `M`, `XM`, `XXM`, `L`, `XL`, `XXL`, `D`, `XD`, `XXD`
+- `BrConfig.Tokens.Shadows`: `Shadow1`..`Shadow5`
+- `BrConfig.Tokens.Transitions`: `Spring`, `SpringBounce`, `SpringInverse`, `SpringBounceInverse`
 
 ## Auto Accent & Color Contrast Utilities (`src/components/_color.ts`)
 

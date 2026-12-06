@@ -134,6 +134,7 @@ Extends `BrElementOptions<'div'>` with:
 - `BrConfig.Classes` — `{ Config: 'br:config' }`.
 - `BrConfig.Attributes` — `{ Theme: 'br:theme', Animation: 'br:animation', Background: 'br:background' }`.
 - `BrConfig.CSSVars` — `{ AccentLight: '--br-config-color-accent-light', OnAccentLight: '--br-config-color-on-accent-light', AccentDark: '--br-config-color-accent-dark', OnAccentDark: '--br-config-color-on-accent-dark' }`.
+- `BrConfig.Tokens` — Scoped `var(--br-config-*)` token references grouped by `{ Colors, Durations, FontFamilies, FontSizes, Shadows, Transitions }`.
 - `BrConfig.Theme` — `{ System: 'system', Light: 'light', Dark: 'dark' }`.
 - `BrConfig.Animation` — `{ System: 'system', On: 'on', Off: 'off' }`.
 

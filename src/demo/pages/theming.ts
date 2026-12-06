@@ -1,12 +1,6 @@
 import type { DemoPage } from '../types'
 import { Animation, Palette } from '../../enums/icons.enum'
-import {
-	Colors,
-	FontFamilies,
-	FontSizes,
-	Shadows,
-	Transitions,
-} from '../../enums/css-variables'
+import { BrConfig } from '../../components/config'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrIcon } from '../../components/icon'
@@ -14,34 +8,36 @@ import { BrSlider } from '../../components/slider'
 import { codeTag, controlField, el, playground, sectionBlock } from '../helpers'
 import { BrElement } from '../../components/element'
 
+const { Colors, FontFamilies, FontSizes, Shadows, Transitions } = BrConfig.Tokens
+
 const COLOR_SWATCHES: {
 	name : string
 	token: string
 	css  : string
 	text : string
 }[] = [
-	{ name: 'Background', token: 'Colors.Background', css: Colors.Background, text: Colors.OnSurface },
-	{ name: 'Surface', token: 'Colors.Surface', css: Colors.Surface, text: Colors.OnSurface },
-	{ name: 'OnSurface', token: 'Colors.OnSurface', css: Colors.OnSurface, text: Colors.Surface },
-	{ name: 'Accent', token: 'Colors.Accent', css: Colors.Accent, text: Colors.OnAccent },
-	{ name: 'OnAccent', token: 'Colors.OnAccent', css: Colors.OnAccent, text: Colors.Accent },
-	{ name: 'Error', token: 'Colors.Error', css: Colors.Error, text: Colors.OnError },
-	{ name: 'OnError', token: 'Colors.OnError', css: Colors.OnError, text: Colors.Error },
+	{ name: 'Background', token: 'BrConfig.Tokens.Colors.Background', css: Colors.Background, text: Colors.OnSurface },
+	{ name: 'Surface', token: 'BrConfig.Tokens.Colors.Surface', css: Colors.Surface, text: Colors.OnSurface },
+	{ name: 'OnSurface', token: 'BrConfig.Tokens.Colors.OnSurface', css: Colors.OnSurface, text: Colors.Surface },
+	{ name: 'Accent', token: 'BrConfig.Tokens.Colors.Accent', css: Colors.Accent, text: Colors.OnAccent },
+	{ name: 'OnAccent', token: 'BrConfig.Tokens.Colors.OnAccent', css: Colors.OnAccent, text: Colors.Accent },
+	{ name: 'Error', token: 'BrConfig.Tokens.Colors.Error', css: Colors.Error, text: Colors.OnError },
+	{ name: 'OnError', token: 'BrConfig.Tokens.Colors.OnError', css: Colors.OnError, text: Colors.Error },
 ]
 
 const FONT_SCALE: { name: string, token: string, css: string, rem: string }[] = [
-	{ name: 'S', token: 'FontSizes.S', css: FontSizes.S, rem: '0.75rem' },
-	{ name: 'XS', token: 'FontSizes.XS', css: FontSizes.XS, rem: '0.875rem' },
-	{ name: 'XXS', token: 'FontSizes.XXS', css: FontSizes.XXS, rem: '1rem' },
-	{ name: 'M', token: 'FontSizes.M', css: FontSizes.M, rem: '1.125rem' },
-	{ name: 'XM', token: 'FontSizes.XM', css: FontSizes.XM, rem: '1.25rem' },
-	{ name: 'XXM', token: 'FontSizes.XXM', css: FontSizes.XXM, rem: '1.5rem' },
-	{ name: 'L', token: 'FontSizes.L', css: FontSizes.L, rem: '1.75rem' },
-	{ name: 'XL', token: 'FontSizes.XL', css: FontSizes.XL, rem: '2rem' },
-	{ name: 'XXL', token: 'FontSizes.XXL', css: FontSizes.XXL, rem: '2.25rem' },
-	{ name: 'D', token: 'FontSizes.D', css: FontSizes.D, rem: '2.75rem' },
-	{ name: 'XD', token: 'FontSizes.XD', css: FontSizes.XD, rem: '3.25rem' },
-	{ name: 'XXD', token: 'FontSizes.XXD', css: FontSizes.XXD, rem: '3.75rem' },
+	{ name: 'S', token: 'BrConfig.Tokens.FontSizes.S', css: FontSizes.S, rem: '0.75rem' },
+	{ name: 'XS', token: 'BrConfig.Tokens.FontSizes.XS', css: FontSizes.XS, rem: '0.875rem' },
+	{ name: 'XXS', token: 'BrConfig.Tokens.FontSizes.XXS', css: FontSizes.XXS, rem: '1rem' },
+	{ name: 'M', token: 'BrConfig.Tokens.FontSizes.M', css: FontSizes.M, rem: '1.125rem' },
+	{ name: 'XM', token: 'BrConfig.Tokens.FontSizes.XM', css: FontSizes.XM, rem: '1.25rem' },
+	{ name: 'XXM', token: 'BrConfig.Tokens.FontSizes.XXM', css: FontSizes.XXM, rem: '1.5rem' },
+	{ name: 'L', token: 'BrConfig.Tokens.FontSizes.L', css: FontSizes.L, rem: '1.75rem' },
+	{ name: 'XL', token: 'BrConfig.Tokens.FontSizes.XL', css: FontSizes.XL, rem: '2rem' },
+	{ name: 'XXL', token: 'BrConfig.Tokens.FontSizes.XXL', css: FontSizes.XXL, rem: '2.25rem' },
+	{ name: 'D', token: 'BrConfig.Tokens.FontSizes.D', css: FontSizes.D, rem: '2.75rem' },
+	{ name: 'XD', token: 'BrConfig.Tokens.FontSizes.XD', css: FontSizes.XD, rem: '3.25rem' },
+	{ name: 'XXD', token: 'BrConfig.Tokens.FontSizes.XXD', css: FontSizes.XXD, rem: '3.75rem' },
 ]
 
 const SHADOW_CARDS: { name: string, css: string }[] = [
@@ -54,13 +50,13 @@ const SHADOW_CARDS: { name: string, css: string }[] = [
 
 const BORDER_CARDS: { name: string, css: string, shadow: string, note: string }[] = [
 	{
-		name: 'Colors.BorderSurface',
+		name: 'BrConfig.Tokens.Colors.BorderSurface',
 		css: Colors.BorderSurface,
 		shadow: Shadows.Shadow1,
 		note: 'Resting layout surfaces (Card, Drawer)',
 	},
 	{
-		name: 'Colors.BorderElevated',
+		name: 'BrConfig.Tokens.Colors.BorderElevated',
 		css: Colors.BorderElevated,
 		shadow: Shadows.Shadow3,
 		note: 'Floating overlays (Popover, Menu, ComboBox, Dialog, Tooltip)',
@@ -79,7 +75,7 @@ export const themingPage: DemoPage = {
 	id: 'theming',
 	category: 'Foundations',
 	title: 'Theming & Tokens',
-	subtitle: 'config.scss · css-variables.ts',
+	subtitle: 'config.scss · BrConfig.Tokens',
 	icon: Palette,
 	keywords: [
 		'theme',
@@ -105,18 +101,14 @@ export const themingPage: DemoPage = {
 		+ 'color tokens, surface borders, typography scale, elevation shadows, motion curves, '
 		+ 'and matching TypeScript constants.',
 	api: {
-		importFrom: './enums/css-variables',
+		importFrom: './components/config',
 		exports: [
-			'Colors',
-			'Durations',
-			'FontFamilies',
-			'FontSizes',
-			'Shadows',
-			'Transitions',
+			'BrConfig',
+			'BrConfig.Tokens',
 		],
 		signatures: [
 			"import { BrConfig } from './components/config'",
-			"import { Colors, FontSizes, Shadows, Transitions } from './enums/css-variables'",
+			'const { Colors, FontSizes, Shadows, Transitions } = BrConfig.Tokens',
 		],
 		stylesheet: 'src/components/config.scss',
 	},
@@ -138,8 +130,10 @@ export const themingPage: DemoPage = {
 		{
 			title: 'Composing Tokens in TypeScript',
 			code: [
-				"import { Colors, FontSizes, Transitions } from './enums/css-variables'",
+				"import { BrConfig } from './components/config'",
 				"import { BrElement } from './components/element'",
+				'',
+				'const { Colors, FontSizes, Transitions } = BrConfig.Tokens',
 				'',
 				"const badge = new BrElement('span', {",
 				'\tstyle: {',
@@ -203,41 +197,41 @@ export const themingPage: DemoPage = {
 	],
 	constants: [
 		{
-			name: 'Colors (src/enums/css-variables.ts)',
+			name: 'BrConfig.Tokens.Colors',
 			description: 'RGB triplet custom properties used inside `rgb(...)` or `rgba(..., alpha)`.',
 			entries: [
-				{ key: 'Colors.Background', value: 'var(--br-config-color-background)', note: 'Light: 243,243,243 · Dark: 32,32,32' },
-				{ key: 'Colors.Surface', value: 'var(--br-config-color-surface)', note: 'Light: 255,255,255 · Dark: 43,43,43' },
-				{ key: 'Colors.SurfaceLayer', value: 'var(--br-config-color-surface-layer)', note: 'Light: 255,255,255,0.86 · Dark: 255,255,255,0.06 (stackable RGBA)' },
-				{ key: 'Colors.OnSurface', value: 'var(--br-config-color-on-surface)', note: 'Light: 15,23,42 · Dark: 250,250,250' },
-				{ key: 'Colors.Accent', value: 'var(--br-config-color-accent)', note: 'Light: 1,66,127 · Dark: 110,185,255' },
-				{ key: 'Colors.OnAccent', value: 'var(--br-config-color-on-accent)', note: 'Light: 255,255,255 · Dark: 0,1,2' },
-				{ key: 'Colors.Error', value: 'var(--br-config-color-error)', note: 'Light: 220,38,38 · Dark: 248,113,113' },
-				{ key: 'Colors.OnError', value: 'var(--br-config-color-on-error)', note: 'Light: 255,255,255 · Dark: 15,23,42' },
-				{ key: 'Colors.BorderSurface', value: 'var(--br-config-color-border-surface)', note: 'Light: 15,23,42,0.1 · Dark: 0,0,0,0.28 (resting surfaces)' },
-				{ key: 'Colors.BorderElevated', value: 'var(--br-config-color-border-elevated)', note: 'Light: 15,23,42,0.14 · Dark: 0,0,0,0.44 (floating overlays)' },
+				{ key: 'BrConfig.Tokens.Colors.Background', value: 'var(--br-config-color-background)', note: 'Light: 243,243,243 · Dark: 32,32,32' },
+				{ key: 'BrConfig.Tokens.Colors.Surface', value: 'var(--br-config-color-surface)', note: 'Light: 255,255,255 · Dark: 43,43,43' },
+				{ key: 'BrConfig.Tokens.Colors.SurfaceLayer', value: 'var(--br-config-color-surface-layer)', note: 'Light: 255,255,255,0.86 · Dark: 255,255,255,0.06 (stackable RGBA)' },
+				{ key: 'BrConfig.Tokens.Colors.OnSurface', value: 'var(--br-config-color-on-surface)', note: 'Light: 15,23,42 · Dark: 250,250,250' },
+				{ key: 'BrConfig.Tokens.Colors.Accent', value: 'var(--br-config-color-accent)', note: 'Light: 1,66,127 · Dark: 110,185,255' },
+				{ key: 'BrConfig.Tokens.Colors.OnAccent', value: 'var(--br-config-color-on-accent)', note: 'Light: 255,255,255 · Dark: 0,1,2' },
+				{ key: 'BrConfig.Tokens.Colors.Error', value: 'var(--br-config-color-error)', note: 'Light: 220,38,38 · Dark: 248,113,113' },
+				{ key: 'BrConfig.Tokens.Colors.OnError', value: 'var(--br-config-color-on-error)', note: 'Light: 255,255,255 · Dark: 15,23,42' },
+				{ key: 'BrConfig.Tokens.Colors.BorderSurface', value: 'var(--br-config-color-border-surface)', note: 'Light: 15,23,42,0.1 · Dark: 0,0,0,0.28 (resting surfaces)' },
+				{ key: 'BrConfig.Tokens.Colors.BorderElevated', value: 'var(--br-config-color-border-elevated)', note: 'Light: 15,23,42,0.14 · Dark: 0,0,0,0.44 (floating overlays)' },
 			],
 		},
 		{
-			name: 'FontSizes & FontFamilies',
+			name: 'BrConfig.Tokens.FontSizes & FontFamilies',
 			entries: [
-				{ key: 'FontSizes.S .. XXS', value: '0.75rem / 0.875rem / 1rem', note: 'S, XS, XXS' },
-				{ key: 'FontSizes.M .. XXM', value: '1.125rem / 1.25rem / 1.5rem', note: 'M, XM, XXM' },
-				{ key: 'FontSizes.L .. XXL', value: '1.75rem / 2rem / 2.25rem', note: 'L, XL, XXL' },
-				{ key: 'FontSizes.D .. XXD', value: '2.75rem / 3.25rem / 3.75rem', note: 'Display D, XD, XXD' },
-				{ key: 'FontFamilies.SansSerif', value: 'var(--br-config-font-family-sans-serif)', note: "'Figtree', sans-serif stack" },
-				{ key: 'FontFamilies.Monospace', value: 'var(--br-config-font-family-monospace)', note: "'Google Sans Code', monospace stack" },
+				{ key: 'BrConfig.Tokens.FontSizes.S .. XXS', value: '0.75rem / 0.875rem / 1rem', note: 'S, XS, XXS' },
+				{ key: 'BrConfig.Tokens.FontSizes.M .. XXM', value: '1.125rem / 1.25rem / 1.5rem', note: 'M, XM, XXM' },
+				{ key: 'BrConfig.Tokens.FontSizes.L .. XXL', value: '1.75rem / 2rem / 2.25rem', note: 'L, XL, XXL' },
+				{ key: 'BrConfig.Tokens.FontSizes.D .. XXD', value: '2.75rem / 3.25rem / 3.75rem', note: 'Display D, XD, XXD' },
+				{ key: 'BrConfig.Tokens.FontFamilies.SansSerif', value: 'var(--br-config-font-family-sans-serif)', note: "'Figtree', sans-serif stack" },
+				{ key: 'BrConfig.Tokens.FontFamilies.Monospace', value: 'var(--br-config-font-family-monospace)', note: "'Google Sans Code', monospace stack" },
 			],
 		},
 		{
-			name: 'Shadows, Transitions & Durations',
+			name: 'BrConfig.Tokens.Shadows, Transitions & Durations',
 			entries: [
-				{ key: 'Shadows.Shadow1..5', value: 'var(--br-config-shadow-1..5)', note: 'Adaptive light/dark elevation' },
-				{ key: 'Transitions.Spring', value: 'cubic-bezier(.25, 0, 0, 1)' },
-				{ key: 'Transitions.SpringBounce', value: 'cubic-bezier(.25, 0, 0, 2)' },
-				{ key: 'Transitions.SpringInverse', value: 'cubic-bezier(1, 0, 0.75, 1)' },
-				{ key: 'Transitions.SpringBounceInverse', value: 'cubic-bezier(1, -1, 0.75, 1)' },
-				{ key: 'Durations.Transition', value: 'var(--br-config-duration-transition)', note: '.2s (or 0s when animations off)' },
+				{ key: 'BrConfig.Tokens.Shadows.Shadow1..5', value: 'var(--br-config-shadow-1..5)', note: 'Adaptive light/dark elevation' },
+				{ key: 'BrConfig.Tokens.Transitions.Spring', value: 'cubic-bezier(.25, 0, 0, 1)' },
+				{ key: 'BrConfig.Tokens.Transitions.SpringBounce', value: 'cubic-bezier(.25, 0, 0, 2)' },
+				{ key: 'BrConfig.Tokens.Transitions.SpringInverse', value: 'cubic-bezier(1, 0, 0.75, 1)' },
+				{ key: 'BrConfig.Tokens.Transitions.SpringBounceInverse', value: 'cubic-bezier(1, -1, 0.75, 1)' },
+				{ key: 'BrConfig.Tokens.Durations.Transition', value: 'var(--br-config-duration-transition)', note: '.2s (or 0s when animations off)' },
 			],
 		},
 	],
@@ -327,7 +321,7 @@ export const themingPage: DemoPage = {
 				padding: '0.75rem',
 			},
 		}, [
-			codeTag('Colors.SurfaceLayer — Layer 1'),
+			codeTag('BrConfig.Tokens.Colors.SurfaceLayer — Layer 1'),
 			el('div', {
 				style: {
 					'background-clip': 'padding-box',
@@ -340,7 +334,7 @@ export const themingPage: DemoPage = {
 					padding: '0.75rem',
 				},
 			}, [
-				codeTag('Colors.SurfaceLayer — Layer 2'),
+				codeTag('BrConfig.Tokens.Colors.SurfaceLayer — Layer 2'),
 				el('div', {
 					style: {
 						'background-clip': 'padding-box',
@@ -350,7 +344,7 @@ export const themingPage: DemoPage = {
 						padding: '0.75rem',
 					},
 				}, [
-					codeTag('Colors.SurfaceLayer — Layer 3'),
+					codeTag('BrConfig.Tokens.Colors.SurfaceLayer — Layer 3'),
 				]),
 			]),
 		])
@@ -366,8 +360,8 @@ export const themingPage: DemoPage = {
 					el('div', {
 						attrs: { 'data-demo': 'motion-bar' },
 						style: {
-							transform: State.computed<string>(() => (
-								motionToggled.value ? 'translateX(8rem)' : 'translateX(0)'
+							left: State.computed<string>(() => (
+								motionToggled.value ? 'calc(100% - 3.25rem)' : '.25rem'
 							)),
 							'transition-timing-function': track.curve,
 						},
@@ -407,7 +401,7 @@ export const themingPage: DemoPage = {
 			}),
 			sectionBlock('Typography Scale', [
 				el('div', { attrs: { 'data-demo': 'scale-list' } }, typographyRows),
-			], 'Twelve modular scale steps from FontSizes.S (0.75rem) to FontSizes.XXD (3.75rem).'),
+			], 'Twelve modular scale steps from BrConfig.Tokens.FontSizes.S (0.75rem) to BrConfig.Tokens.FontSizes.XXD (3.75rem).'),
 			sectionBlock('Elevation Shadows', [
 				el('div', { attrs: { 'data-demo': 'shadow-grid' } }, shadowBoxes),
 			], 'Theme-adaptive box shadows (`--br-config-shadow-1` through `--br-config-shadow-5`).'),
@@ -417,7 +411,7 @@ export const themingPage: DemoPage = {
 				+ 'black-alpha strokes in dark mode with `background-clip: padding-box`.'),
 			sectionBlock('Surface Layer', [
 				surfaceLayerPreview,
-			], 'Translucent `rgba(var(--br-config-color-surface-layer))` (`Colors.SurfaceLayer`) fill '
+			], 'Translucent `rgba(var(--br-config-color-surface-layer))` (`BrConfig.Tokens.Colors.SurfaceLayer`) fill '
 				+ 'allowing nested elevated cards to stack with distinct visual luminance.'),
 			sectionBlock('Motion & Spring Curves', [
 				el('div', {}, [

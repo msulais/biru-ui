@@ -10,15 +10,7 @@ export { injectStyle } from './utils/styles.ts'
 export type { InjectStyleOptions, StyleLayer } from './utils/styles.ts'
 export { isValidEnumValue } from './utils/enums.ts'
 
-// Design tokens & icons
-export {
-	Colors,
-	Durations,
-	FontFamilies,
-	FontSizes,
-	Shadows,
-	Transitions,
-} from './enums/css-variables.ts'
+// Icons
 export * as Icons from './enums/icons.enum.ts'
 
 // Core component infrastructure & scoped defaults

@@ -989,15 +989,18 @@ article[data-demo="page"] kbd {
 	border-radius: 0.25rem;
 	overflow: hidden;
 	padding: 0.25rem;
+	position: relative;
+	height: calc(1rem + .5rem);
 }
 
 [data-demo="motion-bar"] {
 	background-color: rgb(var(--br-config-color-accent));
 	border-radius: 0.125rem;
 	height: 1rem;
-	transition-duration: var(--br-config-duration-transition);
-	transition-property: transform;
+	transition-duration: .5s;
+	transition-property: left;
 	width: 3rem;
+	position: absolute;
 }
 
 [data-demo="event-log"] {

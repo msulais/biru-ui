@@ -1,6 +1,6 @@
 import type { DemoPage } from '../types'
 import { Add, RestartAlt, RocketLaunch } from '../../enums/icons.enum'
-import { Colors, FontSizes } from '../../enums/css-variables'
+import { BrConfig } from '../../components/config'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrElement } from '../../components/element'
@@ -121,7 +121,7 @@ export const gettingStartedPage: DemoPage = {
 				{
 					term: 'Scoped design tokens & modular SCSS',
 					text: '`.br:config` CSS variables in `src/components/config.scss` paired with '
-						+ '`src/enums/css-variables.ts` and tree-shakeable SVG icons in `src/enums/icons.enum.ts`.',
+						+ '`BrConfig.Tokens` and tree-shakeable SVG icons in `src/enums/icons.enum.ts`.',
 				},
 				{
 					term: 'Zero runtime dependencies',
@@ -166,7 +166,7 @@ export const gettingStartedPage: DemoPage = {
 					['src/utils/', '`State<T>` reactivity engine, `injectStyle()`, and `isValidEnumValue()`'],
 					['src/components/', '`BrComponent`, `BrConfig`, control flow, typography, actions, inputs, and overlays'],
 					['src/router/', '`Router`, history adapters, condition matcher, `createMediaQuery()`, `bindRouterLink()`'],
-					['src/enums/', 'CSS token constants (`css-variables.ts`) and tree-shakeable SVG paths (`icons.enum.ts`)'],
+					['src/enums/', 'Tree-shakeable SVG icon paths (`icons.enum.ts`)'],
 					['src/demo/', 'Interactive documentation & showcase application'],
 					['src/tests/', 'Vitest unit tests and lightweight DOM mock (`_mock-dom.ts`)'],
 				],
@@ -215,8 +215,8 @@ export const gettingStartedPage: DemoPage = {
 
 		const badge = new BrElement('span', {
 			style: {
-				color: `rgb(${Colors.Accent})`,
-				'font-size': FontSizes.M,
+				color: `rgb(${BrConfig.Tokens.Colors.Accent})`,
+				'font-size': BrConfig.Tokens.FontSizes.M,
 				'font-weight': '600',
 			},
 		}, [State.computed(() => `count=${count.value}`)])

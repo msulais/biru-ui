@@ -1,7 +1,7 @@
 import type { ComponentChildren } from '../../components/_utils'
 import type { DemoPage } from '../types'
 import * as Icons from '../../enums/icons.enum'
-import { Colors } from '../../enums/css-variables'
+import { BrConfig } from '../../components/config'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrElement } from '../../components/element'
@@ -48,7 +48,7 @@ export const iconPage: DemoPage = {
 	},
 	example: [
 		"import { StarShine } from './enums/icons.enum'",
-		"import { Colors } from './enums/css-variables'",
+		"import { BrConfig } from './components/config'",
 		"import { State } from './utils/state'",
 		"import { BrIcon } from './components/icon'",
 		'',
@@ -60,8 +60,8 @@ export const iconPage: DemoPage = {
 		"\t\theight: '2rem',",
 		'\t\tfill: State.computed(() => (',
 		'\t\t\thighlighted.value',
-		'\t\t\t\t? `rgb(${Colors.Accent})`',
-		'\t\t\t\t: `rgb(${Colors.OnSurface})`',
+		'\t\t\t\t? `rgb(${BrConfig.Tokens.Colors.Accent})`',
+		'\t\t\t\t: `rgb(${BrConfig.Tokens.Colors.OnSurface})`',
 		'\t\t)),',
 		'\t},',
 		'})',
@@ -121,7 +121,9 @@ export const iconPage: DemoPage = {
 				width: sizeRem,
 				height: sizeRem,
 				fill: State.computed(() => (
-					useAccent.value ? `rgb(${Colors.Accent})` : `rgb(${Colors.OnSurface})`
+					useAccent.value
+						? `rgb(${BrConfig.Tokens.Colors.Accent})`
+						: `rgb(${BrConfig.Tokens.Colors.OnSurface})`
 				)),
 			},
 		})

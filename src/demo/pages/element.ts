@@ -1,7 +1,7 @@
 import type { StyleRecord } from '../../components/component'
 import type { DemoPage } from '../types'
 import { Add, Package2, RestartAlt } from '../../enums/icons.enum'
-import { Colors } from '../../enums/css-variables'
+import { BrConfig } from '../../components/config'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrElement } from '../../components/element'
@@ -190,10 +190,10 @@ export const elementPage: DemoPage = {
 
 		const boxStyle = State.computed<StyleRecord>(() => ({
 			border: highlighted.value
-				? `2px solid rgb(${Colors.Accent})`
-				: `1px solid rgba(${Colors.OnSurface}, 0.25)`,
+				? `2px solid rgb(${BrConfig.Tokens.Colors.Accent})`
+				: `1px solid rgba(${BrConfig.Tokens.Colors.OnSurface}, 0.25)`,
 			'background-color': highlighted.value
-				? `rgba(${Colors.Accent}, 0.08)`
+				? `rgba(${BrConfig.Tokens.Colors.Accent}, 0.08)`
 				: 'transparent',
 			'border-radius': '0.375rem',
 			padding: '0.75rem 1rem',

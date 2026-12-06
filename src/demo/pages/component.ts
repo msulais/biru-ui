@@ -1,7 +1,7 @@
 import type { OptionalStateData } from '../../utils/state'
 import type { DemoPage } from '../types'
 import { Add, Category, Delete, Refresh } from '../../enums/icons.enum'
-import { Colors } from '../../enums/css-variables'
+import { BrConfig } from '../../components/config'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button'
 import { BrComponent } from '../../components/component'
@@ -50,7 +50,7 @@ export const componentPage: DemoPage = {
 		{
 			title: 'Custom BrComponent with Reactive Styles, Effect & Events',
 			code: [
-				"import { Colors } from './enums/css-variables'",
+				"import { BrConfig } from './components/config'",
 				"import { State } from './utils/state'",
 				"import { BrComponent } from './components/component'",
 				'',
@@ -59,7 +59,7 @@ export const componentPage: DemoPage = {
 				"const box = new BrComponent(() => document.createElement('div'), {",
 				'\tstyle: {',
 				"\t\tpadding: '0.75rem 1rem',",
-				'\t\tborder: `1px solid rgb(${Colors.Accent})`,',
+				'\t\tborder: `1px solid rgb(${BrConfig.Tokens.Colors.Accent})`,',
 				"\t\t'border-radius': '0.25rem',",
 				'\t\topacity: State.computed(() => count.value > 0 ? "1" : "0.75"),',
 				'\t},',
@@ -241,14 +241,14 @@ export const componentPage: DemoPage = {
 		const sampleStyle = State.computed<Record<string, OptionalStateData<string>>>(() => (
 			highlighted.value
 				? {
-					border: `2px solid rgb(${Colors.Accent})`,
-					'background-color': `rgba(${Colors.Accent}, 0.1)`,
+					border: `2px solid rgb(${BrConfig.Tokens.Colors.Accent})`,
+					'background-color': `rgba(${BrConfig.Tokens.Colors.Accent}, 0.1)`,
 					'border-radius': '0.25rem',
 					padding: '0.75rem 1rem',
 					cursor: 'pointer',
 				}
 				: {
-					border: `1px solid rgba(${Colors.OnSurface}, 0.25)`,
+					border: `1px solid rgba(${BrConfig.Tokens.Colors.OnSurface}, 0.25)`,
 					'background-color': 'transparent',
 					'border-radius': '0.25rem',
 					padding: '0.75rem 1rem',

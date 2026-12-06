@@ -149,7 +149,7 @@ const toolbar = new BrButton.Default(
 ### Theming & Custom Styles
 
 - Wrap styled UI subtrees in `BrConfig` (`theme`, `animation`, `background`, `accent`) to scope `br:theme="system | light | dark"` and `br:animation="system | on | off"` without touching `:root` or sibling frameworks, or auto-generate WCAG-contrasted light/dark accent tokens from a single seed color (`accent: '#10b981'`).
-- Reference scoped `.br:config` tokens in TypeScript with `Colors`, `FontSizes`, `Shadows`, `Durations`, `FontFamilies`, and `Transitions`, or in CSS via `var(--br-config-*)`:
+- Reference scoped `.br:config` tokens in TypeScript with `BrConfig.Tokens` (`Colors`, `FontSizes`, `Shadows`, `Durations`, `FontFamilies`, and `Transitions`), or in CSS via `var(--br-config-*)`:
 
 ```css
 .my-panel {
@@ -175,7 +175,7 @@ const toolbar = new BrButton.Default(
 | **Feedback** | `BrCircularProgressIndicator`, `BrLinearProgressIndicator` |
 | **Media** | `BrImage`, `BrVideo` |
 | **Routing** | `Router`, `BrView`, `BrViews`, `createBrowserHistory`, `createHashHistory`, `createMemoryHistory`, `createMediaQuery`, `bindRouterLink` |
-| **Theming & Utilities** | `State`, `Colors`, `FontSizes`, `FontFamilies`, `Shadows`, `Durations`, `Transitions`, `Icons`, `injectStyle`, `generateColorAccent`, `generateAccentPalette`, `colorLuminance`, `colorContrastRatio`, `colorContrastPercentage` |
+| **Theming & Utilities** | `State`, `BrConfig.Tokens`, `Icons`, `injectStyle`, `generateColorAccent`, `generateAccentPalette`, `colorLuminance`, `colorContrastRatio`, `colorContrastPercentage` |
 
 ## Documentation
 
