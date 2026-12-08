@@ -1,3 +1,25 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-color-picker-channel-height: 0.75rem;
+	--br-color-picker-font-size: var(--br-config-font-size-xs);
+	--br-color-picker-preview-size: 2rem;
+	--br-color-picker-radius: 0.25rem;
+	--br-color-picker-spectrum-height: 10rem;
+	--br-color-picker-thumb-size: 1rem;
+	--br-color-picker-width: 17rem;
+}
+
+@include density.comfortable {
+	--br-color-picker-channel-height: 1rem;
+	--br-color-picker-font-size: var(--br-config-font-size-xxs);
+	--br-color-picker-preview-size: 2.5rem;
+	--br-color-picker-radius: 0.5rem;
+	--br-color-picker-spectrum-height: 12rem;
+	--br-color-picker-thumb-size: 1.5rem;
+	--br-color-picker-width: 19rem;
+}
+
 .br\:color-picker-view {
 	--br-color-hue: 209;
 	--br-color-x: 99%;
@@ -7,10 +29,10 @@
 
 	display: flex;
 	flex-direction: column;
-	font-size: var(--br-config-font-size-xs);
+	font-size: var(--br-color-picker-font-size, var(--br-config-font-size-xs));
 	gap: 0.75rem;
 	user-select: none;
-	width: 17rem;
+	width: var(--br-color-picker-width, 17rem);
 
 	&[br\:disabled] {
 		cursor: not-allowed;
@@ -22,9 +44,9 @@
 		background-image:
 			linear-gradient(to top, #000, transparent),
 			linear-gradient(to right, #fff, transparent);
-		border-radius: 0.25rem;
+		border-radius: var(--br-color-picker-radius, 0.25rem);
 		cursor: crosshair;
-		height: 10rem;
+		height: var(--br-color-picker-spectrum-height, 10rem);
 		outline: none;
 		position: relative;
 		touch-action: none;
@@ -40,13 +62,13 @@
 			border: 2px solid var(--br-color-thumb-border, #fff);
 			border-radius: 50%;
 			box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), var(--br-config-shadow-1);
-			height: 1rem;
+			height: var(--br-color-picker-thumb-size, 1rem);
 			left: var(--br-color-x);
 			pointer-events: none;
 			position: absolute;
 			top: var(--br-color-y);
 			transform: translate(-50%, -50%);
-			width: 1rem;
+			width: var(--br-color-picker-thumb-size, 1rem);
 		}
 	}
 
@@ -71,12 +93,12 @@
 			background-position: 0 0, 0 0.25rem, 0.25rem -0.25rem, -0.25rem 0;
 			background-size: 0.5rem 0.5rem;
 			border: 1px solid rgba(var(--br-config-color-border-elevated));
-			border-radius: 0.25rem;
+			border-radius: var(--br-color-picker-radius, 0.25rem);
 			flex-shrink: 0;
-			height: 2rem;
+			height: var(--br-color-picker-preview-size, 2rem);
 			overflow: hidden;
 			position: relative;
-			width: 2rem;
+			width: var(--br-color-picker-preview-size, 2rem);
 
 			&::after {
 				background-color: var(--br-color-current);
@@ -101,7 +123,7 @@
 				border-radius: 999px;
 				cursor: pointer;
 				display: flex;
-				height: 0.75rem;
+				height: var(--br-color-picker-channel-height, 0.75rem);
 				position: relative;
 				touch-action: none;
 
@@ -158,13 +180,13 @@
 					border: 2px solid rgb(var(--br-config-color-surface));
 					border-radius: 50%;
 					box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), var(--br-config-shadow-1);
-					height: 1rem;
-					left: calc((100% - 1rem) * var(--br-color-progress));
+					height: var(--br-color-picker-thumb-size, 1rem);
+					left: calc((100% - var(--br-color-picker-thumb-size, 1rem)) * var(--br-color-progress));
 					pointer-events: none;
 					position: absolute;
 					top: 50%;
 					transform: translateY(-50%);
-					width: 1rem;
+					width: var(--br-color-picker-thumb-size, 1rem);
 					z-index: 1;
 
 					&::after {

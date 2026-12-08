@@ -14,12 +14,38 @@ import {
 import {
 	BrConfig,
 	type BrConfigAnimation,
+	type BrConfigDensity,
 	type BrConfigTheme,
 } from "../components/config"
-import { css as configCss } from "../components/config.css"
+import { css as buttonCss } from "../components/button.css"
+import { css as cardCss } from "../components/card.css"
+import { css as checkboxCss } from "../components/checkbox.css"
 import { css as circularCss } from "../components/circular-progress-indicator.css"
+import { css as colorPickerViewCss } from "../components/color-picker-view.css"
+import { css as comboboxCss } from "../components/combobox.css"
+import { css as configCss } from "../components/config.css"
+import { css as dateInputCss } from "../components/date-input.css"
+import { css as datePickerViewCss } from "../components/date-picker-view.css"
+import { css as dialogCss } from "../components/dialog.css"
+import { css as drawerCss } from "../components/drawer.css"
+import { css as iconCss } from "../components/icon.css"
 import { css as imageCss } from "../components/image.css"
+import { css as inputCss } from "../components/input.css"
 import { css as linearCss } from "../components/linear-progress-indicator.css"
+import { css as menuCss } from "../components/menu.css"
+import { css as multiLineInputCss } from "../components/multi-line-input.css"
+import { css as popoverCss } from "../components/popover.css"
+import { css as radioButtonCss } from "../components/radio-button.css"
+import { css as scrollAreaCss } from "../components/scroll-area.css"
+import { css as sliderCss } from "../components/slider.css"
+import { css as snackbarCss } from "../components/snackbar.css"
+import { css as switchCss } from "../components/switch.css"
+import { css as tabsCss } from "../components/tabs.css"
+import { css as timeInputCss } from "../components/time-input.css"
+import { css as timePickerCss } from "../components/time-picker.css"
+import { css as toolbarCss } from "../components/toolbar.css"
+import { css as tooltipCss } from "../components/tooltip.css"
+import { css as videoCss } from "../components/video.css"
 import { BrDialog } from "../components/dialog"
 import { BrDrawer } from "../components/drawer"
 import { BrElement } from "../components/element"
@@ -34,10 +60,11 @@ describe("BrConfig", () => {
 		;(document as unknown as { activeElement?: Element | null }).activeElement = null
 	})
 
-	it("exports Classes, Attributes, Theme, Animation, and Tokens constants", () => {
+	it("exports Classes, Attributes, Theme, Animation, Density, and Tokens constants", () => {
 		expect(BrConfig.Classes.Config).toBe("br:config")
 		expect(BrConfig.Attributes.Theme).toBe("br:theme")
 		expect(BrConfig.Attributes.Animation).toBe("br:animation")
+		expect(BrConfig.Attributes.Density).toBe("br:density")
 		expect(BrConfig.Attributes.Background).toBe("br:background")
 		expect(BrConfig.Theme).toEqual({
 			System: "system",
@@ -49,6 +76,11 @@ describe("BrConfig", () => {
 			On: "on",
 			Off: "off",
 		})
+		expect(BrConfig.Density).toEqual({
+			Auto: "auto",
+			Compact: "compact",
+			Comfortable: "comfortable",
+		})
 		expect(BrConfig.Tokens.Colors.Accent).toBe("var(--br-config-color-accent)")
 		expect(BrConfig.Tokens.Durations.Transition).toBe("var(--br-config-duration-transition)")
 		expect(BrConfig.Tokens.FontFamilies.SansSerif).toBe("var(--br-config-font-family-sans-serif)")
@@ -57,7 +89,7 @@ describe("BrConfig", () => {
 		expect(BrConfig.Tokens.Transitions.Spring).toBe("var(--br-config-transition-spring)")
 	})
 
-	it("renders <div> with br:config, default system theme/animation, and painted background", () => {
+	it("renders <div> with br:config, default system theme/animation, auto density, and painted background", () => {
 		const cfg = new BrConfig({}, [new BrElement("span", {}, ["Hello"])])
 		const el = cfg.element() as unknown as MockElement
 
@@ -65,6 +97,7 @@ describe("BrConfig", () => {
 		expect(el.classList.contains("br:config")).toBe(true)
 		expect(el.getAttribute("br:theme")).toBe("system")
 		expect(el.getAttribute("br:animation")).toBe("system")
+		expect(el.getAttribute("br:density")).toBe("auto")
 		expect(el.getAttribute("br:background")).toBeNull()
 		expect(el.children.length).toBe(1)
 		expect((el.children[0] as MockElement).tagName).toBe("SPAN")
@@ -72,15 +105,17 @@ describe("BrConfig", () => {
 		cfg.remove()
 	})
 
-	it("updates br:theme, br:animation, br:background, and inline tokens reactively", () => {
+	it("updates br:theme, br:animation, br:density, br:background, and inline tokens reactively", () => {
 		const theme = new State<BrConfigTheme>(BrConfig.Theme.Light)
 		const animation = new State<BrConfigAnimation>(BrConfig.Animation.On)
+		const density = new State<BrConfigDensity>(BrConfig.Density.Comfortable)
 		const background = new State(false)
 		const accent = new State("16, 185, 129")
 
 		const cfg = new BrConfig({
 			theme,
 			animation,
+			density,
 			background,
 			style: { "--br-config-color-accent": accent },
 		}, ["Content"])
@@ -88,25 +123,30 @@ describe("BrConfig", () => {
 
 		expect(el.getAttribute("br:theme")).toBe("light")
 		expect(el.getAttribute("br:animation")).toBe("on")
+		expect(el.getAttribute("br:density")).toBe("comfortable")
 		expect(el.getAttribute("br:background")).toBe("false")
 		expect(el.style.getPropertyValue("--br-config-color-accent")).toBe("16, 185, 129")
 		expect((el.children[0] as MockTextNode).nodeValue).toBe("Content")
 
 		theme.set(BrConfig.Theme.Dark)
 		animation.set(BrConfig.Animation.Off)
+		density.set(BrConfig.Density.Compact)
 		background.set(true)
 		accent.set("139, 92, 246")
 
 		expect(el.getAttribute("br:theme")).toBe("dark")
 		expect(el.getAttribute("br:animation")).toBe("off")
+		expect(el.getAttribute("br:density")).toBe("compact")
 		expect(el.getAttribute("br:background")).toBeNull()
 		expect(el.style.getPropertyValue("--br-config-color-accent")).toBe("139, 92, 246")
 
-		// Invalid enum values fall back to 'system'
+		// Invalid enum values fall back to default mode
 		theme.set("sepia" as BrConfigTheme)
 		animation.set("instant" as BrConfigAnimation)
+		density.set("spacious" as BrConfigDensity)
 		expect(el.getAttribute("br:theme")).toBe("system")
 		expect(el.getAttribute("br:animation")).toBe("system")
+		expect(el.getAttribute("br:density")).toBe("auto")
 
 		cfg.remove()
 		expect(el.removed).toBe(true)
@@ -127,6 +167,7 @@ describe("BrConfig", () => {
 				{
 					theme: BrConfig.Theme.Light,
 					animation: BrConfig.Animation.Off,
+					density: BrConfig.Density.Comfortable,
 					background: false,
 				},
 				{},
@@ -141,6 +182,7 @@ describe("BrConfig", () => {
 		expect(outerEl.getAttribute("br:theme")).toBe("dark")
 		expect(innerEl.getAttribute("br:theme")).toBe("light")
 		expect(innerEl.getAttribute("br:animation")).toBe("off")
+		expect(innerEl.getAttribute("br:density")).toBe("comfortable")
 		expect(innerEl.getAttribute("br:background")).toBe("false")
 
 		outer.remove()
@@ -163,6 +205,43 @@ describe("BrConfig", () => {
 		expect(circularCss).toContain(".br\\:config[br\\:animation=off]")
 		expect(linearCss).toContain(".br\\:config[br\\:animation=off]")
 		expect(imageCss).toContain(".br\\:config[br\\:animation=off]")
+
+		const densityStylesheets = [
+			buttonCss,
+			cardCss,
+			checkboxCss,
+			circularCss,
+			colorPickerViewCss,
+			comboboxCss,
+			dateInputCss,
+			datePickerViewCss,
+			dialogCss,
+			drawerCss,
+			iconCss,
+			imageCss,
+			inputCss,
+			linearCss,
+			menuCss,
+			multiLineInputCss,
+			popoverCss,
+			radioButtonCss,
+			scrollAreaCss,
+			sliderCss,
+			snackbarCss,
+			switchCss,
+			tabsCss,
+			timeInputCss,
+			timePickerCss,
+			toolbarCss,
+			tooltipCss,
+			videoCss,
+		]
+		for (const stylesheet of densityStylesheets) {
+			expect(stylesheet).not.toContain(":root")
+			expect(stylesheet).toContain(".br\\:config[br\\:density=compact]{")
+			expect(stylesheet).toContain(".br\\:config[br\\:density=comfortable]{")
+			expect(stylesheet).toContain("@media(pointer: coarse){.br\\:config[br\\:density=auto]{")
+		}
 	})
 
 	it("mounts Top Layer overlays inside their enclosing or active BrConfig island", async () => {
@@ -362,7 +441,7 @@ describe("BrConfig", () => {
 		cfg.remove()
 	})
 
-	it("resolves isCurrentThemeLight and isCurrentAnimationOn in explicit and system modes", () => {
+	it("resolves isCurrentThemeLight, isCurrentAnimationOn, and isCurrentDensityComfortable in explicit and auto/system modes", () => {
 		const win = window as unknown as {
 			matchMedia?: (query: string) => {
 				matches: boolean
@@ -376,6 +455,7 @@ describe("BrConfig", () => {
 		const matchesByQuery = new Map<string, boolean>([
 			["(prefers-color-scheme: dark)", false],
 			["(prefers-reduced-motion: reduce)", false],
+			["(pointer: coarse)", false],
 		])
 		const listenersByQuery = new Map<string, Set<(ev: { matches: boolean }) => void>>()
 
@@ -395,6 +475,7 @@ describe("BrConfig", () => {
 			const fallbackCfg = new BrConfig()
 			expect(fallbackCfg.isCurrentThemeLight).toBe(true)
 			expect(fallbackCfg.isCurrentAnimationOn).toBe(true)
+			expect(fallbackCfg.isCurrentDensityComfortable).toBe(false)
 
 			win.matchMedia = (query: string) => {
 				let listeners = listenersByQuery.get(query)
@@ -417,95 +498,120 @@ describe("BrConfig", () => {
 				}
 			}
 
-			// Explicit modes ignore OS preferences
+			// Explicit modes ignore OS/pointer preferences
 			setQueryMatch("(prefers-color-scheme: dark)", true)
 			setQueryMatch("(prefers-reduced-motion: reduce)", true)
-			const lightOn = new BrConfig({
+			setQueryMatch("(pointer: coarse)", true)
+			const lightOnCompact = new BrConfig({
 				theme: BrConfig.Theme.Light,
 				animation: BrConfig.Animation.On,
+				density: BrConfig.Density.Compact,
 			})
-			expect(lightOn.isCurrentThemeLight).toBe(true)
-			expect(lightOn.isCurrentAnimationOn).toBe(true)
-			expect(lightOn.transitionDuration()).toBe(200)
-			expect(lightOn.transitionDuration(350)).toBe(350)
-			expect(lightOn.transitionDuration(-10)).toBe(0)
-			expect(lightOn.transitionDuration(Number.NaN)).toBe(0)
+			expect(lightOnCompact.isCurrentThemeLight).toBe(true)
+			expect(lightOnCompact.isCurrentAnimationOn).toBe(true)
+			expect(lightOnCompact.isCurrentDensityComfortable).toBe(false)
+			expect(lightOnCompact.transitionDuration()).toBe(200)
+			expect(lightOnCompact.transitionDuration(350)).toBe(350)
+			expect(lightOnCompact.transitionDuration(-10)).toBe(0)
+			expect(lightOnCompact.transitionDuration(Number.NaN)).toBe(0)
 
 			setQueryMatch("(prefers-color-scheme: dark)", false)
 			setQueryMatch("(prefers-reduced-motion: reduce)", false)
-			const darkOff = new BrConfig({
+			setQueryMatch("(pointer: coarse)", false)
+			const darkOffComfortable = new BrConfig({
 				theme: BrConfig.Theme.Dark,
 				animation: BrConfig.Animation.Off,
+				density: BrConfig.Density.Comfortable,
 			})
-			expect(darkOff.isCurrentThemeLight).toBe(false)
-			expect(darkOff.isCurrentAnimationOn).toBe(false)
-			expect(darkOff.transitionDuration()).toBe(0)
-			expect(darkOff.transitionDuration(350)).toBe(0)
+			expect(darkOffComfortable.isCurrentThemeLight).toBe(false)
+			expect(darkOffComfortable.isCurrentAnimationOn).toBe(false)
+			expect(darkOffComfortable.isCurrentDensityComfortable).toBe(true)
+			expect(darkOffComfortable.transitionDuration()).toBe(0)
+			expect(darkOffComfortable.transitionDuration(350)).toBe(0)
 
-			// Reactive State options + live OS preference tracking in system mode
+			// Reactive State options + live OS/pointer preference tracking in auto/system mode
 			const theme = new State<BrConfigTheme>(BrConfig.Theme.System)
 			const animation = new State<BrConfigAnimation>(BrConfig.Animation.System)
-			const reactiveCfg = new BrConfig({ theme, animation })
+			const density = new State<BrConfigDensity>(BrConfig.Density.Auto)
+			const reactiveCfg = new BrConfig({ theme, animation, density })
 
 			const isLight = State.computed(() => reactiveCfg.isCurrentThemeLight)
 			const isAnimOn = State.computed(() => reactiveCfg.isCurrentAnimationOn)
+			const isComfortable = State.computed(() => reactiveCfg.isCurrentDensityComfortable)
 			const duration = State.computed(() => reactiveCfg.transitionDuration())
 			const lightEvents: boolean[] = []
 			const animEvents: boolean[] = []
+			const comfortableEvents: boolean[] = []
 			const durationEvents: number[] = []
 			const unsubLight = isLight.subscribe((v) => lightEvents.push(v), true)
 			const unsubAnim = isAnimOn.subscribe((v) => animEvents.push(v), true)
+			const unsubComfortable = isComfortable.subscribe((v) => comfortableEvents.push(v), true)
 			const unsubDuration = duration.subscribe((v) => durationEvents.push(v), true)
 
 			expect(lightEvents).toEqual([true])
 			expect(animEvents).toEqual([true])
+			expect(comfortableEvents).toEqual([false])
 			expect(durationEvents).toEqual([200])
 
 			setQueryMatch("(prefers-color-scheme: dark)", true)
 			setQueryMatch("(prefers-reduced-motion: reduce)", true)
+			setQueryMatch("(pointer: coarse)", true)
 			expect(reactiveCfg.isCurrentThemeLight).toBe(false)
 			expect(reactiveCfg.isCurrentAnimationOn).toBe(false)
+			expect(reactiveCfg.isCurrentDensityComfortable).toBe(true)
 			expect(reactiveCfg.transitionDuration()).toBe(0)
 			expect(reactiveCfg.transitionDuration(400)).toBe(0)
 			expect(lightEvents).toEqual([true, false])
 			expect(animEvents).toEqual([true, false])
+			expect(comfortableEvents).toEqual([false, true])
 			expect(durationEvents).toEqual([200, 0])
 
-			// Switching away from system mode overrides OS preference and detaches media listeners
+			// Switching away from auto/system mode overrides preferences and detaches media listeners
 			theme.set(BrConfig.Theme.Light)
 			animation.set(BrConfig.Animation.On)
+			density.set(BrConfig.Density.Compact)
 			expect(lightEvents).toEqual([true, false, true])
 			expect(animEvents).toEqual([true, false, true])
+			expect(comfortableEvents).toEqual([false, true, false])
 			expect(durationEvents).toEqual([200, 0, 200])
 			expect(listenersByQuery.get("(prefers-color-scheme: dark)")?.size ?? 0).toBe(0)
 			expect(listenersByQuery.get("(prefers-reduced-motion: reduce)")?.size ?? 0).toBe(0)
+			expect(listenersByQuery.get("(pointer: coarse)")?.size ?? 0).toBe(0)
 
-			// OS changes while not in system mode do not re-trigger
+			// Media changes while not in auto/system mode do not re-trigger
 			setQueryMatch("(prefers-color-scheme: dark)", false)
 			setQueryMatch("(prefers-reduced-motion: reduce)", false)
+			setQueryMatch("(pointer: coarse)", false)
 			expect(lightEvents).toEqual([true, false, true])
 			expect(animEvents).toEqual([true, false, true])
+			expect(comfortableEvents).toEqual([false, true, false])
 			expect(durationEvents).toEqual([200, 0, 200])
 
-			// Invalid enum values fall back to system mode
+			// Invalid enum values fall back to auto/system mode
 			theme.set("sepia" as BrConfigTheme)
 			animation.set("instant" as BrConfigAnimation)
+			density.set("spacious" as BrConfigDensity)
 			setQueryMatch("(prefers-color-scheme: dark)", true)
 			setQueryMatch("(prefers-reduced-motion: reduce)", true)
+			setQueryMatch("(pointer: coarse)", true)
 			expect(reactiveCfg.isCurrentThemeLight).toBe(false)
 			expect(reactiveCfg.isCurrentAnimationOn).toBe(false)
+			expect(reactiveCfg.isCurrentDensityComfortable).toBe(true)
 			expect(reactiveCfg.transitionDuration()).toBe(0)
 
 			unsubLight()
 			unsubAnim()
+			unsubComfortable()
 			unsubDuration()
 
-			// BrConfig.Default inheritance updates effective theme and animation on mount
+			// BrConfig.Default inheritance updates effective theme, animation, and density on mount
 			const innerCfg = new BrConfig()
 			const inheritedLight = State.computed(() => innerCfg.isCurrentThemeLight)
 			const inheritedAnim = State.computed(() => innerCfg.isCurrentAnimationOn)
+			const inheritedComfortable = State.computed(() => innerCfg.isCurrentDensityComfortable)
 			const inheritedLightEvents: boolean[] = []
 			const inheritedAnimEvents: boolean[] = []
+			const inheritedComfortableEvents: boolean[] = []
 			const unsubInheritedLight = inheritedLight.subscribe(
 				(v) => inheritedLightEvents.push(v),
 				true
@@ -514,11 +620,16 @@ describe("BrConfig", () => {
 				(v) => inheritedAnimEvents.push(v),
 				true
 			)
+			const unsubInheritedComfortable = inheritedComfortable.subscribe(
+				(v) => inheritedComfortableEvents.push(v),
+				true
+			)
 
 			const scoped = new BrConfig.Default(
 				{
 					theme: BrConfig.Theme.Light,
 					animation: BrConfig.Animation.On,
+					density: BrConfig.Density.Compact,
 				},
 				{},
 				[innerCfg]
@@ -526,11 +637,14 @@ describe("BrConfig", () => {
 			scoped.nodes()
 			expect(innerCfg.isCurrentThemeLight).toBe(true)
 			expect(innerCfg.isCurrentAnimationOn).toBe(true)
+			expect(innerCfg.isCurrentDensityComfortable).toBe(false)
 			expect(inheritedLightEvents).toEqual([false, true])
 			expect(inheritedAnimEvents).toEqual([false, true])
+			expect(inheritedComfortableEvents).toEqual([true, false])
 
 			unsubInheritedLight()
 			unsubInheritedAnim()
+			unsubInheritedComfortable()
 			scoped.remove()
 		}
 		finally {

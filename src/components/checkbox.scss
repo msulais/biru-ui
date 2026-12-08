@@ -1,15 +1,39 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-checkbox-border-radius: 0.25rem;
+	--br-checkbox-font-size: var(--br-config-font-size-xs);
+	--br-checkbox-gap: 0.5rem;
+	--br-checkbox-icon-size-medium: 1rem;
+	--br-checkbox-icon-size-small: 0.75rem;
+	--br-checkbox-size-medium: 1.25rem;
+	--br-checkbox-size-small: 1rem;
+	--br-checkbox-target-size: 1.5rem;
+}
+
+@include density.comfortable {
+	--br-checkbox-border-radius: 0.375rem;
+	--br-checkbox-font-size: var(--br-config-font-size-xxs);
+	--br-checkbox-gap: 0.75rem;
+	--br-checkbox-icon-size-medium: 1.25rem;
+	--br-checkbox-icon-size-small: 1rem;
+	--br-checkbox-size-medium: 1.5rem;
+	--br-checkbox-size-small: 1.25rem;
+	--br-checkbox-target-size: 2.5rem;
+}
+
 .br\:checkbox {
-	--br-checkbox-icon-size: 1rem;
-	--br-checkbox-size: 1.25rem;
+	--br-checkbox-icon-size: var(--br-checkbox-icon-size-medium, 1rem);
+	--br-checkbox-size: var(--br-checkbox-size-medium, 1.25rem);
 
 	align-items: center;
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
 	display: inline-flex;
-	font-size: var(--br-config-font-size-xs);
-	gap: 0.5rem;
-	min-height: 1.5rem;
-	min-width: 1.5rem;
+	font-size: var(--br-checkbox-font-size, var(--br-config-font-size-xs));
+	gap: var(--br-checkbox-gap, 0.5rem);
+	min-height: var(--br-checkbox-target-size, 1.5rem);
+	min-width: var(--br-checkbox-target-size, 1.5rem);
 	position: relative;
 	user-select: none;
 	width: fit-content;
@@ -19,8 +43,8 @@
 	}
 
 	&[br\:size=small] {
-		--br-checkbox-icon-size: 0.75rem;
-		--br-checkbox-size: 1rem;
+		--br-checkbox-icon-size: var(--br-checkbox-icon-size-small, 0.75rem);
+		--br-checkbox-size: var(--br-checkbox-size-small, 1rem);
 	}
 
 	&:has(> input[type="checkbox"]:disabled) {
@@ -41,7 +65,7 @@
 			align-items: center;
 			background-color: transparent;
 			border: 1px solid rgba(var(--br-config-color-on-surface), 0.75);
-			border-radius: 0.25rem;
+			border-radius: var(--br-checkbox-border-radius, 0.25rem);
 			display: inline-flex;
 			flex-shrink: 0;
 			height: var(--br-checkbox-size);

@@ -1,15 +1,37 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-radio-button-dot-size-medium: 0.75rem;
+	--br-radio-button-dot-size-small: 0.5rem;
+	--br-radio-button-font-size: var(--br-config-font-size-xs);
+	--br-radio-button-gap: 0.5rem;
+	--br-radio-button-size-medium: 1.25rem;
+	--br-radio-button-size-small: 1rem;
+	--br-radio-button-target-size: 1.5rem;
+}
+
+@include density.comfortable {
+	--br-radio-button-dot-size-medium: 0.75rem;
+	--br-radio-button-dot-size-small: 0.5rem;
+	--br-radio-button-font-size: var(--br-config-font-size-xxs);
+	--br-radio-button-gap: 0.75rem;
+	--br-radio-button-size-medium: 1.5rem;
+	--br-radio-button-size-small: 1.25rem;
+	--br-radio-button-target-size: 2.5rem;
+}
+
 .br\:radio-button {
-	--br-radio-button-dot-size: 0.75rem;
-	--br-radio-button-size: 1.25rem;
+	--br-radio-button-dot-size: var(--br-radio-button-dot-size-medium, 0.75rem);
+	--br-radio-button-size: var(--br-radio-button-size-medium, 1.25rem);
 
 	align-items: center;
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
 	display: inline-flex;
-	font-size: var(--br-config-font-size-xs);
-	gap: 0.5rem;
-	min-height: 1.5rem;
-	min-width: 1.5rem;
+	font-size: var(--br-radio-button-font-size, var(--br-config-font-size-xs));
+	gap: var(--br-radio-button-gap, 0.5rem);
+	min-height: var(--br-radio-button-target-size, 1.5rem);
+	min-width: var(--br-radio-button-target-size, 1.5rem);
 	position: relative;
 	user-select: none;
 	width: fit-content;
@@ -19,8 +41,8 @@
 	}
 
 	&[br\:size=small] {
-		--br-radio-button-dot-size: 0.5rem;
-		--br-radio-button-size: 1rem;
+		--br-radio-button-dot-size: var(--br-radio-button-dot-size-small, 0.5rem);
+		--br-radio-button-size: var(--br-radio-button-size-small, 1rem);
 	}
 
 	&:has(> input[type="radio"][name]:disabled) {

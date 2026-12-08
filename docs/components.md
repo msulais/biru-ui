@@ -116,7 +116,7 @@ new BrConfig(
 )
 ```
 
-Extends `BrElement<'div'>` to render `<div class="br:config">`, scoping all Biru UI design tokens (`--br-config-*`), base element resets, color scheme (`br:theme`), motion preferences (`br:animation`), and canvas background (`br:background`) to its subtree without polluting `:root` or sibling frameworks. Multiple `BrConfig` islands can coexist on one page or nest inside each other, and Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, `BrSnackBar`, `BrImage` previews) automatically mount inside their enclosing/active `BrConfig` container.
+Extends `BrElement<'div'>` to render `<div class="br:config">`, scoping all Biru UI design tokens (`--br-config-*`), base element resets, color scheme (`br:theme`), motion preferences (`br:animation`), UI density (`br:density`), and canvas background (`br:background`) to its subtree without polluting `:root` or sibling frameworks. Multiple `BrConfig` islands can coexist on one page or nest inside each other, and Top Layer overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, `BrSnackBar`, `BrImage` previews) automatically mount inside their enclosing/active `BrConfig` container.
 
 > **Important:** Always wrap everything in `BrConfig` as the root when using Biru UI's styled components. `BrConfig` is only optional if you are building your own design from scratch using only `BrComponent` and `BrElement`.
 
@@ -125,18 +125,27 @@ Extends `BrElement<'div'>` to render `<div class="br:config">`, scoping all Biru
 Extends `BrElementOptions<'div'>` with:
 - `theme?: OptionalStateData<'system' | 'light' | 'dark'>` — Controls `br:theme` (defaults to `'system'`).
 - `animation?: OptionalStateData<'system' | 'on' | 'off'>` — Controls `br:animation` (defaults to `'system'`).
+- `density?: OptionalStateData<'auto' | 'compact' | 'comfortable'>` — Controls `br:density` (defaults to `'auto'`, resolving comfortable density via `(pointer: coarse)`).
 - `background?: OptionalStateData<boolean>` — Paints `rgb(var(--br-config-color-background))` when `true` (default), or sets `br:background="false"` for a transparent background when `false`.
 - `accent?: OptionalStateData<BrConfigColor>` — Static or reactive seed color (`#hex`, `rgb(...)`, `hsl(...)`, or `RgbColor`) used to auto-generate WCAG-contrasted `--br-config-color-accent-light`, `--br-config-color-on-accent-light`, `--br-config-color-accent-dark`, and `--br-config-color-on-accent-dark` inline variables on `.br:config` via `generateAccentPalette()`.
 
+### Instance Getters & Methods
+
+- `.isCurrentThemeLight: boolean` — Reactive getter returning the effective light-theme state (`prefers-color-scheme` when `theme` is `'system'`).
+- `.isCurrentAnimationOn: boolean` — Reactive getter returning the effective motion state (`prefers-reduced-motion` when `animation` is `'system'`).
+- `.isCurrentDensityComfortable: boolean` — Reactive getter returning the effective comfortable density state (`(pointer: coarse)` when `density` is `'auto'`).
+- `.transitionDuration(duration = 200): number` — Returns `duration` when `isCurrentAnimationOn` is `true`, or `0` when motion is disabled.
+
 ### Static Members
 
-- `BrConfig.Default` — Scoped default provider (`BrConfigDefaultOptions`: `'style' | 'theme' | 'animation' | 'background' | 'accent'`).
+- `BrConfig.Default` — Scoped default provider (`BrConfigDefaultOptions`: `'style' | 'theme' | 'animation' | 'density' | 'background' | 'accent'`).
 - `BrConfig.Classes` — `{ Config: 'br:config' }`.
-- `BrConfig.Attributes` — `{ Theme: 'br:theme', Animation: 'br:animation', Background: 'br:background' }`.
+- `BrConfig.Attributes` — `{ Theme: 'br:theme', Animation: 'br:animation', Density: 'br:density', Background: 'br:background' }`.
 - `BrConfig.CSSVars` — `{ AccentLight: '--br-config-color-accent-light', OnAccentLight: '--br-config-color-on-accent-light', AccentDark: '--br-config-color-accent-dark', OnAccentDark: '--br-config-color-on-accent-dark' }`.
 - `BrConfig.Tokens` — Scoped `var(--br-config-*)` token references grouped by `{ Colors, Durations, FontFamilies, FontSizes, Shadows, Transitions }`.
 - `BrConfig.Theme` — `{ System: 'system', Light: 'light', Dark: 'dark' }`.
 - `BrConfig.Animation` — `{ System: 'system', On: 'on', Off: 'off' }`.
+- `BrConfig.Density` — `{ Auto: 'auto', Compact: 'compact', Comfortable: 'comfortable' }`.
 
 ## `BrFragment` (`src/components/fragment.ts`)
 
@@ -395,7 +404,7 @@ new BrButton(
 )
 ```
 
-Extends `BrElement<'button'>` with support for static or reactive child lists, `id`, `className`, `attributes`, visual `br:variant` attributes, and `br:size` presets. Styles are loaded from `src/components/button.scss` using the `.br:button` class selector.
+Extends `BrElement<'button'>` with support for static or reactive child lists, `id`, `className`, `attributes`, visual `br:variant` attributes, and `br:size` presets. Styles are loaded from `src/components/button.scss` using the `.br:button` class selector, scaling from compact (`2rem` default height, `0.25rem` radius, `14px` font) to comfortable density (`2.5rem` default height, `1.25rem` radius, `16px` font) under `br:density="comfortable"` or `br:density="auto"` on `(pointer: coarse)`.
 
 ```ts
 import { BrButton } from '../components/button'

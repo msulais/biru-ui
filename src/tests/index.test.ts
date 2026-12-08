@@ -4,6 +4,7 @@ import type {
 	BrConfigAnimation,
 	BrConfigColor,
 	BrConfigDefaultOptions,
+	BrConfigDensity,
 	BrConfigOptions,
 	BrConfigTheme,
 	BrTabsActivation,
@@ -190,7 +191,8 @@ describe("src/index barrel entrypoint", () => {
 		const fmt: ColorFormatType = ColorFormat.Hex
 		const cfgTheme: BrConfigTheme = BrConfig.Theme.Dark
 		const cfgAnim: BrConfigAnimation = BrConfig.Animation.Off
-		const cfgOpts: BrConfigOptions = { theme: cfgTheme, animation: cfgAnim }
+		const cfgDensity: BrConfigDensity = BrConfig.Density.Comfortable
+		const cfgOpts: BrConfigOptions = { theme: cfgTheme, animation: cfgAnim, density: cfgDensity }
 		const cfgDef: BrConfigDefaultOptions = { background: false }
 		const hsl: HslColor = { h: 210, s: 100, l: 50, a: 1 }
 		const variant: InputVariantType = InputVariant.Outlined
@@ -211,6 +213,7 @@ describe("src/index barrel entrypoint", () => {
 		expect(fmt).toBe("hex")
 		expect(cfgTheme).toBe("dark")
 		expect(cfgAnim).toBe("off")
+		expect(cfgDensity).toBe("comfortable")
 		expect(cfgOpts.theme).toBe("dark")
 		expect(cfgDef.background).toBe(false)
 		expect(hsl.h).toBe(210)

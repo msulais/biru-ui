@@ -1,3 +1,23 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-time-picker-column-width: 3.5rem;
+	--br-time-picker-font-size: var(--br-config-font-size-xs);
+	--br-time-picker-item-height: 2rem;
+	--br-time-picker-item-radius: 0.25rem;
+	--br-time-picker-listbox-height: 10rem;
+	--br-time-picker-listbox-padding: 4rem;
+}
+
+@include density.comfortable {
+	--br-time-picker-column-width: 4.5rem;
+	--br-time-picker-font-size: var(--br-config-font-size-xxs);
+	--br-time-picker-item-height: 2.5rem;
+	--br-time-picker-item-radius: 0.5rem;
+	--br-time-picker-listbox-height: 12.5rem;
+	--br-time-picker-listbox-padding: 5rem;
+}
+
 .br\:popover.br\:time-picker {
 	flex-direction: column;
 	gap: 0.5rem;
@@ -22,9 +42,9 @@
 		&::before {
 			background-color: rgba(var(--br-config-color-accent), 0.12);
 			border: 1px solid rgba(var(--br-config-color-accent), 0.24);
-			border-radius: 0.25rem;
+			border-radius: var(--br-time-picker-item-radius, 0.25rem);
 			content: '';
-			height: 2rem;
+			height: var(--br-time-picker-item-height, 2rem);
 			left: 0;
 			pointer-events: none;
 			position: absolute;
@@ -38,7 +58,7 @@
 			display: flex;
 			flex-direction: column;
 			gap: 0.25rem;
-			width: 3.5rem;
+			width: var(--br-time-picker-column-width, 3.5rem);
 
 			& > .br\:button {
 				flex-shrink: 0;
@@ -48,10 +68,10 @@
 			& > [role="listbox"] {
 				display: flex;
 				flex-direction: column;
-				height: 10rem;
+				height: var(--br-time-picker-listbox-height, 10rem);
 				outline: none;
 				overflow-y: auto;
-				padding: 4rem 0;
+				padding: var(--br-time-picker-listbox-padding, 4rem) 0;
 				position: relative;
 				scroll-snap-type: y mandatory;
 				scrollbar-width: none;
@@ -70,14 +90,14 @@
 					align-items: center;
 					background-color: transparent;
 					border: 0;
-					border-radius: 0.25rem;
+					border-radius: var(--br-time-picker-item-radius, 0.25rem);
 					color: rgba(var(--br-config-color-on-surface), 0.72);
 					cursor: pointer;
 					display: inline-flex;
 					flex-shrink: 0;
-					font-size: var(--br-config-font-size-xs);
+					font-size: var(--br-time-picker-font-size, var(--br-config-font-size-xs));
 					font-variant-numeric: tabular-nums;
-					height: 2rem;
+					height: var(--br-time-picker-item-height, 2rem);
 					justify-content: center;
 					padding: 0;
 					position: relative;

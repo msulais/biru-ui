@@ -1,3 +1,15 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-drawer-gap: 0.5rem;
+	--br-drawer-padding: 1rem;
+}
+
+@include density.comfortable {
+	--br-drawer-gap: 0.75rem;
+	--br-drawer-padding: 1.25rem;
+}
+
 .br\:drawer {
 	--br-drawer-offset: translateX(-100%);
 	--br-drawer-size: 18rem;
@@ -103,19 +115,19 @@
 		flex-shrink: 0;
 		font-size: var(--br-config-font-size-xm);
 		font-weight: 600;
-		gap: 0.5rem;
+		gap: var(--br-drawer-gap, 0.5rem);
 		justify-content: space-between;
-		padding: 1rem;
+		padding: var(--br-drawer-padding, 1rem);
 	}
 
 	& > section {
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--br-drawer-gap, 0.5rem);
 		min-height: 0;
 		overflow: auto;
-		padding: 1rem;
+		padding: var(--br-drawer-padding, 1rem);
 	}
 
 	& > footer {
@@ -124,8 +136,8 @@
 		display: flex;
 		flex-shrink: 0;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--br-drawer-gap, 0.5rem);
 		justify-content: flex-end;
-		padding: 1rem;
+		padding: var(--br-drawer-padding, 1rem);
 	}
 }

@@ -22,6 +22,10 @@ Managed automatically by `BrConfig` options (or set directly on `.br:config`):
 	- Controls `--br-config-duration-transition` (default `.2s`).
 	- Resolves to `0s` when `br:animation="off"`, or when `br:animation="system"` and `@media (prefers-reduced-motion: reduce)` matches.
 	- Explicitly restores `.2s` for `br:animation="on"` (and `br:animation="system"` under `prefers-reduced-motion: no-preference`) for nested overrides.
+- **`br:density="auto | compact | comfortable"`**
+	- Defaults to `auto`, which detects touch/coarse-pointer devices via `@media (pointer: coarse)` (exposed reactively through `config.isCurrentDensityComfortable`).
+	- Set `density: BrConfig.Density.Comfortable` or `BrConfig.Density.Compact` to force a specific density regardless of pointer type.
+	- Component stylesheets use `src/components/_density.scss` mixins (`density.compact` / `density.comfortable`) to scope density custom properties to `.br:config`, scaling controls (`BrButton`, `BrInput`, `BrMultiLineInput`, `BrDateInput`, `BrTimeInput`, `BrComboBox`, `BrCheckBox`, `BrRadioButton`, `BrSwitch`, `BrSlider`, `BrTabs`, `BrMenu`, pickers, surfaces, overlays, and media toolbars) to larger touch-friendly targets (`2.5rem` / `40px` default control height, `16px` control typography, and rounder radii) while preserving clean nested `BrConfig` inheritance.
 - **`br:background="false"`**
 	- `.br:config` paints `background-color: rgb(var(--br-config-color-background))` by default (`background: true`).
 	- Pass `background: false` to `BrConfig` (setting `br:background="false"`) for a transparent container background.

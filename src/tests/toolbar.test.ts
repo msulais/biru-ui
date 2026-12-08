@@ -300,7 +300,7 @@ describe("BrToolBar", () => {
 	it("compiles expected flexbox and vertical orientation CSS rules", () => {
 		expect(toolbarCss).toContain(".br\\:toolbar{")
 		expect(toolbarCss).toContain("display:flex")
-		expect(toolbarCss).toContain("padding:.5rem")
+		expect(toolbarCss).toContain("padding:var(--br-toolbar-density-padding, 0.5rem)")
 		expect(toolbarCss).toContain("justify-content:center")
 		expect(toolbarCss).toMatch(/aria-orientation="?vertical"?/)
 		expect(toolbarCss).toContain("[br\\:leading]")

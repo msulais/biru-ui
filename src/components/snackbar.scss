@@ -1,3 +1,17 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-snackbar-border-radius: 0.5rem;
+	--br-snackbar-font-size: var(--br-config-font-size-xs);
+	--br-snackbar-padding: 0.75rem 1rem;
+}
+
+@include density.comfortable {
+	--br-snackbar-border-radius: 0.75rem;
+	--br-snackbar-font-size: var(--br-config-font-size-xxs);
+	--br-snackbar-padding: 1rem 1.25rem;
+}
+
 .br\:snackbar-host {
 	background-color: transparent;
 	border: 0;
@@ -62,17 +76,17 @@
 	background-clip: padding-box;
 	background-color: rgb(var(--br-config-color-surface));
 	border: 1px solid rgba(var(--br-config-color-border-elevated));
-	border-radius: 0.5rem;
+	border-radius: var(--br-snackbar-border-radius, 0.5rem);
 	box-shadow: var(--br-config-shadow-3);
 	color: rgb(var(--br-config-color-on-surface));
 	display: none;
-	font-size: var(--br-config-font-size-xs);
+	font-size: var(--br-snackbar-font-size, var(--br-config-font-size-xs));
 	gap: 0.75rem;
 	line-height: 1.4;
 	max-width: min(30rem, calc(100dvw - 2rem));
 	min-width: min(16rem, calc(100dvw - 2rem));
 	opacity: 0;
-	padding: 0.75rem 1rem;
+	padding: var(--br-snackbar-padding, 0.75rem 1rem);
 	pointer-events: auto;
 	transform: translateY(var(--br-snackbar-offset-y)) scale(0.98);
 	transition-behavior: allow-discrete;
@@ -116,7 +130,7 @@
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
-		font-size: var(--br-config-font-size-xs);
+		font-size: var(--br-snackbar-font-size, var(--br-config-font-size-xs));
 		gap: 0.25rem;
 		min-width: 0;
 		word-break: break-word;

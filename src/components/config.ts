@@ -17,16 +17,20 @@ export type BrConfigTheme = (typeof BrConfig.Theme)[keyof typeof BrConfig.Theme]
 /** Active motion mode preset for `BrConfig`. */
 export type BrConfigAnimation = (typeof BrConfig.Animation)[keyof typeof BrConfig.Animation]
 
+/** Active UI density mode preset for `BrConfig`. */
+export type BrConfigDensity = (typeof BrConfig.Density)[keyof typeof BrConfig.Density]
+
 /** CSS color string (`#hex`, `rgb(...)`, `hsl(...)`) or `RgbColor` accepted by `BrConfig`. */
 export type BrConfigColor = string | RgbColor
 
 /**
  * Configuration options for `BrConfig`, scoping design tokens, base resets,
- * `theme`, `animation`, `background`, and auto-contrasted `accent` to its `<div>` subtree.
+ * `theme`, `animation`, `density`, `background`, and auto-contrasted `accent` to its `<div>` subtree.
  */
 export type BrConfigOptions = BrElementOptions<'div'> & {
 	theme     ?: OptionalStateData<BrConfigTheme>
 	animation ?: OptionalStateData<BrConfigAnimation>
+	density   ?: OptionalStateData<BrConfigDensity>
 	background?: OptionalStateData<boolean>
 	accent    ?: BrConfigColor | ReadableState<BrConfigColor | undefined>
 }
@@ -34,7 +38,7 @@ export type BrConfigOptions = BrElementOptions<'div'> & {
 /** Scoped default options inherited by descendant `BrConfig` instances via `BrConfig.Default`. */
 export type BrConfigDefaultOptions = Pick<
 	BrConfigOptions,
-	'style' | 'theme' | 'animation' | 'background' | 'accent'
+	'style' | 'theme' | 'animation' | 'density' | 'background' | 'accent'
 >
 
 const _configDefault: BrDefaultScope<BrConfigDefaultOptions> = createDefaultScope(
@@ -42,6 +46,7 @@ const _configDefault: BrDefaultScope<BrConfigDefaultOptions> = createDefaultScop
 )
 const _systemDarkQuery = createMediaQuery('(prefers-color-scheme: dark)')
 const _systemReducedMotionQuery = createMediaQuery('(prefers-reduced-motion: reduce)')
+const _coarsePointerQuery = createMediaQuery('(pointer: coarse)')
 
 function _resolveColorInput(value: BrConfigColor | undefined): RgbColor | undefined {
 	if (value === undefined) {
@@ -133,6 +138,25 @@ export class BrConfig extends BrElement<'div'> {
 	}
 
 	/**
+	 * Effective comfortable density state for this config scope.
+	 * Returns `true` for `'comfortable'`, `false` for `'compact'`, and evaluates
+	 * `(pointer: coarse)` when `density` is `'auto'` (auto-tracks inside
+	 * `State.computed()` / `State.effect()`).
+	 */
+	public get isCurrentDensityComfortable(): boolean {
+		const density = this.#resolveDensity()
+		if (density === BrConfig.Density.Comfortable) {
+			return true
+		}
+
+		if (density === BrConfig.Density.Compact) {
+			return false
+		}
+
+		return _coarsePointerQuery.value
+	}
+
+	/**
 	 * Effective transition duration in milliseconds for this config scope.
 	 * Returns `duration` (default `200`) when `isCurrentAnimationOn` is `true`,
 	 * or `0` when motion is disabled (auto-tracks inside `State.computed()` / `State.effect()`).
@@ -163,6 +187,15 @@ export class BrConfig extends BrElement<'div'> {
 			: BrConfig.Animation.System
 	}
 
+	#resolveDensity(): BrConfigDensity {
+		const opt = this.#resolvedOptions.value ?? this.#options
+		const densityOpt = opt?.density
+		const rawDensity = densityOpt instanceof State ? densityOpt.value : densityOpt
+		return isValidEnumValue(rawDensity, BrConfig.Density)
+			? rawDensity
+			: BrConfig.Density.Auto
+	}
+
 	#onCreate(ref: HTMLDivElement): void {
 		const opt = _configDefault.resolve(this.#options)
 		this.#resolvedOptions.set(opt)
@@ -173,6 +206,7 @@ export class BrConfig extends BrElement<'div'> {
 		const attrStates = [
 			opt?.theme,
 			opt?.animation,
+			opt?.density,
 			opt?.background,
 		]
 		for (const prop of attrStates) {
@@ -252,6 +286,7 @@ export class BrConfig extends BrElement<'div'> {
 
 		this.#ref.setAttribute(BrConfig.Attributes.Theme, this.#resolveTheme())
 		this.#ref.setAttribute(BrConfig.Attributes.Animation, this.#resolveAnimation())
+		this.#ref.setAttribute(BrConfig.Attributes.Density, this.#resolveDensity())
 
 		const bgOpt = opt?.background
 		const background = (bgOpt instanceof State ? bgOpt.value : bgOpt) ?? true
@@ -275,6 +310,7 @@ export class BrConfig extends BrElement<'div'> {
 	static Attributes = {
 		Theme     : 'br:theme',
 		Animation : 'br:animation',
+		Density   : 'br:density',
 		Background: 'br:background',
 	} as const
 
@@ -353,5 +389,12 @@ export class BrConfig extends BrElement<'div'> {
 		System: 'system',
 		On    : 'on',
 		Off   : 'off',
+	} as const
+
+	/** Available UI density modes. */
+	static Density = {
+		Auto       : 'auto',
+		Compact    : 'compact',
+		Comfortable: 'comfortable',
 	} as const
 }

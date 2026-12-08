@@ -58,6 +58,7 @@ export type {
 	BrConfigAnimation,
 	BrConfigColor,
 	BrConfigDefaultOptions,
+	BrConfigDensity,
 	BrConfigOptions,
 	BrConfigTheme,
 } from './components/config.ts'

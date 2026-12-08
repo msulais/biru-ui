@@ -303,7 +303,7 @@ describe("Biru UI Demo", () => {
 		router.destroy()
 	})
 
-	it("updates root BrConfig br:theme and br:animation attributes from sidebar controls", () => {
+	it("updates root BrConfig br:theme, br:density, and br:animation attributes from sidebar controls", () => {
 		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
@@ -317,10 +317,16 @@ describe("Biru UI Demo", () => {
 			sidebar,
 			el => el.tagName === "BUTTON" && el.textContent === "Light"
 		)
+		const densityTrigger = findFirst(
+			sidebar,
+			el => el.tagName === "BUTTON" && el.getAttribute("role") === "combobox"
+		)
 
 		expect(darkBtn).toBeDefined()
 		expect(lightBtn).toBeDefined()
+		expect(densityTrigger).toBeDefined()
 		expect(shell.classList.contains("br:config")).toBe(true)
+		expect(shell.getAttribute("br:density")).toBe("auto")
 
 		darkBtn!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:theme")).toBe("dark")
@@ -330,6 +336,24 @@ describe("Biru UI Demo", () => {
 		lightBtn!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:theme")).toBe("light")
 		expect(lightBtn!.getAttribute("aria-pressed")).toBe("true")
+
+		densityTrigger!.dispatchEvent({ type: "click" })
+		const comfortableOpt = findFirst(
+			shell,
+			el => el.getAttribute("role") === "option" && el.textContent.includes("Comfortable")
+		)
+		expect(comfortableOpt).toBeDefined()
+		comfortableOpt!.dispatchEvent({ type: "click" })
+		expect(shell.getAttribute("br:density")).toBe("comfortable")
+
+		densityTrigger!.dispatchEvent({ type: "click" })
+		const compactOpt = findFirst(
+			shell,
+			el => el.getAttribute("role") === "option" && el.textContent.includes("Compact")
+		)
+		expect(compactOpt).toBeDefined()
+		compactOpt!.dispatchEvent({ type: "click" })
+		expect(shell.getAttribute("br:density")).toBe("compact")
 
 		const animSwitch = findFirst(
 			sidebar,

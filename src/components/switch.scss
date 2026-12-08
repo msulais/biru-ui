@@ -1,19 +1,57 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-switch-font-size: var(--br-config-font-size-xs);
+	--br-switch-gap: 0.5rem;
+	--br-switch-height-medium: 1.25rem;
+	--br-switch-height-small: 1rem;
+	--br-switch-target-size: 1.5rem;
+	--br-switch-thumb-active-translate-medium: 0.75rem;
+	--br-switch-thumb-active-translate-small: 0.5rem;
+	--br-switch-thumb-active-width-medium: 1rem;
+	--br-switch-thumb-active-width-small: 0.75rem;
+	--br-switch-thumb-size-medium: 0.75rem;
+	--br-switch-thumb-size-small: 0.5rem;
+	--br-switch-thumb-translate-medium: 1rem;
+	--br-switch-thumb-translate-small: 0.75rem;
+	--br-switch-width-medium: 2.25rem;
+	--br-switch-width-small: 1.75rem;
+}
+
+@include density.comfortable {
+	--br-switch-font-size: var(--br-config-font-size-xxs);
+	--br-switch-gap: 0.75rem;
+	--br-switch-height-medium: 1.75rem;
+	--br-switch-height-small: 1.25rem;
+	--br-switch-target-size: 2.5rem;
+	--br-switch-thumb-active-translate-medium: 1rem;
+	--br-switch-thumb-active-translate-small: 0.75rem;
+	--br-switch-thumb-active-width-medium: 1.5rem;
+	--br-switch-thumb-active-width-small: 1rem;
+	--br-switch-thumb-size-medium: 1.25rem;
+	--br-switch-thumb-size-small: 0.75rem;
+	--br-switch-thumb-translate-medium: 1.25rem;
+	--br-switch-thumb-translate-small: 1rem;
+	--br-switch-width-medium: 3rem;
+	--br-switch-width-small: 2.25rem;
+}
+
 .br\:switch {
-	--br-switch-height: 1.25rem;
-	--br-switch-thumb-active-translate: 0.75rem;
-	--br-switch-thumb-active-width: 1rem;
-	--br-switch-thumb-size: 0.75rem;
-	--br-switch-thumb-translate: 1rem;
-	--br-switch-width: 2.25rem;
+	--br-switch-height: var(--br-switch-height-medium, 1.25rem);
+	--br-switch-thumb-active-translate: var(--br-switch-thumb-active-translate-medium, 0.75rem);
+	--br-switch-thumb-active-width: var(--br-switch-thumb-active-width-medium, 1rem);
+	--br-switch-thumb-size: var(--br-switch-thumb-size-medium, 0.75rem);
+	--br-switch-thumb-translate: var(--br-switch-thumb-translate-medium, 1rem);
+	--br-switch-width: var(--br-switch-width-medium, 2.25rem);
 
 	align-items: center;
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
 	display: inline-flex;
-	font-size: var(--br-config-font-size-xs);
-	gap: 0.5rem;
-	min-height: 1.5rem;
-	min-width: 1.5rem;
+	font-size: var(--br-switch-font-size, var(--br-config-font-size-xs));
+	gap: var(--br-switch-gap, 0.5rem);
+	min-height: var(--br-switch-target-size, 1.5rem);
+	min-width: var(--br-switch-target-size, 1.5rem);
 	position: relative;
 	user-select: none;
 	width: fit-content;
@@ -23,12 +61,12 @@
 	}
 
 	&[br\:size=small] {
-		--br-switch-height: 1rem;
-		--br-switch-thumb-active-translate: 0.5rem;
-		--br-switch-thumb-active-width: 0.75rem;
-		--br-switch-thumb-size: 0.5rem;
-		--br-switch-thumb-translate: 0.75rem;
-		--br-switch-width: 1.75rem;
+		--br-switch-height: var(--br-switch-height-small, 1rem);
+		--br-switch-thumb-active-translate: var(--br-switch-thumb-active-translate-small, 0.5rem);
+		--br-switch-thumb-active-width: var(--br-switch-thumb-active-width-small, 0.75rem);
+		--br-switch-thumb-size: var(--br-switch-thumb-size-small, 0.5rem);
+		--br-switch-thumb-translate: var(--br-switch-thumb-translate-small, 0.75rem);
+		--br-switch-width: var(--br-switch-width-small, 1.75rem);
 	}
 
 	&:has(> input[type="checkbox"][role="switch"]:disabled) {

@@ -4,6 +4,7 @@ import type { MockElement, MockTextNode } from "./_mock-dom"
 import "./_mock-dom"
 import { BrComponent } from "../components/component"
 import { BrButton } from "../components/button"
+import { css as buttonCss } from "../components/button.css"
 import { State } from "../utils/state"
 
 describe("BrButton", () => {
@@ -196,5 +197,15 @@ describe("BrButton", () => {
 
 		variant.set([BrButton.Variant.Outlined])
 		expect(el.getAttribute("br:variant")).toBe("filled")
+	})
+
+	it("scopes compact and comfortable density tokens to .br:config[br:density]", () => {
+		expect(buttonCss).toContain(".br\\:config[br\\:density=compact]{")
+		expect(buttonCss).toContain(".br\\:config[br\\:density=comfortable]{")
+		expect(buttonCss).toContain("@media(pointer: coarse){.br\\:config[br\\:density=auto]{")
+		expect(buttonCss).toContain("--br-button-size-medium: 2.5rem")
+		expect(buttonCss).toContain("--br-button-border-radius: 1.25rem")
+		expect(buttonCss).toContain("--br-button-font-size: var(--br-config-font-size-xxs)")
+		expect(buttonCss).toContain("--br-button-icon-size-small: 1.5rem")
 	})
 })

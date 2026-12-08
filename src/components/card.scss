@@ -1,12 +1,24 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-card-border-radius: 0.5rem;
+	--br-card-padding: 1rem;
+}
+
+@include density.comfortable {
+	--br-card-border-radius: 0.75rem;
+	--br-card-padding: 1.25rem;
+}
+
 .br\:card {
 	background-clip: padding-box;
 	background-color: rgba(var(--br-config-color-surface-layer));
 	border: 1px solid rgba(var(--br-config-color-border-surface));
-	border-radius: 0.5rem;
+	border-radius: var(--br-card-border-radius, 0.5rem);
 	box-shadow: var(--br-config-shadow-1);
 	color: rgb(var(--br-config-color-on-surface));
 	display: block;
-	padding: 1rem;
+	padding: var(--br-card-padding, 1rem);
 	transition-duration: var(--br-config-duration-transition);
 	transition-property: background-color, border-color, box-shadow;
 

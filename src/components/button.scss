@@ -1,18 +1,40 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-button-border-radius: .25rem;
+	--br-button-font-size: var(--br-config-font-size-xs);
+	--br-button-icon-size-small: 1rem;
+	--br-button-padding-inline: .75rem;
+	--br-button-size-large: 2.5rem;
+	--br-button-size-medium: 2rem;
+	--br-button-size-small: 1.5rem;
+}
+
+@include density.comfortable {
+	--br-button-border-radius: 1.25rem;
+	--br-button-font-size: var(--br-config-font-size-xxs);
+	--br-button-icon-size-small: 1.5rem;
+	--br-button-padding-inline: 1rem;
+	--br-button-size-large: 3rem;
+	--br-button-size-medium: 2.5rem;
+	--br-button-size-small: 2rem;
+}
+
 .br\:button {
-	--br-button-size: 2rem;
+	--br-button-size: var(--br-button-size-medium, 2rem);
 
 	align-items: center;
 	background-color: transparent;
 	border: 1px solid transparent;
-	border-radius: .25rem;
+	border-radius: var(--br-button-border-radius, .25rem);
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
 	display: inline-flex;
-	font-size: var(--br-config-font-size-xs);
+	font-size: var(--br-button-font-size, var(--br-config-font-size-xs));
 	gap: 0.5rem;
 	justify-content: center;
 	min-height: var(--br-button-size);
-	padding: .125rem .75rem;
+	padding: .125rem var(--br-button-padding-inline, .75rem);
 	text-decoration: none;
 	user-select: none;
 	width: fit-content;
@@ -63,16 +85,16 @@
 	}
 
 	&[br\:size=small] {
-		--br-button-size: 1.5rem;
+		--br-button-size: var(--br-button-size-small, 1.5rem);
 
 		& .br\:icon {
-			height: 1rem;
-			width: 1rem;
+			height: var(--br-button-icon-size-small, 1rem);
+			width: var(--br-button-icon-size-small, 1rem);
 		}
 	}
 
 	&[br\:size=large] {
-		--br-button-size: 2.5rem;
+		--br-button-size: var(--br-button-size-large, 2.5rem);
 	}
 
 	&[br\:variant~=icon] {

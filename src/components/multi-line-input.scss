@@ -1,10 +1,12 @@
 @use './_input' as input;
 
+@include input.input-density-tokens;
+
 .br\:multi-line-input {
 	@include input.input-base(textarea);
 
 	align-items: flex-start;
-	padding: 0.5rem 0.75rem;
+	padding: 0.5rem var(--br-input-padding-inline, 0.75rem);
 
 	&:has(> div + textarea) {
 		padding-left: 0.5rem;
@@ -15,7 +17,7 @@
 	}
 
 	&[br\:size=small] {
-		padding: 0.25rem 0.5rem;
+		padding: 0.25rem var(--br-input-padding-inline-small, 0.5rem);
 
 		&:has(> div + textarea) {
 			padding-left: 0.25rem;
@@ -27,7 +29,7 @@
 	}
 
 	&[br\:size=large] {
-		padding: 0.5rem 0.75rem;
+		padding: 0.5rem var(--br-input-padding-inline, 0.75rem);
 
 		&:has(> div + textarea) {
 			padding-left: 0.5rem;

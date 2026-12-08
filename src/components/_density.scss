@@ -1,0 +1,27 @@
+@mixin compact {
+	.br\:config {
+		&[br\:density="compact"] {
+			@content;
+		}
+
+		@media (pointer: fine), (pointer: none) {
+			&[br\:density="auto"] {
+				@content;
+			}
+		}
+	}
+}
+
+@mixin comfortable {
+	.br\:config {
+		&[br\:density="comfortable"] {
+			@content;
+		}
+
+		@media (pointer: coarse) {
+			&[br\:density="auto"] {
+				@content;
+			}
+		}
+	}
+}

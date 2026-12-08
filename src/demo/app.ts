@@ -4,20 +4,28 @@ import {
 	ChevronLeft,
 	ChevronRight,
 	Close,
+	CollapseAll,
 	Contrast,
 	DarkMode,
 	DarkModeFilled,
+	ExpandAll,
 	LightMode,
 	LightModeFilled,
 	Menu,
 	Palette,
 	Search,
+	Tune,
 } from '../enums/icons.enum'
 import { State } from '../utils/state'
 import { Router, BrView, BrViews, createMediaQuery } from '../router'
 import { BrButton } from '../components/button'
+import { BrComboBox, BrComboBoxItem } from '../components/combobox'
 import { BrComponent } from '../components/component'
-import { BrConfig, type BrConfigAnimation } from '../components/config'
+import {
+	BrConfig,
+	type BrConfigAnimation,
+	type BrConfigDensity,
+} from '../components/config'
 import { BrDrawer } from '../components/drawer'
 import { BrHeading } from '../components/heading'
 import { BrIcon } from '../components/icon'
@@ -54,6 +62,16 @@ const THEME_MODES: { label: string, value: _ThemeMode }[] = [
 	{ label: 'Dark', value: 'dark' },
 ]
 
+const DENSITY_MODES: {
+	label: string
+	value: BrConfigDensity
+	icon : string
+}[] = [
+	{ label: 'Auto', value: BrConfig.Density.Auto, icon: Tune },
+	{ label: 'Compact', value: BrConfig.Density.Compact, icon: CollapseAll },
+	{ label: 'Comfortable', value: BrConfig.Density.Comfortable, icon: ExpandAll },
+]
+
 /** Configuration options for `createDemoApp()`. */
 export type DemoAppOptions = {
 	initialPage?: string
@@ -78,6 +96,10 @@ function _readInitialTheme(): _ThemeMode {
 
 function _readInitialAnimations(): boolean {
 	return true
+}
+
+function _readInitialDensity(): BrConfigDensity {
+	return BrConfig.Density.Auto
 }
 
 function _isPrimaryNavClick(ev: MouseEvent): boolean {
@@ -118,6 +140,7 @@ function _matchesSearch(page: DemoPage, rawQuery: string): boolean {
  */
 export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElement> {
 	const theme = new State<_ThemeMode>(_readInitialTheme())
+	const density = new State<BrConfigDensity>(_readInitialDensity())
 	const animationsEnabled = new State<boolean>(_readInitialAnimations())
 	const drawerOpen = new State<boolean>(false)
 	const searchQuery = new State<string>('')
@@ -313,6 +336,22 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			])
 		))
 
+		const densityCombo = new BrComboBox<BrConfigDensity>({
+			id: `${idPrefix}-density`,
+			name: `${idPrefix}-density`,
+			value: density,
+			ariaLabel: 'Density mode',
+			style: { width: '100%' },
+		}, DENSITY_MODES.map(mode => (
+			new BrComboBoxItem<BrConfigDensity>({
+				value: mode.value,
+				label: mode.label,
+			}, [
+				new BrIcon(mode.icon),
+				mode.label,
+			])
+		)))
+
 		return el('div', {
 			attrs: { 'data-demo': 'sidebar-footer' },
 		}, [
@@ -329,6 +368,17 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 						'data-demo': 'theme-group',
 					},
 				}, themeButtons),
+			]),
+			el('div', {
+				attrs: { 'data-demo': 'footer-block' },
+			}, [
+				el('label', {
+					attrs: {
+						for: `${idPrefix}-density`,
+						'data-demo': 'footer-label',
+					},
+				}, ['Density']),
+				densityCombo,
 			]),
 			new BrSwitch({
 				name: `${idPrefix}-animations`,
@@ -699,6 +749,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	const shell = new BrConfig({
 		className: 'demo:shell',
 		theme,
+		density,
 		animation: State.computed<BrConfigAnimation>(() => (
 			animationsEnabled.value ? BrConfig.Animation.System : BrConfig.Animation.Off
 		)),

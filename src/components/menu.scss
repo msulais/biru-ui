@@ -1,19 +1,47 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-menu-header-padding: 0.25rem 0.5rem;
+	--br-menu-icon-size-medium: 1.25rem;
+	--br-menu-icon-size-small: 1rem;
+	--br-menu-item-border-radius: 0.25rem;
+	--br-menu-item-font-size: var(--br-config-font-size-xs);
+	--br-menu-item-height-medium: 1.75rem;
+	--br-menu-item-height-small: 1.5rem;
+	--br-menu-item-padding-inline: 0.5rem;
+	--br-menu-min-width: 11.5rem;
+	--br-menu-padding: 0.25rem;
+}
+
+@include density.comfortable {
+	--br-menu-header-padding: 0.5rem 0.75rem;
+	--br-menu-icon-size-medium: 1.5rem;
+	--br-menu-icon-size-small: 1.25rem;
+	--br-menu-item-border-radius: 0.5rem;
+	--br-menu-item-font-size: var(--br-config-font-size-xxs);
+	--br-menu-item-height-medium: 3rem;
+	--br-menu-item-height-small: 2.25rem;
+	--br-menu-item-padding-inline: 0.75rem;
+	--br-menu-min-width: 14rem;
+	--br-menu-padding: 0.5rem;
+}
+
 .br\:menu {
-	--br-menu-icon-size: 1.25rem;
-	--br-menu-item-height: 1.75rem;
+	--br-menu-icon-size: var(--br-menu-icon-size-medium, 1.25rem);
+	--br-menu-item-height: var(--br-menu-item-height-medium, 1.75rem);
 
 	flex-direction: column;
 	gap: 0.125rem;
-	min-width: 11.5rem;
-	padding: 0.25rem;
+	min-width: var(--br-menu-min-width, 11.5rem);
+	padding: var(--br-menu-padding, 0.25rem);
 
 	&:popover-open {
 		display: flex;
 	}
 
 	&[br\:size="small"] {
-		--br-menu-icon-size: 1rem;
-		--br-menu-item-height: 1.5rem;
+		--br-menu-icon-size: var(--br-menu-icon-size-small, 1rem);
+		--br-menu-item-height: var(--br-menu-item-height-small, 1.5rem);
 	}
 
 	& .br\:icon {
@@ -27,12 +55,12 @@
 	) {
 		& > .br\:menu-item:not([br\:indent="false"]),
 		& > .br\:submenu > .br\:menu-item:not([br\:indent="false"]) {
-			padding-left: calc(1rem + var(--br-menu-icon-size));
+			padding-left: calc(var(--br-menu-item-padding-inline, 0.5rem) + 0.5rem + var(--br-menu-icon-size));
 		}
 
 		& > .br\:menu-item:has(> :is([br\:leading], [br\:indicator])),
 		& > .br\:submenu > .br\:menu-item:has(> [br\:leading]) {
-			padding-left: 0.5rem;
+			padding-left: var(--br-menu-item-padding-inline, 0.5rem);
 		}
 	}
 }
@@ -41,15 +69,15 @@
 	align-items: center;
 	background-color: transparent;
 	border: 1px solid transparent;
-	border-radius: 0.25rem;
+	border-radius: var(--br-menu-item-border-radius, 0.25rem);
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
 	display: flex;
-	font-size: var(--br-config-font-size-xs);
+	font-size: var(--br-menu-item-font-size, var(--br-config-font-size-xs));
 	gap: 0.5rem;
 	justify-content: flex-start;
 	min-height: var(--br-menu-item-height, 2rem);
-	padding: 0 0.5rem;
+	padding: 0 var(--br-menu-item-padding-inline, 0.5rem);
 	text-align: left;
 	text-decoration: none;
 	transition-property: background-color, color;
@@ -58,11 +86,11 @@
 	width: 100%;
 
 	&[br\:indent="true"] {
-		padding-left: calc(1rem + var(--br-menu-icon-size, 1.25rem));
+		padding-left: calc(var(--br-menu-item-padding-inline, 0.5rem) + 0.5rem + var(--br-menu-icon-size, 1.25rem));
 	}
 
 	&:has(> :is([br\:leading], [br\:indicator])) {
-		padding-left: 0.5rem;
+		padding-left: var(--br-menu-item-padding-inline, 0.5rem);
 	}
 
 	&:is(:disabled, [aria-disabled="true"]) {
@@ -197,6 +225,6 @@
 	color: rgba(var(--br-config-color-on-surface), 0.64);
 	font-size: var(--br-config-font-size-s);
 	font-weight: 600;
-	padding: 0.25rem 0.5rem;
+	padding: var(--br-menu-header-padding, 0.25rem 0.5rem);
 	user-select: none;
 }

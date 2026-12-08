@@ -1,3 +1,15 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-popover-border-radius: 0.5rem;
+	--br-popover-padding: 0.75rem;
+}
+
+@include density.comfortable {
+	--br-popover-border-radius: 0.75rem;
+	--br-popover-padding: 1rem;
+}
+
 .br\:popover {
 	--br-popover-margin: 0.5rem;
 	--br-popover-x: 0px;
@@ -6,7 +18,7 @@
 	background-clip: padding-box;
 	background-color: rgb(var(--br-config-color-surface));
 	border: 1px solid rgba(var(--br-config-color-border-elevated));
-	border-radius: 0.5rem;
+	border-radius: var(--br-popover-border-radius, 0.5rem);
 	box-shadow: var(--br-config-shadow-3);
 	color: rgb(var(--br-config-color-on-surface));
 	inset: auto;
@@ -16,7 +28,7 @@
 	max-width: calc(100dvw - var(--br-popover-margin) * 2);
 	opacity: 0;
 	overflow: auto;
-	padding: 0.75rem;
+	padding: var(--br-popover-padding, 0.75rem);
 	position: fixed;
 	top: var(--br-popover-y);
 	transform: scale(0.96);

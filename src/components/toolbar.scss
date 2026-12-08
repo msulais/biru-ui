@@ -1,12 +1,24 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-toolbar-density-padding: 0.5rem;
+	--br-toolbar-gap-base: 0.5rem;
+}
+
+@include density.comfortable {
+	--br-toolbar-density-padding: 0.75rem;
+	--br-toolbar-gap-base: 0.75rem;
+}
+
 .br\:toolbar {
-	--br-toolbar-gap: 0.5rem;
+	--br-toolbar-gap: var(--br-toolbar-gap-base, 0.5rem);
 
 	align-items: center;
 	box-sizing: border-box;
 	display: flex;
 	flex-direction: row;
 	gap: var(--br-toolbar-gap);
-	padding: .5rem;
+	padding: var(--br-toolbar-density-padding, 0.5rem);
 
 	& > [br\:leading],
 	& > [br\:content],

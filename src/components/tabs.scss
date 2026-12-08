@@ -1,19 +1,47 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-tab-border-radius: 0.25rem;
+	--br-tab-font-size: var(--br-config-font-size-xs);
+	--br-tab-font-size-large: var(--br-config-font-size-xxs);
+	--br-tab-height-large: 2.75rem;
+	--br-tab-height-medium: 2.25rem;
+	--br-tab-height-small: 1.75rem;
+	--br-tab-padding-block: 0.5rem;
+	--br-tab-padding-inline: 0.75rem;
+	--br-tab-padding-inline-large: 1rem;
+	--br-tab-padding-inline-small: 0.5rem;
+}
+
+@include density.comfortable {
+	--br-tab-border-radius: 0.5rem;
+	--br-tab-font-size: var(--br-config-font-size-xxs);
+	--br-tab-font-size-large: var(--br-config-font-size-xxs);
+	--br-tab-height-large: 3.5rem;
+	--br-tab-height-medium: 3rem;
+	--br-tab-height-small: 2.25rem;
+	--br-tab-padding-block: 0.75rem;
+	--br-tab-padding-inline: 1rem;
+	--br-tab-padding-inline-large: 1.25rem;
+	--br-tab-padding-inline-small: 0.75rem;
+}
+
 .br\:tab {
 	align-items: center;
 	background-color: transparent;
 	border: 0;
-	border-radius: 0.25rem;
+	border-radius: var(--br-tab-border-radius, 0.25rem);
 	box-sizing: border-box;
 	color: rgba(var(--br-config-color-on-surface), 0.72);
 	cursor: pointer;
 	display: inline-flex;
 	flex-shrink: 0;
-	font-size: var(--br-config-font-size-xs);
+	font-size: var(--br-tab-font-size, var(--br-config-font-size-xs));
 	font-weight: 400;
 	gap: 0.5rem;
 	justify-content: center;
-	min-height: 2.25rem;
-	padding: 0.5rem 0.75rem;
+	min-height: var(--br-tab-height-medium, 2.25rem);
+	padding: var(--br-tab-padding-block, 0.5rem) var(--br-tab-padding-inline, 0.75rem);
 	position: relative;
 	text-decoration: none;
 	transition-duration: var(--br-config-duration-transition);
@@ -36,8 +64,8 @@
 
 	& > [br\:leading] .br\:icon {
 		fill: currentColor;
-		height: 1.25rem;
-		width: 1.25rem;
+		height: var(--br-icon-size, 1.25rem);
+		width: var(--br-icon-size, 1.25rem);
 	}
 
 	& > [br\:trailing] {
@@ -192,10 +220,10 @@
 
 	&[br\:size="small"] {
 		& > [br\:list] > .br\:tab {
-			font-size: var(--br-config-font-size-xs);
+			font-size: var(--br-tab-font-size, var(--br-config-font-size-xs));
 			gap: 0.25rem;
-			min-height: 1.75rem;
-			padding: 0.25rem 0.5rem;
+			min-height: var(--br-tab-height-small, 1.75rem);
+			padding: 0.25rem var(--br-tab-padding-inline-small, 0.5rem);
 
 			& .br\:icon {
 				height: 1rem;
@@ -203,41 +231,41 @@
 			}
 
 			&:not(:disabled, [aria-disabled="true"])[aria-selected="false"]:hover::after {
-				left: 0.5rem;
-				right: 0.5rem;
+				left: var(--br-tab-padding-inline-small, 0.5rem);
+				right: var(--br-tab-padding-inline-small, 0.5rem);
 			}
 		}
 
 		&:not(:has(> [br\:list] > [br\:indicator][br\:positioned="true"])) {
 			& > [br\:list] > .br\:tab[aria-selected="true"]::after {
-				left: 0.5rem;
-				right: 0.5rem;
+				left: var(--br-tab-padding-inline-small, 0.5rem);
+				right: var(--br-tab-padding-inline-small, 0.5rem);
 			}
 		}
 	}
 
 	&[br\:size="large"] {
 		& > [br\:list] > .br\:tab {
-			font-size: var(--br-config-font-size-xxs);
+			font-size: var(--br-tab-font-size-large, var(--br-config-font-size-xxs));
 			gap: 0.5rem;
-			min-height: 2.75rem;
-			padding: 0.75rem 1rem;
+			min-height: var(--br-tab-height-large, 2.75rem);
+			padding: 0.75rem var(--br-tab-padding-inline-large, 1rem);
 
 			& .br\:icon {
-				height: 1.25rem;
-				width: 1.25rem;
+				height: var(--br-icon-size, 1.25rem);
+				width: var(--br-icon-size, 1.25rem);
 			}
 
 			&:not(:disabled, [aria-disabled="true"])[aria-selected="false"]:hover::after {
-				left: 1rem;
-				right: 1rem;
+				left: var(--br-tab-padding-inline-large, 1rem);
+				right: var(--br-tab-padding-inline-large, 1rem);
 			}
 		}
 
 		&:not(:has(> [br\:list] > [br\:indicator][br\:positioned="true"])) {
 			& > [br\:list] > .br\:tab[aria-selected="true"]::after {
-				left: 1rem;
-				right: 1rem;
+				left: var(--br-tab-padding-inline-large, 1rem);
+				right: var(--br-tab-padding-inline-large, 1rem);
 			}
 		}
 	}

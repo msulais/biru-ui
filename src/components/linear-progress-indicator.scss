@@ -1,3 +1,17 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-linear-progress-height-large: 0.5rem;
+	--br-linear-progress-height-medium: 0.25rem;
+	--br-linear-progress-height-small: 0.125rem;
+}
+
+@include density.comfortable {
+	--br-linear-progress-height-large: 0.75rem;
+	--br-linear-progress-height-medium: 0.5rem;
+	--br-linear-progress-height-small: 0.25rem;
+}
+
 /* Animate translate and scale separately so ease-in-out spans the full horizontal sweep. */
 @keyframes br-linear-progress-indeterminate-translate {
 	0% {
@@ -20,7 +34,7 @@
 }
 
 .br\:linear-progress-indicator {
-	--br-linear-progress-height: 0.25rem;
+	--br-linear-progress-height: var(--br-linear-progress-height-medium, 0.25rem);
 
 	background-color: rgba(var(--br-config-color-on-surface), 0.16);
 	border-radius: 999px;
@@ -31,11 +45,11 @@
 	width: 100%;
 
 	&[br\:size="small"] {
-		--br-linear-progress-height: 0.125rem;
+		--br-linear-progress-height: var(--br-linear-progress-height-small, 0.125rem);
 	}
 
 	&[br\:size="large"] {
-		--br-linear-progress-height: 0.5rem;
+		--br-linear-progress-height: var(--br-linear-progress-height-large, 0.5rem);
 	}
 
 	&[br\:hide-track] {

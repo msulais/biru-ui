@@ -1,10 +1,28 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-date-picker-cell-height: 2.25rem;
+	--br-date-picker-cell-radius: 0.25rem;
+	--br-date-picker-font-size: var(--br-config-font-size-xs);
+	--br-date-picker-period-height: 2.5rem;
+	--br-date-picker-width: 17.5rem;
+}
+
+@include density.comfortable {
+	--br-date-picker-cell-height: 2.5rem;
+	--br-date-picker-cell-radius: 1.25rem;
+	--br-date-picker-font-size: var(--br-config-font-size-xxs);
+	--br-date-picker-period-height: 3rem;
+	--br-date-picker-width: 20rem;
+}
+
 .br\:date-picker-view {
 	display: flex;
 	flex-direction: column;
-	font-size: var(--br-config-font-size-xs);
+	font-size: var(--br-date-picker-font-size, var(--br-config-font-size-xs));
 	gap: 0.5rem;
 	user-select: none;
-	width: 17.5rem;
+	width: var(--br-date-picker-width, 17.5rem);
 
 	&[br\:disabled] {
 		cursor: not-allowed;
@@ -53,13 +71,13 @@
 				align-items: center;
 				background-color: transparent;
 				border: 1px solid transparent;
-				border-radius: 0.25rem;
+				border-radius: var(--br-date-picker-cell-radius, 0.25rem);
 				color: rgb(var(--br-config-color-on-surface));
 				cursor: pointer;
 				display: inline-flex;
-				font-size: var(--br-config-font-size-xs);
+				font-size: var(--br-date-picker-font-size, var(--br-config-font-size-xs));
 				font-variant-numeric: tabular-nums;
-				height: 2.25rem;
+				height: var(--br-date-picker-cell-height, 2.25rem);
 				justify-content: center;
 				padding: 0;
 				position: relative;
@@ -81,13 +99,13 @@
 				}
 
 				&[br\:range-start] {
-					border-bottom-left-radius: 0.25rem;
-					border-top-left-radius: 0.25rem;
+					border-bottom-left-radius: var(--br-date-picker-cell-radius, 0.25rem);
+					border-top-left-radius: var(--br-date-picker-cell-radius, 0.25rem);
 				}
 
 				&[br\:range-end] {
-					border-bottom-right-radius: 0.25rem;
-					border-top-right-radius: 0.25rem;
+					border-bottom-right-radius: var(--br-date-picker-cell-radius, 0.25rem);
+					border-top-right-radius: var(--br-date-picker-cell-radius, 0.25rem);
 				}
 
 				&[aria-selected="true"] {
@@ -134,13 +152,13 @@
 				align-items: center;
 				background-color: transparent;
 				border: 1px solid transparent;
-				border-radius: 0.25rem;
+				border-radius: var(--br-date-picker-cell-radius, 0.25rem);
 				color: rgb(var(--br-config-color-on-surface));
 				cursor: pointer;
 				display: inline-flex;
-				font-size: var(--br-config-font-size-xs);
+				font-size: var(--br-date-picker-font-size, var(--br-config-font-size-xs));
 				font-variant-numeric: tabular-nums;
-				height: 2.5rem;
+				height: var(--br-date-picker-period-height, 2.5rem);
 				justify-content: center;
 				padding: 0 0.25rem;
 				transition-duration: var(--br-config-duration-transition);

@@ -1,3 +1,15 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-video-controls-font-size: var(--br-config-font-size-xs);
+	--br-video-controls-radius: 0.5rem;
+}
+
+@include density.comfortable {
+	--br-video-controls-font-size: var(--br-config-font-size-xxs);
+	--br-video-controls-radius: 0.75rem;
+}
+
 .br\:video {
 	aspect-ratio: var(--br-video-aspect-ratio, auto);
 	background-color: #000;
@@ -140,7 +152,7 @@
 		backdrop-filter: blur(12px);
 		background-color: rgba(var(--br-config-color-surface), 0.88);
 		border: 1px solid rgba(var(--br-config-color-border-elevated));
-		border-radius: 0.5rem;
+		border-radius: var(--br-video-controls-radius, 0.5rem);
 		bottom: 0.75rem;
 		box-shadow: var(--br-config-shadow-3);
 		color: rgb(var(--br-config-color-on-surface));
@@ -223,7 +235,7 @@
 				border-radius: 0.25rem;
 				color: rgb(var(--br-config-color-on-surface));
 				cursor: pointer;
-				font-size: var(--br-config-font-size-xs);
+				font-size: var(--br-video-controls-font-size, var(--br-config-font-size-xs));
 				font-variant-numeric: tabular-nums;
 				margin-left: 0.25rem;
 				padding: 0.25rem 0.5rem;
