@@ -118,8 +118,8 @@
 
 		& > [br\:leading] > .br\:icon,
 		& > [br\:trailing] > .br\:icon {
-			height: 1rem;
-			width: 1rem;
+			height: var(--br-input-icon-size-small, 1rem);
+			width: var(--br-input-icon-size-small, 1rem);
 		}
 	}
 

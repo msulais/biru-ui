@@ -1,6 +1,7 @@
 @use './_density' as density;
 
 @include density.compact {
+	--br-menu-arrow-size: 1rem;
 	--br-menu-header-padding: 0.25rem 0.5rem;
 	--br-menu-icon-size-medium: 1.25rem;
 	--br-menu-icon-size-small: 1rem;
@@ -9,21 +10,26 @@
 	--br-menu-item-height-medium: 1.75rem;
 	--br-menu-item-height-small: 1.5rem;
 	--br-menu-item-padding-inline: 0.5rem;
+	--br-menu-meta-font-size: var(--br-config-font-size-s);
 	--br-menu-min-width: 11.5rem;
 	--br-menu-padding: 0.25rem;
+	--br-menu-radio-dot-size: 0.375rem;
 }
 
 @include density.comfortable {
+	--br-menu-arrow-size: 1.25rem;
 	--br-menu-header-padding: 0.5rem 0.75rem;
 	--br-menu-icon-size-medium: 1.5rem;
-	--br-menu-icon-size-small: 1.25rem;
+	--br-menu-icon-size-small: 1.5rem;
 	--br-menu-item-border-radius: 0.5rem;
 	--br-menu-item-font-size: var(--br-config-font-size-xxs);
 	--br-menu-item-height-medium: 3rem;
 	--br-menu-item-height-small: 2.25rem;
 	--br-menu-item-padding-inline: 0.75rem;
+	--br-menu-meta-font-size: var(--br-config-font-size-xs);
 	--br-menu-min-width: 14rem;
 	--br-menu-padding: 0.5rem;
+	--br-menu-radio-dot-size: 0.5rem;
 }
 
 .br\:menu {
@@ -129,10 +135,9 @@
 	& > [br\:leading],
 	& > [br\:trailing] {
 		align-items: center;
-		color: rgba(var(--br-config-color-on-surface), 0.64);
 		display: inline-flex;
 		flex-shrink: 0;
-		font-size: var(--br-config-font-size-s);
+		font-size: var(--br-menu-meta-font-size, var(--br-config-font-size-s));
 		gap: 0.25rem;
 	}
 
@@ -183,13 +188,13 @@
 		background-color: rgb(var(--br-config-color-accent));
 		border-radius: 50%;
 		content: "";
-		height: 0.375rem;
+		height: var(--br-menu-radio-dot-size, 0.375rem);
 		opacity: 0;
 		transform: scale(0);
 		transition-duration: var(--br-config-duration-transition);
 		transition-property: opacity, transform;
 		transition-timing-function: var(--br-config-transition-spring-bounce);
-		width: 0.375rem;
+		width: var(--br-menu-radio-dot-size, 0.375rem);
 	}
 
 	&[role="menuitemradio"][aria-checked="true"] > [br\:indicator]::after {
@@ -199,9 +204,9 @@
 
 	& > [br\:submenu-arrow] {
 		color: rgba(var(--br-config-color-on-surface), 0.64);
-		height: 1rem;
+		height: var(--br-menu-arrow-size, 1rem);
 		margin-left: auto;
-		width: 1rem;
+		width: var(--br-menu-arrow-size, 1rem);
 	}
 
 	& > [br\:trailing] + [br\:submenu-arrow] {
@@ -223,7 +228,7 @@
 
 .br\:menu-header {
 	color: rgba(var(--br-config-color-on-surface), 0.64);
-	font-size: var(--br-config-font-size-s);
+	font-size: var(--br-menu-meta-font-size, var(--br-config-font-size-s));
 	font-weight: 600;
 	padding: var(--br-menu-header-padding, 0.25rem 0.5rem);
 	user-select: none;
