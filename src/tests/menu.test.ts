@@ -4,6 +4,7 @@ import { State } from "../utils/state"
 import { Edit } from "../enums/icons.enum"
 import { BrButton } from "../components/button"
 import { BrIcon } from "../components/icon"
+import { css as menuCss } from "../components/menu.css"
 import {
 	BrMenu,
 	BrMenuItem,
@@ -494,5 +495,18 @@ describe("BrMenu family", () => {
 			.toBe("true")
 
 		scopedMenu.remove()
+	})
+
+	it("matches comfortable density menu item heights, radius, and concentric popover radius to regular buttons", () => {
+		const comfortableMatch = menuCss.match(
+			/\.br\\:config\[br\\:density=comfortable\]\{[^}]+\}/
+		)
+		expect(comfortableMatch).not.toBeNull()
+		expect(comfortableMatch![0]).toContain("--br-menu-item-height-medium: 2.5rem")
+		expect(comfortableMatch![0]).toContain("--br-menu-item-height-small: 2rem")
+		expect(comfortableMatch![0]).toContain("--br-menu-item-border-radius: 1.25rem")
+		expect(menuCss).toMatch(
+			/--br-popover-border-radius:\s*calc\(\s*var\(--br-menu-item-border-radius,\s*0\.25rem\)\s*\+\s*var\(--br-menu-padding,\s*0\.25rem\)\s*\)/
+		)
 	})
 })

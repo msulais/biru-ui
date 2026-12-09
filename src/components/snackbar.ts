@@ -762,7 +762,6 @@ export class BrSnackBar extends BrElement<'div'> {
 		const userClick = partOpts?.events?.click
 		const mergedOpts: BrButtonOptions = {
 			variant: [BrButton.Variant.Icon],
-			size: BrButton.Size.Small,
 			...partOpts,
 			events: {
 				...partOpts?.events,
@@ -903,14 +902,6 @@ export class BrSnackBar extends BrElement<'div'> {
 					el.removeEventListener('close', onClosed)
 					const returnValue = snackbar.#returnValue
 
-					if (host) {
-						const vIdx = host.visible.indexOf(snackbar)
-						if (vIdx !== -1) {
-							host.visible.splice(vIdx, 1)
-						}
-						_drainHostQueue(host)
-					}
-
 					afterAnimations(el, () => {
 						if (snackbar.#openToken !== token) {
 							resolve(returnValue)
@@ -926,6 +917,11 @@ export class BrSnackBar extends BrElement<'div'> {
 						}
 
 						if (host) {
+							const vIdx = host.visible.indexOf(snackbar)
+							if (vIdx !== -1) {
+								host.visible.splice(vIdx, 1)
+							}
+							_drainHostQueue(host)
 							_cleanupHostIfEmpty(host)
 						}
 

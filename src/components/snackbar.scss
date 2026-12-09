@@ -7,7 +7,7 @@
 }
 
 @include density.comfortable {
-	--br-snackbar-border-radius: 0.75rem;
+	--br-snackbar-border-radius: 2.25rem;
 	--br-snackbar-font-size: var(--br-config-font-size-xxs);
 	--br-snackbar-padding: 1rem 1.25rem;
 }
@@ -87,7 +87,7 @@
 	min-width: min(16rem, calc(100dvw - 2rem));
 	opacity: 0;
 	padding: var(--br-snackbar-padding, 0.75rem 1rem);
-	pointer-events: auto;
+	pointer-events: none;
 	transform: translateY(var(--br-snackbar-offset-y)) scale(0.98);
 	transition-behavior: allow-discrete;
 	transition-duration: var(--br-config-duration-transition);
@@ -112,6 +112,7 @@
 	&[br\:open] {
 		display: flex;
 		opacity: 1;
+		pointer-events: auto;
 		transform: translateY(0) scale(1);
 
 		@starting-style {

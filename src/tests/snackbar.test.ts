@@ -4,6 +4,7 @@ import "./_mock-dom"
 import { BrButton } from "../components/button"
 import { BrConfig } from "../components/config"
 import { BrSnackBar } from "../components/snackbar"
+import { css as snackbarCss } from "../components/snackbar.css"
 import { State } from "../utils/state"
 
 function deferredPromise() {
@@ -390,5 +391,56 @@ describe("BrSnackBar", () => {
 		BrSnackBar.dismissAll("cleared")
 		expect(await p1).toBe("cleared")
 		expect(await p2).toBe("cleared")
+	})
+
+	it("uses regular button size for built-in close button and concentric comfortable border-radius", () => {
+		const bar = new BrSnackBar({}, ["Saved"])
+		const el = bar.element() as unknown as MockElement
+		const closeBtn = findCloseButton(el)
+
+		expect(closeBtn).toBeDefined()
+		expect(closeBtn?.getAttribute("br:size")).toBeNull()
+
+		const comfortableMatch = snackbarCss.match(
+			/\.br\\:config\[br\\:density=comfortable\]\{[^}]+\}/
+		)
+		expect(comfortableMatch).not.toBeNull()
+		expect(comfortableMatch![0]).toContain("--br-snackbar-border-radius: 2.25rem")
+	})
+
+	it("waits for exit animation removal before promoting queued snackbars", async () => {
+		const b1 = new BrSnackBar({ duration: 0, maxVisible: 2 }, ["One"])
+		const b2 = new BrSnackBar({ duration: 0, maxVisible: 2 }, ["Two"])
+		const b3 = new BrSnackBar({ duration: 0, maxVisible: 2 }, ["Three"])
+
+		const p1 = BrSnackBar.open(b1)
+		const p2 = BrSnackBar.open(b2)
+		const p3 = BrSnackBar.open(b3)
+
+		const el1 = b1.element() as unknown as MockElement
+		const host = el1.parentNode as MockElement
+		expect(host.children.length).toBe(2)
+		expect(b3.isOpen).toBe(false)
+
+		const exitAnim = deferredPromise()
+		el1.animations = [{ finished: exitAnim.promise }]
+
+		// Closing b1 starts exit animation; b3 must wait until b1 is removed from DOM
+		b1.close("dismiss")
+		expect(b1.isOpen).toBe(false)
+		expect(el1.isConnected).toBe(true)
+		expect(b3.isOpen).toBe(false)
+		expect(host.children.length).toBe(2)
+
+		// Once exit animation finishes, b1 is removed and b3 is promoted cleanly
+		exitAnim.resolve()
+		expect(await p1).toBe("dismiss")
+		expect(el1.isConnected).toBe(false)
+		expect(b3.isOpen).toBe(true)
+		expect(host.children.length).toBe(2)
+
+		b2.close("done")
+		b3.close("done")
+		await Promise.all([p2, p3])
 	})
 })

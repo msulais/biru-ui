@@ -281,7 +281,7 @@ describe("BrConfig", () => {
 
 		// Pointer-mode Tooltip inside islandA mounts into islandA
 		const tipTriggerEl = tipBtn.element() as unknown as MockElement
-		tipTriggerEl.dispatchEvent({ type: "pointerenter", clientX: 12, clientY: 16 })
+		tipTriggerEl.dispatchEvent({ type: "pointerover", bubbles: true, clientX: 12, clientY: 16 })
 		const tipPopover = elA.children.find(
 			(n): n is MockElement => n instanceof MockElement && n.classList.contains("br:popover")
 		)

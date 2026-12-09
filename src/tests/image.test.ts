@@ -563,5 +563,11 @@ describe("BrImage", () => {
 		) ?? []
 		expect(errorImgBlocks.length).toBeGreaterThan(0)
 		expect(errorImgBlocks.some(block => block.includes("position: absolute;"))).toBe(true)
+
+		const comfortableBlock = css.match(
+			/\.br\\:config\[br\\:density=comfortable\]\s*\{[\s\S]*?\}/
+		)?.[0]
+		expect(comfortableBlock).toBeDefined()
+		expect(comfortableBlock).toContain("--br-image-border-radius: 1.25rem;")
 	})
 })

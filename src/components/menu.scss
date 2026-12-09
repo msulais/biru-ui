@@ -21,10 +21,10 @@
 	--br-menu-header-padding: 0.5rem 0.75rem;
 	--br-menu-icon-size-medium: 1.5rem;
 	--br-menu-icon-size-small: 1.5rem;
-	--br-menu-item-border-radius: 0.5rem;
+	--br-menu-item-border-radius: 1.25rem;
 	--br-menu-item-font-size: var(--br-config-font-size-xxs);
-	--br-menu-item-height-medium: 3rem;
-	--br-menu-item-height-small: 2.25rem;
+	--br-menu-item-height-medium: 2.5rem;
+	--br-menu-item-height-small: 2rem;
 	--br-menu-item-padding-inline: 0.75rem;
 	--br-menu-meta-font-size: var(--br-config-font-size-xs);
 	--br-menu-min-width: 14rem;
@@ -35,6 +35,9 @@
 .br\:menu {
 	--br-menu-icon-size: var(--br-menu-icon-size-medium, 1.25rem);
 	--br-menu-item-height: var(--br-menu-item-height-medium, 1.75rem);
+	--br-popover-border-radius: calc(
+		var(--br-menu-item-border-radius, 0.25rem) + var(--br-menu-padding, 0.25rem)
+	);
 
 	flex-direction: column;
 	gap: 0.125rem;

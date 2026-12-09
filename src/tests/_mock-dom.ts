@@ -253,6 +253,16 @@ export class MockElement {
 				: null
 		}
 
+		if (ev.bubbles === true && !stopped && this.isConnected) {
+			ev.currentTarget = mockDocument
+			const docListeners = mockDocument.eventListeners.get(ev.type)
+			if (docListeners) {
+				for (const listener of [...docListeners]) {
+					listener(ev as unknown as Event)
+				}
+			}
+		}
+
 		return !ev.defaultPrevented
 	}
 

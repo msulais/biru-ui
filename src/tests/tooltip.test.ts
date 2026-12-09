@@ -43,6 +43,19 @@ function mountToBody(tooltip: BrTooltip): void {
 	document.body.append(...(tooltip.nodes() as unknown as Node[]))
 }
 
+function dispatchPointer(
+	el: MockElement,
+	type: "pointerover" | "pointerout" | "pointermove" | "pointerdown",
+	extra: Record<string, unknown> = {}
+): void {
+	el.dispatchEvent({ type, bubbles: true, pointerType: "mouse", ...extra })
+}
+
+function getDocumentListenerCount(type: string): number {
+	const doc = document as unknown as { eventListeners: Map<string, Set<EventListener>> }
+	return doc.eventListeners.get(type)?.size ?? 0
+}
+
 describe("BrTooltip", () => {
 	beforeEach(() => {
 		document.body.replaceChildren()
@@ -96,7 +109,7 @@ describe("BrTooltip", () => {
 		const tooltip = new BrTooltip({ content: "Save changes" }, [btn])
 		mountToBody(tooltip)
 
-		btnEl.dispatchEvent({ type: "pointerenter", clientX: 250, clientY: 320, pointerType: "mouse" })
+		dispatchPointer(btnEl, "pointerover", { clientX: 250, clientY: 320 })
 		expect(tooltip.isOpen).toBe(false)
 		expect(findTooltipElements().length).toBe(0)
 
@@ -119,7 +132,7 @@ describe("BrTooltip", () => {
 		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.X)).toBe("150px")
 		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.Y)).toBe("104px")
 
-		btnEl.dispatchEvent({ type: "pointerleave", pointerType: "mouse" })
+		dispatchPointer(btnEl, "pointerout", { relatedTarget: document.body })
 		expect(tooltip.isOpen).toBe(false)
 
 		tooltip.remove()
@@ -139,7 +152,7 @@ describe("BrTooltip", () => {
 		}, [btn])
 		mountToBody(tooltip)
 
-		btnEl.dispatchEvent({ type: "pointerenter", clientX: 110, clientY: 310, pointerType: "mouse" })
+		dispatchPointer(btnEl, "pointerover", { clientX: 110, clientY: 310 })
 		vi.advanceTimersByTime(450)
 
 		expect(tooltip.isOpen).toBe(true)
@@ -167,16 +180,16 @@ describe("BrTooltip", () => {
 		}, [btn])
 		mountToBody(tooltip)
 
-		btnEl.dispatchEvent({ type: "pointerenter", clientX: 200, clientY: 300, pointerType: "mouse" })
+		dispatchPointer(btnEl, "pointerover", { clientX: 200, clientY: 300 })
 		const tipEl = findTooltipElements()[0]!
 		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.X)).toBe("100px")
 		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.Y)).toBe("84px")
 
-		btnEl.dispatchEvent({ type: "pointermove", clientX: 260, clientY: 340, pointerType: "mouse" })
+		dispatchPointer(btnEl, "pointermove", { clientX: 260, clientY: 340 })
 		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.X)).toBe("100px")
 
 		follow.set(true)
-		btnEl.dispatchEvent({ type: "pointermove", clientX: 260, clientY: 340, pointerType: "mouse" })
+		dispatchPointer(btnEl, "pointermove", { clientX: 260, clientY: 340 })
 		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.X)).toBe("160px")
 		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.Y)).toBe("124px")
 
@@ -196,12 +209,12 @@ describe("BrTooltip", () => {
 
 		// Mouse focus (focusVisible = false) does not open
 		inputEl.focusVisible = false
-		wrapperEl.dispatchEvent({ type: "focusin", target: inputEl })
+		inputEl.dispatchEvent({ type: "focusin", bubbles: true })
 		expect(tooltip.isOpen).toBe(false)
 
 		// Keyboard focus (:focus-visible) opens immediately using anchor positioning even in pointer mode
 		inputEl.focusVisible = true
-		wrapperEl.dispatchEvent({ type: "focusin", target: inputEl })
+		inputEl.dispatchEvent({ type: "focusin", bubbles: true })
 		expect(tooltip.isOpen).toBe(true)
 
 		const tipEl = findTooltipElements()[0]!
@@ -212,11 +225,11 @@ describe("BrTooltip", () => {
 		expect(inputEl.getAttribute("aria-describedby")).toBe(tipEl.getAttribute("id"))
 
 		// Internal focus movement inside wrapper keeps tooltip open
-		wrapperEl.dispatchEvent({ type: "focusout", relatedTarget: inputEl })
+		inputEl.dispatchEvent({ type: "focusout", bubbles: true, relatedTarget: inputEl })
 		expect(tooltip.isOpen).toBe(true)
 
 		// Leaving wrapper closes tooltip and removes ARIA link
-		wrapperEl.dispatchEvent({ type: "focusout", relatedTarget: document.body })
+		inputEl.dispatchEvent({ type: "focusout", bubbles: true, relatedTarget: document.body })
 		expect(tooltip.isOpen).toBe(false)
 		expect(inputEl.getAttribute("aria-describedby")).toBeNull()
 
@@ -265,16 +278,16 @@ describe("BrTooltip", () => {
 		mountToBody(tipA)
 		mountToBody(tipB)
 
-		elA.dispatchEvent({ type: "pointerenter", clientX: 50, clientY: 100, pointerType: "mouse" })
+		dispatchPointer(elA, "pointerover", { clientX: 50, clientY: 100 })
 		vi.advanceTimersByTime(450)
 		expect(tipA.isOpen).toBe(true)
 
 		// Leave A and move to B within 100ms -> B must still wait the full 450ms openDelay
-		elA.dispatchEvent({ type: "pointerleave", pointerType: "mouse" })
+		dispatchPointer(elA, "pointerout", { relatedTarget: elB })
 		expect(tipA.isOpen).toBe(false)
 
 		vi.advanceTimersByTime(100)
-		elB.dispatchEvent({ type: "pointerenter", clientX: 150, clientY: 100, pointerType: "mouse" })
+		dispatchPointer(elB, "pointerover", { clientX: 150, clientY: 100 })
 		expect(tipB.isOpen).toBe(false)
 
 		vi.advanceTimersByTime(449)
@@ -298,7 +311,7 @@ describe("BrTooltip", () => {
 		const tooltip = new BrTooltip({ content: "Tap hint", openDelay: 0 }, [btn])
 		mountToBody(tooltip)
 
-		btnEl.dispatchEvent({ type: "pointerenter", clientX: 100, clientY: 100, pointerType: "touch" })
+		dispatchPointer(btnEl, "pointerover", { clientX: 100, clientY: 100, pointerType: "touch" })
 		expect(tooltip.isOpen).toBe(false)
 
 		tooltip.remove()
@@ -317,14 +330,14 @@ describe("BrTooltip", () => {
 		}, [btn])
 		mountToBody(tooltip)
 
-		btnEl.dispatchEvent({ type: "pointerenter", clientX: 100, clientY: 100, pointerType: "mouse" })
+		dispatchPointer(btnEl, "pointerover", { clientX: 100, clientY: 100 })
 		expect(tooltip.isOpen).toBe(true)
 
 		const tipEl = findTooltipElements()[0]!
 		expect(tipEl.getAttribute(BrTooltip.Attributes.Interactive)).toBe("")
 
 		// Leave trigger -> stays open during 100ms default closeDelay, then entering tooltip keeps it open
-		btnEl.dispatchEvent({ type: "pointerleave", pointerType: "mouse" })
+		dispatchPointer(btnEl, "pointerout", { relatedTarget: tipEl })
 		vi.advanceTimersByTime(50)
 		expect(tooltip.isOpen).toBe(true)
 
@@ -354,12 +367,12 @@ describe("BrTooltip", () => {
 		expect(tooltip.isOpen).toBe(true)
 
 		// closeOnClick=false keeps tooltip open when clicked
-		btnEl.dispatchEvent({ type: "click" })
+		btnEl.click()
 		expect(tooltip.isOpen).toBe(true)
 
 		// closeOnClick=true closes on click
 		closeOnClick.set(true)
-		btnEl.dispatchEvent({ type: "click" })
+		btnEl.click()
 		expect(tooltip.isOpen).toBe(false)
 
 		// Escape closes active tooltip without calling blur/focus
@@ -432,7 +445,7 @@ describe("BrTooltip", () => {
 		trigger.set(secondBtn)
 
 		secondEl.focusVisible = true
-		secondEl.dispatchEvent({ type: "focusin", target: secondEl })
+		secondEl.dispatchEvent({ type: "focusin", bubbles: true })
 		expect(tooltip.isOpen).toBe(true)
 		expect(open.value).toBe(true)
 
@@ -489,5 +502,94 @@ describe("BrTooltip", () => {
 		expect(mountedInContainer[0]!.textContent).toBe("Mounted in container")
 
 		tooltip.remove()
+	})
+
+	it("delegates trigger events through shared document listeners without attaching to trigger elements", () => {
+		const baseline = {
+			pointerover: getDocumentListenerCount("pointerover"),
+			pointerout : getDocumentListenerCount("pointerout"),
+			focusin    : getDocumentListenerCount("focusin"),
+			focusout   : getDocumentListenerCount("focusout"),
+			pointerdown: getDocumentListenerCount("pointerdown"),
+			click      : getDocumentListenerCount("click"),
+			pointermove: getDocumentListenerCount("pointermove"),
+		}
+
+		const tooltips: BrTooltip[] = []
+		const triggerEls: MockElement[] = []
+
+		for (let i = 0; i < 20; i++) {
+			const btn = new BrButton({}, [`Item ${i}`])
+			const btnEl = btn.element() as unknown as MockElement
+			const tip = new BrTooltip({ content: `Tip ${i}`, openDelay: 0 }, [btn])
+			mountToBody(tip)
+			tooltips.push(tip)
+			triggerEls.push(btnEl)
+		}
+
+		// No trigger element receives any direct event listeners
+		for (const el of triggerEls) {
+			expect(el.eventListeners.size).toBe(0)
+		}
+
+		// Document receives exactly one shared listener per delegated event type, and no idle pointermove
+		expect(getDocumentListenerCount("pointerover")).toBe(baseline.pointerover + 1)
+		expect(getDocumentListenerCount("pointerout")).toBe(baseline.pointerout + 1)
+		expect(getDocumentListenerCount("focusin")).toBe(baseline.focusin + 1)
+		expect(getDocumentListenerCount("focusout")).toBe(baseline.focusout + 1)
+		expect(getDocumentListenerCount("pointerdown")).toBe(baseline.pointerdown + 1)
+		expect(getDocumentListenerCount("click")).toBe(baseline.click + 1)
+		expect(getDocumentListenerCount("pointermove")).toBe(baseline.pointermove)
+
+		// Hovering attaches the single shared pointermove listener; leaving detaches it
+		const targetEl = triggerEls[5]!
+		dispatchPointer(targetEl, "pointerover", { clientX: 120, clientY: 160 })
+		expect(tooltips[5]!.isOpen).toBe(true)
+		expect(getDocumentListenerCount("pointermove")).toBe(baseline.pointermove + 1)
+
+		dispatchPointer(targetEl, "pointerout", { relatedTarget: document.body })
+		expect(tooltips[5]!.isOpen).toBe(false)
+		expect(getDocumentListenerCount("pointermove")).toBe(baseline.pointermove)
+
+		// Removing all tooltips cleans up every shared document listener
+		for (const tip of tooltips) {
+			tip.remove()
+		}
+
+		expect(getDocumentListenerCount("pointerover")).toBe(baseline.pointerover)
+		expect(getDocumentListenerCount("pointerout")).toBe(baseline.pointerout)
+		expect(getDocumentListenerCount("focusin")).toBe(baseline.focusin)
+		expect(getDocumentListenerCount("focusout")).toBe(baseline.focusout)
+		expect(getDocumentListenerCount("pointerdown")).toBe(baseline.pointerdown)
+		expect(getDocumentListenerCount("click")).toBe(baseline.click)
+		expect(getDocumentListenerCount("pointermove")).toBe(baseline.pointermove)
+	})
+
+	it("ignores internal pointerover/pointerout transitions between descendant nodes of a trigger", () => {
+		const icon = new BrElement("span", {}, ["*"])
+		const label = new BrElement("span", {}, ["Action"])
+		const wrapper = new BrElement("div", {}, [icon, label])
+		const wrapperEl = wrapper.element() as unknown as MockElement
+		const iconEl = icon.element() as unknown as MockElement
+		const labelEl = label.element() as unknown as MockElement
+
+		const tooltip = new BrTooltip({ content: "Action tip", openDelay: 0 }, [wrapper])
+		mountToBody(tooltip)
+
+		// Enter wrapper via icon child
+		dispatchPointer(iconEl, "pointerover", { clientX: 100, clientY: 120, relatedTarget: document.body })
+		expect(tooltip.isOpen).toBe(true)
+
+		// Move from icon to sibling label inside the same wrapper -> must remain open
+		dispatchPointer(iconEl, "pointerout", { relatedTarget: labelEl })
+		dispatchPointer(labelEl, "pointerover", { clientX: 110, clientY: 120, relatedTarget: iconEl })
+		expect(tooltip.isOpen).toBe(true)
+
+		// Leave label to outside -> closes tooltip
+		dispatchPointer(labelEl, "pointerout", { relatedTarget: document.body })
+		expect(tooltip.isOpen).toBe(false)
+
+		tooltip.remove()
+		expect(wrapperEl.eventListeners.size).toBe(0)
 	})
 })

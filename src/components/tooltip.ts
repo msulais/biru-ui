@@ -101,8 +101,13 @@ export type BrTooltipDefaultOptions = Pick<
 	| 'container'
 >
 
-type _TriggerBinding = {
-	detach: () => void
+type _TriggerHandlers = {
+	onPointerEnter: (ev: PointerEvent, el: Element) => void
+	onPointerMove : (ev: PointerEvent, el: Element) => void
+	onPointerLeave: (ev: PointerEvent, el: Element) => void
+	onFocusIn     : (ev: FocusEvent, el: Element) => void
+	onFocusOut    : (ev: FocusEvent, el: Element) => void
+	onPress       : () => void
 }
 
 type _LinkedAria = {
@@ -126,6 +131,11 @@ let _tooltipIdCounter = 0
 let _activeTooltip: BrTooltip | undefined
 let _escapeListenerAttached = false
 let _hintModeSupported: boolean | undefined
+let _delegatedListenersAttached = false
+let _pointerMoveListenerAttached = false
+
+const _triggerRegistry = new Map<Element, Set<_TriggerHandlers>>()
+const _hoveredTriggers = new Set<Element>()
 
 function _supportsPopoverHint(): boolean {
 	if (_hintModeSupported !== undefined) {
@@ -177,6 +187,201 @@ function _syncEscapeListener(): void {
 		document.removeEventListener('keydown', _onDocumentKeyDown)
 		_escapeListenerAttached = false
 	}
+}
+
+function _collectTriggerElements(ev: Event): Element[] {
+	const matches: Element[] = []
+	if (typeof ev.composedPath === 'function') {
+		for (const node of ev.composedPath()) {
+			if (node instanceof Element && _triggerRegistry.has(node)) {
+				matches.push(node)
+			}
+		}
+
+		return matches
+	}
+
+	let curr: Node | null = ev.target instanceof Element
+		? ev.target
+		: (ev.target && typeof ev.target === 'object' && 'parentNode' in ev.target
+			? (ev.target as Node).parentNode
+			: null)
+	while (curr) {
+		if (curr instanceof Element && _triggerRegistry.has(curr)) {
+			matches.push(curr)
+		}
+
+		curr = curr.parentNode
+	}
+
+	return matches
+}
+
+function _onDelegatedPointerOver(rawEv: Event): void {
+	const ev = rawEv as PointerEvent
+	if (ev.pointerType === 'touch') {
+		return
+	}
+
+	for (const el of _collectTriggerElements(ev)) {
+		if (_containsNode(el, ev.relatedTarget)) {
+			continue
+		}
+
+		_hoveredTriggers.add(el)
+		const handlers = _triggerRegistry.get(el)
+		if (handlers) {
+			for (const handler of [...handlers]) {
+				handler.onPointerEnter(ev, el)
+			}
+		}
+	}
+
+	_syncPointerMoveListener()
+}
+
+function _onDelegatedPointerOut(rawEv: Event): void {
+	const ev = rawEv as PointerEvent
+	if (ev.pointerType === 'touch') {
+		return
+	}
+
+	for (const el of _collectTriggerElements(ev)) {
+		if (_containsNode(el, ev.relatedTarget)) {
+			continue
+		}
+
+		_hoveredTriggers.delete(el)
+		const handlers = _triggerRegistry.get(el)
+		if (handlers) {
+			for (const handler of [...handlers]) {
+				handler.onPointerLeave(ev, el)
+			}
+		}
+	}
+
+	_syncPointerMoveListener()
+}
+
+function _onDelegatedPointerMove(rawEv: Event): void {
+	const ev = rawEv as PointerEvent
+	if (ev.pointerType === 'touch') {
+		return
+	}
+
+	for (const el of _collectTriggerElements(ev)) {
+		const handlers = _triggerRegistry.get(el)
+		if (handlers) {
+			for (const handler of [...handlers]) {
+				handler.onPointerMove(ev, el)
+			}
+		}
+	}
+}
+
+function _onDelegatedFocusIn(rawEv: Event): void {
+	const ev = rawEv as FocusEvent
+	for (const el of _collectTriggerElements(ev)) {
+		const handlers = _triggerRegistry.get(el)
+		if (handlers) {
+			for (const handler of [...handlers]) {
+				handler.onFocusIn(ev, el)
+			}
+		}
+	}
+}
+
+function _onDelegatedFocusOut(rawEv: Event): void {
+	const ev = rawEv as FocusEvent
+	for (const el of _collectTriggerElements(ev)) {
+		const handlers = _triggerRegistry.get(el)
+		if (handlers) {
+			for (const handler of [...handlers]) {
+				handler.onFocusOut(ev, el)
+			}
+		}
+	}
+}
+
+function _onDelegatedPress(rawEv: Event): void {
+	for (const el of _collectTriggerElements(rawEv)) {
+		const handlers = _triggerRegistry.get(el)
+		if (handlers) {
+			for (const handler of [...handlers]) {
+				handler.onPress()
+			}
+		}
+	}
+}
+
+function _syncPointerMoveListener(): void {
+	if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') {
+		return
+	}
+
+	const want = _hoveredTriggers.size > 0 && _triggerRegistry.size > 0
+	if (want && !_pointerMoveListenerAttached) {
+		document.addEventListener('pointermove', _onDelegatedPointerMove)
+		_pointerMoveListenerAttached = true
+	}
+	else if (!want && _pointerMoveListenerAttached) {
+		document.removeEventListener('pointermove', _onDelegatedPointerMove)
+		_pointerMoveListenerAttached = false
+	}
+}
+
+function _syncDelegatedListeners(): void {
+	if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') {
+		return
+	}
+
+	const want = _triggerRegistry.size > 0
+	if (want && !_delegatedListenersAttached) {
+		document.addEventListener('pointerover', _onDelegatedPointerOver)
+		document.addEventListener('pointerout', _onDelegatedPointerOut)
+		document.addEventListener('focusin', _onDelegatedFocusIn)
+		document.addEventListener('focusout', _onDelegatedFocusOut)
+		document.addEventListener('pointerdown', _onDelegatedPress)
+		document.addEventListener('click', _onDelegatedPress)
+		_delegatedListenersAttached = true
+	}
+	else if (!want && _delegatedListenersAttached) {
+		document.removeEventListener('pointerover', _onDelegatedPointerOver)
+		document.removeEventListener('pointerout', _onDelegatedPointerOut)
+		document.removeEventListener('focusin', _onDelegatedFocusIn)
+		document.removeEventListener('focusout', _onDelegatedFocusOut)
+		document.removeEventListener('pointerdown', _onDelegatedPress)
+		document.removeEventListener('click', _onDelegatedPress)
+		_delegatedListenersAttached = false
+	}
+
+	_syncPointerMoveListener()
+}
+
+function _registerTrigger(el: Element, handlers: _TriggerHandlers): void {
+	let set = _triggerRegistry.get(el)
+	if (!set) {
+		set = new Set()
+		_triggerRegistry.set(el, set)
+	}
+
+	set.add(handlers)
+	_syncDelegatedListeners()
+}
+
+function _unregisterTrigger(el: Element, handlers: _TriggerHandlers): void {
+	const set = _triggerRegistry.get(el)
+	if (!set) {
+		return
+	}
+
+	set.delete(handlers)
+	if (set.size === 0) {
+		_triggerRegistry.delete(el)
+		_hoveredTriggers.delete(el)
+	}
+
+	_syncDelegatedListeners()
 }
 
 function _readOption<T>(prop: OptionalStateData<T> | undefined): T | undefined {
@@ -368,7 +573,8 @@ export class BrTooltip extends BrFragment {
 	#capturedDefaults?: DefaultsMap
 	#mounted          = false
 	#lastNodes        : Node[] = []
-	#triggers         = new Map<Element, _TriggerBinding>()
+	#triggers         = new Set<Element>()
+	#triggerHandlers  : _TriggerHandlers
 	#subscribers      : (() => void)[] = []
 	#popover         ?: BrPopover
 	#popoverRef      ?: HTMLDivElement
@@ -400,6 +606,14 @@ export class BrTooltip extends BrFragment {
 		}, children)
 		this.#options = options
 		this.#tooltipId = `br-tooltip-${++_tooltipIdCounter}`
+		this.#triggerHandlers = {
+			onPointerEnter: (ev, el) => this.#onTriggerPointerEnter(ev, el),
+			onPointerMove : (ev, el) => this.#onTriggerPointerMove(ev, el),
+			onPointerLeave: (ev, el) => this.#onTriggerPointerLeave(ev, el),
+			onFocusIn     : (ev, el) => this.#onTriggerFocusIn(ev, el),
+			onFocusOut    : (ev, el) => this.#onTriggerFocusOut(ev, el),
+			onPress       : () => this.#onTriggerPress(),
+		}
 		super.onCreate(() => this.#onTooltipCreate())
 		super.onRemove(() => this.#onTooltipRemove())
 	}
@@ -530,8 +744,8 @@ export class BrTooltip extends BrFragment {
 		this.#clearTimers()
 		this.#hideNow()
 
-		for (const binding of this.#triggers.values()) {
-			binding.detach()
+		for (const el of this.#triggers) {
+			_unregisterTrigger(el, this.#triggerHandlers)
 		}
 		this.#triggers.clear()
 
@@ -562,9 +776,9 @@ export class BrTooltip extends BrFragment {
 			}
 		}
 
-		for (const [el, binding] of this.#triggers) {
+		for (const el of this.#triggers) {
 			if (!nextTriggers.has(el)) {
-				binding.detach()
+				_unregisterTrigger(el, this.#triggerHandlers)
 				this.#triggers.delete(el)
 				if (this.#hoveredTrigger === el) {
 					this.#hoveredTrigger = undefined
@@ -582,136 +796,98 @@ export class BrTooltip extends BrFragment {
 
 		for (const el of nextTriggers) {
 			if (!this.#triggers.has(el)) {
-				this.#triggers.set(el, this.#attachTrigger(el))
+				this.#triggers.add(el)
+				_registerTrigger(el, this.#triggerHandlers)
 			}
 		}
 	}
 
-	#attachTrigger(el: Element): _TriggerBinding {
-		const onPointerEnter = (rawEv: Event) => {
-			const ev = rawEv as PointerEvent
-			if (ev.pointerType === 'touch') {
-				return
-			}
-
-			if (Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY)) {
-				this.#pointerX = ev.clientX
-				this.#pointerY = ev.clientY
-			}
-
-			this.#hoveredTrigger = el
-			this.#clearCloseTimer()
-			this.#schedulePointerOpen(el)
+	#onTriggerPointerEnter(ev: PointerEvent, el: Element): void {
+		if (Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY)) {
+			this.#pointerX = ev.clientX
+			this.#pointerY = ev.clientY
 		}
 
-		const onPointerMove = (rawEv: Event) => {
-			const ev = rawEv as PointerEvent
-			if (ev.pointerType === 'touch') {
-				return
-			}
+		this.#hoveredTrigger = el
+		this.#clearCloseTimer()
+		this.#schedulePointerOpen(el)
+	}
 
-			if (Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY)) {
-				this.#pointerX = ev.clientX
-				this.#pointerY = ev.clientY
-			}
-
-			if (
-				this.#isOpen
-				&& this.#openedByPointer
-				&& this.#isFollowPointer()
-				&& this.#readTarget() === BrTooltip.Target.Pointer
-			) {
-				this.#popover?.show(this.#buildOpenOptions())
-			}
+	#onTriggerPointerMove(ev: PointerEvent, _el: Element): void {
+		if (Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY)) {
+			this.#pointerX = ev.clientX
+			this.#pointerY = ev.clientY
 		}
 
-		const onPointerLeave = (rawEv: Event) => {
-			const ev = rawEv as PointerEvent
-			if (ev.pointerType === 'touch') {
-				return
-			}
+		if (
+			this.#isOpen
+			&& this.#openedByPointer
+			&& this.#isFollowPointer()
+			&& this.#readTarget() === BrTooltip.Target.Pointer
+		) {
+			this.#popover?.show(this.#buildOpenOptions())
+		}
+	}
 
-			if (this.#hoveredTrigger === el) {
-				this.#hoveredTrigger = undefined
-			}
-
-			this.#clearOpenTimer()
-			if (this.#focusedTrigger === el) {
-				return
-			}
-
-			this.#scheduleClose()
+	#onTriggerPointerLeave(_ev: PointerEvent, el: Element): void {
+		if (this.#hoveredTrigger === el) {
+			this.#hoveredTrigger = undefined
 		}
 
-		const onFocusIn = (rawEv: Event) => {
-			const ev = rawEv as FocusEvent
-			const focusTarget = ev.target instanceof Element ? ev.target : el
-			if (!_isFocusVisible(focusTarget)) {
-				return
-			}
-
-			this.#focusedTrigger = el
-			this.#ariaFocusTarget = focusTarget
-			this.#clearTimers()
-			if (this.#isDisabled() || !this.#hasContent()) {
-				return
-			}
-
-			this.#openedByPointer = false
-			this.#activeTrigger = el
-			this.#openOverride = undefined
-			this.#openNow()
+		this.#clearOpenTimer()
+		if (this.#focusedTrigger === el) {
+			return
 		}
 
-		const onFocusOut = (rawEv: Event) => {
-			const ev = rawEv as FocusEvent
-			if (ev.relatedTarget && _containsNode(el, ev.relatedTarget)) {
-				return
-			}
+		this.#scheduleClose()
+	}
 
-			if (this.#focusedTrigger === el) {
-				this.#focusedTrigger = undefined
-				this.#ariaFocusTarget = undefined
-			}
-
-			if (this.#hoveredTrigger === el) {
-				return
-			}
-
-			if (this.#isInteractive() && this.#pointerInsideTip) {
-				return
-			}
-
-			this.hide()
+	#onTriggerFocusIn(ev: FocusEvent, el: Element): void {
+		const focusTarget = ev.target instanceof Element ? ev.target : el
+		if (!_isFocusVisible(focusTarget)) {
+			return
 		}
 
-		const onPress = () => {
-			if (!this.#shouldCloseOnClick()) {
-				return
-			}
-
-			this.hide()
+		this.#focusedTrigger = el
+		this.#ariaFocusTarget = focusTarget
+		this.#clearTimers()
+		if (this.#isDisabled() || !this.#hasContent()) {
+			return
 		}
 
-		el.addEventListener('pointerenter', onPointerEnter)
-		el.addEventListener('pointermove', onPointerMove)
-		el.addEventListener('pointerleave', onPointerLeave)
-		el.addEventListener('focusin', onFocusIn)
-		el.addEventListener('focusout', onFocusOut)
-		el.addEventListener('pointerdown', onPress)
-		el.addEventListener('click', onPress)
+		this.#openedByPointer = false
+		this.#activeTrigger = el
+		this.#openOverride = undefined
+		this.#openNow()
+	}
 
-		return {
-			detach: () => {
-				el.removeEventListener('pointerenter', onPointerEnter)
-				el.removeEventListener('pointermove', onPointerMove)
-				el.removeEventListener('pointerleave', onPointerLeave)
-				el.removeEventListener('focusin', onFocusIn)
-				el.removeEventListener('focusout', onFocusOut)
-				el.removeEventListener('pointerdown', onPress)
-				el.removeEventListener('click', onPress)
-			},
+	#onTriggerFocusOut(ev: FocusEvent, el: Element): void {
+		if (ev.relatedTarget && _containsNode(el, ev.relatedTarget)) {
+			return
 		}
+
+		if (this.#focusedTrigger === el) {
+			this.#focusedTrigger = undefined
+			this.#ariaFocusTarget = undefined
+		}
+
+		if (this.#hoveredTrigger === el) {
+			return
+		}
+
+		if (this.#isInteractive() && this.#pointerInsideTip) {
+			return
+		}
+
+		this.hide()
+	}
+
+	#onTriggerPress(): void {
+		if (!this.#shouldCloseOnClick()) {
+			return
+		}
+
+		this.hide()
 	}
 
 	#schedulePointerOpen(el: Element): void {
@@ -1053,7 +1229,7 @@ export class BrTooltip extends BrFragment {
 	}
 
 	#firstTrigger(): Element | undefined {
-		return this.#triggers.keys().next().value
+		return this.#triggers.values().next().value
 	}
 
 	#isDisabled(): boolean {

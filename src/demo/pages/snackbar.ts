@@ -85,7 +85,6 @@ export const snackbarPage: DemoPage = {
 		'\tduration: 4000,',
 		'\tactions: [',
 		'\t\tnew BrButton({',
-		'\t\t\tsize: BrButton.Size.Small,',
 		"\t\t\tevents: { click: () => snackbar.close('undo') },",
 		"\t\t}, ['Undo']),",
 		'\t],',
@@ -238,7 +237,6 @@ export const snackbarPage: DemoPage = {
 				actions: withAction.value
 					? [
 						new BrButton({
-							size: BrButton.Size.Small,
 							events: { click: () => bar.close('undo') },
 						}, ['Undo']),
 					]

@@ -1,11 +1,13 @@
 @use './_density' as density;
 
 @include density.compact {
+	--br-image-border-radius: 0.25rem;
 	--br-image-preview-font-size: var(--br-config-font-size-xs);
 	--br-image-preview-toolbar-radius: 0.5rem;
 }
 
 @include density.comfortable {
+	--br-image-border-radius: 0.5rem;
 	--br-image-preview-font-size: var(--br-config-font-size-xxs);
 	--br-image-preview-toolbar-radius: 1.5rem;
 }
@@ -28,8 +30,7 @@
 
 	& > [br\:frame] {
 		aspect-ratio: var(--br-image-aspect-ratio, auto);
-		background-color: rgba(var(--br-config-color-on-surface), 0.06);
-		border-radius: 0.25rem;
+		border-radius: var(--br-image-border-radius, 0.25rem);
 		flex: 1 1 auto;
 		min-height: 0;
 		overflow: hidden;
@@ -262,7 +263,7 @@
 		}
 
 		& > img[br\:preview-img] {
-			border-radius: 0.25rem;
+			border-radius: var(--br-image-border-radius, 0.25rem);
 			box-shadow: var(--br-config-shadow-5);
 			display: block;
 			max-height: 100%;
