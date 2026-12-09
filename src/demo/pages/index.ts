@@ -38,6 +38,7 @@ import { sliderPage } from './slider'
 import { snackbarPage } from './snackbar'
 import { statePage } from './state'
 import { switchPage } from './switch'
+import { tablePage } from './table'
 import { tabsPage } from './tabs'
 import { themingPage } from './theming'
 import { timeInputPage } from './time-input'
@@ -78,6 +79,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		cardPage,
 		toolbarPage,
 		scrollAreaPage,
+		tablePage,
 		tabsPage,
 		headingPage,
 		iconPage,

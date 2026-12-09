@@ -1,0 +1,363 @@
+@use './_density' as density;
+
+@include density.compact {
+	--br-table-border-radius: 0.25rem;
+	--br-table-cell-padding-block: 0.5rem;
+	--br-table-cell-padding-block-small: 0.25rem;
+	--br-table-cell-padding-inline: 0.75rem;
+	--br-table-cell-padding-inline-small: 0.5rem;
+	--br-table-control-col-width: 2.5rem;
+	--br-table-drag-handle-width: 0.25rem;
+	--br-table-drag-handle-width-active: 0.5rem;
+}
+
+@include density.comfortable {
+	--br-table-border-radius: 0.5rem;
+	--br-table-cell-padding-block: 0.75rem;
+	--br-table-cell-padding-block-small: 0.5rem;
+	--br-table-cell-padding-inline: 1rem;
+	--br-table-cell-padding-inline-small: 0.75rem;
+	--br-table-control-col-width: 3rem;
+	--br-table-drag-handle-width: 0.5rem;
+	--br-table-drag-handle-width-active: 0.75rem;
+}
+
+.br\:table {
+	background-color: rgb(var(--br-config-color-surface));
+	border: 1px solid rgba(var(--br-config-color-border-surface));
+	border-radius: var(--br-table-border-radius, 0.25rem);
+	box-sizing: border-box;
+	color: rgb(var(--br-config-color-on-surface));
+	font-size: var(--br-config-font-size-xs);
+	max-height: 100%;
+	max-width: 100%;
+	overflow: auto;
+	position: relative;
+	width: 100%;
+
+	& > table {
+		border-collapse: separate;
+		border-spacing: 0;
+		font-size: var(--br-config-font-size-xs);
+		table-layout: auto;
+		width: 100%;
+
+		& > caption {
+			color: rgba(var(--br-config-color-on-surface), 0.72);
+			font-size: var(--br-config-font-size-xs);
+			padding: 0.5rem 0.75rem;
+			text-align: start;
+		}
+	}
+
+	&[br\:resizable="true"] {
+		& > table {
+			table-layout: fixed;
+		}
+
+		& th,
+		& td {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		& th[br\:column] {
+			padding-inline-end: calc(
+				var(--br-table-cell-padding-inline, 0.75rem) +
+				var(--br-table-drag-handle-width, 0.25rem)
+			);
+		}
+	}
+
+	&[br\:size="small"] {
+		& th,
+		& td {
+			padding:
+				var(--br-table-cell-padding-block-small, 0.25rem)
+				var(--br-table-cell-padding-inline-small, 0.5rem);
+		}
+
+		&[br\:resizable="true"] th[br\:column] {
+			padding-inline-end: calc(
+				var(--br-table-cell-padding-inline-small, 0.5rem) +
+				var(--br-table-drag-handle-width, 0.25rem)
+			);
+		}
+	}
+
+	&[br\:sticky-header="true"] > table > thead > tr > th {
+		position: sticky;
+		top: 0;
+		z-index: 2;
+	}
+
+	&[br\:bordered="true"] {
+		& th:not(:last-child),
+		& td:not(:last-child) {
+			border-inline-end: 1px solid rgba(var(--br-config-color-border-surface));
+		}
+	}
+
+	&[br\:striped="true"] > table > tbody > tr:nth-child(even) {
+		background-color: rgba(var(--br-config-color-on-surface), 0.03);
+	}
+
+	&[br\:hoverable="true"] > table > tbody > tr:not([br\:empty]):hover {
+		background-color: rgba(var(--br-config-color-on-surface), 0.05);
+	}
+
+	& th,
+	& td {
+		border-bottom: 1px solid rgba(var(--br-config-color-border-surface));
+		padding:
+			var(--br-table-cell-padding-block, 0.5rem)
+			var(--br-table-cell-padding-inline, 0.75rem);
+		text-align: start;
+		vertical-align: middle;
+
+		&[br\:align="center"] {
+			text-align: center;
+		}
+
+		&[br\:align="end"] {
+			text-align: end;
+		}
+	}
+
+	& th {
+		background-color: rgb(var(--br-config-color-surface));
+		border-bottom: 1px solid rgba(var(--br-config-color-border-elevated));
+		font-weight: 600;
+		position: relative;
+		user-select: none;
+
+		& > [br\:sort-trigger] {
+			align-items: center;
+			background-color: transparent;
+			border: 0;
+			border-radius: 0.25rem;
+			color: inherit;
+			cursor: pointer;
+			display: inline-flex;
+			font-size: var(--br-config-font-size-xs);
+			font-weight: inherit;
+			gap: 0.25rem;
+			max-width: 100%;
+			min-width: 0;
+			padding: 0;
+			text-align: inherit;
+
+			& > span {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			& > [br\:sort-icon] {
+				align-items: center;
+				display: inline-flex;
+				flex-shrink: 0;
+				opacity: 0.4;
+				transition-duration: var(--br-config-duration-transition);
+				transition-property: opacity, transform;
+
+				& .br\:icon {
+					fill: currentColor;
+					height: 1rem;
+					width: 1rem;
+				}
+			}
+
+			&:hover > [br\:sort-icon] {
+				opacity: 0.8;
+			}
+
+			&:focus-visible {
+				outline: 2px solid rgb(var(--br-config-color-accent));
+				outline-offset: 2px;
+			}
+		}
+
+		&[aria-sort="ascending"] > [br\:sort-trigger] > [br\:sort-icon],
+		&[aria-sort="descending"] > [br\:sort-trigger] > [br\:sort-icon] {
+			color: rgb(var(--br-config-color-accent));
+			opacity: 1;
+		}
+	}
+
+	& th[br\:align="center"] > [br\:sort-trigger] {
+		justify-content: center;
+	}
+
+	& th[br\:align="end"] > [br\:sort-trigger] {
+		justify-content: flex-end;
+	}
+
+	& :is(th, td)[br\:selection],
+	& :is(th, td)[br\:options] {
+		padding-inline: 0.25rem;
+		text-align: center;
+		width: var(--br-table-control-col-width, 2.5rem);
+	}
+
+	& :is(th, td)[br\:filler] {
+		padding: 0;
+		width: auto;
+	}
+
+	& > table > tbody > tr {
+		transition-duration: var(--br-config-duration-transition);
+		transition-property: background-color;
+
+		&[br\:clickable="true"] {
+			cursor: pointer;
+		}
+
+		&[aria-selected="true"] {
+			background-color: rgba(var(--br-config-color-accent), 0.1);
+		}
+
+		&:focus-visible {
+			outline: 2px solid rgb(var(--br-config-color-accent));
+			outline-offset: -2px;
+		}
+
+		&:last-child > td {
+			border-bottom: 0;
+		}
+	}
+
+	& td[br\:empty] {
+		color: rgba(var(--br-config-color-on-surface), 0.6);
+		padding: 2rem 1rem;
+		text-align: center;
+		white-space: normal;
+	}
+
+	& [role="separator"] {
+		background-color: transparent;
+		cursor: col-resize;
+		height: 100%;
+		inset-block-start: 0;
+		inset-inline-end: 0;
+		position: absolute;
+		touch-action: none;
+		transition-duration: var(--br-config-duration-transition);
+		transition-property: background-color, width;
+		width: var(--br-table-drag-handle-width, 0.25rem);
+		z-index: 3;
+
+		&::after {
+			background-color: rgba(var(--br-config-color-border-elevated));
+			bottom: 0.25rem;
+			content: "";
+			inset-inline-end: 0;
+			position: absolute;
+			top: 0.25rem;
+			transition-duration: var(--br-config-duration-transition);
+			transition-property: background-color, width;
+			width: 1px;
+		}
+
+		&:hover,
+		&:focus-visible,
+		&[br\:dragging="true"] {
+			outline: 0;
+			width: var(--br-table-drag-handle-width-active, 0.5rem);
+
+			&::after {
+				background-color: rgb(var(--br-config-color-accent));
+				bottom: 0;
+				top: 0;
+				width: 2px;
+			}
+		}
+	}
+
+	@media print {
+		background-color: transparent;
+		border: 0;
+		overflow: visible;
+
+		& > table {
+			border-collapse: collapse;
+			table-layout: auto;
+		}
+
+		&[br\:sticky-header="true"] > table > thead > tr > th {
+			position: static;
+		}
+
+		& th,
+		& td {
+			background-color: transparent;
+			border: 1px solid #000;
+			color: #000;
+			overflow: visible;
+			padding: 0.25rem 0.5rem;
+			white-space: normal;
+		}
+
+		& [br\:printable="false"],
+		& [br\:selection],
+		& [br\:options],
+		& [br\:filler],
+		& [role="separator"] {
+			display: none;
+		}
+	}
+}
+
+.br\:table-reorder-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	list-style: none;
+	margin: 0.5rem 0 0;
+	padding: 0;
+
+	& > li {
+		align-items: center;
+		background-color: rgb(var(--br-config-color-background));
+		border: 1px solid rgba(var(--br-config-color-border-surface));
+		border-radius: var(--br-table-border-radius, 0.25rem);
+		cursor: grab;
+		display: flex;
+		gap: 0.5rem;
+		padding: 0.25rem 0.5rem;
+		user-select: none;
+
+		&[br\:dragging="true"] {
+			opacity: 0.5;
+		}
+
+		& > [br\:drag-handle] {
+			align-items: center;
+			color: rgba(var(--br-config-color-on-surface), 0.6);
+			display: inline-flex;
+			flex-shrink: 0;
+		}
+
+		& > [br\:column-name] {
+			flex: 1;
+			font-size: var(--br-config-font-size-xs);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		& > [br\:actions] {
+			align-items: center;
+			display: inline-flex;
+			flex-shrink: 0;
+			gap: 0.25rem;
+		}
+	}
+}
+
+.br\:table-width-form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}

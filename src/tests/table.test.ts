@@ -1,0 +1,331 @@
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import type { BrTableColumn, BrTableRowKey, BrTableSort } from "../components/table"
+import { MockElement } from "./_mock-dom"
+import { State } from "../utils/state"
+import { BrElement } from "../components/element"
+import { BrTable, calculateTableColumnWidth } from "../components/table"
+
+type Person = {
+	id    : number
+	name  : string
+	age   : number
+	active: boolean
+}
+
+const SAMPLE_DATA: Person[] = [
+	{ id: 1, name: 'Charlie', age: 32, active: true },
+	{ id: 2, name: 'Alice', age: 25, active: false },
+	{ id: 3, name: 'Bob', age: 40, active: true },
+]
+
+function findAll(
+	root: MockElement,
+	predicate: (el: MockElement) => boolean
+): MockElement[] {
+	const results: MockElement[] = []
+	const visit = (node: MockElement) => {
+		if (predicate(node)) {
+			results.push(node)
+		}
+
+		for (const child of node.children) {
+			if (child instanceof MockElement) {
+				visit(child)
+			}
+		}
+	}
+
+	visit(root)
+	return results
+}
+
+function findFirst(
+	root: MockElement,
+	predicate: (el: MockElement) => boolean
+): MockElement | undefined {
+	return findAll(root, predicate)[0]
+}
+
+describe("BrTable", () => {
+	beforeEach(() => {
+		document.body.replaceChildren()
+	})
+
+	it("renders typed rows, columns, alignment, tooltips, print flags, and caption", () => {
+		const columns: BrTableColumn<Person>[] = [
+			{
+				id     : 'name',
+				label  : 'Name',
+				field  : 'name',
+				tooltip: (row) => `User: ${row.name}`,
+			},
+			{
+				id   : 'age',
+				label: 'Age',
+				field: 'age',
+				align: BrTable.Align.End,
+			},
+			{
+				id       : 'status',
+				label    : 'Status',
+				printable: false,
+				cell     : (row) => new BrElement('span', {}, [row.active ? 'Active' : 'Inactive']),
+			},
+		]
+
+		const table = new BrTable<Person>({
+			columns,
+			data     : SAMPLE_DATA,
+			caption  : 'Team Directory',
+			ariaLabel: 'Team members',
+			striped  : true,
+			bordered : true,
+			size     : BrTable.Size.Small,
+		})
+
+		const root = table.element() as unknown as MockElement
+		expect(root.classList.contains(BrTable.Classes.Table)).toBe(true)
+		expect(root.getAttribute(BrTable.Attributes.Resizable)).toBe('false')
+		expect(root.getAttribute(BrTable.Attributes.Size)).toBe('small')
+		expect(root.getAttribute(BrTable.Attributes.Striped)).toBe('true')
+		expect(root.getAttribute(BrTable.Attributes.Bordered)).toBe('true')
+
+		const tableEl = findFirst(root, (e) => e.tagName === 'TABLE')!
+		expect(tableEl.getAttribute('aria-label')).toBe('Team members')
+
+		const captionEl = findFirst(root, (e) => e.tagName === 'CAPTION')!
+		expect(captionEl.textContent).toBe('Team Directory')
+
+		// Not resizable: no colgroup, no resize handles, no filler column, no options column
+		expect(findFirst(root, (e) => e.tagName === 'COLGROUP')).toBeUndefined()
+		expect(findAll(root, (e) => e.getAttribute('role') === 'separator')).toHaveLength(0)
+		expect(findAll(root, (e) => e.getAttribute('br:options') !== null)).toHaveLength(0)
+
+		const ths = findAll(root, (e) => e.tagName === 'TH')
+		expect(ths.map((th) => th.textContent)).toEqual(['Name', 'Age', 'Status'])
+		expect(ths[1]!.getAttribute('br:align')).toBe('end')
+		expect(ths[2]!.getAttribute('br:printable')).toBe('false')
+
+		const tbody = findFirst(root, (e) => e.tagName === 'TBODY')!
+		const rows = tbody.children.filter((c) => c instanceof MockElement) as MockElement[]
+		expect(rows).toHaveLength(3)
+		const firstRowCells = rows[0]!.children as MockElement[]
+		expect(firstRowCells[0]!.textContent).toBe('Charlie')
+		expect(firstRowCells[0]!.getAttribute('title')).toBe('User: Charlie')
+		expect(firstRowCells[1]!.textContent).toBe('32')
+		expect(firstRowCells[2]!.textContent).toBe('Active')
+
+		table.remove()
+	})
+
+	it("renders empty fallback when data is empty", () => {
+		const table = new BrTable<Person>({
+			columns: [{ id: 'name', label: 'Name', field: 'name' }],
+			data   : [],
+			empty  : ['Nothing here'],
+		})
+
+		const root = table.element() as unknown as MockElement
+		const emptyCell = findFirst(
+			root,
+			(e) => e.getAttribute('br:empty') !== null && e.tagName === 'TD'
+		)!
+		expect(emptyCell.textContent).toBe('Nothing here')
+		table.remove()
+	})
+
+	it("supports primitive and custom column sorting and manualSort", () => {
+		const sortState = new State<BrTableSort | null>(null)
+		const onSortChange = vi.fn()
+		const table = new BrTable<Person>({
+			columns: [
+				{ id: 'name', label: 'Name', field: 'name', sortable: true },
+				{ id: 'age', label: 'Age', field: 'age', sortable: true },
+				{
+					id      : 'active',
+					label   : 'Active',
+					sortable: (a, b) => Number(a.active) - Number(b.active),
+					cell    : (row) => (row.active ? 'Y' : 'N'),
+				},
+			],
+			data        : SAMPLE_DATA,
+			sort        : sortState,
+			onSortChange,
+		})
+
+		const root = table.element() as unknown as MockElement
+		const getNames = () => {
+			const tbody = findFirst(root, (e) => e.tagName === 'TBODY')!
+			return (tbody.children as MockElement[]).map((tr) => (tr.children[0] as MockElement).textContent)
+		}
+
+		expect(getNames()).toEqual(['Charlie', 'Alice', 'Bob'])
+
+		// Click Name sort trigger -> asc
+		const nameBtn = findAll(root, (e) => e.getAttribute('br:sort-trigger') !== null)[0]!
+		nameBtn.dispatchEvent({ type: 'click' })
+		expect(sortState.value).toEqual({ columnId: 'name', direction: 'asc' })
+		expect(getNames()).toEqual(['Alice', 'Bob', 'Charlie'])
+		expect(onSortChange).toHaveBeenLastCalledWith({ columnId: 'name', direction: 'asc' })
+
+		// Click again -> desc
+		findAll(root, (e) => e.getAttribute('br:sort-trigger') !== null)[0]!.dispatchEvent({ type: 'click' })
+		expect(sortState.value).toEqual({ columnId: 'name', direction: 'desc' })
+		expect(getNames()).toEqual(['Charlie', 'Bob', 'Alice'])
+
+		// Click third time -> unsorted
+		findAll(root, (e) => e.getAttribute('br:sort-trigger') !== null)[0]!.dispatchEvent({ type: 'click' })
+		expect(sortState.value).toBeNull()
+		expect(getNames()).toEqual(['Charlie', 'Alice', 'Bob'])
+
+		// Custom comparator on active column -> asc (false before true)
+		findAll(root, (e) => e.getAttribute('br:sort-trigger') !== null)[2]!.dispatchEvent({ type: 'click' })
+		expect(getNames()).toEqual(['Alice', 'Charlie', 'Bob'])
+
+		table.remove()
+	})
+
+	it("supports single and multiple row selection with select-all indeterminate state", () => {
+		const selectedKeys = new State<readonly BrTableRowKey[]>([])
+		const onSelectionChange = vi.fn()
+		const table = new BrTable<Person>({
+			columns          : [{ id: 'name', label: 'Name', field: 'name' }],
+			data             : SAMPLE_DATA,
+			rowKey           : (r) => r.id,
+			selectable       : BrTable.SelectionMode.Multiple,
+			selectedKeys,
+			onSelectionChange,
+		})
+
+		const root = table.element() as unknown as MockElement
+		table.setSelectedKeys([2])
+		expect(selectedKeys.value).toEqual([2])
+		expect(onSelectionChange).toHaveBeenCalledWith([2], [SAMPLE_DATA[1]])
+
+		// Header select-all checkbox should be indeterminate
+		const thead = findFirst(root, (e) => e.tagName === 'THEAD')!
+		const headerInput = findFirst(thead, (e) => e.tagName === 'INPUT')!
+		expect(headerInput.indeterminate).toBe(true)
+		expect(headerInput.checked).toBe(false)
+
+		// Toggle select-all selects every row
+		headerInput.dispatchEvent({ type: 'change' })
+		expect(selectedKeys.value).toEqual([1, 2, 3])
+
+		// Clear selection
+		table.clearSelection()
+		expect(selectedKeys.value).toEqual([])
+		table.remove()
+	})
+
+	it("supports resizable columns via colgroup, pointer drag, keyboard resize, and fitColumnWidth", () => {
+		const onColumnResize = vi.fn()
+		const table = new BrTable<Person>({
+			columns: [
+				{ id: 'name', label: 'Name', field: 'name', width: 150, minWidth: 80, maxWidth: 260 },
+				{ id: 'age', label: 'Age', field: 'age', width: 100 },
+			],
+			data          : SAMPLE_DATA,
+			resizable     : true,
+			onColumnResize,
+		})
+
+		const root = table.element() as unknown as MockElement
+		expect(root.getAttribute(BrTable.Attributes.Resizable)).toBe('true')
+
+		const colgroup = findFirst(root, (e) => e.tagName === 'COLGROUP')!
+		expect(colgroup.children.length).toBe(4) // 2 data cols + options col + filler col
+		expect((colgroup.children[0] as MockElement).style.getPropertyValue('width')).toBe('150px')
+
+		const handles = findAll(root, (e) => e.getAttribute('role') === 'separator')
+		expect(handles).toHaveLength(2)
+
+		// Pointer drag updates width live and commits on pointerup
+		handles[0]!.dispatchEvent({ type: 'pointerdown', clientX: 100, pointerId: 1 })
+		handles[0]!.dispatchEvent({ type: 'pointermove', clientX: 150, pointerId: 1 })
+		expect((colgroup.children[0] as MockElement).style.getPropertyValue('width')).toBe('200px')
+		handles[0]!.dispatchEvent({ type: 'pointerup', clientX: 150, pointerId: 1 })
+		expect(table.columnWidths.name).toBe(200)
+		expect(onColumnResize).toHaveBeenCalledWith('name', 200, { name: 200, age: 100 })
+
+		// Keyboard resize with Shift clamps to maxWidth (260)
+		handles[0]!.dispatchEvent({ type: 'keydown', key: 'ArrowRight', shiftKey: true })
+		expect(table.columnWidths.name).toBe(240)
+		handles[0]!.dispatchEvent({ type: 'keydown', key: 'ArrowRight', shiftKey: true })
+		expect(table.columnWidths.name).toBe(260)
+
+		// Programmatic fitColumnWidth measures scrollWidth and clamps
+		const tbody = findFirst(root, (e) => e.tagName === 'TBODY')!
+		const firstCell = (tbody.children[0] as MockElement).children[0] as MockElement
+		firstCell.scrollWidth = 180
+		const fitted = table.fitColumnWidth('name')
+		expect(fitted).toBe(184)
+		expect(table.columnWidths.name).toBe(184)
+
+		table.remove()
+	})
+
+	it("supports column hiding, reordering, resetColumns, and scoped defaults", () => {
+		const onOrder = vi.fn()
+		const onVis = vi.fn()
+
+		const table = new BrTable<Person>({
+			columns: [
+				{ id: 'name', label: 'Name', field: 'name', hideable: false },
+				{ id: 'age', label: 'Age', field: 'age' },
+				{ id: 'active', label: 'Active', field: 'active' },
+			],
+			data                    : SAMPLE_DATA,
+			reorderable             : true,
+			hideable                : true,
+			onColumnOrderChange     : onOrder,
+			onColumnVisibilityChange: onVis,
+		})
+
+		const root = table.element() as unknown as MockElement
+
+		// Non-hideable column cannot be hidden
+		table.setColumnHidden('name', true)
+		expect(table.hiddenColumnIds).toEqual([])
+
+		// Hideable column can be hidden
+		table.setColumnHidden('age', true)
+		expect(table.hiddenColumnIds).toEqual(['age'])
+		expect(onVis).toHaveBeenCalledWith('age', true, ['age'])
+		expect(
+			findAll(root, (e) => e.tagName === 'TH' && e.getAttribute('br:column') !== null)
+				.map((th) => th.getAttribute('br:column'))
+		).toEqual(['name', 'active'])
+
+		// Reorder columns
+		table.setColumnOrder(['active', 'name', 'age'])
+		expect(table.columnOrder).toEqual(['active', 'name', 'age'])
+		expect(onOrder).toHaveBeenCalledWith(['active', 'name', 'age'])
+
+		// Reset restores original order and visibility
+		table.resetColumns()
+		expect(table.columnOrder).toEqual(['name', 'age', 'active'])
+		expect(table.hiddenColumnIds).toEqual([])
+
+		table.remove()
+	})
+
+	it("inherits BrTable.Default options and estimates width with calculateTableColumnWidth", () => {
+		const table = new BrTable<Person>({
+			columns: [{ id: 'name', label: 'Name', field: 'name' }],
+			data   : SAMPLE_DATA,
+		})
+		const provider = new BrTable.Default(
+			{ striped: true, size: BrTable.Size.Small },
+			{},
+			[table]
+		)
+
+		provider.element()
+		const root = table.element() as unknown as MockElement
+		expect(root.getAttribute(BrTable.Attributes.Striped)).toBe('true')
+		expect(root.getAttribute(BrTable.Attributes.Size)).toBe('small')
+		expect(calculateTableColumnWidth('Customer Name')).toBeGreaterThanOrEqual(40)
+		provider.remove()
+	})
+})

@@ -115,6 +115,21 @@ export type {
 	BrCardVariant,
 } from './components/card.ts'
 
+export { BrTable, calculateTableColumnWidth } from './components/table.ts'
+export type {
+	BrTableAlign,
+	BrTableColumn,
+	BrTableDefaultOptions,
+	BrTableLabels,
+	BrTableOptions,
+	BrTableParts,
+	BrTableRowKey,
+	BrTableSelectionMode,
+	BrTableSize,
+	BrTableSort,
+	BrTableSortDirection,
+} from './components/table.ts'
+
 export { BrToolBar } from './components/toolbar.ts'
 export type {
 	BrToolBarDefaultOptions,

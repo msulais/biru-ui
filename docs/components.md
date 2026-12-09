@@ -147,6 +147,46 @@ Extends `BrElementOptions<'div'>` with:
 - `BrConfig.Animation` — `{ System: 'system', On: 'on', Off: 'off' }`.
 - `BrConfig.Density` — `{ Auto: 'auto', Compact: 'compact', Comfortable: 'comfortable' }`.
 
+## `BrTable` (`src/components/table.ts`)
+
+```ts
+new BrTable<T>(options: BrTableOptions<T>)
+```
+
+Extends `BrElement<'div'>` to render `<div class="br:table"><table>...</table></div>`. Supports typed row objects (`T`), opt-in column resizing (`resizable`, default `false`), column reordering (`reorderable`, default `false`), column visibility toggling (`hideable`, default `false`), column sorting (`sortable` per column, with automatic primitive comparison or custom `(a, b) => number` comparators and `manualSort` for server-side sorting), single/multiple row selection (`selectable`), sticky headers, striped/bordered/hoverable styling, `size` presets, i18n `labels`, and print-friendly `@media print` rules.
+
+### `BrTableOptions<T>`
+
+Extends `BrElementOptions<'div'>` with:
+- `columns: OptionalStateData<readonly BrTableColumn<T>[]>` — Column definitions (`id`, `label`, optional `header`, `field`, `cell`, `width`, `minWidth`, `maxWidth`, `align`, `sortable`, `hidden`, `hideable`, `printable`, `tooltip`).
+- `data: OptionalStateData<readonly T[]>` — Typed row object array.
+- `rowKey?: (row: T, index: number) => BrTableRowKey` — Stable row identifier (defaults to row index).
+- `rowOptions?: (row: T, index: number) => BrElementOptions<'tr'>` — Per-row element options.
+- `resizable?: OptionalStateData<boolean>` — Enables `table-layout: fixed`, `<colgroup>` direct DOM column resizing, pointer/keyboard resize handles (`role="separator"`), double-click auto-fit, width dialog, and a trailing `width: auto` filler column (default `false`).
+- `reorderable?: OptionalStateData<boolean>` — Adds a column reorder dialog with drag-and-drop and accessible Up/Down buttons (default `false`).
+- `hideable?: OptionalStateData<boolean>` — Adds per-column visibility checkboxes in the header menu (default `false`).
+- `selectable?: OptionalStateData<'single' | 'multiple' | false>` — Enables radio (`single`) or checkbox + select-all (`multiple`) row selection (default `false`).
+- `selectedKeys?: OptionalStateData<readonly BrTableRowKey[]>` — Controlled or two-way `State` of selected row keys.
+- `sort?: OptionalStateData<BrTableSort | null>` — Controlled or two-way `State` of the active sort (`{ columnId, direction }`).
+- `manualSort?: OptionalStateData<boolean>` — Disables client-side sorting while still updating `aria-sort` and firing `onSortChange` (default `false`).
+- `size?: OptionalStateData<'small' | 'medium'>` — Cell padding density preset (default `'medium'`; text remains `var(--br-config-font-size-xs)`).
+- `stickyHeader / striped / bordered / hoverable` — Visual and layout modifiers (`hoverable` defaults to `true`, others `false`).
+- `caption / ariaLabel / ariaLabelledBy / ariaDescribedBy` — Accessible table caption and ARIA attributes applied to `<table>`.
+- `empty?: OptionalComponentChildren` — Custom empty-state content when `data` is empty.
+- `labels?: OptionalStateData<BrTableLabels>` — Localizable strings for built-in menus, dialogs, and ARIA controls.
+- `onRowClick / onSortChange / onSelectionChange / onColumnResize / onColumnOrderChange / onColumnVisibilityChange` — Event callbacks.
+- `parts?: BrTableParts` — Element options for internal `table`, `thead`, and `tbody` elements.
+
+### Methods & Static Members
+
+- `.setColumnWidth(columnId, width)` / `.fitColumnWidth(columnId)` / `.fitAllColumns()`
+- `.setColumnHidden(columnId, hidden)` / `.setColumnOrder(columnIds)` / `.resetColumns()`
+- `.setSort(sort)` / `.setSelectedKeys(keys)` / `.clearSelection()`
+- Getters: `.columnOrder`, `.hiddenColumnIds`, `.columnWidths`, `.sort`, `.selectedKeys`
+- `BrTable.Default` — Scoped default provider (`BrTableDefaultOptions`).
+- `BrTable.Classes`, `BrTable.Attributes`, `BrTable.Size`, `BrTable.Align`, `BrTable.SortDirection`, `BrTable.SelectionMode`.
+- `calculateTableColumnWidth(text, padding?)` — Helper for estimating initial column pixel widths.
+
 ## `BrFragment` (`src/components/fragment.ts`)
 
 ```ts
