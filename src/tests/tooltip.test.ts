@@ -45,7 +45,7 @@ function mountToBody(tooltip: BrTooltip): void {
 
 function dispatchPointer(
 	el: MockElement,
-	type: "pointerover" | "pointerout" | "pointermove" | "pointerdown",
+	type: "pointerover" | "pointerout" | "pointermove" | "pointerdown" | "pointerup" | "pointercancel",
 	extra: Record<string, unknown> = {}
 ): void {
 	el.dispatchEvent({ type, bubbles: true, pointerType: "mouse", ...extra })
@@ -305,8 +305,11 @@ describe("BrTooltip", () => {
 		tipB.remove()
 	})
 
-	it("ignores touch pointer events", () => {
-		const btn = new BrButton({}, ["Tap"])
+	it("ignores touch hover events and keeps quick taps working normally", () => {
+		vi.useFakeTimers()
+
+		const clicks = vi.fn()
+		const btn = new BrButton({ events: { click: clicks } }, ["Tap"])
 		const btnEl = btn.element() as unknown as MockElement
 		const tooltip = new BrTooltip({ content: "Tap hint", openDelay: 0 }, [btn])
 		mountToBody(tooltip)
@@ -314,7 +317,334 @@ describe("BrTooltip", () => {
 		dispatchPointer(btnEl, "pointerover", { clientX: 100, clientY: 100, pointerType: "touch" })
 		expect(tooltip.isOpen).toBe(false)
 
+		// Quick tap (< 450ms) does not open tooltip and runs normal click
+		dispatchPointer(btnEl, "pointerdown", {
+			clientX: 100,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 1,
+		})
+		vi.advanceTimersByTime(120)
+		dispatchPointer(btnEl, "pointerup", {
+			clientX: 100,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 1,
+		})
+		btnEl.click()
+		vi.advanceTimersByTime(500)
+
+		expect(tooltip.isOpen).toBe(false)
+		expect(clicks).toHaveBeenCalledTimes(1)
+
 		tooltip.remove()
+	})
+
+	it("opens anchored on touch long-press, suppresses contextmenu/click, and auto-closes after 1500ms on release when non-interactive", () => {
+		vi.useFakeTimers()
+
+		const baseline = {
+			pointermove  : getDocumentListenerCount("pointermove"),
+			pointerup    : getDocumentListenerCount("pointerup"),
+			pointercancel: getDocumentListenerCount("pointercancel"),
+			contextmenu  : getDocumentListenerCount("contextmenu"),
+			click        : getDocumentListenerCount("click"),
+		}
+
+		const open = new State(false)
+		const btn = new BrButton({}, ["Save"])
+		const btnEl = btn.element() as unknown as MockElement
+		setRect(btnEl, 120, 300, 100, 40)
+
+		const tooltip = new BrTooltip({
+			content: "Save changes",
+			open,
+			openDelay: 0,
+		}, [btn])
+		mountToBody(tooltip)
+
+		dispatchPointer(btnEl, "pointerdown", {
+			clientX: 150,
+			clientY: 320,
+			pointerType: "touch",
+			pointerId: 7,
+		})
+		expect(tooltip.isOpen).toBe(false)
+		expect(getDocumentListenerCount("pointerup")).toBe(baseline.pointerup + 1)
+		expect(getDocumentListenerCount("pointermove")).toBe(baseline.pointermove + 1)
+
+		// Small finger jitter (<= 10px) does not cancel long-press
+		dispatchPointer(btnEl, "pointermove", {
+			clientX: 155,
+			clientY: 324,
+			pointerType: "touch",
+			pointerId: 7,
+		})
+
+		// Uses at least 450ms on touch even when openDelay is 0
+		vi.advanceTimersByTime(449)
+		expect(tooltip.isOpen).toBe(false)
+
+		vi.advanceTimersByTime(1)
+		expect(tooltip.isOpen).toBe(true)
+		expect(open.value).toBe(true)
+
+		const tipEl = findTooltipElements()[0]!
+		expect(tipEl.getAttribute(BrTooltip.Attributes.Target)).toBe("anchor")
+		expect(tipEl.getAttribute("popover")).toBe("manual")
+		// CenterTop anchor: x = 120 + 50 - 100 = 70, y = 300 - 200 - 8 = 92
+		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.X)).toBe("70px")
+		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.Y)).toBe("92px")
+		expect(btnEl.getAttribute("aria-describedby")).toBe(tipEl.getAttribute("id"))
+
+		// Native contextmenu during long-press is prevented
+		const ctxEv: Record<string, unknown> & { type: string } = {
+			type: "contextmenu",
+			bubbles: true,
+		}
+		btnEl.dispatchEvent(ctxEv)
+		expect(ctxEv.defaultPrevented).toBe(true)
+
+		// Releasing finger schedules 1500ms auto-close and suppresses trailing synthetic click
+		dispatchPointer(btnEl, "pointerup", {
+			clientX: 155,
+			clientY: 324,
+			pointerType: "touch",
+			pointerId: 7,
+		})
+		expect(tooltip.isOpen).toBe(true)
+
+		const synthClick: Record<string, unknown> & { type: string } = {
+			type: "click",
+			bubbles: true,
+		}
+		btnEl.dispatchEvent(synthClick)
+		expect(synthClick.defaultPrevented).toBe(true)
+		expect(tooltip.isOpen).toBe(true)
+
+		// Temporary touch listeners are detached after suppression consumes synthetic click
+		expect(getDocumentListenerCount("pointerup")).toBe(baseline.pointerup)
+		expect(getDocumentListenerCount("pointercancel")).toBe(baseline.pointercancel)
+		expect(getDocumentListenerCount("contextmenu")).toBe(baseline.contextmenu)
+		expect(getDocumentListenerCount("pointermove")).toBe(baseline.pointermove)
+		expect(getDocumentListenerCount("click")).toBe(baseline.click + 1)
+
+		// Remains visible for 1500ms (Android-like touch auto-close delay), then closes automatically
+		vi.advanceTimersByTime(1499)
+		expect(tooltip.isOpen).toBe(true)
+		vi.advanceTimersByTime(1)
+		expect(tooltip.isOpen).toBe(false)
+		expect(open.value).toBe(false)
+		expect(btnEl.getAttribute("aria-describedby")).toBeNull()
+
+		tooltip.remove()
+	})
+
+	it("cancels touch long-press on drag, pointercancel, or multi-touch and respects longer openDelay", () => {
+		vi.useFakeTimers()
+
+		const btn = new BrButton({}, ["Hold"])
+		const btnEl = btn.element() as unknown as MockElement
+		const tooltip = new BrTooltip({ content: "Hold hint", openDelay: 600 }, [btn])
+		mountToBody(tooltip)
+
+		// Dragging beyond 10px cancels long-press
+		dispatchPointer(btnEl, "pointerdown", {
+			clientX: 100,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 1,
+		})
+		dispatchPointer(btnEl, "pointermove", {
+			clientX: 115,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 1,
+		})
+		vi.advanceTimersByTime(700)
+		expect(tooltip.isOpen).toBe(false)
+
+		// pointercancel cancels long-press
+		dispatchPointer(btnEl, "pointerdown", {
+			clientX: 100,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 2,
+		})
+		dispatchPointer(btnEl, "pointercancel", { pointerType: "touch", pointerId: 2 })
+		vi.advanceTimersByTime(700)
+		expect(tooltip.isOpen).toBe(false)
+
+		// Secondary touch pointer cancels long-press
+		dispatchPointer(btnEl, "pointerdown", {
+			clientX: 100,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 3,
+			isPrimary: true,
+		})
+		dispatchPointer(btnEl, "pointerdown", {
+			clientX: 200,
+			clientY: 200,
+			pointerType: "touch",
+			pointerId: 4,
+			isPrimary: false,
+		})
+		vi.advanceTimersByTime(700)
+		expect(tooltip.isOpen).toBe(false)
+
+		// Respects openDelay > 450ms
+		dispatchPointer(btnEl, "pointerdown", {
+			clientX: 100,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 5,
+		})
+		vi.advanceTimersByTime(599)
+		expect(tooltip.isOpen).toBe(false)
+		vi.advanceTimersByTime(1)
+		expect(tooltip.isOpen).toBe(true)
+
+		tooltip.remove()
+	})
+
+	it("keeps touch-opened tooltips open for interactive taps and closeOnClick=false trigger taps", () => {
+		vi.useFakeTimers()
+
+		const text = new State("Copy snippet")
+		const btn = new BrButton({
+			events: {
+				click: () => text.set("Copied!"),
+			},
+		}, ["Copy"])
+		const btnEl = btn.element() as unknown as MockElement
+		const tooltip = new BrTooltip({
+			content: text,
+			interactive: true,
+			closeOnClick: false,
+		}, [btn])
+		mountToBody(tooltip)
+
+		// Long-press opens tooltip
+		dispatchPointer(btnEl, "pointerdown", {
+			clientX: 100,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 1,
+		})
+		vi.advanceTimersByTime(450)
+		dispatchPointer(btnEl, "pointerup", {
+			clientX: 100,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 1,
+		})
+		expect(tooltip.isOpen).toBe(true)
+
+		// Tapping inside the interactive tooltip keeps it open even after touch pointerleave
+		const tipEl = findTooltipElements()[0]!
+		tipEl.dispatchEvent({ type: "pointerenter", pointerType: "touch" })
+		dispatchPointer(tipEl, "pointerdown", { clientX: 110, clientY: 60, pointerType: "touch" })
+		dispatchPointer(tipEl, "pointerup", { clientX: 110, clientY: 60, pointerType: "touch" })
+		tipEl.dispatchEvent({ type: "pointerleave", pointerType: "touch" })
+		vi.advanceTimersByTime(300)
+		expect(tooltip.isOpen).toBe(true)
+
+		// Subsequent tap on trigger with closeOnClick=false keeps tooltip open and runs click
+		dispatchPointer(btnEl, "pointerdown", {
+			clientX: 100,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 2,
+		})
+		dispatchPointer(btnEl, "pointerup", {
+			clientX: 100,
+			clientY: 100,
+			pointerType: "touch",
+			pointerId: 2,
+		})
+		btnEl.click()
+		expect(tooltip.isOpen).toBe(true)
+		expect(tipEl.textContent).toBe("Copied!")
+
+		// Tapping outside dismisses it
+		dispatchPointer(document.body as unknown as MockElement, "pointerdown", {
+			clientX: 5,
+			clientY: 5,
+			pointerType: "touch",
+			pointerId: 3,
+		})
+		expect(tooltip.isOpen).toBe(false)
+
+		tooltip.remove()
+	})
+
+	it("cleans up temporary touch listeners on removal mid-hold and after suppression timeout", () => {
+		vi.useFakeTimers()
+
+		const baseline = {
+			pointermove  : getDocumentListenerCount("pointermove"),
+			pointerup    : getDocumentListenerCount("pointerup"),
+			pointercancel: getDocumentListenerCount("pointercancel"),
+			contextmenu  : getDocumentListenerCount("contextmenu"),
+			click        : getDocumentListenerCount("click"),
+		}
+
+		const btnA = new BrButton({}, ["Hold A"])
+		const elA = btnA.element() as unknown as MockElement
+		const tipA = new BrTooltip({ content: "Tip A" }, [btnA])
+		mountToBody(tipA)
+
+		// Remove while touch hold is pending -> cleans up all listeners
+		dispatchPointer(elA, "pointerdown", {
+			clientX: 50,
+			clientY: 50,
+			pointerType: "touch",
+			pointerId: 1,
+		})
+		expect(getDocumentListenerCount("pointerup")).toBe(baseline.pointerup + 1)
+		tipA.remove()
+
+		expect(getDocumentListenerCount("pointermove")).toBe(baseline.pointermove)
+		expect(getDocumentListenerCount("pointerup")).toBe(baseline.pointerup)
+		expect(getDocumentListenerCount("pointercancel")).toBe(baseline.pointercancel)
+		expect(getDocumentListenerCount("contextmenu")).toBe(baseline.contextmenu)
+		expect(getDocumentListenerCount("click")).toBe(baseline.click)
+
+		// Long-press without trailing synthetic click expires suppression after 400ms
+		const btnB = new BrButton({}, ["Hold B"])
+		const elB = btnB.element() as unknown as MockElement
+		const tipB = new BrTooltip({ content: "Tip B" }, [btnB])
+		mountToBody(tipB)
+
+		dispatchPointer(elB, "pointerdown", {
+			clientX: 50,
+			clientY: 50,
+			pointerType: "touch",
+			pointerId: 2,
+		})
+		vi.advanceTimersByTime(450)
+		expect(tipB.isOpen).toBe(true)
+
+		dispatchPointer(elB, "pointerup", {
+			clientX: 50,
+			clientY: 50,
+			pointerType: "touch",
+			pointerId: 2,
+		})
+		expect(tipB.isOpen).toBe(true)
+		expect(getDocumentListenerCount("contextmenu")).toBe(baseline.contextmenu + 1)
+
+		vi.advanceTimersByTime(400)
+		expect(getDocumentListenerCount("contextmenu")).toBe(baseline.contextmenu)
+		expect(getDocumentListenerCount("click")).toBe(baseline.click + 1)
+		expect(tipB.isOpen).toBe(true)
+
+		vi.advanceTimersByTime(1100)
+		expect(tipB.isOpen).toBe(false)
+
+		tipB.remove()
+		expect(getDocumentListenerCount("click")).toBe(baseline.click)
 	})
 
 	it("supports interactive hover bridge with closeDelay", () => {

@@ -37,7 +37,7 @@ export const tooltipPage: DemoPage = {
 	],
 	description: 'Zero-wrapper BrFragment tooltip trigger backed by a lazily mounted top-layer '
 		+ 'BrPopover, defaulting to plain-text content and pointer positioning with opt-in anchor '
-		+ 'mode, rich component content, and keyboard focus fallback.',
+		+ 'mode, rich component content, touch long-press, and keyboard focus fallback.',
 	api: {
 		importFrom: './components/tooltip',
 		exports: [
@@ -109,12 +109,18 @@ export const tooltipPage: DemoPage = {
 	],
 	guides: [
 		{
-			title: 'Pointer vs. Anchor Positioning & Keyboard Fallback',
+			title: 'Pointer vs. Anchor Positioning, Touch Long-Press & Keyboard Fallback',
 			paragraphs: [
 				'Hover triggers default to `target: BrTooltip.Target.Pointer` with a `16px` gap '
 					+ 'and `CenterTop` placement. Enable `followPointer: true` to track pointer '
 					+ 'movement continuously, or switch to `BrTooltip.Target.Anchor` (`8px` default '
 					+ 'gap) to pin relative to the trigger element bounding box.',
+				'On touchscreens, quick taps activate triggers normally while pressing and holding '
+					+ '(`>= 450ms`, or `openDelay` when longer) opens the tooltip anchored to the '
+					+ 'trigger and suppresses the trailing click/context menu on release. '
+					+ 'Non-interactive tooltips auto-close `1500ms` after release (or earlier on '
+					+ 'outside tap); `interactive: true` tooltips stay open until tapping outside '
+					+ '(or pressing `Escape`).',
 				'Keyboard focus (`:focus-visible`) always opens immediately using anchor '
 					+ 'positioning regardless of `target`, and ignores mouse click focus.',
 			],
@@ -289,7 +295,7 @@ export const tooltipPage: DemoPage = {
 			}, [
 				new BrButton({
 					variant: [BrButton.Variant.Tonal],
-				}, [new BrIcon(Info), 'Hover / Focus']),
+				}, [new BrIcon(Info), 'Hover / Hold / Focus']),
 			]),
 			new BrTooltip({
 				content: ['Save document', kbd('Ctrl+S')],

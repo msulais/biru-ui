@@ -789,7 +789,7 @@ new BrTooltip(
 )
 ```
 
-Extends `BrFragment` to attach hover and keyboard (`:focus-visible`) tooltip behavior directly onto wrapped trigger elements without inserting any wrapper DOM nodes. Lazily mounts an internal `BrPopover` (`role="tooltip"`, using `popover="hint"` when supported or `"manual"` fallback so open `auto` popovers are never light-dismissed) only while open. Defaults to plain-text `content` and pointer-based positioning (`target: BrTooltip.Target.Pointer`, `position: BrTooltip.Position.CenterTop`, `gap: 16`), with opt-in `BrTooltip.Target.Anchor` (`gap: 8`), optional rich `BrComponent` children (`[br:rich]`), keyboard `:focus-visible` anchor fallback, optional `interactive` hover bridge, `Escape` dismissal without moving focus, token-safe `aria-describedby` / `aria-labelledby` linking, and `BrTooltip.Default`. Styles are loaded from `src/components/tooltip.scss`.
+Extends `BrFragment` to attach hover, touch long-press, and keyboard (`:focus-visible`) tooltip behavior directly onto wrapped trigger elements without inserting any wrapper DOM nodes. Lazily mounts an internal `BrPopover` (`role="tooltip"`, using `popover="hint"` when supported or `"manual"` fallback—and `"manual"` during touch long-press so releasing a finger never prematurely light-dismisses it—so open `auto` popovers are never light-dismissed) only while open. Defaults to plain-text `content` and pointer-based positioning (`target: BrTooltip.Target.Pointer`, `position: BrTooltip.Position.CenterTop`, `gap: 16`), with opt-in `BrTooltip.Target.Anchor` (`gap: 8`), optional rich `BrComponent` children (`[br:rich]`), anchored touch long-press (at least `450ms`, suppressing trailing `contextmenu`/`click` on release, auto-closing after `1500ms` on release by default like Android, or staying open until outside tap/`Escape` when `interactive: true`), keyboard `:focus-visible` anchor fallback, optional `interactive` hover bridge, `Escape` dismissal without moving focus, token-safe `aria-describedby` / `aria-labelledby` linking, and `BrTooltip.Default`. Styles are loaded from `src/components/tooltip.scss`.
 
 ```ts
 import { BrButton } from '../components/button'
@@ -827,12 +827,12 @@ Extends `BrFragmentOptions` with optional reactive fields:
 - `content?: BrTooltipContent` — Plain text, reactive `State`, or rich `ComponentChild` array (empty/undefined suppresses opening).
 - `open?: OptionalStateData<boolean>` — Initial or two-way reactive `State<boolean>` controlling open state.
 - `disabled?: OptionalStateData<boolean>` — Disables opening and closes immediately when set `true`.
-- `target?: OptionalStateData<BrTooltipTarget>` — `'pointer'` (default) or `'anchor'` for hover triggers; `:focus-visible` always anchors to the trigger element.
+- `target?: OptionalStateData<BrTooltipTarget>` — `'pointer'` (default) or `'anchor'` for hover triggers; `:focus-visible` and touch long-press always anchor to the trigger element.
 - `position?: OptionalStateData<BrTooltipPosition>` — Any `BrPopover.Position` preset (defaults to `BrTooltip.Position.CenterTop`).
 - `gap?: OptionalStateData<number>` — Spacing in px from pointer/anchor (defaults to `16` for pointer, `8` for anchor).
 - `padding?: OptionalStateData<number>` / `margin?: OptionalStateData<number>` — Alignment offset and viewport margin forwarded to `BrPopover`.
-- `openDelay?: OptionalStateData<number>` — Hover open delay in ms (defaults to `450`).
-- `closeDelay?: OptionalStateData<number>` — Hover close delay in ms (defaults to `0`, or `100` when `interactive` is `true`).
+- `openDelay?: OptionalStateData<number>` — Hover open delay in ms (defaults to `450`; touch long-press uses `Math.max(450, openDelay)` so quick taps are never hijacked).
+- `closeDelay?: OptionalStateData<number>` — Hover close delay in ms (defaults to `0`, or `100` when `interactive` is `true`; non-interactive touch long-press auto-closes after `Math.max(1500, closeDelay)` ms on release).
 - `followPointer?: OptionalStateData<boolean>` — Continuously updates coordinates on `pointermove` while open in pointer mode.
 - `interactive?: OptionalStateData<boolean>` — Sets `br:interactive` (`pointer-events: auto`) and keeps the tooltip open while hovered.
 - `closeOnClick?: OptionalStateData<boolean>` — Closes immediately on `pointerdown` / `click` (defaults to `true`).

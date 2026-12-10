@@ -59,8 +59,8 @@ export type BrTooltipShowOptions = {
 
 /**
  * Configuration options for `BrTooltip`, supporting plain-text or rich `content`,
- * pointer/anchor `target` positioning, hover delays, interactive hover bridge,
- * keyboard focus handling, and token-safe ARIA linking.
+ * pointer/anchor `target` positioning, hover delays, touchscreen long-press,
+ * interactive hover bridge, keyboard focus handling, and token-safe ARIA linking.
  */
 export type BrTooltipOptions = BrFragmentOptions & {
 	content      ?: BrTooltipContent
@@ -101,13 +101,33 @@ export type BrTooltipDefaultOptions = Pick<
 	| 'container'
 >
 
+type _PopoverMode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
+
 type _TriggerHandlers = {
 	onPointerEnter: (ev: PointerEvent, el: Element) => void
 	onPointerMove : (ev: PointerEvent, el: Element) => void
 	onPointerLeave: (ev: PointerEvent, el: Element) => void
+	onTouchStart  : (ev: PointerEvent, el: Element) => boolean
 	onFocusIn     : (ev: FocusEvent, el: Element) => void
 	onFocusOut    : (ev: FocusEvent, el: Element) => void
 	onPress       : () => void
+}
+
+type _TouchHoldState = {
+	tooltip  : BrTooltip
+	el       : Element
+	pointerId: number | undefined
+	startX   : number
+	startY   : number
+	triggered: boolean
+	timer    : ReturnType<typeof setTimeout> | undefined
+	onRelease: () => void
+}
+
+type _TouchSuppressionState = {
+	tooltip: BrTooltip
+	el     : Element
+	timer  : ReturnType<typeof setTimeout> | undefined
 }
 
 type _LinkedAria = {
@@ -121,18 +141,28 @@ const _tooltipDefault: BrDefaultScope<BrTooltipDefaultOptions> = createDefaultSc
 )
 
 const DEFAULT_OPEN_DELAY_MS = 450
+const DEFAULT_TOUCH_OPEN_DELAY_MS = 450
 const DEFAULT_CLOSE_DELAY_MS = 0
+const DEFAULT_TOUCH_CLOSE_DELAY_MS = 1500
 const DEFAULT_INTERACTIVE_CLOSE_DELAY_MS = 100
 const DEFAULT_POINTER_GAP = 16
 const DEFAULT_ANCHOR_GAP = 8
 const DEFAULT_POSITION = BrPopover.Position.CenterTop
+const TOUCH_MOVE_THRESHOLD_PX = 10
+const TOUCH_CLICK_SUPPRESS_MS = 400
 
 let _tooltipIdCounter = 0
 let _activeTooltip: BrTooltip | undefined
+let _activeTouchDismiss: ((ev: Event, triggers: Element[]) => void) | undefined
 let _escapeListenerAttached = false
 let _hintModeSupported: boolean | undefined
 let _delegatedListenersAttached = false
 let _pointerMoveListenerAttached = false
+let _touchHoldListenersAttached = false
+let _touchContextMenuListenerAttached = false
+let _touchClickSuppressListenerAttached = false
+let _touchHold: _TouchHoldState | undefined
+let _touchSuppression: _TouchSuppressionState | undefined
 
 const _triggerRegistry = new Map<Element, Set<_TriggerHandlers>>()
 const _hoveredTriggers = new Set<Element>()
@@ -266,6 +296,7 @@ function _onDelegatedPointerOut(rawEv: Event): void {
 function _onDelegatedPointerMove(rawEv: Event): void {
 	const ev = rawEv as PointerEvent
 	if (ev.pointerType === 'touch') {
+		_onTouchHoldMove(ev)
 		return
 	}
 
@@ -303,7 +334,208 @@ function _onDelegatedFocusOut(rawEv: Event): void {
 	}
 }
 
-function _onDelegatedPress(rawEv: Event): void {
+function _eventHitsElement(ev: Event, el: Element): boolean {
+	if (typeof ev.composedPath === 'function') {
+		for (const node of ev.composedPath()) {
+			if (node === el) {
+				return true
+			}
+		}
+
+		return false
+	}
+
+	return _containsNode(el, ev.target)
+}
+
+function _isSameTouchPointer(ev: PointerEvent, hold: _TouchHoldState): boolean {
+	return hold.pointerId === undefined
+		|| ev.pointerId === undefined
+		|| ev.pointerId === hold.pointerId
+}
+
+function _clearTouchSuppression(): void {
+	if (!_touchSuppression) {
+		return
+	}
+
+	if (_touchSuppression.timer !== undefined) {
+		clearTimeout(_touchSuppression.timer)
+	}
+
+	_touchSuppression = undefined
+	_syncTouchListeners()
+}
+
+function _armTouchSuppression(tooltip: BrTooltip, el: Element): void {
+	if (_touchSuppression?.timer !== undefined) {
+		clearTimeout(_touchSuppression.timer)
+	}
+
+	_touchSuppression = {
+		tooltip,
+		el,
+		timer: undefined,
+	}
+	_syncTouchListeners()
+}
+
+function _scheduleTouchSuppressionExpiry(): void {
+	if (!_touchSuppression) {
+		return
+	}
+
+	if (_touchSuppression.timer !== undefined) {
+		clearTimeout(_touchSuppression.timer)
+	}
+
+	_touchSuppression.timer = setTimeout(() => {
+		_clearTouchSuppression()
+	}, TOUCH_CLICK_SUPPRESS_MS)
+}
+
+function _cancelTouchHold(): void {
+	if (!_touchHold) {
+		return
+	}
+
+	if (_touchHold.timer !== undefined) {
+		clearTimeout(_touchHold.timer)
+	}
+
+	const hold = _touchHold
+	_touchHold = undefined
+	if (hold.triggered) {
+		_scheduleTouchSuppressionExpiry()
+		hold.onRelease()
+	}
+
+	_syncTouchListeners()
+	_syncPointerMoveListener()
+}
+
+function _onTouchHoldMove(ev: PointerEvent): void {
+	if (!_touchHold || _touchHold.triggered || !_isSameTouchPointer(ev, _touchHold)) {
+		return
+	}
+
+	if (
+		!Number.isFinite(ev.clientX)
+		|| !Number.isFinite(ev.clientY)
+		|| !Number.isFinite(_touchHold.startX)
+		|| !Number.isFinite(_touchHold.startY)
+	) {
+		return
+	}
+
+	const dx = ev.clientX - _touchHold.startX
+	const dy = ev.clientY - _touchHold.startY
+	if (dx * dx + dy * dy > TOUCH_MOVE_THRESHOLD_PX * TOUCH_MOVE_THRESHOLD_PX) {
+		_cancelTouchHold()
+	}
+}
+
+function _onDelegatedTouchPointerEnd(rawEv: Event): void {
+	const ev = rawEv as PointerEvent
+	if (!_touchHold || (ev.pointerType && ev.pointerType !== 'touch')) {
+		return
+	}
+
+	if (!_isSameTouchPointer(ev, _touchHold)) {
+		return
+	}
+
+	_cancelTouchHold()
+}
+
+function _onDelegatedTouchPointerCancel(rawEv: Event): void {
+	const ev = rawEv as PointerEvent
+	if (!_touchHold || !_isSameTouchPointer(ev, _touchHold)) {
+		return
+	}
+
+	_cancelTouchHold()
+}
+
+function _onDelegatedTouchContextMenu(rawEv: Event): void {
+	if (
+		(_touchHold && _eventHitsElement(rawEv, _touchHold.el))
+		|| (_touchSuppression && _eventHitsElement(rawEv, _touchSuppression.el))
+	) {
+		rawEv.preventDefault()
+	}
+}
+
+function _suppressTouchClickEvent(rawEv: Event): boolean {
+	if (!_touchSuppression || !_eventHitsElement(rawEv, _touchSuppression.el)) {
+		return false
+	}
+
+	rawEv.preventDefault()
+	rawEv.stopPropagation()
+	if (typeof rawEv.stopImmediatePropagation === 'function') {
+		rawEv.stopImmediatePropagation()
+	}
+
+	_clearTouchSuppression()
+	return true
+}
+
+function _onDelegatedTouchClickSuppress(rawEv: Event): void {
+	_suppressTouchClickEvent(rawEv)
+}
+
+function _onDelegatedPointerDown(rawEv: Event): void {
+	_clearTouchSuppression()
+	const ev = rawEv as PointerEvent
+	const isTouch = ev.pointerType === 'touch'
+
+	if (isTouch && ev.isPrimary === false) {
+		_cancelTouchHold()
+		_activeTouchDismiss?.(ev, [])
+		return
+	}
+
+	const triggers = _collectTriggerElements(ev)
+	_activeTouchDismiss?.(ev, triggers)
+
+	for (const el of triggers) {
+		const handlers = _triggerRegistry.get(el)
+		if (handlers) {
+			for (const handler of [...handlers]) {
+				handler.onPress()
+			}
+		}
+	}
+
+	if (isTouch) {
+		_cancelTouchHold()
+		for (const el of triggers) {
+			const handlers = _triggerRegistry.get(el)
+			if (!handlers) {
+				continue
+			}
+
+			let started = false
+			for (const handler of [...handlers]) {
+				if (handler.onTouchStart(ev, el)) {
+					started = true
+					break
+				}
+			}
+
+			if (started) {
+				break
+			}
+		}
+	}
+}
+
+function _onDelegatedClick(rawEv: Event): void {
+	if (_suppressTouchClickEvent(rawEv)) {
+		return
+	}
+
 	for (const el of _collectTriggerElements(rawEv)) {
 		const handlers = _triggerRegistry.get(el)
 		if (handlers) {
@@ -314,12 +546,53 @@ function _onDelegatedPress(rawEv: Event): void {
 	}
 }
 
+function _syncTouchListeners(): void {
+	if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') {
+		return
+	}
+
+	const hasTriggers = _triggerRegistry.size > 0
+	const wantHold = _touchHold !== undefined && hasTriggers
+	if (wantHold && !_touchHoldListenersAttached) {
+		document.addEventListener('pointerup', _onDelegatedTouchPointerEnd)
+		document.addEventListener('pointercancel', _onDelegatedTouchPointerCancel)
+		_touchHoldListenersAttached = true
+	}
+	else if (!wantHold && _touchHoldListenersAttached) {
+		document.removeEventListener('pointerup', _onDelegatedTouchPointerEnd)
+		document.removeEventListener('pointercancel', _onDelegatedTouchPointerCancel)
+		_touchHoldListenersAttached = false
+	}
+
+	const wantContextMenu = (_touchHold !== undefined || _touchSuppression !== undefined)
+		&& hasTriggers
+	if (wantContextMenu && !_touchContextMenuListenerAttached) {
+		document.addEventListener('contextmenu', _onDelegatedTouchContextMenu)
+		_touchContextMenuListenerAttached = true
+	}
+	else if (!wantContextMenu && _touchContextMenuListenerAttached) {
+		document.removeEventListener('contextmenu', _onDelegatedTouchContextMenu)
+		_touchContextMenuListenerAttached = false
+	}
+
+	const wantClickSuppress = _touchSuppression !== undefined && hasTriggers
+	if (wantClickSuppress && !_touchClickSuppressListenerAttached) {
+		document.addEventListener('click', _onDelegatedTouchClickSuppress, true)
+		_touchClickSuppressListenerAttached = true
+	}
+	else if (!wantClickSuppress && _touchClickSuppressListenerAttached) {
+		document.removeEventListener('click', _onDelegatedTouchClickSuppress, true)
+		_touchClickSuppressListenerAttached = false
+	}
+}
+
 function _syncPointerMoveListener(): void {
 	if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') {
 		return
 	}
 
-	const want = _hoveredTriggers.size > 0 && _triggerRegistry.size > 0
+	const want = (_hoveredTriggers.size > 0 || _touchHold !== undefined)
+		&& _triggerRegistry.size > 0
 	if (want && !_pointerMoveListenerAttached) {
 		document.addEventListener('pointermove', _onDelegatedPointerMove)
 		_pointerMoveListenerAttached = true
@@ -341,8 +614,8 @@ function _syncDelegatedListeners(): void {
 		document.addEventListener('pointerout', _onDelegatedPointerOut)
 		document.addEventListener('focusin', _onDelegatedFocusIn)
 		document.addEventListener('focusout', _onDelegatedFocusOut)
-		document.addEventListener('pointerdown', _onDelegatedPress)
-		document.addEventListener('click', _onDelegatedPress)
+		document.addEventListener('pointerdown', _onDelegatedPointerDown)
+		document.addEventListener('click', _onDelegatedClick)
 		_delegatedListenersAttached = true
 	}
 	else if (!want && _delegatedListenersAttached) {
@@ -350,11 +623,12 @@ function _syncDelegatedListeners(): void {
 		document.removeEventListener('pointerout', _onDelegatedPointerOut)
 		document.removeEventListener('focusin', _onDelegatedFocusIn)
 		document.removeEventListener('focusout', _onDelegatedFocusOut)
-		document.removeEventListener('pointerdown', _onDelegatedPress)
-		document.removeEventListener('click', _onDelegatedPress)
+		document.removeEventListener('pointerdown', _onDelegatedPointerDown)
+		document.removeEventListener('click', _onDelegatedClick)
 		_delegatedListenersAttached = false
 	}
 
+	_syncTouchListeners()
 	_syncPointerMoveListener()
 }
 
@@ -564,8 +838,8 @@ class _TooltipContentFragment extends BrFragment {
 /**
  * Zero-wrapper `BrFragment` tooltip trigger backed by a lazily mounted `BrPopover`.
  * Supports plain-text or rich `content`, pointer-based default positioning with
- * opt-in anchor positioning, keyboard `:focus-visible`, interactive hover bridge,
- * token-safe ARIA attributes, and `BrTooltip.Default`.
+ * opt-in anchor positioning, touchscreen long-press, keyboard `:focus-visible`,
+ * interactive hover bridge, token-safe ARIA attributes, and `BrTooltip.Default`.
  */
 export class BrTooltip extends BrFragment {
 	#options          : BrTooltipOptions
@@ -577,10 +851,12 @@ export class BrTooltip extends BrFragment {
 	#triggerHandlers  : _TriggerHandlers
 	#subscribers      : (() => void)[] = []
 	#popover         ?: BrPopover
+	#popoverMode     ?: State<_PopoverMode>
 	#popoverRef      ?: HTMLDivElement
 	#tooltipId        : string
 	#isOpen           = false
 	#openedByPointer  = false
+	#openedByTouch    = false
 	#pointerX         = 0
 	#pointerY         = 0
 	#hoveredTrigger  ?: Element
@@ -610,6 +886,7 @@ export class BrTooltip extends BrFragment {
 			onPointerEnter: (ev, el) => this.#onTriggerPointerEnter(ev, el),
 			onPointerMove : (ev, el) => this.#onTriggerPointerMove(ev, el),
 			onPointerLeave: (ev, el) => this.#onTriggerPointerLeave(ev, el),
+			onTouchStart  : (ev, el) => this.#onTriggerTouchStart(ev, el),
 			onFocusIn     : (ev, el) => this.#onTriggerFocusIn(ev, el),
 			onFocusOut    : (ev, el) => this.#onTriggerFocusOut(ev, el),
 			onPress       : () => this.#onTriggerPress(),
@@ -635,6 +912,7 @@ export class BrTooltip extends BrFragment {
 		}
 
 		this.#clearTimers()
+		this.#openedByTouch = false
 		this.#openOverride = options
 		if (options?.pointer) {
 			this.#openedByPointer = true
@@ -741,6 +1019,14 @@ export class BrTooltip extends BrFragment {
 
 	#onTooltipRemove(): void {
 		this.#mounted = false
+		if (_touchHold?.tooltip === this) {
+			_cancelTouchHold()
+		}
+
+		if (_touchSuppression?.tooltip === this) {
+			_clearTouchSuppression()
+		}
+
 		this.#clearTimers()
 		this.#hideNow()
 
@@ -751,6 +1037,7 @@ export class BrTooltip extends BrFragment {
 
 		const popover = this.#popover
 		this.#popover = undefined
+		this.#popoverMode = undefined
 		this.#popoverRef = undefined
 		popover?.remove()
 
@@ -780,6 +1067,12 @@ export class BrTooltip extends BrFragment {
 			if (!nextTriggers.has(el)) {
 				_unregisterTrigger(el, this.#triggerHandlers)
 				this.#triggers.delete(el)
+				if (_touchHold?.el === el) {
+					_cancelTouchHold()
+				}
+				if (_touchSuppression?.el === el) {
+					_clearTouchSuppression()
+				}
 				if (this.#hoveredTrigger === el) {
 					this.#hoveredTrigger = undefined
 				}
@@ -842,6 +1135,76 @@ export class BrTooltip extends BrFragment {
 		this.#scheduleClose()
 	}
 
+	#onTriggerTouchStart(ev: PointerEvent, el: Element): boolean {
+		if (!this.#mounted || this.#isDisabled() || !this.#hasContent()) {
+			return false
+		}
+
+		if (this.#isOpen && this.#activeTrigger === el) {
+			return false
+		}
+
+		this.#clearTimers()
+		const delay = this.#readTouchOpenDelay()
+		const hold: _TouchHoldState = {
+			tooltip  : this,
+			el,
+			pointerId: ev.pointerId,
+			startX   : ev.clientX,
+			startY   : ev.clientY,
+			triggered: false,
+			timer    : undefined,
+			onRelease: () => this.#onTouchHoldRelease(),
+		}
+		hold.timer = setTimeout(() => {
+			hold.timer = undefined
+			if (_touchHold !== hold || !this.#mounted || this.#isDisabled() || !this.#hasContent()) {
+				return
+			}
+
+			hold.triggered = true
+			_armTouchSuppression(this, el)
+			this.#openedByPointer = false
+			this.#openedByTouch = true
+			this.#activeTrigger = el
+			this.#openOverride = undefined
+			this.#openNow()
+		}, delay)
+
+		_touchHold = hold
+		_syncTouchListeners()
+		_syncPointerMoveListener()
+		return true
+	}
+
+	#onTouchHoldRelease(): void {
+		if (!this.#isOpen || !this.#openedByTouch || this.#isInteractive()) {
+			return
+		}
+
+		this.#scheduleClose(this.#readTouchCloseDelay())
+	}
+
+	#onDocumentPointerDownWhileTouchOpen(ev: Event, triggers: Element[]): void {
+		if (!this.#isOpen || !this.#openedByTouch) {
+			return
+		}
+
+		if (this.#isInteractive() && this.#popoverRef && _eventHitsElement(ev, this.#popoverRef)) {
+			return
+		}
+
+		if (
+			!this.#shouldCloseOnClick()
+			&& this.#activeTrigger
+			&& triggers.includes(this.#activeTrigger)
+		) {
+			return
+		}
+
+		this.hide()
+	}
+
 	#onTriggerFocusIn(ev: FocusEvent, el: Element): void {
 		const focusTarget = ev.target instanceof Element ? ev.target : el
 		if (!_isFocusVisible(focusTarget)) {
@@ -856,6 +1219,7 @@ export class BrTooltip extends BrFragment {
 		}
 
 		this.#openedByPointer = false
+		this.#openedByTouch = false
 		this.#activeTrigger = el
 		this.#openOverride = undefined
 		this.#openNow()
@@ -908,6 +1272,7 @@ export class BrTooltip extends BrFragment {
 			}
 
 			this.#openedByPointer = true
+			this.#openedByTouch = false
 			this.#activeTrigger = el
 			this.#openOverride = undefined
 			this.#openNow()
@@ -921,13 +1286,13 @@ export class BrTooltip extends BrFragment {
 		this.#openTimer = setTimeout(triggerOpen, delay)
 	}
 
-	#scheduleClose(): void {
+	#scheduleClose(delayOverride?: number): void {
 		this.#clearCloseTimer()
 		if (!this.#isOpen) {
 			return
 		}
 
-		const delay = this.#readCloseDelay()
+		const delay = delayOverride ?? this.#readCloseDelay()
 		if (delay === 0) {
 			if (!this.#pointerInsideTip) {
 				this.#hideNow()
@@ -959,10 +1324,18 @@ export class BrTooltip extends BrFragment {
 		}
 
 		const popover = this.#ensurePopover()
+		const nextMode = this.#resolvePopoverMode()
+		if (!popover.isOpen && this.#popoverMode && this.#popoverMode.value !== nextMode) {
+			this.#popoverMode.set(nextMode)
+		}
+
 		const openOptions = this.#buildOpenOptions(this.#openOverride)
 
 		this.#isOpen = true
 		_activeTooltip = this
+		_activeTouchDismiss = this.#openedByTouch
+			? (ev, triggers) => this.#onDocumentPointerDownWhileTouchOpen(ev, triggers)
+			: undefined
 		_syncEscapeListener()
 
 		this.#syncPopoverAttributes()
@@ -977,11 +1350,13 @@ export class BrTooltip extends BrFragment {
 	#hideNow(): void {
 		const wasOpen = this.#isOpen
 		this.#isOpen = false
+		this.#openedByTouch = false
 		this.#pointerInsideTip = false
 		this.#openOverride = undefined
 
 		if (_activeTooltip === this) {
 			_activeTooltip = undefined
+			_activeTouchDismiss = undefined
 			_syncEscapeListener()
 		}
 
@@ -1015,19 +1390,22 @@ export class BrTooltip extends BrFragment {
 		const userEvents = partTooltip?.events
 		let cleanupToggle: (() => void) | undefined
 
+		const popoverMode = new State<_PopoverMode>(this.#resolvePopoverMode())
+		this.#popoverMode = popoverMode
+
 		const popover = withoutDefaults(() => new BrPopover({
 			id: partTooltip?.id ?? this.#tooltipId,
 			className: partTooltip?.className,
 			attributes: partTooltip?.attributes,
 			style: mergeStyleOptions(opt.style, partTooltip?.style),
 			effect: partTooltip?.effect,
-			mode: _supportsPopoverHint() ? BrPopover.Mode.Hint : BrPopover.Mode.Manual,
+			mode: popoverMode,
 			role: BrPopover.Role.Tooltip,
 			events: {
 				...userEvents,
 				pointerenter: (ev) => {
 					userEvents?.pointerenter?.(ev)
-					if (!this.#isInteractive()) {
+					if (ev.pointerType === 'touch' || !this.#isInteractive()) {
 						return
 					}
 
@@ -1036,8 +1414,12 @@ export class BrTooltip extends BrFragment {
 				},
 				pointerleave: (ev) => {
 					userEvents?.pointerleave?.(ev)
+					if (ev.pointerType === 'touch') {
+						return
+					}
+
 					this.#pointerInsideTip = false
-					if (this.#hoveredTrigger || this.#focusedTrigger) {
+					if (this.#hoveredTrigger || this.#focusedTrigger || this.#openedByTouch) {
 						return
 					}
 
@@ -1057,10 +1439,12 @@ export class BrTooltip extends BrFragment {
 
 					if (this.#isOpen) {
 						this.#isOpen = false
+						this.#openedByTouch = false
 						this.#pointerInsideTip = false
 						this.#openOverride = undefined
 						if (_activeTooltip === this) {
 							_activeTooltip = undefined
+							_activeTouchDismiss = undefined
 							_syncEscapeListener()
 						}
 
@@ -1214,6 +1598,10 @@ export class BrTooltip extends BrFragment {
 			clearTimeout(this.#openTimer)
 			this.#openTimer = undefined
 		}
+
+		if (_touchHold?.tooltip === this && !_touchHold.triggered) {
+			_cancelTouchHold()
+		}
 	}
 
 	#clearCloseTimer(): void {
@@ -1286,12 +1674,27 @@ export class BrTooltip extends BrFragment {
 		return _readDelay(opt.openDelay, DEFAULT_OPEN_DELAY_MS)
 	}
 
+	#readTouchOpenDelay(): number {
+		return Math.max(DEFAULT_TOUCH_OPEN_DELAY_MS, this.#readOpenDelay())
+	}
+
+	#resolvePopoverMode(): _PopoverMode {
+		// Use manual mode on touch so browser pointerup light-dismiss does not close on release
+		return !this.#openedByTouch && _supportsPopoverHint()
+			? BrPopover.Mode.Hint
+			: BrPopover.Mode.Manual
+	}
+
 	#readCloseDelay(): number {
 		const opt = this.#resolvedOptions ?? this.#options
 		const fallback = this.#isInteractive()
 			? DEFAULT_INTERACTIVE_CLOSE_DELAY_MS
 			: DEFAULT_CLOSE_DELAY_MS
 		return _readDelay(opt.closeDelay, fallback)
+	}
+
+	#readTouchCloseDelay(): number {
+		return Math.max(DEFAULT_TOUCH_CLOSE_DELAY_MS, this.#readCloseDelay())
 	}
 
 	#isFollowPointer(): boolean {
