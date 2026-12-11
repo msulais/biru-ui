@@ -45,6 +45,8 @@ import {
 	BrDialog,
 	BrDrawer,
 	BrElement,
+	BrExpander,
+	BrFilePickerArea,
 	BrFor,
 	BrFragment,
 	BrHeading,
@@ -55,6 +57,9 @@ import {
 	BrLinearProgressIndicator,
 	BrLink,
 	BrLinkButton,
+	BrList,
+	BrListDivider,
+	BrListItem,
 	BrMenu,
 	BrMenuItem,
 	BrMenuItemCheckBox,
@@ -118,6 +123,11 @@ describe("src/index barrel entrypoint", () => {
 
 		expect(BrConfig.Tokens.Colors.Accent).toBe("var(--br-config-color-accent)")
 		expect(BrConfig.Tokens.Colors.SurfaceLayer).toBe("var(--br-config-color-surface-layer)")
+		expect(BrExpander).toBeTypeOf("function")
+		expect(BrFilePickerArea).toBeTypeOf("function")
+		expect(BrList).toBeTypeOf("function")
+		expect(BrListItem).toBeTypeOf("function")
+		expect(BrListDivider).toBeTypeOf("function")
 		expect(BrConfig.Tokens.Colors.BorderSurface).toBe("var(--br-config-color-border-surface)")
 		expect(BrConfig.Tokens.Colors.BorderElevated).toBe("var(--br-config-color-border-elevated)")
 		expect(BrConfig.Tokens.Durations.Transition).toBe("var(--br-config-duration-transition)")

@@ -1,12 +1,12 @@
 @use './_density' as density;
 
 @include density.compact {
-	--br-card-border-radius: 0.5rem;
+	--br-card-border-radius: 0.25rem;
 	--br-card-padding: 1rem;
 }
 
 @include density.comfortable {
-	--br-card-border-radius: 0.75rem;
+	--br-card-border-radius: 0.5rem;
 	--br-card-padding: 1.25rem;
 }
 

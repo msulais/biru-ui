@@ -16,6 +16,8 @@ import { defaultPage } from './default'
 import { dialogPage } from './dialog'
 import { drawerPage } from './drawer'
 import { elementPage } from './element'
+import { expanderPage } from './expander'
+import { filePickerAreaPage } from './file-picker-area'
 import { forPage } from './for'
 import { fragmentPage } from './fragment'
 import { gettingStartedPage } from './getting-started'
@@ -27,6 +29,7 @@ import { inputPage } from './input'
 import { linearProgressIndicatorPage } from './linear-progress-indicator'
 import { linkButtonPage } from './link-button'
 import { linkPage } from './link'
+import { listPage } from './list'
 import { menuPage } from './menu'
 import { multiLineInputPage } from './multi-line-input'
 import { createOverviewPage } from './overview'
@@ -77,6 +80,8 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		configPage,
 		themingPage,
 		cardPage,
+		expanderPage,
+		listPage,
 		toolbarPage,
 		scrollAreaPage,
 		tablePage,
@@ -94,6 +99,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		inputPage,
 		multiLineInputPage,
 		comboboxPage,
+		filePickerAreaPage,
 		colorPickerViewPage,
 		datePickerViewPage,
 		dateInputPage,

@@ -2106,3 +2106,40 @@ Extends `BrElement<'div'>` to render a `BrInput`-styled segmented keyboard time 
 
 - **Options**: `id`, `name`, `value`, `hourCycle`, `showSeconds`, `minuteStep`, `secondStep`, `min`, `max`, `size`, `variant`, `leading`, `trailing`, `picker`, `pickerLiveUpdate`, `pickerPosition`, `disabled`, `readOnly`, `required`, `ariaLabel*`, `ariaInvalid`, `onChange`, `parts`, plus `BrTimeInput.Default`.
 - **Members**: `.value`, `.picker`, `.isPickerOpen`, `.openPicker()`, `.closePicker()`, `.focus()`, `.blur()`, `.clear()`, `.checkValidity()`.
+
+
+## `BrExpander` (`src/components/expander.ts`)
+
+```ts
+new BrExpander(options?: BrExpanderOptions, children?: OptionalComponentChildren)
+```
+
+Extends `BrElement<'details'>` to render a native `<details class="br:expander">` disclosure with `<summary>` and a body content wrapper (`[br:content]`). Accordion exclusivity is handled natively by the browser via the `name` attribute. Styles are loaded from `src/components/expander.scss`.
+
+- **Options**: `title`, `subtitle`, `leading`, `trailing` (`BrExpanderSlot`), `open` (`OptionalStateData<boolean>`), `name` (`OptionalStateData<string>`), `hideIcon` (`OptionalStateData<boolean>`, hides the default rotating chevron indicator), `disabled`, `variant` (`'elevated' | 'outlined' | 'tonal' | 'transparent'`), `size` (`'small' | 'medium'`), `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy`, `onToggle` (`(open: boolean, ev: Event) => unknown`), `parts`, plus `BrExpander.Default`.
+- **Members**: `.expand()`, `.collapse()`, `.toggle()`.
+
+## `BrFilePickerArea` (`src/components/file-picker-area.ts`)
+
+```ts
+new BrFilePickerArea(options?: BrFilePickerAreaOptions, children?: OptionalComponentChildren)
+```
+
+Extends `BrElement<'div'>` to render a drag-and-drop and click-to-browse file picker zone (`<div class="br:file-picker-area">`) backed by a hidden `<input type="file">`. Supports folder selection via `directory: true` (`webkitdirectory` and recursive directory drag-and-drop via `webkitGetAsEntry()`), returning a flat `File[]` with `File.webkitRelativePath` populated. Optionally renders a built-in `BrList` (`showFileList: true`) with remove buttons, collapsing folder selections to their top-level folder name. Styles are loaded from `src/components/file-picker-area.scss`.
+
+- **Options**: `files` (`OptionalStateData<File[]>`), `directory`, `multiple`, `append`, `accept`, `maxSize`, `maxFiles`, `showFileList`, `disabled`, `variant` (`'outlined' | 'tonal'`), `name`, `labels`, `children` (`OptionalComponentChildren`, rendered inside the dropzone below the default prompt for custom buttons or actions), `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy`, `onChange` (`(files: File[]) => unknown`), `onReject` (`(rejections: BrFilePickerRejection[]) => unknown`), `parts`, plus `BrFilePickerArea.Default`.
+- **Members**: `.files` (`File[]`), `.open()`, `.clear()`.
+
+## `BrList`, `BrListItem`, `BrListDivider` (`src/components/list.ts`)
+
+```ts
+new BrList(options?: BrListOptions, children?: OptionalComponentChildren)
+new BrListItem(options?: BrListItemOptions, children?: OptionalComponentChildren)
+new BrListDivider(options?: BrListDividerOptions)
+```
+
+Simple non-interactive unordered list (`<ul class="br:list">`) and list item (`<li class="br:list-item">`) components. `BrListItem` renders primary `children` alongside optional `leading`, `subtitle`, and `trailing` slots. Styles are loaded from `src/components/list.scss`.
+
+- **`BrList` options**: `variant` (`'transparent' | 'outlined' | 'elevated'`), `size` (`'small' | 'medium'`), `dividers`, `interactive`, `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy`, plus `BrList.Default`.
+- **`BrListItem` options**: `leading`, `subtitle`, `trailing` (`BrListSlot`), `interactive`, `role`, `ariaLabel`, `ariaDescribedBy`, `parts`, plus `BrListItem.Default`.
+- **`BrListDivider`**: Renders `<li class="br:list-divider" role="separator">`.

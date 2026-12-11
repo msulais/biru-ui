@@ -43,7 +43,7 @@ describe("Biru UI Demo", () => {
 		const pages = createDemoPages(router)
 		const ids = new Set<string>()
 
-		expect(pages.length).toBe(47)
+		expect(pages.length).toBe(50)
 		expect(DEMO_CATEGORIES.length).toBe(11)
 
 		for (const page of pages) {
@@ -601,7 +601,7 @@ describe("Biru UI Demo", () => {
 		)!
 		clearEmptyBtn.dispatchEvent({ type: "click" })
 		expect(searchInput.value).toBe("")
-		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(47)
+		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(50)
 
 		app.remove()
 	})

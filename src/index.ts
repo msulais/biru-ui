@@ -115,6 +115,29 @@ export type {
 	BrCardVariant,
 } from './components/card.ts'
 
+export { BrExpander } from './components/expander.ts'
+export type {
+	BrExpanderDefaultOptions,
+	BrExpanderOptions,
+	BrExpanderParts,
+	BrExpanderSize,
+	BrExpanderSlot,
+	BrExpanderVariant,
+} from './components/expander.ts'
+
+export { BrList, BrListDivider, BrListItem } from './components/list.ts'
+export type {
+	BrListDefaultOptions,
+	BrListDividerOptions,
+	BrListItemDefaultOptions,
+	BrListItemOptions,
+	BrListItemParts,
+	BrListOptions,
+	BrListSize,
+	BrListSlot,
+	BrListVariant,
+} from './components/list.ts'
+
 export { BrTable, calculateTableColumnWidth } from './components/table.ts'
 export type {
 	BrTableAlign,
@@ -276,6 +299,17 @@ export type {
 	BrComboBoxSize,
 	BrComboBoxVariant,
 } from './components/combobox.ts'
+
+export { BrFilePickerArea } from './components/file-picker-area.ts'
+export type {
+	BrFilePickerAreaDefaultOptions,
+	BrFilePickerAreaLabels,
+	BrFilePickerAreaOptions,
+	BrFilePickerAreaParts,
+	BrFilePickerAreaVariant,
+	BrFilePickerRejection,
+	BrFilePickerRejectionReason,
+} from './components/file-picker-area.ts'
 
 export {
 	colorContrastPercentage,
