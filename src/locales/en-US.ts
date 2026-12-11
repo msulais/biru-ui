@@ -18,6 +18,13 @@ export const enUS: BrLocale = {
 		nav            : 'Breadcrumb',
 		expandCollapsed: 'Show hidden breadcrumb items',
 	},
+	list: {
+		dragHandle: 'Reorder item',
+		grabbed   : 'Item grabbed, position {position} of {total}. Use arrow keys to move, Enter or Space to drop, Escape to cancel.',
+		moved     : 'Item moved to position {position} of {total}.',
+		dropped   : 'Item dropped at position {position} of {total}.',
+		cancelled : 'Reorder cancelled.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Search...',
 		emptyText        : 'No results found',

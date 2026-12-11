@@ -18,6 +18,13 @@ export const msMY: BrLocale = {
 		nav            : 'Navigasi laluan',
 		expandCollapsed: 'Tunjukkan item navigasi tersembunyi',
 	},
+	list: {
+		dragHandle: 'Susun semula item',
+		grabbed   : 'Item dipegang, kedudukan {position} daripada {total}. Gunakan kekunci anak panah untuk menggerakkan, Enter atau Space untuk meletakkan, Escape untuk membatalkan.',
+		moved     : 'Item dialihkan ke kedudukan {position} daripada {total}.',
+		dropped   : 'Item diletakkan di kedudukan {position} daripada {total}.',
+		cancelled : 'Penyusunan semula dibatalkan.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Cari...',
 		emptyText        : 'Tiada hasil ditemui',

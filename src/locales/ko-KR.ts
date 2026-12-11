@@ -18,6 +18,13 @@ export const koKR: BrLocale = {
 		nav            : '탐색 경로',
 		expandCollapsed: '숨겨진 경로 항목 표시',
 	},
+	list: {
+		dragHandle: '항목 순서 변경',
+		grabbed   : '항목을 잡았습니다({total}개 중 {position}번째). 화살표 키로 이동, Enter 또는 Space로 놓기, Escape로 취소합니다.',
+		moved     : '항목이 {total}개 중 {position}번째 위치로 이동되었습니다.',
+		dropped   : '항목이 {total}개 중 {position}번째 위치에 놓였습니다.',
+		cancelled : '순서 변경이 취소되었습니다.',
+	},
 	comboBox: {
 		searchPlaceholder: '검색...',
 		emptyText        : '검색 결과가 없습니다',

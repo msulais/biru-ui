@@ -18,6 +18,13 @@ export const thTH: BrLocale = {
 		nav            : 'เส้นทางนำทาง',
 		expandCollapsed: 'แสดงรายการเส้นทางนำทางที่ซ่อนอยู่',
 	},
+	list: {
+		dragHandle: 'จัดลำดับรายการใหม่',
+		grabbed   : 'จับรายการแล้ว ตำแหน่งที่ {position} จาก {total} ใช้ปุ่มลูกศรเพื่อย้าย กด Enter หรือ Space เพื่อวาง กด Escape เพื่อยกเลิก',
+		moved     : 'ย้ายรายการไปยังตำแหน่งที่ {position} จาก {total}',
+		dropped   : 'วางรายการที่ตำแหน่งที่ {position} จาก {total}',
+		cancelled : 'ยกเลิกการจัดลำดับใหม่แล้ว',
+	},
 	comboBox: {
 		searchPlaceholder: 'ค้นหา...',
 		emptyText        : 'ไม่พบผลลัพธ์',

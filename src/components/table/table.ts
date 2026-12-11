@@ -11,7 +11,6 @@ import {
 	ArrowDownward,
 	ArrowUpward,
 	Close,
-	DragIndicator,
 	MoreHoriz,
 	Refresh,
 	Save,
@@ -26,6 +25,7 @@ import { BrDialog } from "../dialog/dialog.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrInput } from "../input/input.ts"
+import { BrList, BrListItem } from "../list/list.ts"
 import {
 	BrMenu,
 	BrMenuItem,
@@ -35,7 +35,6 @@ import {
 import { BrPopover } from "../popover/popover.ts"
 import { BrRadioButton } from "../radio-button/radio-button.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
-import { renderChildren } from "../_utils.ts"
 import './table.css.ts'
 
 const _MINIMUM_COLUMN_WIDTH = 40
@@ -1082,30 +1081,10 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		const labels = this.#getLabels()
 		const resizable = this.#isResizable()
 		let tempOrder = this.columnOrder
-		let draggedId: string | null = null
 		let dialog!: BrDialog
 
-		const listComp = new BrElement('ul', { className: BrTable.Classes.ReorderList })
-		const listEl = listComp.element()
-		let itemComps: BrComponent<any>[] = []
-
-		const moveItem = (index: number, delta: number) => {
-			const target = index + delta
-			if (target < 0 || target >= tempOrder.length) {
-				return
-			}
-
-			const next = [...tempOrder]
-			const [moved] = next.splice(index, 1)
-			next.splice(target, 0, moved!)
-			tempOrder = next
-			renderList()
-		}
-
-		const renderList = () => {
-			itemComps.forEach((c) => c.remove())
-			itemComps = []
-
+		const buildItems = (): BrListItem[] => {
+			const items: BrListItem[] = []
 			for (let i = 0; i < tempOrder.length; i++) {
 				const colId = tempOrder[i]!
 				const entry = this.#columnState.get(colId)
@@ -1158,60 +1137,57 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 					)
 				)
 
-				const li = new BrElement(
-					'li',
-					{
-						attributes: {
-							draggable: 'true',
-							'data-id': colId,
+				items.push(
+					new BrListItem(
+						{
+							attributes: { 'data-id': colId },
+							trailing  : actions,
 						},
-						events: {
-							dragstart: (ev) => {
-								draggedId = colId
-								;(ev.currentTarget as HTMLElement)?.setAttribute('br:dragging', 'true')
-							},
-							dragend: (ev) => {
-								draggedId = null
-								;(ev.currentTarget as HTMLElement)?.removeAttribute('br:dragging')
-							},
-							dragover: (ev) => {
-								ev.preventDefault()
-								if (!draggedId || draggedId === colId) {
-									return
-								}
-
-								const fromIdx = tempOrder.indexOf(draggedId)
-								const toIdx = tempOrder.indexOf(colId)
-								if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) {
-									return
-								}
-
-								const next = [...tempOrder]
-								const [moved] = next.splice(fromIdx, 1)
-								next.splice(toIdx, 0, moved!)
-								tempOrder = next
-								renderList()
-							},
-						},
-					},
-					[
-						new BrElement('span', { attributes: { 'br:drag-handle': '' } }, [
-							new BrIcon(DragIndicator),
-						]),
-						new BrElement('span', { attributes: { 'br:column-name': '' } }, [
-							entry.column.label,
-						]),
-						new BrElement('span', { attributes: { 'br:actions': '' } }, actions),
-					]
+						[entry.column.label]
+					)
 				)
-
-				itemComps.push(li)
 			}
 
-			renderChildren(listEl, itemComps)
+			return items
 		}
 
-		renderList()
+		const itemsState = new State<BrListItem[]>(buildItems())
+
+		const moveItem = (index: number, delta: number) => {
+			const target = index + delta
+			if (target < 0 || target >= tempOrder.length) {
+				return
+			}
+
+			const next = [...tempOrder]
+			const [moved] = next.splice(index, 1)
+			next.splice(target, 0, moved!)
+			tempOrder = next
+			itemsState.set(buildItems())
+		}
+
+		const listComp = new BrList(
+			{
+				className     : BrTable.Classes.ReorderList,
+				variant       : BrList.Variant.Outlined,
+				size          : BrList.Size.Small,
+				dividers      : true,
+				reorderable   : true,
+				reorderTrigger: BrList.ReorderTrigger.Item,
+				onReorder     : ({ from, to }) => {
+					const next = [...tempOrder]
+					const [moved] = next.splice(from, 1)
+					if (moved === undefined) {
+						return
+					}
+
+					next.splice(to, 0, moved)
+					tempOrder = next
+					itemsState.set(buildItems())
+				},
+			},
+			itemsState
+		)
 
 		dialog = new BrDialog(
 			{
@@ -1260,10 +1236,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			]
 		)
 
-		void BrDialog.open(dialog).finally(() => {
-			itemComps.forEach((c) => c.remove())
-			itemComps = []
-		})
+		void BrDialog.open(dialog)
 	}
 
 	#onCreate(ref: HTMLDivElement): void {

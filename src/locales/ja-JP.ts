@@ -18,6 +18,13 @@ export const jaJP: BrLocale = {
 		nav            : 'パンくずリスト',
 		expandCollapsed: '非表示の項目を表示',
 	},
+	list: {
+		dragHandle: '項目を並べ替え',
+		grabbed   : '項目をつかみました（{total} 件中 {position} 番目）。矢印キーで移動、Enter または Space で確定、Escape でキャンセルします。',
+		moved     : '項目を {total} 件中 {position} 番目に移動しました。',
+		dropped   : '項目を {total} 件中 {position} 番目に配置しました。',
+		cancelled : '並べ替えをキャンセルしました。',
+	},
 	comboBox: {
 		searchPlaceholder: '検索...',
 		emptyText        : '結果が見つかりません',

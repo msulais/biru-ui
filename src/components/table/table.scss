@@ -310,50 +310,7 @@
 }
 
 .br\:table-reorder-list {
-	display: flex;
-	flex-direction: column;
-	gap: 0.25rem;
-	list-style: none;
 	margin: 0.5rem 0 0;
-	padding: 0;
-
-	& > li {
-		align-items: center;
-		background-color: rgb(var(--br-config-color-background));
-		border: 1px solid rgba(var(--br-config-color-border-surface));
-		border-radius: var(--br-table-border-radius, 0.25rem);
-		cursor: grab;
-		display: flex;
-		gap: 0.5rem;
-		padding: 0.25rem 0.5rem;
-		user-select: none;
-
-		&[br\:dragging="true"] {
-			opacity: 0.5;
-		}
-
-		& > [br\:drag-handle] {
-			align-items: center;
-			color: rgba(var(--br-config-color-on-surface), 0.6);
-			display: inline-flex;
-			flex-shrink: 0;
-		}
-
-		& > [br\:column-name] {
-			flex: 1;
-			font-size: var(--br-config-font-size-xs);
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
-
-		& > [br\:actions] {
-			align-items: center;
-			display: inline-flex;
-			flex-shrink: 0;
-			gap: 0.25rem;
-		}
-	}
 }
 
 .br\:table-width-form {

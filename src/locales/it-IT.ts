@@ -18,6 +18,13 @@ export const itIT: BrLocale = {
 		nav            : 'Percorso di navigazione',
 		expandCollapsed: 'Mostra elementi nascosti del percorso',
 	},
+	list: {
+		dragHandle: 'Riordina elemento',
+		grabbed   : 'Elemento afferrato, posizione {position} di {total}. Usa le frecce per spostare, Invio o Spazio per rilasciare, Esc per annullare.',
+		moved     : 'Elemento spostato alla posizione {position} di {total}.',
+		dropped   : 'Elemento rilasciato alla posizione {position} di {total}.',
+		cancelled : 'Riordino annullato.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Cerca...',
 		emptyText        : 'Nessun risultato trovato',

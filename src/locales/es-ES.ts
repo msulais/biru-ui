@@ -18,6 +18,13 @@ export const esES: BrLocale = {
 		nav            : 'Ruta de navegación',
 		expandCollapsed: 'Mostrar elementos ocultos de la ruta',
 	},
+	list: {
+		dragHandle: 'Reordenar elemento',
+		grabbed   : 'Elemento tomado, posición {position} de {total}. Usa las flechas para mover, Enter o Espacio para soltar, Escape para cancelar.',
+		moved     : 'Elemento movido a la posición {position} de {total}.',
+		dropped   : 'Elemento soltado en la posición {position} de {total}.',
+		cancelled : 'Reordenación cancelada.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Buscar...',
 		emptyText        : 'No se encontraron resultados',

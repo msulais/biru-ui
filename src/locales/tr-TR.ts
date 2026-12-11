@@ -18,6 +18,13 @@ export const trTR: BrLocale = {
 		nav            : 'Gezinme yolu',
 		expandCollapsed: 'Gizli gezinme öğelerini göster',
 	},
+	list: {
+		dragHandle: 'Öğeyi yeniden sırala',
+		grabbed   : 'Öğe tutuldu, {total} içinden {position}. konum. Taşımak için ok tuşlarını, bırakmak için Enter veya Boşluk, iptal etmek için Escape tuşunu kullanın.',
+		moved     : 'Öğe {total} içinden {position}. konuma taşındı.',
+		dropped   : 'Öğe {total} içinden {position}. konuma bırakıldı.',
+		cancelled : 'Yeniden sıralama iptal edildi.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Ara...',
 		emptyText        : 'Sonuç bulunamadı',

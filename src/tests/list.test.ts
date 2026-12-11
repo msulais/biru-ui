@@ -25,6 +25,11 @@ describe("BrList", () => {
 		expect(BrList.Attributes.Size).toBe("br:size")
 		expect(BrList.Attributes.Dividers).toBe("br:dividers")
 		expect(BrList.Attributes.Interactive).toBe("br:interactive")
+		expect(BrList.Attributes.Reorderable).toBe("br:reorderable")
+		expect(BrList.Attributes.DragHandle).toBe("br:drag-handle")
+		expect(BrList.Attributes.Dragging).toBe("br:dragging")
+		expect(BrList.Attributes.Grabbed).toBe("br:grabbed")
+		expect(BrList.Attributes.LiveRegion).toBe("br:live-region")
 		expect(BrList.Variant.Transparent).toBe("transparent")
 		expect(BrList.Variant.Outlined).toBe("outlined")
 		expect(BrList.Variant.Elevated).toBe("elevated")
@@ -173,5 +178,278 @@ describe("BrList", () => {
 		expect(el.getAttribute("br:interactive")).toBe("")
 
 		provider.remove()
+	})
+
+	it("renders drag handles and live region when reorderable is enabled", () => {
+		const reorderable = new State(true)
+		const list = new BrList({ reorderable }, [
+			new BrListItem({}, ["Alpha"]),
+			new BrListItem({ reorderable: false }, ["Pinned"]),
+			new BrListDivider(),
+			new BrListItem({}, ["Beta"]),
+		])
+		const el = list.element() as unknown as MockElement
+		const alpha = el.children[0] as MockElement
+		const pinned = el.children[1] as MockElement
+		const beta = el.children[3] as MockElement
+		const liveRegion = el.children[4] as MockElement
+
+		expect(el.getAttribute("br:reorderable")).toBe("")
+		expect((alpha.children[0] as MockElement).getAttribute("br:drag-handle")).toBe("")
+		expect((alpha.children[0] as MockElement).getAttribute("type")).toBe("button")
+		expect((alpha.children[0] as MockElement).getAttribute("aria-label")).toBe("Reorder item")
+		expect((alpha.children[0] as MockElement).getAttribute("aria-pressed")).toBe("false")
+		expect(pinned.getAttribute("br:reorderable")).toBe("false")
+		expect((pinned.children[0] as MockElement).getAttribute("br:drag-handle")).toBeNull()
+		expect((beta.children[0] as MockElement).getAttribute("br:drag-handle")).toBe("")
+		expect(liveRegion.getAttribute("br:live-region")).toBe("")
+		expect(liveRegion.getAttribute("aria-live")).toBe("assertive")
+
+		reorderable.set(false)
+		expect(el.getAttribute("br:reorderable")).toBeNull()
+		expect((alpha.children[0] as MockElement).getAttribute("br:drag-handle")).toBeNull()
+		expect(el.children.length).toBe(4)
+
+		list.remove()
+	})
+
+	it("reorders items via pointer drag and cancels on pointercancel", () => {
+		const onReorder = vi.fn()
+		const list = new BrList({ reorderable: true, onReorder }, [
+			new BrListItem({}, ["First"]),
+			new BrListDivider(),
+			new BrListItem({}, ["Second"]),
+			new BrListItem({}, ["Third"]),
+		])
+		const el = list.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+
+		const first = el.children[0] as MockElement
+		const second = el.children[2] as MockElement
+		const third = el.children[3] as MockElement
+		first.rect = { left: 0, right: 200, top: 0, bottom: 40 }
+		second.rect = { left: 0, right: 200, top: 40, bottom: 80 }
+		third.rect = { left: 0, right: 200, top: 80, bottom: 120 }
+
+		const handle = first.children[0] as MockElement
+
+		const win = window as unknown as {
+			dispatchEvent: (ev: Record<string, unknown> & { type: string }) => boolean
+		}
+
+		// Small movement below threshold should not activate drag or fire onReorder
+		handle.dispatchEvent({
+			type: "pointerdown",
+			bubbles: true,
+			pointerId: 1,
+			pointerType: "mouse",
+			button: 0,
+			clientY: 20,
+		})
+		win.dispatchEvent({ type: "pointermove", pointerId: 1, clientY: 22 })
+		expect(el.getAttribute("br:dragging")).toBeNull()
+		win.dispatchEvent({ type: "pointerup", pointerId: 1, clientY: 22 })
+		expect(onReorder).not.toHaveBeenCalled()
+
+		// Drag First past Third (index 0 -> 2, ignoring divider)
+		handle.dispatchEvent({
+			type: "pointerdown",
+			bubbles: true,
+			pointerId: 2,
+			pointerType: "mouse",
+			button: 0,
+			clientY: 20,
+		})
+		win.dispatchEvent({ type: "pointermove", pointerId: 2, clientY: 110 })
+		expect(el.getAttribute("br:dragging")).toBe("")
+		expect(first.getAttribute("br:dragging")).toBe("")
+		win.dispatchEvent({ type: "pointerup", pointerId: 2, clientY: 110 })
+
+		expect(el.getAttribute("br:dragging")).toBeNull()
+		expect(first.getAttribute("br:dragging")).toBeNull()
+		expect(onReorder).toHaveBeenCalledTimes(1)
+		expect(onReorder).toHaveBeenCalledWith({ from: 0, to: 2, item: first })
+
+		// Drag Third back up and cancel via pointercancel
+		second.rect = { left: 0, right: 200, top: 0, bottom: 40 }
+		third.rect = { left: 0, right: 200, top: 40, bottom: 80 }
+		first.rect = { left: 0, right: 200, top: 80, bottom: 120 }
+
+		handle.dispatchEvent({
+			type: "pointerdown",
+			bubbles: true,
+			pointerId: 3,
+			pointerType: "mouse",
+			button: 0,
+			clientY: 100,
+		})
+		win.dispatchEvent({ type: "pointermove", pointerId: 3, clientY: 10 })
+		win.dispatchEvent({ type: "pointercancel", pointerId: 3, clientY: 10 })
+
+		expect(onReorder).toHaveBeenCalledTimes(1)
+		const orderedItems = el.children.filter(
+			(n): n is MockElement => n instanceof MockElement && n.classList.contains("br:list-item")
+		)
+		expect(orderedItems).toEqual([second, third, first])
+
+		list.remove()
+	})
+
+	it("supports keyboard grab, arrow movement, drop, and Escape cancel with live announcements", () => {
+		const onReorder = vi.fn()
+		const list = new BrList({
+			reorderable: true,
+			onReorder,
+			labels: { dragHandle: "Move row" },
+		}, [
+			new BrListItem({}, ["One"]),
+			new BrListItem({}, ["Two"]),
+			new BrListItem({}, ["Three"]),
+		])
+		const el = list.element() as unknown as MockElement
+		const one = el.children[0] as MockElement
+		const two = el.children[1] as MockElement
+		const three = el.children[2] as MockElement
+		const liveRegion = el.children[3] as MockElement
+		const handle = one.children[0] as MockElement
+
+		expect(handle.getAttribute("aria-label")).toBe("Move row")
+
+		// Grab with Space
+		handle.dispatchEvent({ type: "keydown", key: " ", bubbles: true })
+		expect(one.getAttribute("br:grabbed")).toBe("")
+		expect(handle.getAttribute("aria-pressed")).toBe("true")
+		expect(liveRegion.textContent).toContain("1")
+		expect(liveRegion.textContent).toContain("3")
+
+		// Move down twice with ArrowDown
+		handle.dispatchEvent({ type: "keydown", key: "ArrowDown", bubbles: true })
+		handle.dispatchEvent({ type: "keydown", key: "ArrowDown", bubbles: true })
+		expect(handle.focusCalls).toBe(2)
+		expect(liveRegion.textContent).toContain("3")
+
+		// Drop with Enter
+		handle.dispatchEvent({ type: "keydown", key: "Enter", bubbles: true })
+		expect(one.getAttribute("br:grabbed")).toBeNull()
+		expect(handle.getAttribute("aria-pressed")).toBe("false")
+		expect(onReorder).toHaveBeenCalledTimes(1)
+		expect(onReorder).toHaveBeenCalledWith({ from: 0, to: 2, item: one })
+
+		// Grab again, move to top with Home, then cancel with Escape
+		handle.dispatchEvent({ type: "keydown", key: "Enter", bubbles: true })
+		handle.dispatchEvent({ type: "keydown", key: "Home", bubbles: true })
+		handle.dispatchEvent({ type: "keydown", key: "Escape", bubbles: true })
+
+		expect(one.getAttribute("br:grabbed")).toBeNull()
+		expect(onReorder).toHaveBeenCalledTimes(1)
+		expect(liveRegion.textContent).toBe("Reorder cancelled.")
+
+		const orderedItems = el.children.filter(
+			(n): n is MockElement => n instanceof MockElement && n.classList.contains("br:list-item")
+		)
+		expect(orderedItems).toEqual([two, three, one])
+
+		list.remove()
+	})
+
+	it("does not trigger interactive item click when clicking the drag handle", () => {
+		const onItemClick = vi.fn()
+		const list = new BrList({ interactive: true, reorderable: true }, [
+			new BrListItem({ events: { click: onItemClick } }, ["Row"]),
+		])
+		const el = list.element() as unknown as MockElement
+		const item = el.children[0] as MockElement
+		const handle = item.children[0] as MockElement
+
+		handle.click()
+		expect(onItemClick).not.toHaveBeenCalled()
+
+		item.click()
+		expect(onItemClick).toHaveBeenCalledTimes(1)
+
+		list.remove()
+	})
+
+	it("supports hiding the drag handle and dragging directly from list items", () => {
+		const onReorder = vi.fn()
+		const reorderHandle = new State(false)
+		const list = new BrList({ reorderable: true, reorderHandle, onReorder }, [
+			new BrListItem({ trailing: new BrIcon(Folder) }, ["First"]),
+			new BrListItem({}, ["Second"]),
+		])
+		const el = list.element() as unknown as MockElement
+		const first = el.children[0] as MockElement
+		const second = el.children[1] as MockElement
+		first.rect = { left: 0, right: 200, top: 0, bottom: 40 }
+		second.rect = { left: 0, right: 200, top: 40, bottom: 80 }
+
+		expect(el.getAttribute("br:reorder-trigger")).toBe("item")
+		expect((first.children[0] as MockElement).getAttribute("br:drag-handle")).toBeNull()
+
+		const win = window as unknown as {
+			dispatchEvent: (ev: Record<string, unknown> & { type: string }) => boolean
+		}
+
+		// Start drag directly from the <li> (not a drag handle)
+		first.dispatchEvent({
+			type: "pointerdown",
+			bubbles: true,
+			pointerId: 10,
+			pointerType: "mouse",
+			button: 0,
+			clientY: 20,
+		})
+		win.dispatchEvent({ type: "pointermove", pointerId: 10, clientY: 70 })
+		win.dispatchEvent({ type: "pointerup", pointerId: 10, clientY: 70 })
+
+		expect(onReorder).toHaveBeenCalledTimes(1)
+		expect(onReorder).toHaveBeenCalledWith({ from: 0, to: 1, item: first })
+
+		// Re-enabling reorderHandle restores the drag handle icon
+		reorderHandle.set(true)
+		expect(el.getAttribute("br:reorder-trigger")).toBe("handle")
+		expect((first.children[0] as MockElement).getAttribute("br:drag-handle")).toBe("")
+
+		list.remove()
+	})
+
+	it("supports reorderTrigger='item' while keeping the drag handle visible", () => {
+		const onReorder = vi.fn()
+		const list = new BrList({
+			reorderable   : true,
+			reorderTrigger: BrList.ReorderTrigger.Item,
+			onReorder,
+		}, [
+			new BrListItem({}, ["First"]),
+			new BrListItem({}, ["Second"]),
+		])
+		const el = list.element() as unknown as MockElement
+		const first = el.children[0] as MockElement
+		const second = el.children[1] as MockElement
+		first.rect = { left: 0, right: 200, top: 0, bottom: 40 }
+		second.rect = { left: 0, right: 200, top: 40, bottom: 80 }
+
+		expect(el.getAttribute("br:reorder-trigger")).toBe("item")
+		expect((first.children[0] as MockElement).getAttribute("br:drag-handle")).toBe("")
+
+		const win = window as unknown as {
+			dispatchEvent: (ev: Record<string, unknown> & { type: string }) => boolean
+		}
+		const content = first.children[1] as MockElement
+		content.dispatchEvent({
+			type: "pointerdown",
+			bubbles: true,
+			pointerId: 11,
+			pointerType: "mouse",
+			button: 0,
+			clientY: 20,
+		})
+		win.dispatchEvent({ type: "pointermove", pointerId: 11, clientY: 70 })
+		win.dispatchEvent({ type: "pointerup", pointerId: 11, clientY: 70 })
+
+		expect(onReorder).toHaveBeenCalledTimes(1)
+		expect(onReorder).toHaveBeenCalledWith({ from: 0, to: 1, item: first })
+
+		list.remove()
 	})
 })

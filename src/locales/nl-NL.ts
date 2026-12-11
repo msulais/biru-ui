@@ -18,6 +18,13 @@ export const nlNL: BrLocale = {
 		nav            : 'Kruimelpad',
 		expandCollapsed: 'Verborgen kruimelpaditems tonen',
 	},
+	list: {
+		dragHandle: 'Item opnieuw rangschikken',
+		grabbed   : 'Item opgepakt, positie {position} van {total}. Gebruik pijltjestoetsen om te verplaatsen, Enter of Spatie om neer te zetten, Escape om te annuleren.',
+		moved     : 'Item verplaatst naar positie {position} van {total}.',
+		dropped   : 'Item neergezet op positie {position} van {total}.',
+		cancelled : 'Opnieuw rangschikken geannuleerd.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Zoeken...',
 		emptyText        : 'Geen resultaten gevonden',

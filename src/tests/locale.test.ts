@@ -55,6 +55,11 @@ describe("Localization", () => {
 		for (const loc of allLocales) {
 			expect(loc.code.length).toBeGreaterThanOrEqual(5)
 			expect(loc.common.cancel.length).toBeGreaterThan(0)
+			expect(loc.list.dragHandle.length).toBeGreaterThan(0)
+			expect(loc.list.cancelled.length).toBeGreaterThan(0)
+			expect(
+				formatLocaleTemplate(loc.list.moved, { position: 2, total: 5 }, 2, 5)
+			).toContain("2")
 			expect(loc.datePicker.today.length).toBeGreaterThan(0)
 			expect(loc.table.empty.length).toBeGreaterThan(0)
 			expect(loc.video.error.length).toBeGreaterThan(0)

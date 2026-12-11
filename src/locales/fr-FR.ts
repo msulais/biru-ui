@@ -18,6 +18,13 @@ export const frFR: BrLocale = {
 		nav            : "Fil d'Ariane",
 		expandCollapsed: "Afficher les éléments masqués du fil d'Ariane",
 	},
+	list: {
+		dragHandle: 'Réorganiser l’élément',
+		grabbed   : 'Élément saisi, position {position} sur {total}. Utilisez les flèches pour déplacer, Entrée ou Espace pour déposer, Échap pour annuler.',
+		moved     : 'Élément déplacé à la position {position} sur {total}.',
+		dropped   : 'Élément déposé à la position {position} sur {total}.',
+		cancelled : 'Réorganisation annulée.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Rechercher...',
 		emptyText        : 'Aucun résultat trouvé',

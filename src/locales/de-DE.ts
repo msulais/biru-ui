@@ -18,6 +18,13 @@ export const deDE: BrLocale = {
 		nav            : 'Brotkrümelnavigation',
 		expandCollapsed: 'Ausgeblendete Navigationselemente anzeigen',
 	},
+	list: {
+		dragHandle: 'Element neu anordnen',
+		grabbed   : 'Element gegriffen, Position {position} von {total}. Pfeiltasten zum Verschieben, Eingabe oder Leertaste zum Ablegen, Escape zum Abbrechen.',
+		moved     : 'Element an Position {position} von {total} verschoben.',
+		dropped   : 'Element an Position {position} von {total} abgelegt.',
+		cancelled : 'Neuanordnung abgebrochen.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Suchen...',
 		emptyText        : 'Keine Ergebnisse gefunden',

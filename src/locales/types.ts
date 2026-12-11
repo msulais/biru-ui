@@ -24,6 +24,13 @@ export type BrLocale = {
 		nav            : string
 		expandCollapsed: string
 	}
+	list: {
+		dragHandle: string
+		grabbed   : BrLocaleTemplate<[position: number, total: number]>
+		moved     : BrLocaleTemplate<[position: number, total: number]>
+		dropped   : BrLocaleTemplate<[position: number, total: number]>
+		cancelled : string
+	}
 	comboBox: {
 		searchPlaceholder: string
 		emptyText        : string
@@ -170,6 +177,7 @@ export function mergeLocale(base: BrLocale, override?: BrLocaleInput): BrLocale 
 	}
 
 	const ob = override.breadcrumb
+	const ol = override.list
 	const ocb = override.comboBox
 	const odp = override.datePicker
 	const otp = override.timePicker
@@ -185,6 +193,13 @@ export function mergeLocale(base: BrLocale, override?: BrLocaleInput): BrLocale 
 		breadcrumb: {
 			nav            : ob?.nav ?? base.breadcrumb.nav,
 			expandCollapsed: ob?.expandCollapsed ?? base.breadcrumb.expandCollapsed,
+		},
+		list: {
+			dragHandle: ol?.dragHandle ?? base.list.dragHandle,
+			grabbed   : ol?.grabbed ?? base.list.grabbed,
+			moved     : ol?.moved ?? base.list.moved,
+			dropped   : ol?.dropped ?? base.list.dropped,
+			cancelled : ol?.cancelled ?? base.list.cancelled,
 		},
 		comboBox: {
 			searchPlaceholder: ocb?.searchPlaceholder ?? base.comboBox.searchPlaceholder,

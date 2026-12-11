@@ -18,6 +18,13 @@ export const zhTW: BrLocale = {
 		nav            : '麵包屑導覽',
 		expandCollapsed: '顯示隱藏的麵包屑項目',
 	},
+	list: {
+		dragHandle: '重新排序項目',
+		grabbed   : '已抓取項目，第 {position} 項，共 {total} 項。使用方向鍵移動，按 Enter 或空白鍵放置，按 Escape 鍵取消。',
+		moved     : '項目已移動到第 {position} 項，共 {total} 項。',
+		dropped   : '項目已放置在第 {position} 項，共 {total} 項。',
+		cancelled : '已取消重新排序。',
+	},
 	comboBox: {
 		searchPlaceholder: '搜尋...',
 		emptyText        : '找不到結果',

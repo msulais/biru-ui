@@ -18,6 +18,13 @@ export const zhCN: BrLocale = {
 		nav            : '面包屑导航',
 		expandCollapsed: '显示隐藏的面包屑项',
 	},
+	list: {
+		dragHandle: '重新排序项目',
+		grabbed   : '已抓取项目，第 {position} 项，共 {total} 项。使用方向键移动，按 Enter 或空格键放置，按 Escape 键取消。',
+		moved     : '项目已移动到第 {position} 项，共 {total} 项。',
+		dropped   : '项目已放置在第 {position} 项，共 {total} 项。',
+		cancelled : '已取消重新排序。',
+	},
 	comboBox: {
 		searchPlaceholder: '搜索...',
 		emptyText        : '未找到结果',

@@ -32,6 +32,13 @@ export const ruRU: BrLocale = {
 		nav            : 'Навигационная цепочка',
 		expandCollapsed: 'Показать скрытые элементы навигации',
 	},
+	list: {
+		dragHandle: 'Изменить порядок элемента',
+		grabbed   : 'Элемент захвачен, позиция {position} из {total}. Используйте стрелки для перемещения, Enter или Пробел для фиксации, Escape для отмены.',
+		moved     : 'Элемент перемещён на позицию {position} из {total}.',
+		dropped   : 'Элемент размещён на позиции {position} из {total}.',
+		cancelled : 'Изменение порядка отменено.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Поиск...',
 		emptyText        : 'Ничего не найдено',

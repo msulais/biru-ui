@@ -18,6 +18,13 @@ export const hiIN: BrLocale = {
 		nav            : 'ब्रेडक्रंब नेविगेशन',
 		expandCollapsed: 'छिपे हुए नेविगेशन आइटम दिखाएं',
 	},
+	list: {
+		dragHandle: 'आइटम का क्रम बदलें',
+		grabbed   : 'आइटम पकड़ा गया, स्थिति {position} / {total}। ले जाने के लिए तीर कुंजियाँ, छोड़ने के लिए Enter या Space, रद्द करने के लिए Escape दबाएँ।',
+		moved     : 'आइटम स्थिति {position} / {total} पर ले जाया गया।',
+		dropped   : 'आइटम स्थिति {position} / {total} पर छोड़ा गया।',
+		cancelled : 'क्रम बदलना रद्द किया गया।',
+	},
 	comboBox: {
 		searchPlaceholder: 'खोजें...',
 		emptyText        : 'कोई परिणाम नहीं मिला',

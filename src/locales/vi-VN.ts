@@ -18,6 +18,13 @@ export const viVN: BrLocale = {
 		nav            : 'Đường dẫn điều hướng',
 		expandCollapsed: 'Hiển thị các mục điều hướng bị ẩn',
 	},
+	list: {
+		dragHandle: 'Sắp xếp lại mục',
+		grabbed   : 'Đã chọn mục, vị trí {position} trên {total}. Dùng phím mũi tên để di chuyển, Enter hoặc Phím cách để thả, Escape để hủy.',
+		moved     : 'Đã di chuyển mục đến vị trí {position} trên {total}.',
+		dropped   : 'Đã thả mục tại vị trí {position} trên {total}.',
+		cancelled : 'Đã hủy sắp xếp lại.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Tìm kiếm...',
 		emptyText        : 'Không tìm thấy kết quả',

@@ -18,6 +18,13 @@ export const ptBR: BrLocale = {
 		nav            : 'Navegação estrutural',
 		expandCollapsed: 'Mostrar itens ocultos da navegação',
 	},
+	list: {
+		dragHandle: 'Reordenar item',
+		grabbed   : 'Item selecionado, posição {position} de {total}. Use as setas para mover, Enter ou Espaço para soltar, Escape para cancelar.',
+		moved     : 'Item movido para a posição {position} de {total}.',
+		dropped   : 'Item solto na posição {position} de {total}.',
+		cancelled : 'Reordenação cancelada.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Pesquisar...',
 		emptyText        : 'Nenhum resultado encontrado',

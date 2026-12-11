@@ -18,6 +18,13 @@ export const idID: BrLocale = {
 		nav            : 'Navigasi halaman',
 		expandCollapsed: 'Tampilkan item navigasi tersembunyi',
 	},
+	list: {
+		dragHandle: 'Urutkan ulang item',
+		grabbed   : 'Item diambil, posisi {position} dari {total}. Gunakan tombol panah untuk memindahkan, Enter atau Spasi untuk meletakkan, Escape untuk membatalkan.',
+		moved     : 'Item dipindahkan ke posisi {position} dari {total}.',
+		dropped   : 'Item diletakkan di posisi {position} dari {total}.',
+		cancelled : 'Pengurutan ulang dibatalkan.',
+	},
 	comboBox: {
 		searchPlaceholder: 'Cari...',
 		emptyText        : 'Tidak ada hasil ditemukan',

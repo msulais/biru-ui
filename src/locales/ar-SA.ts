@@ -18,6 +18,13 @@ export const arSA: BrLocale = {
 		nav            : 'مسار التنقل',
 		expandCollapsed: 'إظهار عناصر التنقل المخفية',
 	},
+	list: {
+		dragHandle: 'إعادة ترتيب العنصر',
+		grabbed   : 'تم إمساك العنصر في الموضع {position} من {total}. استخدم مفاتيح الأسهم للتحريك، وEnter أو مسافة للإفلات، وEscape للإلغاء.',
+		moved     : 'تم نقل العنصر إلى الموضع {position} من {total}.',
+		dropped   : 'تم إفلات العنصر في الموضع {position} من {total}.',
+		cancelled : 'تم إلغاء إعادة الترتيب.',
+	},
 	comboBox: {
 		searchPlaceholder: 'بحث...',
 		emptyText        : 'لم يتم العثور على نتائج',
