@@ -1,5 +1,6 @@
 import type { Router } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
+import { breadcrumbPage } from './breadcrumb'
 import { buttonPage } from './button'
 import { cardPage } from './card'
 import { checkboxPage } from './checkbox'
@@ -33,6 +34,7 @@ import { listPage } from './list'
 import { menuPage } from './menu'
 import { multiLineInputPage } from './multi-line-input'
 import { createOverviewPage } from './overview'
+import { paginationPage } from './pagination'
 import { popoverPage } from './popover'
 import { radioButtonPage } from './radio-button'
 import { routerPage } from './router'
@@ -80,8 +82,10 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		configPage,
 		themingPage,
 		cardPage,
+		breadcrumbPage,
 		expanderPage,
 		listPage,
+		paginationPage,
 		toolbarPage,
 		scrollAreaPage,
 		tablePage,

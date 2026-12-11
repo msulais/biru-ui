@@ -108,6 +108,19 @@ export type {
 } from './components/for.ts'
 
 // Layout, typography & icons
+export { BrBreadcrumb, BrBreadcrumbItem } from './components/breadcrumb.ts'
+export type {
+	BrBreadcrumbDefaultOptions,
+	BrBreadcrumbItemDefaultOptions,
+	BrBreadcrumbItemOptions,
+	BrBreadcrumbItemParts,
+	BrBreadcrumbLabels,
+	BrBreadcrumbOptions,
+	BrBreadcrumbParts,
+	BrBreadcrumbSeparator,
+	BrBreadcrumbSlot,
+} from './components/breadcrumb.ts'
+
 export { BrCard } from './components/card.ts'
 export type {
 	BrCardDefaultOptions,
@@ -161,6 +174,16 @@ export type {
 	BrToolBarParts,
 	BrToolBarSlot,
 } from './components/toolbar.ts'
+
+export { BrPagination } from './components/pagination.ts'
+export type {
+	BrPaginationDefaultOptions,
+	BrPaginationLabels,
+	BrPaginationOptions,
+	BrPaginationParts,
+	BrPaginationSize,
+	BrPaginationVariant,
+} from './components/pagination.ts'
 
 export { BrScrollArea } from './components/scroll-area.ts'
 export type {

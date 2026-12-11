@@ -27,6 +27,8 @@ import type {
 import type { MockElement, MockTextNode } from "./_mock-dom"
 import "./_mock-dom"
 import {
+	BrBreadcrumb,
+	BrBreadcrumbItem,
 	BrButton,
 	BrCard,
 	BrCheckBox,
@@ -67,6 +69,7 @@ import {
 	BrMenuItemHeader,
 	BrMenuItemRadio,
 	BrMultiLineInput,
+	BrPagination,
 	BrPopover,
 	BrRadioButton,
 	BrScrollArea,
@@ -148,6 +151,8 @@ describe("src/index barrel entrypoint", () => {
 		expect(BrFor).toBeTypeOf("function")
 
 		const components = [
+			BrBreadcrumb,
+			BrBreadcrumbItem,
 			BrButton,
 			BrCard,
 			BrCheckBox,
@@ -177,6 +182,7 @@ describe("src/index barrel entrypoint", () => {
 			BrMenuItemHeader,
 			BrMenuItemRadio,
 			BrMultiLineInput,
+			BrPagination,
 			BrPopover,
 			BrRadioButton,
 			BrScrollArea,
