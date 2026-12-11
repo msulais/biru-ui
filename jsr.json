@@ -10,6 +10,7 @@
 			"src/index.ts",
 			"src/components/**/*.ts",
 			"src/enums/**/*.ts",
+			"src/locales/**/*.ts",
 			"src/router/**/*.ts",
 			"src/utils/**/*.ts"
 		]
