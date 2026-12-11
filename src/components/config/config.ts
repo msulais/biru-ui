@@ -2,13 +2,26 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren, ReadableState } from "../_utils.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
+import type { BrLocale, BrLocaleInput } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { createMediaQuery } from "../../router/media.ts"
 import { generateAccentPalette, parseColor, type RgbColor } from "../_color.ts"
 import { createDefaultScope } from "../default/default.ts"
+import {
+	mergeDefaultOptions,
+	setComponentDefaultsTransformer,
+} from "../component/component.ts"
 import { BrElement } from "../element/element.ts"
 import { registerConfigHost, unregisterConfigHost } from "../_utils.ts"
+import { enUS } from "../../locales/en-US.ts"
+import { mergeLocale } from "../../locales/types.ts"
+import {
+	extendLocaleDefaults,
+	getLocaleStateFromDefaults,
+	registerConfigLocale,
+	unregisterConfigLocale,
+} from "../../locales/context.ts"
 import './config.css.ts'
 
 /** Active color scheme mode preset for `BrConfig`. */
@@ -25,7 +38,8 @@ export type BrConfigColor = string | RgbColor
 
 /**
  * Configuration options for `BrConfig`, scoping design tokens, base resets,
- * `theme`, `animation`, `density`, `background`, and auto-contrasted `accent` to its `<div>` subtree.
+ * `theme`, `animation`, `density`, `background`, auto-contrasted `accent`, and
+ * reactive `locale` to its `<div>` subtree.
  */
 export type BrConfigOptions = BrElementOptions<'div'> & {
 	theme     ?: OptionalStateData<BrConfigTheme>
@@ -33,12 +47,13 @@ export type BrConfigOptions = BrElementOptions<'div'> & {
 	density   ?: OptionalStateData<BrConfigDensity>
 	background?: OptionalStateData<boolean>
 	accent    ?: BrConfigColor | ReadableState<BrConfigColor | undefined>
+	locale    ?: BrLocaleInput | ReadableState<BrLocaleInput | undefined>
 }
 
 /** Scoped default options inherited by descendant `BrConfig` instances via `BrConfig.Default`. */
 export type BrConfigDefaultOptions = Pick<
 	BrConfigOptions,
-	'style' | 'theme' | 'animation' | 'density' | 'background' | 'accent'
+	'style' | 'theme' | 'animation' | 'density' | 'background' | 'accent' | 'locale'
 >
 
 const _configDefault: BrDefaultScope<BrConfigDefaultOptions> = createDefaultScope(
@@ -88,6 +103,7 @@ export class BrConfig extends BrElement<'div'> {
 	#ref            ?: HTMLDivElement
 	#options         : BrConfigOptions
 	#resolvedOptions = new State<BrConfigOptions | undefined>(undefined)
+	#localeState    ?: State<BrLocale>
 	#subscribers     : (() => void)[] = []
 	#managedAccent   = false
 
@@ -95,8 +111,42 @@ export class BrConfig extends BrElement<'div'> {
 	constructor(options: BrConfigOptions = {}, children?: OptionalComponentChildren) {
 		super('div', options, children, _configDefault.key)
 		this.#options = options
+		setComponentDefaultsTransformer(this, (parent) => {
+			const parentLocale = getLocaleStateFromDefaults(parent)
+			const scopedDefaults = parent.get(_configDefault.key)
+			const mergedOpt = mergeDefaultOptions(
+				scopedDefaults,
+				this.#options as Record<string, unknown>
+			) as BrConfigOptions | undefined
+			const localeOpt = mergedOpt?.locale
+			const localeState = State.computed<BrLocale>(() => {
+				const base = parentLocale ? parentLocale.value : enUS
+				const override = localeOpt instanceof State
+					? (localeOpt.value as BrLocaleInput | undefined)
+					: (localeOpt as BrLocaleInput | undefined)
+				return mergeLocale(base, override)
+			})
+			this.#localeState = localeState
+			return extendLocaleDefaults(parent, localeState)
+		})
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
+	}
+
+	/**
+	 * Effective resolved `BrLocale` for this config scope (auto-tracks inside
+	 * `State.computed()` / `State.effect()`).
+	 */
+	public get currentLocale(): BrLocale {
+		if (this.#localeState) {
+			return this.#localeState.value
+		}
+
+		const localeOpt = this.#options.locale
+		const override = localeOpt instanceof State
+			? (localeOpt.value as BrLocaleInput | undefined)
+			: (localeOpt as BrLocaleInput | undefined)
+		return mergeLocale(enUS, override)
 	}
 
 	/**
@@ -202,6 +252,9 @@ export class BrConfig extends BrElement<'div'> {
 		this.#ref = ref
 		this.#ref.classList.add(BrConfig.Classes.Config)
 		registerConfigHost(ref)
+		if (this.#localeState) {
+			registerConfigLocale(ref, this.#localeState)
+		}
 
 		const attrStates = [
 			opt?.theme,
@@ -268,10 +321,12 @@ export class BrConfig extends BrElement<'div'> {
 	#onRemove(): void {
 		if (this.#ref) {
 			this.#clearManagedAccent(this.#ref)
+			unregisterConfigLocale(this.#ref)
 			unregisterConfigHost(this.#ref)
 		}
 
 		this.#ref = undefined
+		this.#localeState = undefined
 		this.#resolvedOptions.set(undefined)
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0

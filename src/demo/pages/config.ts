@@ -1,15 +1,40 @@
 import type { DemoPage } from '../types'
 import type { StyleRecord } from '../../components/component/component'
 import type { BrConfigAnimation, BrConfigTheme } from '../../components/config/config'
+import type { BrLocale } from '../../locales/index'
 import { Palette, Tune } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
+import {
+	arSA,
+	deDE,
+	enUS,
+	esES,
+	frFR,
+	hiIN,
+	idID,
+	itIT,
+	jaJP,
+	koKR,
+	msMY,
+	nlNL,
+	ptBR,
+	ruRU,
+	thTH,
+	trTR,
+	viVN,
+	zhCN,
+	zhTW,
+} from '../../locales/index'
 import { BrButton } from '../../components/button/button'
 import { BrCard } from '../../components/card/card'
 import { BrColorPicker } from '../../components/color-picker/color-picker'
+import { BrComboBox, BrComboBoxItem } from '../../components/combobox/combobox'
 import { BrConfig } from '../../components/config/config'
+import { BrDatePickerView } from '../../components/date-picker-view/date-picker-view'
 import { BrElement } from '../../components/element/element'
 import { BrHeading } from '../../components/heading/heading'
 import { BrIcon } from '../../components/icon/icon'
+import { BrPagination } from '../../components/pagination/pagination'
 import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
@@ -153,8 +178,20 @@ export const configPage: DemoPage = {
 			defaultValue: 'undefined',
 			description: 'Seed CSS color (`#hex`, `rgb(...)`, `hsl(...)`) or `RgbColor` used to auto-generate WCAG-contrasted `--br-config-color-accent-*` and `--br-config-color-on-accent-*` tokens for both light and dark themes.',
 		},
+		{
+			name: 'locale',
+			type: 'OptionalStateData<BrLocaleInput>',
+			defaultValue: 'enUS',
+			description: 'Full or partial locale pack (e.g. `enUS`, `idID`, or custom overrides) scoped to all descendant components. Reactive `State` updates visible labels and `Intl` formatting live.',
+		},
 	],
 	methods: [
+		{
+			name: 'currentLocale',
+			signature: 'get currentLocale(): BrLocale',
+			returns: 'BrLocale',
+			description: 'Returns the effective resolved `BrLocale` for this config scope (inheriting from enclosing `BrConfig` scopes and falling back to `enUS`). Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
 		{
 			name: 'isCurrentThemeLight',
 			signature: 'get isCurrentThemeLight(): boolean',
@@ -218,6 +255,7 @@ export const configPage: DemoPage = {
 		const scopedTheme = new State<BrConfigTheme>(BrConfig.Theme.Dark)
 		const scopedAnim = new State<BrConfigAnimation>(BrConfig.Animation.System)
 		const scopedBg = new State(true)
+		const scopedLocale = new State<BrLocale>(enUS)
 		const accentSeed = new State<string | undefined>('#10b981')
 		const pickerValue = new State('#10b981')
 
@@ -232,6 +270,7 @@ export const configPage: DemoPage = {
 			animation: scopedAnim,
 			background: scopedBg,
 			accent: accentSeed,
+			locale: scopedLocale,
 			style: scopedStyle,
 		}, [
 			el('div', {
@@ -352,6 +391,61 @@ export const configPage: DemoPage = {
 					]),
 				],
 			}),
+			sectionBlock('Localization (19 Built-in Locales)', [
+				new BrElement('p', {}, [
+					'Pass any built-in locale pack (`enUS`, `idID`, `esES`, `zhCN`, `jaJP`, `koKR`, `frFR`, `deDE`, '
+						+ '`ptBR`, `msMY`, `viVN`, `thTH`, `zhTW`, `arSA`, `hiIN`, `itIT`, `ruRU`, `trTR`, `nlNL`) '
+						+ 'or a partial override to `BrConfig({ locale })`. Wrap it in a `State` to switch languages live.',
+				]),
+				(() => {
+					const localeOptions: { label: string, locale: BrLocale }[] = [
+						{ label: 'English (en-US)', locale: enUS },
+						{ label: 'Bahasa Indonesia (id-ID)', locale: idID },
+						{ label: 'Español (es-ES)', locale: esES },
+						{ label: '中文 简体 (zh-CN)', locale: zhCN },
+						{ label: '中文 繁體 (zh-TW)', locale: zhTW },
+						{ label: '日本語 (ja-JP)', locale: jaJP },
+						{ label: '한국어 (ko-KR)', locale: koKR },
+						{ label: 'Français (fr-FR)', locale: frFR },
+						{ label: 'Deutsch (de-DE)', locale: deDE },
+						{ label: 'Português - Brasil (pt-BR)', locale: ptBR },
+						{ label: 'Bahasa Melayu (ms-MY)', locale: msMY },
+						{ label: 'Tiếng Việt (vi-VN)', locale: viVN },
+						{ label: 'ไทย (th-TH)', locale: thTH },
+						{ label: 'العربية (ar-SA)', locale: arSA },
+						{ label: 'हिन्दी (hi-IN)', locale: hiIN },
+						{ label: 'Italiano (it-IT)', locale: itIT },
+						{ label: 'Русский (ru-RU)', locale: ruRU },
+						{ label: 'Türkçe (tr-TR)', locale: trTR },
+						{ label: 'Nederlands (nl-NL)', locale: nlNL },
+					]
+					const byCode = new Map(localeOptions.map(o => [o.locale.code, o.locale]))
+					return new BrComboBox({
+						value: 'en-US',
+						searchable: true,
+						style: { 'max-width': '18rem' },
+						onChange: (code) => {
+							const next = code ? byCode.get(code) : undefined
+							if (next) {
+								scopedLocale.set(next)
+							}
+						},
+					}, localeOptions.map(o => new BrComboBoxItem({ value: o.locale.code }, [o.label])))
+				})(),
+				new BrConfig({
+					locale: scopedLocale,
+					background: false,
+					style: {
+						display: 'flex',
+						'flex-direction': 'column',
+						gap: '0.75rem',
+						'margin-top': '0.5rem',
+					},
+				}, [
+					new BrDatePickerView({ showTodayButton: true, showClearButton: true }),
+					new BrPagination({ totalItems: 42, pageSize: 10, showSummary: true }),
+				]),
+			]),
 			sectionBlock('Why BrConfig?', [
 				new BrElement('p', {}, [
 					'Every Biru UI variable and base reset is scoped to `.br:config`, so multiple '

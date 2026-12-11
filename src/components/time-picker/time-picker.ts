@@ -3,6 +3,7 @@ import type { BrElementOptions } from "../element/element.ts"
 import type { TimeParts, TimePeriod } from "../_datetime.ts"
 import type { BrPopoverOpenOptions, BrPopoverOptions } from "../popover/popover.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
+import type { BrLocale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { ArrowKeyboardDown, ArrowKeyboardUp, Check, Close } from "../../enums/icons.enum.ts"
 import { BrButton } from "../button/button.ts"
@@ -11,6 +12,7 @@ import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrPopover } from "../popover/popover.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
 import {
 	TimeHourCycle,
 	clampTime,
@@ -156,6 +158,7 @@ export class BrTimePicker extends BrPopover {
 	#columns         : _ColumnHandle[] = []
 	#pickerOptions   : BrTimePickerOptions
 	#resolvedOpt    ?: BrTimePickerOptions
+	#localeState    ?: State<BrLocale>
 	#subscribers     : (() => void)[] = []
 	#committedValue ?: string
 	#draft           : TimeParts = { hours: 0, minutes: 0, seconds: 0 }
@@ -352,6 +355,31 @@ export class BrTimePicker extends BrPopover {
 		this.#ref_columns = columns
 		ref.replaceChildren(columns)
 
+		this.#localeState = resolveLocaleState(ref)
+		this.#subscribers.push(this.#localeState.subscribe(() => {
+			if (this.hourCycle === TimeHourCycle.H12) {
+				this.#rebuildColumns()
+				this.#syncSelection()
+				if (this.isOpen) {
+					this.#scrollSelectedIntoView('instant')
+				}
+			}
+
+			if (this.#ref_cancel_btn) {
+				this.#ref_cancel_btn.element().setAttribute(
+					'aria-label',
+					this.#localeState?.value.timePicker.cancel ?? 'Cancel'
+				)
+			}
+
+			if (this.#ref_confirm_btn) {
+				this.#ref_confirm_btn.element().setAttribute(
+					'aria-label',
+					this.#localeState?.value.timePicker.confirm ?? 'Confirm'
+				)
+			}
+		}))
+
 		this.#rebuildColumns()
 		this.#syncFooter()
 		this.#syncAttributes()
@@ -502,12 +530,14 @@ export class BrTimePicker extends BrPopover {
 		}
 
 		if (this.hourCycle === TimeHourCycle.H12) {
+			const amLabel = this.#localeState?.value.timePicker.am ?? 'AM'
+			const pmLabel = this.#localeState?.value.timePicker.pm ?? 'PM'
 			this.#columns.push(this.#createColumn(
 				'period',
 				'Period',
 				[
-					{ value: 'AM', label: 'AM' },
-					{ value: 'PM', label: 'PM' },
+					{ value: 'AM', label: amLabel },
+					{ value: 'PM', label: pmLabel },
 				]
 			))
 		}
@@ -1169,7 +1199,10 @@ export class BrTimePicker extends BrPopover {
 			footer.setAttribute(BrTimePicker.Attributes.Footer, '')
 
 			const cancelBtn = withoutDefaults(() => new BrButton({
-				onCreate: (b) => b.setAttribute('aria-label', 'Cancel'),
+				onCreate: (b) => b.setAttribute(
+					'aria-label',
+					this.#localeState?.value.timePicker.cancel ?? 'Cancel'
+				),
 				events: {
 					click: () => this.cancel(),
 				},
@@ -1177,7 +1210,10 @@ export class BrTimePicker extends BrPopover {
 
 			const confirmBtn = withoutDefaults(() => new BrButton({
 				variant: [BrButton.Variant.Filled],
-				onCreate: (b) => b.setAttribute('aria-label', 'Confirm'),
+				onCreate: (b) => b.setAttribute(
+					'aria-label',
+					this.#localeState?.value.timePicker.confirm ?? 'Confirm'
+				),
 				events: {
 					click: () => this.confirm(),
 				},

@@ -63,6 +63,37 @@ export type {
 	BrConfigTheme,
 } from './components/config/config.ts'
 
+// Localization
+export {
+	arSA,
+	deDE,
+	enUS,
+	esES,
+	formatLocaleTemplate,
+	frFR,
+	hiIN,
+	idID,
+	itIT,
+	jaJP,
+	koKR,
+	mergeLocale,
+	msMY,
+	nlNL,
+	ptBR,
+	ruRU,
+	thTH,
+	trTR,
+	viVN,
+	zhCN,
+	zhTW,
+} from './locales/index.ts'
+export type {
+	BrLocale,
+	BrLocaleInput,
+	BrLocaleTemplate,
+	DeepPartial,
+} from './locales/index.ts'
+
 export {
 	afterAnimations,
 	clearRange,

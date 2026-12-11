@@ -6,6 +6,7 @@ import type {
 	ComponentChild,
 	OptionalComponentChildren,
 } from "../_utils.ts"
+import type { BrLocale } from "../../locales/types.ts"
 import {
 	ArrowDownward,
 	ArrowUpward,
@@ -33,6 +34,7 @@ import {
 } from "../menu/menu.ts"
 import { BrPopover } from "../popover/popover.ts"
 import { BrRadioButton } from "../radio-button/radio-button.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
 import { renderChildren } from "../_utils.ts"
 import './table.css.ts'
 
@@ -364,6 +366,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	#tbodyEl           ?: HTMLTableSectionElement
 	#options            : BrTableOptions<T>
 	#resolvedOptions   ?: BrTableOptions<T>
+	#localeState       ?: State<BrLocale>
 	#instanceId         : string
 	#columnState        = new Map<string, _ColumnState<T>>()
 	#colElements        = new Map<string, HTMLTableColElement>()
@@ -573,8 +576,13 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 
 	#getLabels(): Required<BrTableLabels> {
 		const opt = this.#resolvedOptions ?? this.#options
+		const localeLabels = this.#localeState?.value.table
 		const custom = _readOption(opt.labels)
-		return custom ? { ..._DEFAULT_LABELS, ...custom } : _DEFAULT_LABELS
+		if (!localeLabels && !custom) {
+			return _DEFAULT_LABELS
+		}
+
+		return { ..._DEFAULT_LABELS, ...localeLabels, ...custom }
 	}
 
 	#isResizable(): boolean {
@@ -1261,6 +1269,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	#onCreate(ref: HTMLDivElement): void {
 		const opt = _tableDefault.resolve(this.#options) ?? this.#options
 		this.#resolvedOptions = opt
+		this.#localeState = resolveLocaleState(ref)
 		this.#ref = ref
 		ref.classList.add(BrTable.Classes.Table)
 
@@ -1305,6 +1314,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			opt.sort,
 			opt.manualSort,
 			opt.labels,
+			this.#localeState,
 		]
 		for (const prop of structStates) {
 			if (prop instanceof State) {

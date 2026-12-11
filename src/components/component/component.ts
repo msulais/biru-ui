@@ -14,10 +14,16 @@ export type DefaultsMap = ReadonlyMap<symbol, Record<string, unknown>>
 
 const _EMPTY_DEFAULTS: DefaultsMap = new Map()
 const _defaultsStack: DefaultsMap[] = []
+const _preservedDefaultKeys = new Set<symbol>()
 const _defaultTransformers = new WeakMap<
 	BrComponent<any>,
 	(parent: DefaultsMap) => DefaultsMap
 >()
+
+/** Marks a `DefaultsMap` key to survive `withoutDefaults()` calls (used for ambient context such as locale). */
+export function preserveDefaultKey(key: symbol): void {
+	_preservedDefaultKeys.add(key)
+}
 
 /** Returns the currently active `DefaultsMap` during component mounting and updates. */
 export function currentDefaultsMap(): DefaultsMap {
@@ -35,9 +41,23 @@ export function withDefaultsMap<R>(map: DefaultsMap, fn: () => R): R {
 	}
 }
 
-/** Runs `fn` with an empty `DefaultsMap` so internal widget chrome ignores outer defaults. */
+/** Runs `fn` with an empty `DefaultsMap` (keeping preserved ambient context keys) so internal widget chrome ignores outer defaults. */
 export function withoutDefaults<R>(fn: () => R): R {
-	return withDefaultsMap(_EMPTY_DEFAULTS, fn)
+	const current = currentDefaultsMap()
+	if (_preservedDefaultKeys.size === 0 || current.size === 0) {
+		return withDefaultsMap(_EMPTY_DEFAULTS, fn)
+	}
+
+	let preserved: Map<symbol, Record<string, unknown>> | undefined
+	for (const key of _preservedDefaultKeys) {
+		const entry = current.get(key)
+		if (entry !== undefined) {
+			preserved ??= new Map()
+			preserved.set(key, entry)
+		}
+	}
+
+	return withDefaultsMap(preserved ?? _EMPTY_DEFAULTS, fn)
 }
 
 /** Registers a `DefaultsMap` transformer applied to children mounted inside `component`. */

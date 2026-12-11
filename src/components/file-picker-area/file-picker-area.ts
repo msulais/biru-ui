@@ -3,6 +3,7 @@ import type { BrComponent } from "../component/component.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
+import type { BrLocale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import {
@@ -18,6 +19,8 @@ import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrList, BrListItem } from "../list/list.ts"
 import { manageChildren, renderChildren } from "../_utils.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
+import { formatLocaleTemplate } from "../../locales/types.ts"
 import './file-picker-area.css.ts'
 
 /** Visual style variant preset for `BrFilePickerArea`. */
@@ -367,6 +370,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 	#ref             ?: HTMLDivElement
 	#options          : BrFilePickerAreaOptions
 	#resolvedOptions ?: BrFilePickerAreaOptions
+	#localeState     ?: State<BrLocale>
 	#children        ?: OptionalComponentChildren
 	#subscribers      : (() => void)[] = []
 	#customRefs       : BrComponent<any>[] = []
@@ -552,12 +556,13 @@ export class BrFilePickerArea extends BrElement<'div'> {
 		iconEl.setAttribute('aria-hidden', 'true')
 		nodes.push(iconEl)
 
+		const locale = this.#localeState?.value.filePickerArea
 		const titleText = labels?.title ?? (
 			this.#directory
-				? 'Drop a folder here or click to browse'
+				? (locale?.titleDirectory ?? 'Drop a folder here or click to browse')
 				: this.#multiple
-					? 'Drop files here or click to browse'
-					: 'Drop a file here or click to browse'
+					? (locale?.titleMultiple ?? 'Drop files here or click to browse')
+					: (locale?.titleSingle ?? 'Drop a file here or click to browse')
 		)
 		if (titleText !== '') {
 			this.#titleComp?.remove()
@@ -616,15 +621,22 @@ export class BrFilePickerArea extends BrElement<'div'> {
 		const labels = opt.labels
 		const entries = _buildDisplayEntries(this.#files)
 
+		const locale = this.#localeState?.value.filePickerArea
 		const items = entries.map((entry) => {
 			const totalSize = entry.files.reduce((sum, f) => sum + (f.size ?? 0), 0)
 			const countText = labels?.fileCount
 				? labels.fileCount(entry.files.length)
-				: `${entry.files.length} ${entry.files.length === 1 ? 'file' : 'files'}`
+				: locale
+					? formatLocaleTemplate(
+						locale.fileCount,
+						{ count: entry.files.length },
+						entry.files.length
+					)
+					: `${entry.files.length} ${entry.files.length === 1 ? 'file' : 'files'}`
 			const subtitle = entry.isFolder
 				? `${countText} · ${_formatBytes(totalSize)}`
 				: _formatBytes(totalSize)
-			const removeLabel = `${labels?.remove ?? 'Remove'} ${entry.name}`
+			const removeLabel = `${labels?.remove ?? locale?.remove ?? 'Remove'} ${entry.name}`
 
 			const removeBtn = new BrButton(
 				{
@@ -709,8 +721,14 @@ export class BrFilePickerArea extends BrElement<'div'> {
 	#onCreate(ref: HTMLDivElement): void {
 		const opt = _filePickerDefault.resolve(this.#options) ?? {}
 		this.#resolvedOptions = opt
+		this.#localeState = resolveLocaleState(ref)
 		this.#ref = ref
 		ref.classList.add(BrFilePickerArea.Classes.Area)
+
+		this.#subscribers.push(this.#localeState.subscribe(() => {
+			this.#renderDropzone()
+			this.#renderFileList()
+		}))
 
 		const inputComp = new BrElement('input', opt.parts?.input)
 		this.#inputComp = inputComp

@@ -176,6 +176,7 @@ const toolbar = new BrButton.Default(
 | **Media** | `BrImage`, `BrVideo` |
 | **Routing** | `Router`, `BrView`, `BrViews`, `createBrowserHistory`, `createHashHistory`, `createMemoryHistory`, `createMediaQuery`, `bindRouterLink` |
 | **Theming & Utilities** | `State`, `BrConfig.Tokens`, `Icons`, `injectStyle`, `generateColorAccent`, `generateAccentPalette`, `colorLuminance`, `colorContrastRatio`, `colorContrastPercentage` |
+| **Localization** | `enUS`, `idID`, `esES`, `zhCN`, `zhTW`, `jaJP`, `koKR`, `frFR`, `deDE`, `ptBR`, `msMY`, `viVN`, `thTH`, `arSA`, `hiIN`, `itIT`, `ruRU`, `trTR`, `nlNL`, `mergeLocale`, `formatLocaleTemplate` |
 
 ## Documentation
 
@@ -183,6 +184,7 @@ const toolbar = new BrButton.Default(
 - [Routing (`Router`, `BrView`, `BrViews`, `createMediaQuery`)](https://github.com/msulais/biru-ui/blob/main/docs/router.md) — History adapters (`browser`, `hash`, `memory`), query matching, additive/exclusive views, and `BrLink` SPA navigation.
 - [Components](https://github.com/msulais/biru-ui/blob/main/docs/components.md) — Lifecycle, scoped defaults, control flow, form controls, overlays, pickers, feedback, and media components.
 - [Theming & CSS Variables](https://github.com/msulais/biru-ui/blob/main/docs/theming.md) — Scoped `.br:config` design tokens (`BrConfig`), TypeScript token constants, `br:theme`, `br:animation`, `br:background`, and runtime style injection.
+- [Localization (`BrConfig.locale`)](https://github.com/msulais/biru-ui/blob/main/docs/localization.md) — 19 tree-shakeable built-in locale packs, reactive language switching, partial overrides, and JSON template support.
 - [Interactive Showcase](https://github.com/msulais/biru-ui/blob/main/docs/demo.md) — Local documentation site (`src/demo/`) with live component playgrounds and API references.
 
 ## Local Development

@@ -2,6 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrComponent } from "../component/component.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
+import type { BrLocale } from "../../locales/types.ts"
 import {
 	ChevronLeft,
 	ChevronRight,
@@ -14,6 +15,8 @@ import { State } from "../../utils/state.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
+import { formatLocaleTemplate } from "../../locales/types.ts"
 import './pagination.css.ts'
 
 /** Visual style variant preset for `BrPagination`. */
@@ -186,6 +189,7 @@ export class BrPagination extends BrElement<'nav'> {
 	#ref               ?: HTMLElement
 	#options            : BrPaginationOptions
 	#resolvedOptions   ?: BrPaginationOptions
+	#localeState       ?: State<BrLocale>
 	#summaryComp       ?: BrElement<'div'>
 	#listComp          ?: BrElement<'ol'>
 	#pageSizeComp      ?: BrElement<'label'>
@@ -465,26 +469,42 @@ export class BrPagination extends BrElement<'nav'> {
 		}
 
 		const labels = opt.labels
+		const locale = this.#localeState?.value.pagination
 		const items = this.totalItems
 		let text: string
 
 		if (items !== undefined) {
 			if (items === 0) {
-				text = labels?.emptySummary ?? '0 items'
+				text = labels?.emptySummary ?? locale?.emptySummary ?? '0 items'
 			}
 			else {
 				const start = this.rangeStart
 				const end = this.rangeEnd
 				text = labels?.summary
 					? labels.summary(start, end, items)
-					: `Showing ${start}–${end} of ${items}`
+					: locale
+						? formatLocaleTemplate(
+							locale.summary,
+							{ start, end, total: items },
+							start,
+							end,
+							items
+						)
+						: `Showing ${start}–${end} of ${items}`
 			}
 		}
 		else {
 			const total = this.totalPages
 			text = labels?.pageSummary
 				? labels.pageSummary(this.page, total)
-				: `Page ${this.page} of ${total}`
+				: locale
+					? formatLocaleTemplate(
+						locale.pageSummary,
+						{ page: this.page, totalPages: total },
+						this.page,
+						total
+					)
+					: `Page ${this.page} of ${total}`
 		}
 
 		const comp = this.#summaryComp ?? new BrElement('div', opt.parts?.summary)
@@ -519,7 +539,7 @@ export class BrPagination extends BrElement<'nav'> {
 		}
 
 		const selectEl = document.createElement('select')
-		const labelText = opt.labels?.pageSize ?? 'Per page'
+		const labelText = opt.labels?.pageSize ?? this.#localeState?.value.pagination.pageSize ?? 'Per page'
 		selectEl.setAttribute('aria-label', labelText)
 		if (this.disabled) {
 			selectEl.disabled = true
@@ -595,13 +615,14 @@ export class BrPagination extends BrElement<'nav'> {
 		const siblingCount = Math.max(0, Math.floor(_readOption(opt.siblingCount) ?? 1))
 		const boundaryCount = Math.max(0, Math.floor(_readOption(opt.boundaryCount) ?? 1))
 		const labels = opt.labels
+		const locale = this.#localeState?.value.pagination
 
 		const items: HTMLLIElement[] = []
 
 		if (showFirstLast) {
 			items.push(this.#createNavButton(
 				new BrIcon(FirstPage),
-				labels?.first ?? 'Go to first page',
+				labels?.first ?? locale?.first ?? 'Go to first page',
 				disabled || total <= 1 || current <= 1,
 				false,
 				() => this.first()
@@ -611,7 +632,7 @@ export class BrPagination extends BrElement<'nav'> {
 		if (showPrevNext) {
 			items.push(this.#createNavButton(
 				new BrIcon(ChevronLeft),
-				labels?.previous ?? 'Go to previous page',
+				labels?.previous ?? locale?.previous ?? 'Go to previous page',
 				disabled || total <= 1 || current <= 1,
 				false,
 				() => this.previous()
@@ -624,7 +645,11 @@ export class BrPagination extends BrElement<'nav'> {
 				items.push(this.#createEllipsis())
 			}
 			else {
-				const pageLabel = labels?.page ? labels.page(token) : `Page ${token}`
+				const pageLabel = labels?.page
+					? labels.page(token)
+					: locale
+						? formatLocaleTemplate(locale.page, { page: token }, token)
+						: `Page ${token}`
 				items.push(this.#createNavButton(
 					String(token),
 					pageLabel,
@@ -638,7 +663,7 @@ export class BrPagination extends BrElement<'nav'> {
 		if (showPrevNext) {
 			items.push(this.#createNavButton(
 				new BrIcon(ChevronRight),
-				labels?.next ?? 'Go to next page',
+				labels?.next ?? locale?.next ?? 'Go to next page',
 				disabled || total <= 1 || current >= total,
 				false,
 				() => this.next()
@@ -648,7 +673,7 @@ export class BrPagination extends BrElement<'nav'> {
 		if (showFirstLast) {
 			items.push(this.#createNavButton(
 				new BrIcon(LastPage),
-				labels?.last ?? 'Go to last page',
+				labels?.last ?? locale?.last ?? 'Go to last page',
 				disabled || total <= 1 || current >= total,
 				false,
 				() => this.last()
@@ -674,6 +699,7 @@ export class BrPagination extends BrElement<'nav'> {
 	#onCreate(ref: HTMLElement): void {
 		const opt = _paginationDefault.resolve(this.#options) ?? {}
 		this.#resolvedOptions = opt
+		this.#localeState = resolveLocaleState(ref)
 		this.#ref = ref
 		ref.classList.add(BrPagination.Classes.Pagination)
 
@@ -719,7 +745,10 @@ export class BrPagination extends BrElement<'nav'> {
 			}
 			else {
 				ref.removeAttribute('aria-labelledby')
-				ref.setAttribute('aria-label', explicitLabel ?? opt.labels?.nav ?? 'Pagination')
+				ref.setAttribute(
+					'aria-label',
+					explicitLabel ?? opt.labels?.nav ?? this.#localeState?.value.pagination.nav ?? 'Pagination'
+				)
 			}
 
 			_setAttrOrRemove(ref, 'aria-describedby', _readOption(opt.ariaDescribedBy))
@@ -731,6 +760,11 @@ export class BrPagination extends BrElement<'nav'> {
 				this.#subscribers.push(prop.subscribe(applyAria))
 			}
 		}
+
+		this.#subscribers.push(this.#localeState.subscribe(() => {
+			applyAria()
+			this.#render()
+		}))
 
 		const rerenderProps = [
 			opt.page,

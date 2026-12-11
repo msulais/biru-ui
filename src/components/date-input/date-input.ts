@@ -5,6 +5,7 @@ import type { InputSlot } from "../_input.ts"
 import type { DateParts, DateSegmentKind } from "../_datetime.ts"
 import type { BrPopoverPosition } from "../popover/popover.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
+import type { BrLocale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { CalendarMonth } from "../../enums/icons.enum.ts"
@@ -16,6 +17,7 @@ import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { InputSize, InputVariant, manageSlot } from "../_input.ts"
 import { renderChildren } from "../_utils.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
 import {
 	compareDate,
 	createDate,
@@ -274,6 +276,7 @@ export class BrDateInput extends BrElement<'div'> {
 	#monthLabels         : _MonthLabel[] = []
 	#options            ?: BrDateInputOptions
 	#resolvedOptions    ?: BrDateInputOptions
+	#localeState        ?: State<BrLocale>
 	#ref_leading         : BrComponent<any>[] = []
 	#ref_trailing        : BrComponent<any>[] = []
 	#subscribers         : (() => void)[] = []
@@ -540,6 +543,12 @@ export class BrDateInput extends BrElement<'div'> {
 
 		ref.replaceChildren(segments, hidden)
 
+		this.#localeState = resolveLocaleState(ref)
+		this.#subscribers.push(this.#localeState.subscribe(() => {
+			this.#refreshMonthLabels()
+			this.#syncDisplay()
+		}))
+
 		this.#refreshMonthLabels()
 		this.#rebuildSegments()
 
@@ -638,7 +647,8 @@ export class BrDateInput extends BrElement<'div'> {
 
 	#refreshMonthLabels(): void {
 		const opt = this.#resolvedOptions ?? this.#options
-		this.#monthLabels = getMonthLabels(_readOption(opt?.locale))
+		const locale = _readOption(opt?.locale) ?? this.#localeState?.value.code
+		this.#monthLabels = getMonthLabels(locale)
 	}
 
 	#clearMonthSearch(): void {

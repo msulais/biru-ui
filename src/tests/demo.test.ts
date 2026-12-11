@@ -303,39 +303,49 @@ describe("Biru UI Demo", () => {
 		router.destroy()
 	})
 
-	it("updates root BrConfig br:theme, br:density, and br:animation attributes from sidebar controls", () => {
+	it("updates root BrConfig br:theme, br:density, locale, and br:animation from sidebar controls", () => {
 		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
 
 		const sidebar = findFirst(shell, el => el.getAttribute("data-demo") === "sidebar")!
-		const darkBtn = findFirst(
+		const themeTrigger = findFirst(
 			sidebar,
-			el => el.tagName === "BUTTON" && el.textContent === "Dark"
-		)
-		const lightBtn = findFirst(
-			sidebar,
-			el => el.tagName === "BUTTON" && el.textContent === "Light"
+			el => el.tagName === "BUTTON" && el.getAttribute("aria-label") === "Theme mode"
 		)
 		const densityTrigger = findFirst(
 			sidebar,
-			el => el.tagName === "BUTTON" && el.getAttribute("role") === "combobox"
+			el => el.tagName === "BUTTON" && el.getAttribute("aria-label") === "Density mode"
+		)
+		const languageTrigger = findFirst(
+			sidebar,
+			el => el.tagName === "BUTTON" && el.getAttribute("aria-label") === "Language"
 		)
 
-		expect(darkBtn).toBeDefined()
-		expect(lightBtn).toBeDefined()
+		expect(themeTrigger).toBeDefined()
 		expect(densityTrigger).toBeDefined()
+		expect(languageTrigger).toBeDefined()
 		expect(shell.classList.contains("br:config")).toBe(true)
+		expect(shell.getAttribute("br:theme")).toBe("system")
 		expect(shell.getAttribute("br:density")).toBe("auto")
 
-		darkBtn!.dispatchEvent({ type: "click" })
+		themeTrigger!.dispatchEvent({ type: "click" })
+		const darkOpt = findFirst(
+			shell,
+			el => el.getAttribute("role") === "option" && el.textContent.includes("Dark")
+		)
+		expect(darkOpt).toBeDefined()
+		darkOpt!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:theme")).toBe("dark")
-		expect(darkBtn!.getAttribute("aria-pressed")).toBe("true")
-		expect(lightBtn!.getAttribute("aria-pressed")).toBe("false")
 
-		lightBtn!.dispatchEvent({ type: "click" })
+		themeTrigger!.dispatchEvent({ type: "click" })
+		const lightOpt = findFirst(
+			shell,
+			el => el.getAttribute("role") === "option" && el.textContent.includes("Light")
+		)
+		expect(lightOpt).toBeDefined()
+		lightOpt!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:theme")).toBe("light")
-		expect(lightBtn!.getAttribute("aria-pressed")).toBe("true")
 
 		densityTrigger!.dispatchEvent({ type: "click" })
 		const comfortableOpt = findFirst(
@@ -354,6 +364,15 @@ describe("Biru UI Demo", () => {
 		expect(compactOpt).toBeDefined()
 		compactOpt!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:density")).toBe("compact")
+
+		languageTrigger!.dispatchEvent({ type: "click" })
+		const idOpt = findFirst(
+			shell,
+			el => el.getAttribute("role") === "option" && el.textContent.includes("Bahasa Indonesia")
+		)
+		expect(idOpt).toBeDefined()
+		idOpt!.dispatchEvent({ type: "click" })
+		expect(languageTrigger!.textContent).toContain("Bahasa Indonesia")
 
 		const animSwitch = findFirst(
 			sidebar,

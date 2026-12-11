@@ -2,6 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
+import type { BrLocale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import {
@@ -30,6 +31,7 @@ import { BrCircularProgressIndicator } from "../circular-progress-indicator/circ
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
 import { BrLinearProgressIndicator } from "../linear-progress-indicator/linear-progress-indicator.ts"
 import {
 	BrMenu,
@@ -256,6 +258,8 @@ function _normalizeControlsMode(raw: unknown): 'custom' | 'native' | 'none' {
  */
 export class BrVideo extends BrElement<'div'> {
 	#ref            ?: HTMLDivElement
+	#localeState    ?: State<BrLocale>
+	#errorTextEl    ?: HTMLSpanElement
 	#videoComp      ?: BrElement<'video'>
 	#videoEl        ?: HTMLVideoElement
 	#overlayComp    ?: BrElement<'div'>
@@ -591,6 +595,7 @@ export class BrVideo extends BrElement<'div'> {
 	#onCreate(ref: HTMLDivElement): void {
 		const opt = _videoDefault.resolve(this.#options)
 		this.#resolvedOptions = opt
+		this.#localeState = resolveLocaleState(ref)
 		this.#ref = ref
 		this.#hasPlayed = false
 		this.#hasError = false
@@ -617,6 +622,13 @@ export class BrVideo extends BrElement<'div'> {
 		this.#updateTimeText()
 		this.#updateBufferedBar()
 		this.#rebuildSettingsMenu()
+		this.#subscribers.push(this.#localeState.subscribe(() => {
+			if (this.#errorTextEl) {
+				this.#errorTextEl.textContent = this.#localeState?.value.video.error
+					?? 'Unable to play video.'
+			}
+			this.#rebuildSettingsMenu()
+		}))
 		this.#sourceInitialized = true
 		this.#scheduleAutoHide()
 	}
@@ -683,7 +695,9 @@ export class BrVideo extends BrElement<'div'> {
 		errorBox.setAttribute('br:error', '')
 		errorBox.setAttribute('role', 'alert')
 		const errorText = document.createElement('span')
-		errorText.textContent = 'Unable to play video.'
+		errorText.textContent = this.#localeState?.value.video.error ?? 'Unable to play video.'
+		this.#errorTextEl = errorText
+		const retryText = State.computed(() => this.#localeState?.value.video.retry ?? 'Retry')
 		const retryBtn = new BrButton({
 			variant: [BrButton.Variant.Outlined],
 			events: {
@@ -692,7 +706,7 @@ export class BrVideo extends BrElement<'div'> {
 					this.#retryLoad()
 				},
 			},
-		}, [new BrIcon(RestartAlt), 'Retry'])
+		}, [new BrIcon(RestartAlt), retryText])
 		this.#retryBtn = retryBtn
 		errorBox.append(errorText, retryBtn.element())
 
@@ -806,16 +820,17 @@ export class BrVideo extends BrElement<'div'> {
 			return PlayArrowFilled
 		})
 		const playLabel = State.computed(() => {
+			const v = this.#localeState?.value.video
 			const s = this.#playbackState.value
 			if (s === BrVideo.State.Playing) {
-				return 'Pause'
+				return v?.pause ?? 'Pause'
 			}
 
 			if (s === BrVideo.State.Ended) {
-				return 'Replay'
+				return v?.replay ?? 'Replay'
 			}
 
-			return 'Play'
+			return v?.play ?? 'Play'
 		})
 		const playBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
@@ -830,12 +845,13 @@ export class BrVideo extends BrElement<'div'> {
 		this.#playBtn = playBtn
 
 		// Volume trigger button (opens floating BrPopover)
+		const volumeLabel = State.computed(() => this.#localeState?.value.video.volume ?? 'Volume')
 		const volumeBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
 				'aria-expanded': State.computed(() => String(this.#volumeOpen.value)),
 				'aria-haspopup': 'dialog',
-				'aria-label': 'Volume',
+				'aria-label': volumeLabel,
 				'br:action': 'volume',
 			},
 			events: {
@@ -884,14 +900,17 @@ export class BrVideo extends BrElement<'div'> {
 			playBtn
 		)
 		const volumeTip = this.#wrapControlTooltip(
-			'Volume',
+			volumeLabel,
 			volumeBtn,
 			State.computed(() => this.#controlsHidden.value || this.#volumeOpen.value)
 		)
 		const timeTip = this.#wrapControlTooltip(
-			State.computed(() => (
-				this.#showRemaining.value ? 'Show elapsed time' : 'Show remaining time'
-			)),
+			State.computed(() => {
+				const v = this.#localeState?.value.video
+				return this.#showRemaining.value
+					? (v?.showElapsedTime ?? 'Show elapsed time')
+					: (v?.showRemainingTime ?? 'Show remaining time')
+			}),
 			timeBtnComp
 		)
 
@@ -904,10 +923,13 @@ export class BrVideo extends BrElement<'div'> {
 		const ccIcon = State.computed<string>(() => (
 			this.#activeTrackIndex.value >= 0 ? ClosedCaptionFilled : ClosedCaption
 		))
+		const captionsLabel = State.computed(() => (
+			this.#localeState?.value.video.captions ?? 'Captions'
+		))
 		const ccBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
-				'aria-label': 'Captions',
+				'aria-label': captionsLabel,
 				'aria-pressed': State.computed(() => String(this.#activeTrackIndex.value >= 0)),
 				'br:action': 'captions',
 			},
@@ -920,12 +942,15 @@ export class BrVideo extends BrElement<'div'> {
 		const settingsIcon = State.computed<string>(() => (
 			this.#settingsOpen.value ? SettingsFilled : Settings
 		))
+		const settingsLabel = State.computed(() => (
+			this.#localeState?.value.video.settings ?? 'Settings'
+		))
 		const settingsBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
 				'aria-expanded': State.computed(() => String(this.#settingsOpen.value)),
 				'aria-haspopup': 'menu',
-				'aria-label': 'Settings',
+				'aria-label': settingsLabel,
 				'br:action': 'settings',
 			},
 			events: {
@@ -956,9 +981,12 @@ export class BrVideo extends BrElement<'div'> {
 		const pipIcon = State.computed<string>(() => (
 			this.#pipState.value ? PictureInPictureAltFilled : PictureInPictureAlt
 		))
-		const pipLabel = State.computed(() => (
-			this.#pipState.value ? 'Exit Picture-in-Picture' : 'Picture-in-Picture'
-		))
+		const pipLabel = State.computed(() => {
+			const v = this.#localeState?.value.video
+			return this.#pipState.value
+				? (v?.exitPictureInPicture ?? 'Exit Picture-in-Picture')
+				: (v?.pictureInPicture ?? 'Picture-in-Picture')
+		})
 		const pipBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
@@ -977,9 +1005,12 @@ export class BrVideo extends BrElement<'div'> {
 		const fsIcon = State.computed<string>(() => (
 			this.#fullscreenState.value ? FullscreenExit : Fullscreen
 		))
-		const fsLabel = State.computed(() => (
-			this.#fullscreenState.value ? 'Exit fullscreen' : 'Fullscreen'
-		))
+		const fsLabel = State.computed(() => {
+			const v = this.#localeState?.value.video
+			return this.#fullscreenState.value
+				? (v?.exitFullscreen ?? 'Exit fullscreen')
+				: (v?.fullscreen ?? 'Fullscreen')
+		})
 		const fsBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
@@ -996,13 +1027,17 @@ export class BrVideo extends BrElement<'div'> {
 		this.#fsBtn = fsBtn
 
 		const ccTip = this.#wrapControlTooltip(
-			State.computed(() => (
-				this.#activeTrackIndex.value >= 0 ? 'Turn off captions (C)' : 'Captions (C)'
-			)),
+			State.computed(() => {
+				const v = this.#localeState?.value.video
+				const text = this.#activeTrackIndex.value >= 0
+					? (v?.turnOffCaptions ?? 'Turn off captions')
+					: (v?.captions ?? 'Captions')
+				return `${text} (C)`
+			}),
 			ccBtn
 		)
 		const settingsTip = this.#wrapControlTooltip(
-			'Settings',
+			settingsLabel,
 			settingsBtn,
 			State.computed(() => this.#controlsHidden.value || this.#settingsOpen.value)
 		)
@@ -1064,9 +1099,12 @@ export class BrVideo extends BrElement<'div'> {
 	}
 
 	#buildVolumePopover(): void {
-		const muteLabel = State.computed(() => (
-			this.#mutedState.value ? 'Unmute' : 'Mute'
-		))
+		const muteLabel = State.computed(() => {
+			const v = this.#localeState?.value.video
+			return this.#mutedState.value
+				? (v?.unmute ?? 'Unmute')
+				: (v?.mute ?? 'Mute')
+		})
 		const muteBtn = new BrButton({
 			variant: [BrButton.Variant.Icon],
 			attributes: {
@@ -1144,14 +1182,17 @@ export class BrVideo extends BrElement<'div'> {
 		const nextItems: BrComponent<any>[] = []
 		this.#downloadUrlState.set(this.#resolveDownloadUrl())
 
+		const vLocale = this.#localeState?.value.video
 		withoutDefaults(() => {
 			let hasSubMenus = false
 
 			if (this.#isFeatureEnabled('allowSpeed', true)) {
 				hasSubMenus = true
 				const rates = this.#resolvePlaybackRates()
+				const normalLabel = vLocale?.normal ?? 'Normal'
+				const normalRateLabel = vLocale?.normalRate ?? '1x (Normal)'
 				const speedItems: BrComponent<any>[] = [
-					new BrMenuItemHeader({}, ['Playback speed']),
+					new BrMenuItemHeader({}, [vLocale?.playbackSpeed ?? 'Playback speed']),
 					...rates.map(rate => new BrMenuItemRadio({
 						name: 'br-video-speed',
 						value: String(rate),
@@ -1161,13 +1202,13 @@ export class BrVideo extends BrElement<'div'> {
 								this.#setPlaybackRate(rate)
 							}
 						},
-					}, [rate === 1 ? '1x (Normal)' : `${rate}x`])),
+					}, [rate === 1 ? normalRateLabel : `${rate}x`])),
 				]
 				nextItems.push(new BrSubMenu({
-					label: 'Speed',
+					label: vLocale?.speed ?? 'Speed',
 					leading: new BrIcon(Speed),
 					trailing: State.computed(() => (
-						this.#rateState.value === 1 ? 'Normal' : `${this.#rateState.value}x`
+						this.#rateState.value === 1 ? normalLabel : `${this.#rateState.value}x`
 					)),
 					position: BrPopover.Position.LeftCenterToTop,
 				}, speedItems))
@@ -1176,12 +1217,14 @@ export class BrVideo extends BrElement<'div'> {
 			const tracks = this.#resolveTracks()
 			if (_hasActiveTracks(tracks)) {
 				hasSubMenus = true
+				const offLabel = vLocale?.off ?? 'Off'
+				const captionsLabel = vLocale?.captions ?? 'Captions'
 				const captionLabel = State.computed(() => {
 					const idx = this.#activeTrackIndex.value
-					return idx >= 0 && tracks[idx] ? tracks[idx].label : 'Off'
+					return idx >= 0 && tracks[idx] ? tracks[idx].label : offLabel
 				})
 				const captionItems: BrComponent<any>[] = [
-					new BrMenuItemHeader({}, ['Captions']),
+					new BrMenuItemHeader({}, [captionsLabel]),
 					new BrMenuItemRadio({
 						name: 'br-video-captions',
 						value: 'off',
@@ -1191,7 +1234,7 @@ export class BrVideo extends BrElement<'div'> {
 								this.#selectTrack(-1)
 							}
 						},
-					}, ['Off']),
+					}, [offLabel]),
 					...tracks.map((track, idx) => new BrMenuItemRadio({
 						name: 'br-video-captions',
 						value: String(idx),
@@ -1204,7 +1247,7 @@ export class BrVideo extends BrElement<'div'> {
 					}, [track.label])),
 				]
 				nextItems.push(new BrSubMenu({
-					label: 'Captions',
+					label: captionsLabel,
 					leading: new BrIcon(Subtitles),
 					trailing: captionLabel,
 					position: BrPopover.Position.LeftCenterToTop,
@@ -1218,7 +1261,7 @@ export class BrVideo extends BrElement<'div'> {
 			nextItems.push(new BrMenuItemCheckBox({
 				checked: this.#loopState,
 				onChange: (checked) => this.#setLoop(checked),
-			}, ['Loop']))
+			}, [vLocale?.loop ?? 'Loop']))
 
 			if (this.#isFeatureEnabled('allowDownload', false) && this.#downloadUrlState.value) {
 				nextItems.push(new BrMenuItem({
@@ -1227,7 +1270,7 @@ export class BrVideo extends BrElement<'div'> {
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					leading: new BrIcon(Download),
-				}, ['Download']))
+				}, [vLocale?.download ?? 'Download']))
 			}
 		})
 

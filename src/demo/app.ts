@@ -1,5 +1,6 @@
 import type { HistoryAction, RouterLocation } from '../router'
 import type { DemoPage, DemoTocEntry } from './types'
+import type { BrLocale } from '../locales/index'
 import {
 	ChevronLeft,
 	ChevronRight,
@@ -7,15 +8,35 @@ import {
 	CollapseAll,
 	Contrast,
 	DarkMode,
-	DarkModeFilled,
 	ExpandAll,
+	Language,
 	LightMode,
-	LightModeFilled,
 	Menu,
 	Palette,
 	Search,
 	Tune,
 } from '../enums/icons.enum'
+import {
+	arSA,
+	deDE,
+	enUS,
+	esES,
+	frFR,
+	hiIN,
+	idID,
+	itIT,
+	jaJP,
+	koKR,
+	msMY,
+	nlNL,
+	ptBR,
+	ruRU,
+	thTH,
+	trTR,
+	viVN,
+	zhCN,
+	zhTW,
+} from '../locales/index'
 import { State } from '../utils/state'
 import { Router, BrView, BrViews, createMediaQuery } from '../router'
 import { BrButton } from '../components/button/button'
@@ -56,10 +77,10 @@ type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 const TONAL_VARIANT: _ButtonVariant[] = [BrButton.Variant.Tonal, BrButton.Variant.Colored]
 const NO_VARIANT: _ButtonVariant[] = []
 
-const THEME_MODES: { label: string, value: _ThemeMode }[] = [
-	{ label: 'System', value: 'system' },
-	{ label: 'Light', value: 'light' },
-	{ label: 'Dark', value: 'dark' },
+const THEME_MODES: { label: string, value: _ThemeMode, icon: string }[] = [
+	{ label: 'System', value: 'system', icon: Contrast },
+	{ label: 'Light', value: 'light', icon: LightMode },
+	{ label: 'Dark', value: 'dark', icon: DarkMode },
 ]
 
 const DENSITY_MODES: {
@@ -71,6 +92,32 @@ const DENSITY_MODES: {
 	{ label: 'Compact', value: BrConfig.Density.Compact, icon: CollapseAll },
 	{ label: 'Comfortable', value: BrConfig.Density.Comfortable, icon: ExpandAll },
 ]
+
+const LOCALE_OPTIONS: { label: string, locale: BrLocale }[] = [
+	{ label: 'English (en-US)', locale: enUS },
+	{ label: 'Bahasa Indonesia (id-ID)', locale: idID },
+	{ label: 'Español (es-ES)', locale: esES },
+	{ label: '中文 简体 (zh-CN)', locale: zhCN },
+	{ label: '中文 繁體 (zh-TW)', locale: zhTW },
+	{ label: '日本語 (ja-JP)', locale: jaJP },
+	{ label: '한국어 (ko-KR)', locale: koKR },
+	{ label: 'Français (fr-FR)', locale: frFR },
+	{ label: 'Deutsch (de-DE)', locale: deDE },
+	{ label: 'Português - Brasil (pt-BR)', locale: ptBR },
+	{ label: 'Bahasa Melayu (ms-MY)', locale: msMY },
+	{ label: 'Tiếng Việt (vi-VN)', locale: viVN },
+	{ label: 'ไทย (th-TH)', locale: thTH },
+	{ label: 'العربية (ar-SA)', locale: arSA },
+	{ label: 'हिन्दी (hi-IN)', locale: hiIN },
+	{ label: 'Italiano (it-IT)', locale: itIT },
+	{ label: 'Русский (ru-RU)', locale: ruRU },
+	{ label: 'Türkçe (tr-TR)', locale: trTR },
+	{ label: 'Nederlands (nl-NL)', locale: nlNL },
+]
+
+const LOCALE_BY_CODE = new Map<string, BrLocale>(
+	LOCALE_OPTIONS.map(o => [o.locale.code, o.locale])
+)
 
 /** Configuration options for `createDemoApp()`. */
 export type DemoAppOptions = {
@@ -141,6 +188,10 @@ function _matchesSearch(page: DemoPage, rawQuery: string): boolean {
 export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElement> {
 	const theme = new State<_ThemeMode>(_readInitialTheme())
 	const density = new State<BrConfigDensity>(_readInitialDensity())
+	const localeCode = new State<string>(enUS.code)
+	const activeLocale = State.computed<BrLocale>(() => (
+		LOCALE_BY_CODE.get(localeCode.value) ?? enUS
+	))
 	const animationsEnabled = new State<boolean>(_readInitialAnimations())
 	const drawerOpen = new State<boolean>(false)
 	const searchQuery = new State<string>('')
@@ -302,39 +353,21 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	}
 
 	const createSidebarFooter = (idPrefix: string) => {
-		const themeIconFor = (mode: _ThemeMode): string | State<string> => {
-			if (mode === 'light') {
-				return State.computed<string>(() => (
-					theme.value === 'light' ? LightModeFilled : LightMode
-				))
-			}
-
-			if (mode === 'dark') {
-				return State.computed<string>(() => (
-					theme.value === 'dark' ? DarkModeFilled : DarkMode
-				))
-			}
-
-			return Contrast
-		}
-
-		const themeButtons = THEME_MODES.map(mode => (
-			new BrButton({
-				variant: [BrButton.Variant.Outlined],
-				effect: (ref) => {
-					ref.setAttribute(
-						'aria-pressed',
-						theme.value === mode.value ? 'true' : 'false'
-					)
-				},
-				events: {
-					click: () => theme.set(mode.value),
-				},
+		const themeCombo = new BrComboBox<_ThemeMode>({
+			id: `${idPrefix}-theme`,
+			name: `${idPrefix}-theme`,
+			value: theme,
+			ariaLabel: 'Theme mode',
+			style: { width: '100%' },
+		}, THEME_MODES.map(mode => (
+			new BrComboBoxItem<_ThemeMode>({
+				value: mode.value,
+				label: mode.label,
 			}, [
-				new BrIcon(themeIconFor(mode.value)),
+				new BrIcon(mode.icon),
 				mode.label,
 			])
-		))
+		)))
 
 		const densityCombo = new BrComboBox<BrConfigDensity>({
 			id: `${idPrefix}-density`,
@@ -352,22 +385,34 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			])
 		)))
 
+		const languageCombo = new BrComboBox<string>({
+			id: `${idPrefix}-language`,
+			name: `${idPrefix}-language`,
+			value: localeCode,
+			searchable: true,
+			leading: new BrIcon(Language),
+			ariaLabel: 'Language',
+			style: { width: '100%' },
+		}, LOCALE_OPTIONS.map(opt => (
+			new BrComboBoxItem<string>({
+				value: opt.locale.code,
+				label: opt.label,
+			}, [opt.label])
+		)))
+
 		return el('div', {
 			attrs: { 'data-demo': 'sidebar-footer' },
 		}, [
 			el('div', {
 				attrs: { 'data-demo': 'footer-block' },
 			}, [
-				el('span', {
-					attrs: { 'data-demo': 'footer-label' },
-				}, ['Theme']),
-				el('div', {
+				el('label', {
 					attrs: {
-						role: 'group',
-						'aria-label': 'Theme mode',
-						'data-demo': 'theme-group',
+						for: `${idPrefix}-theme`,
+						'data-demo': 'footer-label',
 					},
-				}, themeButtons),
+				}, ['Theme']),
+				themeCombo,
 			]),
 			el('div', {
 				attrs: { 'data-demo': 'footer-block' },
@@ -379,6 +424,17 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					},
 				}, ['Density']),
 				densityCombo,
+			]),
+			el('div', {
+				attrs: { 'data-demo': 'footer-block' },
+			}, [
+				el('label', {
+					attrs: {
+						for: `${idPrefix}-language`,
+						'data-demo': 'footer-label',
+					},
+				}, ['Language']),
+				languageCombo,
 			]),
 			new BrSwitch({
 				name: `${idPrefix}-animations`,
@@ -750,6 +806,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		className: 'demo:shell',
 		theme,
 		density,
+		locale: activeLocale,
 		animation: State.computed<BrConfigAnimation>(() => (
 			animationsEnabled.value ? BrConfig.Animation.System : BrConfig.Animation.Off
 		)),

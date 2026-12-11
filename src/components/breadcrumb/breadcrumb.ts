@@ -6,6 +6,7 @@ import type { BrElementOptions } from "../element/element.ts"
 import type { InputSlot } from "../_input.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
 import type { BrMenuItemOptions } from "../menu/menu.ts"
+import type { BrLocale } from "../../locales/types.ts"
 import { ChevronRight, MoreHoriz } from "../../enums/icons.enum.ts"
 import { State } from "../../utils/state.ts"
 import { isExternalHref } from "../../router/history.ts"
@@ -20,6 +21,7 @@ import { BrMenu, BrMenuItem } from "../menu/menu.ts"
 import { BrPopover } from "../popover/popover.ts"
 import { manageSlot } from "../_input.ts"
 import { manageChildren, renderChildren } from "../_utils.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
 import './breadcrumb.css.ts'
 
 /** Separator value accepted by `BrBreadcrumbOptions.separator`. */
@@ -504,6 +506,7 @@ export class BrBreadcrumbItem extends BrElement<'li'> {
 export class BrBreadcrumb extends BrElement<'nav'> {
 	#options          : BrBreadcrumbOptions
 	#resolvedOptions ?: BrBreadcrumbOptions
+	#localeState     ?: State<BrLocale>
 	#children        ?: OptionalComponentChildren
 	#capturedDefaults : DefaultsMap
 	#listComp        ?: BrElement<'ol'>
@@ -565,7 +568,10 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 
 	#createEllipsisItem(hiddenItems: BrComponent<any>[]): HTMLLIElement {
 		const opt = this.#resolvedOptions ?? this.#options
-		const expandLabel = opt.labels?.expandCollapsed ?? 'Show hidden breadcrumb items'
+		const locale = this.#localeState?.value
+		const expandLabel = opt.labels?.expandCollapsed
+			?? locale?.breadcrumb.expandCollapsed
+			?? 'Show hidden breadcrumb items'
 
 		const btnComp = withDefaultsMap(this.#capturedDefaults, () => (
 			new BrButton({
@@ -734,6 +740,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 
 	#onCreate(ref: HTMLElement): void {
 		this.#capturedDefaults = currentDefaultsMap()
+		this.#localeState = resolveLocaleState(ref)
 		const opt = withDefaultsMap(this.#capturedDefaults, () => (
 			_breadcrumbDefault.resolve(this.#options) ?? {}
 		))
@@ -765,7 +772,10 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 			}
 			else {
 				ref.removeAttribute('aria-labelledby')
-				ref.setAttribute('aria-label', explicitLabel ?? opt.labels?.nav ?? 'Breadcrumb')
+				ref.setAttribute(
+					'aria-label',
+					explicitLabel ?? opt.labels?.nav ?? this.#localeState?.value.breadcrumb.nav ?? 'Breadcrumb'
+				)
 			}
 
 			_setAttrOrRemove(ref, 'aria-describedby', _readOption(opt.ariaDescribedBy))
@@ -777,6 +787,16 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 				this.#subscribers.push(prop.subscribe(applyAria))
 			}
 		}
+
+		this.#subscribers.push(this.#localeState.subscribe(() => {
+			applyAria()
+			if (this.#ellipsisBtn) {
+				const expandLabel = opt.labels?.expandCollapsed
+					?? this.#localeState?.value.breadcrumb.expandCollapsed
+					?? 'Show hidden breadcrumb items'
+				this.#ellipsisBtn.element().setAttribute('aria-label', expandLabel)
+			}
+		}))
 
 		const rerenderProps = [
 			opt.separator,
@@ -816,6 +836,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 		this.#listComp?.remove()
 		this.#listComp = undefined
 		this.#resolvedOptions = undefined
+		this.#localeState = undefined
 	}
 
 	/** Scoped default provider propagating `BrBreadcrumbDefaultOptions` to descendant breadcrumbs. */

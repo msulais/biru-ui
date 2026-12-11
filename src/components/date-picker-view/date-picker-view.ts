@@ -2,6 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { DateParts, DateRange } from "../_datetime.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
+import type { BrLocale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { ChevronLeft, ChevronRight, Close, Today } from "../../enums/icons.enum.ts"
@@ -10,6 +11,7 @@ import { withoutDefaults } from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
 import {
 	addDays,
 	addMonths,
@@ -138,6 +140,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 	#dayButtons        = new Map<number, { date: Date, button: HTMLButtonElement }>()
 	#options          ?: BrDatePickerViewOptions
 	#resolvedOptions  ?: BrDatePickerViewOptions
+	#localeState      ?: State<BrLocale>
 	#subscribers       : (() => void)[] = []
 	#selectedValue    ?: Date
 	#selectedRange     : DateRange = [undefined, undefined]
@@ -408,7 +411,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 
 	#getLocale(): string | undefined {
 		const opt = this.#resolvedOptions ?? this.#options
-		return _readOption(opt?.locale)
+		return _readOption(opt?.locale) ?? this.#localeState?.value.code
 	}
 
 	#getFirstDayOfWeek(): number {
@@ -531,6 +534,12 @@ export class BrDatePickerView extends BrElement<'div'> {
 		}
 
 		// 1. Header
+		this.#localeState = resolveLocaleState(ref)
+		this.#subscribers.push(this.#localeState.subscribe(() => {
+			this.#renderGrid()
+			this.#syncFooter()
+		}))
+
 		const headerEl = new BrElement('div', opt?.parts?.header)
 		const header = headerEl.element()
 		header.setAttribute(BrDatePickerView.Attributes.Header, '')
@@ -1071,13 +1080,16 @@ export class BrDatePickerView extends BrElement<'div'> {
 		}
 
 		if (showToday && !this.#ref_today_btn) {
+			const todayLabel = State.computed(() => (
+				this.#localeState?.value.datePicker.today ?? 'Today'
+			))
 			this.#ref_today_btn = withoutDefaults(() => new BrButton({
 				events: {
 					click: () => this.goToToday(
 						this.selectable && this.selectionMode === BrDatePickerView.SelectionMode.Single
 					),
 				},
-			}, [new BrIcon(Today), 'Today']))
+			}, [new BrIcon(Today), todayLabel]))
 		}
 		else if (!showToday && this.#ref_today_btn) {
 			this.#ref_today_btn.remove()
@@ -1085,11 +1097,14 @@ export class BrDatePickerView extends BrElement<'div'> {
 		}
 
 		if (showClear && !this.#ref_clear_btn) {
+			const clearLabel = State.computed(() => (
+				this.#localeState?.value.datePicker.clear ?? 'Clear'
+			))
 			this.#ref_clear_btn = withoutDefaults(() => new BrButton({
 				events: {
 					click: () => this.clear(),
 				},
-			}, [new BrIcon(Close), 'Clear']))
+			}, [new BrIcon(Close), clearLabel]))
 		}
 		else if (!showClear && this.#ref_clear_btn) {
 			this.#ref_clear_btn.remove()

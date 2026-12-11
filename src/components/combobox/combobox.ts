@@ -4,6 +4,7 @@ import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { InputSlot } from "../_input.ts"
 import type { BrPopoverPosition } from "../popover/popover.ts"
+import type { BrLocale } from "../../locales/types.ts"
 import type {
 	ComponentChildren,
 	OptionalComponentChildren,
@@ -25,6 +26,7 @@ import { BrIf } from "../if/if.ts"
 import { BrInput } from "../input/input.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrPopover } from "../popover/popover.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
 import {
 	collectSlotNodes,
 	manageChildren,
@@ -727,6 +729,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#ref_empty             ?: HTMLParagraphElement
 	#ref_search_input      ?: BrInput
 	#popover               ?: BrPopover
+	#localeState           ?: State<BrLocale>
 	#options               : BrComboBoxOptions<T>
 	#resolvedOptions       ?: BrComboBoxOptions<T>
 	#capturedDefaults      ?: DefaultsMap
@@ -963,6 +966,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		const opt = _comboBoxDefault.resolve(this.#options)
 		this.#capturedDefaults = capturedDefaults
 		this.#resolvedOptions = opt
+		this.#localeState = resolveLocaleState(ref)
 		this.#ref = ref
 		ref.classList.add(BrComboBox.Classes.ComboBox)
 
@@ -1022,11 +1026,12 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		})
 
 		const emptyTextOpt = opt?.emptyText
-		const emptyText = emptyTextOpt instanceof State
-			? State.computed(() => (
-				(emptyTextOpt as State<string | undefined>).value ?? DEFAULT_EMPTY_TEXT
-			))
-			: (emptyTextOpt ?? DEFAULT_EMPTY_TEXT)
+		const emptyText = State.computed(() => {
+			const explicit = emptyTextOpt instanceof State
+				? (emptyTextOpt as State<string | undefined>).value
+				: emptyTextOpt
+			return explicit ?? this.#localeState?.value.comboBox.emptyText ?? DEFAULT_EMPTY_TEXT
+		})
 		const emptyComp = new BrElement('p', opt?.parts?.empty, [emptyText])
 		emptyComp.onCreate((emptyEl) => {
 			this.#ref_empty = emptyEl
@@ -1335,12 +1340,14 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#buildSearchHeader(): BrComponent<HTMLDivElement> {
 		const opt = this.#resolvedOptions ?? this.#options
 		const queryState = this.#queryState!
-		const searchPlaceholder = opt?.searchPlaceholder instanceof State
-			? State.computed(() => (
-				(opt.searchPlaceholder as State<string | undefined>).value
-					?? DEFAULT_SEARCH_PLACEHOLDER
-			))
-			: (opt?.searchPlaceholder ?? DEFAULT_SEARCH_PLACEHOLDER)
+		const searchPlaceholder = State.computed(() => {
+			const explicit = opt?.searchPlaceholder instanceof State
+				? (opt.searchPlaceholder as State<string | undefined>).value
+				: opt?.searchPlaceholder
+			return explicit
+				?? this.#localeState?.value.comboBox.searchPlaceholder
+				?? DEFAULT_SEARCH_PLACEHOLDER
+		})
 
 		const searchInput = new BrInput({
 			value: queryState,

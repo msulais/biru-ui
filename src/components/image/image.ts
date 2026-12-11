@@ -3,6 +3,7 @@ import type { BrComponent } from "../component/component.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren, ReadableState } from "../_utils.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
+import type { BrLocale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import {
@@ -26,6 +27,7 @@ import {
 	renderChildren,
 	resolveConfigContainer,
 } from "../_utils.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
 import './image.css.ts'
 
 /** Responsive `<source>` descriptor accepted by `BrImageOptions.sources`. */
@@ -196,6 +198,7 @@ function _isFromInteractiveSlot(target: EventTarget | null, root: HTMLElement): 
  */
 export class BrImage extends BrElement<'figure'> {
 	#ref             ?: HTMLElement
+	#localeState     ?: State<BrLocale>
 	#frameComp       ?: BrElement<'div'>
 	#frameEl         ?: HTMLDivElement
 	#pictureEl       ?: HTMLPictureElement
@@ -427,6 +430,7 @@ export class BrImage extends BrElement<'figure'> {
 		this.#panX = 0
 		this.#panY = 0
 		this.#ref.classList.add(BrImage.Classes.Image)
+		this.#localeState = resolveLocaleState(this.#ref)
 
 		this.#buildDOM(opt)
 		this.#bindImageEvents()
@@ -530,6 +534,7 @@ export class BrImage extends BrElement<'figure'> {
 			const icon = new BrIcon(BrokenImage)
 			this.#brokenIcon = icon
 
+			const retryText = State.computed(() => this.#localeState?.value.image.retry ?? 'Retry')
 			const retryBtn = new BrButton({
 				variant: [BrButton.Variant.Outlined],
 				size: BrButton.Size.Small,
@@ -542,7 +547,7 @@ export class BrImage extends BrElement<'figure'> {
 						this.reload()
 					},
 				},
-			}, [new BrIcon(RestartAlt), 'Retry'])
+			}, [new BrIcon(RestartAlt), retryText])
 			this.#retryBtn = retryBtn
 
 			wrapper.append(icon.element(), retryBtn.element())
@@ -1244,11 +1249,27 @@ export class BrImage extends BrElement<'figure'> {
 			})
 			this.#previewSpinner = spinner
 
+			const zoomOutLabel = State.computed(() => (
+				this.#localeState?.value.image.zoomOut ?? 'Zoom out'
+			))
+			const resetZoomLabel = State.computed(() => (
+				this.#localeState?.value.image.resetZoom ?? 'Reset zoom'
+			))
+			const zoomInLabel = State.computed(() => (
+				this.#localeState?.value.image.zoomIn ?? 'Zoom in'
+			))
+			const downloadLabel = State.computed(() => (
+				this.#localeState?.value.image.download ?? 'Download'
+			))
+			const closeLabel = State.computed(() => (
+				this.#localeState?.value.image.close ?? 'Close'
+			))
+
 			const zoomOutBtn = new BrButton({
 				variant: [BrButton.Variant.Icon],
 				disabled: zoomOutDisabled,
 				attributes: {
-					'aria-label': 'Zoom out',
+					'aria-label': zoomOutLabel,
 					'br:action': 'zoom-out',
 				},
 				events: {
@@ -1261,7 +1282,7 @@ export class BrImage extends BrElement<'figure'> {
 				attributes: {
 					type: 'button',
 					'br:zoom-label': '',
-					'aria-label': 'Reset zoom',
+					'aria-label': resetZoomLabel,
 				},
 				events: {
 					click: () => this.resetZoom(),
@@ -1273,7 +1294,7 @@ export class BrImage extends BrElement<'figure'> {
 				variant: [BrButton.Variant.Icon],
 				disabled: zoomInDisabled,
 				attributes: {
-					'aria-label': 'Zoom in',
+					'aria-label': zoomInLabel,
 					'br:action': 'zoom-in',
 				},
 				events: {
@@ -1285,7 +1306,7 @@ export class BrImage extends BrElement<'figure'> {
 			const downloadBtn = new BrButton({
 				variant: [BrButton.Variant.Icon],
 				attributes: {
-					'aria-label': 'Download image',
+					'aria-label': downloadLabel,
 					'br:action': 'download',
 				},
 				events: {
@@ -1297,7 +1318,7 @@ export class BrImage extends BrElement<'figure'> {
 			const closeBtn = new BrButton({
 				variant: [BrButton.Variant.Icon],
 				attributes: {
-					'aria-label': 'Close preview',
+					'aria-label': closeLabel,
 					'br:action': 'close',
 				},
 				events: {
@@ -1306,11 +1327,27 @@ export class BrImage extends BrElement<'figure'> {
 			}, [new BrIcon(Close)])
 			this.#previewCloseBtn = closeBtn
 
-			const zoomOutTip = this.#wrapPreviewTooltip('Zoom out (-)', zoomOutBtn, dialog)
-			const resetTip = this.#wrapPreviewTooltip('Reset zoom (0)', zoomBtn, dialog)
-			const zoomInTip = this.#wrapPreviewTooltip('Zoom in (+)', zoomInBtn, dialog)
-			const downloadTip = this.#wrapPreviewTooltip('Download', downloadBtn, dialog)
-			const closeTip = this.#wrapPreviewTooltip('Close (Esc)', closeBtn, dialog)
+			const zoomOutTip = this.#wrapPreviewTooltip(
+				State.computed(() => `${zoomOutLabel.value} (-)`),
+				zoomOutBtn,
+				dialog
+			)
+			const resetTip = this.#wrapPreviewTooltip(
+				State.computed(() => `${resetZoomLabel.value} (0)`),
+				zoomBtn,
+				dialog
+			)
+			const zoomInTip = this.#wrapPreviewTooltip(
+				State.computed(() => `${zoomInLabel.value} (+)`),
+				zoomInBtn,
+				dialog
+			)
+			const downloadTip = this.#wrapPreviewTooltip(downloadLabel, downloadBtn, dialog)
+			const closeTip = this.#wrapPreviewTooltip(
+				State.computed(() => `${closeLabel.value} (Esc)`),
+				closeBtn,
+				dialog
+			)
 
 			toolbar.append(
 				...zoomOutTip.nodes(),
@@ -1708,6 +1745,7 @@ export class BrImage extends BrElement<'figure'> {
 		this.#captionComp = undefined
 		this.#captionEl = undefined
 		this.#resolvedOptions = undefined
+		this.#localeState = undefined
 	}
 
 	/** Scoped default provider propagating `BrImageDefaultOptions` to descendant `BrImage` components. */
