@@ -1,12 +1,12 @@
 import type { DemoPage } from '../types'
-import type { BrExpanderSize, BrExpanderVariant } from '../../components/expander'
+import type { BrExpanderSize, BrExpanderVariant } from '../../components/expander/expander'
 import { ExpandAll, Info, Settings } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrElement } from '../../components/element'
-import { BrExpander } from '../../components/expander'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrElement } from '../../components/element/element'
+import { BrExpander } from '../../components/expander/expander'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANTS: { label: string, value: BrExpanderVariant }[] = [
@@ -42,7 +42,7 @@ export const expanderPage: DemoPage = {
 		+ 'with title, subtitle, leading, trailing, optional rotating chevron, and native [name] '
 		+ 'accordion grouping.',
 	api: {
-		importFrom: './components/expander',
+		importFrom: './components/expander/expander',
 		exports: [
 			'BrExpander',
 			'type BrExpanderVariant',
@@ -60,15 +60,15 @@ export const expanderPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<details class="br:expander">',
 		rootClass: 'br:expander',
-		stylesheet: 'src/components/expander.scss',
+		stylesheet: 'src/components/expander/expander.scss',
 	},
 	example: [
 		{
 			title: 'Basic Expander & Native Accordion Group',
 			code: [
-				"import { BrExpander } from './components/expander'",
-				"import { BrElement } from './components/element'",
-				"import { BrIcon } from './components/icon'",
+				"import { BrExpander } from './components/expander/expander'",
+				"import { BrElement } from './components/element/element'",
+				"import { BrIcon } from './components/icon/icon'",
 				"import { Settings } from './enums/icons.enum'",
 				'',
 				'const expander = new BrExpander({',

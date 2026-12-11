@@ -1,11 +1,11 @@
 import type { DemoPage } from '../types'
-import type { ColorFormat } from '../../components/color-picker-view'
+import type { ColorFormat } from '../../components/color-picker-view/color-picker-view'
 import { Colorize } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrColorPickerView } from '../../components/color-picker-view'
-import { BrElement } from '../../components/element'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrColorPickerView } from '../../components/color-picker-view/color-picker-view'
+import { BrElement } from '../../components/element/element'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 const FORMAT_OPTIONS: { label: string, value: ColorFormat }[] = [
@@ -36,7 +36,7 @@ export const colorPickerViewPage: DemoPage = {
 	description: 'Inline color picker surface with a 2D saturation/brightness spectrum, '
 		+ 'hue and alpha sliders, single HEX/RGB/HSL input, eyedropper, clipboard copy, and preset swatches.',
 	api: {
-		importFrom: './components/color-picker-view',
+		importFrom: './components/color-picker-view/color-picker-view',
 		exports: [
 			'BrColorPickerView',
 			'ColorFormat',
@@ -57,11 +57,11 @@ export const colorPickerViewPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:color-picker-view">',
 		rootClass: 'br:color-picker-view',
-		stylesheet: 'src/components/color-picker-view.scss',
+		stylesheet: 'src/components/color-picker-view/color-picker-view.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrColorPickerView } from './components/color-picker-view'",
+		"import { BrColorPickerView } from './components/color-picker-view/color-picker-view'",
 		'',
 		"const color = new State('#01427f')",
 		'',

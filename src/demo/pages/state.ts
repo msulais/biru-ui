@@ -1,11 +1,11 @@
 import type { DemoPage } from '../types'
 import { Add, Autorenew, RestartAlt } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrIcon } from '../../components/icon'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrIcon } from '../../components/icon/icon'
+import { BrSwitch } from '../../components/switch/switch'
 import { codeTag, controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 /** Documentation and interactive playground page for `State` reactivity primitives. */
 export const statePage: DemoPage = {

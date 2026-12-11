@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { MockElement } from "./_mock-dom"
-import { BrElement } from "../components/element"
-import { BrSlider } from "../components/slider"
+import { BrElement } from "../components/element/element"
+import { BrSlider } from "../components/slider/slider"
 import { State } from "../utils/state"
 
 function getParts(root: MockElement) {

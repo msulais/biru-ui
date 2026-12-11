@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import type { MockElement } from "./_mock-dom"
 import "./_mock-dom"
-import { BrIcon } from "../components/icon"
-import { css as iconCss } from "../components/icon.css"
+import { BrIcon } from "../components/icon/icon"
+import { css as iconCss } from "../components/icon/icon.css"
 import { Add, Check, Close } from "../enums/icons.enum"
 import { State } from "../utils/state"
 

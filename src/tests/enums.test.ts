@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { BrButton } from "../components/button"
-import { BrConfig } from "../components/config"
+import { BrButton } from "../components/button/button"
+import { BrConfig } from "../components/config/config"
 import { isValidEnumValue } from "../utils/enums"
 
 describe("enum and CSS variable utilities", () => {

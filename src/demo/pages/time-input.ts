@@ -1,11 +1,11 @@
 import type { DemoPage } from '../types'
-import type { InputSize, InputVariant, TimeHourCycle } from '../../components/time-input'
+import type { InputSize, InputVariant, TimeHourCycle } from '../../components/time-input/time-input'
 import { Schedule } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrElement } from '../../components/element'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
-import { BrTimeInput } from '../../components/time-input'
+import { BrElement } from '../../components/element/element'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
+import { BrTimeInput } from '../../components/time-input/time-input'
 import { controlField, el, playground } from '../helpers'
 
 const VARIANT_OPTIONS: { label: string, value: InputVariant }[] = [
@@ -31,7 +31,7 @@ export const timeInputPage: DemoPage = {
 	description: 'Segmented keyboard time input styled like BrInput with 12h/24h spinbuttons, '
 		+ 'optional seconds, paste parsing, hidden form input, and integrated BrTimePicker.',
 	api: {
-		importFrom: './components/time-input',
+		importFrom: './components/time-input/time-input',
 		exports: [
 			'BrTimeInput',
 			'type BrTimeInputOptions',
@@ -47,11 +47,11 @@ export const timeInputPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:time-input">',
 		rootClass: 'br:time-input',
-		stylesheet: 'src/components/time-input.scss',
+		stylesheet: 'src/components/time-input/time-input.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrTimeInput } from './components/time-input'",
+		"import { BrTimeInput } from './components/time-input/time-input'",
 		'',
 		"const time = new State<string | undefined>('14:30')",
 		'',

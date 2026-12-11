@@ -1,12 +1,12 @@
 import type { DemoPage } from '../types'
-import type { InputSize, InputVariant } from '../../components/date-input'
+import type { InputSize, InputVariant } from '../../components/date-input/date-input'
 import { Today } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { dateToParts, formatIsoDate } from '../../components/_datetime'
-import { BrDateInput } from '../../components/date-input'
-import { BrElement } from '../../components/element'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrDateInput } from '../../components/date-input/date-input'
+import { BrElement } from '../../components/element/element'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 function formatDate(d: Date | undefined): string {
@@ -38,7 +38,7 @@ export const dateInputPage: DemoPage = {
 		+ 'DD MMM YYYY format with day/month/year spinbuttons, numeric and letter month entry, '
 		+ 'paste parsing, hidden form input, and integrated BrDatePicker.',
 	api: {
-		importFrom: './components/date-input',
+		importFrom: './components/date-input/date-input',
 		exports: [
 			'BrDateInput',
 			'type BrDateInputOptions',
@@ -53,11 +53,11 @@ export const dateInputPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:date-input">',
 		rootClass: 'br:date-input',
-		stylesheet: 'src/components/date-input.scss',
+		stylesheet: 'src/components/date-input/date-input.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrDateInput } from './components/date-input'",
+		"import { BrDateInput } from './components/date-input/date-input'",
 		'',
 		'const birthDate = new State<Date | undefined>(new Date(2026, 11, 3))',
 		'',

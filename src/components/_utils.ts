@@ -4,7 +4,7 @@ import {
 	currentDefaultsMap,
 	withDefaultsMap,
 	type DefaultsMap,
-} from "./component.ts"
+} from "./component/component.ts"
 
 /** Covariant read-only view of `State<T>` for child and slot inputs. */
 export type ReadableState<T> = Pick<State<T>, 'value' | 'subscribe'>

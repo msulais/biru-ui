@@ -9,11 +9,11 @@ import {
 	SwapVert,
 } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrFor } from '../../components/for'
-import { BrIcon } from '../../components/icon'
+import { BrButton } from '../../components/button/button'
+import { BrFor } from '../../components/for/for'
+import { BrIcon } from '../../components/icon/icon'
 import { codeTag, controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 type _ListItem = {
 	id   : number
@@ -37,7 +37,7 @@ export const forPage: DemoPage = {
 	description: 'Keyed reactive list primitive that reuses DOM subtrees across additions, '
 		+ 'removals, and reorders while updating reactive item and index states in batches.',
 	api: {
-		importFrom: './components/for',
+		importFrom: './components/for/for',
 		exports: [
 			'BrFor',
 			'type BrForEach',
@@ -55,8 +55,8 @@ export const forPage: DemoPage = {
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrElement } from './components/element'",
-		"import { BrFor } from './components/for'",
+		"import { BrElement } from './components/element/element'",
+		"import { BrFor } from './components/for/for'",
 		'',
 		'type Todo = { id: number, label: string }',
 		'const todos = new State<Todo[]>([',

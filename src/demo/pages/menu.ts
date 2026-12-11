@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import type { BrMenuSize } from '../../components/menu'
+import type { BrMenuSize } from '../../components/menu/menu'
 import {
 	ContentPaste,
 	Delete,
@@ -8,9 +8,9 @@ import {
 	Menu,
 } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
 import {
 	BrMenu,
 	BrMenuItem,
@@ -19,9 +19,9 @@ import {
 	BrMenuItemHeader,
 	BrMenuItemRadio,
 	BrSubMenu,
-} from '../../components/menu'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+} from '../../components/menu/menu'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 const SIZE_OPTIONS: { label: string, value: BrMenuSize }[] = [
@@ -51,7 +51,7 @@ export const menuPage: DemoPage = {
 		+ 'checkbox items, name-grouped dot radio items, headers, dividers, and '
 		+ 'keyboard navigation.',
 	api: {
-		importFrom: './components/menu',
+		importFrom: './components/menu/menu',
 		exports: [
 			'BrMenu',
 			'BrSubMenu',
@@ -79,14 +79,14 @@ export const menuPage: DemoPage = {
 		extendsPageId: 'popover',
 		domElement: '<div popover role="menu">',
 		rootClass: 'br:menu',
-		stylesheet: 'src/components/menu.scss',
+		stylesheet: 'src/components/menu/menu.scss',
 	},
 	example: [
 		"import { Edit, Delete } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
-		"import { BrButton } from './components/button'",
-		"import { BrIcon } from './components/icon'",
-		"import { BrMenu, BrMenuItem, BrMenuItemCheckBox, BrMenuItemDivider, BrMenuItemHeader, BrMenuItemRadio, BrSubMenu } from './components/menu'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrIcon } from './components/icon/icon'",
+		"import { BrMenu, BrMenuItem, BrMenuItemCheckBox, BrMenuItemDivider, BrMenuItemHeader, BrMenuItemRadio, BrSubMenu } from './components/menu/menu'",
 		'',
 		'const showGrid = new State(true)',
 		'const sortBy = new State("name")',

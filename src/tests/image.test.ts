@@ -2,9 +2,9 @@ import { compile } from "sass"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
-import { BrButton } from "../components/button"
-import { BrElement } from "../components/element"
-import { BrImage } from "../components/image"
+import { BrButton } from "../components/button/button"
+import { BrElement } from "../components/element/element"
+import { BrImage } from "../components/image/image"
 
 function findAll(
 	root: MockElement,
@@ -547,7 +547,7 @@ describe("BrImage", () => {
 	})
 
 	it("keeps fallback in normal flow and takes failed img out of flow on error", () => {
-		const scssUrl = new URL("../components/image.scss", import.meta.url)
+		const scssUrl = new URL("../components/image/image.scss", import.meta.url)
 		const scssPath = decodeURIComponent(scssUrl.pathname).replace(/^\/([A-Za-z]:)/, "$1")
 		const { css } = compile(scssPath)
 

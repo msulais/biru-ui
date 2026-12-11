@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
-import { BrButton } from "../components/button"
-import { BrCard, type BrCardVariant } from "../components/card"
-import { BrElement } from "../components/element"
-import { css as cardCss } from "../components/card.css"
-import { css as configCss } from "../components/config.css"
+import { BrButton } from "../components/button/button"
+import { BrCard, type BrCardVariant } from "../components/card/card"
+import { BrElement } from "../components/element/element"
+import { css as cardCss } from "../components/card/card.css"
+import { css as configCss } from "../components/config/config.css"
 import { State } from "../utils/state"
 
 describe("BrCard", () => {

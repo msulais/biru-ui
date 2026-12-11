@@ -1,13 +1,13 @@
 import type { DemoPage } from '../types'
-import type { BrCardVariant } from '../../components/card'
+import type { BrCardVariant } from '../../components/card/card'
 import { ViewAgenda } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrCard } from '../../components/card'
-import { BrElement } from '../../components/element'
-import { BrHeading } from '../../components/heading'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrCard } from '../../components/card/card'
+import { BrElement } from '../../components/element/element'
+import { BrHeading } from '../../components/heading/heading'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANTS: { label: string, value: BrCardVariant }[] = [
@@ -36,7 +36,7 @@ export const cardPage: DemoPage = {
 		+ 'surface layer and outlined variants, plus optional interactive background-color hover '
 		+ 'and keyboard activation.',
 	api: {
-		importFrom: './components/card',
+		importFrom: './components/card/card',
 		exports: [
 			'BrCard',
 			'type BrCardVariant',
@@ -51,16 +51,16 @@ export const cardPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:card">',
 		rootClass: 'br:card',
-		stylesheet: 'src/components/card.scss',
+		stylesheet: 'src/components/card/card.scss',
 	},
 	example: [
 		{
 			title: 'Basic & Interactive Cards',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrCard } from './components/card'",
-				"import { BrElement } from './components/element'",
-				"import { BrHeading } from './components/heading'",
+				"import { BrCard } from './components/card/card'",
+				"import { BrElement } from './components/element/element'",
+				"import { BrHeading } from './components/heading/heading'",
 				'',
 				'const clicks = new State(0)',
 				'',
@@ -82,8 +82,8 @@ export const cardPage: DemoPage = {
 		{
 			title: 'Scoped Defaults with BrCard.Default',
 			code: [
-				"import { BrCard } from './components/card'",
-				"import { BrElement } from './components/element'",
+				"import { BrCard } from './components/card/card'",
+				"import { BrElement } from './components/element/element'",
 				'',
 				'const grid = new BrCard.Default({',
 				'\tvariant: BrCard.Variant.Outlined,',

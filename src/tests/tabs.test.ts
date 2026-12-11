@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
-import { BrButton } from "../components/button"
-import { BrElement } from "../components/element"
-import { BrFor } from "../components/for"
-import { BrIcon } from "../components/icon"
-import { BrIf } from "../components/if"
+import { BrButton } from "../components/button/button"
+import { BrElement } from "../components/element/element"
+import { BrFor } from "../components/for/for"
+import { BrIcon } from "../components/icon/icon"
+import { BrIf } from "../components/if/if"
 import {
 	BrTab,
 	BrTabPanel,
 	BrTabs,
 	type BrTabsActivation,
 	type BrTabsOrientation,
-} from "../components/tabs"
+} from "../components/tabs/tabs"
 import { Home, Info, Settings } from "../enums/icons.enum"
 
 function findAll(

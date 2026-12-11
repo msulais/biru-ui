@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
 import { isSameDate } from "../components/_datetime"
-import { BrDateInput } from "../components/date-input"
-import { BrIcon } from "../components/icon"
+import { BrDateInput } from "../components/date-input/date-input"
+import { BrIcon } from "../components/icon/icon"
 import { CalendarMonth } from "../enums/icons.enum"
 import { State } from "../utils/state"
 

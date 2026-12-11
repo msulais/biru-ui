@@ -1,12 +1,12 @@
 import type { DemoPage } from '../types'
 import { CheckBox } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrCheckBox, type BrCheckBoxSize } from '../../components/checkbox'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrCheckBox, type BrCheckBoxSize } from '../../components/checkbox/checkbox'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 /** Demo page definition for `BrCheckBox`. */
 export const checkboxPage: DemoPage = {
@@ -19,7 +19,7 @@ export const checkboxPage: DemoPage = {
 	description: 'Accessible <label>-wrapped checkbox control with custom indicator '
 		+ 'icon, indeterminate state, validation styling, and two-way checked binding.',
 	api: {
-		importFrom: './components/checkbox',
+		importFrom: './components/checkbox/checkbox',
 		exports: [
 			'BrCheckBox',
 			'type BrCheckBoxOptions',
@@ -35,11 +35,11 @@ export const checkboxPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<label class="br:checkbox"> > <input type="checkbox"> + <span aria-hidden="true">',
 		rootClass: 'br:checkbox',
-		stylesheet: 'src/components/checkbox.scss',
+		stylesheet: 'src/components/checkbox/checkbox.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrCheckBox } from './components/checkbox'",
+		"import { BrCheckBox } from './components/checkbox/checkbox'",
 		'',
 		'const checked = new State(false)',
 		'const indeterminate = new State(true)',

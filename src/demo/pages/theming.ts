@@ -1,12 +1,12 @@
 import type { DemoPage } from '../types'
 import { Animation, Palette } from '../../enums/icons.enum'
-import { BrConfig } from '../../components/config'
+import { BrConfig } from '../../components/config/config'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrIcon } from '../../components/icon'
-import { BrSlider } from '../../components/slider'
+import { BrButton } from '../../components/button/button'
+import { BrIcon } from '../../components/icon/icon'
+import { BrSlider } from '../../components/slider/slider'
 import { codeTag, controlField, el, playground, sectionBlock } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 const { Colors, FontFamilies, FontSizes, Shadows, Transitions } = BrConfig.Tokens
 
@@ -101,16 +101,16 @@ export const themingPage: DemoPage = {
 		+ 'color tokens, surface borders, typography scale, elevation shadows, motion curves, '
 		+ 'and matching TypeScript constants.',
 	api: {
-		importFrom: './components/config',
+		importFrom: './components/config/config',
 		exports: [
 			'BrConfig',
 			'BrConfig.Tokens',
 		],
 		signatures: [
-			"import { BrConfig } from './components/config'",
+			"import { BrConfig } from './components/config/config'",
 			'const { Colors, FontSizes, Shadows, Transitions } = BrConfig.Tokens',
 		],
-		stylesheet: 'src/components/config.scss',
+		stylesheet: 'src/components/config/config.scss',
 	},
 	example: [
 		{
@@ -130,8 +130,8 @@ export const themingPage: DemoPage = {
 		{
 			title: 'Composing Tokens in TypeScript',
 			code: [
-				"import { BrConfig } from './components/config'",
-				"import { BrElement } from './components/element'",
+				"import { BrConfig } from './components/config/config'",
+				"import { BrElement } from './components/element/element'",
 				'',
 				'const { Colors, FontSizes, Transitions } = BrConfig.Tokens',
 				'',

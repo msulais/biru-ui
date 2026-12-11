@@ -1,11 +1,11 @@
 import type { DemoPage } from '../types'
 import { Title } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrComponent } from '../../components/component'
-import { BrHeading } from '../../components/heading'
-import { BrRadioButton } from '../../components/radio-button'
+import { BrComponent } from '../../components/component/component'
+import { BrHeading } from '../../components/heading/heading'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
 import { codeTag, controlField, el, playground, sectionBlock } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 type _HeadingLevel = (typeof BrHeading.Level)[keyof typeof BrHeading.Level]
 
@@ -29,7 +29,7 @@ export const headingPage: DemoPage = {
 	description: 'Semantic <h1>–<h6> heading component with reactive children and '
 		+ 'typography scale presets mapped from --br-config-font-size-xxl down to --br-config-font-size-m.',
 	api: {
-		importFrom: './components/heading',
+		importFrom: './components/heading/heading',
 		exports: ['BrHeading', 'type BrHeadingOptions'],
 		signatures: [
 			'new BrHeading(options: BrHeadingOptions, children: OptionalComponentChildren)',
@@ -38,11 +38,11 @@ export const headingPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<h1> – <h6>',
 		rootClass: 'br:heading',
-		stylesheet: 'src/components/heading.scss',
+		stylesheet: 'src/components/heading/heading.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrHeading } from './components/heading'",
+		"import { BrHeading } from './components/heading/heading'",
 		'',
 		"const title = new State('Biru UI')",
 		'const heading = new BrHeading({',

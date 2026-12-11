@@ -1,10 +1,10 @@
 import type { DemoPage } from '../types'
 import { Add, RestartAlt, RocketLaunch } from '../../enums/icons.enum'
-import { BrConfig } from '../../components/config'
+import { BrConfig } from '../../components/config/config'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
 import { controlField, el, playground } from '../helpers'
 
 /** Documentation and interactive quick-start page for Biru UI setup and architecture. */
@@ -28,14 +28,14 @@ export const gettingStartedPage: DemoPage = {
 	description: 'Zero-VDOM reactive UI library built on fine-grained State signals, '
 		+ 'lazy BrComponent DOM nodes, Comment-anchored control flow, and SCSS design tokens.',
 	api: {
-		importFrom: './components/config',
+		importFrom: './components/config/config',
 		exports: ['BrConfig'],
 		signatures: [
-			"import { BrConfig } from './components/config'",
+			"import { BrConfig } from './components/config/config'",
 			"import { State } from './utils/state'",
-			"import { BrButton } from './components/button'",
+			"import { BrButton } from './components/button/button'",
 		],
-		stylesheet: 'src/components/config.scss',
+		stylesheet: 'src/components/config/config.scss',
 	},
 	example: [
 		{
@@ -45,8 +45,8 @@ export const gettingStartedPage: DemoPage = {
 				+ 'building your own design with only `BrComponent` and `BrElement`.',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrButton } from './components/button'",
-				"import { BrConfig } from './components/config'",
+				"import { BrButton } from './components/button/button'",
+				"import { BrConfig } from './components/config/config'",
 				'',
 				'function main(): void {',
 				"\tconst root = document.querySelector('#app') ?? document.body",
@@ -120,7 +120,7 @@ export const gettingStartedPage: DemoPage = {
 				},
 				{
 					term: 'Scoped design tokens & modular SCSS',
-					text: '`.br:config` CSS variables in `src/components/config.scss` paired with '
+					text: '`.br:config` CSS variables in `src/components/config/config.scss` paired with '
 						+ '`BrConfig.Tokens` and tree-shakeable SVG icons in `src/enums/icons.enum.ts`.',
 				},
 				{

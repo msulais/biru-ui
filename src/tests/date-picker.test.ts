@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
-import { BrDatePicker } from "../components/date-picker"
-import { BrPopover } from "../components/popover"
+import { BrDatePicker } from "../components/date-picker/date-picker"
+import { BrPopover } from "../components/popover/popover"
 import { State } from "../utils/state"
 
 function findFirst(root: MockElement, pred: (el: MockElement) => boolean): MockElement | undefined {

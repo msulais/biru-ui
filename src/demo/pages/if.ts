@@ -1,11 +1,11 @@
 import type { DemoPage } from '../types'
 import { Visibility } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrIf } from '../../components/if'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrIf } from '../../components/if/if'
+import { BrSwitch } from '../../components/switch/switch'
 import { codeTag, controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 type _DemoUser = {
 	id  : number
@@ -27,7 +27,7 @@ export const ifPage: DemoPage = {
 	description: 'Lazy conditional control-flow fragment with truthy type narrowing, '
 		+ 'optional fallback branches, and keyed vs. reactive in-place updates.',
 	api: {
-		importFrom: './components/if',
+		importFrom: './components/if/if',
 		exports: [
 			'BrIf',
 			'type Truthy',
@@ -51,8 +51,8 @@ export const ifPage: DemoPage = {
 				+ 'the narrowed State<Truthy<T>> in place.',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrElement } from './components/element'",
-				"import { BrIf } from './components/if'",
+				"import { BrElement } from './components/element/element'",
+				"import { BrIf } from './components/if/if'",
 				'',
 				'type User = { name: string }',
 				"const user = new State<User | undefined>({ name: 'Alice' })",
@@ -74,8 +74,8 @@ export const ifPage: DemoPage = {
 				+ 'resolves to a different value (!Object.is(prev, next)).',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrElement } from './components/element'",
-				"import { BrIf } from './components/if'",
+				"import { BrElement } from './components/element/element'",
+				"import { BrIf } from './components/if/if'",
 				'',
 				'type User = { id: number, name: string }',
 				"const user = new State<User | undefined>({ id: 1, name: 'Alice' })",

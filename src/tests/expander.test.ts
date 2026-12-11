@@ -4,11 +4,11 @@ import {
 	BrExpander,
 	type BrExpanderSize,
 	type BrExpanderVariant,
-} from "../components/expander"
-import { BrElement } from "../components/element"
-import { BrIcon } from "../components/icon"
+} from "../components/expander/expander"
+import { BrElement } from "../components/element/element"
+import { BrIcon } from "../components/icon/icon"
 import { Settings } from "../enums/icons.enum"
-import { css as expanderCss } from "../components/expander.css"
+import { css as expanderCss } from "../components/expander/expander.css"
 import { State } from "../utils/state"
 
 describe("BrExpander", () => {

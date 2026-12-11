@@ -15,7 +15,7 @@ import {
 	parseIsoDate,
 	todayDate,
 } from "../components/_datetime"
-import { BrDatePickerView } from "../components/date-picker-view"
+import { BrDatePickerView } from "../components/date-picker-view/date-picker-view"
 import { State } from "../utils/state"
 
 function findAll(root: MockElement, pred: (el: MockElement) => boolean): MockElement[] {

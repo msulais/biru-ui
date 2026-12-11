@@ -1,10 +1,10 @@
 import type { DemoPage } from '../types'
 import { Palette } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrColorPicker } from '../../components/color-picker'
-import { BrElement } from '../../components/element'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrColorPicker } from '../../components/color-picker/color-picker'
+import { BrElement } from '../../components/element/element'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 /** Demo page definition for `BrColorPicker`. */
@@ -18,7 +18,7 @@ export const colorPickerPage: DemoPage = {
 	description: 'Popover-backed color picker extending BrPopover and hosting BrColorPickerView '
 		+ 'for anchor-positioned color selection.',
 	api: {
-		importFrom: './components/color-picker',
+		importFrom: './components/color-picker/color-picker',
 		exports: [
 			'BrColorPicker',
 			'type BrColorPickerOptions',
@@ -33,12 +33,12 @@ export const colorPickerPage: DemoPage = {
 		extendsPageId: 'popover',
 		domElement: '<div popover role="dialog" class="br:popover br:color-picker">',
 		rootClass: 'br:color-picker',
-		stylesheet: 'src/components/color-picker.scss',
+		stylesheet: 'src/components/color-picker/color-picker.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrButton } from './components/button'",
-		"import { BrColorPicker } from './components/color-picker'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrColorPicker } from './components/color-picker/color-picker'",
 		'',
 		"const color = new State('#01427f')",
 		'const picker = new BrColorPicker({ value: color, alpha: true })',

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import type { BrTableColumn, BrTableRowKey, BrTableSort } from "../components/table"
+import type { BrTableColumn, BrTableRowKey, BrTableSort } from "../components/table/table"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
-import { BrElement } from "../components/element"
-import { BrTable, calculateTableColumnWidth } from "../components/table"
+import { BrElement } from "../components/element/element"
+import { BrTable, calculateTableColumnWidth } from "../components/table/table"
 
 type Person = {
 	id    : number

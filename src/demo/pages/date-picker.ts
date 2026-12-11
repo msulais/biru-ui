@@ -2,11 +2,11 @@ import type { DemoPage } from '../types'
 import { CalendarMonth } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { dateToParts, formatIsoDate } from '../../components/_datetime'
-import { BrButton } from '../../components/button'
-import { BrDatePicker } from '../../components/date-picker'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrDatePicker } from '../../components/date-picker/date-picker'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 function formatDate(d: Date | undefined): string {
@@ -24,7 +24,7 @@ export const datePickerPage: DemoPage = {
 	keywords: ['calendar', 'date', 'picker', 'popover', 'range'],
 	description: 'Popover-backed calendar date picker extending BrPopover and wrapping BrDatePickerView.',
 	api: {
-		importFrom: './components/date-picker',
+		importFrom: './components/date-picker/date-picker',
 		exports: [
 			'BrDatePicker',
 			'type BrDatePickerOptions',
@@ -41,12 +41,12 @@ export const datePickerPage: DemoPage = {
 		extendsPageId: 'popover',
 		domElement: '<div popover role="dialog" class="br:popover br:date-picker">',
 		rootClass: 'br:date-picker',
-		stylesheet: 'src/components/date-picker.scss',
+		stylesheet: 'src/components/date-picker/date-picker.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrButton } from './components/button'",
-		"import { BrDatePicker } from './components/date-picker'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrDatePicker } from './components/date-picker/date-picker'",
 		'',
 		'const date = new State<Date | undefined>(new Date(2026, 11, 3))',
 		'const picker = new BrDatePicker({ value: date, showTodayButton: true })',

@@ -1,6 +1,6 @@
-# Theming & CSS Variables (`src/components/config.scss` & `BrConfig.Tokens`)
+# Theming & CSS Variables (`src/components/config/config.scss` & `BrConfig.Tokens`)
 
-Scoped `.br:config` design tokens and base resets imported by `BrConfig` (`src/components/config.ts`), driven by attributes on `<div class="br:config">` and OS preference media queries, alongside matching TypeScript token constants on `BrConfig.Tokens`.
+Scoped `.br:config` design tokens and base resets imported by `BrConfig` (`src/components/config/config.ts`), driven by attributes on `<div class="br:config">` and OS preference media queries, alongside matching TypeScript token constants on `BrConfig.Tokens`.
 
 ## `BrConfig` Scoping & Multi-Framework Isolation
 
@@ -74,7 +74,7 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 ### Transitions, Duration & Shadows
 
 - **Transitions**:
-	- `--br-config-transition-spring`: `cubic-bezier(.25, 0, 0, 1)` (applied to `.br:config` descendants as `transition-timing-function` in `src/components/config.scss`; do not declare it manually)
+	- `--br-config-transition-spring`: `cubic-bezier(.25, 0, 0, 1)` (applied to `.br:config` descendants as `transition-timing-function` in `src/components/config/config.scss`; do not declare it manually)
 	- `--br-config-transition-spring-bounce`: `cubic-bezier(.25, 0, 0, 2)`
 	- `--br-config-transition-spring-inverse`: `cubic-bezier(1, 0, 0.75, 1)`
 	- `--br-config-transition-spring-bounce-inverse`: `cubic-bezier(1, -1, 0.75, 1)`
@@ -85,7 +85,7 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 
 ## TypeScript Token Constants (`BrConfig.Tokens`)
 
-Use `BrConfig.Tokens` (from `src/components/config.ts`) when referencing scoped `.br:config` CSS custom properties in TypeScript:
+Use `BrConfig.Tokens` (from `src/components/config/config.ts`) when referencing scoped `.br:config` CSS custom properties in TypeScript:
 
 - `BrConfig.Tokens.Colors`: `Background`, `Surface`, `SurfaceLayer`, `OnSurface`, `Accent`, `OnAccent`, `Error`, `OnError`, `BorderSurface`, `BorderElevated` (returns `var(--br-config-color-*)` RGB triplets or RGBA channels for composing `rgb(${BrConfig.Tokens.Colors.Accent})`, `rgba(${BrConfig.Tokens.Colors.Accent}, 0.5)`, `rgba(${BrConfig.Tokens.Colors.SurfaceLayer})`, or `rgba(${BrConfig.Tokens.Colors.BorderSurface})`)
 - `BrConfig.Tokens.Durations`: `Transition`
@@ -111,4 +111,4 @@ const app = new BrConfig({
 ## Runtime Style Injection & JSR Compatibility
 
 - SCSS sources in `src/components/*.scss` are compiled to TypeScript modules (`*.css.ts`) via `node scripts/build-styles.mjs` (`bun run build:styles`), and kept up to date automatically during `vite` dev.
-- `src/components/config.css.ts` is injected in the `base` layer (`br:components:config`), while all other component stylesheets are injected in the `component` layer through `injectStyle()` ([`src/utils/styles.ts`](../src/utils/styles.ts)), preserving `base` → `component` → user stylesheet cascade order and returning `false` cleanly in non-DOM environments.
+- `src/components/config/config.css.ts` is injected in the `base` layer (`br:components:config`), while all other component stylesheets are injected in the `component` layer through `injectStyle()` ([`src/utils/styles.ts`](../src/utils/styles.ts)), preserving `base` → `component` → user stylesheet cascade order and returning `false` cleanly in non-DOM environments.

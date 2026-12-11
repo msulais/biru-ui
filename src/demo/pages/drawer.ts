@@ -1,15 +1,15 @@
 import type { DemoPage } from '../types'
-import type { BrDrawerSide } from '../../components/drawer'
+import type { BrDrawerSide } from '../../components/drawer/drawer'
 import { Close, LeftPanelOpen } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrDrawer } from '../../components/drawer'
-import { BrHeading } from '../../components/heading'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrDrawer } from '../../components/drawer/drawer'
+import { BrHeading } from '../../components/heading/heading'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 const SIDES: { label: string, value: BrDrawerSide }[] = [
 	{ label: 'Left', value: BrDrawer.Side.Left },
@@ -29,7 +29,7 @@ export const drawerPage: DemoPage = {
 	description: 'Slide-over modal drawer anchored to left, right, top, or bottom viewport '
 		+ 'edges. Powers the responsive mobile sidebar in this documentation app.',
 	api: {
-		importFrom: './components/drawer',
+		importFrom: './components/drawer/drawer',
 		exports: [
 			'BrDrawer',
 			'type BrDrawerOptions',
@@ -45,13 +45,13 @@ export const drawerPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<dialog class="br:drawer" br:side="..."> > [<header>] + <section> + [<footer>]',
 		rootClass: 'br:drawer',
-		stylesheet: 'src/components/drawer.scss',
+		stylesheet: 'src/components/drawer/drawer.scss',
 	},
 	example: [
-		"import { BrButton } from './components/button'",
-		"import { BrDrawer } from './components/drawer'",
-		"import { BrElement } from './components/element'",
-		"import { BrHeading } from './components/heading'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrDrawer } from './components/drawer/drawer'",
+		"import { BrElement } from './components/element/element'",
+		"import { BrHeading } from './components/heading/heading'",
 		'',
 		'const drawer: BrDrawer = new BrDrawer({',
 		'\tside: BrDrawer.Side.Right,',

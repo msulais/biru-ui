@@ -1,14 +1,14 @@
 import type { DemoPage } from '../types'
 import { AccountBalance, AddCircle } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrCheckBox } from '../../components/checkbox'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrCheckBox } from '../../components/checkbox/checkbox'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 import type { ComponentChildren } from '../../components/_utils'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
@@ -38,7 +38,7 @@ export const buttonPage: DemoPage = {
 	description: 'Interactive <button> component with composable br:variant attributes, '
 		+ 'size presets, disabled states, and reactive child lists.',
 	api: {
-		importFrom: './components/button',
+		importFrom: './components/button/button',
 		exports: ['BrButton', 'type BrButtonOptions', 'type BrButtonDefaultOptions'],
 		signatures: [
 			'new BrButton(options: BrButtonOptions, children: OptionalComponentChildren)',
@@ -48,13 +48,13 @@ export const buttonPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<button>',
 		rootClass: 'br:button',
-		stylesheet: 'src/components/button.scss',
+		stylesheet: 'src/components/button/button.scss',
 	},
 	example: [
 		"import { AddCircle } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
-		"import { BrButton } from './components/button'",
-		"import { BrIcon } from './components/icon'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrIcon } from './components/icon/icon'",
 		'',
 		'const count = new State(0)',
 		'const disabled = new State(false)',

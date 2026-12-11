@@ -1,12 +1,12 @@
 import type { DemoPage } from '../types'
-import type { BrDatePickerSelectionMode, DateRange } from '../../components/date-picker-view'
+import type { BrDatePickerSelectionMode, DateRange } from '../../components/date-picker-view/date-picker-view'
 import { DateRange as DateRangeIcon } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { dateToParts, formatIsoDate } from '../../components/_datetime'
-import { BrDatePickerView } from '../../components/date-picker-view'
-import { BrElement } from '../../components/element'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrDatePickerView } from '../../components/date-picker-view/date-picker-view'
+import { BrElement } from '../../components/element/element'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 function formatDate(d: Date | undefined): string {
@@ -25,7 +25,7 @@ export const datePickerViewPage: DemoPage = {
 	description: 'Inline calendar grid supporting single-date and range selection, '
 		+ 'selectable: false read-only viewing, month/year/decade drill-down, and keyboard navigation.',
 	api: {
-		importFrom: './components/date-picker-view',
+		importFrom: './components/date-picker-view/date-picker-view',
 		exports: [
 			'BrDatePickerView',
 			'type BrDatePickerViewOptions',
@@ -43,11 +43,11 @@ export const datePickerViewPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:date-picker-view">',
 		rootClass: 'br:date-picker-view',
-		stylesheet: 'src/components/date-picker-view.scss',
+		stylesheet: 'src/components/date-picker-view/date-picker-view.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrDatePickerView } from './components/date-picker-view'",
+		"import { BrDatePickerView } from './components/date-picker-view/date-picker-view'",
 		'',
 		'const date = new State<Date | undefined>(new Date(2026, 11, 3))',
 		'',

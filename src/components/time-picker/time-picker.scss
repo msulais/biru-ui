@@ -1,0 +1,141 @@
+@use '../_density' as density;
+
+@include density.compact {
+	--br-time-picker-column-width: 3.5rem;
+	--br-time-picker-font-size: var(--br-config-font-size-xs);
+	--br-time-picker-item-height: 2rem;
+	--br-time-picker-item-radius: 0.25rem;
+	--br-time-picker-listbox-height: 10rem;
+	--br-time-picker-listbox-padding: 4rem;
+}
+
+@include density.comfortable {
+	--br-time-picker-column-width: 4.5rem;
+	--br-time-picker-font-size: var(--br-config-font-size-xxs);
+	--br-time-picker-item-height: 2.5rem;
+	--br-time-picker-item-radius: 0.5rem;
+	--br-time-picker-listbox-height: 12.5rem;
+	--br-time-picker-listbox-padding: 5rem;
+}
+
+.br\:popover.br\:time-picker {
+	flex-direction: column;
+	gap: 0.5rem;
+	overflow: hidden;
+	padding: 0.5rem;
+
+	&:popover-open {
+		display: flex;
+	}
+
+	&[br\:disabled] {
+		cursor: not-allowed;
+		filter: grayscale(1) opacity(0.5);
+	}
+
+	& > [br\:columns] {
+		align-items: stretch;
+		display: flex;
+		gap: 0.25rem;
+		position: relative;
+
+		&::before {
+			background-color: rgba(var(--br-config-color-accent), 0.12);
+			border: 1px solid rgba(var(--br-config-color-accent), 0.24);
+			border-radius: var(--br-time-picker-item-radius, 0.25rem);
+			content: '';
+			height: var(--br-time-picker-item-height, 2rem);
+			left: 0;
+			pointer-events: none;
+			position: absolute;
+			right: 0;
+			top: 50%;
+			transform: translateY(-50%);
+		}
+
+		& > [br\:column] {
+			align-items: center;
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+			width: var(--br-time-picker-column-width, 3.5rem);
+
+			& > .br\:button {
+				flex-shrink: 0;
+				width: 100%;
+			}
+
+			& > [role="listbox"] {
+				display: flex;
+				flex-direction: column;
+				height: var(--br-time-picker-listbox-height, 10rem);
+				outline: none;
+				overflow-y: auto;
+				padding: var(--br-time-picker-listbox-padding, 4rem) 0;
+				position: relative;
+				scroll-snap-type: y mandatory;
+				scrollbar-width: none;
+				width: 100%;
+
+				&::-webkit-scrollbar {
+					display: none;
+				}
+
+				&:focus-visible {
+					outline: 2px solid rgb(var(--br-config-color-accent));
+					outline-offset: -2px;
+				}
+
+				& > button {
+					align-items: center;
+					background-color: transparent;
+					border: 0;
+					border-radius: var(--br-time-picker-item-radius, 0.25rem);
+					color: rgba(var(--br-config-color-on-surface), 0.72);
+					cursor: pointer;
+					display: inline-flex;
+					flex-shrink: 0;
+					font-size: var(--br-time-picker-font-size, var(--br-config-font-size-xs));
+					font-variant-numeric: tabular-nums;
+					height: var(--br-time-picker-item-height, 2rem);
+					justify-content: center;
+					padding: 0;
+					position: relative;
+					scroll-snap-align: center;
+					transition-duration: var(--br-config-duration-transition);
+					transition-property: background-color, color;
+					width: 100%;
+					z-index: 1;
+
+					&[aria-selected="true"],
+					&[br\:selected] {
+						color: rgb(var(--br-config-color-accent));
+						font-weight: 600;
+					}
+
+					&:not(:disabled):hover {
+						background-color: rgba(var(--br-config-color-on-surface), 0.08);
+					}
+
+					&:disabled {
+						color: rgba(var(--br-config-color-on-surface), 0.3);
+						cursor: not-allowed;
+					}
+				}
+			}
+		}
+	}
+
+	& > [br\:footer] {
+		align-items: center;
+		border-top: 1px solid rgba(var(--br-config-color-on-surface), 0.08);
+		display: flex;
+		gap: 0.25rem;
+		justify-content: flex-end;
+		padding-top: 0.5rem;
+
+		& > .br\:button {
+			flex: 1 1 0;
+		}
+	}
+}

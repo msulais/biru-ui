@@ -1,13 +1,13 @@
 import type { DemoPage } from '../types'
 import { Add, DeleteSweep, RestartAlt, SwapVert, ViewColumn } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrComponent } from '../../components/component'
-import { BrFragment } from '../../components/fragment'
-import { BrIcon } from '../../components/icon'
+import { BrButton } from '../../components/button/button'
+import { BrComponent } from '../../components/component/component'
+import { BrFragment } from '../../components/fragment/fragment'
+import { BrIcon } from '../../components/icon/icon'
 import { codeTag, controlField, el, playground } from '../helpers'
 import type { ComponentChildren } from '../../components/_utils'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 /** Demo page definition for `BrFragment`. */
 export const fragmentPage: DemoPage = {
@@ -20,7 +20,7 @@ export const fragmentPage: DemoPage = {
 	description: 'Zero-wrapper multi-node grouping primitive anchored by Comment '
 		+ 'boundary markers, preserving CSS combinators and supporting reactive child slots.',
 	api: {
-		importFrom: './components/fragment',
+		importFrom: './components/fragment/fragment',
 		exports: ['BrFragment', 'type BrFragmentOptions'],
 		signatures: [
 			'new BrFragment(options: BrFragmentOptions, children?: OptionalComponentChildren)',
@@ -30,10 +30,10 @@ export const fragmentPage: DemoPage = {
 		domElement: '<!-- br:fragment --> ... <!-- /br:fragment -->',
 	},
 	example: [
-		"import type { BrComponent } from './components/component'",
+		"import type { BrComponent } from './components/component/component'",
 		"import { State } from './utils/state'",
-		"import { BrElement } from './components/element'",
-		"import { BrFragment } from './components/fragment'",
+		"import { BrElement } from './components/element/element'",
+		"import { BrFragment } from './components/fragment/fragment'",
 		'',
 		"const statusSlot = new State<BrComponent<any>>(new BrElement('span', {}, ['Draft']))",
 		'const items = new State([',

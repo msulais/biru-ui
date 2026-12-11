@@ -1,12 +1,12 @@
-import type { StyleRecord } from '../../components/component'
+import type { StyleRecord } from '../../components/component/component'
 import type { DemoPage } from '../types'
 import { Add, Package2, RestartAlt } from '../../enums/icons.enum'
-import { BrConfig } from '../../components/config'
+import { BrConfig } from '../../components/config/config'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrSwitch } from '../../components/switch/switch'
 import { codeTag, controlField, playground } from '../helpers'
 import type { ComponentChildren } from '../../components/_utils'
 
@@ -33,7 +33,7 @@ export const elementPage: DemoPage = {
 	description: 'Typed HTML element wrapper over `BrComponent` supporting any tag name, '
 		+ 'reactive `id`, `className`, `attributes`, and reactive child component lists.',
 	api: {
-		importFrom: './components/element',
+		importFrom: './components/element/element',
 		exports: [
 			'BrElement',
 			'type BrElementOptions',
@@ -52,7 +52,7 @@ export const elementPage: DemoPage = {
 			title: 'Typed HTML Element with Reactive Attributes & Children',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrElement } from './components/element'",
+				"import { BrElement } from './components/element/element'",
 				'',
 				'const active = new State(false)',
 				'const items = new State([',
@@ -77,7 +77,7 @@ export const elementPage: DemoPage = {
 			title: 'Reactive Attribute Records & Boolean Attributes',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrElement } from './components/element'",
+				"import { BrElement } from './components/element/element'",
 				'',
 				'const busy = new State(true)',
 				'const attrs = new State({',

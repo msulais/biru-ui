@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it } from "vitest"
 import type { ComponentChildren } from "../components/_utils"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
-import { BrButton } from "../components/button"
-import { BrComponent } from "../components/component"
-import { BrElement } from "../components/element"
+import { BrButton } from "../components/button/button"
+import { BrComponent } from "../components/component/component"
+import { BrElement } from "../components/element/element"
 import {
 	BrToggleButton,
 	type BrToggleButtonSize,
 	type BrToggleButtonVariant,
-} from "../components/toggle-button"
+} from "../components/toggle-button/toggle-button"
 import { State } from "../utils/state"
 
 describe("BrToggleButton", () => {
@@ -418,7 +418,7 @@ describe("BrToggleButton", () => {
 	})
 
 	it("compiles button.scss with checkbox overlay, focus-visible, disabled, and hover rules", () => {
-		const scssUrl = new URL("../components/button.scss", import.meta.url)
+		const scssUrl = new URL("../components/button/button.scss", import.meta.url)
 		const scssPath = decodeURIComponent(scssUrl.pathname).replace(/^\/([A-Za-z]:)/, "$1")
 		const { css } = compile(scssPath)
 

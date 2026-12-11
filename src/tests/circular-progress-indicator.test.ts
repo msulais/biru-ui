@@ -2,7 +2,7 @@ import { compile } from "sass"
 import { beforeEach, describe, expect, it } from "vitest"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
-import { BrCircularProgressIndicator } from "../components/circular-progress-indicator"
+import { BrCircularProgressIndicator } from "../components/circular-progress-indicator/circular-progress-indicator"
 
 describe("BrCircularProgressIndicator", () => {
 	beforeEach(() => {
@@ -69,7 +69,7 @@ describe("BrCircularProgressIndicator", () => {
 		expect(el.getAttribute("br:hide-track")).toBeNull()
 		indicator.remove()
 
-		const css = compile("src/components/circular-progress-indicator.scss").css
+		const css = compile("src/components/circular-progress-indicator/circular-progress-indicator.scss").css
 		expect(css).toMatch(
 			/\[br\\:hide-track\]\s*>\s*svg\s*>\s*circle:first-child\s*\{[^}]*display:\s*none/
 		)
@@ -159,7 +159,7 @@ describe("BrCircularProgressIndicator", () => {
 
 	it("loops indeterminate rotation and dash keyframes seamlessly without stutter", () => {
 		const scssUrl = new URL(
-			"../components/circular-progress-indicator.scss",
+			"../components/circular-progress-indicator/circular-progress-indicator.scss",
 			import.meta.url
 		)
 		const scssPath = decodeURIComponent(scssUrl.pathname).replace(

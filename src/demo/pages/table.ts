@@ -5,15 +5,15 @@ import type {
 	BrTableSelectionMode,
 	BrTableSize,
 	BrTableSort,
-} from '../../components/table'
+} from '../../components/table/table'
 import { CheckCircle, Cancel, Table } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
-import { BrTable } from '../../components/table'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
+import { BrTable } from '../../components/table/table'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 type Member = {
@@ -67,7 +67,7 @@ export const tablePage: DemoPage = {
 	description: 'Typed data table supporting opt-in column resizing, column reordering, '
 		+ 'column visibility toggling, sorting, row selection, sticky headers, and print styling.',
 	api: {
-		importFrom: './components/table',
+		importFrom: './components/table/table',
 		exports   : [
 			'BrTable',
 			'calculateTableColumnWidth',
@@ -91,13 +91,13 @@ export const tablePage: DemoPage = {
 		extendsPageId: 'element',
 		domElement   : '<div class="br:table"> > <table>',
 		rootClass    : 'br:table',
-		stylesheet   : 'src/components/table.scss',
+		stylesheet   : 'src/components/table/table.scss',
 	},
 	example: [
 		{
 			title: 'Typed Data Table with Sorting & Resizable Columns',
 			code : [
-				"import { BrTable } from './components/table'",
+				"import { BrTable } from './components/table/table'",
 				"import { State } from './utils/state'",
 				'',
 				'type User = { id: number; name: string; role: string; score: number }',

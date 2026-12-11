@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest"
 import type { ComponentChildValue, ComponentChildren } from "../components/_utils"
 import type { MockElement, MockTextNode } from "./_mock-dom"
 import "./_mock-dom"
-import { BrComponent } from "../components/component"
-import { BrButton } from "../components/button"
-import { css as buttonCss } from "../components/button.css"
+import { BrComponent } from "../components/component/component"
+import { BrButton } from "../components/button/button"
+import { css as buttonCss } from "../components/button/button.css"
 import { State } from "../utils/state"
 
 describe("BrButton", () => {

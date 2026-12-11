@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 import type { ComponentChildren } from "../components/_utils"
 import type { MockElement, MockTextNode } from "./_mock-dom"
 import "./_mock-dom"
-import { BrComponent } from "../components/component"
-import { BrHeading } from "../components/heading"
+import { BrComponent } from "../components/component/component"
+import { BrHeading } from "../components/heading/heading"
 import { State } from "../utils/state"
 
 describe("BrHeading", () => {

@@ -8,16 +8,16 @@ import {
 	ToggleOn,
 } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrCheckBox } from '../../components/checkbox'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrCheckBox } from '../../components/checkbox/checkbox'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import {
 	BrToggleButton,
 	type BrToggleButtonSize,
 	type BrToggleButtonVariant,
-} from '../../components/toggle-button'
+} from '../../components/toggle-button/toggle-button'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANTS: { label: string, value: BrToggleButtonVariant }[] = [
@@ -54,7 +54,7 @@ export const toggleButtonPage: DemoPage = {
 	description: 'Checkbox-backed <label class="br:button"> toggle button wrapping '
 		+ '<input type="checkbox"> and automatically applying variant="filled" when checked.',
 	api: {
-		importFrom: './components/toggle-button',
+		importFrom: './components/toggle-button/toggle-button',
 		exports: [
 			'BrToggleButton',
 			'type BrToggleButtonOptions',
@@ -71,13 +71,13 @@ export const toggleButtonPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<label class="br:button"> > <input type="checkbox"> + children',
 		rootClass: 'br:button',
-		stylesheet: 'src/components/button.scss',
+		stylesheet: 'src/components/button/button.scss',
 	},
 	example: [
 		"import { Bookmark } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
-		"import { BrIcon } from './components/icon'",
-		"import { BrToggleButton } from './components/toggle-button'",
+		"import { BrIcon } from './components/icon/icon'",
+		"import { BrToggleButton } from './components/toggle-button/toggle-button'",
 		'',
 		'const bookmarked = new State(false)',
 		'',

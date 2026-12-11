@@ -4,11 +4,11 @@ import {
 	BrBreadcrumb,
 	BrBreadcrumbItem,
 	type BrBreadcrumbSeparator,
-} from "../components/breadcrumb"
-import { BrButton } from "../components/button"
-import { BrIcon } from "../components/icon"
+} from "../components/breadcrumb/breadcrumb"
+import { BrButton } from "../components/button/button"
+import { BrIcon } from "../components/icon/icon"
 import { Home } from "../enums/icons.enum"
-import { css as breadcrumbCss } from "../components/breadcrumb.css"
+import { css as breadcrumbCss } from "../components/breadcrumb/breadcrumb.css"
 import { State } from "../utils/state"
 
 describe("BrBreadcrumb", () => {

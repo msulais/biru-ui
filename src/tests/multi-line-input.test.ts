@@ -3,15 +3,15 @@ import type { StateData } from "../utils/state"
 import type {
 	BrMultiLineInputAlign,
 	BrMultiLineInputWrap,
-} from "../components/multi-line-input"
-import type { InputSize, InputVariant } from "../components/input"
+} from "../components/multi-line-input/multi-line-input"
+import type { InputSize, InputVariant } from "../components/input/input"
 import { MockElement } from "./_mock-dom"
 import { Add, EditNote } from "../enums/icons.enum"
-import { BrButton } from "../components/button"
-import { BrComponent } from "../components/component"
-import { BrIcon } from "../components/icon"
-import { BrMultiLineInput } from "../components/multi-line-input"
-import { BrElement } from "../components/element"
+import { BrButton } from "../components/button/button"
+import { BrComponent } from "../components/component/component"
+import { BrIcon } from "../components/icon/icon"
+import { BrMultiLineInput } from "../components/multi-line-input/multi-line-input"
+import { BrElement } from "../components/element/element"
 import { State } from "../utils/state"
 
 describe("BrMultiLineInput", () => {

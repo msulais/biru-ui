@@ -6,15 +6,15 @@ import {
 	ChevronLeft,
 	ChevronRight,
 } from "../enums/icons.enum"
-import { BrButton } from "../components/button"
+import { BrButton } from "../components/button/button"
 import {
 	BrScrollArea,
 	type BrScrollAreaControls,
 	type BrScrollAreaControlsPlacement,
 	type BrScrollAreaOrientation,
 	type BrScrollAreaScrollbar,
-} from "../components/scroll-area"
-import { css as scrollAreaCss } from "../components/scroll-area.css"
+} from "../components/scroll-area/scroll-area"
+import { css as scrollAreaCss } from "../components/scroll-area/scroll-area.css"
 import { State } from "../utils/state"
 
 function _findChildByAttr(parent: MockElement, attr: string, value?: string): MockElement | undefined {

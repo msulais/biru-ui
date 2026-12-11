@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
-import { BrIcon } from "../components/icon"
-import { BrTimeInput } from "../components/time-input"
+import { BrIcon } from "../components/icon/icon"
+import { BrTimeInput } from "../components/time-input/time-input"
 import { Schedule } from "../enums/icons.enum"
 import { State } from "../utils/state"
 

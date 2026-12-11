@@ -1,11 +1,11 @@
 import type { DemoPage } from '../types'
-import type { BrListSize, BrListVariant } from '../../components/list'
+import type { BrListSize, BrListVariant } from '../../components/list/list'
 import { Folder, Info, Settings, ViewList } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrIcon } from '../../components/icon'
-import { BrList, BrListDivider, BrListItem } from '../../components/list'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrIcon } from '../../components/icon/icon'
+import { BrList, BrListDivider, BrListItem } from '../../components/list/list'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANTS: { label: string, value: BrListVariant }[] = [
@@ -40,7 +40,7 @@ export const listPage: DemoPage = {
 	description: 'Simple unordered list container (<ul>) and list items (<li>) supporting '
 		+ 'leading, primary children, subtitle, and trailing slots with optional dividers.',
 	api: {
-		importFrom: './components/list',
+		importFrom: './components/list/list',
 		exports: [
 			'BrList',
 			'BrListItem',
@@ -64,14 +64,14 @@ export const listPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<ul class="br:list">',
 		rootClass: 'br:list',
-		stylesheet: 'src/components/list.scss',
+		stylesheet: 'src/components/list/list.scss',
 	},
 	example: [
 		{
 			title: 'List with Leading, Subtitle, and Trailing Slots',
 			code: [
-				"import { BrList, BrListItem } from './components/list'",
-				"import { BrIcon } from './components/icon'",
+				"import { BrList, BrListItem } from './components/list/list'",
+				"import { BrIcon } from './components/icon/icon'",
 				"import { Folder, Settings } from './enums/icons.enum'",
 				'',
 				'const list = new BrList({',

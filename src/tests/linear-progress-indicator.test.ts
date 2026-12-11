@@ -2,7 +2,7 @@ import { compile } from "sass"
 import { beforeEach, describe, expect, it } from "vitest"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
-import { BrLinearProgressIndicator } from "../components/linear-progress-indicator"
+import { BrLinearProgressIndicator } from "../components/linear-progress-indicator/linear-progress-indicator"
 
 describe("BrLinearProgressIndicator", () => {
 	beforeEach(() => {
@@ -68,7 +68,7 @@ describe("BrLinearProgressIndicator", () => {
 		expect((hidden.element() as unknown as MockElement).getAttribute("br:hide-track")).toBe("")
 		hidden.remove()
 
-		const css = compile("src/components/linear-progress-indicator.scss").css
+		const css = compile("src/components/linear-progress-indicator/linear-progress-indicator.scss").css
 		expect(css).toMatch(/\[br\\:hide-track\]\s*\{[^}]*background-color:\s*transparent/)
 	})
 
@@ -147,7 +147,7 @@ describe("BrLinearProgressIndicator", () => {
 
 	it("uses ease-in-out timing for determinate transitions and indeterminate sweep", () => {
 		const scssUrl = new URL(
-			"../components/linear-progress-indicator.scss",
+			"../components/linear-progress-indicator/linear-progress-indicator.scss",
 			import.meta.url
 		)
 		const scssPath = decodeURIComponent(scssUrl.pathname).replace(

@@ -1,13 +1,13 @@
 import type { DemoPage } from '../types'
 import { WebAsset } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrHeading } from '../../components/heading'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
-import { BrDialog } from '../../components/dialog'
+import { BrButton } from '../../components/button/button'
+import { BrHeading } from '../../components/heading/heading'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
+import { BrDialog } from '../../components/dialog/dialog'
 import { controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 type _DialogRole = (typeof BrDialog.Role)[keyof typeof BrDialog.Role]
 
@@ -22,7 +22,7 @@ export const dialogPage: DemoPage = {
 	description: 'Modal <dialog> component opened via showModal() with optional header '
 		+ 'and footer slots, Escape dismissibility, and promise-based return values.',
 	api: {
-		importFrom: './components/dialog',
+		importFrom: './components/dialog/dialog',
 		exports: [
 			'BrDialog',
 			'type BrDialogOptions',
@@ -37,13 +37,13 @@ export const dialogPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<dialog class="br:dialog"> > [<header>] + <section> + [<footer>]',
 		rootClass: 'br:dialog',
-		stylesheet: 'src/components/dialog.scss',
+		stylesheet: 'src/components/dialog/dialog.scss',
 	},
 	example: [
-		"import { BrButton } from './components/button'",
-		"import { BrDialog } from './components/dialog'",
-		"import { BrElement } from './components/element'",
-		"import { BrHeading } from './components/heading'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrDialog } from './components/dialog/dialog'",
+		"import { BrElement } from './components/element/element'",
+		"import { BrHeading } from './components/heading/heading'",
 		'',
 		'const dialog: BrDialog = new BrDialog({',
 		'\tdismissible: true,',

@@ -1,16 +1,16 @@
 import type { DemoPage } from '../types'
-import type { StyleRecord } from '../../components/component'
-import type { BrConfigAnimation, BrConfigTheme } from '../../components/config'
+import type { StyleRecord } from '../../components/component/component'
+import type { BrConfigAnimation, BrConfigTheme } from '../../components/config/config'
 import { Palette, Tune } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrCard } from '../../components/card'
-import { BrColorPicker } from '../../components/color-picker'
-import { BrConfig } from '../../components/config'
-import { BrElement } from '../../components/element'
-import { BrHeading } from '../../components/heading'
-import { BrIcon } from '../../components/icon'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrCard } from '../../components/card/card'
+import { BrColorPicker } from '../../components/color-picker/color-picker'
+import { BrConfig } from '../../components/config/config'
+import { BrElement } from '../../components/element/element'
+import { BrHeading } from '../../components/heading/heading'
+import { BrIcon } from '../../components/icon/icon'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
@@ -59,7 +59,7 @@ export const configPage: DemoPage = {
 		+ 'Biru UI design tokens, base resets, color scheme, motion preferences, and Top Layer '
 		+ 'overlay mounting to its subtree without polluting `:root` or sibling frameworks.',
 	api: {
-		importFrom: './components/config',
+		importFrom: './components/config/config',
 		exports: [
 			'BrConfig',
 			'type BrConfigOptions',
@@ -74,7 +74,7 @@ export const configPage: DemoPage = {
 		extends: "BrElement<'div'>",
 		extendsPageId: 'element',
 		rootClass: 'br:config',
-		stylesheet: 'src/components/config.scss',
+		stylesheet: 'src/components/config/config.scss',
 		domElement: '<div class="br:config">',
 	},
 	example: [

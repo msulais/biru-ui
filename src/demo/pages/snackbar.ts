@@ -3,15 +3,15 @@ import type {
 	BrSnackBarPosition,
 	BrSnackBarRole,
 	BrSnackBarVariant,
-} from '../../components/snackbar'
+} from '../../components/snackbar/snackbar'
 import { Info, Notifications } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSlider } from '../../components/slider'
-import { BrSnackBar } from '../../components/snackbar'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSlider } from '../../components/slider/slider'
+import { BrSnackBar } from '../../components/snackbar/snackbar'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 const POSITION_OPTIONS: { label: string, value: BrSnackBarPosition }[] = [
@@ -54,7 +54,7 @@ export const snackbarPage: DemoPage = {
 	description: 'Transient feedback snackbar rendered in a top-layer stack host with '
 		+ 'maxVisible queueing, auto-dismiss timers, hover/focus pause, and a built-in close button.',
 	api: {
-		importFrom: './components/snackbar',
+		importFrom: './components/snackbar/snackbar',
 		exports: [
 			'BrSnackBar',
 			'type BrSnackBarOptions',
@@ -74,11 +74,11 @@ export const snackbarPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:snackbar" role="status"> > [leading] + <section> + [<footer>]',
 		rootClass: 'br:snackbar',
-		stylesheet: 'src/components/snackbar.scss',
+		stylesheet: 'src/components/snackbar/snackbar.scss',
 	},
 	example: [
-		"import { BrButton } from './components/button'",
-		"import { BrSnackBar } from './components/snackbar'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrSnackBar } from './components/snackbar/snackbar'",
 		'',
 		'const snackbar: BrSnackBar = new BrSnackBar({',
 		'\tposition: BrSnackBar.Position.BottomCenter,',

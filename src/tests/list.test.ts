@@ -6,10 +6,10 @@ import {
 	BrListItem,
 	type BrListSize,
 	type BrListVariant,
-} from "../components/list"
-import { BrIcon } from "../components/icon"
+} from "../components/list/list"
+import { BrIcon } from "../components/icon/icon"
 import { Folder } from "../enums/icons.enum"
-import { css as listCss } from "../components/list.css"
+import { css as listCss } from "../components/list/list.css"
 import { State } from "../utils/state"
 
 describe("BrList", () => {

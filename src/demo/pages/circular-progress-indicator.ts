@@ -1,12 +1,12 @@
 import type { DemoPage } from '../types'
-import type { BrCircularProgressIndicatorSize } from '../../components/circular-progress-indicator'
+import type { BrCircularProgressIndicatorSize } from '../../components/circular-progress-indicator/circular-progress-indicator'
 import { Autorenew } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrCircularProgressIndicator } from '../../components/circular-progress-indicator'
-import { BrElement } from '../../components/element'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSlider } from '../../components/slider'
-import { BrSwitch } from '../../components/switch'
+import { BrCircularProgressIndicator } from '../../components/circular-progress-indicator/circular-progress-indicator'
+import { BrElement } from '../../components/element/element'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSlider } from '../../components/slider/slider'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 const SIZE_OPTIONS: { label: string, value: BrCircularProgressIndicatorSize }[] = [
@@ -34,7 +34,7 @@ export const circularProgressIndicatorPage: DemoPage = {
 	description: 'SVG-based circular progressbar supporting indeterminate spinning, '
 		+ 'determinate progress arcs, and small/medium/large size presets.',
 	api: {
-		importFrom: './components/circular-progress-indicator',
+		importFrom: './components/circular-progress-indicator/circular-progress-indicator',
 		exports: [
 			'BrCircularProgressIndicator',
 			'type BrCircularProgressIndicatorOptions',
@@ -46,11 +46,11 @@ export const circularProgressIndicatorPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div role="progressbar"> + <svg>',
 		rootClass: 'br:circular-progress-indicator',
-		stylesheet: 'src/components/circular-progress-indicator.scss',
+		stylesheet: 'src/components/circular-progress-indicator/circular-progress-indicator.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrCircularProgressIndicator } from './components/circular-progress-indicator'",
+		"import { BrCircularProgressIndicator } from './components/circular-progress-indicator/circular-progress-indicator'",
 		'',
 		'const progress = new State<number | undefined>(undefined)',
 		'',

@@ -2,12 +2,12 @@ import type { DemoPage } from '../types'
 import { ArrowBack, ArrowForward, GridView } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { Router, BrView, BrViews, formatUrl } from '../../router'
-import { BrButton } from '../../components/button'
-import { BrIcon } from '../../components/icon'
-import { BrLinkButton } from '../../components/link-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrIcon } from '../../components/icon/icon'
+import { BrLinkButton } from '../../components/link-button/link-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { codeTag, controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 const MINI_LINKS: { label: string, href: string }[] = [
 	{ label: '/home', href: '/home' },
@@ -67,8 +67,8 @@ export const routerPage: DemoPage = {
 			code: [
 				"import { State } from './utils/state'",
 				"import { Router, BrView, BrViews } from './router'",
-				"import { BrElement } from './components/element'",
-				"import { BrLinkButton } from './components/link-button'",
+				"import { BrElement } from './components/element/element'",
+				"import { BrLinkButton } from './components/link-button/link-button'",
 				'',
 				'const router = new Router({ mode: Router.Mode.Browser })',
 				'',
@@ -103,7 +103,7 @@ export const routerPage: DemoPage = {
 				+ 'hash, or responsive media query matches the current location.',
 			code: [
 				"import { Router, BrView } from './router'",
-				"import { BrElement } from './components/element'",
+				"import { BrElement } from './components/element/element'",
 				'',
 				'const router = new Router()',
 				'',

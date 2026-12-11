@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import type { ComponentChildren } from "../components/_utils"
-import type { BrPopoverAnchor, BrPopoverPosition } from "../components/popover"
+import type { BrPopoverAnchor, BrPopoverPosition } from "../components/popover/popover"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
-import { BrButton } from "../components/button"
-import { BrComponent } from "../components/component"
-import { BrPopover } from "../components/popover"
+import { BrButton } from "../components/button/button"
+import { BrComponent } from "../components/component/component"
+import { BrPopover } from "../components/popover/popover"
 import { State } from "../utils/state"
 
 function deferredPromise() {

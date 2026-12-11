@@ -1,14 +1,14 @@
 import type { DemoPage } from '../types'
-import type { BrBreadcrumbSeparator } from '../../components/breadcrumb'
+import type { BrBreadcrumbSeparator } from '../../components/breadcrumb/breadcrumb'
 import { ChevronRight, Folder, Home } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrBreadcrumb, BrBreadcrumbItem } from '../../components/breadcrumb'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrLinkButton } from '../../components/link-button'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrBreadcrumb, BrBreadcrumbItem } from '../../components/breadcrumb/breadcrumb'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrLinkButton } from '../../components/link-button/link-button'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 type _ButtonSize = (typeof BrButton.Size)[keyof typeof BrButton.Size]
@@ -40,7 +40,7 @@ export const breadcrumbPage: DemoPage = {
 		+ 'BrButton / BrLinkButton items that inherit scoped button defaults, leading/trailing '
 		+ 'slots, and maxItems collapsing into a BrMenu dropdown.',
 	api: {
-		importFrom: './components/breadcrumb',
+		importFrom: './components/breadcrumb/breadcrumb',
 		exports: [
 			'BrBreadcrumb',
 			'BrBreadcrumbItem',
@@ -63,14 +63,14 @@ export const breadcrumbPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<nav class="br:breadcrumb">',
 		rootClass: 'br:breadcrumb',
-		stylesheet: 'src/components/breadcrumb.scss',
+		stylesheet: 'src/components/breadcrumb/breadcrumb.scss',
 	},
 	example: [
 		{
 			title: 'Basic & Collapsed Breadcrumb',
 			code: [
-				"import { BrBreadcrumb, BrBreadcrumbItem } from './components/breadcrumb'",
-				"import { BrIcon } from './components/icon'",
+				"import { BrBreadcrumb, BrBreadcrumbItem } from './components/breadcrumb/breadcrumb'",
+				"import { BrIcon } from './components/icon/icon'",
 				"import { Home } from './enums/icons.enum'",
 				'',
 				'const breadcrumb = new BrBreadcrumb({ maxItems: 4 }, [',

@@ -1,14 +1,14 @@
 import type { DemoPage } from '../types'
 import { SettingsApplication } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrCheckBox } from '../../components/checkbox'
-import { BrIf } from '../../components/if'
-import { BrInput } from '../../components/input'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrCheckBox } from '../../components/checkbox/checkbox'
+import { BrIf } from '../../components/if/if'
+import { BrInput } from '../../components/input/input'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
 type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
@@ -41,7 +41,7 @@ export const defaultPage: DemoPage = {
 		+ 'propagate reactive visual and behavioral defaults down a component subtree without '
 		+ 'inserting wrapper DOM elements.',
 	api: {
-		importFrom: './components/default',
+		importFrom: './components/default/default',
 		exports: [
 			'BrDefault',
 			'createDefaultScope',
@@ -63,8 +63,8 @@ export const defaultPage: DemoPage = {
 			title: 'Scoped Component Defaults (<Component>.Default)',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrButton } from './components/button'",
-				"import { BrInput } from './components/input'",
+				"import { BrButton } from './components/button/button'",
+				"import { BrInput } from './components/input/input'",
 				'',
 				'const disabled = new State(false)',
 				'',
@@ -97,9 +97,9 @@ export const defaultPage: DemoPage = {
 		{
 			title: 'Authoring Custom Scoped Defaults with createDefaultScope()',
 			code: [
-				"import type { ComponentArgs } from './components/component'",
-				"import { BrComponent } from './components/component'",
-				"import { createDefaultScope } from './components/default'",
+				"import type { ComponentArgs } from './components/component/component'",
+				"import { BrComponent } from './components/component/component'",
+				"import { createDefaultScope } from './components/default/default'",
 				'',
 				'type BadgeOptions = ComponentArgs<HTMLSpanElement> & {',
 				"\ttone?: 'neutral' | 'accent'",

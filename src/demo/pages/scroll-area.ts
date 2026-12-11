@@ -4,15 +4,15 @@ import type {
 	BrScrollAreaControlsPlacement,
 	BrScrollAreaOrientation,
 	BrScrollAreaScrollbar,
-} from '../../components/scroll-area'
+} from '../../components/scroll-area/scroll-area'
 import { ViewColumn } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrCard } from '../../components/card'
-import { BrHeading } from '../../components/heading'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrScrollArea } from '../../components/scroll-area'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrCard } from '../../components/card/card'
+import { BrHeading } from '../../components/heading/heading'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrScrollArea } from '../../components/scroll-area/scroll-area'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 const ORIENTATIONS: { label: string, value: BrScrollAreaOrientation }[] = [
@@ -75,7 +75,7 @@ export const scrollAreaPage: DemoPage = {
 		+ 'buttons when content exceeds its viewport, with optional edge fade masks and '
 		+ 'overlay or inline control placement.',
 	api: {
-		importFrom: './components/scroll-area',
+		importFrom: './components/scroll-area/scroll-area',
 		exports: [
 			'BrScrollArea',
 			'type BrScrollAreaOrientation',
@@ -95,14 +95,14 @@ export const scrollAreaPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:scroll-area">',
 		rootClass: 'br:scroll-area',
-		stylesheet: 'src/components/scroll-area.scss',
+		stylesheet: 'src/components/scroll-area/scroll-area.scss',
 	},
 	example: [
 		{
 			title: 'Horizontal Tag Strip',
 			code: [
-				"import { BrButton } from './components/button'",
-				"import { BrScrollArea } from './components/scroll-area'",
+				"import { BrButton } from './components/button/button'",
+				"import { BrScrollArea } from './components/scroll-area/scroll-area'",
 				'',
 				'const tags = [\'All\', \'Layout\', \'Actions\', \'Forms\', \'Overlays\', \'Media\']',
 				'',
@@ -116,7 +116,7 @@ export const scrollAreaPage: DemoPage = {
 		{
 			title: 'Vertical Scroll List with Inline Controls',
 			code: [
-				"import { BrScrollArea } from './components/scroll-area'",
+				"import { BrScrollArea } from './components/scroll-area/scroll-area'",
 				'',
 				'const list = new BrScrollArea({',
 				'\torientation: BrScrollArea.Orientation.Vertical,',

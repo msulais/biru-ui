@@ -3,9 +3,9 @@ import { MockElement } from "./_mock-dom"
 import {
 	BrFilePickerArea,
 	type BrFilePickerRejection,
-} from "../components/file-picker-area"
-import { BrElement } from "../components/element"
-import { css as filePickerCss } from "../components/file-picker-area.css"
+} from "../components/file-picker-area/file-picker-area"
+import { BrElement } from "../components/element/element"
+import { css as filePickerCss } from "../components/file-picker-area/file-picker-area.css"
 import { State } from "../utils/state"
 
 function _makeFile(name: string, size: number, type = "text/plain", relativePath = ""): File {

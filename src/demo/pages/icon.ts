@@ -1,14 +1,14 @@
 import type { ComponentChildren } from '../../components/_utils'
 import type { DemoPage } from '../types'
 import * as Icons from '../../enums/icons.enum'
-import { BrConfig } from '../../components/config'
+import { BrConfig } from '../../components/config/config'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrInput } from '../../components/input'
-import { BrSlider } from '../../components/slider'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrInput } from '../../components/input/input'
+import { BrSlider } from '../../components/slider/slider'
+import { BrSwitch } from '../../components/switch/switch'
 import { codeTag, controlField, el, playground, sectionBlock } from '../helpers'
 
 type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
@@ -35,7 +35,7 @@ export const iconPage: DemoPage = {
 	description: 'Tree-shakeable 24x24 SVG icon component accepting named path constants '
 		+ 'from src/enums/icons.enum.ts or custom reactive SVG path data.',
 	api: {
-		importFrom: './components/icon',
+		importFrom: './components/icon/icon',
 		exports: ['BrIcon', 'type BrIconOptions'],
 		signatures: [
 			'new BrIcon(icon: StateData<string>, options?: BrIconOptions)',
@@ -44,13 +44,13 @@ export const iconPage: DemoPage = {
 		extendsPageId: 'component',
 		domElement: '<svg viewBox="0 0 24 24">',
 		rootClass: 'br:icon',
-		stylesheet: 'src/components/icon.scss',
+		stylesheet: 'src/components/icon/icon.scss',
 	},
 	example: [
 		"import { StarShine } from './enums/icons.enum'",
-		"import { BrConfig } from './components/config'",
+		"import { BrConfig } from './components/config/config'",
 		"import { State } from './utils/state'",
-		"import { BrIcon } from './components/icon'",
+		"import { BrIcon } from './components/icon/icon'",
 		'',
 		'const highlighted = new State(true)',
 		'',

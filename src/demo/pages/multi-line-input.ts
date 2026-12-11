@@ -1,15 +1,15 @@
 import type { DemoPage } from '../types'
-import type { BrMultiLineInputAlign } from '../../components/multi-line-input'
-import type { InputSize, InputVariant } from '../../components/input'
+import type { BrMultiLineInputAlign } from '../../components/multi-line-input/multi-line-input'
+import type { InputSize, InputVariant } from '../../components/input/input'
 import { AddCircle, ArrowForward, EditNote } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrComponent } from '../../components/component'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrMultiLineInput } from '../../components/multi-line-input'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrComponent } from '../../components/component/component'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrMultiLineInput } from '../../components/multi-line-input/multi-line-input'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANT_OPTIONS: { label: string, value: InputVariant }[] = [
@@ -62,7 +62,7 @@ export const multiLineInputPage: DemoPage = {
 	description: 'Pure non-resizable <textarea> wrapper with side-by-side leading and '
 		+ 'trailing adornment slots, vertical alignment, line limits, and pure-CSS field-sizing: content auto-resize.',
 	api: {
-		importFrom: './components/multi-line-input',
+		importFrom: './components/multi-line-input/multi-line-input',
 		exports: [
 			'BrMultiLineInput',
 			'type BrMultiLineInputOptions',
@@ -79,14 +79,14 @@ export const multiLineInputPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:multi-line-input"> > [leading] + <textarea> + [trailing]',
 		rootClass: 'br:multi-line-input',
-		stylesheet: 'src/components/multi-line-input.scss',
+		stylesheet: 'src/components/multi-line-input/multi-line-input.scss',
 	},
 	example: [
 		"import { AddCircle, ArrowForward } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
-		"import { BrButton } from './components/button'",
-		"import { BrIcon } from './components/icon'",
-		"import { BrMultiLineInput } from './components/multi-line-input'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrIcon } from './components/icon/icon'",
+		"import { BrMultiLineInput } from './components/multi-line-input/multi-line-input'",
 		'',
 		"const message = new State('')",
 		'',

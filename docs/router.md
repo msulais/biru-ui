@@ -1,4 +1,4 @@
-# Routing (`src/router/`, `src/components/view.ts`, `src/components/views.ts`)
+# Routing (`src/router/`, `src/components/view/view.ts`, `src/components/views/views.ts`)
 
 Declarative, zero-wrapper SPA and condition routing built on Biru UI's reactive `State` and `Comment`-boundary primitives.
 
@@ -15,8 +15,8 @@ Modules in `src/router/`:
 ```ts
 import { State } from '../utils/state'
 import { Router, BrView, BrViews } from '../router'
-import { BrElement } from '../components/element'
-import { BrLink } from '../components/link'
+import { BrElement } from '../components/element/element'
+import { BrLink } from '../components/link/link'
 
 const router = new Router({ mode: Router.Mode.Browser })
 
@@ -152,7 +152,7 @@ Query strings support recursive-descent boolean expressions (`|` OR, `&` AND, `!
 
 Lazily subscribes to `window.matchMedia(query)` only while subscribers are attached and removes its `'change'` listener when the last subscriber unsubscribes.
 
-## `BrView` & `BrViews` (`src/components/view.ts`, `src/components/views.ts`)
+## `BrView` & `BrViews` (`src/components/view/view.ts`, `src/components/views/views.ts`)
 
 Both primitives anchor their rendered children between `Comment` boundary markers (`<!-- br:view -->` / `<!-- br:views -->`) with zero wrapper DOM elements.
 

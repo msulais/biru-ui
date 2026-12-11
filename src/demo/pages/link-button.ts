@@ -1,13 +1,13 @@
 import type { DemoPage } from '../types'
 import { OpenInNew } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrCheckBox } from '../../components/checkbox'
-import { BrIcon } from '../../components/icon'
-import { BrLinkButton } from '../../components/link-button'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrCheckBox } from '../../components/checkbox/checkbox'
+import { BrIcon } from '../../components/icon/icon'
+import { BrLinkButton } from '../../components/link-button/link-button'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 type _Variant = (typeof BrLinkButton.Variant)[keyof typeof BrLinkButton.Variant]
 type _Size = (typeof BrLinkButton.Size)[keyof typeof BrLinkButton.Size]
@@ -38,7 +38,7 @@ export const linkButtonPage: DemoPage = {
 	description: 'Anchor element styled identically to BrButton. When disabled is true, '
 		+ 'aria-disabled="true" is applied and href is automatically removed.',
 	api: {
-		importFrom: './components/link-button',
+		importFrom: './components/link-button/link-button',
 		exports: ['BrLinkButton', 'type BrLinkButtonOptions'],
 		signatures: [
 			'new BrLinkButton(options: BrLinkButtonOptions, children: OptionalComponentChildren)',
@@ -47,14 +47,14 @@ export const linkButtonPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<a>',
 		rootClass: 'br:button',
-		stylesheet: 'src/components/button.scss',
+		stylesheet: 'src/components/button/button.scss',
 	},
 	example: [
 		"import { OpenInNew } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
 		"import { Router } from './router'",
-		"import { BrIcon } from './components/icon'",
-		"import { BrLinkButton } from './components/link-button'",
+		"import { BrIcon } from './components/icon/icon'",
+		"import { BrLinkButton } from './components/link-button/link-button'",
 		'',
 		'const router = new Router()',
 		'const disabled = new State(false)',

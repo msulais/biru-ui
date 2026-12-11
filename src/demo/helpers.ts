@@ -1,10 +1,10 @@
 import type { OptionalStateData, StateData } from '../utils/state'
 import type { Router } from '../router'
-import type { BrComponent } from '../components/component'
+import type { BrComponent } from '../components/component/component'
 import type {
 	BrElementAttributesOption,
 	BrElementOptions,
-} from '../components/element'
+} from '../components/element/element'
 import type {
 	DemoAccessibilityDoc,
 	DemoApiSummary,
@@ -24,12 +24,12 @@ import {
 	WarningFilled,
 } from '../enums/icons.enum'
 import { State } from '../utils/state'
-import { BrButton } from '../components/button'
-import { BrElement } from '../components/element'
-import { BrHeading } from '../components/heading'
-import { BrIcon } from '../components/icon'
-import { BrLink } from '../components/link'
-import { BrLinkButton } from '../components/link-button'
+import { BrButton } from '../components/button/button'
+import { BrElement } from '../components/element/element'
+import { BrHeading } from '../components/heading/heading'
+import { BrIcon } from '../components/icon/icon'
+import { BrLink } from '../components/link/link'
+import { BrLinkButton } from '../components/link-button/link-button'
 import type { ComponentChildren, OptionalComponentChildren } from '../components/_utils'
 
 /** Options accepted by the `el()` DOM wrapper helper. */

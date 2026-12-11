@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
-import { BrButton } from "../components/button"
-import { BrComponent } from "../components/component"
-import { BrToolBar, type BrToolBarOrientation } from "../components/toolbar"
-import { css as toolbarCss } from "../components/toolbar.css"
+import { BrButton } from "../components/button/button"
+import { BrComponent } from "../components/component/component"
+import { BrToolBar, type BrToolBarOrientation } from "../components/toolbar/toolbar"
+import { css as toolbarCss } from "../components/toolbar/toolbar.css"
 import { State } from "../utils/state"
 
 describe("BrToolBar", () => {

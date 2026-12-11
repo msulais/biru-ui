@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
-import { BrColorPicker } from "../components/color-picker"
-import { BrPopover } from "../components/popover"
+import { BrColorPicker } from "../components/color-picker/color-picker"
+import { BrPopover } from "../components/popover/popover"
 import { State } from "../utils/state"
 
 describe("BrColorPicker", () => {

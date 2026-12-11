@@ -18,20 +18,20 @@ import {
 } from '../enums/icons.enum'
 import { State } from '../utils/state'
 import { Router, BrView, BrViews, createMediaQuery } from '../router'
-import { BrButton } from '../components/button'
-import { BrComboBox, BrComboBoxItem } from '../components/combobox'
-import { BrComponent } from '../components/component'
+import { BrButton } from '../components/button/button'
+import { BrComboBox, BrComboBoxItem } from '../components/combobox/combobox'
+import { BrComponent } from '../components/component/component'
 import {
 	BrConfig,
 	type BrConfigAnimation,
 	type BrConfigDensity,
-} from '../components/config'
-import { BrDrawer } from '../components/drawer'
-import { BrHeading } from '../components/heading'
-import { BrIcon } from '../components/icon'
-import { BrInput } from '../components/input'
-import { BrLinkButton } from '../components/link-button'
-import { BrSwitch } from '../components/switch'
+} from '../components/config/config'
+import { BrDrawer } from '../components/drawer/drawer'
+import { BrHeading } from '../components/heading/heading'
+import { BrIcon } from '../components/icon/icon'
+import { BrInput } from '../components/input/input'
+import { BrLinkButton } from '../components/link-button/link-button'
+import { BrSwitch } from '../components/switch/switch'
 import {
 	accessibilitySection,
 	apiSummaryCard,
@@ -47,7 +47,7 @@ import {
 } from './helpers'
 import { createDemoPages, DEMO_CATEGORIES } from './pages'
 import './demo.scss'
-import { BrElement } from '../components/element'
+import { BrElement } from '../components/element/element'
 import type { ComponentChildren, OptionalComponentChildren } from '../components/_utils'
 
 type _ThemeMode = 'system' | 'light' | 'dark'

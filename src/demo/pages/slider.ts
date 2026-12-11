@@ -3,15 +3,15 @@ import type {
 	BrSliderOrientation,
 	BrSliderStep,
 	BrSliderTickPlacement,
-} from '../../components/slider'
+} from '../../components/slider/slider'
 import { Tune } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSlider } from '../../components/slider'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSlider } from '../../components/slider/slider'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 const STEP_OPTIONS: { label: string, value: BrSliderStep }[] = [
 	{ label: '1', value: 1 },
@@ -57,7 +57,7 @@ export const sliderPage: DemoPage = {
 		+ 'rounded active/inactive pill track, double-ring animated thumb, tick marks, '
 		+ 'optional floating tooltip, and horizontal/vertical orientations.',
 	api: {
-		importFrom: './components/slider',
+		importFrom: './components/slider/slider',
 		exports: [
 			'BrSlider',
 			'type BrSliderOptions',
@@ -75,11 +75,11 @@ export const sliderPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:slider"><input type="range"> + <div><span></div> + <span></div>',
 		rootClass: 'br:slider',
-		stylesheet: 'src/components/slider.scss',
+		stylesheet: 'src/components/slider/slider.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrSlider } from './components/slider'",
+		"import { BrSlider } from './components/slider/slider'",
 		'',
 		'const volume = new State(45)',
 		'',

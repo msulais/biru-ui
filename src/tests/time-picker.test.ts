@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
-import { BrPopover } from "../components/popover"
-import { BrTimePicker } from "../components/time-picker"
+import { BrPopover } from "../components/popover/popover"
+import { BrTimePicker } from "../components/time-picker/time-picker"
 import { State } from "../utils/state"
 
 function findAll(root: MockElement, pred: (el: MockElement) => boolean): MockElement[] {

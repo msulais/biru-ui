@@ -1,15 +1,15 @@
 import type { ComponentChild } from '../../components/_utils'
 import type { DemoPage } from '../types'
-import type { BrImageFit } from '../../components/image'
+import type { BrImageFit } from '../../components/image/image'
 import demoImageUrl from '../../assets/demo-image.jpg'
 import { Image } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrImage } from '../../components/image'
-import { BrLink } from '../../components/link'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrImage } from '../../components/image/image'
+import { BrLink } from '../../components/link/link'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 const FIT_OPTIONS: { label: string, value: BrImageFit }[] = [
@@ -50,7 +50,7 @@ export const imagePage: DemoPage = {
 		+ 'loading placeholders, fallback source & Retry recovery, overlay and caption '
 		+ 'slots, opt-in lightbox preview, and scoped BrImage.Default support.',
 	api: {
-		importFrom: './components/image',
+		importFrom: './components/image/image',
 		exports: [
 			'BrImage',
 			'type BrImageOptions',
@@ -69,13 +69,13 @@ export const imagePage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<figure> + <picture> + <img>',
 		rootClass: 'br:image',
-		stylesheet: 'src/components/image.scss',
+		stylesheet: 'src/components/image/image.scss',
 	},
 	example: [
 		{
 			title: 'Responsive Image with Fallback & Opt-in Lightbox Preview',
 			code: [
-				"import { BrImage } from './components/image'",
+				"import { BrImage } from './components/image/image'",
 				'',
 				'const photo = new BrImage({',
 				"\tsrc: '/assets/hero.png',",
@@ -93,7 +93,7 @@ export const imagePage: DemoPage = {
 		{
 			title: 'Scoped Defaults with BrImage.Default',
 			code: [
-				"import { BrImage } from './components/image'",
+				"import { BrImage } from './components/image/image'",
 				'',
 				'const gallery = new BrImage.Default({',
 				'\tfit: BrImage.Fit.Cover,',

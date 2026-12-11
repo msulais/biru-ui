@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import type { BrComboBoxSize, BrComboBoxVariant } from '../../components/combobox'
+import type { BrComboBoxSize, BrComboBoxVariant } from '../../components/combobox/combobox'
 import {
 	Database,
 	ExpandAll,
@@ -13,12 +13,12 @@ import {
 	Work,
 } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from '../../components/combobox'
-import { BrComponent } from '../../components/component'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from '../../components/combobox/combobox'
+import { BrComponent } from '../../components/component/component'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANT_OPTIONS: { label: string, value: BrComboBoxVariant }[] = [
@@ -75,7 +75,7 @@ export const comboboxPage: DemoPage = {
 		+ 'options (BrComboBoxItem), with full WAI-ARIA keyboard navigation and optional '
 		+ 'popover search filtering.',
 	api: {
-		importFrom: './components/combobox',
+		importFrom: './components/combobox/combobox',
 		exports: [
 			'BrComboBox',
 			'BrComboBoxItem',
@@ -96,13 +96,13 @@ export const comboboxPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:combobox"> > <button role="combobox"> + <BrPopover role="listbox">',
 		rootClass: 'br:combobox',
-		stylesheet: 'src/components/combobox.scss',
+		stylesheet: 'src/components/combobox/combobox.scss',
 	},
 	example: [
 		"import { Home, Palette, Settings } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
-		"import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from './components/combobox'",
-		"import { BrIcon } from './components/icon'",
+		"import { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from './components/combobox/combobox'",
+		"import { BrIcon } from './components/icon/icon'",
 		'',
 		"const selected = new State<string | undefined>('home')",
 		'',

@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it } from "vitest"
 import type { ComponentChildren } from "../components/_utils"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
-import { BrComponent } from "../components/component"
-import { BrElement } from "../components/element"
+import { BrComponent } from "../components/component/component"
+import { BrElement } from "../components/element/element"
 import {
 	BrRadioButton,
 	type BrRadioButtonOptions,
 	type BrRadioButtonSize,
-} from "../components/radio-button"
+} from "../components/radio-button/radio-button"
 import { State } from "../utils/state"
 
 describe("BrRadioButton", () => {

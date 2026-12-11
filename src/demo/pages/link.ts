@@ -1,11 +1,11 @@
 import type { DemoPage } from '../types'
 import { Link } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrLink } from '../../components/link'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrLink } from '../../components/link/link'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 type _Target = (typeof BrLink.Target)[keyof typeof BrLink.Target] | (string & {})
 
@@ -20,7 +20,7 @@ export const linkPage: DemoPage = {
 	description: 'Reactive <a> anchor primitive with hover/active transitions and '
 		+ 'automatic muted styling when href is omitted.',
 	api: {
-		importFrom: './components/link',
+		importFrom: './components/link/link',
 		exports: ['BrLink', 'type BrLinkOptions'],
 		signatures: [
 			'new BrLink(options: BrLinkOptions, children: OptionalComponentChildren)',
@@ -29,11 +29,11 @@ export const linkPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<a>',
 		rootClass: 'br:link',
-		stylesheet: 'src/components/link.scss',
+		stylesheet: 'src/components/link/link.scss',
 	},
 	example: [
 		"import { Router } from './router'",
-		"import { BrLink } from './components/link'",
+		"import { BrLink } from './components/link/link'",
 		'',
 		'const router = new Router()',
 		'',

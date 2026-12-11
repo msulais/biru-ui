@@ -1,0 +1,265 @@
+@use '../_input' as input;
+
+@include input.input-density-tokens;
+
+.br\:time-input {
+	--br-input-border: rgba(var(--br-config-color-on-surface), 0.14);
+	--br-input-border-bottom-color: rgba(var(--br-config-color-on-surface), 0.48);
+	--br-input-size: var(--br-input-size-medium, 2rem);
+
+	align-items: center;
+	background-color: rgb(var(--br-config-color-surface));
+	border: 1px solid var(--br-input-border);
+	border-radius: var(--br-input-border-radius, 0.25rem);
+	color: rgb(var(--br-config-color-on-surface));
+	cursor: text;
+	display: inline-flex;
+	font-size: var(--br-input-font-size, var(--br-config-font-size-xs));
+	gap: 0.5rem;
+	max-width: 100%;
+	min-height: var(--br-input-size);
+	overflow: hidden;
+	padding: 0.125rem var(--br-input-padding-inline, 0.75rem);
+	position: relative;
+	transition-duration: var(--br-config-duration-transition);
+	transition-property: background-color, border-color;
+
+	&::after {
+		background-color: var(--br-input-border-bottom-color);
+		bottom: 0;
+		box-sizing: border-box;
+		clip-path: inset(calc(100% - 2px) 0 0 0);
+		content: '';
+		height: 1px;
+		left: 0;
+		pointer-events: none;
+		position: absolute;
+		transition-duration: var(--br-config-duration-transition);
+		transition-property: background-color, height;
+		width: 100%;
+		z-index: 1;
+	}
+
+	&:has(> [br\:leading]) {
+		padding-left: 0.5rem;
+	}
+
+	&:has(> [br\:trailing]) {
+		padding-right: 0.25rem;
+	}
+
+	& > [br\:leading],
+	& > [br\:trailing] {
+		align-items: center;
+		color: rgba(var(--br-config-color-on-surface), 0.72);
+		display: inline-flex;
+		flex-shrink: 0;
+		gap: 0.25rem;
+
+		& > .br\:icon {
+			fill: rgba(var(--br-config-color-on-surface), 0.72);
+			flex-shrink: 0;
+		}
+	}
+
+	& > [role="group"] {
+		align-items: center;
+		display: inline-flex;
+		flex: 1 1 auto;
+		font-variant-numeric: tabular-nums;
+		gap: 0.125rem;
+		min-width: 0;
+		user-select: none;
+
+		& > [role="spinbutton"] {
+			border-radius: 0.125rem;
+			cursor: text;
+			outline: none;
+			padding: 0 0.125rem;
+			text-align: center;
+			white-space: nowrap;
+
+			&[br\:segment="period"] {
+				margin-left: 0.25rem;
+			}
+
+			&[br\:placeholder] {
+				color: rgba(var(--br-config-color-on-surface), 0.5);
+			}
+
+			&:focus {
+				background-color: rgb(var(--br-config-color-accent));
+				color: rgb(var(--br-config-color-on-accent));
+
+				&[br\:placeholder] {
+					color: rgb(var(--br-config-color-on-accent));
+				}
+			}
+		}
+
+		& > span[aria-hidden="true"] {
+			color: rgba(var(--br-config-color-on-surface), 0.5);
+		}
+	}
+
+	& > input[type="hidden"] {
+		display: none;
+	}
+
+	&[br\:size=small] {
+		--br-input-size: var(--br-input-size-small, 1.5rem);
+
+		gap: 0.25rem;
+		padding: 0 var(--br-input-padding-inline-small, 0.5rem);
+
+		&:has(> [br\:leading]) {
+			padding-left: 0.25rem;
+		}
+
+		&:has(> [br\:trailing]) {
+			padding-right: 0.25rem;
+		}
+
+		& > [br\:leading] > .br\:icon,
+		& > [br\:trailing] > .br\:icon {
+			height: var(--br-input-icon-size-small, 1rem);
+			width: var(--br-input-icon-size-small, 1rem);
+		}
+	}
+
+	&[br\:size=large] {
+		--br-input-size: var(--br-input-size-large, 2.5rem);
+
+		font-size: var(--br-input-font-size-large, var(--br-config-font-size-xxs));
+		padding: 0.25rem var(--br-input-padding-inline, 0.75rem);
+
+		&:has(> [br\:leading]) {
+			padding-left: 0.5rem;
+		}
+
+		&:has(> [br\:trailing]) {
+			padding-right: 0.25rem;
+		}
+	}
+
+	&[br\:variant=tonal] {
+		--br-input-border: transparent;
+
+		background-color: rgba(var(--br-config-color-on-surface), 0.08);
+	}
+
+	&[br\:variant=transparent] {
+		--br-input-border: transparent;
+
+		background-color: transparent;
+	}
+
+	&[aria-readonly="true"]:not([aria-disabled="true"]) {
+		--br-input-border-bottom-color: rgba(var(--br-config-color-on-surface), 0.24);
+
+		background-color: rgba(var(--br-config-color-on-surface), 0.04);
+
+		&[br\:variant=transparent] {
+			background-color: transparent;
+		}
+	}
+
+	&:hover:not([aria-disabled="true"]) {
+		--br-input-border: rgba(var(--br-config-color-on-surface), 0.2);
+		--br-input-border-bottom-color: rgba(var(--br-config-color-on-surface), 0.64);
+
+		background-color: color-mix(
+			in srgb,
+			rgb(var(--br-config-color-surface)),
+			rgb(var(--br-config-color-on-surface)) 4%
+		);
+
+		&[br\:variant=tonal] {
+			--br-input-border: transparent;
+
+			background-color: rgba(var(--br-config-color-on-surface), 0.12);
+		}
+
+		&[br\:variant=transparent] {
+			--br-input-border: transparent;
+
+			background-color: rgba(var(--br-config-color-on-surface), 0.06);
+		}
+	}
+
+	&:focus-within:not([aria-disabled="true"]) {
+		--br-input-border: rgba(var(--br-config-color-on-surface), 0.14);
+		--br-input-border-bottom-color: rgb(var(--br-config-color-accent));
+
+		background-color: rgb(var(--br-config-color-surface));
+
+		&::after {
+			height: 2px;
+		}
+
+		&[br\:variant=tonal] {
+			--br-input-border: rgba(var(--br-config-color-on-surface), 0.14);
+
+			background-color: rgb(var(--br-config-color-surface));
+		}
+
+		&[br\:variant=transparent] {
+			--br-input-border: transparent;
+
+			background-color: transparent;
+		}
+	}
+
+	&[aria-invalid="true"] {
+		--br-input-border: rgba(var(--br-config-color-error), 0.5);
+		--br-input-border-bottom-color: rgb(var(--br-config-color-error));
+
+		&[br\:variant=tonal] {
+			--br-input-border: transparent;
+
+			background-color: rgba(var(--br-config-color-error), 0.08);
+		}
+
+		&[br\:variant=transparent] {
+			--br-input-border: transparent;
+		}
+
+		&:hover:not([aria-disabled="true"]) {
+			--br-input-border: rgba(var(--br-config-color-error), 0.72);
+			--br-input-border-bottom-color: rgb(var(--br-config-color-error));
+
+			&[br\:variant=tonal] {
+				--br-input-border: transparent;
+
+				background-color: rgba(var(--br-config-color-error), 0.12);
+			}
+		}
+
+		&:focus-within:not([aria-disabled="true"]) {
+			--br-input-border: rgba(var(--br-config-color-error), 0.5);
+			--br-input-border-bottom-color: rgb(var(--br-config-color-error));
+
+			&[br\:variant=tonal] {
+				--br-input-border: rgba(var(--br-config-color-error), 0.5);
+
+				background-color: rgb(var(--br-config-color-surface));
+			}
+		}
+	}
+
+	&[aria-disabled="true"] {
+		--br-input-border-bottom-color: var(--br-input-border);
+
+		cursor: not-allowed;
+		filter: grayscale(1) opacity(0.5);
+
+		& > [role="group"] > [role="spinbutton"] {
+			cursor: not-allowed;
+		}
+
+		&[br\:variant=tonal],
+		&[br\:variant=transparent] {
+			--br-input-border-bottom-color: rgba(var(--br-config-color-on-surface), 0.24);
+		}
+	}
+}

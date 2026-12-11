@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { OptionalStateData } from "../utils/state"
 import type { MockElement } from "./_mock-dom"
 import "./_mock-dom"
-import { BrComponent } from "../components/component"
+import { BrComponent } from "../components/component/component"
 import { State } from "../utils/state"
 
 describe("BrComponent", () => {

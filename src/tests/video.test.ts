@@ -17,12 +17,12 @@ import {
 	VolumeOffFilled,
 	VolumeUpFilled,
 } from "../enums/icons.enum"
-import { BrButton } from "../components/button"
-import { BrElement } from "../components/element"
-import { BrPopover } from "../components/popover"
-import { BrSlider } from "../components/slider"
-import { BrTooltip } from "../components/tooltip"
-import { BrVideo } from "../components/video"
+import { BrButton } from "../components/button/button"
+import { BrElement } from "../components/element/element"
+import { BrPopover } from "../components/popover/popover"
+import { BrSlider } from "../components/slider/slider"
+import { BrTooltip } from "../components/tooltip/tooltip"
+import { BrVideo } from "../components/video/video"
 
 function findAll(
 	root: MockElement,

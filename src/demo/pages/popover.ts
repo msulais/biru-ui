@@ -1,15 +1,15 @@
 import type { DemoPage } from '../types'
-import type { BrPopoverPosition } from '../../components/popover'
+import type { BrPopoverPosition } from '../../components/popover/popover'
 import { Cards, Close } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrHeading } from '../../components/heading'
-import { BrIcon } from '../../components/icon'
-import { BrPopover } from '../../components/popover'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSlider } from '../../components/slider'
+import { BrButton } from '../../components/button/button'
+import { BrHeading } from '../../components/heading/heading'
+import { BrIcon } from '../../components/icon/icon'
+import { BrPopover } from '../../components/popover/popover'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSlider } from '../../components/slider/slider'
 import { controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 type _PopoverMode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
 
@@ -33,7 +33,7 @@ export const popoverPage: DemoPage = {
 	description: 'Top-layer Popover API wrapper with 25 placement presets, anchor or '
 		+ 'pointer positioning, viewport edge clamping, and lazy mount via BrPopover.open().',
 	api: {
-		importFrom: './components/popover',
+		importFrom: './components/popover/popover',
 		exports: [
 			'BrPopover',
 			'type BrPopoverOptions',
@@ -52,12 +52,12 @@ export const popoverPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div popover class="br:popover">',
 		rootClass: 'br:popover',
-		stylesheet: 'src/components/popover.scss',
+		stylesheet: 'src/components/popover/popover.scss',
 	},
 	example: [
-		"import { BrButton } from './components/button'",
-		"import { BrElement } from './components/element'",
-		"import { BrPopover } from './components/popover'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrElement } from './components/element/element'",
+		"import { BrPopover } from './components/popover/popover'",
 		'',
 		'const popover: BrPopover = new BrPopover({',
 		'\tmode: BrPopover.Mode.Auto,',

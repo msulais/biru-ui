@@ -1,11 +1,11 @@
 import type { Router } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
 import { ChevronRight, Home, RocketLaunch } from '../../enums/icons.enum'
-import { BrHeading } from '../../components/heading'
-import { BrIcon } from '../../components/icon'
-import { BrLinkButton } from '../../components/link-button'
+import { BrHeading } from '../../components/heading/heading'
+import { BrIcon } from '../../components/icon/icon'
+import { BrLinkButton } from '../../components/link-button/link-button'
 import { codeTag, el, sectionBlock } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 const COMPONENT_CATEGORIES: DemoCategory[] = [
 	'Foundations',
@@ -46,8 +46,8 @@ export function createOverviewPage(
 			title: 'Quick Start · src/main.ts',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrButton } from './components/button'",
-				"import { BrConfig } from './components/config'",
+				"import { BrButton } from './components/button/button'",
+				"import { BrConfig } from './components/config/config'",
 				'',
 				'const count = new State(0)',
 				'const label = State.computed(() => `Count: ${count.value}`)',

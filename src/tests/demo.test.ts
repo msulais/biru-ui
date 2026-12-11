@@ -681,7 +681,7 @@ describe("Biru UI Demo", () => {
 			expect(apiHeader.textContent).toContain("switch.ts")
 
 			const apiImport = findFirst(apiCard, el => el.getAttribute("data-demo") === "api-import")!
-			expect(apiImport.textContent).toBe("import { BrSwitch } from './components/switch'")
+			expect(apiImport.textContent).toBe("import { BrSwitch } from './components/switch/switch'")
 			expect(apiImport.textContent).not.toContain("type BrSwitchOptions")
 
 			const apiChips = findFirst(apiCard, el => el.getAttribute("data-demo") === "api-chips")!
@@ -705,12 +705,12 @@ describe("Biru UI Demo", () => {
 			))!
 			expect(classCssRow).toBeDefined()
 			expect(classCssRow.textContent).toContain("br:switch")
-			expect(classCssRow.textContent).toContain("src/components/switch.scss")
+			expect(classCssRow.textContent).toContain("src/components/switch/switch.scss")
 
 			const copyBtn = findFirst(apiHeader, el => el.tagName === "BUTTON")!
 			copyBtn.dispatchEvent({ type: "click" })
 			await Promise.resolve()
-			expect(writeText).toHaveBeenCalledWith("import { BrSwitch } from './components/switch'")
+			expect(writeText).toHaveBeenCalledWith("import { BrSwitch } from './components/switch/switch'")
 
 			// Getting Started references BrConfig + config.scss
 			router.navigate("/getting-started")
@@ -719,7 +719,7 @@ describe("Biru UI Demo", () => {
 			expect(gsHeader.textContent).toContain("config.ts")
 
 			const gsImport = findFirst(gsCard, el => el.getAttribute("data-demo") === "api-import")!
-			expect(gsImport.textContent).toBe("import { BrConfig } from './components/config'")
+			expect(gsImport.textContent).toBe("import { BrConfig } from './components/config/config'")
 			expect(findFirst(gsCard, el => el.getAttribute("data-demo") === "api-chips")).toBeUndefined()
 
 			const gsMetaItems = findAll(gsCard, el => el.getAttribute("data-demo") === "api-meta-item")

@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import type { BrToolBarOrientation } from '../../components/toolbar'
+import type { BrToolBarOrientation } from '../../components/toolbar/toolbar'
 import {
 	Edit,
 	Home,
@@ -14,13 +14,13 @@ import {
 	WebAsset,
 } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrHeading } from '../../components/heading'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
-import { BrToolBar } from '../../components/toolbar'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrHeading } from '../../components/heading/heading'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
+import { BrToolBar } from '../../components/toolbar/toolbar'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const ORIENTATIONS: { label: string, value: BrToolBarOrientation }[] = [
@@ -49,7 +49,7 @@ export const toolbarPage: DemoPage = {
 	description: 'Multipurpose flexbox toolbar and app-bar container (<div>) organizing '
 		+ 'leading, middle (children), and trailing tool slots in horizontal or vertical orientation.',
 	api: {
-		importFrom: './components/toolbar',
+		importFrom: './components/toolbar/toolbar',
 		exports: [
 			'BrToolBar',
 			'type BrToolBarSlot',
@@ -66,16 +66,16 @@ export const toolbarPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:toolbar">',
 		rootClass: 'br:toolbar',
-		stylesheet: 'src/components/toolbar.scss',
+		stylesheet: 'src/components/toolbar/toolbar.scss',
 	},
 	example: [
 		{
 			title: 'App Bar with Leading, Middle & Trailing Slots',
 			code: [
-				"import { BrButton } from './components/button'",
-				"import { BrHeading } from './components/heading'",
-				"import { BrIcon } from './components/icon'",
-				"import { BrToolBar } from './components/toolbar'",
+				"import { BrButton } from './components/button/button'",
+				"import { BrHeading } from './components/heading/heading'",
+				"import { BrIcon } from './components/icon/icon'",
+				"import { BrToolBar } from './components/toolbar/toolbar'",
 				"import { Menu, Search, Settings } from './enums/icons.enum'",
 				'',
 				'const appBar = new BrToolBar({',
@@ -97,9 +97,9 @@ export const toolbarPage: DemoPage = {
 		{
 			title: 'Vertical Tool Rail',
 			code: [
-				"import { BrButton } from './components/button'",
-				"import { BrIcon } from './components/icon'",
-				"import { BrToolBar } from './components/toolbar'",
+				"import { BrButton } from './components/button/button'",
+				"import { BrIcon } from './components/icon/icon'",
+				"import { BrToolBar } from './components/toolbar/toolbar'",
 				"import { Edit, Home, Settings, Tune } from './enums/icons.enum'",
 				'',
 				'const rail = new BrToolBar({',

@@ -4,7 +4,7 @@ import type {
 	BrTabsOrientation,
 	BrTabsSize,
 	BrTabsVariant,
-} from '../../components/tabs'
+} from '../../components/tabs/tabs'
 import {
 	Code,
 	Home,
@@ -14,15 +14,15 @@ import {
 	ViewColumn,
 } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrCard } from '../../components/card'
-import { BrElement } from '../../components/element'
-import { BrHeading } from '../../components/heading'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
-import { BrTab, BrTabPanel, BrTabs } from '../../components/tabs'
-import { BrToolBar } from '../../components/toolbar'
+import { BrButton } from '../../components/button/button'
+import { BrCard } from '../../components/card/card'
+import { BrElement } from '../../components/element/element'
+import { BrHeading } from '../../components/heading/heading'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
+import { BrTab, BrTabPanel, BrTabs } from '../../components/tabs/tabs'
+import { BrToolBar } from '../../components/toolbar/toolbar'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const ORIENTATIONS: { label: string, value: BrTabsOrientation }[] = [
@@ -69,7 +69,7 @@ export const tabsPage: DemoPage = {
 		+ '(BrTab), and decoupled lazy/eager tab panels (BrTabPanel) with automatic ARIA wiring '
 		+ 'and a sliding accent indicator.',
 	api: {
-		importFrom: './components/tabs',
+		importFrom: './components/tabs/tabs',
 		exports: [
 			'BrTabs',
 			'BrTab',
@@ -100,14 +100,14 @@ export const tabsPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:tabs"> > <div role="tablist"> + <div role="tabpanel">',
 		rootClass: 'br:tabs',
-		stylesheet: 'src/components/tabs.scss',
+		stylesheet: 'src/components/tabs/tabs.scss',
 	},
 	example: [
 		{
 			title: 'Decoupled Tabs & Panels',
 			code: [
-				"import { BrElement } from './components/element'",
-				"import { BrTab, BrTabPanel, BrTabs } from './components/tabs'",
+				"import { BrElement } from './components/element/element'",
+				"import { BrTab, BrTabPanel, BrTabs } from './components/tabs/tabs'",
 				'',
 				"const panelHome = new BrTabPanel({}, [new BrElement('p', {}, ['Home content'])])",
 				"const panelAbout = new BrTabPanel({}, [new BrElement('p', {}, ['About content'])])",
@@ -125,8 +125,8 @@ export const tabsPage: DemoPage = {
 			code: [
 				"import { Home, Info, Settings } from './enums/icons.enum'",
 				"import { State } from './utils/state'",
-				"import { BrIcon } from './components/icon'",
-				"import { BrTab, BrTabPanel, BrTabs } from './components/tabs'",
+				"import { BrIcon } from './components/icon/icon'",
+				"import { BrTab, BrTabPanel, BrTabs } from './components/tabs/tabs'",
 				'',
 				"const active = new State<'home' | 'alerts' | 'settings'>('home')",
 				"const panelHome = new BrTabPanel({}, ['Added to DOM when Home is selected'])",

@@ -4,11 +4,11 @@ import type { MockComment } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { Info } from "../enums/icons.enum"
 import { State } from "../utils/state"
-import { BrButton } from "../components/button"
-import { BrElement } from "../components/element"
-import { BrIcon } from "../components/icon"
-import { BrPopover } from "../components/popover"
-import { BrTooltip } from "../components/tooltip"
+import { BrButton } from "../components/button/button"
+import { BrElement } from "../components/element/element"
+import { BrIcon } from "../components/icon/icon"
+import { BrPopover } from "../components/popover/popover"
+import { BrTooltip } from "../components/tooltip/tooltip"
 
 function setRect(el: MockElement, left: number, top: number, width: number, height: number): void {
 	el.rect = {

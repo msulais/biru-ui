@@ -1,11 +1,11 @@
 import type { DemoPage } from '../types'
 import { ToggleOn } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch, type BrSwitchSize } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch, type BrSwitchSize } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 /** Demo page definition for `BrSwitch`. */
 export const switchPage: DemoPage = {
@@ -18,7 +18,7 @@ export const switchPage: DemoPage = {
 	description: 'Binary toggle switch rendering <input type="checkbox" role="switch"> '
 		+ 'with a spring-animated pill track and two-way checked State synchronization.',
 	api: {
-		importFrom: './components/switch',
+		importFrom: './components/switch/switch',
 		exports: [
 			'BrSwitch',
 			'type BrSwitchOptions',
@@ -34,11 +34,11 @@ export const switchPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<label class="br:switch"> > <input type="checkbox" role="switch"> + <span aria-hidden="true">',
 		rootClass: 'br:switch',
-		stylesheet: 'src/components/switch.scss',
+		stylesheet: 'src/components/switch/switch.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrSwitch } from './components/switch'",
+		"import { BrSwitch } from './components/switch/switch'",
 		'',
 		'const notifications = new State(true)',
 		'const disabled = new State(false)',

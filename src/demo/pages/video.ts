@@ -1,12 +1,12 @@
 import type { DemoPage } from '../types'
-import type { BrVideoControlsMode, BrVideoFit } from '../../components/video'
+import type { BrVideoControlsMode, BrVideoFit } from '../../components/video/video'
 import { Movie } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
-import { BrVideo } from '../../components/video'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
+import { BrVideo } from '../../components/video/video'
 import { controlField, el, playground } from '../helpers'
 
 const SAMPLE_VIDEO_URL = 'https://www.redmerah.com/_astro/271161_small.COr5lnGv.mp4'
@@ -52,7 +52,7 @@ export const videoPage: DemoPage = {
 		+ 'two-way playback State bindings, touch double-tap seeking, '
 		+ 'keyboard shortcuts, and scoped BrVideo.Default support.',
 	api: {
-		importFrom: './components/video',
+		importFrom: './components/video/video',
 		exports: [
 			'BrVideo',
 			'type BrVideoOptions',
@@ -71,14 +71,14 @@ export const videoPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div> + <video>',
 		rootClass: 'br:video',
-		stylesheet: 'src/components/video.scss',
+		stylesheet: 'src/components/video/video.scss',
 	},
 	example: [
 		{
 			title: 'Custom Video Player with Reactive State Bindings',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrVideo } from './components/video'",
+				"import { BrVideo } from './components/video/video'",
 				'',
 				'const playing = new State(false)',
 				'const currentTime = new State(0)',
@@ -100,7 +100,7 @@ export const videoPage: DemoPage = {
 		{
 			title: 'Scoped Defaults with BrVideo.Default',
 			code: [
-				"import { BrVideo } from './components/video'",
+				"import { BrVideo } from './components/video/video'",
 				'',
 				'const gallery = new BrVideo.Default({',
 				'\tfit: BrVideo.Fit.Cover,',

@@ -1,5 +1,5 @@
 import type { DemoPage } from '../types'
-import type { InputSize, BrInputType, InputVariant } from '../../components/input'
+import type { InputSize, BrInputType, InputVariant } from '../../components/input/input'
 import {
 	AttachMoney,
 	Close,
@@ -9,13 +9,13 @@ import {
 	VisibilityOff,
 } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrComponent } from '../../components/component'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrInput } from '../../components/input'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrComponent } from '../../components/component/component'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrInput } from '../../components/input/input'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANT_OPTIONS: { label: string, value: InputVariant }[] = [
@@ -49,7 +49,7 @@ export const inputPage: DemoPage = {
 	description: 'Pure single-line <input> wrapper supporting leading and trailing '
 		+ 'adornment components, visual variants, size presets, and two-way value binding.',
 	api: {
-		importFrom: './components/input',
+		importFrom: './components/input/input',
 		exports: [
 			'BrInput',
 			'type BrInputOptions',
@@ -66,14 +66,14 @@ export const inputPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:input"> > [leading] + <input> + [trailing]',
 		rootClass: 'br:input',
-		stylesheet: 'src/components/input.scss',
+		stylesheet: 'src/components/input/input.scss',
 	},
 	example: [
 		"import { Close, Search } from './enums/icons.enum'",
 		"import { State } from './utils/state'",
-		"import { BrButton } from './components/button'",
-		"import { BrIcon } from './components/icon'",
-		"import { BrInput } from './components/input'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrIcon } from './components/icon/icon'",
+		"import { BrInput } from './components/input/input'",
 		'',
 		"const query = new State('')",
 		'',

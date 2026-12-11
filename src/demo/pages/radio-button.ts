@@ -1,11 +1,11 @@
 import type { DemoPage } from '../types'
 import { RadioButtonChecked } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrRadioButton, type BrRadioButtonSize } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrRadioButton, type BrRadioButtonSize } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 /** Demo page definition for `BrRadioButton`. */
 export const radioButtonPage: DemoPage = {
@@ -18,7 +18,7 @@ export const radioButtonPage: DemoPage = {
 	description: 'Mutually exclusive radio control scoped by its required name attribute '
 		+ 'and ancestor form/root, automatically syncing peer checked States.',
 	api: {
-		importFrom: './components/radio-button',
+		importFrom: './components/radio-button/radio-button',
 		exports: [
 			'BrRadioButton',
 			'type BrRadioButtonOptions',
@@ -34,11 +34,11 @@ export const radioButtonPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<label class="br:radio-button"> > <input type="radio" name> + <span aria-hidden="true">',
 		rootClass: 'br:radio-button',
-		stylesheet: 'src/components/radio-button.scss',
+		stylesheet: 'src/components/radio-button/radio-button.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrRadioButton } from './components/radio-button'",
+		"import { BrRadioButton } from './components/radio-button/radio-button'",
 		'',
 		'const isLight = new State(true)',
 		'const isDark = new State(false)',

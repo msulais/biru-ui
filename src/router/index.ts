@@ -55,8 +55,8 @@ export type {
 	BrViewContext,
 	BrViewFallback,
 	BrViewOptions,
-} from "../components/view.ts"
-export { BrView } from "../components/view.ts"
+} from "../components/view/view.ts"
+export { BrView } from "../components/view/view.ts"
 
-export type { BrViewsOptions } from "../components/views.ts"
-export { BrViews } from "../components/views.ts"
+export type { BrViewsOptions } from "../components/views/views.ts"
+export { BrViews } from "../components/views/views.ts"

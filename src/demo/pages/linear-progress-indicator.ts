@@ -1,12 +1,12 @@
 import type { DemoPage } from '../types'
-import type { BrLinearProgressIndicatorSize } from '../../components/linear-progress-indicator'
+import type { BrLinearProgressIndicatorSize } from '../../components/linear-progress-indicator/linear-progress-indicator'
 import { Stream } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrElement } from '../../components/element'
-import { BrLinearProgressIndicator } from '../../components/linear-progress-indicator'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSlider } from '../../components/slider'
-import { BrSwitch } from '../../components/switch'
+import { BrElement } from '../../components/element/element'
+import { BrLinearProgressIndicator } from '../../components/linear-progress-indicator/linear-progress-indicator'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSlider } from '../../components/slider/slider'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 const SIZE_OPTIONS: { label: string, value: BrLinearProgressIndicatorSize }[] = [
@@ -34,7 +34,7 @@ export const linearProgressIndicatorPage: DemoPage = {
 	description: 'Horizontal progressbar supporting indeterminate sliding animation, '
 		+ 'determinate progress, optional secondary buffer bar, and size presets.',
 	api: {
-		importFrom: './components/linear-progress-indicator',
+		importFrom: './components/linear-progress-indicator/linear-progress-indicator',
 		exports: [
 			'BrLinearProgressIndicator',
 			'type BrLinearProgressIndicatorOptions',
@@ -46,11 +46,11 @@ export const linearProgressIndicatorPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div role="progressbar">',
 		rootClass: 'br:linear-progress-indicator',
-		stylesheet: 'src/components/linear-progress-indicator.scss',
+		stylesheet: 'src/components/linear-progress-indicator/linear-progress-indicator.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrLinearProgressIndicator } from './components/linear-progress-indicator'",
+		"import { BrLinearProgressIndicator } from './components/linear-progress-indicator/linear-progress-indicator'",
 		'',
 		'const progress = new State<number | undefined>(40)',
 		'const buffer = new State(75)',

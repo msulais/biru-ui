@@ -11,8 +11,8 @@ import {
 	rgbToHex,
 	rgbToHsl,
 	rgbToHsv,
-} from "../components/color-picker-view"
-import { BrButton } from "../components/button"
+} from "../components/color-picker-view/color-picker-view"
+import { BrButton } from "../components/button/button"
 import { State } from "../utils/state"
 
 function findAll(root: MockElement, pred: (el: MockElement) => boolean): MockElement[] {

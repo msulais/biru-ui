@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import type { ComponentChildren } from "../components/_utils"
-import type { BrDrawerSide } from "../components/drawer"
+import type { BrDrawerSide } from "../components/drawer/drawer"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
-import { BrComponent } from "../components/component"
-import { BrElement } from "../components/element"
-import { BrDrawer } from "../components/drawer"
+import { BrComponent } from "../components/component/component"
+import { BrElement } from "../components/element/element"
+import { BrDrawer } from "../components/drawer/drawer"
 import { State } from "../utils/state"
 
 function deferredPromise() {

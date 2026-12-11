@@ -1,14 +1,14 @@
 import type { DemoPage } from '../types'
-import type { BrTooltipPosition, BrTooltipTarget } from '../../components/tooltip'
+import type { BrTooltipPosition, BrTooltipTarget } from '../../components/tooltip/tooltip'
 import { ContentCopy, Info, Save } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSlider } from '../../components/slider'
-import { BrSwitch } from '../../components/switch'
-import { BrTooltip } from '../../components/tooltip'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSlider } from '../../components/slider/slider'
+import { BrSwitch } from '../../components/switch/switch'
+import { BrTooltip } from '../../components/tooltip/tooltip'
 import { controlField, el, kbd, playground } from '../helpers'
 
 const POSITIONS: { label: string, value: BrTooltipPosition }[] = [
@@ -39,7 +39,7 @@ export const tooltipPage: DemoPage = {
 		+ 'BrPopover, defaulting to plain-text content and pointer positioning with opt-in anchor '
 		+ 'mode, rich component content, touch long-press, and keyboard focus fallback.',
 	api: {
-		importFrom: './components/tooltip',
+		importFrom: './components/tooltip/tooltip',
 		exports: [
 			'BrTooltip',
 			'type BrTooltipOptions',
@@ -59,16 +59,16 @@ export const tooltipPage: DemoPage = {
 		extendsPageId: 'fragment',
 		domElement: 'Comment markers + lazy <div popover role="tooltip" class="br:popover br:tooltip">',
 		rootClass: 'br:tooltip',
-		stylesheet: 'src/components/tooltip.scss',
+		stylesheet: 'src/components/tooltip/tooltip.scss',
 	},
 	example: [
 		{
 			title: 'Plain-Text Pointer Default & Toolbar Group',
 			code: [
 				"import { ContentCopy, Save } from './enums/icons.enum'",
-				"import { BrButton } from './components/button'",
-				"import { BrIcon } from './components/icon'",
-				"import { BrTooltip } from './components/tooltip'",
+				"import { BrButton } from './components/button/button'",
+				"import { BrIcon } from './components/icon/icon'",
+				"import { BrTooltip } from './components/tooltip/tooltip'",
 				'',
 				'const toolbar = new BrTooltip.Default({',
 				'\tposition: BrTooltip.Position.CenterTop,',
@@ -88,9 +88,9 @@ export const tooltipPage: DemoPage = {
 		{
 			title: 'Anchor Positioning & Optional Rich Content',
 			code: [
-				"import { BrButton } from './components/button'",
-				"import { BrElement } from './components/element'",
-				"import { BrTooltip } from './components/tooltip'",
+				"import { BrButton } from './components/button/button'",
+				"import { BrElement } from './components/element/element'",
+				"import { BrTooltip } from './components/tooltip/tooltip'",
 				'',
 				'const saveTip = new BrTooltip({',
 				'\ttarget: BrTooltip.Target.Anchor,',

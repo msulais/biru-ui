@@ -1,14 +1,14 @@
 import type { OptionalStateData } from '../../utils/state'
 import type { DemoPage } from '../types'
 import { Add, Category, Delete, Refresh } from '../../enums/icons.enum'
-import { BrConfig } from '../../components/config'
+import { BrConfig } from '../../components/config/config'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrComponent } from '../../components/component'
-import { BrIcon } from '../../components/icon'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrComponent } from '../../components/component/component'
+import { BrIcon } from '../../components/icon/icon'
+import { BrSwitch } from '../../components/switch/switch'
 import { codeTag, controlField, el, playground } from '../helpers'
-import { BrElement } from '../../components/element'
+import { BrElement } from '../../components/element/element'
 
 /** Documentation and interactive lifecycle playground for `BrComponent` and `_utils.ts`. */
 export const componentPage: DemoPage = {
@@ -38,7 +38,7 @@ export const componentPage: DemoPage = {
 		+ 'or `.nodes()`, managing reactive inline styles, declarative DOM events, auto-tracked '
 		+ 'effects, and teardown/reopen lifecycles.',
 	api: {
-		importFrom: './components/component',
+		importFrom: './components/component/component',
 		exports: ['BrComponent', 'type ComponentArgs'],
 		signatures: [
 			'new BrComponent<T extends Element | Text | Comment | DocumentFragment = Element>('
@@ -50,9 +50,9 @@ export const componentPage: DemoPage = {
 		{
 			title: 'Custom BrComponent with Reactive Styles, Effect & Events',
 			code: [
-				"import { BrConfig } from './components/config'",
+				"import { BrConfig } from './components/config/config'",
 				"import { State } from './utils/state'",
-				"import { BrComponent } from './components/component'",
+				"import { BrComponent } from './components/component/component'",
 				'',
 				'const count = new State(0)',
 				'',
@@ -84,7 +84,7 @@ export const componentPage: DemoPage = {
 			code: [
 				"import type { OptionalStateData, StateData } from './utils/state'",
 				"import type { State } from './utils/state'",
-				"import { BrComponent } from './components/component'",
+				"import { BrComponent } from './components/component/component'",
 				"import { manageChildren, renderChildren } from './components/_utils'",
 				'',
 				'function createCard(children: OptionalComponentChildren) {',

@@ -1,13 +1,13 @@
 import type { DemoPage } from '../types'
-import type { TimeHourCycle } from '../../components/time-picker'
+import type { TimeHourCycle } from '../../components/time-picker/time-picker'
 import { Schedule } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrIcon } from '../../components/icon'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
-import { BrTimePicker } from '../../components/time-picker'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrIcon } from '../../components/icon/icon'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
+import { BrTimePicker } from '../../components/time-picker/time-picker'
 import { controlField, el, playground } from '../helpers'
 
 /** Demo page definition for `BrTimePicker`. */
@@ -21,7 +21,7 @@ export const timePickerPage: DemoPage = {
 	description: 'Popover-backed multi-column scroll-wheel time picker supporting 12h/24h cycles, '
 		+ 'optional seconds, minute/second steps, min/max bounds, and Confirm/Cancel or liveUpdate.',
 	api: {
-		importFrom: './components/time-picker',
+		importFrom: './components/time-picker/time-picker',
 		exports: [
 			'BrTimePicker',
 			'type BrTimePickerOptions',
@@ -38,12 +38,12 @@ export const timePickerPage: DemoPage = {
 		extendsPageId: 'popover',
 		domElement: '<div popover role="dialog" class="br:popover br:time-picker">',
 		rootClass: 'br:time-picker',
-		stylesheet: 'src/components/time-picker.scss',
+		stylesheet: 'src/components/time-picker/time-picker.scss',
 	},
 	example: [
 		"import { State } from './utils/state'",
-		"import { BrButton } from './components/button'",
-		"import { BrTimePicker } from './components/time-picker'",
+		"import { BrButton } from './components/button/button'",
+		"import { BrTimePicker } from './components/time-picker/time-picker'",
 		'',
 		"const time = new State<string | undefined>('14:30')",
 		'const picker = new BrTimePicker({',

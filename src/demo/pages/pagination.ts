@@ -1,11 +1,11 @@
 import type { DemoPage } from '../types'
-import type { BrPaginationSize, BrPaginationVariant } from '../../components/pagination'
+import type { BrPaginationSize, BrPaginationVariant } from '../../components/pagination/pagination'
 import { LastPage } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrElement } from '../../components/element'
-import { BrPagination } from '../../components/pagination'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrElement } from '../../components/element/element'
+import { BrPagination } from '../../components/pagination/pagination'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
 const VARIANTS: { label: string, value: BrPaginationVariant }[] = [
@@ -40,7 +40,7 @@ export const paginationPage: DemoPage = {
 		+ 'totalItems + pageSize, optional item-range summary, page-size selector, and '
 		+ 'ellipsis truncation.',
 	api: {
-		importFrom: './components/pagination',
+		importFrom: './components/pagination/pagination',
 		exports: [
 			'BrPagination',
 			'type BrPaginationVariant',
@@ -58,14 +58,14 @@ export const paginationPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<nav class="br:pagination">',
 		rootClass: 'br:pagination',
-		stylesheet: 'src/components/pagination.scss',
+		stylesheet: 'src/components/pagination/pagination.scss',
 	},
 	example: [
 		{
 			title: 'Pagination with totalItems & pageSize',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrPagination } from './components/pagination'",
+				"import { BrPagination } from './components/pagination/pagination'",
 				'',
 				'const page = new State(1)',
 				'const pageSize = new State(10)',

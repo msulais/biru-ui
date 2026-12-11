@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { MockElement, MockTextNode } from "./_mock-dom"
 import "./_mock-dom"
-import { BrButton } from "../components/button"
-import { BrConfig } from "../components/config"
-import { BrSnackBar } from "../components/snackbar"
-import { css as snackbarCss } from "../components/snackbar.css"
+import { BrButton } from "../components/button/button"
+import { BrConfig } from "../components/config/config"
+import { BrSnackBar } from "../components/snackbar/snackbar"
+import { css as snackbarCss } from "../components/snackbar/snackbar.css"
 import { State } from "../utils/state"
 
 function deferredPromise() {

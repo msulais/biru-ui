@@ -1,4 +1,4 @@
-import type { BrComponent } from '../components/component'
+import type { BrComponent } from '../components/component/component'
 import type { Router } from '../router'
 
 /** Sidebar navigation category for grouping documentation and demo pages. */

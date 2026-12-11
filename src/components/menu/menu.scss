@@ -1,0 +1,238 @@
+@use '../_density' as density;
+
+@include density.compact {
+	--br-menu-arrow-size: 1rem;
+	--br-menu-header-padding: 0.25rem 0.5rem;
+	--br-menu-icon-size-medium: 1.25rem;
+	--br-menu-icon-size-small: 1rem;
+	--br-menu-item-border-radius: 0.25rem;
+	--br-menu-item-font-size: var(--br-config-font-size-xs);
+	--br-menu-item-height-medium: 1.75rem;
+	--br-menu-item-height-small: 1.5rem;
+	--br-menu-item-padding-inline: 0.5rem;
+	--br-menu-meta-font-size: var(--br-config-font-size-s);
+	--br-menu-min-width: 11.5rem;
+	--br-menu-padding: 0.25rem;
+	--br-menu-radio-dot-size: 0.375rem;
+}
+
+@include density.comfortable {
+	--br-menu-arrow-size: 1.25rem;
+	--br-menu-header-padding: 0.5rem 0.75rem;
+	--br-menu-icon-size-medium: 1.5rem;
+	--br-menu-icon-size-small: 1.5rem;
+	--br-menu-item-border-radius: 1.25rem;
+	--br-menu-item-font-size: var(--br-config-font-size-xxs);
+	--br-menu-item-height-medium: 2.5rem;
+	--br-menu-item-height-small: 2rem;
+	--br-menu-item-padding-inline: 0.75rem;
+	--br-menu-meta-font-size: var(--br-config-font-size-xs);
+	--br-menu-min-width: 14rem;
+	--br-menu-padding: 0.5rem;
+	--br-menu-radio-dot-size: 0.5rem;
+}
+
+.br\:menu {
+	--br-menu-icon-size: var(--br-menu-icon-size-medium, 1.25rem);
+	--br-menu-item-height: var(--br-menu-item-height-medium, 1.75rem);
+	--br-popover-border-radius: calc(
+		var(--br-menu-item-border-radius, 0.25rem) + var(--br-menu-padding, 0.25rem)
+	);
+
+	flex-direction: column;
+	gap: 0.125rem;
+	min-width: var(--br-menu-min-width, 11.5rem);
+	padding: var(--br-menu-padding, 0.25rem);
+
+	&:popover-open {
+		display: flex;
+	}
+
+	&[br\:size="small"] {
+		--br-menu-icon-size: var(--br-menu-icon-size-small, 1rem);
+		--br-menu-item-height: var(--br-menu-item-height-small, 1.5rem);
+	}
+
+	& .br\:icon {
+		height: var(--br-menu-icon-size);
+		width: var(--br-menu-icon-size);
+	}
+
+	&:has(
+		> .br\:menu-item > :is([br\:leading], [br\:indicator]),
+		> .br\:submenu > .br\:menu-item > [br\:leading]
+	) {
+		& > .br\:menu-item:not([br\:indent="false"]),
+		& > .br\:submenu > .br\:menu-item:not([br\:indent="false"]) {
+			padding-left: calc(var(--br-menu-item-padding-inline, 0.5rem) + 0.5rem + var(--br-menu-icon-size));
+		}
+
+		& > .br\:menu-item:has(> :is([br\:leading], [br\:indicator])),
+		& > .br\:submenu > .br\:menu-item:has(> [br\:leading]) {
+			padding-left: var(--br-menu-item-padding-inline, 0.5rem);
+		}
+	}
+}
+
+.br\:menu-item {
+	align-items: center;
+	background-color: transparent;
+	border: 1px solid transparent;
+	border-radius: var(--br-menu-item-border-radius, 0.25rem);
+	color: rgb(var(--br-config-color-on-surface));
+	cursor: pointer;
+	display: flex;
+	font-size: var(--br-menu-item-font-size, var(--br-config-font-size-xs));
+	gap: 0.5rem;
+	justify-content: flex-start;
+	min-height: var(--br-menu-item-height, 2rem);
+	padding: 0 var(--br-menu-item-padding-inline, 0.5rem);
+	text-align: left;
+	text-decoration: none;
+	transition-property: background-color, color;
+	transition-timing-function: var(--br-config-transition-spring);
+	user-select: none;
+	width: 100%;
+
+	&[br\:indent="true"] {
+		padding-left: calc(var(--br-menu-item-padding-inline, 0.5rem) + 0.5rem + var(--br-menu-icon-size, 1.25rem));
+	}
+
+	&:has(> :is([br\:leading], [br\:indicator])) {
+		padding-left: var(--br-menu-item-padding-inline, 0.5rem);
+	}
+
+	&:is(:disabled, [aria-disabled="true"]) {
+		cursor: not-allowed;
+		filter: grayscale(1) opacity(0.5);
+	}
+
+	&:not(:disabled, [aria-disabled="true"]) {
+		&:hover,
+		&:focus-visible,
+		&[aria-expanded="true"] {
+			background-color: rgba(var(--br-config-color-on-surface), 0.1);
+			outline: none;
+		}
+
+		&:active {
+			background-color: rgba(var(--br-config-color-on-surface), 0.14);
+		}
+	}
+
+	&[br\:variant="error"] {
+		color: rgb(var(--br-config-color-error));
+
+		& .br\:icon {
+			fill: rgb(var(--br-config-color-error));
+		}
+
+		&:not(:disabled, [aria-disabled="true"]) {
+			&:hover,
+			&:focus-visible {
+				background-color: rgba(var(--br-config-color-error), 0.1);
+			}
+		}
+	}
+
+	& > [br\:leading],
+	& > [br\:trailing] {
+		align-items: center;
+		display: inline-flex;
+		flex-shrink: 0;
+		font-size: var(--br-menu-meta-font-size, var(--br-config-font-size-s));
+		gap: 0.25rem;
+	}
+
+	& > [br\:leading] {
+		justify-content: center;
+		min-width: var(--br-menu-icon-size);
+	}
+
+	& > [br\:trailing] {
+		margin-left: auto;
+	}
+
+	& > [br\:content] {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	& > [br\:indicator] {
+		align-items: center;
+		display: inline-flex;
+		flex-shrink: 0;
+		height: var(--br-menu-icon-size);
+		justify-content: center;
+		position: relative;
+		width: var(--br-menu-icon-size);
+	}
+
+	&[role="menuitemcheckbox"] > [br\:indicator] > .br\:icon {
+		fill: rgb(var(--br-config-color-accent));
+		height: var(--br-menu-icon-size);
+		opacity: 0;
+		transform: scale(0.5);
+		transition-duration: var(--br-config-duration-transition);
+		transition-property: opacity, transform;
+		transition-timing-function: var(--br-config-transition-spring-bounce);
+		width: var(--br-menu-icon-size);
+	}
+
+	&[role="menuitemcheckbox"][aria-checked="true"] > [br\:indicator] > .br\:icon {
+		opacity: 1;
+		transform: scale(1);
+	}
+
+	&[role="menuitemradio"] > [br\:indicator]::after {
+		background-color: rgb(var(--br-config-color-accent));
+		border-radius: 50%;
+		content: "";
+		height: var(--br-menu-radio-dot-size, 0.375rem);
+		opacity: 0;
+		transform: scale(0);
+		transition-duration: var(--br-config-duration-transition);
+		transition-property: opacity, transform;
+		transition-timing-function: var(--br-config-transition-spring-bounce);
+		width: var(--br-menu-radio-dot-size, 0.375rem);
+	}
+
+	&[role="menuitemradio"][aria-checked="true"] > [br\:indicator]::after {
+		opacity: 1;
+		transform: scale(1);
+	}
+
+	& > [br\:submenu-arrow] {
+		color: rgba(var(--br-config-color-on-surface), 0.64);
+		height: var(--br-menu-arrow-size, 1rem);
+		margin-left: auto;
+		width: var(--br-menu-arrow-size, 1rem);
+	}
+
+	& > [br\:trailing] + [br\:submenu-arrow] {
+		margin-left: 0;
+	}
+}
+
+.br\:submenu {
+	position: relative;
+	width: 100%;
+}
+
+.br\:menu-divider {
+	border: 0;
+	border-top: 1px solid rgba(var(--br-config-color-on-surface), 0.12);
+	margin: 0.25rem 0;
+	width: 100%;
+}
+
+.br\:menu-header {
+	color: rgba(var(--br-config-color-on-surface), 0.64);
+	font-size: var(--br-menu-meta-font-size, var(--br-config-font-size-s));
+	font-weight: 600;
+	padding: var(--br-menu-header-padding, 0.25rem 0.5rem);
+	user-select: none;
+}

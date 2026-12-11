@@ -1,12 +1,12 @@
 import type { DemoPage } from '../types'
-import type { BrFilePickerAreaVariant } from '../../components/file-picker-area'
+import type { BrFilePickerAreaVariant } from '../../components/file-picker-area/file-picker-area'
 import { UploadFile } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
-import { BrButton } from '../../components/button'
-import { BrElement } from '../../components/element'
-import { BrFilePickerArea } from '../../components/file-picker-area'
-import { BrRadioButton } from '../../components/radio-button'
-import { BrSwitch } from '../../components/switch'
+import { BrButton } from '../../components/button/button'
+import { BrElement } from '../../components/element/element'
+import { BrFilePickerArea } from '../../components/file-picker-area/file-picker-area'
+import { BrRadioButton } from '../../components/radio-button/radio-button'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 
 const VARIANTS: { label: string, value: BrFilePickerAreaVariant }[] = [
@@ -36,7 +36,7 @@ export const filePickerAreaPage: DemoPage = {
 		+ 'selection (directory), accept/size/count validation, custom action children, and an '
 		+ 'optional built-in file/folder list with remove buttons.',
 	api: {
-		importFrom: './components/file-picker-area',
+		importFrom: './components/file-picker-area/file-picker-area',
 		exports: [
 			'BrFilePickerArea',
 			'type BrFilePickerAreaVariant',
@@ -55,15 +55,15 @@ export const filePickerAreaPage: DemoPage = {
 		extendsPageId: 'element',
 		domElement: '<div class="br:file-picker-area">',
 		rootClass: 'br:file-picker-area',
-		stylesheet: 'src/components/file-picker-area.scss',
+		stylesheet: 'src/components/file-picker-area/file-picker-area.scss',
 	},
 	example: [
 		{
 			title: 'File & Folder Picker with Built-in List & Custom Button',
 			code: [
 				"import { State } from './utils/state'",
-				"import { BrButton } from './components/button'",
-				"import { BrFilePickerArea } from './components/file-picker-area'",
+				"import { BrButton } from './components/button/button'",
+				"import { BrFilePickerArea } from './components/file-picker-area/file-picker-area'",
 				'',
 				'const files = new State<File[]>([])',
 				'',

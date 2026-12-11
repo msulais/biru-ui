@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest"
 import type { ComponentChildren } from "../components/_utils"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
-import { BrComponent } from "../components/component"
-import { BrElement } from "../components/element"
-import { BrDialog } from "../components/dialog"
+import { BrComponent } from "../components/component/component"
+import { BrElement } from "../components/element/element"
+import { BrDialog } from "../components/dialog/dialog"
 import { State } from "../utils/state"
 
 function deferredPromise() {

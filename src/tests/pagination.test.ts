@@ -4,8 +4,8 @@ import {
 	BrPagination,
 	type BrPaginationSize,
 	type BrPaginationVariant,
-} from "../components/pagination"
-import { css as paginationCss } from "../components/pagination.css"
+} from "../components/pagination/pagination"
+import { css as paginationCss } from "../components/pagination/pagination.css"
 import { State } from "../utils/state"
 
 function _pageButtons(nav: MockElement): MockElement[] {

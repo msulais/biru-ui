@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
 import { Edit } from "../enums/icons.enum"
-import { BrButton } from "../components/button"
-import { BrIcon } from "../components/icon"
-import { css as menuCss } from "../components/menu.css"
+import { BrButton } from "../components/button/button"
+import { BrIcon } from "../components/icon/icon"
+import { css as menuCss } from "../components/menu/menu.css"
 import {
 	BrMenu,
 	BrMenuItem,
@@ -13,7 +13,7 @@ import {
 	BrMenuItemHeader,
 	BrMenuItemRadio,
 	BrSubMenu,
-} from "../components/menu"
+} from "../components/menu/menu"
 
 function findAll(
 	root: MockElement,
