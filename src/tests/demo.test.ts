@@ -43,7 +43,7 @@ describe("Biru UI Demo", () => {
 		const pages = createDemoPages(router)
 		const ids = new Set<string>()
 
-		expect(pages.length).toBe(52)
+		expect(pages.length).toBe(53)
 		expect(DEMO_CATEGORIES.length).toBe(11)
 
 		for (const page of pages) {
@@ -303,86 +303,90 @@ describe("Biru UI Demo", () => {
 		router.destroy()
 	})
 
-	it("updates root BrConfig br:theme, br:density, locale, and br:animation from sidebar controls", () => {
+	it("updates root BrConfig br:theme, br:density, dir, locale, and br:animation from options menu", () => {
 		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
 		const shell = app.element() as unknown as MockElement
 		document.body.append(shell as unknown as Node)
 
 		const sidebar = findFirst(shell, el => el.getAttribute("data-demo") === "sidebar")!
-		const themeTrigger = findFirst(
+		const optionsTrigger = findFirst(
 			sidebar,
-			el => el.tagName === "BUTTON" && el.getAttribute("aria-label") === "Theme mode"
-		)
-		const densityTrigger = findFirst(
-			sidebar,
-			el => el.tagName === "BUTTON" && el.getAttribute("aria-label") === "Density mode"
-		)
-		const languageTrigger = findFirst(
-			sidebar,
-			el => el.tagName === "BUTTON" && el.getAttribute("aria-label") === "Language"
+			el => el.tagName === "BUTTON" && el.getAttribute("aria-label") === "Demo options"
 		)
 
-		expect(themeTrigger).toBeDefined()
-		expect(densityTrigger).toBeDefined()
-		expect(languageTrigger).toBeDefined()
+		expect(optionsTrigger).toBeDefined()
+		expect(optionsTrigger!.getAttribute("aria-haspopup")).toBe("menu")
+		expect(optionsTrigger!.getAttribute("aria-expanded")).toBe("false")
 		expect(shell.classList.contains("br:config")).toBe(true)
 		expect(shell.getAttribute("br:theme")).toBe("system")
 		expect(shell.getAttribute("br:density")).toBe("auto")
+		expect(shell.getAttribute("br:animation")).toBe("system")
 
-		themeTrigger!.dispatchEvent({ type: "click" })
-		const darkOpt = findFirst(
+		const openMenu = () => {
+			optionsTrigger!.dispatchEvent({ type: "click" })
+		}
+		const findSubTrigger = (label: string) => findFirst(
 			shell,
-			el => el.getAttribute("role") === "option" && el.textContent.includes("Dark")
+			el => el.getAttribute("role") === "menuitem"
+				&& el.getAttribute("aria-haspopup") === "menu"
+				&& el.textContent.includes(label)
 		)
+		const findRadio = (label: string) => findFirst(
+			shell,
+			el => el.getAttribute("role") === "menuitemradio" && el.textContent.includes(label)
+		)
+
+		// Theme -> Dark
+		openMenu()
+		expect(optionsTrigger!.getAttribute("aria-expanded")).toBe("true")
+		const themeSub = findSubTrigger("Theme")
+		expect(themeSub).toBeDefined()
+		themeSub!.dispatchEvent({ type: "click" })
+		const darkOpt = findRadio("Dark")
 		expect(darkOpt).toBeDefined()
 		darkOpt!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:theme")).toBe("dark")
+		expect(optionsTrigger!.getAttribute("aria-expanded")).toBe("false")
 
-		themeTrigger!.dispatchEvent({ type: "click" })
-		const lightOpt = findFirst(
-			shell,
-			el => el.getAttribute("role") === "option" && el.textContent.includes("Light")
-		)
-		expect(lightOpt).toBeDefined()
-		lightOpt!.dispatchEvent({ type: "click" })
+		// Theme -> Light
+		openMenu()
+		findSubTrigger("Theme")!.dispatchEvent({ type: "click" })
+		findRadio("Light")!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:theme")).toBe("light")
 
-		densityTrigger!.dispatchEvent({ type: "click" })
-		const comfortableOpt = findFirst(
-			shell,
-			el => el.getAttribute("role") === "option" && el.textContent.includes("Comfortable")
-		)
-		expect(comfortableOpt).toBeDefined()
-		comfortableOpt!.dispatchEvent({ type: "click" })
+		// Density -> Comfortable, then Compact
+		openMenu()
+		findSubTrigger("Density")!.dispatchEvent({ type: "click" })
+		findRadio("Comfortable")!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:density")).toBe("comfortable")
 
-		densityTrigger!.dispatchEvent({ type: "click" })
-		const compactOpt = findFirst(
-			shell,
-			el => el.getAttribute("role") === "option" && el.textContent.includes("Compact")
-		)
-		expect(compactOpt).toBeDefined()
-		compactOpt!.dispatchEvent({ type: "click" })
+		openMenu()
+		findSubTrigger("Density")!.dispatchEvent({ type: "click" })
+		findRadio("Compact")!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:density")).toBe("compact")
 
-		languageTrigger!.dispatchEvent({ type: "click" })
-		const idOpt = findFirst(
+		// Direction -> RTL
+		openMenu()
+		findSubTrigger("Direction")!.dispatchEvent({ type: "click" })
+		findRadio("RTL")!.dispatchEvent({ type: "click" })
+		expect(shell.getAttribute("dir")).toBe("rtl")
+
+		// Language -> Bahasa Indonesia
+		openMenu()
+		findSubTrigger("Language")!.dispatchEvent({ type: "click" })
+		findRadio("Bahasa Indonesia")!.dispatchEvent({ type: "click" })
+		openMenu()
+		expect(findSubTrigger("Language")!.textContent).toContain("id-ID")
+
+		// Animations -> Off
+		const animItem = findFirst(
 			shell,
-			el => el.getAttribute("role") === "option" && el.textContent.includes("Bahasa Indonesia")
+			el => el.getAttribute("role") === "menuitemcheckbox"
+				&& el.textContent.includes("Animations")
 		)
-		expect(idOpt).toBeDefined()
-		idOpt!.dispatchEvent({ type: "click" })
-		expect(languageTrigger!.textContent).toContain("Bahasa Indonesia")
-
-		const animSwitch = findFirst(
-			sidebar,
-			el => el.tagName === "INPUT" && el.getAttribute("role") === "switch"
-		)
-		expect(animSwitch).toBeDefined()
-		expect(shell.getAttribute("br:animation")).toBe("system")
-
-		animSwitch!.checked = false
-		animSwitch!.dispatchEvent({ type: "change" })
+		expect(animItem).toBeDefined()
+		expect(animItem!.getAttribute("aria-checked")).toBe("true")
+		animItem!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:animation")).toBe("off")
 
 		app.remove()
@@ -620,7 +624,7 @@ describe("Biru UI Demo", () => {
 		)!
 		clearEmptyBtn.dispatchEvent({ type: "click" })
 		expect(searchInput.value).toBe("")
-		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(52)
+		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(53)
 
 		app.remove()
 	})

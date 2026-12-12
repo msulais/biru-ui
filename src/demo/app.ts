@@ -2,18 +2,17 @@ import type { HistoryAction, RouterLocation } from '../router'
 import type { DemoPage, DemoTocEntry } from './types'
 import type { Locale } from '../locales/index'
 import {
+	ArrowKeyboardUp,
 	ChevronLeft,
 	ChevronRight,
 	Close,
-	CollapseAll,
 	Contrast,
-	DarkMode,
-	ExpandAll,
+	FormatAlignLeft,
 	Language,
-	LightMode,
 	Menu,
 	Palette,
 	Search,
+	Settings,
 	Tune,
 } from '../enums/icons.enum'
 import {
@@ -40,7 +39,6 @@ import {
 import { State } from '../utils/state'
 import { Router, BrView, BrViews, createMediaQuery } from '../router'
 import { BrButton } from '../components/button/button'
-import { BrComboBox, BrComboBoxItem } from '../components/combobox/combobox'
 import { BrComponent } from '../components/component/component'
 import {
 	BrConfig,
@@ -53,7 +51,13 @@ import { BrHeading } from '../components/heading/heading'
 import { BrIcon } from '../components/icon/icon'
 import { BrInput } from '../components/input/input'
 import { BrLinkButton } from '../components/link-button/link-button'
-import { BrSwitch } from '../components/switch/switch'
+import {
+	BrMenu,
+	BrMenuItemCheckBox,
+	BrMenuItemDivider,
+	BrMenuItemRadio,
+	BrSubMenu,
+} from '../components/menu/menu'
 import {
 	accessibilitySection,
 	apiSummaryCard,
@@ -78,20 +82,19 @@ type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 const TONAL_VARIANT: _ButtonVariant[] = [BrButton.Variant.Tonal, BrButton.Variant.Colored]
 const NO_VARIANT: _ButtonVariant[] = []
 
-const THEME_MODES: { label: string, value: _ThemeMode, icon: string }[] = [
-	{ label: 'System', value: 'system', icon: Contrast },
-	{ label: 'Light', value: 'light', icon: LightMode },
-	{ label: 'Dark', value: 'dark', icon: DarkMode },
+const THEME_MODES: { label: string, value: _ThemeMode }[] = [
+	{ label: 'System', value: 'system' },
+	{ label: 'Light', value: 'light' },
+	{ label: 'Dark', value: 'dark' },
 ]
 
 const DENSITY_MODES: {
 	label: string
 	value: BrConfigDensity
-	icon : string
 }[] = [
-	{ label: 'Auto', value: BrConfig.Density.Auto, icon: Tune },
-	{ label: 'Compact', value: BrConfig.Density.Compact, icon: CollapseAll },
-	{ label: 'Comfortable', value: BrConfig.Density.Comfortable, icon: ExpandAll },
+	{ label: 'Auto', value: BrConfig.Density.Auto },
+	{ label: 'Compact', value: BrConfig.Density.Compact },
+	{ label: 'Comfortable', value: BrConfig.Density.Comfortable },
 ]
 
 const DIRECTION_MODES: {
@@ -363,120 +366,116 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		}, navChildren)
 	}
 
-	const createSidebarFooter = (idPrefix: string) => {
-		const themeCombo = new BrComboBox<_ThemeMode>({
-			id: `${idPrefix}-theme`,
-			name: `${idPrefix}-theme`,
-			value: theme,
-			ariaLabel: 'Theme mode',
-			style: { width: '100%' },
+	const optionsMenuOpen = new State(false)
+	const optionsMenu = new BrMenu({
+		open: optionsMenuOpen,
+		position: BrMenu.Position.CenterTopToRight,
+		ariaLabel: 'Demo options',
+	}, [
+		new BrSubMenu({
+			label: 'Theme',
+			leading: new BrIcon(Contrast),
+			trailing: State.computed(() => (
+				THEME_MODES.find(m => m.value === theme.value)?.label ?? ''
+			)),
 		}, THEME_MODES.map(mode => (
-			new BrComboBoxItem<_ThemeMode>({
+			new BrMenuItemRadio({
+				name: 'demo-theme',
 				value: mode.value,
-				label: mode.label,
-			}, [
-				new BrIcon(mode.icon),
-				mode.label,
-			])
-		)))
-
-		const densityCombo = new BrComboBox<BrConfigDensity>({
-			id: `${idPrefix}-density`,
-			name: `${idPrefix}-density`,
-			value: density,
-			ariaLabel: 'Density mode',
-			style: { width: '100%' },
-		}, DENSITY_MODES.map(mode => (
-			new BrComboBoxItem<BrConfigDensity>({
-				value: mode.value,
-				label: mode.label,
-			}, [
-				new BrIcon(mode.icon),
-				mode.label,
-			])
-		)))
-
-		const directionCombo = new BrComboBox<BrConfigDirection>({
-			id: `${idPrefix}-direction`,
-			name: `${idPrefix}-direction`,
-			value: direction,
-			ariaLabel: 'Text direction',
-			style: { width: '100%' },
-		}, DIRECTION_MODES.map(mode => (
-			new BrComboBoxItem<BrConfigDirection>({
-				value: mode.value,
-				label: mode.label,
+				checked: State.computed(() => theme.value === mode.value),
+				onChange: (checked) => {
+					if (checked) {
+						theme.set(mode.value)
+					}
+				},
 			}, [mode.label])
-		)))
-
-		const languageCombo = new BrComboBox<string>({
-			id: `${idPrefix}-language`,
-			name: `${idPrefix}-language`,
-			value: localeCode,
-			searchable: true,
+		))),
+		new BrSubMenu({
+			label: 'Density',
+			leading: new BrIcon(Tune),
+			trailing: State.computed(() => (
+				DENSITY_MODES.find(m => m.value === density.value)?.label ?? ''
+			)),
+		}, DENSITY_MODES.map(mode => (
+			new BrMenuItemRadio({
+				name: 'demo-density',
+				value: mode.value,
+				checked: State.computed(() => density.value === mode.value),
+				onChange: (checked) => {
+					if (checked) {
+						density.set(mode.value)
+					}
+				},
+			}, [mode.label])
+		))),
+		new BrSubMenu({
+			label: 'Direction',
+			leading: new BrIcon(FormatAlignLeft),
+			trailing: State.computed(() => (
+				DIRECTION_MODES.find(m => m.value === direction.value)?.label ?? ''
+			)),
+		}, DIRECTION_MODES.map(mode => (
+			new BrMenuItemRadio({
+				name: 'demo-direction',
+				value: mode.value,
+				checked: State.computed(() => direction.value === mode.value),
+				onChange: (checked) => {
+					if (checked) {
+						direction.set(mode.value)
+					}
+				},
+			}, [mode.label])
+		))),
+		new BrSubMenu({
+			label: 'Language',
 			leading: new BrIcon(Language),
-			ariaLabel: 'Language',
-			style: { width: '100%' },
+			trailing: localeCode,
 		}, LOCALE_OPTIONS.map(opt => (
-			new BrComboBoxItem<string>({
+			new BrMenuItemRadio({
+				name: 'demo-language',
 				value: opt.locale.code,
-				label: opt.label,
+				checked: State.computed(() => localeCode.value === opt.locale.code),
+				onChange: (checked) => {
+					if (checked) {
+						localeCode.set(opt.locale.code)
+					}
+				},
 			}, [opt.label])
-		)))
+		))),
+		new BrMenuItemDivider(),
+		new BrMenuItemCheckBox({
+			checked: animationsEnabled,
+		}, ['Animations']),
+	])
 
-		return el('div', {
-			attrs: { 'data-demo': 'sidebar-footer' },
+	const createSidebarFooter = () => el('div', {
+		attrs: { 'data-demo': 'sidebar-footer' },
+	}, [
+		new BrButton({
+			variant: [BrButton.Variant.Outlined],
+			attributes: {
+				'aria-expanded': State.computed(() => String(optionsMenuOpen.value)),
+				'aria-haspopup': 'menu',
+				'aria-label': 'Demo options',
+			},
+			events: {
+				click: (ev) => {
+					if (optionsMenu.isOpen) {
+						optionsMenu.hide()
+					}
+					else {
+						void BrMenu.open(optionsMenu, {
+							anchor: ev.currentTarget as HTMLElement,
+						})
+					}
+				},
+			},
 		}, [
-			el('div', {
-				attrs: { 'data-demo': 'footer-block' },
-			}, [
-				el('label', {
-					attrs: {
-						for: `${idPrefix}-theme`,
-						'data-demo': 'footer-label',
-					},
-				}, ['Theme']),
-				themeCombo,
-			]),
-			el('div', {
-				attrs: { 'data-demo': 'footer-block' },
-			}, [
-				el('label', {
-					attrs: {
-						for: `${idPrefix}-density`,
-						'data-demo': 'footer-label',
-					},
-				}, ['Density']),
-				densityCombo,
-			]),
-			el('div', {
-				attrs: { 'data-demo': 'footer-block' },
-			}, [
-				el('label', {
-					attrs: {
-						for: `${idPrefix}-direction`,
-						'data-demo': 'footer-label',
-					},
-				}, ['Direction']),
-				directionCombo,
-			]),
-			el('div', {
-				attrs: { 'data-demo': 'footer-block' },
-			}, [
-				el('label', {
-					attrs: {
-						for: `${idPrefix}-language`,
-						'data-demo': 'footer-label',
-					},
-				}, ['Language']),
-				languageCombo,
-			]),
-			new BrSwitch({
-				name: `${idPrefix}-animations`,
-				checked: animationsEnabled,
-			}, ['Animations']),
-		])
-	}
+			new BrIcon(Settings),
+			'Options',
+			new BrIcon(ArrowKeyboardUp),
+		]),
+	])
 
 	const drawerSearch = createSearchBox('drawer')
 	const mobileDrawer: BrDrawer = new BrDrawer({
@@ -494,7 +493,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			}, [new BrIcon(Close)]),
 		],
 		footer: [
-			createSidebarFooter('drawer'),
+			createSidebarFooter(),
 		],
 	}, [
 		drawerSearch.box,
@@ -535,7 +534,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		}, [createBrand()]),
 		desktopSearch.box,
 		createNav(),
-		createSidebarFooter('desktop'),
+		createSidebarFooter(),
 	])
 
 	const buildPageView = (page: DemoPage): BrComponent<any> => {
@@ -860,6 +859,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 		cleanups.push(isDesktop.subscribe((matches) => {
 			if (matches && mobileDrawer.isOpen) {
+				optionsMenu.hide()
 				mobileDrawer.close()
 			}
 		}, true))
@@ -897,6 +897,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		cleanups.forEach(fn => fn())
 		cleanups = []
 		mainElRef = undefined
+		optionsMenu.remove()
 		mobileDrawer.remove()
 		if (ownsRouter) {
 			router.destroy()

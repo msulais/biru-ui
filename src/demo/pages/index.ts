@@ -33,6 +33,7 @@ import { linkPage } from './link'
 import { listPage } from './list'
 import { menuPage } from './menu'
 import { multiLineInputPage } from './multi-line-input'
+import { navigationRailPage } from './navigation-rail'
 import { createOverviewPage } from './overview'
 import { paginationPage } from './pagination'
 import { popoverPage } from './popover'
@@ -85,6 +86,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		breadcrumbPage,
 		expanderPage,
 		listPage,
+		navigationRailPage,
 		paginationPage,
 		toolbarPage,
 		scrollAreaPage,

@@ -561,6 +561,25 @@ export type {
 	BrDrawerSide,
 } from './components/drawer/drawer.ts'
 
+export {
+	BrNavigationRail,
+	BrNavigationRailItem,
+} from './components/navigation-rail/navigation-rail.ts'
+export type {
+	BrNavigationRailDefaultOptions,
+	BrNavigationRailItemBadge,
+	BrNavigationRailItemDefaultOptions,
+	BrNavigationRailItemIcon,
+	BrNavigationRailItemOptions,
+	BrNavigationRailItemParts,
+	BrNavigationRailLayout,
+	BrNavigationRailMode,
+	BrNavigationRailOptions,
+	BrNavigationRailParts,
+	BrNavigationRailResolvedMode,
+	BrNavigationRailSide,
+} from './components/navigation-rail/navigation-rail.ts'
+
 // Feedback
 export { BrCircularProgressIndicator } from './components/circular-progress-indicator/circular-progress-indicator.ts'
 export type {
