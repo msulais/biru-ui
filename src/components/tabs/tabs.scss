@@ -312,8 +312,8 @@
 			&:not(:disabled, [aria-disabled="true"])[aria-selected="false"]:hover::after {
 				bottom: 0.375rem;
 				height: auto;
-				left: 0;
-				right: auto;
+				inset-inline-end: auto;
+				inset-inline-start: 0;
 				top: 0.375rem;
 				width: 2px;
 			}
@@ -322,7 +322,7 @@
 		& > [br\:list] > [br\:indicator] {
 			bottom: auto;
 			height: var(--br-tabs-indicator-size);
-			left: 0;
+			inset-inline-start: 0;
 			top: 0;
 			transform: translateY(var(--br-tabs-indicator-offset));
 			width: 2px;
@@ -332,8 +332,8 @@
 			& > [br\:list] > .br\:tab[aria-selected="true"]::after {
 				bottom: 0.375rem;
 				height: auto;
-				left: 0;
-				right: auto;
+				inset-inline-end: auto;
+				inset-inline-start: 0;
 				top: 0.375rem;
 				width: 2px;
 			}

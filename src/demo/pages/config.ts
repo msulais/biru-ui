@@ -1,6 +1,10 @@
 import type { DemoPage } from '../types'
 import type { StyleRecord } from '../../components/component/component'
-import type { BrConfigAnimation, BrConfigTheme } from '../../components/config/config'
+import type {
+	BrConfigAnimation,
+	BrConfigDirection,
+	BrConfigTheme,
+} from '../../components/config/config'
 import type { BrLocale } from '../../locales/index'
 import { Palette, Tune } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
@@ -52,6 +56,12 @@ const ANIMATIONS: { label: string, value: BrConfigAnimation }[] = [
 	{ label: 'Off', value: BrConfig.Animation.Off },
 ]
 
+const DIRECTIONS: { label: string, value: BrConfigDirection }[] = [
+	{ label: 'Auto', value: BrConfig.Direction.Auto },
+	{ label: 'LTR', value: BrConfig.Direction.Ltr },
+	{ label: 'RTL', value: BrConfig.Direction.Rtl },
+]
+
 const ACCENT_SWATCHES: { label: string, hex: string | undefined }[] = [
 	{ label: 'Default (Biru)', hex: undefined },
 	{ label: 'Emerald', hex: '#10b981' },
@@ -74,6 +84,9 @@ export const configPage: DemoPage = {
 		'theme',
 		'animation',
 		'background',
+		'direction',
+		'rtl',
+		'ltr',
 		'scope',
 		'astro',
 		'island',
@@ -91,6 +104,8 @@ export const configPage: DemoPage = {
 			'type BrConfigDefaultOptions',
 			'type BrConfigTheme',
 			'type BrConfigAnimation',
+			'type BrConfigDensity',
+			'type BrConfigDirection',
 			'type BrConfigColor',
 		],
 		signatures: [
@@ -167,6 +182,12 @@ export const configPage: DemoPage = {
 			description: 'Sets `br:animation` on the `.br:config` host to toggle `--br-config-duration-transition`.',
 		},
 		{
+			name: 'direction',
+			type: "OptionalStateData<'auto' | 'ltr' | 'rtl'>",
+			defaultValue: "'auto'",
+			description: 'Sets `br:direction` and resolved `dir` (`ltr` or `rtl`) on `.br:config`. When `auto`, infers direction from the active `locale` (`BrLocale.dir` or BCP 47 RTL detection).',
+		},
+		{
 			name: 'background',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'true',
@@ -205,6 +226,18 @@ export const configPage: DemoPage = {
 			description: 'Returns whether motion is effectively enabled (`true` for `on`, `false` for `off`, or evaluated against `prefers-reduced-motion` when `system`). Auto-tracks inside `State.computed()` and `State.effect()`.',
 		},
 		{
+			name: 'currentDirection',
+			signature: "get currentDirection(): 'ltr' | 'rtl'",
+			returns: "'ltr' | 'rtl'",
+			description: 'Returns the effective resolved writing direction (`ltr` or `rtl`), evaluating `locale` when `direction` is `auto`. Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
+			name: 'isCurrentDirectionRtl',
+			signature: 'get isCurrentDirectionRtl(): boolean',
+			returns: 'boolean',
+			description: 'Returns `true` when `currentDirection` resolves to `rtl`. Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
 			name: 'transitionDuration',
 			signature: 'transitionDuration(duration?: number): number',
 			returns: 'number',
@@ -226,6 +259,14 @@ export const configPage: DemoPage = {
 				{ key: 'System', value: "'system'" },
 				{ key: 'On', value: "'on'" },
 				{ key: 'Off', value: "'off'" },
+			],
+		},
+		{
+			name: 'BrConfig.Direction',
+			entries: [
+				{ key: 'Auto', value: "'auto'" },
+				{ key: 'Ltr', value: "'ltr'" },
+				{ key: 'Rtl', value: "'rtl'" },
 			],
 		},
 		{
@@ -254,6 +295,7 @@ export const configPage: DemoPage = {
 	render: () => {
 		const scopedTheme = new State<BrConfigTheme>(BrConfig.Theme.Dark)
 		const scopedAnim = new State<BrConfigAnimation>(BrConfig.Animation.System)
+		const scopedDir = new State<BrConfigDirection>(BrConfig.Direction.Auto)
 		const scopedBg = new State(true)
 		const scopedLocale = new State<BrLocale>(enUS)
 		const accentSeed = new State<string | undefined>('#10b981')
@@ -268,6 +310,7 @@ export const configPage: DemoPage = {
 		const scopedPreview = new BrConfig({
 			theme: scopedTheme,
 			animation: scopedAnim,
+			direction: scopedDir,
 			background: scopedBg,
 			accent: accentSeed,
 			locale: scopedLocale,
@@ -328,6 +371,18 @@ export const configPage: DemoPage = {
 			}, [item.label])
 		))
 
+		const dirButtons = DIRECTIONS.map(item => (
+			new BrButton({
+				size: BrButton.Size.Small,
+				variant: State.computed<_ButtonVariant[]>(() => (
+					scopedDir.value === item.value
+						? [BrButton.Variant.Filled]
+						: [BrButton.Variant.Outlined]
+				)),
+				events: { click: () => scopedDir.set(item.value) },
+			}, [item.label])
+		))
+
 		const accentButtons = ACCENT_SWATCHES.map(item => (
 			new BrButton({
 				size: BrButton.Size.Small,
@@ -375,6 +430,8 @@ export const configPage: DemoPage = {
 							+ `(light=${scopedPreview.isCurrentThemeLight}), `
 							+ `animation="${scopedAnim.value}" `
 							+ `(on=${scopedPreview.isCurrentAnimationOn}), `
+							+ `direction="${scopedDir.value}" `
+							+ `(dir=${scopedPreview.currentDirection}), `
 							+ `accent=${accentSeed.value ?? 'default'}, background=${scopedBg.value}`
 						)),
 					]),
@@ -382,6 +439,7 @@ export const configPage: DemoPage = {
 				controls: [
 					controlField('Scoped Theme', themeButtons),
 					controlField('Scoped Animation', animButtons),
+					controlField('Scoped Direction', dirButtons),
 					controlField('Auto Accent Seed', [...accentButtons, customPickerBtn]),
 					controlField('Canvas Background', [
 						new BrSwitch({

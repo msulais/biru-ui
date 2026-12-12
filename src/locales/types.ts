@@ -6,9 +6,13 @@ export type BrLocaleTemplate<TArgs extends readonly unknown[] = []> =
 	| string
 	| ((...args: TArgs) => string)
 
+/** Text writing direction for a locale or `BrConfig` scope. */
+export type BrLocaleDirection = 'ltr' | 'rtl'
+
 /** Complete set of localized labels and BCP 47 locale code used by Biru UI components. */
 export type BrLocale = {
 	code: string
+	dir?: BrLocaleDirection
 	common: {
 		cancel : string
 		confirm: string
@@ -153,6 +157,54 @@ export function formatLocaleTemplate<TArgs extends readonly unknown[]>(
 	))
 }
 
+const _RTL_LANGUAGES = new Set([
+	'ar', 'arc', 'azb', 'ckb', 'dv', 'fa', 'glk', 'he', 'iw', 'ji', 'khw',
+	'ks', 'lrc', 'mzn', 'nqo', 'pnb', 'ps', 'sd', 'syr', 'ug', 'ur', 'yi',
+])
+
+const _RTL_SCRIPTS = new Set([
+	'adlm', 'arab', 'hebr', 'mand', 'mend', 'nkoo', 'rohg', 'samr', 'syrc', 'thaa', 'yezi',
+])
+
+/**
+ * Returns `true` if the BCP 47 locale tag `code` uses a right-to-left
+ * language or script (e.g. `'ar-SA'`, `'he'`, `'fa-IR'`, `'ur'`, `'az-Arab'`).
+ */
+export function isRtlLocale(code: string): boolean {
+	if (!code) {
+		return false
+	}
+
+	const parts = code.trim().toLowerCase().split(/[-_]/)
+	const lang = parts[0]
+	if (!lang) {
+		return false
+	}
+
+	for (let i = 1; i < parts.length; i++) {
+		const part = parts[i]!
+		if (part.length === 4 && /^[a-z]{4}$/.test(part)) {
+			return _RTL_SCRIPTS.has(part)
+		}
+	}
+
+	return _RTL_LANGUAGES.has(lang)
+}
+
+/**
+ * Resolves the effective text direction (`'ltr'` or `'rtl'`) for a locale,
+ * preferring an explicit `locale.dir` and otherwise inferring from `locale.code`.
+ */
+export function resolveLocaleDirection(
+	locale: Pick<BrLocale, 'code' | 'dir'>
+): BrLocaleDirection {
+	if (locale.dir === 'rtl' || locale.dir === 'ltr') {
+		return locale.dir
+	}
+
+	return isRtlLocale(locale.code) ? 'rtl' : 'ltr'
+}
+
 /**
  * Deeply merges a partial `override` locale onto a complete `base` locale.
  * Defined `override.common` values also cascade into matching component keys
@@ -187,8 +239,14 @@ export function mergeLocale(base: BrLocale, override?: BrLocaleInput): BrLocale 
 	const oi = override.image
 	const ov = override.video
 
+	const nextCode = override.code ?? base.code
+	const nextDir = override.dir !== undefined
+		? override.dir
+		: (override.code !== undefined && override.code !== base.code ? undefined : base.dir)
+
 	return {
-		code  : override.code ?? base.code,
+		code  : nextCode,
+		...(nextDir !== undefined ? { dir: nextDir } : {}),
 		common,
 		breadcrumb: {
 			nav            : ob?.nav ?? base.breadcrumb.nav,

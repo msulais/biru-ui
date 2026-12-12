@@ -10,7 +10,7 @@ import { BrComponent, currentDefaultsMap, withDefaultsMap } from "../component/c
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { manageSlot } from "../_input.ts"
-import { clearRange, manageChildren, renderChildren, syncRange } from "../_utils.ts"
+import { clearRange, isRtlElement, manageChildren, renderChildren, syncRange } from "../_utils.ts"
 import './tabs.css.ts'
 
 /** Orientation preset for `BrTabs`. */
@@ -1720,8 +1720,9 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 		const currentIndex = activeTab ? enabledTabs.indexOf(activeTab) : -1
 
 		const vertical = this.orientation === BrTabs.Orientation.Vertical
-		const nextKey = vertical ? 'ArrowDown' : 'ArrowRight'
-		const prevKey = vertical ? 'ArrowUp' : 'ArrowLeft'
+		const rtl = !vertical && isRtlElement(this.#ref)
+		const nextKey = vertical ? 'ArrowDown' : (rtl ? 'ArrowLeft' : 'ArrowRight')
+		const prevKey = vertical ? 'ArrowUp' : (rtl ? 'ArrowRight' : 'ArrowLeft')
 		const key = ev.key
 
 		let targetTab: BrTab<T> | undefined

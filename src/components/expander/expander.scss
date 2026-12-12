@@ -155,7 +155,7 @@
 
 		& > [br\:trailing] {
 			color: rgba(var(--br-config-color-on-surface), 0.64);
-			margin-left: auto;
+			margin-inline-start: auto;
 		}
 
 		& > [br\:indicator] {

@@ -18,7 +18,7 @@ import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrPopover } from "../popover/popover.ts"
 import { manageSlot } from "../_input.ts"
-import { manageChildren, renderChildren } from "../_utils.ts"
+import { isRtlElement, manageChildren, renderChildren } from "../_utils.ts"
 import './menu.css.ts'
 
 /** Size preset for `BrMenu`. */
@@ -553,7 +553,11 @@ export class BrMenu extends BrPopover {
 			return
 		}
 
-		if (key === 'ArrowRight' || key === 'Enter' || key === ' ') {
+		const rtl = isRtlElement(this.#ref)
+		const openSubKey = rtl ? 'ArrowLeft' : 'ArrowRight'
+		const closeSubKey = rtl ? 'ArrowRight' : 'ArrowLeft'
+
+		if (key === openSubKey || key === 'Enter' || key === ' ') {
 			const sub = active ? _subMenuByTrigger.get(active) : undefined
 			if (sub) {
 				ev.preventDefault()
@@ -564,7 +568,7 @@ export class BrMenu extends BrPopover {
 			return
 		}
 
-		if (key === 'ArrowLeft') {
+		if (key === closeSubKey) {
 			const parentSub = _subMenuByMenu.get(this)
 			if (parentSub) {
 				ev.preventDefault()
@@ -1491,11 +1495,16 @@ export class BrSubMenu extends BrElement<'div'> {
 		parentMenu?.closeChildSubMenus(this)
 
 		if (this.#triggerEl && this.#menuComp) {
+			const opt = this.#resolvedOptions ?? this.#options
+			const defaultPos = isRtlElement(this.#triggerEl)
+				? BrPopover.Position.LeftCenterToBottom
+				: BrPopover.Position.RightCenterToBottom
 			withDefaultsMap(this.#capturedDefaults, () => {
 				void BrMenu.open(this.#menuComp!, {
 					anchor: this.#triggerEl,
 					source: this.#triggerEl,
 					container: this.#ref,
+					...(opt.position === undefined ? { position: defaultPos } : {}),
 				})
 			})
 			if (focusFirst) {

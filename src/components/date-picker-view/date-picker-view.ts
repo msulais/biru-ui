@@ -11,6 +11,7 @@ import { withoutDefaults } from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
+import { isRtlElement } from "../_utils.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
 import {
 	addDays,
@@ -986,14 +987,16 @@ export class BrDatePickerView extends BrElement<'div'> {
 
 		const base = dateToParts(this.#focusedDate)
 			?? { year: this.#displayYear, month: this.#displayMonth, day: 1 }
+		const rtl = isRtlElement(this.#ref)
+		const dayStep = rtl ? -1 : 1
 		let nextParts: DateParts | undefined
 
 		switch (ev.key) {
 		case 'ArrowLeft':
-			nextParts = addDays(base, -1)
+			nextParts = addDays(base, -dayStep)
 			break
 		case 'ArrowRight':
-			nextParts = addDays(base, 1)
+			nextParts = addDays(base, dayStep)
 			break
 		case 'ArrowUp':
 			nextParts = addDays(base, -7)

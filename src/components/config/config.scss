@@ -134,6 +134,14 @@
 		background-color: transparent;
 	}
 
+	&[dir="ltr"] {
+		direction: ltr;
+	}
+
+	&[dir="rtl"] {
+		direction: rtl;
+	}
+
 	&[br\:theme="light"] {
 		@include light-tokens;
 	}

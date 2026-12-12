@@ -199,7 +199,7 @@
 		display: inline-flex;
 		flex-shrink: 0;
 		justify-content: center;
-		margin-left: -0.25rem;
+		margin-inline-start: -0.25rem;
 		padding: 0.25rem;
 		touch-action: none;
 		transition-duration: var(--br-config-duration-transition);
@@ -247,7 +247,7 @@
 
 	& > [br\:trailing] {
 		color: rgba(var(--br-config-color-on-surface), 0.64);
-		margin-left: auto;
+		margin-inline-start: auto;
 	}
 
 	& > [br\:content] {

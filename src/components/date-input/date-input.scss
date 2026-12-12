@@ -41,11 +41,11 @@
 	}
 
 	&:has(> [br\:leading]) {
-		padding-left: 0.5rem;
+		padding-inline-start: 0.5rem;
 	}
 
 	&:has(> [br\:trailing]) {
-		padding-right: 0.25rem;
+		padding-inline-end: 0.25rem;
 	}
 
 	& > [br\:leading],
@@ -109,11 +109,11 @@
 		padding: 0 var(--br-input-padding-inline-small, 0.5rem);
 
 		&:has(> [br\:leading]) {
-			padding-left: 0.25rem;
+			padding-inline-start: 0.25rem;
 		}
 
 		&:has(> [br\:trailing]) {
-			padding-right: 0.25rem;
+			padding-inline-end: 0.25rem;
 		}
 
 		& > [br\:leading] > .br\:icon,
@@ -130,11 +130,11 @@
 		padding: 0.25rem var(--br-input-padding-inline, 0.75rem);
 
 		&:has(> [br\:leading]) {
-			padding-left: 0.5rem;
+			padding-inline-start: 0.5rem;
 		}
 
 		&:has(> [br\:trailing]) {
-			padding-right: 0.25rem;
+			padding-inline-end: 0.25rem;
 		}
 	}
 

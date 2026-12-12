@@ -433,3 +433,39 @@ export function resolveConfigContainer(
 
 	return typeof document !== 'undefined' ? document.body : undefined
 }
+
+/**
+ * Returns `true` when `node` or its nearest enclosing ancestor with an
+ * explicit `dir` attribute (such as `.br:config`) resolves to `'rtl'`.
+ */
+export function isRtlElement(node?: Node | EventTarget | null): boolean {
+	let curr: unknown = node
+	while (curr && typeof curr === 'object') {
+		const el = curr as {
+			getAttribute?: (name: string) => string | null
+			parentNode  ?: Node | null
+		}
+		if (typeof el.getAttribute === 'function') {
+			const dir = el.getAttribute('dir')?.toLowerCase()
+			if (dir === 'rtl') {
+				return true
+			}
+
+			if (dir === 'ltr') {
+				return false
+			}
+		}
+
+		curr = el.parentNode ?? null
+	}
+
+	if (
+		typeof getComputedStyle === 'function'
+		&& typeof Element !== 'undefined'
+		&& node instanceof Element
+	) {
+		return getComputedStyle(node).direction === 'rtl'
+	}
+
+	return false
+}

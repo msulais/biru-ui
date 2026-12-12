@@ -19,10 +19,13 @@ export { zhCN } from './zh-CN.ts'
 export { zhTW } from './zh-TW.ts'
 export {
 	formatLocaleTemplate,
+	isRtlLocale,
 	mergeLocale,
+	resolveLocaleDirection,
 } from './types.ts'
 export type {
 	BrLocale,
+	BrLocaleDirection,
 	BrLocaleInput,
 	BrLocaleTemplate,
 	DeepPartial,

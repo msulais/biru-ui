@@ -15,8 +15,13 @@ import {
 	BrConfig,
 	type BrConfigAnimation,
 	type BrConfigDensity,
+	type BrConfigDirection,
 	type BrConfigTheme,
 } from "../components/config/config"
+import { arSA, enUS, isRtlLocale, mergeLocale, resolveLocaleDirection } from "../locales/index"
+import { BrTab, BrTabs } from "../components/tabs/tabs"
+import { BrDatePickerView } from "../components/date-picker-view/date-picker-view"
+import { isRtlElement } from "../components/_utils"
 import { css as buttonCss } from "../components/button/button.css"
 import { css as cardCss } from "../components/card/card.css"
 import { css as checkboxCss } from "../components/checkbox/checkbox.css"
@@ -65,6 +70,7 @@ describe("BrConfig", () => {
 		expect(BrConfig.Attributes.Theme).toBe("br:theme")
 		expect(BrConfig.Attributes.Animation).toBe("br:animation")
 		expect(BrConfig.Attributes.Density).toBe("br:density")
+		expect(BrConfig.Attributes.Direction).toBe("br:direction")
 		expect(BrConfig.Attributes.Background).toBe("br:background")
 		expect(BrConfig.Theme).toEqual({
 			System: "system",
@@ -80,6 +86,11 @@ describe("BrConfig", () => {
 			Auto: "auto",
 			Compact: "compact",
 			Comfortable: "comfortable",
+		})
+		expect(BrConfig.Direction).toEqual({
+			Auto: "auto",
+			Ltr: "ltr",
+			Rtl: "rtl",
 		})
 		expect(BrConfig.Tokens.Colors.Accent).toBe("var(--br-config-color-accent)")
 		expect(BrConfig.Tokens.Durations.Transition).toBe("var(--br-config-duration-transition)")
@@ -98,6 +109,8 @@ describe("BrConfig", () => {
 		expect(el.getAttribute("br:theme")).toBe("system")
 		expect(el.getAttribute("br:animation")).toBe("system")
 		expect(el.getAttribute("br:density")).toBe("auto")
+		expect(el.getAttribute("br:direction")).toBe("auto")
+		expect(el.getAttribute("dir")).toBe("ltr")
 		expect(el.getAttribute("br:background")).toBeNull()
 		expect(el.children.length).toBe(1)
 		expect((el.children[0] as MockElement).tagName).toBe("SPAN")
@@ -655,5 +668,152 @@ describe("BrConfig", () => {
 				win.matchMedia = prevMatchMedia
 			}
 		}
+	})
+
+	it("supports RTL/LTR direction modes, locale auto-detection, reactive updates, and BrConfig.Default", () => {
+		expect(isRtlLocale("ar-SA")).toBe(true)
+		expect(isRtlLocale("he")).toBe(true)
+		expect(isRtlLocale("fa-IR")).toBe(true)
+		expect(isRtlLocale("ur-PK")).toBe(true)
+		expect(isRtlLocale("az-Arab")).toBe(true)
+		expect(isRtlLocale("az-Latn")).toBe(false)
+		expect(isRtlLocale("en-US")).toBe(false)
+		expect(resolveLocaleDirection(arSA)).toBe("rtl")
+		expect(resolveLocaleDirection(enUS)).toBe("ltr")
+		expect(resolveLocaleDirection(mergeLocale(arSA, { common: { cancel: "إلغاء" } }))).toBe("rtl")
+		expect(resolveLocaleDirection(mergeLocale(arSA, { code: "en-US" }))).toBe("ltr")
+		expect(resolveLocaleDirection(mergeLocale(enUS, { dir: "rtl" }))).toBe("rtl")
+
+		const direction = new State<BrConfigDirection>(BrConfig.Direction.Auto)
+		const locale = new State(enUS)
+		const cfg = new BrConfig({ direction, locale })
+		const rtlEvents: boolean[] = []
+		const computedRtl = State.computed(() => cfg.isCurrentDirectionRtl)
+		const unsub = computedRtl.subscribe((v) => rtlEvents.push(v), true)
+
+		const el = cfg.element() as unknown as MockElement
+		expect(el.getAttribute("br:direction")).toBe("auto")
+		expect(el.getAttribute("dir")).toBe("ltr")
+		expect(cfg.currentDirection).toBe("ltr")
+		expect(cfg.isCurrentDirectionRtl).toBe(false)
+		expect(isRtlElement(el as unknown as Node)).toBe(false)
+
+		// Switching locale to Arabic in auto mode flips dir to rtl automatically
+		locale.set(arSA)
+		expect(el.getAttribute("br:direction")).toBe("auto")
+		expect(el.getAttribute("dir")).toBe("rtl")
+		expect(cfg.currentDirection).toBe("rtl")
+		expect(cfg.isCurrentDirectionRtl).toBe(true)
+		expect(isRtlElement(el as unknown as Node)).toBe(true)
+
+		// Explicit LTR overrides RTL locale
+		direction.set(BrConfig.Direction.Ltr)
+		expect(el.getAttribute("br:direction")).toBe("ltr")
+		expect(el.getAttribute("dir")).toBe("ltr")
+		expect(cfg.isCurrentDirectionRtl).toBe(false)
+
+		// Explicit RTL overrides LTR locale
+		locale.set(enUS)
+		direction.set(BrConfig.Direction.Rtl)
+		expect(el.getAttribute("br:direction")).toBe("rtl")
+		expect(el.getAttribute("dir")).toBe("rtl")
+		expect(cfg.isCurrentDirectionRtl).toBe(true)
+
+		// Invalid direction falls back to auto (resolving enUS -> ltr)
+		direction.set("vertical" as BrConfigDirection)
+		expect(el.getAttribute("br:direction")).toBe("auto")
+		expect(el.getAttribute("dir")).toBe("ltr")
+		expect(rtlEvents).toEqual([false, true, false, true, false])
+
+		unsub()
+		cfg.remove()
+
+		// BrConfig.Default propagates direction and nested BrConfig overrides parent dir
+		const inner = new BrConfig({ direction: BrConfig.Direction.Ltr })
+		const outerCfg = new BrConfig({}, [inner])
+		const outer = new BrConfig.Default(
+			{ direction: BrConfig.Direction.Rtl },
+			{},
+			[outerCfg]
+		)
+		outer.nodes()
+		const outerEl = outerCfg.element() as unknown as MockElement
+		const innerEl = inner.element() as unknown as MockElement
+		expect(outerEl.getAttribute("dir")).toBe("rtl")
+		expect(innerEl.getAttribute("dir")).toBe("ltr")
+		expect(isRtlElement(outerEl as unknown as Node)).toBe(true)
+		expect(isRtlElement(innerEl as unknown as Node)).toBe(false)
+		outer.remove()
+	})
+
+	it("adapts component keyboard navigation for RTL inside BrConfig", () => {
+		const findAll = (root: MockElement, pred: (el: MockElement) => boolean): MockElement[] => {
+			const out: MockElement[] = []
+			const walk = (node: MockNode) => {
+				if (node instanceof MockElement) {
+					if (pred(node)) {
+						out.push(node)
+					}
+
+					for (const child of node.children) {
+						walk(child)
+					}
+				}
+			}
+			walk(root)
+			return out
+		}
+
+		const tabValue = new State("a")
+		const tabs = new BrTabs({ value: tabValue }, [
+			new BrTab({ value: "a" }, ["One"]),
+			new BrTab({ value: "b" }, ["Two"]),
+			new BrTab({ value: "c" }, ["Three"]),
+		])
+		const cfg = new BrConfig({ direction: BrConfig.Direction.Rtl }, [tabs])
+		const root = cfg.element() as unknown as MockElement
+		document.body.append(root as unknown as Node)
+
+		const tabsEl = tabs.element() as unknown as MockElement
+		const list = findAll(tabsEl, (n) => n.getAttribute("role") === "tablist")[0]!
+		const tabButtons = findAll(list, (n) => n.getAttribute("role") === "tab")
+		;(tabButtons[0] as unknown as HTMLElement).focus()
+		list.dispatchEvent({
+			type: "keydown",
+			key: "ArrowLeft",
+			target: tabButtons[0],
+			preventDefault: () => {},
+			stopPropagation: () => {},
+		})
+		expect(tabValue.value).toBe("b")
+
+		list.dispatchEvent({
+			type: "keydown",
+			key: "ArrowRight",
+			target: tabButtons[1],
+			preventDefault: () => {},
+			stopPropagation: () => {},
+		})
+		expect(tabValue.value).toBe("a")
+		cfg.remove()
+
+		// BrDatePickerView swaps ArrowLeft/ArrowRight in RTL
+		const selected = new State<Date | undefined>(new Date(2026, 4, 10))
+		const dp = new BrDatePickerView({ value: selected })
+		const dpCfg = new BrConfig({ locale: arSA }, [dp])
+		const dpRoot = dpCfg.element() as unknown as MockElement
+		document.body.append(dpRoot as unknown as Node)
+
+		const dpEl = dp.element() as unknown as MockElement
+		const grid = findAll(dpEl, (n) => n.getAttribute("role") === "grid")[0]!
+		grid.dispatchEvent({
+			type: "keydown",
+			key: "ArrowLeft",
+			preventDefault: () => {},
+			stopPropagation: () => {},
+		})
+		const focusedAfterLeft = findAll(grid, (n) => n.getAttribute("tabindex") === "0")[0]!
+		expect(focusedAfterLeft.getAttribute("data-date")).toBe("2026-05-11")
+		dpCfg.remove()
 	})
 })

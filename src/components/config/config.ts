@@ -2,7 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren, ReadableState } from "../_utils.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import type { BrLocale, BrLocaleInput } from "../../locales/types.ts"
+import type { BrLocale, BrLocaleDirection, BrLocaleInput } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { createMediaQuery } from "../../router/media.ts"
@@ -15,7 +15,7 @@ import {
 import { BrElement } from "../element/element.ts"
 import { registerConfigHost, unregisterConfigHost } from "../_utils.ts"
 import { enUS } from "../../locales/en-US.ts"
-import { mergeLocale } from "../../locales/types.ts"
+import { mergeLocale, resolveLocaleDirection } from "../../locales/types.ts"
 import {
 	extendLocaleDefaults,
 	getLocaleStateFromDefaults,
@@ -33,18 +33,22 @@ export type BrConfigAnimation = (typeof BrConfig.Animation)[keyof typeof BrConfi
 /** Active UI density mode preset for `BrConfig`. */
 export type BrConfigDensity = (typeof BrConfig.Density)[keyof typeof BrConfig.Density]
 
+/** Active text direction mode preset for `BrConfig`. */
+export type BrConfigDirection = (typeof BrConfig.Direction)[keyof typeof BrConfig.Direction]
+
 /** CSS color string (`#hex`, `rgb(...)`, `hsl(...)`) or `RgbColor` accepted by `BrConfig`. */
 export type BrConfigColor = string | RgbColor
 
 /**
  * Configuration options for `BrConfig`, scoping design tokens, base resets,
- * `theme`, `animation`, `density`, `background`, auto-contrasted `accent`, and
- * reactive `locale` to its `<div>` subtree.
+ * `theme`, `animation`, `density`, `direction`, `background`, auto-contrasted
+ * `accent`, and reactive `locale` to its `<div>` subtree.
  */
 export type BrConfigOptions = BrElementOptions<'div'> & {
 	theme     ?: OptionalStateData<BrConfigTheme>
 	animation ?: OptionalStateData<BrConfigAnimation>
 	density   ?: OptionalStateData<BrConfigDensity>
+	direction ?: OptionalStateData<BrConfigDirection>
 	background?: OptionalStateData<boolean>
 	accent    ?: BrConfigColor | ReadableState<BrConfigColor | undefined>
 	locale    ?: BrLocaleInput | ReadableState<BrLocaleInput | undefined>
@@ -53,7 +57,7 @@ export type BrConfigOptions = BrElementOptions<'div'> & {
 /** Scoped default options inherited by descendant `BrConfig` instances via `BrConfig.Default`. */
 export type BrConfigDefaultOptions = Pick<
 	BrConfigOptions,
-	'style' | 'theme' | 'animation' | 'density' | 'background' | 'accent' | 'locale'
+	'style' | 'theme' | 'animation' | 'density' | 'direction' | 'background' | 'accent' | 'locale'
 >
 
 const _configDefault: BrDefaultScope<BrConfigDefaultOptions> = createDefaultScope(
@@ -207,6 +211,33 @@ export class BrConfig extends BrElement<'div'> {
 	}
 
 	/**
+	 * Effective resolved text direction (`'ltr'` or `'rtl'`) for this config scope.
+	 * Evaluates `locale` (`BrLocale.dir` or BCP 47 RTL detection) when `direction`
+	 * is `'auto'` (auto-tracks inside `State.computed()` / `State.effect()`).
+	 */
+	public get currentDirection(): BrLocaleDirection {
+		const direction = this.#resolveDirection()
+		if (direction === BrConfig.Direction.Rtl) {
+			return 'rtl'
+		}
+
+		if (direction === BrConfig.Direction.Ltr) {
+			return 'ltr'
+		}
+
+		return resolveLocaleDirection(this.currentLocale)
+	}
+
+	/**
+	 * Effective RTL text direction state for this config scope.
+	 * Returns `true` when `currentDirection` resolves to `'rtl'`
+	 * (auto-tracks inside `State.computed()` / `State.effect()`).
+	 */
+	public get isCurrentDirectionRtl(): boolean {
+		return this.currentDirection === 'rtl'
+	}
+
+	/**
 	 * Effective transition duration in milliseconds for this config scope.
 	 * Returns `duration` (default `200`) when `isCurrentAnimationOn` is `true`,
 	 * or `0` when motion is disabled (auto-tracks inside `State.computed()` / `State.effect()`).
@@ -246,6 +277,15 @@ export class BrConfig extends BrElement<'div'> {
 			: BrConfig.Density.Auto
 	}
 
+	#resolveDirection(): BrConfigDirection {
+		const opt = this.#resolvedOptions.value ?? this.#options
+		const dirOpt = opt?.direction
+		const rawDir = dirOpt instanceof State ? dirOpt.value : dirOpt
+		return isValidEnumValue(rawDir, BrConfig.Direction)
+			? rawDir
+			: BrConfig.Direction.Auto
+	}
+
 	#onCreate(ref: HTMLDivElement): void {
 		const opt = _configDefault.resolve(this.#options)
 		this.#resolvedOptions.set(opt)
@@ -254,12 +294,15 @@ export class BrConfig extends BrElement<'div'> {
 		registerConfigHost(ref)
 		if (this.#localeState) {
 			registerConfigLocale(ref, this.#localeState)
+			const sb = this.#localeState.subscribe(() => this.#updateAttributes())
+			this.#subscribers.push(sb)
 		}
 
 		const attrStates = [
 			opt?.theme,
 			opt?.animation,
 			opt?.density,
+			opt?.direction,
 			opt?.background,
 		]
 		for (const prop of attrStates) {
@@ -342,6 +385,8 @@ export class BrConfig extends BrElement<'div'> {
 		this.#ref.setAttribute(BrConfig.Attributes.Theme, this.#resolveTheme())
 		this.#ref.setAttribute(BrConfig.Attributes.Animation, this.#resolveAnimation())
 		this.#ref.setAttribute(BrConfig.Attributes.Density, this.#resolveDensity())
+		this.#ref.setAttribute(BrConfig.Attributes.Direction, this.#resolveDirection())
+		this.#ref.setAttribute('dir', this.currentDirection)
 
 		const bgOpt = opt?.background
 		const background = (bgOpt instanceof State ? bgOpt.value : bgOpt) ?? true
@@ -366,6 +411,7 @@ export class BrConfig extends BrElement<'div'> {
 		Theme     : 'br:theme',
 		Animation : 'br:animation',
 		Density   : 'br:density',
+		Direction : 'br:direction',
 		Background: 'br:background',
 	} as const
 
@@ -451,5 +497,12 @@ export class BrConfig extends BrElement<'div'> {
 		Auto       : 'auto',
 		Compact    : 'compact',
 		Comfortable: 'comfortable',
+	} as const
+
+	/** Available text direction modes. */
+	static Direction = {
+		Auto: 'auto',
+		Ltr : 'ltr',
+		Rtl : 'rtl',
 	} as const
 }

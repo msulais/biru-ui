@@ -125,6 +125,10 @@
 				background-color: rgb(var(--br-config-color-on-accent));
 				transform: translateX(var(--br-switch-thumb-translate));
 			}
+
+			&:dir(rtl)::after {
+				transform: translateX(calc(-1 * var(--br-switch-thumb-translate)));
+			}
 		}
 
 		&[aria-invalid="true"] {
@@ -197,6 +201,10 @@
 		&:checked + span::after {
 			transform: translateX(var(--br-switch-thumb-active-translate));
 			width: var(--br-switch-thumb-active-width);
+		}
+
+		&:checked + span:dir(rtl)::after {
+			transform: translateX(calc(-1 * var(--br-switch-thumb-active-translate)));
 		}
 	}
 }

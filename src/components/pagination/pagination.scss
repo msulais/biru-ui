@@ -82,6 +82,10 @@
 		& .br\:icon {
 			height: var(--br-pagination-icon-size, 1.125rem);
 			width: var(--br-pagination-icon-size, 1.125rem);
+
+			&:dir(rtl) {
+				transform: scaleX(-1);
+			}
 		}
 
 		&:not(:disabled, [aria-disabled="true"]):not([aria-current="page"]) {

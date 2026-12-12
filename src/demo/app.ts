@@ -46,6 +46,7 @@ import {
 	BrConfig,
 	type BrConfigAnimation,
 	type BrConfigDensity,
+	type BrConfigDirection,
 } from '../components/config/config'
 import { BrDrawer } from '../components/drawer/drawer'
 import { BrHeading } from '../components/heading/heading'
@@ -91,6 +92,15 @@ const DENSITY_MODES: {
 	{ label: 'Auto', value: BrConfig.Density.Auto, icon: Tune },
 	{ label: 'Compact', value: BrConfig.Density.Compact, icon: CollapseAll },
 	{ label: 'Comfortable', value: BrConfig.Density.Comfortable, icon: ExpandAll },
+]
+
+const DIRECTION_MODES: {
+	label: string
+	value: BrConfigDirection
+}[] = [
+	{ label: 'Auto', value: BrConfig.Direction.Auto },
+	{ label: 'LTR', value: BrConfig.Direction.Ltr },
+	{ label: 'RTL', value: BrConfig.Direction.Rtl },
 ]
 
 const LOCALE_OPTIONS: { label: string, locale: BrLocale }[] = [
@@ -188,6 +198,7 @@ function _matchesSearch(page: DemoPage, rawQuery: string): boolean {
 export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElement> {
 	const theme = new State<_ThemeMode>(_readInitialTheme())
 	const density = new State<BrConfigDensity>(_readInitialDensity())
+	const direction = new State<BrConfigDirection>(BrConfig.Direction.Auto)
 	const localeCode = new State<string>(enUS.code)
 	const activeLocale = State.computed<BrLocale>(() => (
 		LOCALE_BY_CODE.get(localeCode.value) ?? enUS
@@ -385,6 +396,19 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			])
 		)))
 
+		const directionCombo = new BrComboBox<BrConfigDirection>({
+			id: `${idPrefix}-direction`,
+			name: `${idPrefix}-direction`,
+			value: direction,
+			ariaLabel: 'Text direction',
+			style: { width: '100%' },
+		}, DIRECTION_MODES.map(mode => (
+			new BrComboBoxItem<BrConfigDirection>({
+				value: mode.value,
+				label: mode.label,
+			}, [mode.label])
+		)))
+
 		const languageCombo = new BrComboBox<string>({
 			id: `${idPrefix}-language`,
 			name: `${idPrefix}-language`,
@@ -424,6 +448,17 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 					},
 				}, ['Density']),
 				densityCombo,
+			]),
+			el('div', {
+				attrs: { 'data-demo': 'footer-block' },
+			}, [
+				el('label', {
+					attrs: {
+						for: `${idPrefix}-direction`,
+						'data-demo': 'footer-label',
+					},
+				}, ['Direction']),
+				directionCombo,
 			]),
 			el('div', {
 				attrs: { 'data-demo': 'footer-block' },
@@ -806,6 +841,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		className: 'demo:shell',
 		theme,
 		density,
+		direction,
 		locale: activeLocale,
 		animation: State.computed<BrConfigAnimation>(() => (
 			animationsEnabled.value ? BrConfig.Animation.System : BrConfig.Animation.Off

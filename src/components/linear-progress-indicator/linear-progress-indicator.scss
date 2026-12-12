@@ -59,7 +59,7 @@
 	& > span {
 		border-radius: inherit;
 		height: 100%;
-		left: 0;
+		inset-inline-start: 0;
 		position: absolute;
 		top: 0;
 		transform-origin: left center;
@@ -67,6 +67,10 @@
 		transition-property: transform;
 		transition-timing-function: ease-in-out;
 		width: 100%;
+
+		&:dir(rtl) {
+			transform-origin: right center;
+		}
 
 		&:first-child {
 			background-color: rgba(var(--br-config-color-accent), 0.32);
@@ -88,6 +92,11 @@
 		transform-origin: center center;
 		transition: none;
 		translate: -67.5% 0;
+
+		&:dir(rtl) {
+			animation-direction: reverse;
+			transform-origin: center center;
+		}
 	}
 }
 

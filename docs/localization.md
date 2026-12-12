@@ -39,7 +39,23 @@ const app = new BrConfig({ locale }, [
 ])
 ```
 
-Read the active resolved locale reactively via `config.currentLocale` (auto-tracks inside `State.computed()` and `State.effect()`).
+Read the active resolved locale reactively via `config.currentLocale`, and the resolved writing direction via `config.currentDirection` / `config.isCurrentDirectionRtl` (all auto-track inside `State.computed()` and `State.effect()`).
+
+## Right-to-Left (RTL) Support
+
+`BrConfig` defaults to `direction: BrConfig.Direction.Auto`, which automatically sets `dir="rtl"` on `.br:config` when the active locale uses a right-to-left language or script (such as `arSA` or any custom locale with `dir: 'rtl'` or an RTL BCP 47 code like `he-IL`, `fa-IR`, `ur-PK`, `az-Arab`):
+
+```ts
+import { BrConfig, arSA } from '@biru/biru-ui'
+
+// Automatically resolves dir="rtl" from arSA
+const rtlApp = new BrConfig({ locale: arSA }, [/* ... */])
+
+// Or force a direction explicitly regardless of locale
+const forcedRtl = new BrConfig({ direction: BrConfig.Direction.Rtl }, [/* ... */])
+```
+
+Switching `locale` reactively between LTR and RTL packs (e.g. `enUS` ↔ `arSA`) updates `dir` live across the subtree and all Top Layer overlays, flipping logical layouts, directional icons, sliders, switches, progress bars, submenu placement, and keyboard arrow navigation (`BrTabs`, `BrMenu`, `BrDatePickerView`, `BrDateInput`, `BrTimeInput`, `BrTable`).
 
 ## Built-in Locale Packs
 
@@ -131,8 +147,11 @@ Imperative Top Layer overlays (`BrDatePicker.open()`, `BrTimePicker.open()`, `Br
 
 ## API Reference
 
-- `BrLocale` — Complete locale object shape (`code`, `common`, and per-component sections).
+- `BrLocale` — Complete locale object shape (`code`, optional `dir`, `common`, and per-component sections).
+- `BrLocaleDirection` — `'ltr' | 'rtl'`.
 - `BrLocaleInput` — `DeepPartial<BrLocale>` accepted by `BrConfigOptions.locale` and `mergeLocale()`.
 - `BrLocaleTemplate<TArgs>` — `string | ((...args: TArgs) => string)`.
+- `isRtlLocale(code: string): boolean` — Returns `true` for RTL BCP 47 language or script tags.
+- `resolveLocaleDirection(locale): BrLocaleDirection` — Resolves `'ltr'` or `'rtl'` from `locale.dir` or `locale.code`.
 - `mergeLocale(base: BrLocale, override?: BrLocaleInput): BrLocale` — Deep-merges `override` onto `base` with `common` cascading.
 - `formatLocaleTemplate(template, params, ...args): string` — Evaluates a function template or interpolates `{key}` tokens in a string template.

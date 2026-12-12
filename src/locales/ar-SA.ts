@@ -3,6 +3,7 @@ import type { BrLocale } from "./types.ts"
 /** Arabic (Saudi Arabia) locale pack for Biru UI. */
 export const arSA: BrLocale = {
 	code: 'ar-SA',
+	dir : 'rtl',
 	common: {
 		cancel : 'إلغاء',
 		confirm: 'تأكيد',

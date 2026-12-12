@@ -9,22 +9,22 @@
 	padding: 0.125rem var(--br-input-padding-inline, 0.75rem);
 
 	&:has(> div + input) {
-		padding-left: 0.5rem;
+		padding-inline-start: 0.5rem;
 	}
 
 	&:has(> input + div) {
-		padding-right: 0.5rem;
+		padding-inline-end: 0.5rem;
 	}
 
 	&[br\:size=small] {
 		padding: 0 var(--br-input-padding-inline-small, 0.5rem);
 
 		&:has(> div + input) {
-			padding-left: 0.25rem;
+			padding-inline-start: 0.25rem;
 		}
 
 		&:has(> input + div) {
-			padding-right: 0.25rem;
+			padding-inline-end: 0.25rem;
 		}
 	}
 
@@ -32,11 +32,11 @@
 		padding: 0.25rem var(--br-input-padding-inline, 0.75rem);
 
 		&:has(> div + input) {
-			padding-left: 0.5rem;
+			padding-inline-start: 0.5rem;
 		}
 
 		&:has(> input + div) {
-			padding-right: 0.5rem;
+			padding-inline-end: 0.5rem;
 		}
 	}
 }

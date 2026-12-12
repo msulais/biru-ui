@@ -84,10 +84,9 @@
 		background-color: rgba(var(--br-config-color-on-surface), 0.36);
 		border-radius: 999px;
 		height: var(--br-slider-track-size);
-		left: 0;
+		inset-inline: 0;
 		pointer-events: none;
 		position: absolute;
-		right: 0;
 		top: 50%;
 		transform: translateY(-50%);
 		transition-duration: var(--br-config-duration-transition);
@@ -98,7 +97,7 @@
 			background-color: rgb(var(--br-slider-color));
 			border-radius: inherit;
 			height: 100%;
-			left: 0;
+			inset-inline-start: 0;
 			position: absolute;
 			top: 0;
 			transition-duration: var(--br-config-duration-transition);
@@ -119,8 +118,8 @@
 		box-shadow: var(--br-config-shadow-1);
 		display: inline-flex;
 		height: var(--br-slider-thumb-size);
+		inset-inline-start: calc((100% - var(--br-slider-thumb-size)) * var(--br-slider-progress, 0));
 		justify-content: center;
-		left: calc((100% - var(--br-slider-thumb-size)) * var(--br-slider-progress, 0));
 		pointer-events: none;
 		position: absolute;
 		top: 50%;
@@ -148,20 +147,23 @@
 
 	& > [br\:ticks] {
 		bottom: 0;
-		left: calc(var(--br-slider-thumb-size) / 2);
+		inset-inline: calc(var(--br-slider-thumb-size) / 2);
 		pointer-events: none;
 		position: absolute;
-		right: calc(var(--br-slider-thumb-size) / 2);
 		top: 0;
 		z-index: 0;
 
 		& > span {
 			bottom: 0;
-			left: calc(var(--br-slider-tick, 0) * 100%);
+			inset-inline-start: calc(var(--br-slider-tick, 0) * 100%);
 			position: absolute;
 			top: 0;
 			transform: translateX(-50%);
 			width: 1px;
+
+			&:dir(rtl) {
+				transform: translateX(50%);
+			}
 
 			&::before,
 			&::after {
@@ -203,7 +205,7 @@
 		color: rgb(var(--br-config-color-on-surface));
 		font-size: var(--br-slider-font-size, var(--br-config-font-size-xs));
 		font-variant-numeric: tabular-nums;
-		left: calc(
+		inset-inline-start: calc(
 			var(--br-slider-thumb-size) / 2
 			+ (100% - var(--br-slider-thumb-size)) * var(--br-slider-progress, 0)
 		);
@@ -217,6 +219,10 @@
 		transition-property: opacity, transform;
 		white-space: nowrap;
 		z-index: 4;
+
+		&:dir(rtl) {
+			transform: translate(50%, 0.25rem);
+		}
 	}
 
 	&:hover:not(:has(> input[type="range"]:disabled)) {
@@ -240,6 +246,10 @@
 	) > [br\:tooltip] {
 		opacity: 1;
 		transform: translate(-50%, 0);
+
+		&:dir(rtl) {
+			transform: translate(50%, 0);
+		}
 	}
 
 	&:has(> input[type="range"][aria-orientation="vertical"]) {
@@ -256,6 +266,7 @@
 		& > input[type="range"] + div {
 			bottom: 0;
 			height: auto;
+			inset-inline: auto;
 			left: 50%;
 			right: auto;
 			top: 0;
@@ -276,6 +287,7 @@
 
 		& > input[type="range"] + div + span {
 			bottom: calc((100% - var(--br-slider-thumb-size)) * var(--br-slider-progress, 0));
+			inset-inline-start: auto;
 			left: 50%;
 			top: auto;
 			transform: translateX(-50%);
@@ -283,18 +295,20 @@
 
 		& > [br\:ticks] {
 			bottom: calc(var(--br-slider-thumb-size) / 2);
-			left: 0;
-			right: 0;
+			inset-inline: 0;
 			top: calc(var(--br-slider-thumb-size) / 2);
 
 			& > span {
 				bottom: calc(var(--br-slider-tick, 0) * 100%);
 				height: 1px;
-				left: 0;
-				right: 0;
+				inset-inline: 0;
 				top: auto;
 				transform: translateY(50%);
 				width: auto;
+
+				&:dir(rtl) {
+					transform: translateY(50%);
+				}
 
 				&::before,
 				&::after {
@@ -331,14 +345,22 @@
 				var(--br-slider-thumb-size) / 2
 				+ (100% - var(--br-slider-thumb-size)) * var(--br-slider-progress, 0)
 			);
-			left: calc(50% + var(--br-slider-thumb-size) / 2 + 0.5rem);
+			inset-inline-start: calc(50% + var(--br-slider-thumb-size) / 2 + 0.5rem);
 			transform: translate(-0.25rem, 50%);
+
+			&:dir(rtl) {
+				transform: translate(0.25rem, 50%);
+			}
 		}
 
 		&:is(:hover, :active, :has(> input[type="range"]:focus-visible)):not(
 			:has(> input[type="range"]:disabled)
 		) > [br\:tooltip] {
 			transform: translate(0, 50%);
+
+			&:dir(rtl) {
+				transform: translate(0, 50%);
+			}
 		}
 	}
 }

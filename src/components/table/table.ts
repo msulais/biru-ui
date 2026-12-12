@@ -23,6 +23,7 @@ import { BrButton } from "../button/button.ts"
 import { BrCheckBox } from "../checkbox/checkbox.ts"
 import { BrDialog } from "../dialog/dialog.ts"
 import { BrElement } from "../element/element.ts"
+import { isRtlElement } from "../_utils.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrInput } from "../input/input.ts"
 import { BrList, BrListItem } from "../list/list.ts"
@@ -1801,7 +1802,8 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 				return
 			}
 
-			const delta = ev.clientX - startX
+			const sign = isRtlElement(this.#ref) ? -1 : 1
+			const delta = (ev.clientX - startX) * sign
 			liveWidth = _clampWidth(startWidth + delta, entry.column)
 			const colEl = this.#colElements.get(entry.id)
 			if (colEl) {
@@ -1838,11 +1840,14 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		const onKeyDown = (ev: KeyboardEvent) => {
 			const step = ev.shiftKey ? _KEYBOARD_RESIZE_STEP_LARGE : _KEYBOARD_RESIZE_STEP
 			const current = this.#columnState.get(entry.id)?.width ?? entry.width
-			if (ev.key === 'ArrowLeft') {
+			const rtl = isRtlElement(this.#ref)
+			const shrinkKey = rtl ? 'ArrowRight' : 'ArrowLeft'
+			const growKey = rtl ? 'ArrowLeft' : 'ArrowRight'
+			if (ev.key === shrinkKey) {
 				ev.preventDefault()
 				this.setColumnWidth(entry.id, current - step)
 			}
-			else if (ev.key === 'ArrowRight') {
+			else if (ev.key === growKey) {
 				ev.preventDefault()
 				this.setColumnWidth(entry.id, current + step)
 			}

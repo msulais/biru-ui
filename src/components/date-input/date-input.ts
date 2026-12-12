@@ -16,7 +16,7 @@ import { BrDatePicker } from "../date-picker/date-picker.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { InputSize, InputVariant, manageSlot } from "../_input.ts"
-import { renderChildren } from "../_utils.ts"
+import { isRtlElement, renderChildren } from "../_utils.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
 import {
 	compareDate,
@@ -721,8 +721,11 @@ export class BrDateInput extends BrElement<'div'> {
 
 		const key = ev.key
 		const hasModifier = Boolean(ev.ctrlKey || ev.metaKey || ev.altKey)
+		const rtl = isRtlElement(this.#ref)
+		const prevKey = rtl ? 'ArrowRight' : 'ArrowLeft'
+		const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight'
 
-		if (key === 'ArrowLeft') {
+		if (key === prevKey) {
 			ev.preventDefault()
 			if (idx > 0) {
 				this.#segmentEls[idx - 1]?.focus?.()
@@ -731,7 +734,7 @@ export class BrDateInput extends BrElement<'div'> {
 		}
 
 		if (
-			key === 'ArrowRight'
+			key === nextKey
 			|| (!hasModifier && (key === ' ' || key === '/' || key === '-' || key === '.'))
 		) {
 			ev.preventDefault()

@@ -59,6 +59,7 @@ export type {
 	BrConfigColor,
 	BrConfigDefaultOptions,
 	BrConfigDensity,
+	BrConfigDirection,
 	BrConfigOptions,
 	BrConfigTheme,
 } from './components/config/config.ts'
@@ -73,6 +74,7 @@ export {
 	frFR,
 	hiIN,
 	idID,
+	isRtlLocale,
 	itIT,
 	jaJP,
 	koKR,
@@ -80,6 +82,7 @@ export {
 	msMY,
 	nlNL,
 	ptBR,
+	resolveLocaleDirection,
 	ruRU,
 	thTH,
 	trTR,
@@ -89,6 +92,7 @@ export {
 } from './locales/index.ts'
 export type {
 	BrLocale,
+	BrLocaleDirection,
 	BrLocaleInput,
 	BrLocaleTemplate,
 	DeepPartial,

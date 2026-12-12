@@ -142,7 +142,7 @@
 		display: flex;
 		flex-shrink: 0;
 		gap: 0.25rem;
-		margin-left: auto;
+		margin-inline-start: auto;
 	}
 
 	& > footer > [br\:slot="actions"] {

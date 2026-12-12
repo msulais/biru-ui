@@ -15,7 +15,7 @@ import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrTimePicker } from "../time-picker/time-picker.ts"
 import { InputSize, InputVariant, manageSlot } from "../_input.ts"
-import { renderChildren } from "../_utils.ts"
+import { isRtlElement, renderChildren } from "../_utils.ts"
 import {
 	TimeHourCycle,
 	formatIsoTime,
@@ -687,7 +687,11 @@ export class BrTimeInput extends BrElement<'div'> {
 		}
 
 		const key = ev.key
-		if (key === 'ArrowLeft') {
+		const rtl = isRtlElement(this.#ref)
+		const prevKey = rtl ? 'ArrowRight' : 'ArrowLeft'
+		const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight'
+
+		if (key === prevKey) {
 			ev.preventDefault()
 			if (idx > 0) {
 				this.#segmentEls[idx - 1]?.focus?.()
@@ -695,7 +699,7 @@ export class BrTimeInput extends BrElement<'div'> {
 			return
 		}
 
-		if (key === 'ArrowRight' || key === ':') {
+		if (key === nextKey || key === ':') {
 			ev.preventDefault()
 			if (idx < this.#segmentEls.length - 1) {
 				this.#segmentEls[idx + 1]?.focus?.()

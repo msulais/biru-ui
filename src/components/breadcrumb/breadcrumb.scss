@@ -44,6 +44,10 @@
 		& .br\:icon {
 			height: var(--br-breadcrumb-separator-size, 1rem);
 			width: var(--br-breadcrumb-separator-size, 1rem);
+
+			&:dir(rtl) {
+				transform: scaleX(-1);
+			}
 		}
 	}
 

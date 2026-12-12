@@ -41,6 +41,10 @@
 			min-width: 0;
 			padding: 0.125rem 0.5rem;
 		}
+
+		& > .br\:button:not(:first-child) .br\:icon:dir(rtl) {
+			transform: scaleX(-1);
+		}
 	}
 
 	& > [br\:grid] {
@@ -99,13 +103,13 @@
 				}
 
 				&[br\:range-start] {
-					border-bottom-left-radius: var(--br-date-picker-cell-radius, 0.25rem);
-					border-top-left-radius: var(--br-date-picker-cell-radius, 0.25rem);
+					border-end-start-radius: var(--br-date-picker-cell-radius, 0.25rem);
+					border-start-start-radius: var(--br-date-picker-cell-radius, 0.25rem);
 				}
 
 				&[br\:range-end] {
-					border-bottom-right-radius: var(--br-date-picker-cell-radius, 0.25rem);
-					border-top-right-radius: var(--br-date-picker-cell-radius, 0.25rem);
+					border-end-end-radius: var(--br-date-picker-cell-radius, 0.25rem);
+					border-start-end-radius: var(--br-date-picker-cell-radius, 0.25rem);
 				}
 
 				&[aria-selected="true"] {
@@ -201,7 +205,7 @@
 		padding-top: 0.5rem;
 
 		& > .br\:button:first-child {
-			margin-right: auto;
+			margin-inline-end: auto;
 		}
 	}
 }
