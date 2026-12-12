@@ -72,6 +72,10 @@
 	&[br\:mode="modal"] {
 		min-width: 0;
 		width: 0;
+
+		& > [br\:panel] {
+			background-color: rgb(var(--br-config-color-surface));
+		}
 	}
 
 	& > [br\:panel] {

@@ -72,8 +72,8 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 	- `--br-config-font-size-xd` (`3.25rem`)
 	- `--br-config-font-size-xxd` (`3.75rem`)
 - **Font families**:
-	- `--br-config-font-family-sans-serif` (`'Figtree'`, sans-serif stack)
-	- `--br-config-font-family-monospace` (`'Google Sans Code'`, monospace stack)
+	- `--br-config-font-family-sans-serif` (system sans-serif stack)
+	- `--br-config-font-family-monospace` (system monospace stack)
 
 ### Transitions, Duration & Shadows
 

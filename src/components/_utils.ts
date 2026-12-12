@@ -365,6 +365,57 @@ export function unregisterConfigHost(el: HTMLElement): void {
 	_configHosts.delete(el)
 }
 
+function _matchesPseudo(
+	el: { matches?: (selector: string) => boolean },
+	selector: string
+): boolean {
+	if (typeof el.matches !== 'function') {
+		return false
+	}
+
+	try {
+		return el.matches(selector)
+	}
+	catch {
+		return false
+	}
+}
+
+function _isTopLayerElement(node: unknown): node is HTMLElement {
+	if (!node || typeof node !== 'object') {
+		return false
+	}
+
+	const el = node as { matches?: (selector: string) => boolean }
+	if (
+		_matchesPseudo(el, ':modal')
+		|| _matchesPseudo(el, ':popover-open')
+		|| _matchesPseudo(el, ':fullscreen')
+	) {
+		return true
+	}
+
+	if (typeof document !== 'undefined' && document.fullscreenElement === node) {
+		return true
+	}
+
+	return false
+}
+
+/** Walks up `parentNode` from `node` to find the nearest active top-layer container. */
+export function findTopLayerContainer(node?: Node | EventTarget | null): HTMLElement | undefined {
+	let curr: unknown = node
+	while (curr && typeof curr === 'object') {
+		if (_isTopLayerElement(curr)) {
+			return curr
+		}
+
+		curr = (curr as { parentNode?: Node | null }).parentNode ?? null
+	}
+
+	return undefined
+}
+
 /** Walks up `parentNode` from `node` to find the nearest `.br:config` container. */
 export function findConfigContainer(node?: Node | EventTarget | null): HTMLElement | undefined {
 	let curr: unknown = node
@@ -385,8 +436,9 @@ export function findConfigContainer(node?: Node | EventTarget | null): HTMLEleme
 
 /**
  * Resolves the mount container for imperative Top Layer overlays in priority order:
- * explicit `container` -> nearest `.br:config` of `hint` -> nearest `.br:config` of
- * `document.activeElement` -> sole connected root `BrConfig` host -> `document.body`.
+ * explicit `container` -> nearest top-layer ancestor (`:modal`, `:popover-open`,
+ * `:fullscreen`) of `hint` or `document.activeElement` -> nearest `.br:config` of
+ * `hint` or `document.activeElement` -> sole connected root `BrConfig` host -> `document.body`.
  */
 export function resolveConfigContainer(
 	explicitContainer?: ParentNode,
@@ -396,17 +448,28 @@ export function resolveConfigContainer(
 		return explicitContainer
 	}
 
+	const active = typeof document !== 'undefined'
+		? (document as Document & { activeElement?: Element | null }).activeElement
+		: null
+
+	const topLayerFromHint = findTopLayerContainer(hint)
+	if (topLayerFromHint) {
+		return topLayerFromHint
+	}
+
+	const topLayerFromActive = findTopLayerContainer(active)
+	if (topLayerFromActive) {
+		return topLayerFromActive
+	}
+
 	const fromHint = findConfigContainer(hint)
 	if (fromHint) {
 		return fromHint
 	}
 
-	if (typeof document !== 'undefined') {
-		const active = (document as Document & { activeElement?: Element | null }).activeElement
-		const fromActive = findConfigContainer(active)
-		if (fromActive) {
-			return fromActive
-		}
+	const fromActive = findConfigContainer(active)
+	if (fromActive) {
+		return fromActive
 	}
 
 	let soleRootHost: HTMLElement | undefined

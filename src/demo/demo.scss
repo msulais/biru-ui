@@ -28,36 +28,64 @@ body {
 		}
 	}
 
-	& > aside[data-demo="sidebar"] {
-		background-clip: padding-box;
-		background-color: rgb(var(--br-config-color-surface));
-		border-right: 1px solid rgba(var(--br-config-color-border-surface));
-		display: none;
-		flex-direction: column;
-		height: 100dvh;
-		position: sticky;
-		top: 0;
+	& > .br\:navigation-rail[data-demo="sidebar"] {
+		--br-navigation-rail-expanded-width: 16rem;
 
-		& > [data-demo="sidebar-header"] {
-			align-items: center;
-			border-bottom: 1px solid rgba(var(--br-config-color-on-surface), 0.12);
-			display: flex;
-			flex-shrink: 0;
-			min-height: 3.5rem;
-			padding: 1rem;
+		&:not([br\:mode="modal"]) {
+			height: 100dvh;
+			position: sticky;
+			top: 0;
+
+			& [data-demo="rail-close"] {
+				display: none;
+			}
 		}
 
-		& > nav[data-demo="nav"] {
-			flex: 1 1 auto;
-			min-height: 0;
-			overflow: auto;
-			padding: 1rem;
+		&[br\:mode="modal"] {
+			height: 0;
+
+			& [data-demo="rail-toggle"] {
+				display: none;
+			}
 		}
 
-		& > [data-demo="sidebar-footer"] {
-			border-top: 1px solid rgba(var(--br-config-color-on-surface), 0.12);
-			flex-shrink: 0;
-			padding: 1rem;
+		&:not([br\:mode="collapsed"]) [data-demo="sidebar-search-trigger"] {
+			display: none;
+		}
+
+		&[br\:mode="collapsed"] {
+			& [data-demo="brand"],
+			& [data-demo="sidebar-search"] > .br\:input,
+			& [data-demo="nav-label"],
+			& [data-demo="footer-label"],
+			& [data-demo="footer-chevron"] {
+				display: none;
+			}
+
+			& [data-demo="sidebar-header"] {
+				justify-content: center;
+			}
+
+			& [data-demo="sidebar-search"] {
+				display: flex;
+				justify-content: center;
+			}
+
+			& [data-demo="nav-group"] + [data-demo="nav-group"] {
+				border-top: 1px solid rgba(var(--br-config-color-on-surface), 0.12);
+				padding-top: 0.5rem;
+			}
+
+			& [data-demo="sidebar-footer"] {
+				display: flex;
+				justify-content: center;
+
+				& > .br\:button {
+					justify-content: center;
+					padding: 0;
+					width: 2rem;
+				}
+			}
 		}
 	}
 
@@ -68,21 +96,24 @@ body {
 	}
 
 	@media (min-width: 48rem) {
-		display: grid;
-		grid-template-columns: 16rem minmax(0, 1fr);
+		flex-direction: row;
 
 		& > header[data-demo="topbar"] {
 			display: none;
-		}
-
-		& > aside[data-demo="sidebar"] {
-			display: flex;
 		}
 
 		& > main[data-demo="main"] {
 			padding: 2rem;
 		}
 	}
+}
+
+[data-demo="sidebar-header"] {
+	align-items: center;
+	display: flex;
+	gap: 0.5rem;
+	justify-content: space-between;
+	min-height: 2.25rem;
 }
 
 [data-demo="brand"] {
@@ -95,16 +126,14 @@ body {
 	}
 }
 
-[data-demo="nav"] {
-	display: flex;
-	flex-direction: column;
-	gap: 1rem;
-}
-
 [data-demo="nav-group"] {
 	display: flex;
 	flex-direction: column;
 	gap: 0.25rem;
+
+	& + & {
+		margin-top: 0.5rem;
+	}
 }
 
 [data-demo="nav-label"] {
@@ -112,19 +141,14 @@ body {
 	font-size: var(--br-config-font-size-s);
 	font-weight: 600;
 	letter-spacing: 0.04em;
-	padding: 0 0.5rem;
+	padding: 0.25rem 0.5rem 0;
 	text-transform: uppercase;
 }
 
 [data-demo="nav-list"] {
 	display: flex;
 	flex-direction: column;
-	gap: 0.125rem;
-
-	& > .br\:button {
-		justify-content: flex-start;
-		width: 100%;
-	}
+	gap: var(--br-navigation-rail-gap, 0.25rem);
 }
 
 [data-demo="sidebar-footer"] {
@@ -134,10 +158,28 @@ body {
 		justify-content: flex-start;
 		width: 100%;
 
-		& > .br\:icon:last-child {
+		& > [data-demo="footer-chevron"] {
+			align-items: center;
+			display: inline-flex;
 			margin-inline-start: auto;
 		}
 	}
+}
+
+[data-demo="accent-trailing"] {
+	align-items: center;
+	display: inline-flex;
+	gap: 0.5rem;
+}
+
+[data-demo="accent-dot"] {
+	background-color: rgb(var(--br-config-color-accent));
+	border: 1px solid rgba(var(--br-config-color-on-surface), 0.2);
+	border-radius: 50%;
+	display: inline-block;
+	flex-shrink: 0;
+	height: 0.75rem;
+	width: 0.75rem;
 }
 
 article[data-demo="page"] {
@@ -538,12 +580,7 @@ article[data-demo="overview-card"] {
 
 [data-demo="sidebar-search"] {
 	flex-shrink: 0;
-	padding: 0.75rem 1rem 0.25rem;
-
-	aside[data-demo="sidebar"] > & {
-		border-bottom: 1px solid rgba(var(--br-config-color-on-surface), 0.08);
-		padding-bottom: 0.75rem;
-	}
+	width: 100%;
 
 	& > .br\:input {
 		width: 100%;

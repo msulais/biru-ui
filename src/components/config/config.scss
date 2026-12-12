@@ -94,8 +94,8 @@
 	--br-config-font-size-xxd: 3.75rem;
 
 	/* font-family */
-	--br-config-font-family-sans-serif: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-	--br-config-font-family-monospace : 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+	--br-config-font-family-sans-serif: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+	--br-config-font-family-monospace : ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
 	/* transition */
 	--br-config-transition-spring               : cubic-bezier(.25, 0, 0, 1);

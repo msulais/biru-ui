@@ -32,6 +32,19 @@ function findFirst(
 	return findAll(root, predicate)[0]
 }
 
+function getNavLabel(el: MockElement): string {
+	return findFirst(el, node => node.getAttribute("br:label") !== null)?.textContent
+		?? el.textContent
+}
+
+function findNavItem(root: MockElement, label: string): MockElement | undefined {
+	return findFirst(
+		root,
+		el => el.classList.contains("br:navigation-rail-item")
+			&& getNavLabel(el) === label
+	)
+}
+
 describe("Biru UI Demo", () => {
 	beforeEach(() => {
 		document.body.replaceChildren()
@@ -123,6 +136,8 @@ describe("Biru UI Demo", () => {
 
 		expect(topbar).toBeDefined()
 		expect(sidebar).toBeDefined()
+		expect(sidebar!.classList.contains("br:navigation-rail")).toBe(true)
+		expect(sidebar!.getAttribute("br:mode")).toBe("expanded")
 		expect(main).toBeDefined()
 
 		const heading = findFirst(main!, el => el.tagName === "H1")
@@ -139,30 +154,46 @@ describe("Biru UI Demo", () => {
 		)
 		expect(overviewCode?.textContent).toContain("new BrButton")
 
+		const overviewItem = findNavItem(sidebar!, "Overview")
+		expect(overviewItem).toBeDefined()
+		expect(overviewItem!.getAttribute("br:selected")).toBe("")
 		const activeNav = findFirst(
-			sidebar!,
+			overviewItem!,
 			el => el.tagName === "A" && el.getAttribute("aria-current") === "page"
 		)
-		expect(activeNav?.textContent).toBe("Overview")
-		expect(activeNav?.getAttribute("href")).toBe("/")
-		expect(activeNav?.getAttribute("br:variant")).toBe("tonal colored")
+		expect(activeNav).toBeDefined()
+		expect(getNavLabel(activeNav!)).toBe("Overview")
+		expect(activeNav!.getAttribute("href")).toBe("/")
 
-		// Click Button link in left sidebar
-		const buttonNav = findFirst(
+		// Toggle rail collapsed <-> expanded
+		const railToggle = findFirst(
 			sidebar!,
-			el => el.tagName === "A" && el.textContent === "Button"
+			el => el.getAttribute("data-demo") === "rail-toggle"
 		)
+		expect(railToggle).toBeDefined()
+		expect(railToggle!.getAttribute("aria-expanded")).toBe("true")
+		railToggle!.dispatchEvent({ type: "click" })
+		expect(sidebar!.getAttribute("br:mode")).toBe("collapsed")
+		expect(railToggle!.getAttribute("aria-expanded")).toBe("false")
+		railToggle!.dispatchEvent({ type: "click" })
+		expect(sidebar!.getAttribute("br:mode")).toBe("expanded")
+		expect(railToggle!.getAttribute("aria-expanded")).toBe("true")
+
+		// Click Button link in left navigation rail
+		const buttonItem = findNavItem(sidebar!, "Button")
+		expect(buttonItem).toBeDefined()
+		expect(buttonItem!.getAttribute("br:selected")).toBeNull()
+		const buttonNav = findFirst(buttonItem!, el => el.tagName === "A")
 		expect(buttonNav).toBeDefined()
 		expect(buttonNav!.getAttribute("href")).toBe("/button")
-		expect(buttonNav!.getAttribute("br:variant")).toBeNull()
 		buttonNav!.dispatchEvent({ type: "click" })
 
 		const nextHeading = findFirst(main!, el => el.tagName === "H1")
 		expect(nextHeading?.textContent).toBe("Button")
 		expect(buttonNav!.getAttribute("aria-current")).toBe("page")
-		expect(buttonNav!.getAttribute("br:variant")).toBe("tonal colored")
+		expect(buttonItem!.getAttribute("br:selected")).toBe("")
 		expect(activeNav!.getAttribute("aria-current")).toBeNull()
-		expect(activeNav!.getAttribute("br:variant")).toBeNull()
+		expect(overviewItem!.getAttribute("br:selected")).toBeNull()
 
 		const optionsTable = findFirst(
 			main!,
@@ -206,55 +237,76 @@ describe("Biru UI Demo", () => {
 		app.remove()
 	})
 
-	it("opens mobile BrDrawer from topbar, navigates, closes, and reopens cleanly", () => {
+	it("opens mobile modal BrNavigationRail from topbar, navigates, closes, and reopens cleanly", () => {
+		const win = window as unknown as {
+			matchMedia?: (query: string) => {
+				media: string
+				matches: boolean
+				addEventListener: () => void
+				removeEventListener: () => void
+			}
+		}
+		const prevMatchMedia = win.matchMedia
+		win.matchMedia = (query: string) => ({
+			media: query,
+			matches: query.includes("max-width"),
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		})
+
 		const app = createDemoApp({ initialPage: "overview", syncUrl: false })
-		const shell = app.element() as unknown as MockElement
-		document.body.append(shell as unknown as Node)
+		try {
+			const shell = app.element() as unknown as MockElement
+			document.body.append(shell as unknown as Node)
 
-		const menuBtn = findFirst(
-			shell,
-			el => el.tagName === "BUTTON" && el.getAttribute("aria-label") === "Open navigation"
-		)
-		expect(menuBtn).toBeDefined()
-		expect(menuBtn!.getAttribute("aria-expanded")).toBe("false")
+			const sidebar = findFirst(shell, el => el.getAttribute("data-demo") === "sidebar")!
+			expect(sidebar.getAttribute("br:mode")).toBe("modal")
 
-		// Open mobile drawer
-		menuBtn!.dispatchEvent({ type: "click" })
-		expect(menuBtn!.getAttribute("aria-expanded")).toBe("true")
+			const panelEl = findFirst(sidebar, el => el.getAttribute("br:panel") !== null)!
+			expect(panelEl).toBeDefined()
+			expect(panelEl.open).toBe(false)
 
-		const body = document.body as unknown as MockElement
-		const drawerEl = findFirst(body, el => el.classList.contains("br:drawer"))
-		expect(drawerEl).toBeDefined()
-		expect(drawerEl!.open).toBe(true)
+			const menuBtn = findFirst(
+				shell,
+				el => el.tagName === "BUTTON" && el.getAttribute("aria-label") === "Open navigation"
+			)
+			expect(menuBtn).toBeDefined()
+			expect(menuBtn!.getAttribute("aria-expanded")).toBe("false")
 
-		// Click Slider inside drawer navigation
-		const sliderNav = findFirst(
-			drawerEl!,
-			el => el.tagName === "A" && el.textContent === "Slider"
-		)
-		expect(sliderNav).toBeDefined()
-		expect(sliderNav!.getAttribute("href")).toBe("/slider")
-		sliderNav!.dispatchEvent({ type: "click" })
+			// Open modal navigation rail
+			menuBtn!.dispatchEvent({ type: "click" })
+			expect(menuBtn!.getAttribute("aria-expanded")).toBe("true")
+			expect(panelEl.open).toBe(true)
 
-		expect(drawerEl!.open).toBe(false)
-		expect(menuBtn!.getAttribute("aria-expanded")).toBe("false")
+			// Click Slider inside modal navigation rail
+			const sliderItem = findNavItem(sidebar, "Slider")
+			expect(sliderItem).toBeDefined()
+			const sliderNav = findFirst(sliderItem!, el => el.tagName === "A")
+			expect(sliderNav).toBeDefined()
+			expect(sliderNav!.getAttribute("href")).toBe("/slider")
+			sliderNav!.dispatchEvent({ type: "click" })
 
-		const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")
-		expect(findFirst(main!, el => el.tagName === "H1")?.textContent).toBe("Slider")
+			expect(panelEl.open).toBe(false)
+			expect(menuBtn!.getAttribute("aria-expanded")).toBe("false")
 
-		// Reopen drawer a second time and verify active nav state is intact
-		menuBtn!.dispatchEvent({ type: "click" })
-		const reopenedDrawer = findFirst(body, el => el.classList.contains("br:drawer"))
-		expect(reopenedDrawer).toBeDefined()
-		expect(reopenedDrawer!.open).toBe(true)
-		const activeDrawerNav = findFirst(
-			reopenedDrawer!,
-			el => el.tagName === "A" && el.getAttribute("aria-current") === "page"
-		)
-		expect(activeDrawerNav?.textContent).toBe("Slider")
-		expect(activeDrawerNav?.getAttribute("br:variant")).toBe("tonal colored")
+			const main = findFirst(shell, el => el.getAttribute("data-demo") === "main")
+			expect(findFirst(main!, el => el.tagName === "H1")?.textContent).toBe("Slider")
 
-		app.remove()
+			// Reopen modal rail and verify active nav state is intact
+			menuBtn!.dispatchEvent({ type: "click" })
+			expect(panelEl.open).toBe(true)
+			expect(sliderItem!.getAttribute("br:selected")).toBe("")
+			expect(sliderNav!.getAttribute("aria-current")).toBe("page")
+		}
+		finally {
+			app.remove()
+			if (prevMatchMedia === undefined) {
+				delete win.matchMedia
+			}
+			else {
+				win.matchMedia = prevMatchMedia
+			}
+		}
 	})
 
 	it("supports browser history Back/Forward, document.title, and 404 fallback", () => {
@@ -354,6 +406,43 @@ describe("Biru UI Demo", () => {
 		findRadio("Light")!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:theme")).toBe("light")
 
+		// Accent -> open dialog, pick swatch, reset default, and close
+		openMenu()
+		const accentItem = findFirst(
+			shell,
+			el => el.getAttribute("role") === "menuitem"
+				&& el.textContent.includes("Accent")
+		)
+		expect(accentItem).toBeDefined()
+		accentItem!.dispatchEvent({ type: "click" })
+		const accentDialog = findFirst(
+			shell,
+			el => el.getAttribute("data-demo") === "accent-dialog"
+		)
+		expect(accentDialog).toBeDefined()
+		expect(accentDialog!.open).toBe(true)
+		const emeraldSwatch = findFirst(
+			accentDialog!,
+			el => el.tagName === "BUTTON" && el.getAttribute("aria-label") === "#10b981"
+		)
+		expect(emeraldSwatch).toBeDefined()
+		emeraldSwatch!.dispatchEvent({ type: "click" })
+		expect(shell.style.getPropertyValue("--br-config-color-accent-light")).not.toBe("")
+		const resetAccentBtn = findFirst(
+			accentDialog!,
+			el => el.tagName === "BUTTON" && el.textContent.includes("Reset default")
+		)
+		expect(resetAccentBtn).toBeDefined()
+		resetAccentBtn!.dispatchEvent({ type: "click" })
+		expect(shell.style.getPropertyValue("--br-config-color-accent-light")).toBe("")
+		const doneBtn = findFirst(
+			accentDialog!,
+			el => el.tagName === "BUTTON" && el.textContent === "Done"
+		)
+		expect(doneBtn).toBeDefined()
+		doneBtn!.dispatchEvent({ type: "click" })
+		expect(accentDialog!.open).toBe(false)
+
 		// Density -> Comfortable, then Compact
 		openMenu()
 		findSubTrigger("Density")!.dispatchEvent({ type: "click" })
@@ -378,16 +467,17 @@ describe("Biru UI Demo", () => {
 		openMenu()
 		expect(findSubTrigger("Language")!.textContent).toContain("id-ID")
 
-		// Animations -> Off
-		const animItem = findFirst(
-			shell,
-			el => el.getAttribute("role") === "menuitemcheckbox"
-				&& el.textContent.includes("Animations")
-		)
-		expect(animItem).toBeDefined()
-		expect(animItem!.getAttribute("aria-checked")).toBe("true")
-		animItem!.dispatchEvent({ type: "click" })
+		// Animation -> Off, then On
+		const animSub = findSubTrigger("Animation")
+		expect(animSub).toBeDefined()
+		animSub!.dispatchEvent({ type: "click" })
+		findRadio("Off")!.dispatchEvent({ type: "click" })
 		expect(shell.getAttribute("br:animation")).toBe("off")
+
+		openMenu()
+		findSubTrigger("Animation")!.dispatchEvent({ type: "click" })
+		findRadio("On")!.dispatchEvent({ type: "click" })
+		expect(shell.getAttribute("br:animation")).toBe("on")
 
 		app.remove()
 	})
@@ -594,22 +684,30 @@ describe("Biru UI Demo", () => {
 		)!
 		expect(searchInput).toBeDefined()
 
-		// Keyboard '/' shortcut focuses desktop search input
+		// Collapse rail first, then press '/' to expand and focus search input
+		const railToggle = findFirst(
+			sidebar,
+			el => el.getAttribute("data-demo") === "rail-toggle"
+		)!
+		railToggle.dispatchEvent({ type: "click" })
+		expect(sidebar.getAttribute("br:mode")).toBe("collapsed")
+
 		document.dispatchEvent({ type: "keydown", key: "/" } as unknown as Event)
+		expect(sidebar.getAttribute("br:mode")).toBe("expanded")
 		expect(searchInput.focusCalls).toBe(1)
 
 		// Search by API keyword ("computed" -> Reactivity / State)
 		searchInput.value = "computed"
 		searchInput.dispatchEvent({ type: "input" })
 		const navLinks1 = findAll(sidebar, el => el.tagName === "A")
-		expect(navLinks1.some(a => a.textContent === "Reactivity")).toBe(true)
-		expect(navLinks1.some(a => a.textContent === "Slider")).toBe(false)
+		expect(navLinks1.some(a => getNavLabel(a) === "Reactivity")).toBe(true)
+		expect(navLinks1.some(a => getNavLabel(a) === "Slider")).toBe(false)
 
 		// Search by accessibility/role keyword ("listbox" -> ComboBox)
 		searchInput.value = "listbox"
 		searchInput.dispatchEvent({ type: "input" })
 		const navLinks2 = findAll(sidebar, el => el.tagName === "A")
-		expect(navLinks2.some(a => a.textContent === "ComboBox")).toBe(true)
+		expect(navLinks2.some(a => getNavLabel(a) === "ComboBox")).toBe(true)
 
 		// Unmatched search shows empty message with Clear search button
 		searchInput.value = "xyznonexistenttoken"

@@ -21,7 +21,11 @@ import {
 import { arSA, enUS, isRtlLocale, mergeLocale, resolveLocaleDirection } from "../locales/index"
 import { BrTab, BrTabs } from "../components/tabs/tabs"
 import { BrDatePickerView } from "../components/date-picker-view/date-picker-view"
-import { isRtlElement } from "../components/_utils"
+import {
+	findTopLayerContainer,
+	isRtlElement,
+	resolveConfigContainer,
+} from "../components/_utils"
 import { css as buttonCss } from "../components/button/button.css"
 import { css as cardCss } from "../components/card/card.css"
 import { css as checkboxCss } from "../components/checkbox/checkbox.css"
@@ -815,5 +819,77 @@ describe("BrConfig", () => {
 		const focusedAfterLeft = findAll(grid, (n) => n.getAttribute("tabindex") === "0")[0]!
 		expect(focusedAfterLeft.getAttribute("data-date")).toBe("2026-05-11")
 		dpCfg.remove()
+	})
+
+	it("resolveConfigContainer prioritizes nearest top-layer, then .br:config, then document.body", () => {
+		// 1. No top-layer and no .br:config -> document.body
+		const looseBtn = document.createElement("button") as unknown as MockElement
+		document.body.append(looseBtn as unknown as Node)
+		expect(resolveConfigContainer(undefined, looseBtn as unknown as Node)).toBe(document.body)
+
+		// 2. Inside .br:config with no top-layer -> .br:config
+		const cfg = new BrConfig({}, [])
+		const cfgEl = cfg.element() as unknown as MockElement
+		document.body.append(cfgEl as unknown as Node)
+
+		const inConfigBtn = document.createElement("button") as unknown as MockElement
+		cfgEl.append(inConfigBtn)
+		expect(resolveConfigContainer(undefined, inConfigBtn as unknown as Node)).toBe(cfgEl)
+
+		// 3. Non-modal <dialog open> is NOT top-layer -> falls back to .br:config
+		const nonModalDialog = document.createElement("dialog") as unknown as MockElement
+		nonModalDialog.open = true
+		const nonModalBtn = document.createElement("button") as unknown as MockElement
+		nonModalDialog.append(nonModalBtn)
+		cfgEl.append(nonModalDialog)
+		expect(findTopLayerContainer(nonModalBtn as unknown as Node)).toBeUndefined()
+		expect(resolveConfigContainer(undefined, nonModalBtn as unknown as Node)).toBe(cfgEl)
+
+		// 4. Open modal <dialog> inside .br:config -> nearest modal dialog
+		const modalDialog = document.createElement("dialog") as unknown as MockElement
+		const modalBtn = document.createElement("button") as unknown as MockElement
+		modalDialog.append(modalBtn)
+		cfgEl.append(modalDialog)
+		modalDialog.showModal()
+		expect(resolveConfigContainer(undefined, modalBtn as unknown as Node)).toBe(modalDialog)
+
+		// 5. Open popover inside modal <dialog> -> nearest top-layer (the popover)
+		const innerPopover = document.createElement("div") as unknown as MockElement
+		innerPopover.setAttribute("popover", "manual")
+		const innerPopoverBtn = document.createElement("button") as unknown as MockElement
+		innerPopover.append(innerPopoverBtn)
+		modalDialog.append(innerPopover)
+		innerPopover.showPopover()
+		expect(resolveConfigContainer(undefined, innerPopoverBtn as unknown as Node)).toBe(innerPopover)
+
+		// Closing popover falls back to modal dialog; closing dialog falls back to .br:config
+		innerPopover.hidePopover()
+		expect(resolveConfigContainer(undefined, innerPopoverBtn as unknown as Node)).toBe(modalDialog)
+
+		modalDialog.close()
+		expect(resolveConfigContainer(undefined, modalBtn as unknown as Node)).toBe(cfgEl)
+
+		// 6. Fullscreen element outside .br:config -> fullscreen element
+		const fsEl = document.createElement("div") as unknown as MockElement
+		const fsBtn = document.createElement("button") as unknown as MockElement
+		fsEl.append(fsBtn)
+		document.body.append(fsEl as unknown as Node)
+		;(document as unknown as { fullscreenElement?: unknown }).fullscreenElement = fsEl
+		try {
+			expect(resolveConfigContainer(undefined, fsBtn as unknown as Node)).toBe(fsEl)
+		}
+		finally {
+			;(document as unknown as { fullscreenElement?: unknown }).fullscreenElement = null
+		}
+
+		// 7. Explicit container always wins
+		const customHost = document.createElement("div") as unknown as MockElement
+		modalDialog.showModal()
+		expect(
+			resolveConfigContainer(customHost as unknown as ParentNode, modalBtn as unknown as Node)
+		).toBe(customHost)
+
+		modalDialog.close()
+		cfg.remove()
 	})
 })

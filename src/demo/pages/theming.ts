@@ -219,8 +219,8 @@ export const themingPage: DemoPage = {
 				{ key: 'BrConfig.Tokens.FontSizes.M .. XXM', value: '1.125rem / 1.25rem / 1.5rem', note: 'M, XM, XXM' },
 				{ key: 'BrConfig.Tokens.FontSizes.L .. XXL', value: '1.75rem / 2rem / 2.25rem', note: 'L, XL, XXL' },
 				{ key: 'BrConfig.Tokens.FontSizes.D .. XXD', value: '2.75rem / 3.25rem / 3.75rem', note: 'Display D, XD, XXD' },
-				{ key: 'BrConfig.Tokens.FontFamilies.SansSerif', value: 'var(--br-config-font-family-sans-serif)', note: "'Figtree', sans-serif stack" },
-				{ key: 'BrConfig.Tokens.FontFamilies.Monospace', value: 'var(--br-config-font-family-monospace)', note: "'Google Sans Code', monospace stack" },
+				{ key: 'BrConfig.Tokens.FontFamilies.SansSerif', value: 'var(--br-config-font-family-sans-serif)', note: 'System sans-serif stack' },
+				{ key: 'BrConfig.Tokens.FontFamilies.Monospace', value: 'var(--br-config-font-family-monospace)', note: 'System monospace stack' },
 			],
 		},
 		{

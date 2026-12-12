@@ -57,6 +57,7 @@ export class MockElement {
 	public focusVisible = false
 	public lastPopoverSource: MockElement | undefined
 	public open = false
+	public isModal = false
 	public returnValue = ""
 	public showModalCalls = 0
 	public offsetWidth = 0
@@ -335,6 +336,7 @@ export class MockElement {
 			throw new Error("Disconnected dialog")
 		}
 		this.open = true
+		this.isModal = true
 		this.showModalCalls++
 	}
 
@@ -345,6 +347,7 @@ export class MockElement {
 		}
 		if (this.open) {
 			this.open = false
+			this.isModal = false
 			this.dispatchEvent({ type: "close" })
 		}
 	}
@@ -446,10 +449,18 @@ export class MockElement {
 		return false
 	}
 
-	/** Returns whether this element matches `selector` (supports `:popover-open` and `:focus-visible`). */
+	/** Returns whether this element matches `selector` (supports `:modal`, `:popover-open`, `:fullscreen`, and `:focus-visible`). */
 	public matches(selector: string): boolean {
+		if (selector === ":modal") {
+			return this.open && this.isModal
+		}
+
 		if (selector === ":popover-open") {
 			return this.popoverOpen
+		}
+
+		if (selector === ":fullscreen") {
+			return (document as unknown as { fullscreenElement?: unknown }).fullscreenElement === this
 		}
 
 		if (selector === ":focus-visible") {

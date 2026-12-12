@@ -71,7 +71,10 @@ export function resolveLocaleState(hint?: Node | EventTarget | null): State<Loca
 
 	const fallbackContainer = resolveConfigContainer(undefined, hint)
 	if (fallbackContainer && typeof fallbackContainer === 'object') {
-		const hostLocale = _hostLocales.get(fallbackContainer as HTMLElement)
+		const host = _hostLocales.has(fallbackContainer as HTMLElement)
+			? fallbackContainer as HTMLElement
+			: findConfigContainer(fallbackContainer)
+		const hostLocale = host ? _hostLocales.get(host) : undefined
 		if (hostLocale) {
 			return hostLocale
 		}

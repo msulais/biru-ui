@@ -2,6 +2,7 @@ import type { HistoryAction, RouterLocation } from '../router'
 import type { DemoPage, DemoTocEntry } from './types'
 import type { Locale } from '../locales/index'
 import {
+	Animation,
 	ArrowKeyboardUp,
 	ChevronLeft,
 	ChevronRight,
@@ -9,8 +10,11 @@ import {
 	Contrast,
 	FormatAlignLeft,
 	Language,
+	LeftPanelClose,
+	LeftPanelOpen,
 	Menu,
 	Palette,
+	Refresh,
 	Search,
 	Settings,
 	Tune,
@@ -37,8 +41,9 @@ import {
 	zhTW,
 } from '../locales/index'
 import { State } from '../utils/state'
-import { Router, BrView, BrViews, createMediaQuery } from '../router'
+import { Router, BrView, BrViews } from '../router'
 import { BrButton } from '../components/button/button'
+import { BrColorPickerView } from '../components/color-picker-view/color-picker-view'
 import { BrComponent } from '../components/component/component'
 import {
 	BrConfig,
@@ -46,18 +51,22 @@ import {
 	type BrConfigDensity,
 	type BrConfigDirection,
 } from '../components/config/config'
-import { BrDrawer } from '../components/drawer/drawer'
+import { BrDialog } from '../components/dialog/dialog'
 import { BrHeading } from '../components/heading/heading'
 import { BrIcon } from '../components/icon/icon'
 import { BrInput } from '../components/input/input'
 import { BrLinkButton } from '../components/link-button/link-button'
 import {
 	BrMenu,
-	BrMenuItemCheckBox,
-	BrMenuItemDivider,
+	BrMenuItem,
 	BrMenuItemRadio,
 	BrSubMenu,
 } from '../components/menu/menu'
+import {
+	BrNavigationRail,
+	BrNavigationRailItem,
+	type BrNavigationRailMode,
+} from '../components/navigation-rail/navigation-rail'
 import {
 	accessibilitySection,
 	apiSummaryCard,
@@ -104,6 +113,27 @@ const DIRECTION_MODES: {
 	{ label: 'Auto', value: BrConfig.Direction.Auto },
 	{ label: 'LTR', value: BrConfig.Direction.Ltr },
 	{ label: 'RTL', value: BrConfig.Direction.Rtl },
+]
+
+const ANIMATION_MODES: {
+	label: string
+	value: BrConfigAnimation
+}[] = [
+	{ label: 'System', value: BrConfig.Animation.System },
+	{ label: 'On', value: BrConfig.Animation.On },
+	{ label: 'Off', value: BrConfig.Animation.Off },
+]
+
+const DEFAULT_ACCENT_HEX = '#01427f'
+const ACCENT_SWATCHES: readonly string[] = [
+	'#01427f',
+	'#10b981',
+	'#8b5cf6',
+	'#f59e0b',
+	'#ef4444',
+	'#ec4899',
+	'#0ea5e9',
+	'#6366f1',
 ]
 
 const LOCALE_OPTIONS: { label: string, locale: Locale }[] = [
@@ -154,20 +184,12 @@ function _readInitialTheme(): _ThemeMode {
 	return 'system'
 }
 
-function _readInitialAnimations(): boolean {
-	return true
+function _readInitialAnimation(): BrConfigAnimation {
+	return BrConfig.Animation.System
 }
 
 function _readInitialDensity(): BrConfigDensity {
 	return BrConfig.Density.Auto
-}
-
-function _isPrimaryNavClick(ev: MouseEvent): boolean {
-	return (ev.button === undefined || ev.button === 0)
-		&& !ev.metaKey
-		&& !ev.ctrlKey
-		&& !ev.shiftKey
-		&& !ev.altKey
 }
 
 function _matchesSearch(page: DemoPage, rawQuery: string): boolean {
@@ -196,18 +218,21 @@ function _matchesSearch(page: DemoPage, rawQuery: string): boolean {
 
 /**
  * Builds the responsive Biru UI interactive documentation and showcase shell
- * powered by `Router`, `BrViews`, `BrView`, `BrLinkButton`, `BrInput`, and `createMediaQuery`.
+ * powered by `Router`, `BrViews`, `BrView`, `BrNavigationRail`, `BrInput`, and `BrConfig`.
  */
 export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElement> {
 	const theme = new State<_ThemeMode>(_readInitialTheme())
+	const accent = new State<string | undefined>(undefined)
+	const accentPickerValue = new State<string>(DEFAULT_ACCENT_HEX)
 	const density = new State<BrConfigDensity>(_readInitialDensity())
 	const direction = new State<BrConfigDirection>(BrConfig.Direction.Auto)
 	const localeCode = new State<string>(enUS.code)
 	const activeLocale = State.computed<Locale>(() => (
 		LOCALE_BY_CODE.get(localeCode.value) ?? enUS
 	))
-	const animationsEnabled = new State<boolean>(_readInitialAnimations())
-	const drawerOpen = new State<boolean>(false)
+	const animation = new State<BrConfigAnimation>(_readInitialAnimation())
+	const railMode = new State<BrNavigationRailMode>(BrNavigationRail.Mode.Expanded)
+	const railOpen = new State<boolean>(false)
 	const searchQuery = new State<string>('')
 
 	let mainElRef: HTMLElement | undefined
@@ -262,10 +287,10 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		codeTag('Docs'),
 	])
 
-	const createSearchBox = (idPrefix: string) => {
+	const createSearchBox = (onOpenSearch: () => void) => {
 		const input = new BrInput({
-			id: `${idPrefix}-docs-search`,
-			name: `${idPrefix}-docs-search`,
+			id: 'desktop-docs-search',
+			name: 'desktop-docs-search',
 			type: BrInput.Type.Search,
 			value: searchQuery,
 			placeholder: 'Search docs... (/)',
@@ -287,84 +312,118 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			)),
 		})
 
+		const trigger = new BrButton({
+			variant: [BrButton.Variant.Icon],
+			attributes: {
+				'aria-label': 'Search documentation',
+				'data-demo': 'sidebar-search-trigger',
+			},
+			events: {
+				click: onOpenSearch,
+			},
+		}, [new BrIcon(Search)])
+
 		const box = el('div', {
 			attrs: { 'data-demo': 'sidebar-search' },
-		}, [input])
+		}, [input, trigger])
 
 		return { box, input }
 	}
 
-	const createNav = (onSelect?: () => void) => {
-		const navChildren: OptionalComponentChildren = State.computed<ComponentChildren>(() => {
-			const query = searchQuery.value
-			const matched = pages.filter(p => _matchesSearch(p, query))
+	const navChildren: OptionalComponentChildren = State.computed<ComponentChildren>(() => {
+		const query = searchQuery.value
+		const matched = pages.filter(p => _matchesSearch(p, query))
 
-			if (matched.length === 0) {
-				return [
-					el('div', {
-						attrs: { 'data-demo': 'nav-empty' },
-					}, [
-						new BrElement('p', {}, [
-							`No docs match "${query.trim()}".`,
-						]),
-						new BrButton({
-							variant: [BrButton.Variant.Outlined],
-							events: { click: () => searchQuery.set('') },
-						}, ['Clear search']),
+		if (matched.length === 0) {
+			return [
+				el('div', {
+					attrs: { 'data-demo': 'nav-empty' },
+				}, [
+					new BrElement('p', {}, [
+						`No docs match "${query.trim()}".`,
 					]),
-				]
-			}
+					new BrButton({
+						variant: [BrButton.Variant.Outlined],
+						events: { click: () => searchQuery.set('') },
+					}, ['Clear search']),
+				]),
+			]
+		}
 
-			return DEMO_CATEGORIES
-				.map(category => {
-					const catPages = matched.filter(p => p.category === category)
-					if (catPages.length === 0) {
-						return undefined
-					}
+		return DEMO_CATEGORIES
+			.map(category => {
+				const catPages = matched.filter(p => p.category === category)
+				if (catPages.length === 0) {
+					return undefined
+				}
 
-					const links = catPages.map(page => (
-						new BrLinkButton({
-							router,
-							href: demoPagePath(page.id),
-							variant: State.computed<_ButtonVariant[]>(() => (
-								_isPageActive(page.id, router.pathname.value) ? TONAL_VARIANT : NO_VARIANT
-							)),
-							events: onSelect
-								? {
-									click: (ev) => {
-										if (_isPrimaryNavClick(ev)) {
-											onSelect()
-										}
-									},
-								}
-								: undefined,
-						}, [
-							new BrIcon(page.icon),
-							page.title,
-						])
-					))
+				const items = catPages.map(page => (
+					new BrNavigationRailItem({
+						href: demoPagePath(page.id),
+						icon: page.icon,
+						label: page.title,
+						selected: State.computed(() => (
+							_isPageActive(page.id, router.pathname.value)
+						)),
+					})
+				))
 
-					return el('div', {
-						attrs: { 'data-demo': 'nav-group' },
-					}, [
-						el('div', {
-							attrs: { 'data-demo': 'nav-label' },
-						}, [category]),
-						el('div', {
-							attrs: { 'data-demo': 'nav-list' },
-						}, links),
-					])
-				})
-				.filter((g): g is BrComponent<HTMLDivElement> => g !== undefined)
-		})
+				return el('div', {
+					attrs: { 'data-demo': 'nav-group' },
+				}, [
+					el('div', {
+						attrs: { 'data-demo': 'nav-label' },
+					}, [category]),
+					el('div', {
+						attrs: { 'data-demo': 'nav-list' },
+					}, items),
+				])
+			})
+			.filter((g): g is BrComponent<HTMLDivElement> => g !== undefined)
+	})
 
-		return el('nav', {
-			attrs: {
-				'aria-label': 'Component navigation',
-				'data-demo': 'nav',
+	const accentDialog: BrDialog = new BrDialog({
+		dismissible: true,
+		ariaLabel: 'Accent color',
+		attributes: { 'data-demo': 'accent-dialog' },
+		header: [
+			new BrHeading({ level: BrHeading.Level.H5 }, ['Accent Color']),
+			new BrButton({
+				variant: [BrButton.Variant.Icon],
+				attributes: { 'aria-label': 'Close accent color dialog' },
+				events: { click: () => accentDialog.close() },
+			}, [new BrIcon(Close)]),
+		],
+		footer: [
+			new BrButton({
+				variant: [BrButton.Variant.Outlined],
+				disabled: State.computed(() => accent.value === undefined),
+				events: {
+					click: () => {
+						accent.set(undefined)
+						accentPickerValue.set(DEFAULT_ACCENT_HEX)
+					},
+				},
+			}, [
+				new BrIcon(Refresh),
+				'Reset default',
+			]),
+			new BrButton({
+				variant: [BrButton.Variant.Filled],
+				events: { click: () => accentDialog.close() },
+			}, ['Done']),
+		],
+	}, [
+		new BrColorPickerView({
+			value: accentPickerValue,
+			alpha: false,
+			swatches: ACCENT_SWATCHES,
+			ariaLabel: 'Accent color',
+			onChange: (value) => {
+				accent.set(value)
 			},
-		}, navChildren)
-	}
+		}),
+	])
 
 	const optionsMenuOpen = new State(false)
 	const optionsMenu = new BrMenu({
@@ -390,6 +449,25 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				},
 			}, [mode.label])
 		))),
+		new BrMenuItem({
+			leading: new BrIcon(Palette),
+			trailing: el('span', {
+				attrs: { 'data-demo': 'accent-trailing' },
+			}, [
+				el('span', {
+					attrs: {
+						'aria-hidden': 'true',
+						'data-demo': 'accent-dot',
+					},
+				}),
+				State.computed(() => accent.value ?? 'Default'),
+			]),
+			onSelect: () => {
+				optionsMenu.hide()
+				accentPickerValue.set(accent.value ?? DEFAULT_ACCENT_HEX)
+				void BrDialog.open(accentDialog)
+			},
+		}, ['Accent']),
 		new BrSubMenu({
 			label: 'Density',
 			leading: new BrIcon(Tune),
@@ -442,10 +520,24 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				},
 			}, [opt.label])
 		))),
-		new BrMenuItemDivider(),
-		new BrMenuItemCheckBox({
-			checked: animationsEnabled,
-		}, ['Animations']),
+		new BrSubMenu({
+			label: 'Animation',
+			leading: new BrIcon(Animation),
+			trailing: State.computed(() => (
+				ANIMATION_MODES.find(m => m.value === animation.value)?.label ?? ''
+			)),
+		}, ANIMATION_MODES.map(mode => (
+			new BrMenuItemRadio({
+				name: 'demo-animation',
+				value: mode.value,
+				checked: State.computed(() => animation.value === mode.value),
+				onChange: (checked) => {
+					if (checked) {
+						animation.set(mode.value)
+					}
+				},
+			}, [mode.label])
+		))),
 	])
 
 	const createSidebarFooter = () => el('div', {
@@ -472,42 +564,95 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			},
 		}, [
 			new BrIcon(Settings),
-			'Options',
-			new BrIcon(ArrowKeyboardUp),
+			el('span', { attrs: { 'data-demo': 'footer-label' } }, ['Options']),
+			el('span', { attrs: { 'data-demo': 'footer-chevron' } }, [
+				new BrIcon(ArrowKeyboardUp),
+			]),
 		]),
 	])
 
-	const drawerSearch = createSearchBox('drawer')
-	const mobileDrawer: BrDrawer = new BrDrawer({
-		side: BrDrawer.Side.Left,
-		open: drawerOpen,
+	const focusSearch = () => {
+		if (sidebarRail.isModal.value) {
+			if (!sidebarRail.isOpen) {
+				sidebarRail.show()
+			}
+		}
+		else if (sidebarRail.mode === BrNavigationRail.Mode.Collapsed) {
+			sidebarRail.expand()
+		}
+
+		sidebarSearch.input.focus()
+	}
+
+	const sidebarSearch = createSearchBox(focusSearch)
+
+	const railToggleBtn = new BrButton({
+		variant: [BrButton.Variant.Icon],
+		attributes: {
+			'aria-label': State.computed(() => (
+				railMode.value === BrNavigationRail.Mode.Expanded
+					? 'Collapse navigation'
+					: 'Expand navigation'
+			)),
+			'data-demo': 'rail-toggle',
+		},
+		events: {
+			click: () => sidebarRail.toggle(),
+		},
+	}, [
+		State.computed(() => (
+			railMode.value === BrNavigationRail.Mode.Expanded
+				? new BrIcon(LeftPanelClose)
+				: new BrIcon(LeftPanelOpen)
+		)),
+	])
+
+	const railCloseBtn = new BrButton({
+		variant: [BrButton.Variant.Icon],
+		attributes: {
+			'aria-label': 'Close navigation',
+			'data-demo': 'rail-close',
+		},
+		events: {
+			click: () => sidebarRail.close(),
+		},
+	}, [new BrIcon(Close)])
+
+	const sidebarRail: BrNavigationRail = new BrNavigationRail({
+		mode: railMode,
+		open: railOpen,
+		router,
+		layout: BrNavigationRail.Layout.Push,
+		side: BrNavigationRail.Side.Left,
+		size: BrNavigationRail.Size.Medium,
+		hideLabel: true,
+		modalBreakpoint: '48rem',
 		ariaLabel: 'Component navigation',
+		attributes: {
+			'data-demo': 'sidebar',
+		},
 		header: [
-			createBrand(),
-			new BrButton({
-				variant: [BrButton.Variant.Icon],
-				onCreate: (ref) => ref.setAttribute('aria-label', 'Close navigation'),
-				events: {
-					click: () => mobileDrawer.close(),
-				},
-			}, [new BrIcon(Close)]),
+			el('div', {
+				attrs: { 'data-demo': 'sidebar-header' },
+			}, [
+				createBrand(),
+				railToggleBtn,
+				railCloseBtn,
+			]),
+			sidebarSearch.box,
 		],
 		footer: [
 			createSidebarFooter(),
 		],
-	}, [
-		drawerSearch.box,
-		createNav(() => mobileDrawer.close()),
-	])
+	}, navChildren)
 
 	const menuButton = new BrButton({
 		variant: [BrButton.Variant.Icon],
-		onCreate: (ref) => ref.setAttribute('aria-label', 'Open navigation'),
-		effect: (ref) => {
-			ref.setAttribute('aria-expanded', drawerOpen.value ? 'true' : 'false')
+		attributes: {
+			'aria-label': 'Open navigation',
 		},
 		events: {
-			click: () => BrDrawer.open(mobileDrawer),
+			click: () => sidebarRail.toggle(),
 		},
 	}, [new BrIcon(Menu)])
 
@@ -523,18 +668,6 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		menuButton,
 		createBrand(),
 		codeTag(activePageTitle),
-	])
-
-	const desktopSearch = createSearchBox('desktop')
-	const desktopSidebar = el('aside', {
-		attrs: { 'data-demo': 'sidebar' },
-	}, [
-		el('div', {
-			attrs: { 'data-demo': 'sidebar-header' },
-		}, [createBrand()]),
-		desktopSearch.box,
-		createNav(),
-		createSidebarFooter(),
 	])
 
 	const buildPageView = (page: DemoPage): BrComponent<any> => {
@@ -839,30 +972,29 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	const shell = new BrConfig({
 		className: 'demo:shell',
 		theme,
+		accent,
 		density,
 		direction,
 		locale: activeLocale,
-		animation: State.computed<BrConfigAnimation>(() => (
-			animationsEnabled.value ? BrConfig.Animation.System : BrConfig.Animation.Off
-		)),
+		animation,
 	}, [
 		topbar,
-		desktopSidebar,
+		sidebarRail,
 		mainHost,
 	])
 
-	const isDesktop = createMediaQuery('(min-width: 48rem)')
 	let cleanups: (() => void)[] = []
 
 	shell.onCreate(() => {
 		mainElRef = mainHost.element()
+		cleanups.push(sidebarRail.bindTrigger(menuButton))
+		cleanups.push(sidebarRail.bindTrigger(railToggleBtn))
 
-		cleanups.push(isDesktop.subscribe((matches) => {
-			if (matches && mobileDrawer.isOpen) {
+		cleanups.push(sidebarRail.isModal.subscribe((isModal) => {
+			if (!isModal && optionsMenu.isOpen) {
 				optionsMenu.hide()
-				mobileDrawer.close()
 			}
-		}, true))
+		}))
 
 		if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
 			const onKeyDown = (ev: Event) => {
@@ -885,7 +1017,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				}
 
 				keyEv.preventDefault?.()
-				desktopSearch.input.focus()
+				focusSearch()
 			}
 
 			document.addEventListener('keydown', onKeyDown)
@@ -898,7 +1030,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		cleanups = []
 		mainElRef = undefined
 		optionsMenu.remove()
-		mobileDrawer.remove()
+		accentDialog.remove()
 		if (ownsRouter) {
 			router.destroy()
 		}
