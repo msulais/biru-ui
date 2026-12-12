@@ -103,6 +103,13 @@ function _parseClassTokens(value: BrElementClassName | undefined): Set<string> {
 export class BrElement<
 	K extends BrElementTag = keyof HTMLElementTagNameMap
 > extends BrComponent<BrElementTarget<K>> {
+	static #idIndex = 0
+
+	/** Generates a unique element ID in the format `ID{++index.toString(32)}`. */
+	public static createId(): string {
+		return `ID${(++BrElement.#idIndex).toString(32)}`
+	}
+
 	#tag            : BrElementTagInput<K>
 	#resolvedTag   ?: K
 	#options       ?: BrElementOptions<K>

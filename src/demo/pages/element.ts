@@ -148,6 +148,12 @@ export const elementPage: DemoPage = {
 	],
 	methods: [
 		{
+			name: 'createId',
+			signature: 'BrElement.createId()',
+			returns: 'string',
+			description: 'Static helper generating unique base-32 element IDs (`ID1`, `ID2`, ..., `IDa`, ..., `ID10`).',
+		},
+		{
 			name: 'tag',
 			signature: 'el.tag',
 			returns: 'K',

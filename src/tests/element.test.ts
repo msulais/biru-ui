@@ -14,6 +14,28 @@ import { State } from "../utils/state"
 import type { ComponentChildValue, ComponentChildren } from "../components/_utils"
 
 describe("BrElement", () => {
+	it("generates unique base-32 element IDs via BrElement.createId()", () => {
+		const ids = Array.from({ length: 33 }, () => BrElement.createId())
+		expect(ids[0]).toBe("ID1")
+		expect(ids[8]).toBe("ID9")
+		expect(ids[9]).toBe("IDa")
+		expect(ids[30]).toBe("IDv")
+		expect(ids[31]).toBe("ID10")
+		expect(ids[32]).toBe("ID11")
+		expect(new Set(ids).size).toBe(ids.length)
+
+		// Works when invoked on subclasses or detached from the class
+		const subId = BrButton.createId()
+		expect(subId).toBe("ID12")
+		const createId = BrElement.createId
+		const detachedId = createId()
+		expect(detachedId).toBe("ID13")
+
+		const el = new BrElement("div", { id: BrElement.createId() })
+		expect((el.element() as unknown as MockElement).getAttribute("id")).toBe("ID14")
+		el.remove()
+	})
+
 	it("creates the element lazily with tag, caches it, and returns [element()] from nodes()", () => {
 		const el = new BrElement("section")
 		expect(el.tag).toBe("section")

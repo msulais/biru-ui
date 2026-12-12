@@ -101,6 +101,7 @@ Extends `ComponentArgs<BrElementTarget<K>>` with optional reactive fields:
 
 ### Properties & Inherited / Subclass Methods
 
+- `BrElement.createId(): string` — Static helper generating unique base-32 element IDs (`ID1`, `ID2`, …, `IDa`, …, `ID10`).
 - `.tag: K` — Tag name passed to `document.createElement` (or resolved from a lazy tag factory).
 - `.element(): BrElementTarget<K>` — Lazily creates and caches the typed DOM element, applying `attributes`, `id`, `className`, `children`, `style`, `events`, `onCreate`, and `effect`.
 - `.nodes(): Node[]` — Returns `[this.element()]`, creating the DOM element on first call.
