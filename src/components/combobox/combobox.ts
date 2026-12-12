@@ -4,7 +4,7 @@ import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { InputSlot } from "../_input.ts"
 import type { BrPopoverPosition } from "../popover/popover.ts"
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import type {
 	ComponentChildren,
 	OptionalComponentChildren,
@@ -729,7 +729,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#ref_empty             ?: HTMLParagraphElement
 	#ref_search_input      ?: BrInput
 	#popover               ?: BrPopover
-	#localeState           ?: State<BrLocale>
+	#localeState           ?: State<Locale>
 	#options               : BrComboBoxOptions<T>
 	#resolvedOptions       ?: BrComboBoxOptions<T>
 	#capturedDefaults      ?: DefaultsMap

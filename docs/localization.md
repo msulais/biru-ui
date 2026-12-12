@@ -20,7 +20,7 @@ When `locale` is omitted, Biru UI defaults to `enUS` (`en-US`).
 
 ## Reactive Language Switching
 
-Pass a `State<BrLocale>` (or `State<BrLocaleInput>`) to switch languages live at runtime without remounting components:
+Pass a `State<Locale>` (or `State<LocaleInput>`) to switch languages live at runtime without remounting components:
 
 ```ts
 import { BrComboBox, BrComboBoxItem, BrConfig, BrDatePickerView, State, enUS, idID } from '@biru/biru-ui'
@@ -85,7 +85,7 @@ All 19 packs are exported individually so bundlers tree-shake unused languages:
 
 ## Partial Overrides, `common` Cascade & JSON Locales
 
-`BrConfigOptions.locale` accepts a deep-partial `BrLocaleInput`. Any omitted key falls back to the parent `BrConfig`'s locale (or `enUS` at the root).
+`BrConfigOptions.locale` accepts a deep-partial `LocaleInput`. Any omitted key falls back to the parent `BrConfig`'s locale (or `enUS` at the root).
 
 Overriding keys under `common` (`cancel`, `confirm`, `save`, `reset`, `clear`, `retry`, `remove`, `close`, `off`) automatically cascades into matching component keys unless a component-specific key is also set:
 
@@ -99,7 +99,7 @@ new BrConfig({
 }, [/* ... */])
 ```
 
-Parameterized labels (`BrLocaleTemplate`) accept either a formatter function or a JSON-friendly `{placeholder}` template string, so you can load custom locales directly from JSON:
+Parameterized labels (`LocaleTemplate`) accept either a formatter function or a JSON-friendly `{placeholder}` template string, so you can load custom locales directly from JSON:
 
 ```json
 {
@@ -147,11 +147,11 @@ Imperative Top Layer overlays (`BrDatePicker.open()`, `BrTimePicker.open()`, `Br
 
 ## API Reference
 
-- `BrLocale` — Complete locale object shape (`code`, optional `dir`, `common`, and per-component sections).
-- `BrLocaleDirection` — `'ltr' | 'rtl'`.
-- `BrLocaleInput` — `DeepPartial<BrLocale>` accepted by `BrConfigOptions.locale` and `mergeLocale()`.
-- `BrLocaleTemplate<TArgs>` — `string | ((...args: TArgs) => string)`.
+- `Locale` — Complete locale object shape (`code`, optional `dir`, `common`, and per-component sections).
+- `LocaleDirection` — `'ltr' | 'rtl'`.
+- `LocaleInput` — `DeepPartial<Locale>` accepted by `BrConfigOptions.locale` and `mergeLocale()`.
+- `LocaleTemplate<TArgs>` — `string | ((...args: TArgs) => string)`.
 - `isRtlLocale(code: string): boolean` — Returns `true` for RTL BCP 47 language or script tags.
-- `resolveLocaleDirection(locale): BrLocaleDirection` — Resolves `'ltr'` or `'rtl'` from `locale.dir` or `locale.code`.
-- `mergeLocale(base: BrLocale, override?: BrLocaleInput): BrLocale` — Deep-merges `override` onto `base` with `common` cascading.
+- `resolveLocaleDirection(locale): LocaleDirection` — Resolves `'ltr'` or `'rtl'` from `locale.dir` or `locale.code`.
+- `mergeLocale(base: Locale, override?: LocaleInput): Locale` — Deep-merges `override` onto `base` with `common` cascading.
 - `formatLocaleTemplate(template, params, ...args): string` — Evaluates a function template or interpolates `{key}` tokens in a string template.

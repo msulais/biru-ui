@@ -3,7 +3,7 @@ import type { BrComponent } from "../component/component.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren, ReadableState } from "../_utils.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import {
@@ -198,7 +198,7 @@ function _isFromInteractiveSlot(target: EventTarget | null, root: HTMLElement): 
  */
 export class BrImage extends BrElement<'figure'> {
 	#ref             ?: HTMLElement
-	#localeState     ?: State<BrLocale>
+	#localeState     ?: State<Locale>
 	#frameComp       ?: BrElement<'div'>
 	#frameEl         ?: HTMLDivElement
 	#pictureEl       ?: HTMLPictureElement

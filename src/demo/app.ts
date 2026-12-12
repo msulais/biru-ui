@@ -1,6 +1,6 @@
 import type { HistoryAction, RouterLocation } from '../router'
 import type { DemoPage, DemoTocEntry } from './types'
-import type { BrLocale } from '../locales/index'
+import type { Locale } from '../locales/index'
 import {
 	ChevronLeft,
 	ChevronRight,
@@ -103,7 +103,7 @@ const DIRECTION_MODES: {
 	{ label: 'RTL', value: BrConfig.Direction.Rtl },
 ]
 
-const LOCALE_OPTIONS: { label: string, locale: BrLocale }[] = [
+const LOCALE_OPTIONS: { label: string, locale: Locale }[] = [
 	{ label: 'English (en-US)', locale: enUS },
 	{ label: 'Bahasa Indonesia (id-ID)', locale: idID },
 	{ label: 'Español (es-ES)', locale: esES },
@@ -125,7 +125,7 @@ const LOCALE_OPTIONS: { label: string, locale: BrLocale }[] = [
 	{ label: 'Nederlands (nl-NL)', locale: nlNL },
 ]
 
-const LOCALE_BY_CODE = new Map<string, BrLocale>(
+const LOCALE_BY_CODE = new Map<string, Locale>(
 	LOCALE_OPTIONS.map(o => [o.locale.code, o.locale])
 )
 
@@ -200,7 +200,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 	const density = new State<BrConfigDensity>(_readInitialDensity())
 	const direction = new State<BrConfigDirection>(BrConfig.Direction.Auto)
 	const localeCode = new State<string>(enUS.code)
-	const activeLocale = State.computed<BrLocale>(() => (
+	const activeLocale = State.computed<Locale>(() => (
 		LOCALE_BY_CODE.get(localeCode.value) ?? enUS
 	))
 	const animationsEnabled = new State<boolean>(_readInitialAnimations())

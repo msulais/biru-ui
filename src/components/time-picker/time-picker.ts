@@ -3,7 +3,7 @@ import type { BrElementOptions } from "../element/element.ts"
 import type { TimeParts, TimePeriod } from "../_datetime.ts"
 import type { BrPopoverOpenOptions, BrPopoverOptions } from "../popover/popover.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { ArrowKeyboardDown, ArrowKeyboardUp, Check, Close } from "../../enums/icons.enum.ts"
 import { BrButton } from "../button/button.ts"
@@ -158,7 +158,7 @@ export class BrTimePicker extends BrPopover {
 	#columns         : _ColumnHandle[] = []
 	#pickerOptions   : BrTimePickerOptions
 	#resolvedOpt    ?: BrTimePickerOptions
-	#localeState    ?: State<BrLocale>
+	#localeState    ?: State<Locale>
 	#subscribers     : (() => void)[] = []
 	#committedValue ?: string
 	#draft           : TimeParts = { hours: 0, minutes: 0, seconds: 0 }

@@ -6,7 +6,7 @@ import type { BrElementOptions } from "../element/element.ts"
 import type { InputSlot } from "../_input.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
 import type { BrMenuItemOptions } from "../menu/menu.ts"
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import { ChevronRight, MoreHoriz } from "../../enums/icons.enum.ts"
 import { State } from "../../utils/state.ts"
 import { isExternalHref } from "../../router/history.ts"
@@ -506,7 +506,7 @@ export class BrBreadcrumbItem extends BrElement<'li'> {
 export class BrBreadcrumb extends BrElement<'nav'> {
 	#options          : BrBreadcrumbOptions
 	#resolvedOptions ?: BrBreadcrumbOptions
-	#localeState     ?: State<BrLocale>
+	#localeState     ?: State<Locale>
 	#children        ?: OptionalComponentChildren
 	#capturedDefaults : DefaultsMap
 	#listComp        ?: BrElement<'ol'>

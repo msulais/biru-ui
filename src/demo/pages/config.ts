@@ -5,7 +5,7 @@ import type {
 	BrConfigDirection,
 	BrConfigTheme,
 } from '../../components/config/config'
-import type { BrLocale } from '../../locales/index'
+import type { Locale } from '../../locales/index'
 import { Palette, Tune } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import {
@@ -185,7 +185,7 @@ export const configPage: DemoPage = {
 			name: 'direction',
 			type: "OptionalStateData<'auto' | 'ltr' | 'rtl'>",
 			defaultValue: "'auto'",
-			description: 'Sets `br:direction` and resolved `dir` (`ltr` or `rtl`) on `.br:config`. When `auto`, infers direction from the active `locale` (`BrLocale.dir` or BCP 47 RTL detection).',
+			description: 'Sets `br:direction` and resolved `dir` (`ltr` or `rtl`) on `.br:config`. When `auto`, infers direction from the active `locale` (`Locale.dir` or BCP 47 RTL detection).',
 		},
 		{
 			name: 'background',
@@ -201,7 +201,7 @@ export const configPage: DemoPage = {
 		},
 		{
 			name: 'locale',
-			type: 'OptionalStateData<BrLocaleInput>',
+			type: 'OptionalStateData<LocaleInput>',
 			defaultValue: 'enUS',
 			description: 'Full or partial locale pack (e.g. `enUS`, `idID`, or custom overrides) scoped to all descendant components. Reactive `State` updates visible labels and `Intl` formatting live.',
 		},
@@ -209,9 +209,9 @@ export const configPage: DemoPage = {
 	methods: [
 		{
 			name: 'currentLocale',
-			signature: 'get currentLocale(): BrLocale',
-			returns: 'BrLocale',
-			description: 'Returns the effective resolved `BrLocale` for this config scope (inheriting from enclosing `BrConfig` scopes and falling back to `enUS`). Auto-tracks inside `State.computed()` and `State.effect()`.',
+			signature: 'get currentLocale(): Locale',
+			returns: 'Locale',
+			description: 'Returns the effective resolved `Locale` for this config scope (inheriting from enclosing `BrConfig` scopes and falling back to `enUS`). Auto-tracks inside `State.computed()` and `State.effect()`.',
 		},
 		{
 			name: 'isCurrentThemeLight',
@@ -297,7 +297,7 @@ export const configPage: DemoPage = {
 		const scopedAnim = new State<BrConfigAnimation>(BrConfig.Animation.System)
 		const scopedDir = new State<BrConfigDirection>(BrConfig.Direction.Auto)
 		const scopedBg = new State(true)
-		const scopedLocale = new State<BrLocale>(enUS)
+		const scopedLocale = new State<Locale>(enUS)
 		const accentSeed = new State<string | undefined>('#10b981')
 		const pickerValue = new State('#10b981')
 
@@ -456,7 +456,7 @@ export const configPage: DemoPage = {
 						+ 'or a partial override to `BrConfig({ locale })`. Wrap it in a `State` to switch languages live.',
 				]),
 				(() => {
-					const localeOptions: { label: string, locale: BrLocale }[] = [
+					const localeOptions: { label: string, locale: Locale }[] = [
 						{ label: 'English (en-US)', locale: enUS },
 						{ label: 'Bahasa Indonesia (id-ID)', locale: idID },
 						{ label: 'Español (es-ES)', locale: esES },

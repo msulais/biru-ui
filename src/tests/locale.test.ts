@@ -34,8 +34,8 @@ import {
 	viVN,
 	zhCN,
 	zhTW,
-	type BrLocale,
-	type BrLocaleInput,
+	type Locale,
+	type LocaleInput,
 } from "../locales/index"
 
 describe("Localization", () => {
@@ -45,7 +45,7 @@ describe("Localization", () => {
 	})
 
 	it("ships 19 complete, unique built-in locale packs", () => {
-		const allLocales: BrLocale[] = [
+		const allLocales: Locale[] = [
 			arSA, deDE, enUS, esES, frFR, hiIN, idID, itIT, jaJP,
 			koKR, msMY, nlNL, ptBR, ruRU, thTH, trTR, viVN, zhCN, zhTW,
 		]
@@ -110,7 +110,7 @@ describe("Localization", () => {
 	})
 
 	it("provides reactive BrConfig.currentLocale and inherits in nested BrConfig scopes", () => {
-		const localeState = new State<BrLocaleInput>(idID)
+		const localeState = new State<LocaleInput>(idID)
 		const inner = new BrConfig({
 			locale: {
 				datePicker: { today: "Sekarang" },
@@ -136,7 +136,7 @@ describe("Localization", () => {
 	})
 
 	it("localizes BrDatePickerView footer buttons and updates live when locale State changes", () => {
-		const locale = new State<BrLocaleInput>(idID)
+		const locale = new State<LocaleInput>(idID)
 		const picker = new BrDatePickerView({
 			showTodayButton: true,
 			showClearButton: true,
@@ -155,7 +155,7 @@ describe("Localization", () => {
 	})
 
 	it("localizes BrPagination summary, nav aria-label, and respects explicit component labels", () => {
-		const locale = new State<BrLocaleInput>(idID)
+		const locale = new State<LocaleInput>(idID)
 		const pg = new BrPagination({ totalItems: 25, pageSize: 10, showSummary: true })
 		const pgCustom = new BrPagination({
 			totalItems: 25,
@@ -184,7 +184,7 @@ describe("Localization", () => {
 	})
 
 	it("localizes BrTable empty state and respects component-level labels override", () => {
-		const locale = new State<BrLocaleInput>(idID)
+		const locale = new State<LocaleInput>(idID)
 		const table = new BrTable<{ name: string }>({
 			columns: [{ id: "name", label: "Name" }],
 			data: [],
@@ -207,7 +207,7 @@ describe("Localization", () => {
 	})
 
 	it("localizes BrFilePickerArea prompt text and updates reactively", () => {
-		const locale = new State<BrLocaleInput>(idID)
+		const locale = new State<LocaleInput>(idID)
 		const area = new BrFilePickerArea({ directory: true })
 		const cfg = new BrConfig({ locale }, [area])
 		cfg.element()
@@ -225,7 +225,7 @@ describe("Localization", () => {
 	})
 
 	it("localizes BrComboBox emptyText and searchPlaceholder", () => {
-		const locale = new State<BrLocaleInput>(idID)
+		const locale = new State<LocaleInput>(idID)
 		const combo = new BrComboBox({ searchable: true }, [
 			new BrComboBoxItem({ value: "a" }, ["Alpha"]),
 		])
@@ -252,7 +252,7 @@ describe("Localization", () => {
 	})
 
 	it("localizes BrBreadcrumb nav and BrImage / BrVideo / BrTimePicker labels", () => {
-		const locale = new State<BrLocaleInput>(idID)
+		const locale = new State<LocaleInput>(idID)
 		const bc = new BrBreadcrumb({}, [new BrBreadcrumbItem({}, ["Home"])])
 		const img = new BrImage({ src: "broken.png" })
 		const vid = new BrVideo({ src: "video.mp4" })

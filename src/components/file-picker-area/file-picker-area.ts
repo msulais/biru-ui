@@ -3,7 +3,7 @@ import type { BrComponent } from "../component/component.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import {
@@ -370,7 +370,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 	#ref             ?: HTMLDivElement
 	#options          : BrFilePickerAreaOptions
 	#resolvedOptions ?: BrFilePickerAreaOptions
-	#localeState     ?: State<BrLocale>
+	#localeState     ?: State<Locale>
 	#children        ?: OptionalComponentChildren
 	#subscribers      : (() => void)[] = []
 	#customRefs       : BrComponent<any>[] = []

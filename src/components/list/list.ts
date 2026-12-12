@@ -1,4 +1,4 @@
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrComponent } from "../component/component.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
@@ -32,7 +32,7 @@ export type BrListReorderTrigger =
 export type BrListSlot = InputSlot
 
 /** Customizable localized labels for `BrList` drag-and-drop and keyboard reordering. */
-export type BrListLabels = Partial<BrLocale['list']>
+export type BrListLabels = Partial<Locale['list']>
 
 /** Detail payload passed to `BrListOptions.onReorder` when an item is moved to a new index. */
 export type BrListReorderDetail = {
@@ -333,7 +333,7 @@ export class BrList extends BrElement<'ul'> {
 	#reorderTrigger : BrListReorderTrigger = 'handle'
 	#managedItems   = new WeakMap<Element, { tabIndex: boolean, role: boolean }>()
 	#suppressClick  = false
-	#localeState  ?: State<BrLocale>
+	#localeState  ?: State<Locale>
 	#liveRegion   ?: HTMLLIElement
 	#pointerDrag  ?: _PointerDragState
 	#keyboardGrab ?: _KeyboardGrabState
@@ -349,7 +349,7 @@ export class BrList extends BrElement<'ul'> {
 		super.onRemove(() => this.#onRemove())
 	}
 
-	#getLabels(): BrLocale['list'] {
+	#getLabels(): Locale['list'] {
 		const base = this.#localeState?.value.list ?? enUS.list
 		const opt = this.#resolvedOpts ?? this.#options
 		const custom = opt.labels instanceof State ? opt.labels.value : opt.labels

@@ -5,7 +5,7 @@ import type { InputSlot } from "../_input.ts"
 import type { DateParts, DateSegmentKind } from "../_datetime.ts"
 import type { BrPopoverPosition } from "../popover/popover.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { CalendarMonth } from "../../enums/icons.enum.ts"
@@ -276,7 +276,7 @@ export class BrDateInput extends BrElement<'div'> {
 	#monthLabels         : _MonthLabel[] = []
 	#options            ?: BrDateInputOptions
 	#resolvedOptions    ?: BrDateInputOptions
-	#localeState        ?: State<BrLocale>
+	#localeState        ?: State<Locale>
 	#ref_leading         : BrComponent<any>[] = []
 	#ref_trailing        : BrComponent<any>[] = []
 	#subscribers         : (() => void)[] = []

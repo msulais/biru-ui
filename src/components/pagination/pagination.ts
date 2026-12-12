@@ -2,7 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrComponent } from "../component/component.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import {
 	ChevronLeft,
 	ChevronRight,
@@ -189,7 +189,7 @@ export class BrPagination extends BrElement<'nav'> {
 	#ref               ?: HTMLElement
 	#options            : BrPaginationOptions
 	#resolvedOptions   ?: BrPaginationOptions
-	#localeState       ?: State<BrLocale>
+	#localeState       ?: State<Locale>
 	#summaryComp       ?: BrElement<'div'>
 	#listComp          ?: BrElement<'ol'>
 	#pageSizeComp      ?: BrElement<'label'>

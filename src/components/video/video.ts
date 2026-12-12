@@ -2,7 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import {
@@ -258,7 +258,7 @@ function _normalizeControlsMode(raw: unknown): 'custom' | 'native' | 'none' {
  */
 export class BrVideo extends BrElement<'div'> {
 	#ref            ?: HTMLDivElement
-	#localeState    ?: State<BrLocale>
+	#localeState    ?: State<Locale>
 	#errorTextEl    ?: HTMLSpanElement
 	#videoComp      ?: BrElement<'video'>
 	#videoEl        ?: HTMLVideoElement

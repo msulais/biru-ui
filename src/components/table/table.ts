@@ -6,7 +6,7 @@ import type {
 	ComponentChild,
 	OptionalComponentChildren,
 } from "../_utils.ts"
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import {
 	ArrowDownward,
 	ArrowUpward,
@@ -366,7 +366,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	#tbodyEl           ?: HTMLTableSectionElement
 	#options            : BrTableOptions<T>
 	#resolvedOptions   ?: BrTableOptions<T>
-	#localeState       ?: State<BrLocale>
+	#localeState       ?: State<Locale>
 	#instanceId         : string
 	#columnState        = new Map<string, _ColumnState<T>>()
 	#colElements        = new Map<string, HTMLTableColElement>()

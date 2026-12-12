@@ -2,7 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren, ReadableState } from "../_utils.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import type { BrLocale, BrLocaleDirection, BrLocaleInput } from "../../locales/types.ts"
+import type { Locale, LocaleDirection, LocaleInput } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { createMediaQuery } from "../../router/media.ts"
@@ -51,7 +51,7 @@ export type BrConfigOptions = BrElementOptions<'div'> & {
 	direction ?: OptionalStateData<BrConfigDirection>
 	background?: OptionalStateData<boolean>
 	accent    ?: BrConfigColor | ReadableState<BrConfigColor | undefined>
-	locale    ?: BrLocaleInput | ReadableState<BrLocaleInput | undefined>
+	locale    ?: LocaleInput | ReadableState<LocaleInput | undefined>
 }
 
 /** Scoped default options inherited by descendant `BrConfig` instances via `BrConfig.Default`. */
@@ -107,7 +107,7 @@ export class BrConfig extends BrElement<'div'> {
 	#ref            ?: HTMLDivElement
 	#options         : BrConfigOptions
 	#resolvedOptions = new State<BrConfigOptions | undefined>(undefined)
-	#localeState    ?: State<BrLocale>
+	#localeState    ?: State<Locale>
 	#subscribers     : (() => void)[] = []
 	#managedAccent   = false
 
@@ -123,11 +123,11 @@ export class BrConfig extends BrElement<'div'> {
 				this.#options as Record<string, unknown>
 			) as BrConfigOptions | undefined
 			const localeOpt = mergedOpt?.locale
-			const localeState = State.computed<BrLocale>(() => {
+			const localeState = State.computed<Locale>(() => {
 				const base = parentLocale ? parentLocale.value : enUS
 				const override = localeOpt instanceof State
-					? (localeOpt.value as BrLocaleInput | undefined)
-					: (localeOpt as BrLocaleInput | undefined)
+					? (localeOpt.value as LocaleInput | undefined)
+					: (localeOpt as LocaleInput | undefined)
 				return mergeLocale(base, override)
 			})
 			this.#localeState = localeState
@@ -138,18 +138,18 @@ export class BrConfig extends BrElement<'div'> {
 	}
 
 	/**
-	 * Effective resolved `BrLocale` for this config scope (auto-tracks inside
+	 * Effective resolved `Locale` for this config scope (auto-tracks inside
 	 * `State.computed()` / `State.effect()`).
 	 */
-	public get currentLocale(): BrLocale {
+	public get currentLocale(): Locale {
 		if (this.#localeState) {
 			return this.#localeState.value
 		}
 
 		const localeOpt = this.#options.locale
 		const override = localeOpt instanceof State
-			? (localeOpt.value as BrLocaleInput | undefined)
-			: (localeOpt as BrLocaleInput | undefined)
+			? (localeOpt.value as LocaleInput | undefined)
+			: (localeOpt as LocaleInput | undefined)
 		return mergeLocale(enUS, override)
 	}
 
@@ -212,10 +212,10 @@ export class BrConfig extends BrElement<'div'> {
 
 	/**
 	 * Effective resolved text direction (`'ltr'` or `'rtl'`) for this config scope.
-	 * Evaluates `locale` (`BrLocale.dir` or BCP 47 RTL detection) when `direction`
+	 * Evaluates `locale` (`Locale.dir` or BCP 47 RTL detection) when `direction`
 	 * is `'auto'` (auto-tracks inside `State.computed()` / `State.effect()`).
 	 */
-	public get currentDirection(): BrLocaleDirection {
+	public get currentDirection(): LocaleDirection {
 		const direction = this.#resolveDirection()
 		if (direction === BrConfig.Direction.Rtl) {
 			return 'rtl'

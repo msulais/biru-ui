@@ -91,10 +91,10 @@ export {
 	zhTW,
 } from './locales/index.ts'
 export type {
-	BrLocale,
-	BrLocaleDirection,
-	BrLocaleInput,
-	BrLocaleTemplate,
+	Locale,
+	LocaleDirection,
+	LocaleInput,
+	LocaleTemplate,
 	DeepPartial,
 } from './locales/index.ts'
 

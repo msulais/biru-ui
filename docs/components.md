@@ -128,14 +128,14 @@ Extends `BrElementOptions<'div'>` with:
 - `density?: OptionalStateData<'auto' | 'compact' | 'comfortable'>` — Controls `br:density` (defaults to `'auto'`, resolving comfortable density via `(pointer: coarse)`).
 - `background?: OptionalStateData<boolean>` — Paints `rgb(var(--br-config-color-background))` when `true` (default), or sets `br:background="false"` for a transparent background when `false`.
 - `accent?: OptionalStateData<BrConfigColor>` — Static or reactive seed color (`#hex`, `rgb(...)`, `hsl(...)`, or `RgbColor`) used to auto-generate WCAG-contrasted `--br-config-color-accent-light`, `--br-config-color-on-accent-light`, `--br-config-color-accent-dark`, and `--br-config-color-on-accent-dark` inline variables on `.br:config` via `generateAccentPalette()`.
-- `locale?: BrLocaleInput | ReadableState<BrLocaleInput | undefined>` — Static or reactive full/partial locale pack (e.g. `enUS`, `idID`, or custom JSON overrides) scoped to all descendant components (defaults to `enUS`, inheriting from enclosing `BrConfig` scopes). See [docs/localization.md](./localization.md).
+- `locale?: LocaleInput | ReadableState<LocaleInput | undefined>` — Static or reactive full/partial locale pack (e.g. `enUS`, `idID`, or custom JSON overrides) scoped to all descendant components (defaults to `enUS`, inheriting from enclosing `BrConfig` scopes). See [docs/localization.md](./localization.md).
 
 ### Instance Getters & Methods
 
 - `.isCurrentThemeLight: boolean` — Reactive getter returning the effective light-theme state (`prefers-color-scheme` when `theme` is `'system'`).
 - `.isCurrentAnimationOn: boolean` — Reactive getter returning the effective motion state (`prefers-reduced-motion` when `animation` is `'system'`).
 - `.isCurrentDensityComfortable: boolean` — Reactive getter returning the effective comfortable density state (`(pointer: coarse)` when `density` is `'auto'`).
-- `.currentLocale: BrLocale` — Reactive getter returning the effective resolved `BrLocale` for this scope (auto-tracks inside `State.computed()` and `State.effect()`).
+- `.currentLocale: Locale` — Reactive getter returning the effective resolved `Locale` for this scope (auto-tracks inside `State.computed()` and `State.effect()`).
 - `.transitionDuration(duration = 200): number` — Returns `duration` when `isCurrentAnimationOn` is `true`, or `0` when motion is disabled.
 
 ### Static Members

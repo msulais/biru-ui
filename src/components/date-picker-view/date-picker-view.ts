@@ -2,7 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { DateParts, DateRange } from "../_datetime.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import type { BrLocale } from "../../locales/types.ts"
+import type { Locale } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { ChevronLeft, ChevronRight, Close, Today } from "../../enums/icons.enum.ts"
@@ -141,7 +141,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 	#dayButtons        = new Map<number, { date: Date, button: HTMLButtonElement }>()
 	#options          ?: BrDatePickerViewOptions
 	#resolvedOptions  ?: BrDatePickerViewOptions
-	#localeState      ?: State<BrLocale>
+	#localeState      ?: State<Locale>
 	#subscribers       : (() => void)[] = []
 	#selectedValue    ?: Date
 	#selectedRange     : DateRange = [undefined, undefined]
