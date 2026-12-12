@@ -1,4 +1,4 @@
-import type { BrViewMatch } from "../../router/matcher.ts"
+import type { ViewMatch } from "../../router/matcher.ts"
 import type { Router } from "../../router/router.ts"
 import type { BrFragmentOptions } from "../fragment/fragment.ts"
 import type { BrView, BrViewContext, BrViewFallback } from "../view/view.ts"
@@ -196,7 +196,7 @@ export class BrViews extends BrComponent<DocumentFragment> {
 
 		const location = router.location.value
 		let winner: BrView | undefined
-		let bestMatch: BrViewMatch | null = null
+		let bestMatch: ViewMatch | null = null
 
 		for (const view of this.#views) {
 			const m = view.match(location)

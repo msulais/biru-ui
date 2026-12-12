@@ -1,7 +1,7 @@
 import type { RouterLocation } from "../../router/history.ts"
 import type {
-	BrViewCondition,
-	BrViewMatch,
+	ViewCondition,
+	ViewMatch,
 	CompiledCondition,
 } from "../../router/matcher.ts"
 import type { Router } from "../../router/router.ts"
@@ -97,7 +97,7 @@ export class BrView extends BrComponent<DocumentFragment> {
 
 	/** Creates a route/condition view matching `condition` with `BrViewOptions` and `children`. */
 	constructor(
-		condition: BrViewCondition,
+		condition: ViewCondition,
 		options: BrViewOptions,
 		children: BrViewChildren = []
 	) {
@@ -139,7 +139,7 @@ export class BrView extends BrComponent<DocumentFragment> {
 	}
 
 	/** Evaluates this view's condition against `location` and current media/when state. */
-	public match(location: RouterLocation): BrViewMatch | null {
+	public match(location: RouterLocation): ViewMatch | null {
 		return this.#compiled.match(location, this.mediaState?.value)
 	}
 

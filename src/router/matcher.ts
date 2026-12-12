@@ -3,7 +3,7 @@ import type { RouterLocation } from "./history.ts"
 import { State } from "../utils/state.ts"
 import { normalizePathname } from "./history.ts"
 
-/** Parameter validator used by `BrViewConditionObject.validate`. */
+/** Parameter validator used by `ViewConditionObject.validate`. */
 export type ParamValidator = RegExp | ((value: string) => boolean)
 
 /** Declarative query parameter matcher mapping keys to strings, RegExps, or booleans. */
@@ -13,7 +13,7 @@ export type QueryObject = Record<string, string | RegExp | boolean>
 export type QueryMatcher = string | QueryObject | ((params: URLSearchParams) => boolean)
 
 /** Structured condition object accepted by `BrView` and `Router.isActive()`. */
-export type BrViewConditionObject = {
+export type ViewConditionObject = {
 	path    ?: string | string[]
 	query   ?: QueryMatcher
 	hash    ?: string | string[]
@@ -24,10 +24,10 @@ export type BrViewConditionObject = {
 }
 
 /** Shorthand condition string (e.g. `"/home?id=10#abc"`) or structured condition object. */
-export type BrViewCondition = string | BrViewConditionObject
+export type ViewCondition = string | ViewConditionObject
 
 /** Successful condition evaluation result with extracted route params and specificity score. */
-export type BrViewMatch = {
+export type ViewMatch = {
 	params    : Record<string, string>
 	score     : number
 	isCatchAll: boolean
@@ -35,14 +35,14 @@ export type BrViewMatch = {
 
 /** Compiled matcher produced by `compileCondition()`. */
 export type CompiledCondition = {
-	match     : (location: RouterLocation, mediaMatches?: boolean) => BrViewMatch | null
+	match     : (location: RouterLocation, mediaMatches?: boolean) => ViewMatch | null
 	mediaQuery?: string
 	when      ?: StateData<boolean>
 	isCatchAll: boolean
 }
 
 type _PathMatcher = {
-	match     : (pathname: string) => BrViewMatch | null
+	match     : (pathname: string) => ViewMatch | null
 	isCatchAll: boolean
 }
 
@@ -266,7 +266,7 @@ export function compilePathPattern(
 		pathSegments: string[],
 		params: Record<string, string>,
 		score: number
-	): BrViewMatch | null => {
+	): ViewMatch | null => {
 		if (patIdx === baseSegments.length) {
 			if (isPrefix) {
 				const rest = pathSegments.slice(pathIdx).join('/')
@@ -292,7 +292,7 @@ export function compilePathPattern(
 		const seg = baseSegments[patIdx]!
 		if (seg.startsWith(':') && seg.endsWith('?') && seg.length > 2) {
 			const name = seg.slice(1, -1)
-			let withValue: BrViewMatch | null = null
+			let withValue: ViewMatch | null = null
 			if (pathIdx < pathSegments.length) {
 				const decoded = _decodeSegment(pathSegments[pathIdx]!)
 				if (decoded !== null && _validateParam(name, decoded, validate)) {
@@ -354,7 +354,7 @@ export function compilePathPattern(
 	}
 }
 
-function _parseShorthand(input: string): BrViewConditionObject {
+function _parseShorthand(input: string): ViewConditionObject {
 	const trimmed = input.trim()
 	if (!trimmed) {
 		return {}
@@ -391,7 +391,7 @@ function _parseShorthand(input: string): BrViewConditionObject {
 		: undefined
 	const hashPart = hIdx !== -1 ? trimmed.slice(hIdx).trim() : undefined
 
-	const obj: BrViewConditionObject = {}
+	const obj: ViewConditionObject = {}
 	if (pathPart) {
 		obj.path = pathPart
 	}
@@ -415,9 +415,9 @@ function _normalizeList(value: string | string[] | undefined): string[] {
 	return Array.isArray(value) ? value : [value]
 }
 
-/** Compiles a `BrViewCondition` shorthand string or object into a reusable `CompiledCondition`. */
+/** Compiles a `ViewCondition` shorthand string or object into a reusable `CompiledCondition`. */
 export function compileCondition(
-	condition: BrViewCondition,
+	condition: ViewCondition,
 	exact?: boolean
 ): CompiledCondition {
 	const parsed = typeof condition === 'string'
@@ -458,7 +458,7 @@ export function compileCondition(
 		mediaQuery,
 		when,
 		isCatchAll,
-		match: (location: RouterLocation, mediaMatches?: boolean): BrViewMatch | null => {
+		match: (location: RouterLocation, mediaMatches?: boolean): ViewMatch | null => {
 			if (!hasAny) {
 				return null
 			}
@@ -479,7 +479,7 @@ export function compileCondition(
 			let matchedCatchAll = false
 
 			if (paths.length > 0) {
-				let best: BrViewMatch | null = null
+				let best: ViewMatch | null = null
 				for (const pathMatcher of paths) {
 					const m = pathMatcher.match(location.pathname)
 					if (m && (!best || m.score > best.score)) {

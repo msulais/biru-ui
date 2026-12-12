@@ -37,6 +37,10 @@ export type BrNavigationRailLayout =
 export type BrNavigationRailSide =
 	(typeof BrNavigationRail.Side)[keyof typeof BrNavigationRail.Side]
 
+/** Size preset for `BrNavigationRail` items (`'small'` or `'medium'`). */
+export type BrNavigationRailSize =
+	(typeof BrNavigationRail.Size)[keyof typeof BrNavigationRail.Size]
+
 /** Internal descendant element options accepted by `BrNavigationRailOptions.parts`. */
 export type BrNavigationRailParts = {
 	panel ?: BrElementOptions<'dialog'>
@@ -59,6 +63,7 @@ export type BrNavigationRailOptions<T extends string = string> =
 		hideLabel      ?: OptionalStateData<boolean>
 		modalBreakpoint?: OptionalStateData<string | false>
 		side           ?: OptionalStateData<BrNavigationRailSide>
+		size           ?: OptionalStateData<BrNavigationRailSize>
 		dismissible    ?: OptionalStateData<boolean>
 		header         ?: OptionalComponentChildren
 		footer         ?: OptionalComponentChildren
@@ -75,7 +80,7 @@ export type BrNavigationRailOptions<T extends string = string> =
 /** Scoped default options inherited by descendant `BrNavigationRail` instances. */
 export type BrNavigationRailDefaultOptions = Pick<
 	BrNavigationRailOptions<string>,
-	'style' | 'mode' | 'layout' | 'hideLabel' | 'modalBreakpoint' | 'side' | 'dismissible'
+	'style' | 'mode' | 'layout' | 'hideLabel' | 'modalBreakpoint' | 'side' | 'size' | 'dismissible'
 >
 
 /** Icon input accepted by `BrNavigationRailItemOptions.icon` (SVG path or component). */
@@ -1084,6 +1089,9 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 		}, []))
 
 		const popEl = popover.element()
+		if (this.#rail) {
+			popEl.setAttribute(BrNavigationRail.Attributes.Size, this.#rail.size)
+		}
 		this.#flyoutPopover = popover
 		this.#flyoutOpen = true
 		this.#flyoutExtras = []
@@ -1331,6 +1339,15 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 			: BrNavigationRail.Side.Left
 	}
 
+	/** Resolved item size preset (`'small'` or `'medium'`). */
+	public get size(): BrNavigationRailSize {
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = _readOption(opt?.size)
+		return isValidEnumValue(raw, BrNavigationRail.Size)
+			? raw
+			: BrNavigationRail.Size.Medium
+	}
+
 	/** Whether labels are hidden in collapsed mode. */
 	public get hideLabel(): boolean {
 		const opt = this.#resolvedOptions ?? this.#options
@@ -1531,10 +1548,20 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 		}
 
 		this.#syncItemsState()
+		this.#collapseIfOverlay()
 
 		if (fireOnChange) {
 			const resolvedItem = item ?? this.#findItemByValue(next)
 			this.#options?.onChange?.(next, resolvedItem)
+		}
+	}
+
+	#collapseIfOverlay(): void {
+		if (
+			this.resolvedMode === BrNavigationRail.Mode.Expanded
+			&& this.layout === BrNavigationRail.Layout.Overlay
+		) {
+			this.collapse()
 		}
 	}
 
@@ -1636,6 +1663,7 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 				if (this.#value !== next) {
 					this.#value = next
 					this.#syncItemsState()
+					this.#collapseIfOverlay()
 				}
 			}))
 		}
@@ -1643,6 +1671,7 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 		const attrStates: unknown[] = [
 			opt.layout,
 			opt.side,
+			opt.size,
 			opt.hideLabel,
 			opt.ariaLabel,
 			opt.ariaLabelledBy,
@@ -1943,6 +1972,7 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 		ref.setAttribute(BrNavigationRail.Attributes.Mode, resolvedMode)
 		ref.setAttribute(BrNavigationRail.Attributes.Layout, this.layout)
 		ref.setAttribute(BrNavigationRail.Attributes.Side, this.side)
+		ref.setAttribute(BrNavigationRail.Attributes.Size, this.size)
 
 		if (this.hideLabel) {
 			ref.setAttribute(BrNavigationRail.Attributes.HideLabel, '')
@@ -2166,6 +2196,7 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 		Mode     : 'br:mode',
 		Layout   : 'br:layout',
 		Side     : 'br:side',
+		Size     : 'br:size',
 		HideLabel: 'br:hide-label',
 		Panel    : 'br:panel',
 		Header   : 'br:header',
@@ -2202,5 +2233,11 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 	static Side = {
 		Left : 'left',
 		Right: 'right',
+	} as const
+
+	/** Size presets for `BrNavigationRail`. */
+	static Size = {
+		Small : 'small',
+		Medium: 'medium',
 	} as const
 }

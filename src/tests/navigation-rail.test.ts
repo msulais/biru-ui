@@ -108,6 +108,8 @@ describe("BrNavigationRail", () => {
 		expect(BrNavigationRail.Layout.Overlay).toBe("overlay")
 		expect(BrNavigationRail.Side.Left).toBe("left")
 		expect(BrNavigationRail.Side.Right).toBe("right")
+		expect(BrNavigationRail.Size.Small).toBe("small")
+		expect(BrNavigationRail.Size.Medium).toBe("medium")
 		expect(BrNavigationRailItem.Classes.Item).toBe("br:navigation-rail-item")
 	})
 
@@ -552,6 +554,66 @@ describe("BrNavigationRail", () => {
 		rail.remove()
 		trigger.remove()
 		outside.remove()
+	})
+
+	it("auto-collapses expanded overlay rail when value changes", () => {
+		const value = new State<string | undefined>("home")
+		const layout = new State<"push" | "overlay">("overlay")
+		const home = new BrNavigationRailItem({ value: "home", icon: Home, label: "Home" })
+		const inbox = new BrNavigationRailItem({ value: "inbox", icon: Inbox, label: "Inbox" })
+		const rail = new BrNavigationRail({
+			mode: "expanded",
+			value,
+			layout,
+			modalBreakpoint: false,
+		}, [home, inbox])
+		const el = rail.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+
+		// Selecting an item collapses overlay
+		;(inbox.controlElement as unknown as MockElement).click()
+		expect(value.value).toBe("inbox")
+		expect(rail.mode).toBe("collapsed")
+
+		// Updating external value State also collapses overlay
+		rail.expand()
+		expect(rail.mode).toBe("expanded")
+		value.set("home")
+		expect(rail.mode).toBe("collapsed")
+
+		// Push mode stays expanded on value change
+		layout.set("push")
+		rail.expand()
+		value.set("inbox")
+		expect(rail.mode).toBe("expanded")
+
+		rail.remove()
+	})
+
+	it("supports reactive size ('medium' default and 'small') and forwards br:size to flyouts", () => {
+		const size = new State<"small" | "medium">("medium")
+		const parent = new BrNavigationRailItem({ label: "Projects", icon: Folder }, [
+			new BrNavigationRailItem({ value: "alpha", label: "Alpha" }),
+		])
+		const rail = new BrNavigationRail({ size, modalBreakpoint: false }, [parent])
+		const el = rail.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+
+		expect(rail.size).toBe("medium")
+		expect(el.getAttribute("br:size")).toBe("medium")
+
+		size.set("small")
+		expect(rail.size).toBe("small")
+		expect(el.getAttribute("br:size")).toBe("small")
+
+		;(parent.controlElement as unknown as MockElement).click()
+		const flyout = findFirst(
+			document.body as unknown as MockElement,
+			e => e.classList.contains("br:navigation-rail-flyout")
+		)
+		expect(flyout?.getAttribute("br:size")).toBe("small")
+
+		rail.remove()
 	})
 
 	it("cleans up media query listeners and trigger bindings on remove", () => {

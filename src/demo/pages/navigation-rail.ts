@@ -3,6 +3,7 @@ import type {
 	BrNavigationRailLayout,
 	BrNavigationRailMode,
 	BrNavigationRailSide,
+	BrNavigationRailSize,
 } from '../../components/navigation-rail/navigation-rail'
 import {
 	Folder,
@@ -35,6 +36,11 @@ const SIDES: { label: string, value: BrNavigationRailSide }[] = [
 	{ label: 'Right', value: BrNavigationRail.Side.Right },
 ]
 
+const SIZES: { label: string, value: BrNavigationRailSize }[] = [
+	{ label: 'Medium', value: BrNavigationRail.Size.Medium },
+	{ label: 'Small', value: BrNavigationRail.Size.Small },
+]
+
 /** Demo page definition for `BrNavigationRail` and `BrNavigationRailItem`. */
 export const navigationRailPage: DemoPage = {
 	id: 'navigation-rail',
@@ -56,6 +62,7 @@ export const navigationRailPage: DemoPage = {
 			'type BrNavigationRailMode',
 			'type BrNavigationRailLayout',
 			'type BrNavigationRailSide',
+			'type BrNavigationRailSize',
 		],
 		signatures: [
 			'new BrNavigationRail(options?: BrNavigationRailOptions<T>, children?: OptionalComponentChildren)',
@@ -140,6 +147,12 @@ export const navigationRailPage: DemoPage = {
 			description: 'Edge placement of the rail and modal drawer.',
 		},
 		{
+			name: 'size',
+			type: "OptionalStateData<'small' | 'medium'>",
+			defaultValue: "'medium'",
+			description: 'Item height, circle indicator, icon, and padding size preset.',
+		},
+		{
 			name: 'header / footer',
 			type: 'OptionalComponentChildren',
 			description: 'Optional top and bottom slot children inside the rail panel.',
@@ -189,6 +202,7 @@ export const navigationRailPage: DemoPage = {
 		const mode = new State<BrNavigationRailMode>(BrNavigationRail.Mode.Collapsed)
 		const layout = new State<BrNavigationRailLayout>(BrNavigationRail.Layout.Push)
 		const side = new State<BrNavigationRailSide>(BrNavigationRail.Side.Left)
+		const size = new State<BrNavigationRailSize>(BrNavigationRail.Size.Medium)
 		const hideLabel = new State(false)
 		const active = new State<string | undefined>('inbox')
 
@@ -197,6 +211,7 @@ export const navigationRailPage: DemoPage = {
 			value: active,
 			layout,
 			side,
+			size,
 			hideLabel,
 			modalBreakpoint: false,
 			ariaLabel: 'Demo navigation',
@@ -274,7 +289,7 @@ export const navigationRailPage: DemoPage = {
 					el('span', {}, [
 						State.computed(() => (
 							`mode=${mode.value} • layout=${layout.value} • side=${side.value}`
-							+ ` • hideLabel=${hideLabel.value}`
+							+ ` • size=${size.value} • hideLabel=${hideLabel.value}`
 						)),
 					]),
 				],
@@ -290,6 +305,12 @@ export const navigationRailPage: DemoPage = {
 						value: opt.value,
 						checked: State.computed(() => side.value === opt.value),
 						events: { change: () => side.set(opt.value) },
+					}, [opt.label]))),
+					controlField('Size', SIZES.map(opt => new BrRadioButton({
+						name: 'demo-nav-rail-size',
+						value: opt.value,
+						checked: State.computed(() => size.value === opt.value),
+						events: { change: () => size.set(opt.value) },
 					}, [opt.label]))),
 					controlField('Collapsed Options', [
 						new BrSwitch({

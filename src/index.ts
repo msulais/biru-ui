@@ -578,6 +578,7 @@ export type {
 	BrNavigationRailParts,
 	BrNavigationRailResolvedMode,
 	BrNavigationRailSide,
+	BrNavigationRailSize,
 } from './components/navigation-rail/navigation-rail.ts'
 
 // Feedback
@@ -658,11 +659,11 @@ export {
 } from './router/index.ts'
 export type {
 	BrViewChildren,
-	BrViewCondition,
-	BrViewConditionObject,
+	ViewCondition,
+	ViewConditionObject,
 	BrViewContext,
 	BrViewFallback,
-	BrViewMatch,
+	ViewMatch,
 	BrViewOptions,
 	BrViewsOptions,
 	CompiledCondition,

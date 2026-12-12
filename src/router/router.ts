@@ -3,7 +3,7 @@ import type {
 	HistoryAction,
 	RouterLocation,
 } from "./history.ts"
-import type { BrViewCondition } from "./matcher.ts"
+import type { ViewCondition } from "./matcher.ts"
 import { State } from "../utils/state.ts"
 import {
 	createBrowserHistory,
@@ -250,7 +250,7 @@ export class Router {
 
 	/** Returns a lazily evaluated `State<boolean>` indicating whether `condition` matches. */
 	public isActive(
-		condition: BrViewCondition,
+		condition: ViewCondition,
 		options?: { exact?: boolean }
 	): State<boolean> {
 		const compiled = compileCondition(condition, options?.exact)

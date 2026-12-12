@@ -84,7 +84,7 @@ Updated atomically inside `State.batch()` on every navigation or history pop:
 - `.setSearchParams(next: Record<string, string | null | undefined> | URLSearchParams, options?: SearchParamsOptions): boolean` — Merges (`merge !== false`) or replaces query parameters on the current path and navigates. Passing `null`/`undefined` deletes keys.
 - `.back()` / `.forward()` — Navigates backward or forward one history entry.
 - `.resolve(to: string): string` — Formats `to` using the active history adapter (prepending `base` in browser mode or `#` in hash mode).
-- `.isActive(condition: BrViewCondition, options?: { exact?: boolean }): State<boolean>` — Returns a lazily activated derived `State<boolean>` tracking whether `condition` matches.
+- `.isActive(condition: ViewCondition, options?: { exact?: boolean }): State<boolean>` — Returns a lazily activated derived `State<boolean>` tracking whether `condition` matches.
 - `.beforeNavigate(guard: (to, from) => boolean | string | void): () => boolean` — Registers a pre-navigation guard; return `false` to cancel or a URL string to redirect (`replace: true`).
 - `.destroy(): void` — Detaches window history listeners and clears guards.
 - `Router.default` / `Router.setDefault(router)` — Lazily created global router used when `BrView` or `BrViews` omit an explicit `router` (and when `BrLink` or `BrLinkButton` pass `router: true`).
@@ -114,7 +114,7 @@ const homeLink = new BrLink({ router: true, href: '/' }, ['Home'])
 
 ## Condition Matching (`src/router/matcher.ts`)
 
-`BrView` and `Router.isActive()` accept either a **shorthand string** or a **structured object** (`BrViewCondition`).
+`BrView` and `Router.isActive()` accept either a **shorthand string** or a **structured object** (`ViewCondition`).
 
 ### Shorthand Strings
 
@@ -126,7 +126,7 @@ const homeLink = new BrLink({ router: true, href: '/' }, ['Home'])
 - `"#abc"` — Hash match on any path/query
 - `"/home?id=10#abc"` — Combined path + query + hash match
 
-### Structured Condition (`BrViewConditionObject`)
+### Structured Condition (`ViewConditionObject`)
 
 ```ts
 {

@@ -53,7 +53,7 @@ export const routerPage: DemoPage = {
 		exports: ['Router', 'BrView', 'BrViews', 'createMediaQuery'],
 		signatures: [
 			'new Router(options?: RouterOptions)',
-			'new BrView(condition: BrViewCondition, options: BrViewOptions, children: BrViewChildren = [])',
+			'new BrView(condition: ViewCondition, options: BrViewOptions, children: BrViewChildren = [])',
 			'new BrViews(options: BrViewsOptions, views: BrView[])',
 			'createMediaQuery(query: string): State<boolean>',
 		],
@@ -223,7 +223,7 @@ export const routerPage: DemoPage = {
 		{
 			title: 'BrView & BrViews Options',
 			options: [
-				{ name: 'condition (BrView)', type: 'BrViewCondition', description: 'Shorthand ("/home?id=10#abc") or structured BrViewConditionObject.' },
+				{ name: 'condition (BrView)', type: 'ViewCondition', description: 'Shorthand ("/home?id=10#abc") or structured ViewConditionObject.' },
 				{ name: 'router', type: 'Router', description: 'Router instance (defaults to enclosing factory router or Router.default).' },
 				{ name: 'fallback', type: 'BrViewFallback', description: 'Branch rendered when a standalone BrView or BrViews group has no match.' },
 				{ name: 'keyed (BrView)', type: 'boolean', defaultValue: 'false', description: 'Remounts on param/path changes when true; updates ctx.params reactively when false.' },
@@ -233,7 +233,7 @@ export const routerPage: DemoPage = {
 			],
 		},
 		{
-			title: 'BrViewConditionObject & BrViewContext',
+			title: 'ViewConditionObject & BrViewContext',
 			options: [
 				{ name: 'path / hash', type: 'string | string[]', description: 'One or more path patterns or hash fragments (`#...`) to match.' },
 				{ name: 'query', type: 'string | QueryObject | ((params) => boolean)', description: 'Boolean expression string, key-matcher record, or predicate.' },
@@ -250,7 +250,7 @@ export const routerPage: DemoPage = {
 		{ name: 'setSearchParams', signature: 'router.setSearchParams(next, opts?: SearchParamsOptions)', returns: 'boolean', description: 'Merges (`merge !== false`) or replaces query parameters and navigates.' },
 		{ name: 'back / forward', signature: 'router.back() / router.forward()', returns: 'void', description: 'Moves backward or forward one history entry.' },
 		{ name: 'resolve', signature: 'router.resolve(to: string)', returns: 'string', description: 'Formats `to` using active adapter (`base` in browser mode or `#` in hash mode).' },
-		{ name: 'isActive', signature: 'router.isActive(condition: BrViewCondition, opts?: { exact?: boolean })', returns: 'State<boolean>', description: 'Returns a lazily activated `State<boolean>` indicating whether `condition` matches.' },
+		{ name: 'isActive', signature: 'router.isActive(condition: ViewCondition, opts?: { exact?: boolean })', returns: 'State<boolean>', description: 'Returns a lazily activated `State<boolean>` indicating whether `condition` matches.' },
 		{ name: 'beforeNavigate', signature: 'router.beforeNavigate(guard)', returns: '() => boolean', description: 'Registers a guard returning `false` to cancel or a URL string to redirect.' },
 		{ name: 'destroy', signature: 'router.destroy()', returns: 'void', description: 'Detaches window history listeners and clears registered guards.' },
 		{ name: 'default / setDefault', signature: 'Router.default / Router.setDefault(router)', returns: 'Router / void', isStatic: true, description: 'Gets or configures the lazily created global fallback router.' },

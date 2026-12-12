@@ -22,9 +22,9 @@ export type {
 	ParamValidator,
 	QueryMatcher,
 	QueryObject,
-	BrViewCondition,
-	BrViewConditionObject,
-	BrViewMatch,
+	ViewCondition,
+	ViewConditionObject,
+	ViewMatch,
 	CompiledCondition,
 } from "./matcher.ts"
 export {
