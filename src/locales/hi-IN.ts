@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Hindi (India) locale pack for Biru UI. */
-export const hiIN: BrLocale = {
+export const hiIN: Locale = {
 	code: 'hi-IN',
 	common: {
 		cancel : 'रद्द करें',

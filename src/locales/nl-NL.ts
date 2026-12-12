@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Dutch (Netherlands) locale pack for Biru UI. */
-export const nlNL: BrLocale = {
+export const nlNL: Locale = {
 	code: 'nl-NL',
 	common: {
 		cancel : 'Annuleren',

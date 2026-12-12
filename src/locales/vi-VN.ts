@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Vietnamese (Vietnam) locale pack for Biru UI. */
-export const viVN: BrLocale = {
+export const viVN: Locale = {
 	code: 'vi-VN',
 	common: {
 		cancel : 'Hủy',

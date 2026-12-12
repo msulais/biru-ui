@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Spanish (Spain) locale pack for Biru UI. */
-export const esES: BrLocale = {
+export const esES: Locale = {
 	code: 'es-ES',
 	common: {
 		cancel : 'Cancelar',

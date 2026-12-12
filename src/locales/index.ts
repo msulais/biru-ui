@@ -24,9 +24,9 @@ export {
 	resolveLocaleDirection,
 } from './types.ts'
 export type {
-	BrLocale,
-	BrLocaleDirection,
-	BrLocaleInput,
-	BrLocaleTemplate,
+	Locale,
+	LocaleDirection,
+	LocaleInput,
+	LocaleTemplate,
 	DeepPartial,
 } from './types.ts'

@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Chinese Simplified (China) locale pack for Biru UI. */
-export const zhCN: BrLocale = {
+export const zhCN: Locale = {
 	code: 'zh-CN',
 	common: {
 		cancel : '取消',

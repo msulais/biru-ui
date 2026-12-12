@@ -1,4 +1,4 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 function _ruFilePlural(count: number): string {
 	const mod10 = count % 10
@@ -15,7 +15,7 @@ function _ruFilePlural(count: number): string {
 }
 
 /** Russian (Russia) locale pack for Biru UI. */
-export const ruRU: BrLocale = {
+export const ruRU: Locale = {
 	code: 'ru-RU',
 	common: {
 		cancel : 'Отмена',

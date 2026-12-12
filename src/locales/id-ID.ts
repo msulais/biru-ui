@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Indonesian (Indonesia) locale pack for Biru UI. */
-export const idID: BrLocale = {
+export const idID: Locale = {
 	code: 'id-ID',
 	common: {
 		cancel : 'Batal',

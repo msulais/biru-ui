@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Turkish (Turkey) locale pack for Biru UI. */
-export const trTR: BrLocale = {
+export const trTR: Locale = {
 	code: 'tr-TR',
 	common: {
 		cancel : 'İptal',

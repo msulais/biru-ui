@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Thai (Thailand) locale pack for Biru UI. */
-export const thTH: BrLocale = {
+export const thTH: Locale = {
 	code: 'th-TH',
 	common: {
 		cancel : 'ยกเลิก',

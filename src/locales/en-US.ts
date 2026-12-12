@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Default English (United States) locale pack for Biru UI. */
-export const enUS: BrLocale = {
+export const enUS: Locale = {
 	code: 'en-US',
 	common: {
 		cancel : 'Cancel',

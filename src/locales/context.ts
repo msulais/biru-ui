@@ -1,5 +1,5 @@
 import type { DefaultsMap } from "../components/component/component.ts"
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 import { State } from "../utils/state.ts"
 import {
 	currentDefaultsMap,
@@ -16,11 +16,11 @@ export const LOCALE_CONTEXT_KEY = Symbol('br:config:locale')
 
 preserveDefaultKey(LOCALE_CONTEXT_KEY)
 
-const _defaultLocaleState = new State<BrLocale>(enUS)
-const _hostLocales = new WeakMap<HTMLElement, State<BrLocale>>()
+const _defaultLocaleState = new State<Locale>(enUS)
+const _hostLocales = new WeakMap<HTMLElement, State<Locale>>()
 
-/** Associates a mounted `BrConfig` host element with its reactive `State<BrLocale>`. */
-export function registerConfigLocale(el: HTMLElement, state: State<BrLocale>): void {
+/** Associates a mounted `BrConfig` host element with its reactive `State<Locale>`. */
+export function registerConfigLocale(el: HTMLElement, state: State<Locale>): void {
 	_hostLocales.set(el, state)
 }
 
@@ -29,19 +29,19 @@ export function unregisterConfigLocale(el: HTMLElement): void {
 	_hostLocales.delete(el)
 }
 
-/** Reads the reactive `State<BrLocale>` from `defaults` (or the current render stack), if any. */
+/** Reads the reactive `State<Locale>` from `defaults` (or the current render stack), if any. */
 export function getLocaleStateFromDefaults(
 	defaults: DefaultsMap = currentDefaultsMap()
-): State<BrLocale> | undefined {
+): State<Locale> | undefined {
 	const entry = defaults.get(LOCALE_CONTEXT_KEY)
 	const state = entry?.state
-	return state instanceof State ? (state as State<BrLocale>) : undefined
+	return state instanceof State ? (state as State<Locale>) : undefined
 }
 
 /** Returns a new `DefaultsMap` with `state` bound as the active locale context. */
 export function extendLocaleDefaults(
 	parent: DefaultsMap,
-	state: State<BrLocale>
+	state: State<Locale>
 ): DefaultsMap {
 	const next = new Map(parent)
 	next.set(LOCALE_CONTEXT_KEY, { state })
@@ -49,11 +49,11 @@ export function extendLocaleDefaults(
 }
 
 /**
- * Resolves the active reactive `State<BrLocale>` for a component in priority order:
+ * Resolves the active reactive `State<Locale>` for a component in priority order:
  * active render-stack `DefaultsMap` -> nearest `.br:config` ancestor of `hint` ->
  * sole connected root `BrConfig` -> built-in `enUS` fallback.
  */
-export function resolveLocaleState(hint?: Node | EventTarget | null): State<BrLocale> {
+export function resolveLocaleState(hint?: Node | EventTarget | null): State<Locale> {
 	const fromDefaults = getLocaleStateFromDefaults()
 	if (fromDefaults) {
 		return fromDefaults

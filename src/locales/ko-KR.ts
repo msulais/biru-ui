@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Korean (South Korea) locale pack for Biru UI. */
-export const koKR: BrLocale = {
+export const koKR: Locale = {
 	code: 'ko-KR',
 	common: {
 		cancel : '취소',

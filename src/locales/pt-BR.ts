@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Portuguese (Brazil) locale pack for Biru UI. */
-export const ptBR: BrLocale = {
+export const ptBR: Locale = {
 	code: 'pt-BR',
 	common: {
 		cancel : 'Cancelar',

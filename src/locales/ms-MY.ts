@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Malay (Malaysia) locale pack for Biru UI. */
-export const msMY: BrLocale = {
+export const msMY: Locale = {
 	code: 'ms-MY',
 	common: {
 		cancel : 'Batal',

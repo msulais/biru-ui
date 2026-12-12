@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Arabic (Saudi Arabia) locale pack for Biru UI. */
-export const arSA: BrLocale = {
+export const arSA: Locale = {
 	code: 'ar-SA',
 	dir : 'rtl',
 	common: {

@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** French (France) locale pack for Biru UI. */
-export const frFR: BrLocale = {
+export const frFR: Locale = {
 	code: 'fr-FR',
 	common: {
 		cancel : 'Annuler',

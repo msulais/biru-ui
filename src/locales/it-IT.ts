@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Italian (Italy) locale pack for Biru UI. */
-export const itIT: BrLocale = {
+export const itIT: Locale = {
 	code: 'it-IT',
 	common: {
 		cancel : 'Annulla',

@@ -2,17 +2,17 @@
  * Template string with `{placeholder}` tokens or formatter function for
  * parameterized localized labels.
  */
-export type BrLocaleTemplate<TArgs extends readonly unknown[] = []> =
+export type LocaleTemplate<TArgs extends readonly unknown[] = []> =
 	| string
 	| ((...args: TArgs) => string)
 
 /** Text writing direction for a locale or `BrConfig` scope. */
-export type BrLocaleDirection = 'ltr' | 'rtl'
+export type LocaleDirection = 'ltr' | 'rtl'
 
 /** Complete set of localized labels and BCP 47 locale code used by Biru UI components. */
-export type BrLocale = {
+export type Locale = {
 	code: string
-	dir?: BrLocaleDirection
+	dir?: LocaleDirection
 	common: {
 		cancel : string
 		confirm: string
@@ -30,9 +30,9 @@ export type BrLocale = {
 	}
 	list: {
 		dragHandle: string
-		grabbed   : BrLocaleTemplate<[position: number, total: number]>
-		moved     : BrLocaleTemplate<[position: number, total: number]>
-		dropped   : BrLocaleTemplate<[position: number, total: number]>
+		grabbed   : LocaleTemplate<[position: number, total: number]>
+		moved     : LocaleTemplate<[position: number, total: number]>
+		dropped   : LocaleTemplate<[position: number, total: number]>
 		cancelled : string
 	}
 	comboBox: {
@@ -54,7 +54,7 @@ export type BrLocale = {
 		titleMultiple : string
 		titleDirectory: string
 		remove        : string
-		fileCount     : BrLocaleTemplate<[count: number]>
+		fileCount     : LocaleTemplate<[count: number]>
 	}
 	pagination: {
 		nav         : string
@@ -62,10 +62,10 @@ export type BrLocale = {
 		previous    : string
 		next        : string
 		last        : string
-		page        : BrLocaleTemplate<[page: number]>
+		page        : LocaleTemplate<[page: number]>
 		pageSize    : string
-		summary     : BrLocaleTemplate<[start: number, end: number, total: number]>
-		pageSummary : BrLocaleTemplate<[page: number, totalPages: number]>
+		summary     : LocaleTemplate<[start: number, end: number, total: number]>
+		pageSummary : LocaleTemplate<[page: number, totalPages: number]>
 		emptySummary: string
 	}
 	table: {
@@ -137,14 +137,14 @@ export type DeepPartial<T> = {
 }
 
 /** Full or partial locale object accepted by `BrConfigOptions.locale` and `mergeLocale`. */
-export type BrLocaleInput = DeepPartial<BrLocale>
+export type LocaleInput = DeepPartial<Locale>
 
 /**
- * Formats a `BrLocaleTemplate` by calling it when it is a function, or by
+ * Formats a `LocaleTemplate` by calling it when it is a function, or by
  * interpolating `{key}` tokens from `params` when it is a string.
  */
 export function formatLocaleTemplate<TArgs extends readonly unknown[]>(
-	template: BrLocaleTemplate<TArgs>,
+	template: LocaleTemplate<TArgs>,
 	params: Record<string, string | number>,
 	...args: TArgs
 ): string {
@@ -196,8 +196,8 @@ export function isRtlLocale(code: string): boolean {
  * preferring an explicit `locale.dir` and otherwise inferring from `locale.code`.
  */
 export function resolveLocaleDirection(
-	locale: Pick<BrLocale, 'code' | 'dir'>
-): BrLocaleDirection {
+	locale: Pick<Locale, 'code' | 'dir'>
+): LocaleDirection {
 	if (locale.dir === 'rtl' || locale.dir === 'ltr') {
 		return locale.dir
 	}
@@ -210,13 +210,13 @@ export function resolveLocaleDirection(
  * Defined `override.common` values also cascade into matching component keys
  * unless that component key is explicitly overridden.
  */
-export function mergeLocale(base: BrLocale, override?: BrLocaleInput): BrLocale {
+export function mergeLocale(base: Locale, override?: LocaleInput): Locale {
 	if (!override) {
 		return base
 	}
 
 	const oc = override.common
-	const common: BrLocale['common'] = {
+	const common: Locale['common'] = {
 		cancel : oc?.cancel ?? base.common.cancel,
 		confirm: oc?.confirm ?? base.common.confirm,
 		save   : oc?.save ?? base.common.save,

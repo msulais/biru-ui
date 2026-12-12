@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** Japanese (Japan) locale pack for Biru UI. */
-export const jaJP: BrLocale = {
+export const jaJP: Locale = {
 	code: 'ja-JP',
 	common: {
 		cancel : 'キャンセル',

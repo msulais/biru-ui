@@ -1,7 +1,7 @@
-import type { BrLocale } from "./types.ts"
+import type { Locale } from "./types.ts"
 
 /** German (Germany) locale pack for Biru UI. */
-export const deDE: BrLocale = {
+export const deDE: Locale = {
 	code: 'de-DE',
 	common: {
 		cancel : 'Abbrechen',
