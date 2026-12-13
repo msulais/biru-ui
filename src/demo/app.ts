@@ -83,7 +83,7 @@ import {
 import { createDemoPages, DEMO_CATEGORIES } from './pages'
 import './demo.scss'
 import { BrElement } from '../components/element/element'
-import type { ComponentChildren, OptionalComponentChildren } from '../components/_utils'
+import { isEditableTarget, type ComponentChildren, type OptionalComponentChildren } from '../components/_utils'
 
 type _ThemeMode = 'system' | 'light' | 'dark'
 type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
@@ -1007,11 +1007,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				}
 
 				const activeEl = (document as Document & { activeElement?: Element | null }).activeElement
-				const tag = activeEl?.tagName?.toUpperCase()
-				const isEditable = tag === 'INPUT'
-					|| tag === 'TEXTAREA'
-					|| tag === 'SELECT'
-					|| activeEl?.getAttribute?.('contenteditable') === 'true'
+				const isEditable = isEditableTarget(ev.target) || isEditableTarget(activeEl ?? null)
 				if (isSlash && isEditable) {
 					return
 				}

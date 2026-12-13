@@ -11,7 +11,7 @@ import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { manageSlot } from "../_input.ts"
-import { manageChildren, renderChildren } from "../_utils.ts"
+import { isEditableTarget, manageChildren, renderChildren, syncChildren } from "../_utils.ts"
 import './expander.css.ts'
 
 /** Visual style variant preset for `BrExpander`. */
@@ -259,7 +259,7 @@ export class BrExpander extends BrElement<'details'> {
 			this.#subtitleComp = undefined
 		}
 
-		headerEl.replaceChildren(...headerNodes)
+		syncChildren(headerEl, headerNodes)
 		nodes.push(headerEl)
 
 		if (this.#trailingRefs.length > 0) {
@@ -291,7 +291,7 @@ export class BrExpander extends BrElement<'details'> {
 			this.#indicatorIcon = undefined
 		}
 
-		summaryEl.replaceChildren(...nodes)
+		syncChildren(summaryEl, nodes)
 	}
 
 	#renderContent(): void {
@@ -413,7 +413,7 @@ export class BrExpander extends BrElement<'details'> {
 		}
 
 		const onSummaryKeyDown = (ev: Event): void => {
-			if (!this.#disabled) {
+			if (!this.#disabled || isEditableTarget(ev.target)) {
 				return
 			}
 

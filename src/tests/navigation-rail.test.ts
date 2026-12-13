@@ -636,4 +636,80 @@ describe("BrNavigationRail", () => {
 
 		btn.remove()
 	})
+
+	it("preserves header DOM nodes without detaching when reactive children update", () => {
+		const query = new State("")
+		const searchInput = new BrElement("input", {
+			attributes: { type: "search" },
+		})
+		const rail = new BrNavigationRail(
+			{
+				mode: BrNavigationRail.Mode.Expanded,
+				header: [searchInput],
+			},
+			State.computed(() => {
+				const q = query.value.toLowerCase()
+				const labels = ["Home", "Inbox", "Settings"].filter(l =>
+					l.toLowerCase().includes(q)
+				)
+				return labels.map(l => new BrNavigationRailItem({ value: l.toLowerCase(), label: l }))
+			})
+		)
+
+		const railEl = rail.element() as unknown as MockElement
+		document.body.append(railEl as unknown as Node)
+
+		const panelEl = findFirst(railEl, e => e.tagName === "DIALOG")!
+		const headerEl = findFirst(railEl, e => e.tagName === "HEADER")!
+		const inputEl = searchInput.element() as unknown as MockElement
+
+		const panelRemoveSpy = vi.spyOn(panelEl, "removeChild")
+		const panelInsertSpy = vi.spyOn(panelEl, "insertBefore")
+		const headerRemoveSpy = vi.spyOn(headerEl, "removeChild")
+		const headerInsertSpy = vi.spyOn(headerEl, "insertBefore")
+
+		query.set("in")
+		query.set("inb")
+
+		expect(panelRemoveSpy).not.toHaveBeenCalled()
+		expect(panelInsertSpy).not.toHaveBeenCalled()
+		expect(headerRemoveSpy).not.toHaveBeenCalled()
+		expect(headerInsertSpy).not.toHaveBeenCalled()
+		expect(inputEl.isConnected).toBe(true)
+
+		rail.remove()
+	})
+
+	it("ignores keyboard navigation when event originates from an editable target", () => {
+		const item1 = new BrNavigationRailItem({ value: "home", label: "Home" })
+		const item2 = new BrNavigationRailItem({ value: "inbox", label: "Inbox" })
+		const searchInput = new BrElement("input", {
+			attributes: { type: "text" },
+		})
+		const rail = new BrNavigationRail({ mode: BrNavigationRail.Mode.Expanded }, [
+			searchInput,
+			item1,
+			item2,
+		])
+		const el = rail.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+
+		const nav = findFirst(el, e => e.tagName === "NAV")!
+		const inputEl = searchInput.element() as unknown as MockElement
+		const ctrl1 = item1.controlElement as unknown as MockElement
+		const ctrl2 = item2.controlElement as unknown as MockElement
+
+		const arrowEv = {
+			type: "keydown",
+			key: "ArrowDown",
+			target: inputEl,
+			preventDefault: vi.fn(),
+		}
+		nav.dispatchEvent(arrowEv)
+		expect(arrowEv.preventDefault).not.toHaveBeenCalled()
+		expect(ctrl1.focusCalls).toBe(0)
+		expect(ctrl2.focusCalls).toBe(0)
+
+		rail.remove()
+	})
 })

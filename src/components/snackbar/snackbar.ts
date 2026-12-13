@@ -16,6 +16,7 @@ import {
 	manageChildren,
 	renderChildren,
 	resolveConfigContainer,
+	syncChildren,
 } from "../_utils.ts"
 import './snackbar.css.ts'
 
@@ -843,12 +844,12 @@ export class BrSnackBar extends BrElement<'div'> {
 				footerNodes.push(closeBtn.element())
 			}
 
-			footerEl.replaceChildren(...footerNodes)
+			syncChildren(footerEl, footerNodes)
 			this.#ref_footer_comp = footerComp
 			sections.push(footerEl)
 		}
 
-		this.#ref.replaceChildren(...sections)
+		syncChildren(this.#ref, sections)
 	}
 
 	/**

@@ -23,6 +23,7 @@ import { BrIcon } from "../icon/icon.ts"
 import { BrTooltip, type BrTooltipContent } from "../tooltip/tooltip.ts"
 import {
 	afterAnimations,
+	isEditableTarget,
 	manageChildren,
 	renderChildren,
 	resolveConfigContainer,
@@ -721,7 +722,7 @@ export class BrImage extends BrElement<'figure'> {
 				return
 			}
 
-			if (_isFromInteractiveSlot(ev.target, frame)) {
+			if (isEditableTarget(ev.target) || _isFromInteractiveSlot(ev.target, frame)) {
 				return
 			}
 
@@ -733,7 +734,7 @@ export class BrImage extends BrElement<'figure'> {
 				return
 			}
 
-			if (_isFromInteractiveSlot(ev.target, frame)) {
+			if (isEditableTarget(ev.target) || _isFromInteractiveSlot(ev.target, frame)) {
 				return
 			}
 
@@ -1415,6 +1416,10 @@ export class BrImage extends BrElement<'figure'> {
 		}
 
 		const onKeyDown = (ev: Event) => {
+			if (isEditableTarget(ev.target)) {
+				return
+			}
+
 			const keyEv = ev as KeyboardEvent
 			if (keyEv.key === '+' || keyEv.key === '=') {
 				keyEv.preventDefault()

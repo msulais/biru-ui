@@ -605,4 +605,33 @@ describe("BrTabs, BrTab, BrTabPanel", () => {
 		panelA.remove()
 		panelB.remove()
 	})
+
+	it("ignores keyboard navigation when event target is an editable control", () => {
+		const active = new State<"a" | "b">("a")
+		const tabA = new BrTab({ value: "a" }, ["A"])
+		const tabB = new BrTab({ value: "b" }, ["B"])
+		const tabs = new BrTabs({ value: active }, [tabA, tabB])
+		const root = tabs.element() as unknown as MockElement
+		document.body.append(root as unknown as Node)
+
+		const listEl = findFirst(root, e => e.getAttribute("role") === "tablist")!
+		const inputEl = document.createElement("input") as unknown as MockElement
+		listEl.append(inputEl)
+
+		const tabBEl = tabB.element() as unknown as MockElement
+		const ev = {
+			type: "keydown",
+			key: "ArrowRight",
+			target: inputEl,
+			bubbles: true,
+			preventDefault: vi.fn(),
+		}
+		listEl.dispatchEvent(ev)
+
+		expect(ev.preventDefault).not.toHaveBeenCalled()
+		expect(tabBEl.focusCalls).toBe(0)
+		expect(active.value).toBe("a")
+
+		tabs.remove()
+	})
 })

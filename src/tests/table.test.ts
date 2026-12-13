@@ -328,4 +328,32 @@ describe("BrTable", () => {
 		expect(calculateTableColumnWidth('Customer Name')).toBeGreaterThanOrEqual(40)
 		provider.remove()
 	})
+
+	it("does not trigger onRowClick when pressing Enter or Space inside an editable input", () => {
+		const onRowClick = vi.fn()
+		const table = new BrTable<Person>({
+			columns: [{ id: 'name', label: 'Name', field: 'name' }],
+			data   : SAMPLE_DATA,
+			onRowClick,
+		})
+		const root = table.element() as unknown as MockElement
+		const tbody = findFirst(root, (e) => e.tagName === 'TBODY')!
+		const firstRow = tbody.children[0] as MockElement
+		const inputEl = document.createElement('input') as unknown as MockElement
+		firstRow.append(inputEl)
+
+		for (const key of ['Enter', ' ']) {
+			const ev = {
+				type: 'keydown',
+				key,
+				target: inputEl,
+				preventDefault: vi.fn(),
+			}
+			firstRow.dispatchEvent(ev)
+			expect(ev.preventDefault).not.toHaveBeenCalled()
+		}
+
+		expect(onRowClick).not.toHaveBeenCalled()
+		table.remove()
+	})
 })

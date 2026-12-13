@@ -23,7 +23,7 @@ import { BrButton } from "../button/button.ts"
 import { BrCheckBox } from "../checkbox/checkbox.ts"
 import { BrDialog } from "../dialog/dialog.ts"
 import { BrElement } from "../element/element.ts"
-import { isRtlElement } from "../_utils.ts"
+import { isEditableTarget, isRtlElement } from "../_utils.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrInput } from "../input/input.ts"
 import { BrList, BrListItem } from "../list/list.ts"
@@ -1638,6 +1638,10 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 						opt.onRowClick?.(row, originalIndex, ev)
 					}
 					const onKeyDown = (ev: KeyboardEvent) => {
+						if (ev.defaultPrevented || isEditableTarget(ev.target)) {
+							return
+						}
+
 						if (ev.key === 'Enter' || ev.key === ' ') {
 							ev.preventDefault()
 							opt.onRowClick?.(row, originalIndex, ev)

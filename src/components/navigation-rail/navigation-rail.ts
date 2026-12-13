@@ -15,10 +15,12 @@ import { BrIcon } from "../icon/icon.ts"
 import { BrPopover } from "../popover/popover.ts"
 import { BrTooltip } from "../tooltip/tooltip.ts"
 import {
+	isEditableTarget,
 	isRtlElement,
 	manageChildren,
 	renderChildren,
 	resolveConfigContainer,
+	syncChildren,
 } from "../_utils.ts"
 import './navigation-rail.css.ts'
 
@@ -1122,6 +1124,10 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 		}
 
 		const onKeyDown = (ev: KeyboardEvent) => {
+			if (isEditableTarget(ev.target)) {
+				return
+			}
+
 			if (ev.key === 'Escape') {
 				ev.stopPropagation()
 				this.closeFlyout(true)
@@ -2061,7 +2067,7 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 			sections
 		)
 
-		panelEl.replaceChildren(...sections)
+		syncChildren(panelEl, sections)
 
 		const found: BrNavigationRailItem<any>[] = []
 		_collectItemsFromElement(navEl, found)
@@ -2111,6 +2117,10 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 	}
 
 	#handleKeyDown(ev: KeyboardEvent): void {
+		if (isEditableTarget(ev.target)) {
+			return
+		}
+
 		const visible = this.#getVisibleItems()
 		if (visible.length === 0) {
 			return

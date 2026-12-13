@@ -13,6 +13,7 @@ import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrPopover } from "../popover/popover.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
+import { isEditableTarget } from "../_utils.ts"
 import {
 	TimeHourCycle,
 	clampTime,
@@ -652,7 +653,7 @@ export class BrTimePicker extends BrPopover {
 	}
 
 	#onColumnKeyDown(kind: _ColumnKind, ev: KeyboardEvent): void {
-		if (this.disabled) {
+		if (this.disabled || isEditableTarget(ev.target)) {
 			return
 		}
 

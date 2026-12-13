@@ -202,7 +202,37 @@ export function afterAnimations(el: Element, onDone: () => void): void {
 }
 
 /**
- * Replaces `container`'s child nodes with the flattened DOM nodes of `refs`,
+ * Reconciles `container`'s direct child nodes to match `nextNodes` in order
+ * without detaching unchanged in-place nodes (preserving focus, caret, and scroll).
+ */
+export function syncChildren(
+	container: ParentNode,
+	nextNodes: readonly Node[]
+): void {
+	const nextSet = new Set<Node>(nextNodes)
+	let curr = container.firstChild
+	while (curr) {
+		const next = curr.nextSibling
+		if (!nextSet.has(curr)) {
+			container.removeChild(curr)
+		}
+
+		curr = next
+	}
+
+	let anchor: Node | null = null
+	for (let i = nextNodes.length - 1; i >= 0; i--) {
+		const node = nextNodes[i]!
+		if (node.parentNode !== container || node.nextSibling !== anchor) {
+			container.insertBefore(node, anchor)
+		}
+
+		anchor = node
+	}
+}
+
+/**
+ * Reconciles `container`'s child nodes with the flattened DOM nodes of `refs`,
  * supporting both single-node components and multi-node components like `BrFragment`.
  */
 export function renderChildren(
@@ -214,7 +244,7 @@ export function renderChildren(
 		nodes.push(...ref.nodes())
 	}
 
-	container.replaceChildren(...nodes)
+	syncChildren(container, nodes)
 }
 
 /**
@@ -528,6 +558,60 @@ export function isRtlElement(node?: Node | EventTarget | null): boolean {
 		&& node instanceof Element
 	) {
 		return getComputedStyle(node).direction === 'rtl'
+	}
+
+	return false
+}
+
+/**
+ * Returns `true` when `target` is a native form input/editable control
+ * (`INPUT`, `TEXTAREA`, `SELECT`) or resides inside a `contenteditable` subtree,
+ * indicating enclosing components must not hijack keyboard input.
+ */
+export function isEditableTarget(target: EventTarget | null): boolean {
+	if (!target || typeof target !== 'object') {
+		return false
+	}
+
+	type EditableNode = {
+		tagName          ?: string
+		isContentEditable?: boolean
+		getAttribute     ?: (name: string) => string | null
+		parentNode       ?: Node | null
+	}
+
+	const raw = target as EditableNode
+	let curr: EditableNode | null = raw.tagName !== undefined
+		? raw
+		: (raw.parentNode && typeof raw.parentNode === 'object'
+			? (raw.parentNode as EditableNode)
+			: null)
+
+	if (!curr) {
+		return false
+	}
+
+	const tag = curr.tagName?.toUpperCase()
+	if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+		return true
+	}
+
+	while (curr) {
+		if (curr.isContentEditable) {
+			return true
+		}
+
+		if (typeof curr.getAttribute === 'function') {
+			const contentEditable = curr.getAttribute('contenteditable')
+			if (contentEditable !== null && contentEditable !== 'false') {
+				return true
+			}
+		}
+
+		const parent: Node | null | undefined = curr.parentNode
+		curr = parent && typeof parent === 'object' && 'tagName' in parent
+			? (parent as EditableNode)
+			: null
 	}
 
 	return false

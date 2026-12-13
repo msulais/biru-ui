@@ -509,4 +509,37 @@ describe("BrMenu family", () => {
 			/--br-popover-border-radius:\s*calc\(\s*var\(--br-menu-item-border-radius,\s*0\.25rem\)\s*\+\s*var\(--br-menu-padding,\s*0\.25rem\)\s*\)/
 		)
 	})
+
+	it("ignores keyboard manipulation when focus is inside an editable input", () => {
+		const inputEl = document.createElement("input") as unknown as MockElement
+		const item1 = new BrMenuItem({}, ["Alpha"])
+		const item2 = new BrMenuItem({}, ["Beta"])
+		const menu = new BrMenu({}, [item1, item2])
+		const rootEl = menu.element() as unknown as MockElement
+		rootEl.append(inputEl)
+		document.body.append(rootEl as unknown as Node)
+		menu.show()
+
+		const item1El = item1.element() as unknown as MockElement
+		const item2El = item2.element() as unknown as MockElement
+		const prevFocus1 = item1El.focusCalls
+		const prevFocus2 = item2El.focusCalls
+
+		for (const key of ["ArrowDown", "ArrowUp", "Home", "End", "b", "Tab"]) {
+			const ev = {
+				type: "keydown",
+				key,
+				target: inputEl,
+				preventDefault: vi.fn(),
+			}
+			rootEl.dispatchEvent(ev)
+			expect(ev.preventDefault).not.toHaveBeenCalled()
+		}
+
+		expect(item1El.focusCalls).toBe(prevFocus1)
+		expect(item2El.focusCalls).toBe(prevFocus2)
+		expect(menu.isOpen).toBe(true)
+
+		menu.remove()
+	})
 })

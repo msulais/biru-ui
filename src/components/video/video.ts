@@ -45,7 +45,7 @@ import {
 import { BrPopover } from "../popover/popover.ts"
 import { BrSlider } from "../slider/slider.ts"
 import { BrTooltip, type BrTooltipContent } from "../tooltip/tooltip.ts"
-import { manageChildren, renderChildren } from "../_utils.ts"
+import { isEditableTarget, manageChildren, renderChildren } from "../_utils.ts"
 import './video.css.ts'
 
 /** Media `<source>` descriptor accepted by `BrVideoOptions.sources`. */
@@ -217,22 +217,12 @@ function _isEditableTarget(target: EventTarget | null): boolean {
 		return false
 	}
 
-	const el = target as Element & { isContentEditable?: boolean }
-	if (el.isContentEditable) {
-		return true
+	const el = target as Element
+	if (el.tagName?.toUpperCase() === 'INPUT' && (el as HTMLInputElement).type === 'range') {
+		return false
 	}
 
-	const tag = el.tagName?.toUpperCase()
-	if (tag === 'TEXTAREA' || tag === 'SELECT') {
-		return true
-	}
-
-	if (tag === 'INPUT') {
-		const input = el as HTMLInputElement
-		return input.type !== 'range'
-	}
-
-	return false
+	return isEditableTarget(target)
 }
 
 function _hasActiveTracks(tracks: readonly BrVideoTrack[]): boolean {

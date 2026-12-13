@@ -17,6 +17,7 @@ import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
 import { formatLocaleTemplate } from "../../locales/types.ts"
+import { syncChildren } from "../_utils.ts"
 import './pagination.css.ts'
 
 /** Visual style variant preset for `BrPagination`. */
@@ -693,7 +694,7 @@ export class BrPagination extends BrElement<'nav'> {
 			sections.push(pageSizeEl)
 		}
 
-		ref.replaceChildren(...sections)
+		syncChildren(ref, sections)
 	}
 
 	#onCreate(ref: HTMLElement): void {

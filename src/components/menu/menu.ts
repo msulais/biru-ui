@@ -18,7 +18,7 @@ import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrPopover } from "../popover/popover.ts"
 import { manageSlot } from "../_input.ts"
-import { isRtlElement, manageChildren, renderChildren } from "../_utils.ts"
+import { isEditableTarget, isRtlElement, manageChildren, renderChildren } from "../_utils.ts"
 import './menu.css.ts'
 
 /** Size preset for `BrMenu`. */
@@ -495,7 +495,7 @@ export class BrMenu extends BrPopover {
 
 	#onKeyDown(ev: KeyboardEvent): void {
 		const ref = this.#ref
-		if (!ref) {
+		if (!ref || isEditableTarget(ev.target)) {
 			return
 		}
 

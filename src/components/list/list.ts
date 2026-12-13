@@ -15,7 +15,7 @@ import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { manageSlot } from "../_input.ts"
-import { manageChildren, renderChildren } from "../_utils.ts"
+import { isEditableTarget, manageChildren, renderChildren, syncChildren } from "../_utils.ts"
 import './list.css.ts'
 
 /** Visual style variant preset for `BrList`. */
@@ -834,7 +834,7 @@ export class BrList extends BrElement<'ul'> {
 
 	#onKeyDown(ev: KeyboardEvent): void {
 		const ref = this.#ref
-		if (!ref || !this.#reorderable) {
+		if (!ref || !this.#reorderable || isEditableTarget(ev.target)) {
 			return
 		}
 
@@ -1435,7 +1435,7 @@ export class BrListItem extends BrElement<'li'> {
 			this.#subtitleComp = undefined
 		}
 
-		contentEl.replaceChildren(...contentNodes)
+		syncChildren(contentEl, contentNodes)
 		nodes.push(contentEl)
 
 		if (this.#trailingRefs.length > 0) {
@@ -1451,7 +1451,7 @@ export class BrListItem extends BrElement<'li'> {
 			this.#trailingComp = undefined
 		}
 
-		ref.replaceChildren(...nodes)
+		syncChildren(ref, nodes)
 	}
 
 	#isInteractive(): boolean {

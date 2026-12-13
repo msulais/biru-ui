@@ -11,7 +11,7 @@ import { withoutDefaults } from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
-import { isRtlElement } from "../_utils.ts"
+import { isEditableTarget, isRtlElement } from "../_utils.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
 import {
 	addDays,
@@ -971,7 +971,7 @@ export class BrDatePickerView extends BrElement<'div'> {
 	}
 
 	#onGridKeyDown(ev: KeyboardEvent): void {
-		if (this.disabled) {
+		if (this.disabled || isEditableTarget(ev.target)) {
 			return
 		}
 

@@ -10,7 +10,15 @@ import { BrComponent, currentDefaultsMap, withDefaultsMap } from "../component/c
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { manageSlot } from "../_input.ts"
-import { clearRange, isRtlElement, manageChildren, renderChildren, syncRange } from "../_utils.ts"
+import {
+	clearRange,
+	isEditableTarget,
+	isRtlElement,
+	manageChildren,
+	renderChildren,
+	syncChildren,
+	syncRange,
+} from "../_utils.ts"
 import './tabs.css.ts'
 
 /** Orientation preset for `BrTabs`. */
@@ -1515,7 +1523,7 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 			childNodes.push(...child.nodes())
 		}
 		childNodes.push(indicatorEl)
-		listEl.replaceChildren(...childNodes)
+		syncChildren(listEl, childNodes)
 		sections.push(listEl)
 
 		this.#ref_trailing_comp = this.#syncSlot(
@@ -1697,7 +1705,7 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 
 	#onKeyDown(ev: KeyboardEvent): void {
 		const listEl = this.#ref_list_el
-		if (!listEl) {
+		if (!listEl || isEditableTarget(ev.target)) {
 			return
 		}
 

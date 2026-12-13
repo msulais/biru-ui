@@ -11,6 +11,7 @@ import {
 	manageChildren,
 	renderChildren,
 	resolveConfigContainer,
+	syncChildren,
 	type OptionalComponentChildren,
 } from "../_utils.ts"
 import './drawer.css.ts'
@@ -449,7 +450,7 @@ export class BrDrawer extends BrElement<'dialog'> {
 			sections
 		)
 
-		this.#ref.replaceChildren(...sections)
+		syncChildren(this.#ref, sections)
 	}
 
 	/**
