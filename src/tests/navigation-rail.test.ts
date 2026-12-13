@@ -712,4 +712,84 @@ describe("BrNavigationRail", () => {
 
 		rail.remove()
 	})
+
+	it("auto-opens parent group when a child item is selected initially or dynamically", () => {
+		const value = new State<string | undefined>("alpha")
+		const expanded = new State(false)
+		const size = new State<"small" | "medium">("medium")
+		const childA = new BrNavigationRailItem({ value: "alpha", label: "Alpha" })
+		const childB = new BrNavigationRailItem({ value: "beta", label: "Beta" })
+		const parent = new BrNavigationRailItem({
+			label: "Projects",
+			icon: Folder,
+			expanded,
+		}, [childA, childB])
+		const inbox = new BrNavigationRailItem({ value: "inbox", icon: Inbox, label: "Inbox" })
+
+		const rail = new BrNavigationRail({
+			mode: "expanded",
+			value,
+			size,
+		}, [inbox, parent])
+		const el = rail.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+
+		// Initially selected child auto-opens its parent group and syncs expanded State
+		expect(parent.expanded).toBe(true)
+		expect(expanded.value).toBe(true)
+		expect((parent.element() as unknown as MockElement).getAttribute("br:expanded")).toBe("")
+
+		// Manual collapse is preserved across unrelated rail syncs while same child stays selected
+		parent.toggleExpanded(false)
+		expect(parent.expanded).toBe(false)
+		expect(expanded.value).toBe(false)
+		size.set("small")
+		expect(parent.expanded).toBe(false)
+
+		// Selecting a different child in the same group auto-opens it again
+		value.set("beta")
+		expect(parent.expanded).toBe(true)
+		expect(expanded.value).toBe(true)
+
+		// Leaving the group and collapsing, then re-selecting a child auto-opens it
+		value.set("inbox")
+		parent.toggleExpanded(false)
+		expect(parent.expanded).toBe(false)
+		value.set("alpha")
+		expect(parent.expanded).toBe(true)
+
+		rail.remove()
+	})
+
+	it("auto-opens parent group when a child item is selected via selected prop or Router", () => {
+		const childSelected = new State(false)
+		const propChild = new BrNavigationRailItem({ label: "Manual", selected: childSelected })
+		const propParent = new BrNavigationRailItem({ label: "Group" }, [propChild])
+
+		const router = new Router({ mode: "memory" })
+		router.navigate("/home")
+		const routeChild = new BrNavigationRailItem({ label: "Sales", href: "/reports/sales" })
+		const routeParent = new BrNavigationRailItem({ label: "Reports" }, [routeChild])
+		const home = new BrNavigationRailItem({ label: "Home", href: "/home" })
+
+		const rail = new BrNavigationRail({
+			mode: "expanded",
+			router,
+		}, [home, propParent, routeParent])
+		const el = rail.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+
+		expect(propParent.expanded).toBe(false)
+		expect(routeParent.expanded).toBe(false)
+
+		childSelected.set(true)
+		expect(propParent.expanded).toBe(true)
+
+		router.navigate("/reports/sales")
+		expect(routeChild.isSelected).toBe(true)
+		expect((routeParent.element() as unknown as MockElement).getAttribute("br:has-selected")).toBe("")
+		expect(routeParent.expanded).toBe(true)
+
+		rail.remove()
+	})
 })

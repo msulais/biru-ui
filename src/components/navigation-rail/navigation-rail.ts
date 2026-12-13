@@ -8,6 +8,7 @@ import { isValidEnumValue } from "../../utils/enums.ts"
 import { ChevronRight } from "../../enums/icons.enum.ts"
 import { createMediaQuery } from "../../router/media.ts"
 import { bindRouterLink } from "../../router/link.ts"
+import { Router } from "../../router/router.ts"
 import { BrComponent, withoutDefaults } from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
@@ -227,6 +228,8 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 	#childSubs        = new Map<number, () => void>()
 	#subscribers      : (() => void)[] = []
 	#routerBinding   ?: RouterLinkBinding
+	#routerLocationSub?: () => void
+	#lastSelectedChild?: BrNavigationRailItem<any>
 	#expanded         = false
 	#flyoutPopover   ?: BrPopover
 	#flyoutOpen       = false
@@ -532,6 +535,9 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 		this.closeFlyout()
 		this.#routerBinding?.cleanup()
 		this.#routerBinding = undefined
+		this.#routerLocationSub?.()
+		this.#routerLocationSub = undefined
+		this.#lastSelectedChild = undefined
 
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
@@ -597,6 +603,8 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 	#rebindRouter(): void {
 		this.#routerBinding?.cleanup()
 		this.#routerBinding = undefined
+		this.#routerLocationSub?.()
+		this.#routerLocationSub = undefined
 
 		const controlEl = this.#controlEl
 		if (!controlEl || controlEl.tagName?.toUpperCase() !== 'A') {
@@ -633,6 +641,18 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 			() => _readOption(opt?.download),
 			() => this.disabled
 		)
+
+		const router = routerOptions.router === true
+			? Router.default
+			: routerOptions.router
+		if (router && typeof router === 'object' && 'location' in router) {
+			this.#routerLocationSub = router.location.subscribe(() => {
+				this.#syncAriaAndVisuals()
+				if (this.#parent) {
+					this.#parent.#syncParentHasSelected()
+				}
+			})
+		}
 	}
 
 	#syncRouterActive(): void {
@@ -702,6 +722,7 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 			this.#groupContentEl = undefined
 			this.#syncChevrons()
 			this.#syncAriaAndVisuals()
+			this.#syncParentHasSelected()
 			return
 		}
 
@@ -1058,9 +1079,16 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 			return
 		}
 
-		const anyChildSelected = this.#childItems.some(c => c.isSelected)
-		if (anyChildSelected) {
+		const selectedChild = this.#childItems.find(c => c.isSelected)
+		const prevSelectedChild = this.#lastSelectedChild
+		this.#lastSelectedChild = selectedChild
+
+		if (selectedChild) {
 			ref.setAttribute(BrNavigationRailItem.Attributes.HasSelected, '')
+			// Auto-open only when a different child becomes selected so manual collapse stays intact
+			if (selectedChild !== prevSelectedChild && this.hasChildren) {
+				this.#setExpanded(true)
+			}
 		}
 		else {
 			ref.removeAttribute(BrNavigationRailItem.Attributes.HasSelected)
