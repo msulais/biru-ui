@@ -27,7 +27,7 @@
 	align-items: center;
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
-	display: inline-flex;
+	display: flex;
 	font-size: var(--br-radio-button-font-size, var(--br-config-font-size-xs));
 	gap: var(--br-radio-button-gap, 0.5rem);
 	min-height: var(--br-radio-button-target-size, 1.5rem);

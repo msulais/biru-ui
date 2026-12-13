@@ -47,7 +47,7 @@
 	align-items: center;
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
-	display: inline-flex;
+	display: flex;
 	font-size: var(--br-switch-font-size, var(--br-config-font-size-xs));
 	gap: var(--br-switch-gap, 0.5rem);
 	min-height: var(--br-switch-target-size, 1.5rem);

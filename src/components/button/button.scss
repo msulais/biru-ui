@@ -29,7 +29,7 @@
 	border-radius: var(--br-button-border-radius, .25rem);
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
-	display: inline-flex;
+	display: flex;
 	font-size: var(--br-button-font-size, var(--br-config-font-size-xs));
 	gap: 0.5rem;
 	justify-content: center;

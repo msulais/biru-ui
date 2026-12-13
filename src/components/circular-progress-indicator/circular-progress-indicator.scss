@@ -51,7 +51,7 @@
 	--br-circular-progress-size: var(--br-circular-progress-size-medium, 2rem);
 	--br-circular-progress-thickness: var(--br-circular-progress-thickness-medium, 3px);
 
-	display: inline-flex;
+	display: flex;
 	flex-shrink: 0;
 	height: var(--br-circular-progress-size);
 	width: var(--br-circular-progress-size);
