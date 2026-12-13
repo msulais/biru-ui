@@ -2160,3 +2160,19 @@ Material Design 3 inspired navigation rail (`<div class="br:navigation-rail">`) 
 - **`BrNavigationRail` members**: `.mode`, `.resolvedMode`, `.isModal` (`State<boolean>`), `.isOpen`, `.isExpanded`, `.layout`, `.side`, `.size`, `.hideLabel`, `.value`, `.toggle()`, `.expand()`, `.collapse()`, `.show()`, `.close()`, `.bindTrigger(target)`.
 - **`BrNavigationRailItem` options**: `label` (required), `icon` (`string | BrComponent`), `initials`, `value`, `href`, `target`, `rel`, `download`, `router` / `replace` / `exact` / `ariaCurrent`, `selected`, `disabled`, `badge` (`boolean | number | string`), `expanded`, `onSelect`, `parts`, plus `BrNavigationRailItem.Default`.
 - **`BrNavigationRailItem` members**: `.label`, `.value`, `.disabled`, `.hasChildren`, `.isPage`, `.expanded`, `.isSelected`, `.isFlyoutOpen`, `.controlElement`, `.childItems`, `.toggleExpanded(force?)`, `.closeFlyout(restoreFocus?)`.
+
+## `BrFilterChip` & `BrInputChip` (`src/components/chip/chip.ts`)
+
+```ts
+new BrFilterChip(options?: BrFilterChipOptions, children?: OptionalComponentChildren)
+new BrInputChip(options?: BrInputChipOptions, children?: OptionalComponentChildren)
+```
+
+Material Design 3 filter and input chip components. Styles are loaded from `src/components/chip/chip.scss` using `.br:chip`, scaling from compact (`1.5rem` height, `0.75rem` pill radius, `1rem` icon, `14px` font) to comfortable density following Material 3's chip spec (`2rem` / 32px height, `0.5rem` / 8px radius, `1.25rem` / 20px icon, `14px` font). Both chip types support `outlined` (default) and `tonal` variants and switch to an accent fill when `selected`.
+
+- **`BrFilterChip`** (`<label class="br:chip">`): Wraps a native `<input type="checkbox">` for form semantics and automatically renders a leading checkmark icon when selected (replacing any `leading` icon; disable with `showCheckmark: false`).
+  - **Options**: `id` (routed to `<input>`), `name`, `value`, `variant` (`'outlined' | 'tonal'`), `selected`, `disabled`, `required`, `showCheckmark` (default `true`), `leading`, `trailing` (`BrChipSlot`), `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy`, `ariaInvalid`, `onChange` (`(selected: boolean, ev?: Event) => unknown`), `parts`, plus `BrFilterChip.Default`.
+  - **Members**: `.input`, `.selected`, `.name`, `.value`, `.disabled`, `.toggle(force?)`, `.focus(options?)`.
+- **`BrInputChip`** (`<div class="br:chip">`): Represents a discrete user input item (tag, contact, or applied filter) with a primary `<button br:action>` (clickable and optionally selectable via `selectable` / `selected`, exposing `aria-pressed`), an optional `leading` icon or circular avatar slot, and an optional trailing `<button br:remove>` (rendered when `removable` is `true` or `onRemove` is provided). Clicking the remove button or pressing `Backspace`/`Delete` emits `onRemove` only and never self-removes the element.
+  - **Options**: `value`, `variant` (`'outlined' | 'tonal'`), `selected`, `selectable`, `removable`, `disabled`, `leading` (`BrChipSlot`), `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy`, `labels` (`{ remove?: string }`, defaulting to `locale.common.remove`), `onClick`, `onSelect`, `onRemove`, `parts`, plus `BrInputChip.Default`.
+  - **Members**: `.action`, `.removeButton`, `.selected`, `.value`, `.disabled`, `.toggle(force?)`, `.focus(options?)`.

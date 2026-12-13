@@ -4,6 +4,7 @@ import { breadcrumbPage } from './breadcrumb'
 import { buttonPage } from './button'
 import { cardPage } from './card'
 import { checkboxPage } from './checkbox'
+import { chipPage } from './chip'
 import { circularProgressIndicatorPage } from './circular-progress-indicator'
 import { colorPickerPage } from './color-picker'
 import { colorPickerViewPage } from './color-picker-view'
@@ -98,6 +99,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		linkPage,
 		linkButtonPage,
 		toggleButtonPage,
+		chipPage,
 		checkboxPage,
 		radioButtonPage,
 		switchPage,

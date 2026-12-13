@@ -1,0 +1,265 @@
+@use '../_density' as density;
+
+@include density.compact {
+	--br-chip-avatar-size: 1.25rem;
+	--br-chip-border-radius: 0.75rem;
+	--br-chip-font-size: var(--br-config-font-size-xs);
+	--br-chip-gap: 0.25rem;
+	--br-chip-height: 1.5rem;
+	--br-chip-icon-size: 1rem;
+	--br-chip-padding-inline: 0.5rem;
+	--br-chip-padding-inline-leading: 0.25rem;
+	--br-chip-padding-inline-trailing: 0.25rem;
+	--br-chip-remove-size: 1rem;
+}
+
+@include density.comfortable {
+	--br-chip-avatar-size: 1.5rem;
+	--br-chip-border-radius: 0.5rem;
+	--br-chip-font-size: var(--br-config-font-size-xs);
+	--br-chip-gap: 0.5rem;
+	--br-chip-height: 2rem;
+	--br-chip-icon-size: 1.25rem;
+	--br-chip-padding-inline: 1rem;
+	--br-chip-padding-inline-leading: 0.5rem;
+	--br-chip-padding-inline-trailing: 0.5rem;
+	--br-chip-remove-size: 1.5rem;
+}
+
+.br\:chip {
+	align-items: center;
+	background-color: transparent;
+	border: 1px solid rgba(var(--br-config-color-on-surface), 0.36);
+	border-radius: var(--br-chip-border-radius, 0.75rem);
+	color: rgb(var(--br-config-color-on-surface));
+	cursor: pointer;
+	display: inline-flex;
+	flex-shrink: 0;
+	font-size: var(--br-chip-font-size, var(--br-config-font-size-xs));
+	gap: var(--br-chip-gap, 0.25rem);
+	justify-content: center;
+	min-height: var(--br-chip-height, 1.5rem);
+	padding: 0 var(--br-chip-padding-inline, 0.5rem);
+	position: relative;
+	text-decoration: none;
+	transition-duration: var(--br-config-duration-transition);
+	transition-property: background-color, border-color, color;
+	user-select: none;
+	white-space: nowrap;
+	width: fit-content;
+
+	&[br\:variant="tonal"] {
+		background-color: rgba(var(--br-config-color-on-surface), 0.08);
+		border-color: transparent;
+	}
+
+	& > input[type="checkbox"] {
+		appearance: none;
+		cursor: inherit;
+		height: 100%;
+		inset: 0;
+		margin: 0;
+		opacity: 0;
+		pointer-events: auto;
+		position: absolute;
+		width: 100%;
+	}
+
+	&:has(> input[type="checkbox"]) > *:not(input[type="checkbox"]) {
+		pointer-events: none;
+	}
+
+	& > [br\:checkmark] {
+		align-items: center;
+		display: none;
+		flex-shrink: 0;
+		justify-content: center;
+	}
+
+	& [br\:leading],
+	& [br\:trailing] {
+		align-items: center;
+		display: inline-flex;
+		flex-shrink: 0;
+		gap: 0.25rem;
+		justify-content: center;
+	}
+
+	& [br\:leading] :is(img, .br\:image) {
+		border-radius: 50%;
+		height: var(--br-chip-avatar-size, 1.25rem);
+		object-fit: cover;
+		width: var(--br-chip-avatar-size, 1.25rem);
+	}
+
+	& [br\:label] {
+		align-items: center;
+		display: inline-flex;
+		gap: 0.25rem;
+	}
+
+	& .br\:icon {
+		fill: currentColor;
+		height: var(--br-chip-icon-size, 1rem);
+		width: var(--br-chip-icon-size, 1rem);
+	}
+
+	&:has(> [br\:leading]),
+	&:has(> input[type="checkbox"]:checked):not([br\:checkmark="false"]) {
+		padding-inline-start: var(--br-chip-padding-inline-leading, 0.25rem);
+	}
+
+	&:has(> [br\:trailing]) {
+		padding-inline-end: var(--br-chip-padding-inline-trailing, 0.25rem);
+	}
+
+	&:has(> [br\:action]) {
+		gap: 0;
+		padding: 0;
+	}
+
+	& > [br\:action] {
+		align-items: center;
+		background-color: transparent;
+		border: 0;
+		border-radius: inherit;
+		color: inherit;
+		cursor: inherit;
+		display: inline-flex;
+		font-size: inherit;
+		gap: var(--br-chip-gap, 0.25rem);
+		justify-content: center;
+		min-height: calc(var(--br-chip-height, 1.5rem) - 2px);
+		padding: 0 var(--br-chip-padding-inline, 0.5rem);
+		text-decoration: none;
+
+		&:focus-visible {
+			outline: none;
+		}
+
+		&:has(> [br\:leading]) {
+			padding-inline-start: var(--br-chip-padding-inline-leading, 0.25rem);
+		}
+	}
+
+	&:has(> [br\:remove]) > [br\:action] {
+		padding-inline-end: 0.25rem;
+	}
+
+	& > [br\:remove] {
+		align-items: center;
+		background-color: transparent;
+		border: 0;
+		border-radius: 50%;
+		color: inherit;
+		cursor: pointer;
+		display: inline-flex;
+		flex-shrink: 0;
+		height: var(--br-chip-remove-size, 1rem);
+		justify-content: center;
+		margin-inline-end: 0.25rem;
+		padding: 0;
+		transition-duration: var(--br-config-duration-transition);
+		transition-property: background-color, color;
+		width: var(--br-chip-remove-size, 1rem);
+
+		&:focus-visible {
+			outline: 2px solid rgb(var(--br-config-color-accent));
+			outline-offset: 0.125rem;
+		}
+
+		&:not(:disabled):hover {
+			background-color: rgba(var(--br-config-color-on-surface), 0.12);
+		}
+
+		&:not(:disabled):active {
+			background-color: rgba(var(--br-config-color-on-surface), 0.18);
+		}
+	}
+
+	&:has(> input[type="checkbox"]:focus-visible),
+	&:has(> [br\:action]:focus-visible) {
+		outline: 2px solid rgb(var(--br-config-color-accent));
+		outline-offset: 0.125rem;
+	}
+
+	&:has(> input[type="checkbox"][aria-invalid="true"]) {
+		border-color: rgb(var(--br-config-color-error));
+	}
+
+	&:has(> input[type="checkbox"][aria-invalid="true"]:focus-visible) {
+		outline-color: rgb(var(--br-config-color-error));
+	}
+
+	&:is([aria-disabled="true"]),
+	&:has(> input[type="checkbox"]:disabled),
+	&:has(> [br\:action]:disabled) {
+		cursor: not-allowed;
+		filter: grayscale(1) opacity(0.5);
+
+		& > [br\:remove] {
+			cursor: not-allowed;
+		}
+	}
+
+	&:not([aria-disabled="true"]):where(
+		:not(:has(> input[type="checkbox"]:disabled)):not(:has(> [br\:action]:disabled))
+	) {
+		&:hover {
+			background-color: rgba(var(--br-config-color-on-surface), 0.08);
+		}
+
+		&:active {
+			background-color: rgba(var(--br-config-color-on-surface), 0.12);
+		}
+
+		&[br\:variant="tonal"]:hover {
+			background-color: rgba(var(--br-config-color-on-surface), 0.12);
+		}
+
+		&[br\:variant="tonal"]:active {
+			background-color: rgba(var(--br-config-color-on-surface), 0.16);
+		}
+	}
+
+	&:has(> input[type="checkbox"]:checked),
+	&:has(> [br\:action][aria-pressed="true"]) {
+		background-color: rgb(var(--br-config-color-accent));
+		border-color: transparent;
+		color: rgb(var(--br-config-color-on-accent));
+
+		&:not([br\:checkmark="false"]) > [br\:checkmark] {
+			display: inline-flex;
+		}
+
+		&:not([br\:checkmark="false"]) > [br\:leading] {
+			display: none;
+		}
+
+		& > [br\:remove] {
+			&:focus-visible {
+				outline-color: rgb(var(--br-config-color-on-accent));
+			}
+
+			&:not(:disabled):hover {
+				background-color: rgba(var(--br-config-color-on-accent), 0.16);
+			}
+
+			&:not(:disabled):active {
+				background-color: rgba(var(--br-config-color-on-accent), 0.24);
+			}
+		}
+
+		&:not([aria-disabled="true"]):where(
+			:not(:has(> input[type="checkbox"]:disabled)):not(:has(> [br\:action]:disabled))
+		) {
+			&:hover {
+				background-color: rgba(var(--br-config-color-accent), 0.85);
+			}
+
+			&:active {
+				background-color: rgba(var(--br-config-color-accent), 0.75);
+			}
+		}
+	}
+}

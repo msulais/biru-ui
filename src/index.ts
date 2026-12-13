@@ -286,6 +286,22 @@ export type {
 	BrToggleButtonVariant,
 } from './components/toggle-button/toggle-button.ts'
 
+export {
+	BrFilterChip,
+	BrInputChip,
+} from './components/chip/chip.ts'
+export type {
+	BrChipSlot,
+	BrChipVariant,
+	BrFilterChipDefaultOptions,
+	BrFilterChipOptions,
+	BrFilterChipParts,
+	BrInputChipDefaultOptions,
+	BrInputChipLabels,
+	BrInputChipOptions,
+	BrInputChipParts,
+} from './components/chip/chip.ts'
+
 // Form controls & input / color / datetime helpers
 export { InputSize, InputVariant } from './components/_input.ts'
 export type {
