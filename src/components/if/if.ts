@@ -89,6 +89,7 @@ export class BrIf<T = unknown> extends BrFragment {
 	) {
 		const activeChildren = new State<ComponentChildren | undefined>(undefined)
 		super({
+			ref: options.ref,
 			effect: options.effect,
 			onCreate: options.onCreate,
 			onRemove: options.onRemove,

@@ -172,4 +172,65 @@ describe("BrComponent", () => {
 		expect(el2.getAttribute("data-text")).toBe("Ready")
 		expect(el.getAttribute("data-text")).toBe("C")
 	})
+
+	it("invokes ref callback with the node on element() and undefined on remove(), including reopen", () => {
+		const order: string[] = []
+		const calls: (HTMLDivElement | undefined)[] = []
+		const refState = new State<HTMLDivElement | undefined>(undefined)
+		let effectRuns = 0
+
+		const comp = new BrComponent(() => document.createElement("div"), {
+			onCreate: () => {
+				order.push("onCreate")
+			},
+			ref: (e) => {
+				order.push(e ? "ref:set" : "ref:clear")
+				calls.push(e)
+				refState.set(e)
+			},
+			effect: () => {
+				order.push("effect")
+				effectRuns++
+				void refState.value
+			},
+			onRemove: () => {
+				order.push("onRemove")
+			},
+		})
+
+		// Lazy before first element(); remove() before mount does not invoke ref(undefined)
+		expect(calls).toEqual([])
+		comp.remove()
+		expect(calls).toEqual([])
+
+		const el1 = comp.element()
+		expect(comp.element()).toBe(el1)
+		expect(calls).toEqual([el1])
+		expect(refState.value).toBe(el1)
+		expect(order).toEqual(["onCreate", "ref:set", "effect"])
+		expect(effectRuns).toBe(1)
+
+		// remove() clears ref after onRemove and after effect cleanup (no spurious effect rerun)
+		comp.remove()
+		expect(calls).toEqual([el1, undefined])
+		expect(refState.value).toBeUndefined()
+		expect(order).toEqual(["onCreate", "ref:set", "effect", "onRemove", "ref:clear"])
+		expect(effectRuns).toBe(1)
+
+		// Repeated remove() does not invoke ref(undefined) again
+		comp.remove()
+		expect(calls).toEqual([el1, undefined])
+
+		// Reopening invokes ref with the newly created node
+		const el2 = comp.element()
+		expect(el2).not.toBe(el1)
+		expect(calls).toEqual([el1, undefined, el2])
+		expect(refState.value).toBe(el2)
+		expect(effectRuns).toBe(2)
+
+		comp.remove()
+		expect(calls).toEqual([el1, undefined, el2, undefined])
+		expect(refState.value).toBeUndefined()
+		expect(effectRuns).toBe(2)
+	})
 })

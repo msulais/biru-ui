@@ -27,7 +27,10 @@ export type BrDatePickerOpenOptions = BrPopoverOpenOptions
  * and `onClose`.
  */
 export type BrDatePickerOptions = Omit<BrPopoverOptions, 'children'>
-	& Omit<BrDatePickerViewOptions, 'parts' | 'style' | 'className' | 'id' | 'attributes' | 'events' | 'effect' | 'onCreate' | 'onRemove'>
+	& Omit<
+		BrDatePickerViewOptions,
+		'parts' | 'style' | 'className' | 'id' | 'attributes' | 'events' | 'ref' | 'effect' | 'onCreate' | 'onRemove'
+	>
 	& {
 		viewParts    ?: BrDatePickerViewParts
 		closeOnSelect?: OptionalStateData<boolean>
@@ -79,6 +82,7 @@ function _pickPopoverOptions(options: BrDatePickerOptions): BrPopoverOptions {
 		attributes: options.attributes,
 		style: options.style,
 		events: options.events,
+		ref: options.ref,
 		effect: options.effect,
 		mode: options.mode,
 		open: options.open,

@@ -102,6 +102,7 @@ export class BrView extends BrComponent<DocumentFragment> {
 		children: BrViewChildren = []
 	) {
 		super(() => document.createDocumentFragment(), {
+			ref: options.ref,
 			effect: options.effect,
 			onCreate: options.onCreate,
 			onRemove: options.onRemove,

@@ -67,6 +67,7 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 		render: BrForRender<T>
 	) {
 		super(() => document.createDocumentFragment(), {
+			ref: options.ref,
 			effect: options.effect,
 			onCreate: options.onCreate,
 			onRemove: options.onRemove,

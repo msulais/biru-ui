@@ -875,6 +875,7 @@ export class BrTooltip extends BrFragment {
 		children?: OptionalComponentChildren
 	) {
 		super({
+			ref: options.ref,
 			effect: options.effect,
 			onCreate: options.onCreate,
 			onRemove: options.onRemove,

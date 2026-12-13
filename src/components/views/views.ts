@@ -47,6 +47,7 @@ export class BrViews extends BrComponent<DocumentFragment> {
 	/** Creates an exclusive view switch with `BrViewsOptions` over `views`. */
 	constructor(options: BrViewsOptions, views: BrView[]) {
 		super(() => document.createDocumentFragment(), {
+			ref: options.ref,
 			effect: options.effect,
 			onCreate: options.onCreate,
 			onRemove: options.onRemove,

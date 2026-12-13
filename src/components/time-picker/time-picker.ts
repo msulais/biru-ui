@@ -128,6 +128,7 @@ function _pickPopoverOptions(options: BrTimePickerOptions): BrPopoverOptions {
 		attributes: options.attributes,
 		style: options.style,
 		events: options.events,
+		ref: options.ref,
 		effect: options.effect,
 		mode: options.mode,
 		open: options.open,

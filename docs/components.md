@@ -7,6 +7,7 @@ Lazy DOM component primitives built on native DOM APIs (`Element`, `Text`, `Comm
 ```ts
 export type ComponentArgs<T extends Element | Text | Comment | DocumentFragment = Element> = {
 	style?: OptionalStateData<Record<string, OptionalStateData<string>>>
+	ref?: (e: T | undefined) => unknown
 	effect?: (ref: T) => unknown
 	onCreate?: (ref: T) => unknown
 	onRemove?: (ref: T) => unknown
@@ -18,6 +19,7 @@ export type ComponentArgs<T extends Element | Text | Comment | DocumentFragment 
 
 Base configuration accepted by `BrComponent` and its subclasses:
 - `style` — Optional inline CSS property record (applied when the created node is an `Element`). Both the entire record and individual property values may be reactive `State` instances; setting a property or style record to `undefined` removes previously applied properties and unsubscribes stale property states.
+- `ref` — Optional callback ref (`(e: T | undefined) => unknown`), similar to SolidJS `ref`, invoked with the created DOM node after `onCreate` hooks (and before `effect`) in `.element()`, and invoked with `undefined` after cleanup when `.remove()` tears down the node.
 - `effect` — Optional callback run via `State.effect()` when `.element()` creates the node. Automatically tracks any `State` read via `.value`, re-runs with the node reference when tracked states change, and automatically unsubscribes when `.remove()` is called.
 - `onCreate` / `onRemove` — Optional lifecycle callbacks invoked with the node reference when `.element()` instantiates it or `.remove()` tears it down.
 - `events` — Optional DOM event listener map typed from `GlobalEventHandlersEventMap` (for example `click`, `input`, `keydown`). Listeners are attached in `.element()` and detached in `.remove()`.
@@ -46,9 +48,9 @@ document.body.append(box.element())
 ### Methods
 
 - `new BrComponent(element: () => T, args?: ComponentArgs<T>)` — Stores a DOM factory function and optional `ComponentArgs<T>`.
-- `.element(): T` — Creates and caches the DOM node on first call, binds reactive `style` properties, attaches `events` listeners, runs `onCreate` listeners, and starts the auto-tracked `effect`. Subsequent calls return the cached node until `.remove()`.
+- `.element(): T` — Creates and caches the DOM node on first call, binds reactive `style` properties, attaches `events` listeners, runs `onCreate` listeners, invokes `ref` with the node, and starts the auto-tracked `effect`. Subsequent calls return the cached node until `.remove()`.
 - `.nodes(): Node[]` — Returns all DOM nodes owned by the component (defaults to `[this.element()]`; overridden by multi-node components like `BrFragment`).
-- `.remove(): void` — Runs `onRemove` listeners, removes managed inline styles and style subscriptions, detaches the DOM node when supported, clears the cached reference, and runs cleanup callbacks (including stopping `effect` and removing `events` listeners).
+- `.remove(): void` — Runs `onRemove` listeners, removes managed inline styles and style subscriptions, detaches the DOM node when supported, clears the cached reference, runs cleanup callbacks (including stopping `effect` and removing `events` listeners), and invokes `ref(undefined)` if the node had been created.
 - `.onCreate(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked after `.element()` creates the node; returns an unsubscribe callback.
 - `.onRemove(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked when `.remove()` tears down the component; returns an unsubscribe callback.
 
@@ -63,7 +65,7 @@ new BrElement<K extends BrElementTag = keyof HTMLElementTagNameMap>(
 )
 ```
 
-Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrConfig`, `BrButton`, `BrCard`, `BrLink`, `BrLinkButton`, `BrHeading`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--br-config-font-size-xxs)`) is scoped under `.br:config` in `src/components/config/config.scss`.
+Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `ref`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrConfig`, `BrButton`, `BrCard`, `BrLink`, `BrLinkButton`, `BrHeading`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--br-config-font-size-xxs)`) is scoped under `.br:config` in `src/components/config/config.scss`.
 
 ```ts
 import { BrElement } from '../components/element/element'
@@ -103,7 +105,7 @@ Extends `ComponentArgs<BrElementTarget<K>>` with optional reactive fields:
 
 - `BrElement.createId(): string` — Static helper generating unique base-32 element IDs (`ID1`, `ID2`, …, `IDa`, …, `ID10`).
 - `.tag: K` — Tag name passed to `document.createElement` (or resolved from a lazy tag factory).
-- `.element(): BrElementTarget<K>` — Lazily creates and caches the typed DOM element, applying `attributes`, `id`, `className`, `children`, `style`, `events`, `onCreate`, and `effect`.
+- `.element(): BrElementTarget<K>` — Lazily creates and caches the typed DOM element, applying `attributes`, `id`, `className`, `children`, `style`, `events`, `onCreate`, `ref`, and `effect`.
 - `.nodes(): Node[]` — Returns `[this.element()]`, creating the DOM element on first call.
 - `.remove(): void` — Removes child components, detaches the element, and unsubscribes all attribute, class, id, style, event, effect, and child listeners cleanly so `.element()` can reopen later.
 - `protected onChildrenUpdate(): void` — Optional subclass hook invoked after reactive child updates re-render into the element (used by `BrPopover` to reposition when open).

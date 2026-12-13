@@ -21,7 +21,10 @@ export type BrColorPickerOpenOptions = BrPopoverOpenOptions
  * `copyable`, `disabled`, `readOnly`, `onChange`, `viewParts`) and `onClose`.
  */
 export type BrColorPickerOptions = Omit<BrPopoverOptions, 'children'>
-	& Omit<BrColorPickerViewOptions, 'parts' | 'style' | 'className' | 'id' | 'attributes' | 'events' | 'effect' | 'onCreate' | 'onRemove'>
+	& Omit<
+		BrColorPickerViewOptions,
+		'parts' | 'style' | 'className' | 'id' | 'attributes' | 'events' | 'ref' | 'effect' | 'onCreate' | 'onRemove'
+	>
 	& {
 		viewParts?: BrColorPickerViewParts
 		onClose  ?: () => unknown
@@ -57,6 +60,7 @@ function _pickPopoverOptions(options: BrColorPickerOptions): BrPopoverOptions {
 		attributes: options.attributes,
 		style: options.style,
 		events: options.events,
+		ref: options.ref,
 		effect: options.effect,
 		mode: options.mode,
 		open: options.open,

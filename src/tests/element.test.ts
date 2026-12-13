@@ -221,12 +221,14 @@ describe("BrElement", () => {
 		expect(dom.textContent).toBe("Written in onCreate")
 	})
 
-	it("supports ComponentArgs (style, events, effect, onCreate, onRemove) and reopen lifecycle", () => {
+	it("supports ComponentArgs (style, events, ref, effect, onCreate, onRemove) and reopen lifecycle", () => {
 		const accent = new State("blue")
 		const label = new State("Initial")
 		let clicks = 0
 		let creates = 0
 		let removes = 0
+		let currentRef: HTMLButtonElement | undefined
+		let classAtRef = false
 
 		const el = new BrElement("button", {
 			className: "btn",
@@ -239,6 +241,12 @@ describe("BrElement", () => {
 					clicks++
 				},
 			},
+			ref: (node) => {
+				currentRef = node
+				if (node) {
+					classAtRef = node.classList.contains("btn")
+				}
+			},
 			effect: (ref) => {
 				ref.setAttribute("data-label", label.value)
 			},
@@ -250,8 +258,11 @@ describe("BrElement", () => {
 			},
 		}, [label])
 
+		expect(currentRef).toBeUndefined()
 		const dom1 = el.element() as unknown as MockElement
 		expect(creates).toBe(1)
+		expect(currentRef).toBe(dom1 as unknown as HTMLButtonElement)
+		expect(classAtRef).toBe(true)
 		expect(dom1.getAttribute("type")).toBe("button")
 		expect(dom1.getAttribute("data-label")).toBe("Initial")
 		expect(dom1.style.getPropertyValue("color")).toBe("blue")
@@ -268,6 +279,7 @@ describe("BrElement", () => {
 
 		el.remove()
 		expect(removes).toBe(1)
+		expect(currentRef).toBeUndefined()
 		expect(dom1.removed).toBe(true)
 
 		// Reopening creates a fresh DOM element with all bindings and children restored
@@ -275,6 +287,7 @@ describe("BrElement", () => {
 		const dom2 = el.element() as unknown as MockElement
 		expect(dom2).not.toBe(dom1)
 		expect(creates).toBe(2)
+		expect(currentRef).toBe(dom2 as unknown as HTMLButtonElement)
 		expect(dom2.classList.contains("btn")).toBe(true)
 		expect(dom2.getAttribute("type")).toBe("button")
 		expect(dom2.getAttribute("data-label")).toBe("Reopened")
@@ -285,6 +298,7 @@ describe("BrElement", () => {
 		expect(clicks).toBe(2)
 
 		el.remove()
+		expect(currentRef).toBeUndefined()
 	})
 
 	it("propagates scoped defaults through BrElement to static and reactive children", () => {

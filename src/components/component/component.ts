@@ -179,9 +179,10 @@ export function mergeDefaultOptions<T extends Record<string, unknown>>(
 	return merged as T
 }
 
-/** Base configuration options for `BrComponent`, supporting reactive inline styles, auto-tracked effects, lifecycle hooks, and DOM event listeners. */
+/** Base configuration options for `BrComponent`, supporting reactive inline styles, callback refs, auto-tracked effects, lifecycle hooks, and DOM event listeners. */
 export type ComponentArgs<T extends Element | Text | Comment | DocumentFragment = Element> = {
 	style?: StyleOption
+	ref?: (e: T | undefined) => unknown
 	effect?: (ref: T) => unknown
 	onCreate?: (ref: T) => unknown
 	onRemove?: (ref: T) => unknown
@@ -193,8 +194,8 @@ export type ComponentArgs<T extends Element | Text | Comment | DocumentFragment 
 /**
  * Base lazy DOM component wrapper.
  * Manages deferred node instantiation, reactive inline `style` bindings,
- * auto-tracked `effect` callbacks, declarative `events` listener binding/cleanup,
- * and `onCreate`/`onRemove` lifecycle hooks.
+ * callback `ref` assignment/teardown, auto-tracked `effect` callbacks,
+ * declarative `events` listener binding/cleanup, and `onCreate`/`onRemove` lifecycle hooks.
  */
 export class BrComponent<T extends Element | Text | Comment | DocumentFragment = Element> {
 	#element: () => T
@@ -259,7 +260,7 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 
 	/**
 	 * Returns the underlying DOM node, creating it on first call.
-	 * Applies inline `style` bindings, binds `events` listeners, triggers `onCreate` hooks, and starts `effect`.
+	 * Applies inline `style` bindings, binds `events` listeners, triggers `onCreate` hooks, invokes `ref`, and starts `effect`.
 	 */
 	public element(): T {
 		if (this.#ref) {
@@ -314,6 +315,12 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 			}
 		})
 
+		if (this.#args?.ref) {
+			const ref = this.#ref
+			const refCallback = this.#args.ref
+			withDefaultsMap(childDefaults, () => refCallback(ref))
+		}
+
 		if (this.#args?.effect) {
 			const ref = this.#ref
 			const effect = this.#args.effect
@@ -330,8 +337,9 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 		return [this.element()]
 	}
 
-	/** Invokes `onRemove` hooks, clears inline styles and subscriptions (including `effect`), detaches the DOM node, and clears `#ref`. */
+	/** Invokes `onRemove` hooks, clears inline styles and subscriptions (including `effect`), detaches the DOM node, clears `#ref`, and calls `ref(undefined)`. */
 	public remove(): void {
+		const hadRef = this.#ref !== undefined
 		if (this.#ref) {
 			for (const listener of this.#onRemoveListeners) {
 				listener(this.#ref)
@@ -353,5 +361,8 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 		this.#ref = undefined
 		this.#cleanups.forEach(fn => fn())
 		this.#cleanups.length = 0
+		if (hadRef) {
+			this.#args?.ref?.(undefined)
+		}
 	}
 }
