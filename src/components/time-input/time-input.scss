@@ -34,8 +34,6 @@
 		left: 0;
 		pointer-events: none;
 		position: absolute;
-		transition-duration: var(--br-config-duration-transition);
-		transition-property: background-color, height;
 		width: 100%;
 		z-index: 1;
 	}
