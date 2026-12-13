@@ -530,4 +530,100 @@ describe("BrFor", () => {
 
 		list.remove()
 	})
+
+	it("propagates explicit State.notify() to reused object entries without remounting", () => {
+		const users = new State<_User[]>([
+			{ id: 1, name: "Alice" },
+			{ id: 2, name: "Bob" },
+		])
+		let creates = 0
+		let removes = 0
+		const nameEmissions = new Map<number, string[]>()
+		const itemSubCalls = new Map<number, number>()
+		const rowNodes = new Map<number, Node>()
+
+		const list = new BrFor(users, {
+			key: (u) => u.id,
+		}, (user) => {
+			creates++
+			const id = user.value.id
+			const seen: string[] = []
+			nameEmissions.set(id, seen)
+			itemSubCalls.set(id, 0)
+			const stopItem = user.subscribe(() => {
+				itemSubCalls.set(id, (itemSubCalls.get(id) ?? 0) + 1)
+			})
+			const name = State.computed(() => user.value.name)
+			const stopName = name.subscribe(v => seen.push(v), true)
+			const row = el("li", {
+				onRemove: () => {
+					removes++
+					stopItem()
+					stopName()
+				},
+			}, [name])
+			rowNodes.set(id, row.element())
+			return row
+		})
+
+		const hostEl = document.createElement("div")
+		const host = hostEl as unknown as MockElement
+		hostEl.append(list.element())
+		const aliceEl = rowNodes.get(1)
+		const bobEl = rowNodes.get(2)
+		expect(host.textContent).toBe("AliceBob")
+		expect(nameEmissions.get(1)).toEqual(["Alice"])
+		expect(nameEmissions.get(2)).toEqual(["Bob"])
+
+		// In-place property mutation + notify() updates changed row without remounting
+		// and deduplicates unchanged primitive State.computed() outputs
+		users.value[0]!.name = "Alicia"
+		users.notify()
+
+		expect(creates).toBe(2)
+		expect(removes).toBe(0)
+		expect(host.children[1]).toBe(aliceEl)
+		expect(host.children[2]).toBe(bobEl)
+		expect(host.textContent).toBe("AliciaBob")
+		expect(nameEmissions.get(1)).toEqual(["Alice", "Alicia"])
+		expect(nameEmissions.get(2)).toEqual(["Bob"])
+
+		// Non-forced set() with unchanged object references does not spuriously notify items
+		const beforeItemCalls = itemSubCalls.get(2) ?? 0
+		users.set([...users.value, { id: 3, name: "Cara" }])
+		expect(host.textContent).toBe("AliciaBobCara")
+		expect(itemSubCalls.get(2)).toBe(beforeItemCalls)
+
+		list.remove()
+	})
+
+	it("propagates State.notify() into nested BrFor lists on in-place array mutation", () => {
+		const groups = new State([
+			{ id: "g1", tags: ["a", "b"] },
+			{ id: "g2", tags: ["c"] },
+		])
+		let outerCreates = 0
+
+		const list = new BrFor(groups, {
+			key: (g) => g.id,
+		}, (group) => {
+			outerCreates++
+			return el("div", {}, [
+				new BrFor(State.computed(() => group.value.tags), {}, (tag) => tag),
+			])
+		})
+
+		const hostEl = document.createElement("div")
+		const host = hostEl as unknown as MockElement
+		hostEl.append(list.element())
+		expect(host.textContent).toBe("abc")
+
+		groups.value[0]!.tags.push("z")
+		groups.notify()
+
+		expect(outerCreates).toBe(2)
+		expect(host.textContent).toBe("abzc")
+
+		list.remove()
+	})
 })

@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrFragmentOptions } from "../fragment/fragment.ts"
 import type { ComponentChild, ComponentChildren, SlotGroup } from "../_utils.ts"
-import { State } from "../../utils/state.ts"
+import { isForcedNotify, State } from "../../utils/state.ts"
 import { BrComponent, currentDefaultsMap, withDefaultsMap } from "../component/component.ts"
 import {
 	clearRange,
@@ -199,6 +199,7 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 			return
 		}
 
+		const forced = isForcedNotify()
 		const list = rawList ?? []
 		if (list.length === 0) {
 			const oldEntries = this.#entries
@@ -290,7 +291,14 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 		if (updates.length > 0) {
 			State.batch(() => {
 				for (const update of updates) {
-					update.entry.item.set(update.item)
+					if (forced && typeof update.item === 'object' && update.item !== null) {
+						update.entry.item.set(update.item, false)
+						update.entry.item.notify()
+					}
+					else {
+						update.entry.item.set(update.item)
+					}
+
 					update.entry.index.set(update.index)
 				}
 			})

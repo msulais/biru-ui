@@ -382,6 +382,44 @@ const defs = new BrFor(entries, {
 	- `fallback?: BrForFallback` — Static child list or factory mounted when `each` is empty or `undefined`.
 	- `label?: string` — Optional marker text for the start/end `Comment` nodes (defaults to `'br:for'`).
 
+### Keying & Reconciliation
+
+`BrFor` matches entries by key using a `Map` (`SameValueZero` equality; duplicate keys reuse in FIFO order). `key` controls whether an existing row is **reused** or **remounted**:
+
+- **Key matches** — Keeps the existing DOM/component subtree (does **not** re-run `render()`), moves nodes if reordered, and runs `item.set(nextItem)` and `index.set(nextIndex)` inside `State.batch()`. Unchanged items/indices skip notifications via `Object.is`.
+- **Key does not match** — Unmounts the old entry and calls `render()` to mount a new subtree.
+
+| Mode | Lookup Key | Recommended For |
+| :--- | :--- | :--- |
+| **Omitted (`{}`)** | `item` itself (value for primitives, reference for objects) | Static lists or simple primitive lists (`string[]`, `number[]`). Immutable object updates will remount rows because the object reference changes. |
+| **Stable ID (`key: (u) => u.id`)** | Returned ID | **Default for object lists.** Preserves DOM nodes, focus, transitions, and local component state across immutable updates and reorders. |
+| **Index (`key: (_, i) => i`)** | Array index | Editable primitive lists (e.g. inputs bound to `string[]`) so editing a value updates `item` in place without unmounting/blurring the input. Avoid for reordered stateful rows. |
+
+#### Updating Object Properties on Reused Rows
+
+When a row is reused via a matching `key`, `render()` is **not** called again. For property changes (e.g. updating `user.name` on `{ id, name }`) to reflect in the DOM, **read fields reactively** inside `render` (e.g. `State.computed(() => user.value.name)`) rather than statically (`user.value.name`), and trigger updates in either of two ways:
+
+1. **In-place mutation + `users.notify()`** — Consistent with `State.notify()` propagation in `docs/state.md`, an explicit `.notify()` on the list propagates to reused object/array `item` states so `State.computed(() => user.value.name)` updates in place while unchanged primitive outputs deduplicate via `Object.is` without touching the DOM.
+2. **Immutable replacement + `users.set(...)`** — Replacing only the changed object (`{ ...u, name: 'Alicia' }`) notifies only that row's `item` state without re-evaluating `State.computed` on unchanged rows.
+
+```ts
+const users = new State([{ id: 1, name: 'Alice' }])
+
+new BrFor(users, { key: (u) => u.id }, (user) => (
+	new BrElement('li', {}, [
+		// Updates in place when name changes
+		State.computed(() => user.value.name),
+	])
+))
+
+// Option 1: In-place mutation + notify() (reuses <li>, updates only changed text)
+users.value[0].name = 'Alicia'
+users.notify()
+
+// Option 2: Immutable replacement + set() (only notifies row id=1)
+users.set(users.value.map(u => u.id === 1 ? { ...u, name: 'Alicia' } : u))
+```
+
 ## `BrIcon` (`src/components/icon/icon.ts`)
 
 ```ts

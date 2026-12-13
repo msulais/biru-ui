@@ -3,6 +3,14 @@ const _trackingStack: (Set<State<any>> | undefined)[] = []
 let _batchDepth = 0
 let _forcedNotify = false
 
+/**
+ * Returns whether the current subscriber execution was triggered by an explicit
+ * `State.notify()` call rather than a value-changing `State.set()`.
+ */
+export function isForcedNotify(): boolean {
+	return _forcedNotify
+}
+
 /** Static value or reactive `State` wrapping `T`. */
 export type StateData<T> = T | State<T>
 
