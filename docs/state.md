@@ -103,3 +103,18 @@ Creates a lazily activated derived `State<T>`. It stays unsubscribed from upstre
 ```ts
 const doubled = State.computed(() => count.value * 2)
 ```
+
+### Passing `State` Directly as Component Children
+
+Plain `State` instances holding a `string`, `number`, or `BrComponent` can be placed directly inside any component's `children` array without wrapping them in `State.computed()`. Reactive `string` and `number` states update their DOM `Text` node in place and unsubscribe automatically when the component is removed:
+
+```ts
+const counter = new State(0)
+const btn = new BrButton({
+	events: {
+		click: () => counter.set(v => v + 1),
+	},
+}, ['Count: ', counter])
+```
+
+Use `State.computed()` only when you need to derive or transform one or more states into a new value.

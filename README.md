@@ -40,7 +40,6 @@ import { BrButton, BrConfig, State } from '@biru/biru-ui'
 function main(): void {
     const root = document.querySelector('#app') ?? document.body
     const count = new State(0)
-    const label = State.computed(() => `Count: ${count.value}`)
 
     const app = new BrConfig({
         theme: BrConfig.Theme.System,
@@ -57,7 +56,7 @@ function main(): void {
                     count.set(v => v + 1)
                 },
             },
-        }, [label]),
+        }, ['Count: ', count]),
     ])
 
     root.append(app.element())
@@ -65,6 +64,8 @@ function main(): void {
 
 main()
 ```
+
+> **Tip:** Plain `State` values (`string`, `number`, or `BrComponent`) can be passed directly inside a component's `children` array (like `['Count: ', count]`) without `State.computed()`—reactive text and number states update their DOM `Text` node in place.
 
 ## Core Concepts
 
