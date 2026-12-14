@@ -13,8 +13,11 @@ import {
 } from "../_utils.ts"
 import './popover.css.ts'
 
-type _Mode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
-type _Role = (typeof BrPopover.Role)[keyof typeof BrPopover.Role] | (string & {})
+/** Native Popover API mode from `BrPopover.Mode`. */
+export type BrPopoverMode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
+
+/** WAI-ARIA role value from `BrPopover.Role` or a custom role string. */
+export type BrPopoverRole = (typeof BrPopover.Role)[keyof typeof BrPopover.Role] | (string & {})
 
 type _Rect = {
 	left  : number
@@ -78,9 +81,9 @@ export type BrPopoverOpenOptions = BrPopoverShowOptions & {
  * `mode`, reactive `open` state, child content, placement options, and ARIA attributes.
  */
 export type BrPopoverOptions = BrElementOptions<'div'> & {
-	mode           ?: OptionalStateData<_Mode>
+	mode           ?: OptionalStateData<BrPopoverMode>
 	open           ?: OptionalStateData<boolean>
-	role           ?: OptionalStateData<_Role>
+	role           ?: OptionalStateData<BrPopoverRole>
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>

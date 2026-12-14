@@ -16,7 +16,8 @@ import {
 } from "../_utils.ts"
 import './drawer.css.ts'
 
-type _Role = (typeof BrDrawer.Role)[keyof typeof BrDrawer.Role]
+/** WAI-ARIA role value accepted by `BrDrawerOptions.role`. */
+export type BrDrawerRole = (typeof BrDrawer.Role)[keyof typeof BrDrawer.Role]
 
 /** Edge from which `BrDrawer` slides into the viewport. */
 export type BrDrawerSide = (typeof BrDrawer.Side)[keyof typeof BrDrawer.Side]
@@ -42,7 +43,7 @@ export type BrDrawerOptions = BrElementOptions<'dialog'> & {
 	side           ?: OptionalStateData<BrDrawerSide>
 	open           ?: OptionalStateData<boolean>
 	dismissible    ?: OptionalStateData<boolean>
-	role           ?: OptionalStateData<_Role>
+	role           ?: OptionalStateData<BrDrawerRole>
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>

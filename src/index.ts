@@ -257,6 +257,7 @@ export type {
 export { BrHeading } from './components/heading/heading.ts'
 export type {
 	BrHeadingDefaultOptions,
+	BrHeadingLevel,
 	BrHeadingOptions,
 	BrHeadingTag,
 } from './components/heading/heading.ts'
@@ -266,15 +267,28 @@ export type { BrIconDefaultOptions, BrIconOptions } from './components/icon/icon
 
 // Actions
 export { BrButton } from './components/button/button.ts'
-export type { BrButtonDefaultOptions, BrButtonOptions } from './components/button/button.ts'
+export type {
+	BrButtonDefaultOptions,
+	BrButtonOptions,
+	BrButtonSize,
+	BrButtonType,
+	BrButtonVariant,
+} from './components/button/button.ts'
 
 export { BrLink } from './components/link/link.ts'
-export type { BrLinkDefaultOptions, BrLinkOptions } from './components/link/link.ts'
+export type {
+	BrLinkDefaultOptions,
+	BrLinkOptions,
+	BrLinkTarget,
+} from './components/link/link.ts'
 
 export { BrLinkButton } from './components/link-button/link-button.ts'
 export type {
 	BrLinkButtonDefaultOptions,
 	BrLinkButtonOptions,
+	BrLinkButtonSize,
+	BrLinkButtonTarget,
+	BrLinkButtonVariant,
 } from './components/link-button/link-button.ts'
 
 export { BrToggleButton } from './components/toggle-button/toggle-button.ts'
@@ -507,10 +521,12 @@ export { BrPopover } from './components/popover/popover.ts'
 export type {
 	BrPopoverAnchor,
 	BrPopoverDefaultOptions,
+	BrPopoverMode,
 	BrPopoverOpenOptions,
 	BrPopoverOptions,
 	BrPopoverPoint,
 	BrPopoverPosition,
+	BrPopoverRole,
 	BrPopoverShowOptions,
 	BrPopoverToggleOptions,
 } from './components/popover/popover.ts'
@@ -566,6 +582,7 @@ export type {
 	BrDialogOpenOptions,
 	BrDialogOptions,
 	BrDialogParts,
+	BrDialogRole,
 } from './components/dialog/dialog.ts'
 
 export { BrDrawer } from './components/drawer/drawer.ts'
@@ -574,6 +591,7 @@ export type {
 	BrDrawerOpenOptions,
 	BrDrawerOptions,
 	BrDrawerParts,
+	BrDrawerRole,
 	BrDrawerSide,
 } from './components/drawer/drawer.ts'
 

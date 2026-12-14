@@ -5,6 +5,7 @@ import type { BrElementOptions } from "../element/element.ts"
 import type { BrFragmentOptions } from "../fragment/fragment.ts"
 import type {
 	BrPopoverAnchor,
+	BrPopoverMode,
 	BrPopoverOpenOptions,
 	BrPopoverPoint,
 	BrPopoverPosition,
@@ -100,8 +101,6 @@ export type BrTooltipDefaultOptions = Pick<
 	| 'ariaMode'
 	| 'container'
 >
-
-type _PopoverMode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
 
 type _TriggerHandlers = {
 	onPointerEnter: (ev: PointerEvent, el: Element) => void
@@ -851,7 +850,7 @@ export class BrTooltip extends BrFragment {
 	#triggerHandlers  : _TriggerHandlers
 	#subscribers      : (() => void)[] = []
 	#popover         ?: BrPopover
-	#popoverMode     ?: State<_PopoverMode>
+	#popoverMode     ?: State<BrPopoverMode>
 	#popoverRef      ?: HTMLDivElement
 	#tooltipId        : string
 	#isOpen           = false
@@ -1391,7 +1390,7 @@ export class BrTooltip extends BrFragment {
 		const userEvents = partTooltip?.events
 		let cleanupToggle: (() => void) | undefined
 
-		const popoverMode = new State<_PopoverMode>(this.#resolvePopoverMode())
+		const popoverMode = new State<BrPopoverMode>(this.#resolvePopoverMode())
 		this.#popoverMode = popoverMode
 
 		const popover = withoutDefaults(() => new BrPopover({
@@ -1679,7 +1678,7 @@ export class BrTooltip extends BrFragment {
 		return Math.max(DEFAULT_TOUCH_OPEN_DELAY_MS, this.#readOpenDelay())
 	}
 
-	#resolvePopoverMode(): _PopoverMode {
+	#resolvePopoverMode(): BrPopoverMode {
 		// Use manual mode on touch so browser pointerup light-dismiss does not close on release
 		return !this.#openedByTouch && _supportsPopoverHint()
 			? BrPopover.Mode.Hint

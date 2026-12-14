@@ -6,7 +6,8 @@ import { BrElement } from "../element/element.ts"
 import './heading.css.ts'
 import type { OptionalComponentChildren } from "../_utils.ts"
 
-type _Level = (typeof BrHeading.Level)[keyof typeof BrHeading.Level]
+/** Numeric heading level (`1`–`6`) from `BrHeading.Level`. */
+export type BrHeadingLevel = (typeof BrHeading.Level)[keyof typeof BrHeading.Level]
 
 /** Semantic heading element tag (`h1` through `h6`). */
 export type BrHeadingTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
@@ -16,7 +17,7 @@ export type BrHeadingTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
  * alongside `BrElementOptions`.
  */
 export type BrHeadingOptions = BrElementOptions<BrHeadingTag> & {
-	level?: _Level
+	level?: BrHeadingLevel
 }
 
 /** Scoped default options inherited by descendant `BrHeading` instances via `BrHeading.Default`. */

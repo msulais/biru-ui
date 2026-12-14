@@ -1,12 +1,24 @@
 import { describe, expect, it } from "vitest"
 import type {
 	AccentPalette,
+	BrButtonSize,
+	BrButtonType,
+	BrButtonVariant,
 	BrConfigAnimation,
 	BrConfigColor,
 	BrConfigDefaultOptions,
 	BrConfigDensity,
 	BrConfigOptions,
 	BrConfigTheme,
+	BrDialogRole,
+	BrDrawerRole,
+	BrHeadingLevel,
+	BrLinkButtonSize,
+	BrLinkButtonTarget,
+	BrLinkButtonVariant,
+	BrLinkTarget,
+	BrPopoverMode,
+	BrPopoverRole,
 	BrTabsActivation,
 	BrTabsOrientation,
 	BrTabsSize,
@@ -212,6 +224,18 @@ describe("src/index barrel entrypoint", () => {
 			expect(Component).toBeTypeOf("function")
 		}
 
+		const btnVariant: BrButtonVariant = BrButton.Variant.Filled
+		const btnSize: BrButtonSize = BrButton.Size.Medium
+		const btnType: BrButtonType = BrButton.Type.Submit
+		const dialogRole: BrDialogRole = BrDialog.Role.AlertDialog
+		const drawerRole: BrDrawerRole = BrDrawer.Role.Dialog
+		const headingLevel: BrHeadingLevel = BrHeading.Level.H2
+		const linkTarget: BrLinkTarget = BrLink.Target.Blank
+		const linkBtnVariant: BrLinkButtonVariant = BrLinkButton.Variant.Outlined
+		const linkBtnSize: BrLinkButtonSize = BrLinkButton.Size.Small
+		const linkBtnTarget: BrLinkButtonTarget = BrLinkButton.Target.Self
+		const popoverMode: BrPopoverMode = BrPopover.Mode.Auto
+		const popoverRole: BrPopoverRole = BrPopover.Role.Menu
 		const fmt: ColorFormatType = ColorFormat.Hex
 		const cfgTheme: BrConfigTheme = BrConfig.Theme.Dark
 		const cfgAnim: BrConfigAnimation = BrConfig.Animation.Off
@@ -234,6 +258,18 @@ describe("src/index barrel entrypoint", () => {
 		const loc: RouterLocation = history.read()
 		const guard: NavigationGuard = () => true
 
+		expect(btnVariant).toBe("filled")
+		expect(btnSize).toBe("medium")
+		expect(btnType).toBe("submit")
+		expect(dialogRole).toBe("alertdialog")
+		expect(drawerRole).toBe("dialog")
+		expect(headingLevel).toBe(2)
+		expect(linkTarget).toBe("_blank")
+		expect(linkBtnVariant).toBe("outlined")
+		expect(linkBtnSize).toBe("small")
+		expect(linkBtnTarget).toBe("_self")
+		expect(popoverMode).toBe("auto")
+		expect(popoverRole).toBe("menu")
 		expect(fmt).toBe("hex")
 		expect(cfgTheme).toBe("dark")
 		expect(cfgAnim).toBe("off")

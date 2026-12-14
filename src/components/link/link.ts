@@ -9,7 +9,8 @@ import { BrElement } from "../element/element.ts"
 import './link.css.ts'
 import type { OptionalComponentChildren } from "../_utils.ts"
 
-type _Target = (typeof BrLink.Target)[keyof typeof BrLink.Target] | (string & {})
+/** HTML anchor `target` value from `BrLink.Target` or a custom browsing context name. */
+export type BrLinkTarget = (typeof BrLink.Target)[keyof typeof BrLink.Target] | (string & {})
 
 /**
  * Configuration options for `BrLink`, supporting reactive `href`,
@@ -18,7 +19,7 @@ type _Target = (typeof BrLink.Target)[keyof typeof BrLink.Target] | (string & {}
  */
 export type BrLinkOptions = BrElementOptions<'a'> & RouterLinkOptions & {
 	href    ?: OptionalStateData<string>
-	target  ?: OptionalStateData<_Target>
+	target  ?: OptionalStateData<BrLinkTarget>
 	rel     ?: OptionalStateData<string>
 	download?: OptionalStateData<boolean | string>
 }

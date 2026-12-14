@@ -1,6 +1,7 @@
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { RouterLinkBinding } from "../../router/link.ts"
-import type { BrLinkOptions } from "../link/link.ts"
+import type { BrButtonSize, BrButtonVariant } from "../button/button.ts"
+import type { BrLinkOptions, BrLinkTarget } from "../link/link.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import { State } from "../../utils/state.ts"
 import { bindRouterLink } from "../../router/link.ts"
@@ -9,16 +10,22 @@ import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
 
-type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
-type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
+/** Visual style variant token accepted by `BrLinkButton` (`BrButton.Variant`). */
+export type BrLinkButtonVariant = BrButtonVariant
+
+/** Size preset token accepted by `BrLinkButton` (`BrButton.Size`). */
+export type BrLinkButtonSize = BrButtonSize
+
+/** HTML anchor `target` value accepted by `BrLinkButton` (`BrLinkButton.Target`). */
+export type BrLinkButtonTarget = BrLinkTarget
 
 /**
  * Configuration options for `BrLinkButton`, combining `BrLinkOptions` with
  * reactive `variant`, `size`, and `disabled` options.
  */
 export type BrLinkButtonOptions = BrLinkOptions & {
-	size    ?: OptionalStateData<_Size>
-	variant ?: OptionalStateData<_Variant[]>
+	size    ?: OptionalStateData<BrLinkButtonSize>
+	variant ?: OptionalStateData<BrLinkButtonVariant[]>
 	disabled?: OptionalStateData<boolean>
 }
 

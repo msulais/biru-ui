@@ -7,18 +7,23 @@ import { BrElement } from "../element/element.ts"
 import './button.css.ts'
 import type { OptionalComponentChildren } from "../_utils.ts"
 
-type _Variant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
-type _Size = (typeof BrButton.Size)[keyof typeof BrButton.Size]
-type _Type = (typeof BrButton.Type)[keyof typeof BrButton.Type]
+/** Visual style variant token from `BrButton.Variant`. */
+export type BrButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
+
+/** Size preset token from `BrButton.Size`. */
+export type BrButtonSize = (typeof BrButton.Size)[keyof typeof BrButton.Size]
+
+/** Native `<button>` type value from `BrButton.Type`. */
+export type BrButtonType = (typeof BrButton.Type)[keyof typeof BrButton.Type]
 
 /**
  * Configuration options for `BrButton`, supporting reactive `variant`,
  * `size`, `type`, and `disabled` options alongside `BrElementOptions`.
  */
 export type BrButtonOptions = BrElementOptions<'button'> & {
-	size    ?: OptionalStateData<_Size>
-	variant ?: OptionalStateData<_Variant[]>
-	type    ?: OptionalStateData<_Type>
+	size    ?: OptionalStateData<BrButtonSize>
+	variant ?: OptionalStateData<BrButtonVariant[]>
+	type    ?: OptionalStateData<BrButtonType>
 	disabled?: OptionalStateData<boolean>
 }
 

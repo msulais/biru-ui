@@ -16,7 +16,8 @@ import {
 } from "../_utils.ts"
 import './dialog.css.ts'
 
-type _Role = (typeof BrDialog.Role)[keyof typeof BrDialog.Role]
+/** WAI-ARIA role value accepted by `BrDialogOptions.role`. */
+export type BrDialogRole = (typeof BrDialog.Role)[keyof typeof BrDialog.Role]
 
 /** Internal section element options accepted by `BrDialogOptions.parts`. */
 export type BrDialogParts = {
@@ -38,7 +39,7 @@ export type BrDialogOpenOptions = {
 export type BrDialogOptions = BrElementOptions<'dialog'> & {
 	open           ?: OptionalStateData<boolean>
 	dismissible    ?: OptionalStateData<boolean>
-	role           ?: OptionalStateData<_Role>
+	role           ?: OptionalStateData<BrDialogRole>
 	ariaLabel      ?: OptionalStateData<string>
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
