@@ -226,7 +226,7 @@ export const defaultPage: DemoPage = {
 			description: 'Reads the currently active merged defaults record for the scope during mounting.',
 		},
 	],
-	related: ['component', 'fragment', 'button', 'input'],
+	related: ['context', 'component', 'fragment', 'button', 'input'],
 	render: () => {
 		const scopeSize = new State<_Size>(BrButton.Size.Small)
 		const tonal = new State(true)

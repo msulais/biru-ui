@@ -291,6 +291,52 @@ const toolbar = new BrButton.Default({
 - **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrToggleButton.Default`, `BrLink.Default`, `BrCard.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrColorPickerView.Default`, `BrColorPicker.Default`, `BrDatePickerView.Default`, `BrDatePicker.Default`, `BrDateInput.Default`, `BrTimePicker.Default`, `BrTimeInput.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrSnackBar.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, `BrImage.Default`, and `BrVideo.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
+## Context Provider — `BrContext` & `createContext` (`src/components/context/context.ts`)
+
+```ts
+const UserContext = createContext<State<string>>(new State('guest'), 'user')
+
+new UserContext.Provider(
+	value: T,
+	options?: BrContextProviderOptions,
+	children?: BrContextChildren
+)
+
+new UserContext.Consumer(
+	options: BrContextConsumerOptions,
+	render: (value: T) => OptionalComponentChildren
+)
+```
+
+Extends `BrFragment` to propagate any typed value (primitives, objects, services, or `State` signals) down a static, reactive, or lazily-created component subtree between comment boundary markers (`<!-- br:context -->` / `<!-- /br:context -->`) without introducing a wrapper DOM element.
+
+```ts
+import { BrElement, createContext, State } from 'biru-ui'
+
+const ThemeContext = createContext<State<'light' | 'dark'>>(new State('light'), 'theme')
+const theme = new State<'light' | 'dark'>('dark')
+
+const app = new ThemeContext.Provider(theme, {}, [
+	new ThemeContext.Consumer({}, (activeTheme) => [
+		new BrElement('p', {}, [State.computed(() => `Theme: ${activeTheme.value}`)]),
+	]),
+	new BrElement('div', {
+		effect: (el) => {
+			el.dataset.theme = ThemeContext.current().value
+		},
+	}),
+])
+```
+
+### API & Behavior
+
+- **`createContext<T>(defaultValue?, label?)`**: Returns a `BrContextScope<T>` containing `{ key, defaultValue, Provider, Consumer, current, has, with }`.
+- **`Provider`**: Accepts `value`, optional `BrFragmentOptions`, and `children` (either `OptionalComponentChildren` or a lazy `() => OptionalComponentChildren` factory evaluated while the provider's context is active). Nested providers shadow outer providers, and explicit `undefined` / falsy values override `defaultValue`.
+- **`Consumer`**: Lazily invokes `render(value)` during mount with the nearest provided value (or `defaultValue`) and supports returning static or reactive `State<ComponentChildren>` lists.
+- **`.current()` / `.has()`**: Read the nearest active context value (or `defaultValue`) and check whether a `Provider` (or `.with()`) is active during `onCreate`, `ref`, `effect`, `Consumer`, lazy `Provider` factories, `BrIf`, `BrFor`, or `BrView` render callbacks.
+- **`.with(value, fn)`**: Imperatively runs `fn()` with `value` active on the context stack and restores the previous context even if `fn` throws.
+- **Ambient preservation**: Context keys are automatically registered via `preserveDefaultKey()`, so they survive `withoutDefaults()` boundaries inside composite widgets.
+
 ## `BrIf<T>` (`src/components/if/if.ts`)
 
 ```ts

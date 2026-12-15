@@ -18,5 +18,6 @@
 ## Testing & Documentation
 
 - Test and document every change (via markdown docs or code comments).
+- Always update the demo (`src/demo/`) whenever a new component is added or an existing component changes. The demo must stay up to date.
 - Skip self-explanatory comments. Comment only exported symbols, public methods, or non-obvious internal logic.
 - Keep `AGENTS.md` explanations simple and concise — avoid unnecessary words.

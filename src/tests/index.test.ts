@@ -52,6 +52,7 @@ import {
 	BrComboBoxItem,
 	BrComponent,
 	BrConfig,
+	BrContext,
 	BrDateInput,
 	BrDatePicker,
 	BrDatePickerView,
@@ -116,6 +117,7 @@ import {
 	colorContrastRatio,
 	colorLuminance,
 	compareDate,
+	createContext,
 	createDate,
 	createDefaultScope,
 	createMediaQuery,
@@ -162,6 +164,8 @@ describe("src/index barrel entrypoint", () => {
 		expect(BrElement).toBeTypeOf("function")
 		expect(BrDefault).toBeTypeOf("function")
 		expect(createDefaultScope).toBeTypeOf("function")
+		expect(BrContext).toBeTypeOf("function")
+		expect(createContext).toBeTypeOf("function")
 		expect(BrFragment).toBeTypeOf("function")
 		expect(BrIf).toBeTypeOf("function")
 		expect(BrFor).toBeTypeOf("function")

@@ -19,6 +19,7 @@ export {
 	currentDefaultsMap,
 	mergeDefaultOptions,
 	mergeStyleOptions,
+	preserveDefaultKey,
 	setComponentDefaultsTransformer,
 	withDefaultsMap,
 	withoutDefaults,
@@ -52,6 +53,17 @@ export type {
 	BrDefaultProviderOptions,
 	BrDefaultScope,
 } from './components/default/default.ts'
+
+export { BrContext, createContext } from './components/context/context.ts'
+export type {
+	BrContextChildren,
+	BrContextConsumer,
+	BrContextConsumerOptions,
+	BrContextConsumerRender,
+	BrContextProvider,
+	BrContextProviderOptions,
+	BrContextScope,
+} from './components/context/context.ts'
 
 export { BrConfig } from './components/config/config.ts'
 export type {

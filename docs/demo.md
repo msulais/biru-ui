@@ -14,7 +14,11 @@ The Biru UI interactive documentation site mounted by `src/main.ts` covers setup
 - **`src/demo/demo.scss`** — Responsive two- and three-column grid layout (`flex` column below `48rem`, `16rem` + `1fr` at `>= 48rem`, sticky `13rem` TOC rail at `>= 74rem`), attribute selectors (`[data-demo]`, `[aria-current="page"]`, `[aria-current="location"]`, `[aria-pressed="true"]`), API cards, callouts, `<kbd>` chips, token swatch/shadow/motion grids, and formatted code blocks.
 - **`src/demo/helpers.ts`** — `el()` wrapper delegating to `BrElement` (with `attrs` alias for `attributes`), `slugify()`, `kbd()`, `codeTag()`, `codeBlock()`, `exampleSection()`, `controlField()`, `playground()`, `sectionBlock()`, `optionsSection()`, `calloutBox()`, `apiSummaryCard()`, `guideSection()`, `methodsSection()`, `constantsSection()`, `accessibilitySection()`, and `relatedSection()`.
 - **`src/demo/types.ts`** — `DemoCategory`, `DemoOptionDoc`, `DemoOptionGroup`, `DemoExampleDoc`, `DemoApiSummary`, `DemoCallout`, `DemoGuideSection`, `DemoMethodDoc`, `DemoConstantGroup`, `DemoKeyboardDoc`, `DemoAccessibilityDoc`, `DemoTocEntry`, and `DemoPage`.
-- **`src/demo/pages/*.ts`** — 28 modular documentation pages across 8 categories (`Overview`, `Foundations`, `Typography`, `Actions`, `Form Controls`, `Overlays`, `Control Flow`, and `Routing`), covering `Overview`, `Getting Started`, `Reactivity` (`State`), `Component Base` (`BrComponent`), `Element` (`BrElement`), `Scoped Defaults` (`BrDefault`), `Theming & Tokens`, and all UI, control-flow, and routing primitives, aggregated in `src/demo/pages/index.ts`.
+- **`src/demo/pages/*.ts`** — Modular documentation pages across 11 categories (`Overview`, `Foundations`, `Layout`, `Typography`, `Actions`, `Form Controls`, `Overlays`, `Feedback`, `Media`, `Control Flow`, and `Routing`), covering `Overview`, `Getting Started`, `Reactivity` (`State`), `Component Base` (`BrComponent`), `Element` (`BrElement`), `Scoped Defaults` (`BrDefault`), `Context Provider` (`BrContext`), `Config` (`BrConfig`), `Theming & Tokens`, and all UI, control-flow, and routing primitives, aggregated in `src/demo/pages/index.ts`.
+
+## Keeping the Demo Up to Date
+
+Always update `src/demo/` whenever a new component is added or an existing component's API, behavior, or styling changes so the interactive documentation stays in sync with the library.
 
 ## Adding a New Documentation Page
 
