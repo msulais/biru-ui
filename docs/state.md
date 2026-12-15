@@ -59,7 +59,7 @@ user.notify()
 
 ### Subscribing
 
-- `.subscribe(fn: (value: T) => unknown, immediate = false): () => void` — Registers a listener and returns an unsubscribe function. Passing `immediate = true` invokes `fn` right away with the current value. For a `State.computed()` state, the first subscriber activates its upstream effect.
+- `.subscribe(fn: (value: T) => unknown, immediate = false): () => void` — Registers a listener and returns an unsubscribe function. Passing `immediate = true` invokes `fn` right away with the current value. For a `State.computed()` state, the first subscriber activates its upstream effect. When called inside an active `State.scope()` or `State.effect()`, automatically unsubscribes when that owner disposes.
 - `.unsubscribe(fn: (value: T) => unknown): void` — Removes a listener. For a `State.computed()` state, removing the last subscriber stops its upstream effect so it sleeps until subscribed to again.
 
 ```ts
@@ -84,9 +84,30 @@ State.batch(() => {
 })
 ```
 
+### `State.scope(callback)` & `State.onCleanup(fn)`
+
+Creates an ownership scope (similar to SolidJS `createRoot` / `onCleanup`) that collects every `State.effect()`, `state.subscribe()`, nested `State.scope()`, and `State.onCleanup()` registered synchronously inside `callback`, and returns `{ result, dispose }`. Calling `dispose()` tears down all registered cleanups in reverse (LIFO) order.
+
+```ts
+const { dispose } = State.scope(() => {
+	State.effect(() => {
+		console.log(`Count is ${count.value}`)
+	})
+
+	const timer = setInterval(() => count.set(v => v + 1), 1000)
+	State.onCleanup(() => clearInterval(timer))
+})
+
+// Stops the effect and clears the interval in one call
+dispose()
+```
+
+- Function children (`() => ComponentChild`), `BrIf` branch/fallback factories, `BrFor` row/fallback renderers, and `BrContext` `Consumer` / lazy `Provider` callbacks automatically run inside a `State.scope()` that disposes when they unmount.
+- Inside `State.effect()`, each run also has an inner owner scope so `State.onCleanup(fn)` runs before the next re-run and when the effect stops.
+
 ### `State.effect(callback)`
 
-Runs `callback` immediately and re-runs it whenever any `State` read via `.value` changes. Re-tracks dependencies on each run, unsubscribes stale dependencies no longer read on the latest pass, and returns a stop function.
+Runs `callback` immediately and re-runs it whenever any `State` read via `.value` changes. Re-tracks dependencies on each run, unsubscribes stale dependencies no longer read on the latest pass, disposes per-run `State.onCleanup()` callbacks before re-running or stopping, auto-registers with any enclosing `State.scope()`, and returns a stop function.
 
 ```ts
 const stop = State.effect(() => {
@@ -104,9 +125,9 @@ Creates a lazily activated derived `State<T>`. It stays unsubscribed from upstre
 const doubled = State.computed(() => count.value * 2)
 ```
 
-### Passing `State` Directly as Component Children
+### Passing `State`, `null`/`undefined`, and Function Factories as Component Children
 
-Plain `State` instances holding a `string`, `number`, or `BrComponent` can be placed directly inside any component's `children` array without wrapping them in `State.computed()`. Reactive `string` and `number` states update their DOM `Text` node in place and unsubscribe automatically when the component is removed:
+Plain `State` instances holding a `string`, `number`, `BrComponent`, `null`, `undefined`, or `() => ComponentChild` factory can be placed directly inside any component's `children` array without wrapping them in `State.computed()`. Reactive `string` and `number` states update their DOM `Text` node in place and unsubscribe automatically when the component is removed:
 
 ```ts
 const counter = new State(0)

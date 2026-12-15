@@ -162,7 +162,7 @@ export function manageSlot(
 	}
 
 	function applyRaw(raw: unknown): void {
-		if (raw === undefined) {
+		if (raw === undefined || raw === null) {
 			clearSlot()
 		}
 		else if (Array.isArray(raw)) {

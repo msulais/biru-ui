@@ -5,7 +5,7 @@
 
 // Reactivity & utilities
 export { State } from './utils/state.ts'
-export type { OptionalStateData, StateData } from './utils/state.ts'
+export type { OptionalStateData, StateData, StateScope } from './utils/state.ts'
 export { injectStyle } from './utils/styles.ts'
 export type { InjectStyleOptions, StyleLayer } from './utils/styles.ts'
 export { isValidEnumValue } from './utils/enums.ts'
@@ -128,6 +128,7 @@ export {
 } from './components/_utils.ts'
 export type {
 	ComponentChild,
+	ComponentChildFactory,
 	ComponentChildren,
 	ComponentChildValue,
 	ComponentTextChild,

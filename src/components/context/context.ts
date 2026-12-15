@@ -87,6 +87,7 @@ export class BrContext<T = unknown> extends BrFragment {
 	#childFactory?: () => OptionalComponentChildren
 	#factoryChildren?: State<readonly ComponentChild[] | undefined>
 	#factorySubscriber?: () => void
+	#factoryDispose?: () => void
 	#mounted = false
 
 	/** Creates a context provider for `key` with `value`, optional `options`, and `children`. */
@@ -140,6 +141,8 @@ export class BrContext<T = unknown> extends BrFragment {
 		this.#mounted = false
 		this.#factorySubscriber?.()
 		this.#factorySubscriber = undefined
+		this.#factoryDispose?.()
+		this.#factoryDispose = undefined
 		this.#factoryChildren?.set(undefined, false)
 		super.remove()
 	}
@@ -151,8 +154,14 @@ export class BrContext<T = unknown> extends BrFragment {
 
 		this.#mounted = true
 		const captured = this.#activeMap ?? currentDefaultsMap()
-		const produced = withDefaultsMap(captured, () => this.#childFactory!())
+		const scope = State.scope(() =>
+			withDefaultsMap(captured, () => this.#childFactory!())
+		)
+		this.#factoryDispose = scope.dispose
+		const produced = scope.result
 		if (!this.#mounted) {
+			this.#factoryDispose?.()
+			this.#factoryDispose = undefined
 			return
 		}
 
@@ -179,6 +188,7 @@ class _BrContextConsumer<T> extends BrFragment {
 	#render: BrContextConsumerRender<T>
 	#activeChildren: State<readonly ComponentChild[] | undefined>
 	#renderSubscriber?: () => void
+	#renderDispose?: () => void
 	#mounted = false
 
 	constructor(
@@ -203,6 +213,8 @@ class _BrContextConsumer<T> extends BrFragment {
 		this.#mounted = false
 		this.#renderSubscriber?.()
 		this.#renderSubscriber = undefined
+		this.#renderDispose?.()
+		this.#renderDispose = undefined
 		this.#activeChildren.set(undefined, false)
 		super.remove()
 	}
@@ -211,8 +223,14 @@ class _BrContextConsumer<T> extends BrFragment {
 		this.#mounted = true
 		const captured = currentDefaultsMap()
 		const value = this.#read()
-		const produced = withDefaultsMap(captured, () => this.#render(value))
+		const scope = State.scope(() =>
+			withDefaultsMap(captured, () => this.#render(value))
+		)
+		this.#renderDispose = scope.dispose
+		const produced = scope.result
 		if (!this.#mounted) {
+			this.#renderDispose?.()
+			this.#renderDispose = undefined
 			return
 		}
 

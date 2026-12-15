@@ -99,7 +99,7 @@ Extends `ComponentArgs<BrElementTarget<K>>` with optional reactive fields:
 - `id?: BrElementIdOption` — Static or reactive `id` attribute (`string | undefined | State<string | undefined>`). Empty strings or `undefined` remove `id`. Takes precedence over `attributes.id`.
 - `className?: BrElementClassNameOption` — Space-separated string or array of class tokens (`string | readonly (string | undefined | null | false)[]`, or a `State` wrapping one). Diffs only managed tokens on updates so classes added manually via `classList` are preserved.
 - `attributes?: BrElementAttributesOption` — Static or reactive `Record<string, BrElementAttributeEntry>` where each entry may be `string`, `number`, `boolean`, `undefined`, or a `State`. Boolean `true` sets `""` (empty attribute), while `false` and `undefined` remove the attribute. Replacing an outer `State` attribute record removes stale managed attributes and unsubscribes stale inner attribute states.
-- `children?: OptionalComponentChildren` — Optional static or reactive child list (`ComponentChild` items may be `BrComponent`, `string`, `number`, or `ReadableState<BrComponent | string | number>`) managed via `manageChildren()` / `renderChildren()`. Reactive `string`/`number` `State` items update their DOM `Text` node in place without remounting siblings; multi-node components such as `BrFragment` are flattened automatically. Omitting `children` preserves DOM content written inside `onCreate`.
+- `children?: OptionalComponentChildren` — Optional static or reactive child list (`ComponentChild` items may be `BrComponent`, `string`, `number`, `null`, `undefined`, a run-once `() => ComponentChild` factory, or a `ReadableState` of those; booleans are not accepted) managed via `manageChildren()` / `renderChildren()`. `null` and `undefined` render no DOM nodes. Function children run once when mounted inside an active `State.scope()` and `DefaultsMap` and automatically dispose their `State.effect()`, `subscribe()`, and `State.onCleanup()` registrations on unmount. Reactive `string`/`number` `State` items update their DOM `Text` node in place without remounting siblings; multi-node components such as `BrFragment` are flattened automatically. Omitting `children` preserves DOM content written inside `onCreate`.
 
 ### Properties & Inherited / Subclass Methods
 
@@ -382,6 +382,14 @@ const keyedGreeting = new BrIf(user, {
 	- `keyed?: boolean` — When `true`, remounts the truthy branch whenever `when` changes to a different truthy value (defaults to `false`).
 	- `label?: string` — Optional marker text for the start/end `Comment` nodes (defaults to `'br:if'`).
 
+### When to Use `BrIf` vs. `State.computed()`
+
+- Use `State.computed()` for simple single-node switches (for example toggling between two strings or two components on a boolean flag).
+- Use `BrIf` when you need:
+	- **Preserved DOM on truthy-to-truthy updates** — For `State<User | undefined>`, `BrIf` keeps the branch mounted when `user` changes from one truthy value to another and updates the narrowed `State<Truthy<T>>` in place, whereas a `State.computed()` returning a new component tears down and remounts the subtree (losing focus, scroll position, transitions, and local state).
+	- **Automatic truthy narrowing** — Narrows `State<T | null | undefined>` to `State<Truthy<T>>` (or raw `Truthy<T>` with `keyed: true`).
+	- **Multi-node or empty branches without a wrapper element** — Swaps sibling lists or renders nothing between comment markers without introducing an extra DOM wrapper.
+
 ## `BrFor<T>` (`src/components/for/for.ts`)
 
 ```ts
@@ -485,6 +493,11 @@ users.notify()
 // Option 2: Immutable replacement + set() (only notifies row id=1)
 users.set(users.value.map(u => u.id === 1 ? { ...u, name: 'Alicia' } : u))
 ```
+
+### When to Use `BrFor` vs. `State.computed()`
+
+- Passing `State.computed(() => items.value.map(...))` as a container's `children` clears and recreates **all** child DOM subtrees on every list change, wiping out local state, input focus, scroll position, and CSS transitions even on unchanged rows.
+- Use `BrFor` for any dynamic list that adds, removes, reorders, or edits items: it performs keyed reconciliation to reuse unchanged subtrees, moves reordered nodes in place without detaching them, updates each row's reactive `item` and `index` states in a `State.batch()`, and supports multi-node rows plus an empty `fallback` without wrapper elements.
 
 ## `BrIcon` (`src/components/icon/icon.ts`)
 

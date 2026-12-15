@@ -12,7 +12,7 @@ export const statePage: DemoPage = {
 	id: 'state',
 	category: 'Foundations',
 	title: 'Reactivity',
-	subtitle: 'State · subscribe · batch · effect · computed',
+	subtitle: 'State · subscribe · batch · effect · computed · scope',
 	icon: Autorenew,
 	keywords: [
 		'state',
@@ -30,6 +30,9 @@ export const statePage: DemoPage = {
 		'mutate',
 		'StateData',
 		'OptionalStateData',
+		'StateScope',
+		'scope',
+		'onCleanup',
 		'Object.is',
 	],
 	description: 'Fine-grained reactive container with Object.is equality checks, '
@@ -38,12 +41,14 @@ export const statePage: DemoPage = {
 		+ '(State.computed).',
 	api: {
 		importFrom: './utils/state',
-		exports: ['State', 'type StateData', 'type OptionalStateData'],
+		exports: ['State', 'type StateData', 'type OptionalStateData', 'type StateScope'],
 		signatures: [
 			'new State<T>(defaultValue: T)',
 			'state.subscribe(fn: (value: T) => unknown, immediate = false): () => void',
 			'state.unsubscribe(fn: (value: T) => unknown): void',
 			'State.batch(callback: () => unknown): void',
+			'State.scope<R>(callback: () => R): StateScope<R>',
+			'State.onCleanup(fn: () => void): void',
 			'State.effect(callback: () => unknown): () => void',
 			'State.computed<T>(callback: () => T): State<T>',
 		],
@@ -246,6 +251,33 @@ export const statePage: DemoPage = {
 					+ 'listener puts it back to sleep so temporary derived states can be garbage-collected.',
 			],
 		},
+		{
+			title: 'Ownership Scopes (State.scope & State.onCleanup)',
+			paragraphs: [
+				'`State.scope(callback)` runs `callback` inside an ownership scope that collects '
+					+ 'all `State.effect()`, `state.subscribe()`, nested `State.scope()`, and '
+					+ '`State.onCleanup()` registrations and returns `{ result, dispose }`. Disposing '
+					+ 'tears down all cleanups in reverse (LIFO) order.',
+				'Function children (`() => ComponentChild`), `BrIf`, `BrFor`, and `BrContext` '
+					+ 'render callbacks automatically run inside a `State.scope()` so local effects, '
+					+ 'subscriptions, and `State.onCleanup()` hooks clean up on unmount. Inside '
+					+ '`State.effect()`, `State.onCleanup()` also runs before each re-execution.',
+			],
+			code: {
+				title: 'Automatic Cleanup with State.scope() & State.onCleanup()',
+				code: [
+					'const { dispose } = State.scope(() => {',
+					'\tState.effect(() => {',
+					'\t\tconsole.log(`Price: ${price.value}`)',
+					'\t})',
+					'\tconst timer = setInterval(() => price.set(p => p + 1), 1000)',
+					'\tState.onCleanup(() => clearInterval(timer))',
+					'})',
+					'',
+					'dispose()',
+				].join('\n'),
+			},
+		},
 	],
 	options: [
 		{
@@ -301,6 +333,20 @@ export const statePage: DemoPage = {
 			returns: 'void',
 			isStatic: true,
 			description: 'Coalesces nested `.set()` calls so modified states notify subscribers once at the outermost exit.',
+		},
+		{
+			name: 'scope',
+			signature: 'State.scope<R>(callback: () => R)',
+			returns: 'StateScope<R>',
+			isStatic: true,
+			description: 'Runs `callback` inside an ownership scope collecting effects, subscriptions, and `State.onCleanup()` hooks, returning `{ result, dispose }`.',
+		},
+		{
+			name: 'onCleanup',
+			signature: 'State.onCleanup(fn: () => void)',
+			returns: 'void',
+			isStatic: true,
+			description: 'Registers a cleanup callback on the active `State.scope()` or `State.effect()` run.',
 		},
 		{
 			name: 'effect',

@@ -35,10 +35,11 @@ export type BrForOptions<T> = BrFragmentOptions & {
 }
 
 type _Entry<T> = {
-	key  : unknown
-	item : State<T>
-	index: State<number>
-	group: SlotGroup
+	key    : unknown
+	item   : State<T>
+	index  : State<number>
+	group  : SlotGroup
+	dispose: () => void
 }
 
 /**
@@ -57,8 +58,9 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 	#eachSubscriber?: () => void
 	#mounted        = false
 	#isEmpty        = false
-	#entries        : _Entry<T>[] = []
-	#fallbackGroup ?: SlotGroup
+	#entries         : _Entry<T>[] = []
+	#fallbackGroup  ?: SlotGroup
+	#fallbackDispose?: () => void
 
 	/** Creates a keyed list primitive iterating `each` with `BrForOptions` and `render`. */
 	constructor(
@@ -144,10 +146,13 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 		const oldEntries = this.#entries
 		this.#entries = []
 		for (const entry of oldEntries) {
+			entry.dispose()
 			this.#unmountGroup(entry.group)
 		}
 
 		this.#isEmpty = false
+		this.#fallbackDispose?.()
+		this.#fallbackDispose = undefined
 		if (this.#fallbackGroup) {
 			const fb = this.#fallbackGroup
 			this.#fallbackGroup = undefined
@@ -205,6 +210,7 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 			const oldEntries = this.#entries
 			this.#entries = []
 			for (const entry of oldEntries) {
+				entry.dispose()
 				this.#unmountGroup(entry.group)
 			}
 
@@ -214,9 +220,16 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 
 			this.#isEmpty = true
 			if (this.#fallback !== undefined) {
-				const fb = typeof this.#fallback === 'function'
-					? this.#fallback()
-					: this.#fallback
+				let fb: ComponentChildren
+				if (typeof this.#fallback === 'function') {
+					const scope = State.scope(() => (this.#fallback as () => ComponentChildren)())
+					this.#fallbackDispose = scope.dispose
+					fb = scope.result
+				}
+				else {
+					fb = this.#fallback
+				}
+
 				this.#fallbackGroup = this.#mountGroup(fb)
 			}
 
@@ -226,6 +239,8 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 
 		if (this.#isEmpty) {
 			this.#isEmpty = false
+			this.#fallbackDispose?.()
+			this.#fallbackDispose = undefined
 			if (this.#fallbackGroup) {
 				const fb = this.#fallbackGroup
 				this.#fallbackGroup = undefined
@@ -265,7 +280,8 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 			else {
 				const itemState = new State(item)
 				const indexState = new State(i)
-				const rendered = this.#render(itemState, indexState)
+				const scope = State.scope(() => this.#render(itemState, indexState))
+				const rendered = scope.result
 				const group = this.#mountGroup(
 					Array.isArray(rendered) ? rendered : [rendered]
 				)
@@ -274,6 +290,7 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 					item: itemState,
 					index: indexState,
 					group,
+					dispose: scope.dispose,
 				})
 			}
 		}
@@ -282,6 +299,7 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 
 		for (const staleQueue of pool.values()) {
 			for (const stale of staleQueue) {
+				stale.dispose()
 				this.#unmountGroup(stale.group)
 			}
 		}

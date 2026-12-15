@@ -54,6 +54,7 @@ export class BrIf<T = unknown> extends BrFragment {
 	#branch         : _Branch = 'none'
 	#lastTruthy     : unknown = undefined
 	#valueState    ?: State<Truthy<T>>
+	#branchDispose ?: () => void
 
 	/**
 	 * Creates a keyed conditional fragment that remounts whenever `when`
@@ -117,6 +118,8 @@ export class BrIf<T = unknown> extends BrFragment {
 		this.#branch = 'none'
 		this.#lastTruthy = undefined
 		this.#valueState = undefined
+		this.#branchDispose?.()
+		this.#branchDispose = undefined
 		this.#activeChildren.set(undefined, false)
 		super.remove()
 	}
@@ -155,24 +158,44 @@ export class BrIf<T = unknown> extends BrFragment {
 
 			this.#branch = 'truthy'
 			this.#lastTruthy = raw
+			this.#branchDispose?.()
+			this.#branchDispose = undefined
 
 			if (this.#keyed) {
 				this.#valueState = undefined
-				const next = typeof this.#children === 'function'
-					? (this.#children as (v: Truthy<T>) => ComponentChildren)(
-						raw as Truthy<T>
+				let next: ComponentChildren
+				if (typeof this.#children === 'function') {
+					const scope = State.scope(() =>
+						(this.#children as (v: Truthy<T>) => ComponentChildren)(
+							raw as Truthy<T>
+						)
 					)
-					: this.#children
+					this.#branchDispose = scope.dispose
+					next = scope.result
+				}
+				else {
+					next = this.#children
+				}
+
 				this.#activeChildren.set([...next])
 			}
 			else {
 				const valueState = new State<Truthy<T>>(raw as Truthy<T>)
 				this.#valueState = valueState
-				const next = typeof this.#children === 'function'
-					? (this.#children as (v: State<Truthy<T>>) => ComponentChildren)(
-						valueState
+				let next: ComponentChildren
+				if (typeof this.#children === 'function') {
+					const scope = State.scope(() =>
+						(this.#children as (v: State<Truthy<T>>) => ComponentChildren)(
+							valueState
+						)
 					)
-					: this.#children
+					this.#branchDispose = scope.dispose
+					next = scope.result
+				}
+				else {
+					next = this.#children
+				}
+
 				this.#activeChildren.set([...next])
 			}
 		}
@@ -184,14 +207,23 @@ export class BrIf<T = unknown> extends BrFragment {
 			this.#branch = 'falsy'
 			this.#lastTruthy = undefined
 			this.#valueState = undefined
+			this.#branchDispose?.()
+			this.#branchDispose = undefined
 
 			if (this.#fallback === undefined) {
 				this.#activeChildren.set(undefined)
 			}
 			else {
-				const next = typeof this.#fallback === 'function'
-					? this.#fallback()
-					: this.#fallback
+				let next: ComponentChildren
+				if (typeof this.#fallback === 'function') {
+					const scope = State.scope(() => (this.#fallback as () => ComponentChildren)())
+					this.#branchDispose = scope.dispose
+					next = scope.result
+				}
+				else {
+					next = this.#fallback
+				}
+
 				this.#activeChildren.set([...next])
 			}
 		}

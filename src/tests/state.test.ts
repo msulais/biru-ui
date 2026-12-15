@@ -248,4 +248,143 @@ describe("State", () => {
 		stopDerived()
 		stopLen()
 	})
+
+	it("collects effects, subscriptions, and onCleanup callbacks in State.scope() and disposes in LIFO order", () => {
+		const count = new State(0)
+		const log: string[] = []
+
+		const { result, dispose } = State.scope(() => {
+			State.onCleanup(() => log.push("cleanup-1"))
+			State.effect(() => {
+				log.push(`effect:${count.value}`)
+			})
+			count.subscribe(v => log.push(`sub:${v}`))
+			State.onCleanup(() => log.push("cleanup-2"))
+			return 42
+		})
+
+		expect(result).toBe(42)
+		expect(log).toEqual(["effect:0"])
+
+		count.set(1)
+		expect(log).toEqual(["effect:0", "effect:1", "sub:1"])
+
+		dispose()
+		expect(log).toEqual(["effect:0", "effect:1", "sub:1", "cleanup-2", "cleanup-1"])
+
+		// Idempotent second dispose and no further notifications
+		dispose()
+		count.set(2)
+		expect(log).toEqual(["effect:0", "effect:1", "sub:1", "cleanup-2", "cleanup-1"])
+	})
+
+	it("disposes nested State.scope() with parent and cleans up on throw", () => {
+		const log: string[] = []
+		const outer = State.scope(() => {
+			State.onCleanup(() => log.push("outer"))
+			const innerA = State.scope(() => {
+				State.onCleanup(() => log.push("innerA"))
+			})
+			State.scope(() => {
+				State.onCleanup(() => log.push("innerB"))
+			})
+			innerA.dispose()
+		})
+
+		expect(log).toEqual(["innerA"])
+		outer.dispose()
+		expect(log).toEqual(["innerA", "innerB", "outer"])
+
+		// Partial cleanups run if callback throws
+		const throwLog: string[] = []
+		expect(() => {
+			State.scope(() => {
+				State.onCleanup(() => throwLog.push("partial"))
+				throw new Error("boom")
+			})
+		}).toThrow("boom")
+		expect(throwLog).toEqual(["partial"])
+
+		// Top-level State.onCleanup is a safe no-op
+		expect(() => State.onCleanup(() => {})).not.toThrow()
+	})
+
+	it("runs State.onCleanup() inside State.effect() before each re-run and on stop", () => {
+		const count = new State(0)
+		const inner = new State("a")
+		const log: string[] = []
+
+		const { dispose } = State.scope(() => {
+			State.effect(() => {
+				const c = count.value
+				log.push(`run:${c}`)
+				State.onCleanup(() => log.push(`clean:${c}`))
+				State.effect(() => {
+					log.push(`inner:${c}:${inner.value}`)
+				})
+			})
+		})
+
+		expect(log).toEqual(["run:0", "inner:0:a"])
+
+		inner.set("b")
+		expect(log).toEqual(["run:0", "inner:0:a", "inner:0:b"])
+
+		count.set(1)
+		expect(log).toEqual(["run:0", "inner:0:a", "inner:0:b", "clean:0", "run:1", "inner:1:b"])
+
+		inner.set("c")
+		expect(log).toEqual([
+			"run:0", "inner:0:a", "inner:0:b",
+			"clean:0", "run:1", "inner:1:b", "inner:1:c",
+		])
+
+		dispose()
+		expect(log).toEqual([
+			"run:0", "inner:0:a", "inner:0:b",
+			"clean:0", "run:1", "inner:1:b", "inner:1:c",
+			"clean:1",
+		])
+
+		count.set(2)
+		inner.set("d")
+		expect(log).toEqual([
+			"run:0", "inner:0:a", "inner:0:b",
+			"clean:0", "run:1", "inner:1:b", "inner:1:c",
+			"clean:1",
+		])
+	})
+
+	it("keeps shared State.computed() awake for outside subscribers when a scope disposes", () => {
+		const base = new State(1)
+		let computeCalls = 0
+		const doubled = State.computed(() => {
+			computeCalls++
+			return base.value * 2
+		})
+
+		const scopedSeen: number[] = []
+		const outsideSeen: number[] = []
+
+		const scope = State.scope(() => {
+			doubled.subscribe(v => scopedSeen.push(v), true)
+		})
+		const stopOutside = doubled.subscribe(v => outsideSeen.push(v), true)
+
+		base.set(2)
+		expect(scopedSeen).toEqual([2, 4])
+		expect(outsideSeen).toEqual([2, 4])
+
+		// Disposing scope unsubscribes scoped listener only; outside listener stays live
+		scope.dispose()
+		base.set(3)
+		expect(scopedSeen).toEqual([2, 4])
+		expect(outsideSeen).toEqual([2, 4, 6])
+
+		// Stopping last subscriber puts computed back to sleep
+		stopOutside()
+		const callsBeforeSleep = computeCalls
+		base.set(4)
+		expect(computeCalls).toBe(callsBeforeSleep)
+	})
 })

@@ -13,12 +13,16 @@ export type ReadableState<T> = Pick<State<T>, 'value' | 'subscribe'>
 export type ComponentTextChild = string | number
 
 /** Non-reactive child value accepted directly or inside a reactive `State` child slot. */
-export type ComponentChildValue = BrComponent<any> | ComponentTextChild
+export type ComponentChildValue = BrComponent<any> | ComponentTextChild | null | undefined
 
-/** Single static or reactive child accepted by container and control-flow components. */
+/** Lazy run-once child factory evaluated inside a `State.scope()` when mounted. */
+export type ComponentChildFactory = () => ComponentChild
+
+/** Single static, lazy, or reactive child accepted by container and control-flow components. */
 export type ComponentChild =
 	| ComponentChildValue
-	| ReadableState<ComponentChildValue>
+	| ComponentChildFactory
+	| ReadableState<ComponentChildValue | ComponentChildFactory>
 
 /** Static list of children accepted by components. */
 export type ComponentChildren = ComponentChild[]
@@ -58,10 +62,24 @@ function _createTextComponent(getInitialText: () => string): _TextComponentHandl
 	}
 }
 
+class _EmptyComponent extends BrComponent<DocumentFragment> {
+	constructor() {
+		super(() => document.createDocumentFragment())
+	}
+
+	public override nodes(): Node[] {
+		return []
+	}
+}
+
+const _EMPTY_COMPONENT = new _EmptyComponent()
+
 /**
- * Normalizes a static or reactive `ComponentChild` into `refs[index]`.
- * Reactive primitive text states update their `Text` node in place without
- * invoking `onUpdate`; transitions to or from a `BrComponent` trigger `onUpdate`.
+ * Normalizes a static, lazy factory, or reactive `ComponentChild` into `refs[index]`.
+ * `null` and `undefined` render no DOM nodes. Function children run once on mount inside
+ * a `State.scope()` that disposes on teardown. Reactive primitive text states update their
+ * `Text` node in place without invoking `onUpdate`; transitions to or from other values
+ * trigger `onUpdate`.
  */
 export function mountChildSlot(
 	child: ComponentChild,
@@ -70,41 +88,82 @@ export function mountChildSlot(
 	capturedDefaults: DefaultsMap,
 	onUpdate: () => unknown
 ): (() => void) | undefined {
+	if (child === null || child === undefined) {
+		refs[index] = _EMPTY_COMPONENT
+		return undefined
+	}
+
+	if (typeof child === 'function') {
+		const { result, dispose } = State.scope(() =>
+			withDefaultsMap(capturedDefaults, () => child())
+		)
+		let innerCleanup: (() => void) | undefined
+		try {
+			innerCleanup = mountChildSlot(result, refs, index, capturedDefaults, onUpdate)
+		}
+		catch (err) {
+			dispose()
+			throw err
+		}
+
+		return () => {
+			innerCleanup?.()
+			dispose()
+		}
+	}
+
 	if (child instanceof State) {
 		let activeText: _TextComponentHandle | undefined
 		let currentText = ''
-		const sb = child.subscribe(next => {
-			if (next instanceof BrComponent) {
+		let innerCleanup: (() => void) | undefined
+
+		const mountValue = (next: ComponentChild, isInitial: boolean): void => {
+			if (typeof next === 'string' || typeof next === 'number') {
+				currentText = String(next)
+				if (!isInitial && activeText) {
+					activeText.setText(currentText)
+					return
+				}
+
+				if (!isInitial) {
+					innerCleanup?.()
+					innerCleanup = undefined
+					refs[index]?.remove()
+				}
+
+				activeText = _createTextComponent(() => currentText)
+				refs[index] = activeText.component
+				if (!isInitial) {
+					withDefaultsMap(capturedDefaults, () => onUpdate())
+				}
+
+				return
+			}
+
+			if (!isInitial) {
+				innerCleanup?.()
+				innerCleanup = undefined
 				refs[index]?.remove()
 				activeText = undefined
-				refs[index] = next
+			}
+
+			innerCleanup = mountChildSlot(next, refs, index, capturedDefaults, onUpdate)
+			if (!isInitial) {
 				withDefaultsMap(capturedDefaults, () => onUpdate())
-				return
 			}
+		}
 
-			currentText = String(next)
-			if (activeText) {
-				activeText.setText(currentText)
-				return
-			}
-
-			refs[index]?.remove()
-			activeText = _createTextComponent(() => currentText)
-			refs[index] = activeText.component
-			withDefaultsMap(capturedDefaults, () => onUpdate())
+		const sb = child.subscribe(next => {
+			mountValue(next, false)
 		})
 
-		const initial = child.value
-		if (initial instanceof BrComponent) {
-			refs[index] = initial
-		}
-		else {
-			currentText = String(initial)
-			activeText = _createTextComponent(() => currentText)
-			refs[index] = activeText.component
-		}
+		mountValue(child.value, true)
 
-		return sb
+		return () => {
+			sb()
+			innerCleanup?.()
+			innerCleanup = undefined
+		}
 	}
 
 	if (child instanceof BrComponent) {

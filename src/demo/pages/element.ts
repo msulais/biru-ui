@@ -98,6 +98,26 @@ export const elementPage: DemoPage = {
 				'})',
 			].join('\n'),
 		},
+		{
+			title: 'Lazy Function Children & Empty Slots',
+			code: [
+				"import { State } from './utils/state'",
+				"import { BrButton } from './components/button/button'",
+				"import { BrIf } from './components/if/if'",
+				'',
+				'const Counter = () => {',
+				'\tconst count = new State(0)',
+				'\tState.onCleanup(() => console.log(\'Counter unmounted\'))',
+				'\treturn new BrButton({',
+				'\t\tevents: { click: () => count.set(v => v + 1) },',
+				"\t}, ['Count: ', count])",
+				'}',
+				'',
+				'const show = new State(true)',
+				"// `null` / `undefined` render nothing; function children run once per mount",
+				'const view = new BrIf(show, { fallback: [null] }, () => [Counter])',
+			].join('\n'),
+		},
 	],
 	guides: [
 		{
@@ -122,6 +142,16 @@ export const elementPage: DemoPage = {
 					+ 'attribute. Omitting `children` leaves DOM content written in `onCreate` intact.',
 			],
 		},
+		{
+			title: 'Empty (`null` / `undefined`) & Function Children',
+			paragraphs: [
+				'Any `children` slot accepts `null` or `undefined` to render nothing (booleans are '
+					+ 'intentionally excluded). Passing a function `() => ComponentChild` creates a '
+					+ 'run-once component factory evaluated lazily on mount inside a `State.scope()` '
+					+ 'and the active `DefaultsMap`, automatically cleaning up local `State.effect()`, '
+					+ '`subscribe()`, and `State.onCleanup()` registrations when unmounted.',
+			],
+		},
 	],
 	inheritsArgs: 'ComponentArgs<BrElementTarget<K>>',
 	options: [
@@ -143,7 +173,7 @@ export const elementPage: DemoPage = {
 		{
 			name: 'children',
 			type: 'OptionalComponentChildren',
-			description: 'Optional static or reactive child list (components, strings, numbers, or State slots) mounted via `manageChildren()`.',
+			description: 'Optional static or reactive child list (components, strings, numbers, `null`, `undefined`, run-once `() => ComponentChild` factories, or `State` slots) mounted via `manageChildren()`.',
 		},
 	],
 	methods: [
