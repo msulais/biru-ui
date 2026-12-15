@@ -34,6 +34,27 @@ Managed automatically by `BrConfig` options (or set directly on `.br:config`):
 	- `.br:config` paints `background-color: rgb(var(--br-config-color-background))` by default (`background: true`).
 	- Pass `background: false` to `BrConfig` (setting `br:background="false"`) for a transparent container background.
 
+## Reactive Getters, Change Listeners & Descendant Context
+
+`BrConfig` exposes both reactive getters (which auto-track inside `State.effect()` / `State.computed()`) and change listeners for all effective resolved values (including OS media-query changes for `system` / `auto` modes):
+
+- **Getters**: `currentTheme` (`'light' | 'dark'`), `isCurrentThemeLight`, `currentAnimation` (`'on' | 'off'`), `isCurrentAnimationOn`, `currentDensity` (`'compact' | 'comfortable'`), `isCurrentDensityComfortable`, `currentDirection` (`'ltr' | 'rtl'`), `isCurrentDirectionRtl`, `currentBackground` (`boolean`), `currentAccent` (`RgbColor | undefined`), `currentLocale` (`Locale`), `snapshot` (`BrConfigSnapshot`), and `transitionDuration(duration?)`.
+- **Declarative listener options** (automatically cleaned up when `BrConfig.remove()` runs): `onThemeChange`, `onAnimationChange`, `onDensityChange`, `onDirectionChange`, `onBackgroundChange`, `onAccentChange`, `onLocaleChange`, and `onChange` (receives `BrConfigSnapshot`).
+- **Imperative listener methods** (return an unsubscribe function, with optional `immediate = false`): `config.onThemeChange(fn, immediate?)`, `config.onAnimationChange(...)`, `config.onDensityChange(...)`, `config.onDirectionChange(...)`, `config.onBackgroundChange(...)`, `config.onAccentChange(...)`, `config.onLocaleChange(...)`, and `config.onChange(...)`.
+- **Descendant access (`BrConfig.current(hint?)`)**: Resolves the active enclosing `BrConfig` instance from the render stack (`onCreate`, `ref`, `effect`, surviving `withoutDefaults()`), from a DOM node/event target `hint`, or from the sole connected root `BrConfig`:
+
+```ts
+const child = new BrElement('div', {
+	onCreate: () => {
+		const config = BrConfig.current()
+		const unsub = config?.onThemeChange((theme) => {
+			console.log('Effective theme:', theme)
+		}, true)
+		child.onRemove(() => unsub?.())
+	},
+})
+```
+
 ## CSS Variables
 
 ### Colors

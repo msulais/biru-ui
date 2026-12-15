@@ -129,28 +129,48 @@ Extends `BrElementOptions<'div'>` with:
 - `theme?: OptionalStateData<'system' | 'light' | 'dark'>` — Controls `br:theme` (defaults to `'system'`).
 - `animation?: OptionalStateData<'system' | 'on' | 'off'>` — Controls `br:animation` (defaults to `'system'`).
 - `density?: OptionalStateData<'auto' | 'compact' | 'comfortable'>` — Controls `br:density` (defaults to `'auto'`, resolving comfortable density via `(pointer: coarse)`).
+- `direction?: OptionalStateData<'auto' | 'ltr' | 'rtl'>` — Controls `br:direction` and resolved `dir` (`'ltr' | 'rtl'`), defaulting to `'auto'` (derived from `locale`).
 - `background?: OptionalStateData<boolean>` — Paints `rgb(var(--br-config-color-background))` when `true` (default), or sets `br:background="false"` for a transparent background when `false`.
 - `accent?: OptionalStateData<BrConfigColor>` — Static or reactive seed color (`#hex`, `rgb(...)`, `hsl(...)`, or `RgbColor`) used to auto-generate WCAG-contrasted `--br-config-color-accent-light`, `--br-config-color-on-accent-light`, `--br-config-color-accent-dark`, and `--br-config-color-on-accent-dark` inline variables on `.br:config` via `generateAccentPalette()`.
 - `locale?: LocaleInput | ReadableState<LocaleInput | undefined>` — Static or reactive full/partial locale pack (e.g. `enUS`, `idID`, or custom JSON overrides) scoped to all descendant components (defaults to `enUS`, inheriting from enclosing `BrConfig` scopes). See [docs/localization.md](./localization.md).
+- `onThemeChange?: (theme: BrConfigResolvedTheme) => unknown` — Invoked when the effective resolved theme (`'light' | 'dark'`) changes, including `prefers-color-scheme` changes in `'system'` mode.
+- `onAnimationChange?: (animation: BrConfigResolvedAnimation) => unknown` — Invoked when the effective resolved motion mode (`'on' | 'off'`) changes, including `prefers-reduced-motion` changes in `'system'` mode.
+- `onDensityChange?: (density: BrConfigResolvedDensity) => unknown` — Invoked when the effective resolved density (`'compact' | 'comfortable'`) changes, including `(pointer: coarse)` changes in `'auto'` mode.
+- `onDirectionChange?: (direction: LocaleDirection) => unknown` — Invoked when the effective resolved direction (`'ltr' | 'rtl'`) changes.
+- `onBackgroundChange?: (background: boolean) => unknown` — Invoked when the effective `background` flag changes.
+- `onAccentChange?: (accent: RgbColor | undefined) => unknown` — Invoked when the effective resolved accent RGB color changes.
+- `onLocaleChange?: (locale: Locale) => unknown` — Invoked when the effective resolved `Locale` changes.
+- `onChange?: (snapshot: BrConfigSnapshot) => unknown` — Invoked when any effective resolved `BrConfig` value changes (coalesces under `State.batch()`).
 
 ### Instance Getters & Methods
 
+- `.currentTheme: BrConfigResolvedTheme` — Reactive getter returning the effective resolved theme (`'light' | 'dark'`).
 - `.isCurrentThemeLight: boolean` — Reactive getter returning the effective light-theme state (`prefers-color-scheme` when `theme` is `'system'`).
+- `.currentAnimation: BrConfigResolvedAnimation` — Reactive getter returning the effective resolved motion mode (`'on' | 'off'`).
 - `.isCurrentAnimationOn: boolean` — Reactive getter returning the effective motion state (`prefers-reduced-motion` when `animation` is `'system'`).
+- `.currentDensity: BrConfigResolvedDensity` — Reactive getter returning the effective resolved density (`'compact' | 'comfortable'`).
 - `.isCurrentDensityComfortable: boolean` — Reactive getter returning the effective comfortable density state (`(pointer: coarse)` when `density` is `'auto'`).
+- `.currentDirection: LocaleDirection` — Reactive getter returning the effective resolved direction (`'ltr' | 'rtl'`).
+- `.isCurrentDirectionRtl: boolean` — Reactive getter returning `true` when `currentDirection` resolves to `'rtl'`.
+- `.currentBackground: boolean` — Reactive getter returning the effective painted-background flag.
+- `.currentAccent: RgbColor | undefined` — Reactive getter returning the effective resolved accent seed color.
 - `.currentLocale: Locale` — Reactive getter returning the effective resolved `Locale` for this scope (auto-tracks inside `State.computed()` and `State.effect()`).
+- `.snapshot: BrConfigSnapshot` — Reactive getter returning all effective resolved config values as a single object.
 - `.transitionDuration(duration = 200): number` — Returns `duration` when `isCurrentAnimationOn` is `true`, or `0` when motion is disabled.
+- `.onThemeChange(fn, immediate?)`, `.onAnimationChange(fn, immediate?)`, `.onDensityChange(fn, immediate?)`, `.onDirectionChange(fn, immediate?)`, `.onBackgroundChange(fn, immediate?)`, `.onAccentChange(fn, immediate?)`, `.onLocaleChange(fn, immediate?)`, `.onChange(fn, immediate?)` — Imperative change listeners returning an unsubscribe function (`() => void`). Pass `immediate = true` to invoke `fn` right away with the current resolved value.
 
 ### Static Members
 
-- `BrConfig.Default` — Scoped default provider (`BrConfigDefaultOptions`: `'style' | 'theme' | 'animation' | 'density' | 'background' | 'accent' | 'locale'`).
+- `BrConfig.current(hint?: Node | EventTarget | null): BrConfig | undefined` — Resolves the active enclosing `BrConfig` instance from the render stack (`onCreate`, `ref`, `effect`, surviving `withoutDefaults()`), from a DOM node/event target `hint`, or from the sole connected root `BrConfig`.
+- `BrConfig.Default` — Scoped default provider (`BrConfigDefaultOptions`: `'style' | 'theme' | 'animation' | 'density' | 'direction' | 'background' | 'accent' | 'locale'`).
 - `BrConfig.Classes` — `{ Config: 'br:config' }`.
-- `BrConfig.Attributes` — `{ Theme: 'br:theme', Animation: 'br:animation', Density: 'br:density', Background: 'br:background' }`.
+- `BrConfig.Attributes` — `{ Theme: 'br:theme', Animation: 'br:animation', Density: 'br:density', Direction: 'br:direction', Background: 'br:background' }`.
 - `BrConfig.CSSVars` — `{ AccentLight: '--br-config-color-accent-light', OnAccentLight: '--br-config-color-on-accent-light', AccentDark: '--br-config-color-accent-dark', OnAccentDark: '--br-config-color-on-accent-dark' }`.
-- `BrConfig.Tokens` — Scoped `var(--br-config-*)` token references grouped by `{ Colors, Durations, FontFamilies, FontSizes, Shadows, Transitions }`.
+- `BrConfig.Tokens` — Scoped `var(--br-config-*)` token references grouped by `{ Colors, Durations, FontFamilies, FontSizes, Radii, Shadows, Spaces, Transitions }`.
 - `BrConfig.Theme` — `{ System: 'system', Light: 'light', Dark: 'dark' }`.
 - `BrConfig.Animation` — `{ System: 'system', On: 'on', Off: 'off' }`.
 - `BrConfig.Density` — `{ Auto: 'auto', Compact: 'compact', Comfortable: 'comfortable' }`.
+- `BrConfig.Direction` — `{ Auto: 'auto', Ltr: 'ltr', Rtl: 'rtl' }`.
 
 ## `BrTable` (`src/components/table/table.ts`)
 

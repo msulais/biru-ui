@@ -61,6 +61,10 @@ export type {
 	BrConfigDensity,
 	BrConfigDirection,
 	BrConfigOptions,
+	BrConfigResolvedAnimation,
+	BrConfigResolvedDensity,
+	BrConfigResolvedTheme,
+	BrConfigSnapshot,
 	BrConfigTheme,
 } from './components/config/config.ts'
 

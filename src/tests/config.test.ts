@@ -16,8 +16,13 @@ import {
 	type BrConfigAnimation,
 	type BrConfigDensity,
 	type BrConfigDirection,
+	type BrConfigResolvedAnimation,
+	type BrConfigResolvedDensity,
+	type BrConfigResolvedTheme,
+	type BrConfigSnapshot,
 	type BrConfigTheme,
 } from "../components/config/config"
+import { withoutDefaults } from "../components/component/component"
 import { arSA, enUS, isRtlLocale, mergeLocale, resolveLocaleDirection } from "../locales/index"
 import { BrTab, BrTabs } from "../components/tabs/tabs"
 import { BrDatePickerView } from "../components/date-picker-view/date-picker-view"
@@ -915,5 +920,264 @@ describe("BrConfig", () => {
 
 		modalDialog.close()
 		cfg.remove()
+	})
+
+	it("exposes currentTheme, currentAnimation, currentDensity, currentBackground, currentAccent, and snapshot getters", () => {
+		const theme = new State<BrConfigTheme>(BrConfig.Theme.Dark)
+		const animation = new State<BrConfigAnimation>(BrConfig.Animation.Off)
+		const density = new State<BrConfigDensity>(BrConfig.Density.Comfortable)
+		const direction = new State<BrConfigDirection>(BrConfig.Direction.Rtl)
+		const background = new State(false)
+		const accent = new State<string | undefined>("#2563eb")
+		const locale = new State(arSA)
+
+		const cfg = new BrConfig({
+			theme,
+			animation,
+			density,
+			direction,
+			background,
+			accent,
+			locale,
+		})
+		cfg.element()
+
+		expect(cfg.currentTheme).toBe("dark")
+		expect(cfg.currentAnimation).toBe("off")
+		expect(cfg.currentDensity).toBe("comfortable")
+		expect(cfg.currentDirection).toBe("rtl")
+		expect(cfg.currentBackground).toBe(false)
+		expect(cfg.currentAccent).toEqual({ r: 37, g: 99, b: 235, a: 1 })
+		expect(cfg.currentLocale.code).toBe(arSA.code)
+		expect(cfg.snapshot).toEqual({
+			theme: "dark",
+			animation: "off",
+			density: "comfortable",
+			direction: "rtl",
+			background: false,
+			accent: { r: 37, g: 99, b: 235, a: 1 },
+			locale: cfg.currentLocale,
+		})
+
+		accent.set(undefined)
+		expect(cfg.currentAccent).toBeUndefined()
+		cfg.remove()
+	})
+
+	it("fires declarative and imperative BrConfig change listeners on reactive and media updates", () => {
+		type MediaListener = (ev: { matches: boolean }) => void
+		const listenersByQuery = new Map<string, Set<MediaListener>>()
+		const matchesByQuery = new Map<string, boolean>([
+			["(prefers-color-scheme: dark)", false],
+			["(prefers-reduced-motion: reduce)", false],
+			["(pointer: coarse)", false],
+		])
+		const setQueryMatch = (query: string, matches: boolean) => {
+			matchesByQuery.set(query, matches)
+			listenersByQuery.get(query)?.forEach((fn) => fn({ matches }))
+		}
+
+		const win = window as unknown as { matchMedia?: unknown }
+		const prevMatchMedia = win.matchMedia
+		win.matchMedia = (query: string) => ({
+			media: query,
+			get matches() {
+				return matchesByQuery.get(query) ?? false
+			},
+			addEventListener: (_type: string, listener: MediaListener) => {
+				let set = listenersByQuery.get(query)
+				if (!set) {
+					set = new Set()
+					listenersByQuery.set(query, set)
+				}
+
+				set.add(listener)
+			},
+			removeEventListener: (_type: string, listener: MediaListener) => {
+				listenersByQuery.get(query)?.delete(listener)
+			},
+		})
+
+		try {
+			const theme = new State<BrConfigTheme>(BrConfig.Theme.System)
+			const animation = new State<BrConfigAnimation>(BrConfig.Animation.System)
+			const density = new State<BrConfigDensity>(BrConfig.Density.Auto)
+			const direction = new State<BrConfigDirection>(BrConfig.Direction.Auto)
+			const background = new State(true)
+			const accent = new State<string | undefined>("#2563eb")
+			const locale = new State(enUS)
+
+			const themeEvents: BrConfigResolvedTheme[] = []
+			const animEvents: BrConfigResolvedAnimation[] = []
+			const densityEvents: BrConfigResolvedDensity[] = []
+			const dirEvents: ("ltr" | "rtl")[] = []
+			const bgEvents: boolean[] = []
+			const accentEvents: (RgbColor | undefined)[] = []
+			const localeEvents: string[] = []
+			const snapshotEvents: BrConfigSnapshot[] = []
+
+			const cfg = new BrConfig({
+				theme,
+				animation,
+				density,
+				direction,
+				background,
+				accent,
+				locale,
+				onThemeChange: (v) => themeEvents.push(v),
+				onAnimationChange: (v) => animEvents.push(v),
+				onDensityChange: (v) => densityEvents.push(v),
+				onDirectionChange: (v) => dirEvents.push(v),
+				onBackgroundChange: (v) => bgEvents.push(v),
+				onAccentChange: (v) => accentEvents.push(v),
+				onLocaleChange: (v) => localeEvents.push(v.code),
+				onChange: (s) => snapshotEvents.push(s),
+			})
+			cfg.element()
+
+			// Declarative listeners do not fire on initial mount
+			expect(themeEvents).toEqual([])
+			expect(animEvents).toEqual([])
+			expect(densityEvents).toEqual([])
+			expect(dirEvents).toEqual([])
+			expect(bgEvents).toEqual([])
+			expect(accentEvents).toEqual([])
+			expect(localeEvents).toEqual([])
+			expect(snapshotEvents).toEqual([])
+
+			// OS media query changes trigger resolved listeners in system/auto modes
+			setQueryMatch("(prefers-color-scheme: dark)", true)
+			setQueryMatch("(prefers-reduced-motion: reduce)", true)
+			setQueryMatch("(pointer: coarse)", true)
+			expect(themeEvents).toEqual(["dark"])
+			expect(animEvents).toEqual(["off"])
+			expect(densityEvents).toEqual(["comfortable"])
+			expect(snapshotEvents.length).toBe(3)
+
+			// Equivalent resolved value does not re-fire (already dark/off/comfortable)
+			theme.set(BrConfig.Theme.Dark)
+			animation.set(BrConfig.Animation.Off)
+			density.set(BrConfig.Density.Comfortable)
+			expect(themeEvents).toEqual(["dark"])
+			expect(animEvents).toEqual(["off"])
+			expect(densityEvents).toEqual(["comfortable"])
+			expect(snapshotEvents.length).toBe(3)
+
+			// Equivalent RGB color string does not re-fire onAccentChange
+			accent.set("rgb(37, 99, 235)")
+			expect(accentEvents).toEqual([])
+
+			// Distinct color, background, and RTL locale updates fire their listeners
+			accent.set("#10b981")
+			background.set(false)
+			locale.set(arSA)
+			expect(accentEvents).toEqual([{ r: 16, g: 185, b: 129, a: 1 }])
+			expect(bgEvents).toEqual([false])
+			expect(localeEvents).toEqual([arSA.code])
+			expect(dirEvents).toEqual(["rtl"])
+
+			// Imperative listeners support immediate=true, batching, and unsubscribe
+			const imperativeThemes: BrConfigResolvedTheme[] = []
+			const imperativeSnapshots: BrConfigSnapshot[] = []
+			const unsubTheme = cfg.onThemeChange((v) => imperativeThemes.push(v), true)
+			const unsubSnapshot = cfg.onChange((s) => imperativeSnapshots.push(s))
+			expect(imperativeThemes).toEqual(["dark"])
+
+			State.batch(() => {
+				theme.set(BrConfig.Theme.Light)
+				density.set(BrConfig.Density.Compact)
+			})
+			expect(imperativeThemes).toEqual(["dark", "light"])
+			expect(imperativeSnapshots.length).toBe(1)
+			expect(imperativeSnapshots[0]!.theme).toBe("light")
+			expect(imperativeSnapshots[0]!.density).toBe("compact")
+
+			unsubTheme()
+			unsubSnapshot()
+			theme.set(BrConfig.Theme.Dark)
+			expect(imperativeThemes).toEqual(["dark", "light"])
+			expect(imperativeSnapshots.length).toBe(1)
+
+			// Removing BrConfig cleans up declarative listeners without spurious teardown callbacks
+			const countBeforeRemove = themeEvents.length
+			cfg.remove()
+			theme.set(BrConfig.Theme.Light)
+			expect(themeEvents.length).toBe(countBeforeRemove)
+		}
+		finally {
+			if (prevMatchMedia === undefined) {
+				delete win.matchMedia
+			}
+			else {
+				win.matchMedia = prevMatchMedia
+			}
+		}
+	})
+
+	it("resolves enclosing BrConfig via BrConfig.current() across render stack, withoutDefaults, nested scopes, and DOM hints", () => {
+		expect(BrConfig.current()).toBeUndefined()
+
+		const outerTheme = new State<BrConfigTheme>(BrConfig.Theme.Light)
+		const innerTheme = new State<BrConfigTheme>(BrConfig.Theme.Dark)
+		let outerOnCreateCfg: BrConfig | undefined
+		let outerRefCfg: BrConfig | undefined
+		let outerEffectCfg: BrConfig | undefined
+		let withoutDefaultsCfg: BrConfig | undefined
+		let innerOnCreateCfg: BrConfig | undefined
+		const observedInnerThemes: BrConfigResolvedTheme[] = []
+		let childUnsub: (() => void) | undefined
+
+		const outerChild = new BrElement("span", {
+			onCreate: () => {
+				outerOnCreateCfg = BrConfig.current()
+				withoutDefaultsCfg = withoutDefaults(() => BrConfig.current())
+			},
+			ref: (el) => {
+				if (el) {
+					outerRefCfg = BrConfig.current()
+				}
+			},
+			effect: () => {
+				outerEffectCfg = BrConfig.current()
+			},
+		}, ["Outer"])
+
+		const innerChild = new BrElement("button", {
+			onCreate: () => {
+				innerOnCreateCfg = BrConfig.current()
+				childUnsub = innerOnCreateCfg?.onThemeChange((t) => observedInnerThemes.push(t), true)
+			},
+			onRemove: () => {
+				childUnsub?.()
+			},
+		}, ["Inner"])
+
+		const innerCfg = new BrConfig({ theme: innerTheme }, [innerChild])
+		const outerCfg = new BrConfig({ theme: outerTheme }, [outerChild, innerCfg])
+		const rootEl = outerCfg.element() as unknown as MockElement
+		document.body.append(rootEl as unknown as Node)
+
+		// Render-stack resolution works in onCreate, ref, effect, and through withoutDefaults()
+		expect(outerOnCreateCfg).toBe(outerCfg)
+		expect(outerRefCfg).toBe(outerCfg)
+		expect(outerEffectCfg).toBe(outerCfg)
+		expect(withoutDefaultsCfg).toBe(outerCfg)
+		expect(innerOnCreateCfg).toBe(innerCfg)
+
+		// Descendant listener tracks nearest BrConfig reactively
+		expect(observedInnerThemes).toEqual(["dark"])
+		innerTheme.set(BrConfig.Theme.Light)
+		expect(observedInnerThemes).toEqual(["dark", "light"])
+
+		// DOM hint resolution works outside render/lifecycle (e.g., event handlers)
+		expect(BrConfig.current(outerChild.element())).toBe(outerCfg)
+		expect(BrConfig.current(innerChild.element())).toBe(innerCfg)
+
+		// Sole connected root fallback works when called with no hint
+		expect(BrConfig.current()).toBe(outerCfg)
+
+		outerCfg.remove()
+		expect(BrConfig.current()).toBeUndefined()
+		expect(BrConfig.current(innerChild.element())).toBeUndefined()
 	})
 })

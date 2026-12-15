@@ -9,11 +9,18 @@ import { createMediaQuery } from "../../router/media.ts"
 import { generateAccentPalette, parseColor, type RgbColor } from "../_color.ts"
 import { createDefaultScope } from "../default/default.ts"
 import {
+	currentDefaultsMap,
 	mergeDefaultOptions,
+	preserveDefaultKey,
 	setComponentDefaultsTransformer,
 } from "../component/component.ts"
 import { BrElement } from "../element/element.ts"
-import { registerConfigHost, unregisterConfigHost } from "../_utils.ts"
+import {
+	findConfigContainer,
+	registerConfigHost,
+	resolveConfigContainer,
+	unregisterConfigHost,
+} from "../_utils.ts"
 import { enUS } from "../../locales/en-US.ts"
 import { mergeLocale, resolveLocaleDirection } from "../../locales/types.ts"
 import {
@@ -39,19 +46,50 @@ export type BrConfigDirection = (typeof BrConfig.Direction)[keyof typeof BrConfi
 /** CSS color string (`#hex`, `rgb(...)`, `hsl(...)`) or `RgbColor` accepted by `BrConfig`. */
 export type BrConfigColor = string | RgbColor
 
+/** Effective resolved color scheme (`'light'` or `'dark'`). */
+export type BrConfigResolvedTheme = Exclude<BrConfigTheme, typeof BrConfig.Theme.System>
+
+/** Effective resolved motion mode (`'on'` or `'off'`). */
+export type BrConfigResolvedAnimation = Exclude<
+	BrConfigAnimation,
+	typeof BrConfig.Animation.System
+>
+
+/** Effective resolved UI density (`'compact'` or `'comfortable'`). */
+export type BrConfigResolvedDensity = Exclude<BrConfigDensity, typeof BrConfig.Density.Auto>
+
+/** Snapshot of all effective resolved configuration values for a `BrConfig` scope. */
+export type BrConfigSnapshot = {
+	theme     : BrConfigResolvedTheme
+	animation : BrConfigResolvedAnimation
+	density   : BrConfigResolvedDensity
+	direction : LocaleDirection
+	background: boolean
+	accent    : RgbColor | undefined
+	locale    : Locale
+}
+
 /**
  * Configuration options for `BrConfig`, scoping design tokens, base resets,
  * `theme`, `animation`, `density`, `direction`, `background`, auto-contrasted
- * `accent`, and reactive `locale` to its `<div>` subtree.
+ * `accent`, reactive `locale`, and change listeners to its `<div>` subtree.
  */
 export type BrConfigOptions = BrElementOptions<'div'> & {
-	theme     ?: OptionalStateData<BrConfigTheme>
-	animation ?: OptionalStateData<BrConfigAnimation>
-	density   ?: OptionalStateData<BrConfigDensity>
-	direction ?: OptionalStateData<BrConfigDirection>
-	background?: OptionalStateData<boolean>
-	accent    ?: BrConfigColor | ReadableState<BrConfigColor | undefined>
-	locale    ?: LocaleInput | ReadableState<LocaleInput | undefined>
+	theme             ?: OptionalStateData<BrConfigTheme>
+	animation         ?: OptionalStateData<BrConfigAnimation>
+	density           ?: OptionalStateData<BrConfigDensity>
+	direction         ?: OptionalStateData<BrConfigDirection>
+	background        ?: OptionalStateData<boolean>
+	accent            ?: BrConfigColor | ReadableState<BrConfigColor | undefined>
+	locale            ?: LocaleInput | ReadableState<LocaleInput | undefined>
+	onThemeChange     ?: (theme: BrConfigResolvedTheme) => unknown
+	onAnimationChange ?: (animation: BrConfigResolvedAnimation) => unknown
+	onDensityChange   ?: (density: BrConfigResolvedDensity) => unknown
+	onDirectionChange ?: (direction: LocaleDirection) => unknown
+	onBackgroundChange?: (background: boolean) => unknown
+	onAccentChange    ?: (accent: RgbColor | undefined) => unknown
+	onLocaleChange    ?: (locale: Locale) => unknown
+	onChange          ?: (snapshot: BrConfigSnapshot) => unknown
 }
 
 /** Scoped default options inherited by descendant `BrConfig` instances via `BrConfig.Default`. */
@@ -63,9 +101,26 @@ export type BrConfigDefaultOptions = Pick<
 const _configDefault: BrDefaultScope<BrConfigDefaultOptions> = createDefaultScope(
 	'br:config:default'
 )
+const _CONFIG_CONTEXT_KEY = Symbol('br:config:instance')
+preserveDefaultKey(_CONFIG_CONTEXT_KEY)
+const _hostConfigs = new WeakMap<HTMLElement, BrConfig>()
 const _systemDarkQuery = createMediaQuery('(prefers-color-scheme: dark)')
 const _systemReducedMotionQuery = createMediaQuery('(prefers-reduced-motion: reduce)')
 const _coarsePointerQuery = createMediaQuery('(pointer: coarse)')
+
+function _sameRgb(a: RgbColor | undefined, b: RgbColor | undefined): boolean {
+	if (a === b) {
+		return true
+	}
+
+	if (!a || !b) {
+		return false
+	}
+
+	return Math.round(a.r) === Math.round(b.r)
+		&& Math.round(a.g) === Math.round(b.g)
+		&& Math.round(a.b) === Math.round(b.b)
+}
 
 function _resolveColorInput(value: BrConfigColor | undefined): RgbColor | undefined {
 	if (value === undefined) {
@@ -104,17 +159,70 @@ function _formatRgbTriplet(rgb: RgbColor): string {
  * overlay mounting to its subtree.
  */
 export class BrConfig extends BrElement<'div'> {
-	#ref            ?: HTMLDivElement
-	#options         : BrConfigOptions
-	#resolvedOptions = new State<BrConfigOptions | undefined>(undefined)
-	#localeState    ?: State<Locale>
-	#subscribers     : (() => void)[] = []
-	#managedAccent   = false
+	#ref                ?: HTMLDivElement
+	#options             : BrConfigOptions
+	#resolvedOptions     = new State<BrConfigOptions | undefined>(undefined)
+	#localeState         = new State<State<Locale> | undefined>(undefined)
+	#themeState          : State<BrConfigResolvedTheme>
+	#animationState      : State<BrConfigResolvedAnimation>
+	#densityState        : State<BrConfigResolvedDensity>
+	#directionState      : State<LocaleDirection>
+	#backgroundState     : State<boolean>
+	#accentState         : State<RgbColor | undefined>
+	#resolvedLocaleState : State<Locale>
+	#snapshotState       : State<BrConfigSnapshot>
+	#subscribers         : (() => void)[] = []
+	#managedAccent       = false
 
 	/** Creates a config scope component with optional `BrConfigOptions` and `children`. */
 	constructor(options: BrConfigOptions = {}, children?: OptionalComponentChildren) {
 		super('div', options, children, _configDefault.key)
 		this.#options = options
+		this.#themeState = State.computed<BrConfigResolvedTheme>(() => this.currentTheme)
+		this.#animationState = State.computed<BrConfigResolvedAnimation>(
+			() => this.currentAnimation
+		)
+		this.#densityState = State.computed<BrConfigResolvedDensity>(() => this.currentDensity)
+		this.#directionState = State.computed<LocaleDirection>(() => this.currentDirection)
+		this.#backgroundState = State.computed<boolean>(() => this.currentBackground)
+		let prevAccent: RgbColor | undefined
+		this.#accentState = State.computed<RgbColor | undefined>(() => {
+			const next = this.currentAccent
+			if (_sameRgb(prevAccent, next)) {
+				return prevAccent
+			}
+
+			prevAccent = next
+			return next
+		})
+		this.#resolvedLocaleState = State.computed<Locale>(() => this.currentLocale)
+		let prevSnapshot: BrConfigSnapshot | undefined
+		this.#snapshotState = State.computed<BrConfigSnapshot>(() => {
+			const next: BrConfigSnapshot = {
+				theme     : this.currentTheme,
+				animation : this.currentAnimation,
+				density   : this.currentDensity,
+				direction : this.currentDirection,
+				background: this.currentBackground,
+				accent    : this.currentAccent,
+				locale    : this.currentLocale,
+			}
+			if (
+				prevSnapshot
+				&& prevSnapshot.theme === next.theme
+				&& prevSnapshot.animation === next.animation
+				&& prevSnapshot.density === next.density
+				&& prevSnapshot.direction === next.direction
+				&& prevSnapshot.background === next.background
+				&& _sameRgb(prevSnapshot.accent, next.accent)
+				&& prevSnapshot.locale === next.locale
+			) {
+				return prevSnapshot
+			}
+
+			prevSnapshot = next
+			return next
+		})
 		setComponentDefaultsTransformer(this, (parent) => {
 			const parentLocale = getLocaleStateFromDefaults(parent)
 			const scopedDefaults = parent.get(_configDefault.key)
@@ -122,6 +230,7 @@ export class BrConfig extends BrElement<'div'> {
 				scopedDefaults,
 				this.#options as Record<string, unknown>
 			) as BrConfigOptions | undefined
+			this.#resolvedOptions.set(mergedOpt)
 			const localeOpt = mergedOpt?.locale
 			const localeState = State.computed<Locale>(() => {
 				const base = parentLocale ? parentLocale.value : enUS
@@ -130,8 +239,10 @@ export class BrConfig extends BrElement<'div'> {
 					: (localeOpt as LocaleInput | undefined)
 				return mergeLocale(base, override)
 			})
-			this.#localeState = localeState
-			return extendLocaleDefaults(parent, localeState)
+			this.#localeState.set(localeState)
+			const next = new Map(extendLocaleDefaults(parent, localeState))
+			next.set(_CONFIG_CONTEXT_KEY, { config: this })
+			return next
 		})
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
@@ -142,15 +253,80 @@ export class BrConfig extends BrElement<'div'> {
 	 * `State.computed()` / `State.effect()`).
 	 */
 	public get currentLocale(): Locale {
-		if (this.#localeState) {
-			return this.#localeState.value
+		const mountedLocale = this.#localeState.value
+		if (mountedLocale) {
+			return mountedLocale.value
 		}
 
-		const localeOpt = this.#options.locale
+		const opt = this.#resolvedOptions.value ?? this.#options
+		const localeOpt = opt?.locale
 		const override = localeOpt instanceof State
 			? (localeOpt.value as LocaleInput | undefined)
 			: (localeOpt as LocaleInput | undefined)
 		return mergeLocale(enUS, override)
+	}
+
+	/**
+	 * Effective resolved color scheme (`'light'` or `'dark'`) for this config scope
+	 * (auto-tracks inside `State.computed()` / `State.effect()`).
+	 */
+	public get currentTheme(): BrConfigResolvedTheme {
+		return this.isCurrentThemeLight ? BrConfig.Theme.Light : BrConfig.Theme.Dark
+	}
+
+	/**
+	 * Effective resolved motion mode (`'on'` or `'off'`) for this config scope
+	 * (auto-tracks inside `State.computed()` / `State.effect()`).
+	 */
+	public get currentAnimation(): BrConfigResolvedAnimation {
+		return this.isCurrentAnimationOn ? BrConfig.Animation.On : BrConfig.Animation.Off
+	}
+
+	/**
+	 * Effective resolved UI density (`'compact'` or `'comfortable'`) for this config scope
+	 * (auto-tracks inside `State.computed()` / `State.effect()`).
+	 */
+	public get currentDensity(): BrConfigResolvedDensity {
+		return this.isCurrentDensityComfortable
+			? BrConfig.Density.Comfortable
+			: BrConfig.Density.Compact
+	}
+
+	/**
+	 * Effective painted-background flag (`true` by default) for this config scope
+	 * (auto-tracks inside `State.computed()` / `State.effect()`).
+	 */
+	public get currentBackground(): boolean {
+		const opt = this.#resolvedOptions.value ?? this.#options
+		const bgOpt = opt?.background
+		return (bgOpt instanceof State ? bgOpt.value : bgOpt) ?? true
+	}
+
+	/**
+	 * Effective resolved accent seed color (`RgbColor | undefined`) for this config scope
+	 * (auto-tracks inside `State.computed()` / `State.effect()`).
+	 */
+	public get currentAccent(): RgbColor | undefined {
+		const opt = this.#resolvedOptions.value ?? this.#options
+		const accentOpt = opt?.accent
+		const rawAccent = accentOpt instanceof State ? accentOpt.value : accentOpt
+		return _resolveColorInput(rawAccent)
+	}
+
+	/**
+	 * Effective resolved snapshot of all `BrConfig` values (auto-tracks inside
+	 * `State.computed()` / `State.effect()`).
+	 */
+	public get snapshot(): BrConfigSnapshot {
+		return {
+			theme     : this.currentTheme,
+			animation : this.currentAnimation,
+			density   : this.currentDensity,
+			direction : this.currentDirection,
+			background: this.currentBackground,
+			accent    : this.currentAccent,
+			locale    : this.currentLocale,
+		}
 	}
 
 	/**
@@ -250,6 +426,98 @@ export class BrConfig extends BrElement<'div'> {
 		return Number.isFinite(duration) && duration > 0 ? duration : 0
 	}
 
+	/**
+	 * Subscribes to effective color scheme (`'light' | 'dark'`) changes,
+	 * including OS `prefers-color-scheme` changes when `theme` is `'system'`.
+	 * Pass `immediate = true` to invoke `fn` right away. Returns an unsubscribe function.
+	 */
+	public onThemeChange(
+		fn: (theme: BrConfigResolvedTheme) => unknown,
+		immediate = false
+	): () => void {
+		return this.#themeState.subscribe(fn, immediate)
+	}
+
+	/**
+	 * Subscribes to effective motion mode (`'on' | 'off'`) changes,
+	 * including OS `prefers-reduced-motion` changes when `animation` is `'system'`.
+	 * Pass `immediate = true` to invoke `fn` right away. Returns an unsubscribe function.
+	 */
+	public onAnimationChange(
+		fn: (animation: BrConfigResolvedAnimation) => unknown,
+		immediate = false
+	): () => void {
+		return this.#animationState.subscribe(fn, immediate)
+	}
+
+	/**
+	 * Subscribes to effective UI density (`'compact' | 'comfortable'`) changes,
+	 * including `(pointer: coarse)` changes when `density` is `'auto'`.
+	 * Pass `immediate = true` to invoke `fn` right away. Returns an unsubscribe function.
+	 */
+	public onDensityChange(
+		fn: (density: BrConfigResolvedDensity) => unknown,
+		immediate = false
+	): () => void {
+		return this.#densityState.subscribe(fn, immediate)
+	}
+
+	/**
+	 * Subscribes to effective text direction (`'ltr' | 'rtl'`) changes,
+	 * including locale-derived changes when `direction` is `'auto'`.
+	 * Pass `immediate = true` to invoke `fn` right away. Returns an unsubscribe function.
+	 */
+	public onDirectionChange(
+		fn: (direction: LocaleDirection) => unknown,
+		immediate = false
+	): () => void {
+		return this.#directionState.subscribe(fn, immediate)
+	}
+
+	/**
+	 * Subscribes to effective painted-background (`boolean`) changes.
+	 * Pass `immediate = true` to invoke `fn` right away. Returns an unsubscribe function.
+	 */
+	public onBackgroundChange(
+		fn: (background: boolean) => unknown,
+		immediate = false
+	): () => void {
+		return this.#backgroundState.subscribe(fn, immediate)
+	}
+
+	/**
+	 * Subscribes to effective resolved accent color (`RgbColor | undefined`) changes.
+	 * Pass `immediate = true` to invoke `fn` right away. Returns an unsubscribe function.
+	 */
+	public onAccentChange(
+		fn: (accent: RgbColor | undefined) => unknown,
+		immediate = false
+	): () => void {
+		return this.#accentState.subscribe(fn, immediate)
+	}
+
+	/**
+	 * Subscribes to effective resolved `Locale` changes, including inherited parent locale updates.
+	 * Pass `immediate = true` to invoke `fn` right away. Returns an unsubscribe function.
+	 */
+	public onLocaleChange(
+		fn: (locale: Locale) => unknown,
+		immediate = false
+	): () => void {
+		return this.#resolvedLocaleState.subscribe(fn, immediate)
+	}
+
+	/**
+	 * Subscribes to any effective resolved `BrConfigSnapshot` change.
+	 * Pass `immediate = true` to invoke `fn` right away. Returns an unsubscribe function.
+	 */
+	public onChange(
+		fn: (snapshot: BrConfigSnapshot) => unknown,
+		immediate = false
+	): () => void {
+		return this.#snapshotState.subscribe(fn, immediate)
+	}
+
 	#resolveTheme(): BrConfigTheme {
 		const opt = this.#resolvedOptions.value ?? this.#options
 		const themeOpt = opt?.theme
@@ -287,14 +555,16 @@ export class BrConfig extends BrElement<'div'> {
 	}
 
 	#onCreate(ref: HTMLDivElement): void {
-		const opt = _configDefault.resolve(this.#options)
+		const opt = this.#resolvedOptions.value ?? _configDefault.resolve(this.#options)
 		this.#resolvedOptions.set(opt)
 		this.#ref = ref
 		this.#ref.classList.add(BrConfig.Classes.Config)
 		registerConfigHost(ref)
-		if (this.#localeState) {
-			registerConfigLocale(ref, this.#localeState)
-			const sb = this.#localeState.subscribe(() => this.#updateAttributes())
+		_hostConfigs.set(ref, this)
+		const localeState = this.#localeState.value
+		if (localeState) {
+			registerConfigLocale(ref, localeState)
+			const sb = localeState.subscribe(() => this.#updateAttributes())
 			this.#subscribers.push(sb)
 		}
 
@@ -319,6 +589,38 @@ export class BrConfig extends BrElement<'div'> {
 
 		this.#updateAttributes()
 		this.#updateAccent()
+
+		if (this.#options.onThemeChange) {
+			this.#subscribers.push(this.onThemeChange(this.#options.onThemeChange))
+		}
+
+		if (this.#options.onAnimationChange) {
+			this.#subscribers.push(this.onAnimationChange(this.#options.onAnimationChange))
+		}
+
+		if (this.#options.onDensityChange) {
+			this.#subscribers.push(this.onDensityChange(this.#options.onDensityChange))
+		}
+
+		if (this.#options.onDirectionChange) {
+			this.#subscribers.push(this.onDirectionChange(this.#options.onDirectionChange))
+		}
+
+		if (this.#options.onBackgroundChange) {
+			this.#subscribers.push(this.onBackgroundChange(this.#options.onBackgroundChange))
+		}
+
+		if (this.#options.onAccentChange) {
+			this.#subscribers.push(this.onAccentChange(this.#options.onAccentChange))
+		}
+
+		if (this.#options.onLocaleChange) {
+			this.#subscribers.push(this.onLocaleChange(this.#options.onLocaleChange))
+		}
+
+		if (this.#options.onChange) {
+			this.#subscribers.push(this.onChange(this.#options.onChange))
+		}
 	}
 
 	#clearManagedAccent(ref: HTMLDivElement): void {
@@ -362,17 +664,19 @@ export class BrConfig extends BrElement<'div'> {
 	}
 
 	#onRemove(): void {
+		this.#subscribers.forEach(fn => fn())
+		this.#subscribers.length = 0
+
 		if (this.#ref) {
 			this.#clearManagedAccent(this.#ref)
+			_hostConfigs.delete(this.#ref)
 			unregisterConfigLocale(this.#ref)
 			unregisterConfigHost(this.#ref)
 		}
 
 		this.#ref = undefined
-		this.#localeState = undefined
+		this.#localeState.set(undefined)
 		this.#resolvedOptions.set(undefined)
-		this.#subscribers.forEach(fn => fn())
-		this.#subscribers.length = 0
 	}
 
 	#updateAttributes(): void {
@@ -396,6 +700,41 @@ export class BrConfig extends BrElement<'div'> {
 		else {
 			this.#ref.setAttribute(BrConfig.Attributes.Background, 'false')
 		}
+	}
+
+	/**
+	 * Resolves the active `BrConfig` instance for a descendant component in priority order:
+	 * active render-stack `DefaultsMap` (`onCreate`, `ref`, `effect`) -> nearest `.br:config`
+	 * ancestor of `hint` -> sole connected root `BrConfig` -> `undefined`.
+	 */
+	static current(hint?: Node | EventTarget | null): BrConfig | undefined {
+		const fromDefaults = currentDefaultsMap().get(_CONFIG_CONTEXT_KEY)?.config
+		if (fromDefaults instanceof BrConfig) {
+			return fromDefaults
+		}
+
+		if (hint) {
+			const host = findConfigContainer(hint)
+			if (host) {
+				const hostConfig = _hostConfigs.get(host)
+				if (hostConfig) {
+					return hostConfig
+				}
+			}
+		}
+
+		const fallbackContainer = resolveConfigContainer(undefined, hint)
+		if (fallbackContainer && typeof fallbackContainer === 'object') {
+			const host = _hostConfigs.has(fallbackContainer as HTMLElement)
+				? fallbackContainer as HTMLElement
+				: findConfigContainer(fallbackContainer)
+			const hostConfig = host ? _hostConfigs.get(host) : undefined
+			if (hostConfig) {
+				return hostConfig
+			}
+		}
+
+		return undefined
 	}
 
 	/** Scoped default provider propagating `BrConfigDefaultOptions` to descendant `BrConfig`s. */

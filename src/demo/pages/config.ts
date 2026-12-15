@@ -2,6 +2,7 @@ import type { DemoPage } from '../types'
 import type { StyleRecord } from '../../components/component/component'
 import type {
 	BrConfigAnimation,
+	BrConfigDensity,
 	BrConfigDirection,
 	BrConfigTheme,
 } from '../../components/config/config'
@@ -56,6 +57,12 @@ const ANIMATIONS: { label: string, value: BrConfigAnimation }[] = [
 	{ label: 'Off', value: BrConfig.Animation.Off },
 ]
 
+const DENSITIES: { label: string, value: BrConfigDensity }[] = [
+	{ label: 'Auto', value: BrConfig.Density.Auto },
+	{ label: 'Compact', value: BrConfig.Density.Compact },
+	{ label: 'Comfortable', value: BrConfig.Density.Comfortable },
+]
+
 const DIRECTIONS: { label: string, value: BrConfigDirection }[] = [
 	{ label: 'Auto', value: BrConfig.Direction.Auto },
 	{ label: 'LTR', value: BrConfig.Direction.Ltr },
@@ -106,6 +113,10 @@ export const configPage: DemoPage = {
 			'type BrConfigAnimation',
 			'type BrConfigDensity',
 			'type BrConfigDirection',
+			'type BrConfigResolvedTheme',
+			'type BrConfigResolvedAnimation',
+			'type BrConfigResolvedDensity',
+			'type BrConfigSnapshot',
 			'type BrConfigColor',
 		],
 		signatures: [
@@ -148,6 +159,32 @@ export const configPage: DemoPage = {
 				"\tnew BrCard({}, ['Isolated dark section with auto-contrasted emerald accent']),",
 				"\tnew BrButton({ variant: [BrButton.Variant.Filled] }, ['Action']),",
 				'])',
+			].join('\n'),
+		},
+		{
+			title: 'Change Listeners & Descendant Context (BrConfig.current)',
+			code: [
+				"import { BrConfig, BrElement, State } from './index'",
+				'',
+				'const theme = new State(BrConfig.Theme.System)',
+				'const density = new State(BrConfig.Density.Auto)',
+				'',
+				'const child = new BrElement(\'p\', {',
+				'\tonCreate: () => {',
+				'\t\tconst cfg = BrConfig.current()',
+				'\t\tconst unsub = cfg?.onDensityChange((next) => {',
+				"\t\t\tconsole.log('Effective density:', next)",
+				'\t\t}, true)',
+				'\t\tchild.onRemove(() => unsub?.())',
+				'\t},',
+				"}, ['Descendant synced with nearest BrConfig'])",
+				'',
+				'const root = new BrConfig({',
+				'\ttheme,',
+				'\tdensity,',
+				"\tonThemeChange: (next) => console.log('Effective theme:', next),",
+				"\tonChange: (snapshot) => console.log('Config snapshot:', snapshot),",
+				'}, [child])',
 			].join('\n'),
 		},
 	],
@@ -211,8 +248,90 @@ export const configPage: DemoPage = {
 			defaultValue: 'enUS',
 			description: 'Full or partial locale pack (e.g. `enUS`, `idID`, or custom overrides) scoped to all descendant components. Reactive `State` updates visible labels and `Intl` formatting live.',
 		},
+		{
+			name: 'onThemeChange',
+			type: "(theme: 'light' | 'dark') => unknown",
+			description: 'Invoked when the effective resolved theme changes, including `prefers-color-scheme` changes in `system` mode.',
+		},
+		{
+			name: 'onAnimationChange',
+			type: "(animation: 'on' | 'off') => unknown",
+			description: 'Invoked when the effective resolved motion mode changes, including `prefers-reduced-motion` changes in `system` mode.',
+		},
+		{
+			name: 'onDensityChange',
+			type: "(density: 'compact' | 'comfortable') => unknown",
+			description: 'Invoked when the effective resolved density changes, including `(pointer: coarse)` changes in `auto` mode.',
+		},
+		{
+			name: 'onDirectionChange',
+			type: "(direction: 'ltr' | 'rtl') => unknown",
+			description: 'Invoked when the effective resolved writing direction changes.',
+		},
+		{
+			name: 'onBackgroundChange',
+			type: '(background: boolean) => unknown',
+			description: 'Invoked when the effective painted-background flag changes.',
+		},
+		{
+			name: 'onAccentChange',
+			type: '(accent: RgbColor | undefined) => unknown',
+			description: 'Invoked when the effective resolved accent RGB color changes.',
+		},
+		{
+			name: 'onLocaleChange',
+			type: '(locale: Locale) => unknown',
+			description: 'Invoked when the effective resolved `Locale` changes.',
+		},
+		{
+			name: 'onChange',
+			type: '(snapshot: BrConfigSnapshot) => unknown',
+			description: 'Invoked when any effective resolved `BrConfig` value changes (coalesced under `State.batch()`).',
+		},
 	],
 	methods: [
+		{
+			name: 'BrConfig.current',
+			signature: 'static current(hint?: Node | EventTarget | null): BrConfig | undefined',
+			returns: 'BrConfig | undefined',
+			description: 'Resolves the active enclosing `BrConfig` from the render stack (`onCreate`, `ref`, `effect`, surviving `withoutDefaults()`), from a DOM node/event target `hint`, or from the sole connected root `BrConfig`.',
+		},
+		{
+			name: 'currentTheme',
+			signature: "get currentTheme(): 'light' | 'dark'",
+			returns: "'light' | 'dark'",
+			description: 'Returns the effective resolved theme (`light` or `dark`). Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
+			name: 'currentAnimation',
+			signature: "get currentAnimation(): 'on' | 'off'",
+			returns: "'on' | 'off'",
+			description: 'Returns the effective resolved motion mode (`on` or `off`). Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
+			name: 'currentDensity',
+			signature: "get currentDensity(): 'compact' | 'comfortable'",
+			returns: "'compact' | 'comfortable'",
+			description: 'Returns the effective resolved UI density (`compact` or `comfortable`). Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
+			name: 'currentBackground',
+			signature: 'get currentBackground(): boolean',
+			returns: 'boolean',
+			description: 'Returns the effective painted-background flag (`true` by default). Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
+			name: 'currentAccent',
+			signature: 'get currentAccent(): RgbColor | undefined',
+			returns: 'RgbColor | undefined',
+			description: 'Returns the effective resolved accent seed color (`RgbColor | undefined`). Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
+			name: 'snapshot',
+			signature: 'get snapshot(): BrConfigSnapshot',
+			returns: 'BrConfigSnapshot',
+			description: 'Returns a snapshot of all effective resolved `BrConfig` values. Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
 		{
 			name: 'currentLocale',
 			signature: 'get currentLocale(): Locale',
@@ -254,6 +373,12 @@ export const configPage: DemoPage = {
 			signature: 'transitionDuration(duration?: number): number',
 			returns: 'number',
 			description: 'Returns `duration` in milliseconds (default `200`) when `isCurrentAnimationOn` is `true`, or `0` when motion is off. Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
+			name: 'onThemeChange / onAnimationChange / onDensityChange / onDirectionChange / onBackgroundChange / onAccentChange / onLocaleChange / onChange',
+			signature: 'on<Prop>Change(fn, immediate?: boolean): () => void',
+			returns: '() => void',
+			description: 'Subscribes to effective resolved config changes and returns an unsubscribe function. Pass `immediate = true` to invoke `fn` right away.',
 		},
 	],
 	constants: [
@@ -317,11 +442,14 @@ export const configPage: DemoPage = {
 	render: () => {
 		const scopedTheme = new State<BrConfigTheme>(BrConfig.Theme.Dark)
 		const scopedAnim = new State<BrConfigAnimation>(BrConfig.Animation.System)
+		const scopedDensity = new State<BrConfigDensity>(BrConfig.Density.Auto)
 		const scopedDir = new State<BrConfigDirection>(BrConfig.Direction.Auto)
 		const scopedBg = new State(true)
 		const scopedLocale = new State<Locale>(enUS)
 		const accentSeed = new State<string | undefined>('#10b981')
 		const pickerValue = new State('#10b981')
+		const lastListenerEvent = new State('No change events yet — toggle any control below.')
+		const descendantSummary = new State('Waiting for BrConfig.current()…')
 
 		const scopedStyle: StyleRecord = {
 			'border-radius': '0.5rem',
@@ -329,14 +457,46 @@ export const configPage: DemoPage = {
 			width: '100%',
 		}
 
+		let descendantUnsub: (() => void) | undefined
+		const descendantObserver = new BrElement('p', {
+			style: {
+				color: `rgba(${BrConfig.Tokens.Colors.OnSurface}, 0.72)`,
+				'font-size': BrConfig.Tokens.FontSizes.XS,
+			},
+			onCreate: () => {
+				const cfg = BrConfig.current()
+				descendantUnsub = cfg?.onChange((snap) => {
+					descendantSummary.set(
+						`BrConfig.current() -> theme=${snap.theme} · density=${snap.density} `
+						+ `· animation=${snap.animation} · dir=${snap.direction}`
+					)
+				}, true)
+			},
+			onRemove: () => {
+				descendantUnsub?.()
+				descendantUnsub = undefined
+			},
+		}, [descendantSummary])
+
 		const scopedPreview = new BrConfig({
 			theme: scopedTheme,
 			animation: scopedAnim,
+			density: scopedDensity,
 			direction: scopedDir,
 			background: scopedBg,
 			accent: accentSeed,
 			locale: scopedLocale,
 			style: scopedStyle,
+			onThemeChange: (v) => lastListenerEvent.set(`onThemeChange -> "${v}"`),
+			onAnimationChange: (v) => lastListenerEvent.set(`onAnimationChange -> "${v}"`),
+			onDensityChange: (v) => lastListenerEvent.set(`onDensityChange -> "${v}"`),
+			onDirectionChange: (v) => lastListenerEvent.set(`onDirectionChange -> "${v}"`),
+			onBackgroundChange: (v) => lastListenerEvent.set(`onBackgroundChange -> ${v}`),
+			onAccentChange: (rgb) => lastListenerEvent.set(
+				rgb
+					? `onAccentChange -> rgb(${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)})`
+					: 'onAccentChange -> default'
+			),
 		}, [
 			el('div', {
 				style: {
@@ -351,10 +511,11 @@ export const configPage: DemoPage = {
 						style: { color: `rgb(${BrConfig.Tokens.Colors.OnSurface})` },
 					}, [
 						State.computed(() => (
-							`theme=${scopedTheme.value} · animation=${scopedAnim.value} `
-							+ `· accent=${accentSeed.value ?? 'default'}`
+							`theme=${scopedTheme.value} · density=${scopedDensity.value} `
+							+ `· animation=${scopedAnim.value} · accent=${accentSeed.value ?? 'default'}`
 						)),
 					]),
+					descendantObserver,
 				]),
 				el('div', {
 					style: { display: 'flex', 'flex-wrap': 'wrap', gap: '0.5rem' },
@@ -390,6 +551,18 @@ export const configPage: DemoPage = {
 						: [BrButton.Variant.Outlined]
 				)),
 				events: { click: () => scopedAnim.set(item.value) },
+			}, [item.label])
+		))
+
+		const densityButtons = DENSITIES.map(item => (
+			new BrButton({
+				size: BrButton.Size.Small,
+				variant: State.computed<_ButtonVariant[]>(() => (
+					scopedDensity.value === item.value
+						? [BrButton.Variant.Filled]
+						: [BrButton.Variant.Outlined]
+				)),
+				events: { click: () => scopedDensity.set(item.value) },
 			}, [item.label])
 		))
 
@@ -449,17 +622,21 @@ export const configPage: DemoPage = {
 					new BrElement('p', {}, [
 						State.computed(() => (
 							`Scoped BrConfig: theme="${scopedTheme.value}" `
-							+ `(light=${scopedPreview.isCurrentThemeLight}), `
+							+ `(${scopedPreview.currentTheme}), `
+							+ `density="${scopedDensity.value}" `
+							+ `(${scopedPreview.currentDensity}), `
 							+ `animation="${scopedAnim.value}" `
-							+ `(on=${scopedPreview.isCurrentAnimationOn}), `
+							+ `(${scopedPreview.currentAnimation}), `
 							+ `direction="${scopedDir.value}" `
-							+ `(dir=${scopedPreview.currentDirection}), `
+							+ `(${scopedPreview.currentDirection}), `
 							+ `accent=${accentSeed.value ?? 'default'}, background=${scopedBg.value}`
 						)),
 					]),
+					new BrElement('p', {}, [lastListenerEvent]),
 				],
 				controls: [
 					controlField('Scoped Theme', themeButtons),
+					controlField('Scoped Density', densityButtons),
 					controlField('Scoped Animation', animButtons),
 					controlField('Scoped Direction', dirButtons),
 					controlField('Auto Accent Seed', [...accentButtons, customPickerBtn]),
