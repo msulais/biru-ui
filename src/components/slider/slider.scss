@@ -1,31 +1,23 @@
 @use '../_density' as density;
 
 @include density.compact {
-	--br-slider-dot-size-base: 0.75rem;
 	--br-slider-font-size: var(--br-config-font-size-xs);
-	--br-slider-height-base: 2rem;
 	--br-slider-thumb-size-base: 1.25rem;
-	--br-slider-tooltip-radius: 0.25rem;
-	--br-slider-track-size-base: 0.25rem;
 }
 
 @include density.comfortable {
-	--br-slider-dot-size-base: 1rem;
 	--br-slider-font-size: var(--br-config-font-size-xxs);
-	--br-slider-height-base: 2.5rem;
 	--br-slider-thumb-size-base: 1.75rem;
-	--br-slider-tooltip-radius: 0.5rem;
-	--br-slider-track-size-base: 0.5rem;
 }
 
 .br\:slider {
 	--br-slider-color: var(--br-config-color-accent);
-	--br-slider-dot-size: var(--br-slider-dot-size-base, 0.75rem);
-	--br-slider-height: var(--br-slider-height-base, 2rem);
+	--br-slider-dot-size: var(--br-slider-dot-size-base, var(--br-config-space-md));
+	--br-slider-height: var(--br-slider-height-base, var(--br-config-size-md));
 	--br-slider-thumb-size: var(--br-slider-thumb-size-base, 1.25rem);
 	--br-slider-tick-gap: 0.25rem;
 	--br-slider-tick-length: 0.25rem;
-	--br-slider-track-size: var(--br-slider-track-size-base, 0.25rem);
+	--br-slider-track-size: var(--br-slider-track-size-base, var(--br-config-space-xs));
 
 	align-items: center;
 	cursor: pointer;
@@ -199,7 +191,7 @@
 		background-clip: padding-box;
 		background-color: rgb(var(--br-config-color-surface));
 		border: 1px solid rgba(var(--br-config-color-border-elevated));
-		border-radius: var(--br-slider-tooltip-radius, 0.25rem);
+		border-radius: var(--br-slider-tooltip-radius, var(--br-config-radius-sm));
 		bottom: calc(50% + var(--br-slider-thumb-size) / 2 + 0.5rem);
 		box-shadow: var(--br-config-shadow-2);
 		color: rgb(var(--br-config-color-on-surface));

@@ -38,6 +38,56 @@
 	color-scheme: dark;
 }
 
+@mixin compact-tokens {
+	--br-config-radius-xs  : var(--br-config-radius-xs-compact);
+	--br-config-radius-sm  : var(--br-config-radius-sm-compact);
+	--br-config-radius-md  : var(--br-config-radius-md-compact);
+	--br-config-radius-lg  : var(--br-config-radius-lg-compact);
+	--br-config-radius-pill: var(--br-config-radius-pill-compact);
+
+	--br-config-space-xxs : var(--br-config-space-xxs-compact);
+	--br-config-space-xs  : var(--br-config-space-xs-compact);
+	--br-config-space-sm  : var(--br-config-space-sm-compact);
+	--br-config-space-md  : var(--br-config-space-md-compact);
+	--br-config-space-lg  : var(--br-config-space-lg-compact);
+	--br-config-space-xl  : var(--br-config-space-xl-compact);
+	--br-config-space-xxl : var(--br-config-space-xxl-compact);
+	--br-config-space-xxxl: var(--br-config-space-xxxl-compact);
+
+	--br-config-size-xs     : var(--br-config-size-xs-compact);
+	--br-config-size-sm     : var(--br-config-size-sm-compact);
+	--br-config-size-md     : var(--br-config-size-md-compact);
+	--br-config-size-lg     : var(--br-config-size-lg-compact);
+	--br-config-size-xl     : var(--br-config-size-xl-compact);
+	--br-config-size-icon-sm: var(--br-config-size-icon-sm-compact);
+	--br-config-size-target : var(--br-config-size-target-compact);
+}
+
+@mixin comfortable-tokens {
+	--br-config-radius-xs  : var(--br-config-radius-xs-comfortable);
+	--br-config-radius-sm  : var(--br-config-radius-sm-comfortable);
+	--br-config-radius-md  : var(--br-config-radius-md-comfortable);
+	--br-config-radius-lg  : var(--br-config-radius-lg-comfortable);
+	--br-config-radius-pill: var(--br-config-radius-pill-comfortable);
+
+	--br-config-space-xxs : var(--br-config-space-xxs-comfortable);
+	--br-config-space-xs  : var(--br-config-space-xs-comfortable);
+	--br-config-space-sm  : var(--br-config-space-sm-comfortable);
+	--br-config-space-md  : var(--br-config-space-md-comfortable);
+	--br-config-space-lg  : var(--br-config-space-lg-comfortable);
+	--br-config-space-xl  : var(--br-config-space-xl-comfortable);
+	--br-config-space-xxl : var(--br-config-space-xxl-comfortable);
+	--br-config-space-xxxl: var(--br-config-space-xxxl-comfortable);
+
+	--br-config-size-xs     : var(--br-config-size-xs-comfortable);
+	--br-config-size-sm     : var(--br-config-size-sm-comfortable);
+	--br-config-size-md     : var(--br-config-size-md-comfortable);
+	--br-config-size-lg     : var(--br-config-size-lg-comfortable);
+	--br-config-size-xl     : var(--br-config-size-xl-comfortable);
+	--br-config-size-icon-sm: var(--br-config-size-icon-sm-comfortable);
+	--br-config-size-target : var(--br-config-size-target-comfortable);
+}
+
 .br\:config {
 	/* background */
 	--br-config-color-background-light: 243, 243, 243;
@@ -125,6 +175,74 @@
 	/* duration */
 	--br-config-duration-transition: .2s;
 
+	/* radius */
+	--br-config-radius-none            : 0;
+	--br-config-radius-xs-compact      : 0.125rem;
+	--br-config-radius-xs-comfortable  : 0.25rem;
+	--br-config-radius-sm-compact      : 0.25rem;
+	--br-config-radius-sm-comfortable  : 0.5rem;
+	--br-config-radius-md-compact      : 0.5rem;
+	--br-config-radius-md-comfortable  : 1rem;
+	--br-config-radius-lg-compact      : 0.5rem;
+	--br-config-radius-lg-comfortable  : 1.5rem;
+	--br-config-radius-pill-compact    : 0.25rem;
+	--br-config-radius-pill-comfortable: 1.25rem;
+	--br-config-radius-full            : 9999px;
+	--br-config-radius-xs              : var(--br-config-radius-xs-compact);
+	--br-config-radius-sm              : var(--br-config-radius-sm-compact);
+	--br-config-radius-md              : var(--br-config-radius-md-compact);
+	--br-config-radius-lg              : var(--br-config-radius-lg-compact);
+	--br-config-radius-pill            : var(--br-config-radius-pill-compact);
+
+	/* space */
+	--br-config-space-xxs-compact     : 0.125rem;
+	--br-config-space-xxs-comfortable : 0.25rem;
+	--br-config-space-xs-compact      : 0.25rem;
+	--br-config-space-xs-comfortable  : 0.5rem;
+	--br-config-space-sm-compact      : 0.5rem;
+	--br-config-space-sm-comfortable  : 0.75rem;
+	--br-config-space-md-compact      : 0.75rem;
+	--br-config-space-md-comfortable  : 1rem;
+	--br-config-space-lg-compact      : 1rem;
+	--br-config-space-lg-comfortable  : 1.25rem;
+	--br-config-space-xl-compact      : 1.25rem;
+	--br-config-space-xl-comfortable  : 1.5rem;
+	--br-config-space-xxl-compact     : 1.5rem;
+	--br-config-space-xxl-comfortable : 2rem;
+	--br-config-space-xxxl-compact    : 2rem;
+	--br-config-space-xxxl-comfortable: 2.5rem;
+	--br-config-space-xxs             : var(--br-config-space-xxs-compact);
+	--br-config-space-xs              : var(--br-config-space-xs-compact);
+	--br-config-space-sm              : var(--br-config-space-sm-compact);
+	--br-config-space-md              : var(--br-config-space-md-compact);
+	--br-config-space-lg              : var(--br-config-space-lg-compact);
+	--br-config-space-xl              : var(--br-config-space-xl-compact);
+	--br-config-space-xxl             : var(--br-config-space-xxl-compact);
+	--br-config-space-xxxl            : var(--br-config-space-xxxl-compact);
+
+	/* size */
+	--br-config-size-xs-compact         : 1.25rem;
+	--br-config-size-xs-comfortable     : 1.5rem;
+	--br-config-size-sm-compact         : 1.5rem;
+	--br-config-size-sm-comfortable     : 2rem;
+	--br-config-size-md-compact         : 2rem;
+	--br-config-size-md-comfortable     : 2.5rem;
+	--br-config-size-lg-compact         : 2.5rem;
+	--br-config-size-lg-comfortable     : 3rem;
+	--br-config-size-xl-compact         : 3rem;
+	--br-config-size-xl-comfortable     : 3.5rem;
+	--br-config-size-icon-sm-compact    : 1rem;
+	--br-config-size-icon-sm-comfortable: 1.5rem;
+	--br-config-size-target-compact     : 1.5rem;
+	--br-config-size-target-comfortable : 2.5rem;
+	--br-config-size-xs                 : var(--br-config-size-xs-compact);
+	--br-config-size-sm                 : var(--br-config-size-sm-compact);
+	--br-config-size-md                 : var(--br-config-size-md-compact);
+	--br-config-size-lg                 : var(--br-config-size-lg-compact);
+	--br-config-size-xl                 : var(--br-config-size-xl-compact);
+	--br-config-size-icon-sm            : var(--br-config-size-icon-sm-compact);
+	--br-config-size-target             : var(--br-config-size-target-compact);
+
 	background-color: rgb(var(--br-config-color-background));
 	color: rgb(var(--br-config-color-on-surface));
 	color-scheme: light;
@@ -179,6 +297,26 @@
 	@media (prefers-reduced-motion: reduce) {
 		&[br\:animation="system"] {
 			--br-config-duration-transition: 0s;
+		}
+	}
+
+	&[br\:density="compact"] {
+		@include compact-tokens;
+	}
+
+	&[br\:density="comfortable"] {
+		@include comfortable-tokens;
+	}
+
+	@media (pointer: fine), (pointer: none) {
+		&[br\:density="auto"] {
+			@include compact-tokens;
+		}
+	}
+
+	@media (pointer: coarse) {
+		&[br\:density="auto"] {
+			@include comfortable-tokens;
 		}
 	}
 }

@@ -1,18 +1,6 @@
-@use '../_density' as density;
-
-@include density.compact {
-	--br-scroll-area-control-radius: 0.25rem;
-	--br-scroll-area-control-size-base: 2rem;
-}
-
-@include density.comfortable {
-	--br-scroll-area-control-radius: 1.25rem;
-	--br-scroll-area-control-size-base: 2.5rem;
-}
-
 .br\:scroll-area {
 	--br-scroll-area-control-offset: 0.25rem;
-	--br-scroll-area-control-size  : var(--br-scroll-area-control-size-base, 2rem);
+	--br-scroll-area-control-size  : var(--br-scroll-area-control-size-base, var(--br-config-size-md));
 	--br-scroll-area-fade-size     : 2.5rem;
 	--br-scroll-area-gap           : 0.5rem;
 
@@ -45,7 +33,7 @@
 	}
 
 	& > [br\:control] {
-		border-radius: var(--br-scroll-area-control-radius, 0.25rem);
+		border-radius: var(--br-scroll-area-control-radius, var(--br-config-radius-pill));
 		display: inline-flex;
 		flex-shrink: 0;
 		transition-duration: var(--br-config-duration-transition);

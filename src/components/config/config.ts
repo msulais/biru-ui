@@ -427,7 +427,7 @@ export class BrConfig extends BrElement<'div'> {
 	 * Scoped CSS custom property `var(--br-config-*)` references for theme colors
 	 * (RGB triplets like `rgb(${BrConfig.Tokens.Colors.Accent})` and RGBA channel lists
 	 * like `rgba(${BrConfig.Tokens.Colors.SurfaceLayer})`), durations, font families,
-	 * font sizes, shadows, and transition timing curves.
+	 * font sizes, density-aware radii, shadows, sizes, spaces, and transition timing curves.
 	 */
 	static Tokens = {
 		Colors: {
@@ -463,12 +463,40 @@ export class BrConfig extends BrElement<'div'> {
 			XD : 'var(--br-config-font-size-xd)',
 			XXD: 'var(--br-config-font-size-xxd)',
 		},
+		Radii: {
+			None: 'var(--br-config-radius-none)',
+			XS  : 'var(--br-config-radius-xs)',
+			SM  : 'var(--br-config-radius-sm)',
+			MD  : 'var(--br-config-radius-md)',
+			LG  : 'var(--br-config-radius-lg)',
+			Pill: 'var(--br-config-radius-pill)',
+			Full: 'var(--br-config-radius-full)',
+		},
 		Shadows: {
 			Shadow1: 'var(--br-config-shadow-1)',
 			Shadow2: 'var(--br-config-shadow-2)',
 			Shadow3: 'var(--br-config-shadow-3)',
 			Shadow4: 'var(--br-config-shadow-4)',
 			Shadow5: 'var(--br-config-shadow-5)',
+		},
+		Sizes: {
+			XS    : 'var(--br-config-size-xs)',
+			SM    : 'var(--br-config-size-sm)',
+			MD    : 'var(--br-config-size-md)',
+			LG    : 'var(--br-config-size-lg)',
+			XL    : 'var(--br-config-size-xl)',
+			IconSM: 'var(--br-config-size-icon-sm)',
+			Target: 'var(--br-config-size-target)',
+		},
+		Spaces: {
+			XXS : 'var(--br-config-space-xxs)',
+			XS  : 'var(--br-config-space-xs)',
+			SM  : 'var(--br-config-space-sm)',
+			MD  : 'var(--br-config-space-md)',
+			LG  : 'var(--br-config-space-lg)',
+			XL  : 'var(--br-config-space-xl)',
+			XXL : 'var(--br-config-space-xxl)',
+			XXXL: 'var(--br-config-space-xxxl)',
 		},
 		Transitions: {
 			Spring             : 'var(--br-config-transition-spring)',

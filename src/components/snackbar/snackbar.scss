@@ -1,15 +1,13 @@
 @use '../_density' as density;
 
 @include density.compact {
-	--br-snackbar-border-radius: 0.5rem;
+	--br-snackbar-border-radius: var(--br-config-radius-md-compact);
 	--br-snackbar-font-size: var(--br-config-font-size-xs);
-	--br-snackbar-padding: 0.75rem 1rem;
 }
 
 @include density.comfortable {
 	--br-snackbar-border-radius: 2.25rem;
 	--br-snackbar-font-size: var(--br-config-font-size-xxs);
-	--br-snackbar-padding: 1rem 1.25rem;
 }
 
 .br\:snackbar-host {
@@ -76,17 +74,17 @@
 	background-clip: padding-box;
 	background-color: rgb(var(--br-config-color-surface));
 	border: 1px solid rgba(var(--br-config-color-border-elevated));
-	border-radius: var(--br-snackbar-border-radius, 0.5rem);
+	border-radius: var(--br-snackbar-border-radius, var(--br-config-radius-md));
 	box-shadow: var(--br-config-shadow-3);
 	color: rgb(var(--br-config-color-on-surface));
 	display: none;
 	font-size: var(--br-snackbar-font-size, var(--br-config-font-size-xs));
-	gap: 0.75rem;
+	gap: var(--br-config-space-md);
 	line-height: 1.4;
 	max-width: min(30rem, calc(100dvw - 2rem));
 	min-width: min(16rem, calc(100dvw - 2rem));
 	opacity: 0;
-	padding: var(--br-snackbar-padding, 0.75rem 1rem);
+	padding: var(--br-snackbar-padding, var(--br-config-space-md) var(--br-config-space-lg));
 	pointer-events: none;
 	transform: translateY(var(--br-snackbar-offset-y)) scale(0.98);
 	transition-behavior: allow-discrete;

@@ -182,6 +182,12 @@ export const configPage: DemoPage = {
 			description: 'Sets `br:animation` on the `.br:config` host to toggle `--br-config-duration-transition`.',
 		},
 		{
+			name: 'density',
+			type: "OptionalStateData<'auto' | 'compact' | 'comfortable'>",
+			defaultValue: "'auto'",
+			description: 'Sets `br:density` on the `.br:config` host to switch density-aware `--br-config-radius-*`, `--br-config-space-*`, and `--br-config-size-*` tokens (and component density styles).',
+		},
+		{
 			name: 'direction',
 			type: "OptionalStateData<'auto' | 'ltr' | 'rtl'>",
 			defaultValue: "'auto'",
@@ -226,6 +232,12 @@ export const configPage: DemoPage = {
 			description: 'Returns whether motion is effectively enabled (`true` for `on`, `false` for `off`, or evaluated against `prefers-reduced-motion` when `system`). Auto-tracks inside `State.computed()` and `State.effect()`.',
 		},
 		{
+			name: 'isCurrentDensityComfortable',
+			signature: 'get isCurrentDensityComfortable(): boolean',
+			returns: 'boolean',
+			description: 'Returns whether comfortable density is active (`true` for `comfortable`, `false` for `compact`, or evaluated against `(pointer: coarse)` when `auto`). Auto-tracks inside `State.computed()` and `State.effect()`.',
+		},
+		{
 			name: 'currentDirection',
 			signature: "get currentDirection(): 'ltr' | 'rtl'",
 			returns: "'ltr' | 'rtl'",
@@ -262,6 +274,14 @@ export const configPage: DemoPage = {
 			],
 		},
 		{
+			name: 'BrConfig.Density',
+			entries: [
+				{ key: 'Auto', value: "'auto'" },
+				{ key: 'Compact', value: "'compact'" },
+				{ key: 'Comfortable', value: "'comfortable'" },
+			],
+		},
+		{
 			name: 'BrConfig.Direction',
 			entries: [
 				{ key: 'Auto', value: "'auto'" },
@@ -286,7 +306,10 @@ export const configPage: DemoPage = {
 				{ key: 'Durations', value: 'Transition' },
 				{ key: 'FontFamilies', value: 'SansSerif, Monospace' },
 				{ key: 'FontSizes', value: 'S, XS, XXS, M, XM, XXM, L, XL, XXL, D, XD, XXD' },
+				{ key: 'Radii', value: 'None, XS, SM, MD, LG, Pill, Full' },
 				{ key: 'Shadows', value: 'Shadow1 .. Shadow5' },
+				{ key: 'Sizes', value: 'XS, SM, MD, LG, XL, IconSM, Target' },
+				{ key: 'Spaces', value: 'XXS, XS, SM, MD, LG, XL, XXL, XXXL' },
 				{ key: 'Transitions', value: 'Spring, SpringBounce, SpringInverse, SpringBounceInverse' },
 			],
 		},

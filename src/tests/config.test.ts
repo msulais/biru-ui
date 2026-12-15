@@ -100,7 +100,17 @@ describe("BrConfig", () => {
 		expect(BrConfig.Tokens.Durations.Transition).toBe("var(--br-config-duration-transition)")
 		expect(BrConfig.Tokens.FontFamilies.SansSerif).toBe("var(--br-config-font-family-sans-serif)")
 		expect(BrConfig.Tokens.FontSizes.XS).toBe("var(--br-config-font-size-xs)")
+		expect(BrConfig.Tokens.Radii.None).toBe("var(--br-config-radius-none)")
+		expect(BrConfig.Tokens.Radii.SM).toBe("var(--br-config-radius-sm)")
+		expect(BrConfig.Tokens.Radii.Pill).toBe("var(--br-config-radius-pill)")
+		expect(BrConfig.Tokens.Radii.Full).toBe("var(--br-config-radius-full)")
 		expect(BrConfig.Tokens.Shadows.Shadow1).toBe("var(--br-config-shadow-1)")
+		expect(BrConfig.Tokens.Sizes.MD).toBe("var(--br-config-size-md)")
+		expect(BrConfig.Tokens.Sizes.IconSM).toBe("var(--br-config-size-icon-sm)")
+		expect(BrConfig.Tokens.Sizes.Target).toBe("var(--br-config-size-target)")
+		expect(BrConfig.Tokens.Spaces.XXS).toBe("var(--br-config-space-xxs)")
+		expect(BrConfig.Tokens.Spaces.MD).toBe("var(--br-config-space-md)")
+		expect(BrConfig.Tokens.Spaces.XXXL).toBe("var(--br-config-space-xxxl)")
 		expect(BrConfig.Tokens.Transitions.Spring).toBe("var(--br-config-transition-spring)")
 	})
 
@@ -212,6 +222,15 @@ describe("BrConfig", () => {
 		expect(configCss).toContain(".br\\:config[br\\:theme=dark]{")
 		expect(configCss).toContain(".br\\:config[br\\:animation=on]{")
 		expect(configCss).toContain(".br\\:config[br\\:animation=off]{")
+		expect(configCss).toContain(".br\\:config[br\\:density=compact]{")
+		expect(configCss).toContain(".br\\:config[br\\:density=comfortable]{")
+		expect(configCss).toContain("@media(pointer: coarse){.br\\:config[br\\:density=auto]{")
+		expect(configCss).toContain("--br-config-radius-pill-compact: 0.25rem")
+		expect(configCss).toContain("--br-config-radius-pill-comfortable: 1.25rem")
+		expect(configCss).toContain("--br-config-space-md-compact: 0.75rem")
+		expect(configCss).toContain("--br-config-space-md-comfortable: 1rem")
+		expect(configCss).toContain("--br-config-size-md-compact: 2rem")
+		expect(configCss).toContain("--br-config-size-md-comfortable: 2.5rem")
 		expect(configCss).toContain(":where(.br\\:config,.br\\:config *)")
 
 		expect(configCss).not.toContain(":root")
@@ -223,33 +242,40 @@ describe("BrConfig", () => {
 		expect(linearCss).toContain(".br\\:config[br\\:animation=off]")
 		expect(imageCss).toContain(".br\\:config[br\\:animation=off]")
 
+		const tokenDrivenStylesheets = [
+			cardCss,
+			dialogCss,
+			drawerCss,
+			iconCss,
+			linearCss,
+			popoverCss,
+			scrollAreaCss,
+			toolbarCss,
+		]
+		for (const stylesheet of tokenDrivenStylesheets) {
+			expect(stylesheet).not.toContain(":root")
+			expect(stylesheet).toMatch(/var\(--br-config-(radius|space|size)-/)
+		}
+
 		const densityStylesheets = [
 			buttonCss,
-			cardCss,
 			checkboxCss,
 			circularCss,
 			colorPickerViewCss,
 			comboboxCss,
 			dateInputCss,
 			datePickerViewCss,
-			dialogCss,
-			drawerCss,
-			iconCss,
 			imageCss,
 			inputCss,
-			linearCss,
 			menuCss,
 			multiLineInputCss,
-			popoverCss,
 			radioButtonCss,
-			scrollAreaCss,
 			sliderCss,
 			snackbarCss,
 			switchCss,
 			tabsCss,
 			timeInputCss,
 			timePickerCss,
-			toolbarCss,
 			tooltipCss,
 			videoCss,
 		]

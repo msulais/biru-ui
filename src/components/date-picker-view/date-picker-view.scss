@@ -2,17 +2,13 @@
 
 @include density.compact {
 	--br-date-picker-cell-height: 2.25rem;
-	--br-date-picker-cell-radius: 0.25rem;
 	--br-date-picker-font-size: var(--br-config-font-size-xs);
-	--br-date-picker-period-height: 2.5rem;
 	--br-date-picker-width: 17.5rem;
 }
 
 @include density.comfortable {
 	--br-date-picker-cell-height: 2.5rem;
-	--br-date-picker-cell-radius: 1.25rem;
 	--br-date-picker-font-size: var(--br-config-font-size-xxs);
-	--br-date-picker-period-height: 3rem;
 	--br-date-picker-width: 20rem;
 }
 
@@ -75,7 +71,7 @@
 				align-items: center;
 				background-color: transparent;
 				border: 1px solid transparent;
-				border-radius: var(--br-date-picker-cell-radius, 0.25rem);
+				border-radius: var(--br-date-picker-cell-radius, var(--br-config-radius-pill));
 				color: rgb(var(--br-config-color-on-surface));
 				cursor: pointer;
 				display: inline-flex;
@@ -103,13 +99,13 @@
 				}
 
 				&[br\:range-start] {
-					border-end-start-radius: var(--br-date-picker-cell-radius, 0.25rem);
-					border-start-start-radius: var(--br-date-picker-cell-radius, 0.25rem);
+					border-end-start-radius: var(--br-date-picker-cell-radius, var(--br-config-radius-pill));
+					border-start-start-radius: var(--br-date-picker-cell-radius, var(--br-config-radius-pill));
 				}
 
 				&[br\:range-end] {
-					border-end-end-radius: var(--br-date-picker-cell-radius, 0.25rem);
-					border-start-end-radius: var(--br-date-picker-cell-radius, 0.25rem);
+					border-end-end-radius: var(--br-date-picker-cell-radius, var(--br-config-radius-pill));
+					border-start-end-radius: var(--br-date-picker-cell-radius, var(--br-config-radius-pill));
 				}
 
 				&[aria-selected="true"] {
@@ -156,13 +152,13 @@
 				align-items: center;
 				background-color: transparent;
 				border: 1px solid transparent;
-				border-radius: var(--br-date-picker-cell-radius, 0.25rem);
+				border-radius: var(--br-date-picker-cell-radius, var(--br-config-radius-pill));
 				color: rgb(var(--br-config-color-on-surface));
 				cursor: pointer;
 				display: inline-flex;
 				font-size: var(--br-date-picker-font-size, var(--br-config-font-size-xs));
 				font-variant-numeric: tabular-nums;
-				height: var(--br-date-picker-period-height, 2.5rem);
+				height: var(--br-date-picker-period-height, var(--br-config-size-lg));
 				justify-content: center;
 				padding: 0 0.25rem;
 				transition-duration: var(--br-config-duration-transition);

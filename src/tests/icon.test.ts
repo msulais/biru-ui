@@ -48,11 +48,9 @@ describe("BrIcon", () => {
 		expect(pathEl.getAttribute("d")).toBe(Check)
 	})
 
-	it("compiles compact 1.25rem and comfortable 1.5rem sizes in icon stylesheet", () => {
+	it("uses density-aware --br-config-size-xs fallback in icon stylesheet", () => {
 		expect(iconCss).toContain(".br\\:icon{")
-		expect(iconCss).toContain("height:var(--br-icon-size, 1.25rem)")
-		expect(iconCss).toContain("width:var(--br-icon-size, 1.25rem)")
-		expect(iconCss).toContain(".br\\:config[br\\:density=compact]{--br-icon-size: 1.25rem}")
-		expect(iconCss).toContain(".br\\:config[br\\:density=comfortable]{--br-icon-size: 1.5rem}")
+		expect(iconCss).toContain("height:var(--br-icon-size, var(--br-config-size-xs))")
+		expect(iconCss).toContain("width:var(--br-icon-size, var(--br-config-size-xs))")
 	})
 })

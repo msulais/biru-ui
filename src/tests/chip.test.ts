@@ -307,7 +307,7 @@ describe("chip.scss", () => {
 		const result = compile("src/components/chip/chip.scss")
 		expect(result.css).toContain(".br\\:chip")
 		expect(result.css).toContain("[br\\:variant=tonal]")
-		expect(result.css).toContain("--br-chip-height: 1.5rem")
+		expect(result.css).toContain("min-height: var(--br-chip-height, var(--br-config-size-sm))")
 		expect(result.css).toContain("--br-chip-border-radius: 0.75rem")
 		expect(result.css).toContain("--br-chip-icon-size: 1.25rem")
 		expect(result.css).toContain("br\\:checkmark")

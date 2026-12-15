@@ -1,38 +1,21 @@
-@use '../_density' as density;
-
-@include density.compact {
-	--br-expander-border-radius: 0.5rem;
-	--br-expander-content-padding-medium: 0.75rem 1rem;
-	--br-expander-content-padding-small: 0.5rem 0.75rem;
-	--br-expander-gap: 0.75rem;
-	--br-expander-header-padding-block-medium: 0.5rem;
-	--br-expander-header-padding-block-small: 0.25rem;
-	--br-expander-header-padding-inline-medium: 0.75rem;
-	--br-expander-header-padding-inline-small: 0.5rem;
-	--br-expander-icon-size: 1.25rem;
-}
-
-@include density.comfortable {
-	--br-expander-border-radius: 0.75rem;
-	--br-expander-content-padding-medium: 1rem 1.25rem;
-	--br-expander-content-padding-small: 0.75rem 1rem;
-	--br-expander-gap: 0.75rem;
-	--br-expander-header-padding-block-medium: 0.75rem;
-	--br-expander-header-padding-block-small: 0.5rem;
-	--br-expander-header-padding-inline-medium: 1rem;
-	--br-expander-header-padding-inline-small: 0.75rem;
-	--br-expander-icon-size: 1.5rem;
-}
-
 .br\:expander {
-	--br-expander-content-padding: var(--br-expander-content-padding-medium, 0.75rem 1rem);
-	--br-expander-header-padding-block: var(--br-expander-header-padding-block-medium, 0.5rem);
-	--br-expander-header-padding-inline: var(--br-expander-header-padding-inline-medium, 0.75rem);
+	--br-expander-content-padding: var(
+		--br-expander-content-padding-medium,
+		var(--br-config-space-md) var(--br-config-space-lg)
+	);
+	--br-expander-header-padding-block: var(
+		--br-expander-header-padding-block-medium,
+		var(--br-config-space-sm)
+	);
+	--br-expander-header-padding-inline: var(
+		--br-expander-header-padding-inline-medium,
+		var(--br-config-space-md)
+	);
 
 	background-clip: padding-box;
 	background-color: rgba(var(--br-config-color-surface-layer));
 	border: 1px solid rgba(var(--br-config-color-border-surface));
-	border-radius: var(--br-expander-border-radius, 0.5rem);
+	border-radius: var(--br-expander-border-radius, var(--br-config-radius-md));
 	box-shadow: var(--br-config-shadow-1);
 	color: rgb(var(--br-config-color-on-surface));
 	display: block;
@@ -56,9 +39,18 @@
 	}
 
 	&[br\:size="small"] {
-		--br-expander-content-padding: var(--br-expander-content-padding-small, 0.5rem 0.75rem);
-		--br-expander-header-padding-block: var(--br-expander-header-padding-block-small, 0.25rem);
-		--br-expander-header-padding-inline: var(--br-expander-header-padding-inline-small, 0.5rem);
+		--br-expander-content-padding: var(
+			--br-expander-content-padding-small,
+			var(--br-config-space-sm) var(--br-config-space-md)
+		);
+		--br-expander-header-padding-block: var(
+			--br-expander-header-padding-block-small,
+			var(--br-config-space-xs)
+		);
+		--br-expander-header-padding-inline: var(
+			--br-expander-header-padding-inline-small,
+			var(--br-config-space-sm)
+		);
 	}
 
 	&[br\:variant="outlined"] {
@@ -83,12 +75,12 @@
 		align-items: center;
 		cursor: pointer;
 		display: flex;
-		gap: var(--br-expander-gap, 0.75rem);
+		gap: var(--br-expander-gap, var(--br-config-space-md));
 		list-style: none;
 		min-width: 0;
 		padding:
-			var(--br-expander-header-padding-block, 0.5rem)
-			var(--br-expander-header-padding-inline, 0.75rem);
+			var(--br-expander-header-padding-block, var(--br-config-space-sm))
+			var(--br-expander-header-padding-inline, var(--br-config-space-md));
 		transition-duration: var(--br-config-duration-transition);
 		transition-property: background-color;
 		user-select: none;
@@ -124,8 +116,8 @@
 			color: rgba(var(--br-config-color-on-surface), 0.72);
 
 			& .br\:icon {
-				height: var(--br-expander-icon-size, 1.25rem);
-				width: var(--br-expander-icon-size, 1.25rem);
+				height: var(--br-expander-icon-size, var(--br-config-size-xs));
+				width: var(--br-expander-icon-size, var(--br-config-size-xs));
 			}
 		}
 
@@ -163,15 +155,15 @@
 			transition-duration: var(--br-config-duration-transition);
 
 			& .br\:icon {
-				height: var(--br-expander-icon-size, 1.25rem);
-				width: var(--br-expander-icon-size, 1.25rem);
+				height: var(--br-expander-icon-size, var(--br-config-size-xs));
+				width: var(--br-expander-icon-size, var(--br-config-size-xs));
 			}
 		}
 	}
 
 	& > [br\:content] {
 		border-top: 1.5px solid rgba(var(--br-config-color-border-surface));
-		padding: var(--br-expander-content-padding, 0.75rem 1rem);
+		padding: var(--br-expander-content-padding, var(--br-config-space-md) var(--br-config-space-lg));
 	}
 
 	&:is([br\:variant="transparent"],[br\:variant="tonal"],[br\:variant="outlined"]) > [br\:content] {

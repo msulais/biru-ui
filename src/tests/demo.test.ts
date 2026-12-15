@@ -1016,7 +1016,7 @@ describe("Biru UI Demo", () => {
 		// 5. Theming & Tokens visualizers
 		router.navigate("/theming")
 		expect(findAll(main, el => el.getAttribute("data-demo") === "swatch-card").length).toBe(7)
-		expect(findAll(main, el => el.getAttribute("data-demo") === "scale-row").length).toBe(12)
+		expect(findAll(main, el => el.getAttribute("data-demo") === "scale-row").length).toBe(27)
 		expect(findAll(main, el => el.getAttribute("data-demo") === "shadow-card").length).toBe(5)
 		expect(findAll(main, el => el.getAttribute("data-demo") === "border-card").length).toBe(2)
 		expect(findAll(main, el => el.getAttribute("data-demo") === "motion-row").length).toBe(4)

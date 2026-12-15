@@ -503,10 +503,10 @@ describe("BrMenu family", () => {
 		)
 		expect(comfortableMatch).not.toBeNull()
 		expect(comfortableMatch![0]).toContain("--br-menu-item-height-medium: 2.5rem")
-		expect(comfortableMatch![0]).toContain("--br-menu-item-height-small: 2rem")
-		expect(comfortableMatch![0]).toContain("--br-menu-item-border-radius: 1.25rem")
+		expect(menuCss).toContain("--br-menu-item-height: var(--br-menu-item-height-small, var(--br-config-size-sm))")
+		expect(menuCss).toContain("border-radius:var(--br-menu-item-border-radius, var(--br-config-radius-pill))")
 		expect(menuCss).toMatch(
-			/--br-popover-border-radius:\s*calc\(\s*var\(--br-menu-item-border-radius,\s*0\.25rem\)\s*\+\s*var\(--br-menu-padding,\s*0\.25rem\)\s*\)/
+			/--br-popover-border-radius:\s*calc\(\s*var\(--br-menu-item-border-radius,\s*var\(--br-config-radius-pill\)\)\s*\+\s*var\(--br-menu-padding,\s*var\(--br-config-space-xs\)\)\s*\)/
 		)
 	})
 

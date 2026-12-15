@@ -6,7 +6,7 @@
 	@include input.input-base(input);
 
 	align-items: center;
-	padding: 0.125rem var(--br-input-padding-inline, 0.75rem);
+	padding: 0.125rem var(--br-input-padding-inline, var(--br-config-space-md));
 
 	&:has(> div + input) {
 		padding-inline-start: 0.5rem;
@@ -17,7 +17,7 @@
 	}
 
 	&[br\:size=small] {
-		padding: 0 var(--br-input-padding-inline-small, 0.5rem);
+		padding: 0 var(--br-input-padding-inline-small, var(--br-config-space-sm));
 
 		&:has(> div + input) {
 			padding-inline-start: 0.25rem;
@@ -29,7 +29,7 @@
 	}
 
 	&[br\:size=large] {
-		padding: 0.25rem var(--br-input-padding-inline, 0.75rem);
+		padding: 0.25rem var(--br-input-padding-inline, var(--br-config-space-md));
 
 		&:has(> div + input) {
 			padding-inline-start: 0.5rem;

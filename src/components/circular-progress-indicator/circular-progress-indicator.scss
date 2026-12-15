@@ -1,18 +1,12 @@
 @use '../_density' as density;
 
 @include density.compact {
-	--br-circular-progress-size-large: 3rem;
-	--br-circular-progress-size-medium: 2rem;
-	--br-circular-progress-size-small: 1.25rem;
 	--br-circular-progress-thickness-large: 3.5px;
 	--br-circular-progress-thickness-medium: 3px;
 	--br-circular-progress-thickness-small: 3px;
 }
 
 @include density.comfortable {
-	--br-circular-progress-size-large: 3.5rem;
-	--br-circular-progress-size-medium: 2.5rem;
-	--br-circular-progress-size-small: 1.5rem;
 	--br-circular-progress-thickness-large: 4px;
 	--br-circular-progress-thickness-medium: 3.5px;
 	--br-circular-progress-thickness-small: 3px;
@@ -48,7 +42,7 @@
 }
 
 .br\:circular-progress-indicator {
-	--br-circular-progress-size: var(--br-circular-progress-size-medium, 2rem);
+	--br-circular-progress-size: var(--br-circular-progress-size-medium, var(--br-config-size-md));
 	--br-circular-progress-thickness: var(--br-circular-progress-thickness-medium, 3px);
 
 	display: flex;
@@ -57,12 +51,12 @@
 	width: var(--br-circular-progress-size);
 
 	&[br\:size="small"] {
-		--br-circular-progress-size: var(--br-circular-progress-size-small, 1.25rem);
+		--br-circular-progress-size: var(--br-circular-progress-size-small, var(--br-config-size-xs));
 		--br-circular-progress-thickness: var(--br-circular-progress-thickness-small, 3px);
 	}
 
 	&[br\:size="large"] {
-		--br-circular-progress-size: var(--br-circular-progress-size-large, 3rem);
+		--br-circular-progress-size: var(--br-circular-progress-size-large, var(--br-config-size-xl));
 		--br-circular-progress-thickness: var(--br-circular-progress-thickness-large, 3.5px);
 	}
 

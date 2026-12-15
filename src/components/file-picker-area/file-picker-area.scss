@@ -1,15 +1,11 @@
 @use '../_density' as density;
 
 @include density.compact {
-	--br-file-picker-border-radius: 0.5rem;
-	--br-file-picker-gap: 0.5rem;
 	--br-file-picker-icon-size: 1.75rem;
 	--br-file-picker-padding: 1.5rem 1rem;
 }
 
 @include density.comfortable {
-	--br-file-picker-border-radius: 0.75rem;
-	--br-file-picker-gap: 0.75rem;
 	--br-file-picker-icon-size: 2rem;
 	--br-file-picker-padding: 1.75rem 1.25rem;
 }
@@ -18,7 +14,7 @@
 	color: rgb(var(--br-config-color-on-surface));
 	display: flex;
 	flex-direction: column;
-	gap: var(--br-file-picker-gap, 0.5rem);
+	gap: var(--br-file-picker-gap, var(--br-config-space-sm));
 
 	& > input[type="file"] {
 		display: none;
@@ -29,7 +25,7 @@
 		background-clip: padding-box;
 		background-color: transparent;
 		border: 1.5px dashed rgba(var(--br-config-color-on-surface), 0.24);
-		border-radius: var(--br-file-picker-border-radius, 0.5rem);
+		border-radius: var(--br-file-picker-border-radius, var(--br-config-radius-md));
 		cursor: pointer;
 		display: flex;
 		flex-direction: column;

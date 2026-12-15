@@ -1,31 +1,7 @@
-@use '../_density' as density;
-
-@include density.compact {
-	--br-table-border-radius: 0.25rem;
-	--br-table-cell-padding-block: 0.5rem;
-	--br-table-cell-padding-block-small: 0.25rem;
-	--br-table-cell-padding-inline: 0.75rem;
-	--br-table-cell-padding-inline-small: 0.5rem;
-	--br-table-control-col-width: 2.5rem;
-	--br-table-drag-handle-width: 0.25rem;
-	--br-table-drag-handle-width-active: 0.5rem;
-}
-
-@include density.comfortable {
-	--br-table-border-radius: 0.5rem;
-	--br-table-cell-padding-block: 0.75rem;
-	--br-table-cell-padding-block-small: 0.5rem;
-	--br-table-cell-padding-inline: 1rem;
-	--br-table-cell-padding-inline-small: 0.75rem;
-	--br-table-control-col-width: 3rem;
-	--br-table-drag-handle-width: 0.5rem;
-	--br-table-drag-handle-width-active: 0.75rem;
-}
-
 .br\:table {
 	background-color: rgb(var(--br-config-color-surface));
 	border: 1px solid rgba(var(--br-config-color-border-surface));
-	border-radius: var(--br-table-border-radius, 0.25rem);
+	border-radius: var(--br-table-border-radius, var(--br-config-radius-sm));
 	box-sizing: border-box;
 	color: rgb(var(--br-config-color-on-surface));
 	font-size: var(--br-config-font-size-xs);
@@ -64,8 +40,8 @@
 
 		& th[br\:column] {
 			padding-inline-end: calc(
-				var(--br-table-cell-padding-inline, 0.75rem) +
-				var(--br-table-drag-handle-width, 0.25rem)
+				var(--br-table-cell-padding-inline, var(--br-config-space-md)) +
+				var(--br-table-drag-handle-width, var(--br-config-space-xs))
 			);
 		}
 	}
@@ -74,14 +50,14 @@
 		& th,
 		& td {
 			padding:
-				var(--br-table-cell-padding-block-small, 0.25rem)
-				var(--br-table-cell-padding-inline-small, 0.5rem);
+				var(--br-table-cell-padding-block-small, var(--br-config-space-xs))
+				var(--br-table-cell-padding-inline-small, var(--br-config-space-sm));
 		}
 
 		&[br\:resizable="true"] th[br\:column] {
 			padding-inline-end: calc(
-				var(--br-table-cell-padding-inline-small, 0.5rem) +
-				var(--br-table-drag-handle-width, 0.25rem)
+				var(--br-table-cell-padding-inline-small, var(--br-config-space-sm)) +
+				var(--br-table-drag-handle-width, var(--br-config-space-xs))
 			);
 		}
 	}
@@ -111,8 +87,8 @@
 	& td {
 		border-bottom: 1px solid rgba(var(--br-config-color-border-surface));
 		padding:
-			var(--br-table-cell-padding-block, 0.5rem)
-			var(--br-table-cell-padding-inline, 0.75rem);
+			var(--br-table-cell-padding-block, var(--br-config-space-sm))
+			var(--br-table-cell-padding-inline, var(--br-config-space-md));
 		text-align: start;
 		vertical-align: middle;
 
@@ -198,7 +174,7 @@
 	& :is(th, td)[br\:options] {
 		padding-inline: 0.25rem;
 		text-align: center;
-		width: var(--br-table-control-col-width, 2.5rem);
+		width: var(--br-table-control-col-width, var(--br-config-size-lg));
 	}
 
 	& :is(th, td)[br\:filler] {
@@ -245,7 +221,7 @@
 		touch-action: none;
 		transition-duration: var(--br-config-duration-transition);
 		transition-property: background-color, width;
-		width: var(--br-table-drag-handle-width, 0.25rem);
+		width: var(--br-table-drag-handle-width, var(--br-config-space-xs));
 		z-index: 3;
 
 		&::after {
@@ -264,7 +240,7 @@
 		&:focus-visible,
 		&[br\:dragging="true"] {
 			outline: 0;
-			width: var(--br-table-drag-handle-width-active, 0.5rem);
+			width: var(--br-table-drag-handle-width-active, var(--br-config-space-sm));
 
 			&::after {
 				background-color: rgb(var(--br-config-color-accent));
