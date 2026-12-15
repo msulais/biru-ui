@@ -16,14 +16,14 @@
 
 .br\:navigation-rail {
 	--br-navigation-rail-gap: var(--br-navigation-rail-gap-medium, var(--br-config-space-xs));
-	--br-navigation-rail-icon-size: var(--br-navigation-rail-icon-size-medium, var(--br-config-size-xs));
-	--br-navigation-rail-indicator-size: var(--br-navigation-rail-indicator-size-medium, var(--br-config-size-md));
-	--br-navigation-rail-item-height: var(--br-navigation-rail-item-height-medium, var(--br-config-size-md));
+	--br-navigation-rail-icon-size: var(--br-navigation-rail-icon-size-medium, var(--br-config-space-xl));
+	--br-navigation-rail-indicator-size: var(--br-navigation-rail-indicator-size-medium, var(--br-config-space-xxxl));
+	--br-navigation-rail-item-height: var(--br-navigation-rail-item-height-medium, var(--br-config-space-xxxl));
 	--br-navigation-rail-item-padding-inline: var(
 		--br-navigation-rail-item-padding-inline-medium,
-		var(--br-config-space-md)
+		var(--br-config-space-m)
 	);
-	--br-navigation-rail-padding: var(--br-navigation-rail-padding-medium, var(--br-config-space-sm));
+	--br-navigation-rail-padding: var(--br-navigation-rail-padding-medium, var(--br-config-space-s));
 
 	display: block;
 	flex-shrink: 0;
@@ -36,11 +36,11 @@
 	&[br\:size="small"] {
 		--br-navigation-rail-gap: var(--br-navigation-rail-gap-small, var(--br-config-space-xxs));
 		--br-navigation-rail-icon-size: var(--br-navigation-rail-icon-size-small, 1rem);
-		--br-navigation-rail-indicator-size: var(--br-navigation-rail-indicator-size-small, var(--br-config-size-sm));
-		--br-navigation-rail-item-height: var(--br-navigation-rail-item-height-small, var(--br-config-size-sm));
+		--br-navigation-rail-indicator-size: var(--br-navigation-rail-indicator-size-small, var(--br-config-space-xxl));
+		--br-navigation-rail-item-height: var(--br-navigation-rail-item-height-small, var(--br-config-space-xxl));
 		--br-navigation-rail-item-padding-inline: var(
 			--br-navigation-rail-item-padding-inline-small,
-			var(--br-config-space-sm)
+			var(--br-config-space-s)
 		);
 		--br-navigation-rail-padding: var(--br-navigation-rail-padding-small, var(--br-config-space-xs));
 	}
@@ -267,11 +267,11 @@
 }
 
 .br\:navigation-rail-flyout {
-	--br-navigation-rail-icon-size: var(--br-navigation-rail-icon-size-medium, var(--br-config-size-xs));
-	--br-navigation-rail-item-height: var(--br-navigation-rail-item-height-medium, var(--br-config-size-md));
+	--br-navigation-rail-icon-size: var(--br-navigation-rail-icon-size-medium, var(--br-config-space-xl));
+	--br-navigation-rail-item-height: var(--br-navigation-rail-item-height-medium, var(--br-config-space-xxxl));
 	--br-navigation-rail-item-padding-inline: var(
 		--br-navigation-rail-item-padding-inline-medium,
-		var(--br-config-space-md)
+		var(--br-config-space-m)
 	);
 	--br-popover-border-radius: calc(
 		var(--br-navigation-rail-item-border-radius, var(--br-button-border-radius, var(--br-config-radius-pill)))
@@ -286,10 +286,10 @@
 
 	&[br\:size="small"] {
 		--br-navigation-rail-icon-size: var(--br-navigation-rail-icon-size-small, 1rem);
-		--br-navigation-rail-item-height: var(--br-navigation-rail-item-height-small, var(--br-config-size-sm));
+		--br-navigation-rail-item-height: var(--br-navigation-rail-item-height-small, var(--br-config-space-xxl));
 		--br-navigation-rail-item-padding-inline: var(
 			--br-navigation-rail-item-padding-inline-small,
-			var(--br-config-space-sm)
+			var(--br-config-space-s)
 		);
 	}
 

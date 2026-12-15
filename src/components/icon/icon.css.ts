@@ -2,6 +2,6 @@
 import { injectStyle } from '../../utils/styles.ts'
 
 /** Compiled CSS for `src/components/icon/icon.scss`. */
-export const css: string = ".br\\:icon{display:block;fill:currentColor;flex-shrink:0;height:var(--br-icon-size, var(--br-config-size-xs));user-select:none;width:var(--br-icon-size, var(--br-config-size-xs))}"
+export const css: string = ".br\\:icon{display:block;fill:currentColor;flex-shrink:0;height:var(--br-icon-size, var(--br-config-space-xl));user-select:none;width:var(--br-icon-size, var(--br-config-space-xl))}"
 
 injectStyle('br:components:icon', css, { layer: 'component' })

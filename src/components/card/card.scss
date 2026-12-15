@@ -2,11 +2,11 @@
 	background-clip: padding-box;
 	background-color: rgba(var(--br-config-color-surface-layer));
 	border: 1px solid rgba(var(--br-config-color-border-surface));
-	border-radius: var(--br-card-border-radius, var(--br-config-radius-md));
+	border-radius: var(--br-card-border-radius, var(--br-config-radius-m));
 	box-shadow: var(--br-config-shadow-1);
 	color: rgb(var(--br-config-color-on-surface));
 	display: block;
-	padding: var(--br-card-padding, var(--br-config-space-lg));
+	padding: var(--br-card-padding, var(--br-config-space-l));
 	transition-duration: var(--br-config-duration-transition);
 	transition-property: background-color, border-color, box-shadow;
 

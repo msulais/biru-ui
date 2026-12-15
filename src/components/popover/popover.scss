@@ -6,7 +6,7 @@
 	background-clip: padding-box;
 	background-color: rgb(var(--br-config-color-surface));
 	border: 1px solid rgba(var(--br-config-color-border-elevated));
-	border-radius: var(--br-popover-border-radius, var(--br-config-radius-md));
+	border-radius: var(--br-popover-border-radius, var(--br-config-radius-m));
 	box-shadow: var(--br-config-shadow-3);
 	color: rgb(var(--br-config-color-on-surface));
 	inset: auto;
@@ -16,7 +16,7 @@
 	max-width: calc(100dvw - var(--br-popover-margin) * 2);
 	opacity: 0;
 	overflow: auto;
-	padding: var(--br-popover-padding, var(--br-config-space-md));
+	padding: var(--br-popover-padding, var(--br-config-space-m));
 	position: fixed;
 	top: var(--br-popover-y);
 	transform: scale(0.96);

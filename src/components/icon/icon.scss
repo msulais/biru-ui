@@ -2,7 +2,7 @@
 	display: block;
 	fill: currentColor;
 	flex-shrink: 0;
-	height: var(--br-icon-size, var(--br-config-size-xs));
+	height: var(--br-icon-size, var(--br-config-space-xl));
 	user-select: none;
-	width: var(--br-icon-size, var(--br-config-size-xs));
+	width: var(--br-icon-size, var(--br-config-space-xl));
 }

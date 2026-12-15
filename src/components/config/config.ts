@@ -427,7 +427,7 @@ export class BrConfig extends BrElement<'div'> {
 	 * Scoped CSS custom property `var(--br-config-*)` references for theme colors
 	 * (RGB triplets like `rgb(${BrConfig.Tokens.Colors.Accent})` and RGBA channel lists
 	 * like `rgba(${BrConfig.Tokens.Colors.SurfaceLayer})`), durations, font families,
-	 * font sizes, density-aware radii, shadows, sizes, spaces, and transition timing curves.
+	 * font sizes, density-aware radii and spaces, shadows, and transition timing curves.
 	 */
 	static Tokens = {
 		Colors: {
@@ -466,9 +466,9 @@ export class BrConfig extends BrElement<'div'> {
 		Radii: {
 			None: 'var(--br-config-radius-none)',
 			XS  : 'var(--br-config-radius-xs)',
-			SM  : 'var(--br-config-radius-sm)',
-			MD  : 'var(--br-config-radius-md)',
-			LG  : 'var(--br-config-radius-lg)',
+			S   : 'var(--br-config-radius-s)',
+			M   : 'var(--br-config-radius-m)',
+			L   : 'var(--br-config-radius-l)',
 			Pill: 'var(--br-config-radius-pill)',
 			Full: 'var(--br-config-radius-full)',
 		},
@@ -479,24 +479,17 @@ export class BrConfig extends BrElement<'div'> {
 			Shadow4: 'var(--br-config-shadow-4)',
 			Shadow5: 'var(--br-config-shadow-5)',
 		},
-		Sizes: {
-			XS    : 'var(--br-config-size-xs)',
-			SM    : 'var(--br-config-size-sm)',
-			MD    : 'var(--br-config-size-md)',
-			LG    : 'var(--br-config-size-lg)',
-			XL    : 'var(--br-config-size-xl)',
-			IconSM: 'var(--br-config-size-icon-sm)',
-			Target: 'var(--br-config-size-target)',
-		},
 		Spaces: {
-			XXS : 'var(--br-config-space-xxs)',
-			XS  : 'var(--br-config-space-xs)',
-			SM  : 'var(--br-config-space-sm)',
-			MD  : 'var(--br-config-space-md)',
-			LG  : 'var(--br-config-space-lg)',
-			XL  : 'var(--br-config-space-xl)',
-			XXL : 'var(--br-config-space-xxl)',
-			XXXL: 'var(--br-config-space-xxxl)',
+			XXS   : 'var(--br-config-space-xxs)',
+			XS    : 'var(--br-config-space-xs)',
+			S     : 'var(--br-config-space-s)',
+			M     : 'var(--br-config-space-m)',
+			L     : 'var(--br-config-space-l)',
+			XL    : 'var(--br-config-space-xl)',
+			XXL   : 'var(--br-config-space-xxl)',
+			XXXL  : 'var(--br-config-space-xxxl)',
+			XXXXL : 'var(--br-config-space-xxxxl)',
+			XXXXXL: 'var(--br-config-space-xxxxxl)',
 		},
 		Transitions: {
 			Spring             : 'var(--br-config-transition-spring)',

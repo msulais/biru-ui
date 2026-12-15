@@ -2,11 +2,11 @@
 	background-clip: padding-box;
 	background-color: rgb(var(--br-config-color-surface));
 	border: 1px solid rgba(var(--br-config-color-border-elevated));
-	border-radius: var(--br-dialog-border-radius, var(--br-config-radius-lg));
+	border-radius: var(--br-dialog-border-radius, var(--br-config-radius-l));
 	box-shadow: var(--br-config-shadow-4);
 	color: rgb(var(--br-config-color-on-surface));
 	flex-direction: column;
-	gap: var(--br-dialog-gap, var(--br-config-space-lg));
+	gap: var(--br-dialog-gap, var(--br-config-space-l));
 	margin: auto;
 	max-height: calc(100dvh - 2rem);
 	max-width: calc(100dvw - 2rem);

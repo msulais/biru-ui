@@ -35,7 +35,7 @@
 	}
 
 	&[br\:size="large"] {
-		--br-linear-progress-height: var(--br-linear-progress-height-large, var(--br-config-space-sm));
+		--br-linear-progress-height: var(--br-linear-progress-height-large, var(--br-config-space-s));
 	}
 
 	&[br\:hide-track] {

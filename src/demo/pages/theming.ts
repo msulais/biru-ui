@@ -9,7 +9,7 @@ import { BrSlider } from '../../components/slider/slider'
 import { codeTag, controlField, el, playground, sectionBlock } from '../helpers'
 import { BrElement } from '../../components/element/element'
 
-const { Colors, FontFamilies, FontSizes, Radii, Shadows, Sizes, Spaces, Transitions } = BrConfig.Tokens
+const { Colors, FontFamilies, FontSizes, Radii, Shadows, Spaces, Transitions } = BrConfig.Tokens
 
 type _ButtonVariant = (typeof BrButton.Variant)[keyof typeof BrButton.Variant]
 
@@ -22,9 +22,9 @@ const DENSITIES: { label: string, value: BrConfigDensity }[] = [
 const RADIUS_TOKENS: { name: string, token: string, css: string, values: string }[] = [
 	{ name: 'None', token: 'BrConfig.Tokens.Radii.None', css: Radii.None, values: '0' },
 	{ name: 'XS', token: 'BrConfig.Tokens.Radii.XS', css: Radii.XS, values: '0.125rem / 0.25rem' },
-	{ name: 'SM', token: 'BrConfig.Tokens.Radii.SM', css: Radii.SM, values: '0.25rem / 0.5rem' },
-	{ name: 'MD', token: 'BrConfig.Tokens.Radii.MD', css: Radii.MD, values: '0.5rem / 1rem' },
-	{ name: 'LG', token: 'BrConfig.Tokens.Radii.LG', css: Radii.LG, values: '0.5rem / 1.5rem' },
+	{ name: 'S', token: 'BrConfig.Tokens.Radii.S', css: Radii.S, values: '0.25rem / 0.5rem' },
+	{ name: 'M', token: 'BrConfig.Tokens.Radii.M', css: Radii.M, values: '0.5rem / 1rem' },
+	{ name: 'L', token: 'BrConfig.Tokens.Radii.L', css: Radii.L, values: '0.5rem / 1.5rem' },
 	{ name: 'Pill', token: 'BrConfig.Tokens.Radii.Pill', css: Radii.Pill, values: '0.25rem / 1.25rem' },
 	{ name: 'Full', token: 'BrConfig.Tokens.Radii.Full', css: Radii.Full, values: '9999px' },
 ]
@@ -32,22 +32,14 @@ const RADIUS_TOKENS: { name: string, token: string, css: string, values: string 
 const SPACE_TOKENS: { name: string, token: string, css: string, values: string }[] = [
 	{ name: 'XXS', token: 'BrConfig.Tokens.Spaces.XXS', css: Spaces.XXS, values: '0.125rem / 0.25rem' },
 	{ name: 'XS', token: 'BrConfig.Tokens.Spaces.XS', css: Spaces.XS, values: '0.25rem / 0.5rem' },
-	{ name: 'SM', token: 'BrConfig.Tokens.Spaces.SM', css: Spaces.SM, values: '0.5rem / 0.75rem' },
-	{ name: 'MD', token: 'BrConfig.Tokens.Spaces.MD', css: Spaces.MD, values: '0.75rem / 1rem' },
-	{ name: 'LG', token: 'BrConfig.Tokens.Spaces.LG', css: Spaces.LG, values: '1rem / 1.25rem' },
+	{ name: 'S', token: 'BrConfig.Tokens.Spaces.S', css: Spaces.S, values: '0.5rem / 0.75rem' },
+	{ name: 'M', token: 'BrConfig.Tokens.Spaces.M', css: Spaces.M, values: '0.75rem / 1rem' },
+	{ name: 'L', token: 'BrConfig.Tokens.Spaces.L', css: Spaces.L, values: '1rem / 1.25rem' },
 	{ name: 'XL', token: 'BrConfig.Tokens.Spaces.XL', css: Spaces.XL, values: '1.25rem / 1.5rem' },
 	{ name: 'XXL', token: 'BrConfig.Tokens.Spaces.XXL', css: Spaces.XXL, values: '1.5rem / 2rem' },
 	{ name: 'XXXL', token: 'BrConfig.Tokens.Spaces.XXXL', css: Spaces.XXXL, values: '2rem / 2.5rem' },
-]
-
-const SIZE_TOKENS: { name: string, token: string, css: string, values: string }[] = [
-	{ name: 'XS', token: 'BrConfig.Tokens.Sizes.XS', css: Sizes.XS, values: '1.25rem / 1.5rem' },
-	{ name: 'SM', token: 'BrConfig.Tokens.Sizes.SM', css: Sizes.SM, values: '1.5rem / 2rem' },
-	{ name: 'MD', token: 'BrConfig.Tokens.Sizes.MD', css: Sizes.MD, values: '2rem / 2.5rem' },
-	{ name: 'LG', token: 'BrConfig.Tokens.Sizes.LG', css: Sizes.LG, values: '2.5rem / 3rem' },
-	{ name: 'XL', token: 'BrConfig.Tokens.Sizes.XL', css: Sizes.XL, values: '3rem / 3.5rem' },
-	{ name: 'IconSM', token: 'BrConfig.Tokens.Sizes.IconSM', css: Sizes.IconSM, values: '1rem / 1.5rem' },
-	{ name: 'Target', token: 'BrConfig.Tokens.Sizes.Target', css: Sizes.Target, values: '1.5rem / 2.5rem' },
+	{ name: 'XXXXL', token: 'BrConfig.Tokens.Spaces.XXXXL', css: Spaces.XXXXL, values: '2.5rem / 3rem' },
+	{ name: 'XXXXXL', token: 'BrConfig.Tokens.Spaces.XXXXXL', css: Spaces.XXXXXL, values: '3rem / 3.5rem' },
 ]
 
 const COLOR_SWATCHES: {
@@ -132,7 +124,6 @@ export const themingPage: DemoPage = {
 		'Shadows',
 		'Radii',
 		'Spaces',
-		'Sizes',
 		'radius',
 		'padding',
 		'gap',
@@ -149,7 +140,7 @@ export const themingPage: DemoPage = {
 		'br:animation',
 	],
 	description: 'Scoped `.br:config` CSS custom properties for light/dark themes, RGB channel '
-		+ 'color tokens, surface borders, typography scale, density-aware radii, spacing, and sizes, '
+		+ 'color tokens, surface borders, typography scale, density-aware radii and spaces, '
 		+ 'elevation shadows, motion curves, and matching TypeScript constants.',
 	api: {
 		importFrom: './components/config/config',
@@ -159,7 +150,7 @@ export const themingPage: DemoPage = {
 		],
 		signatures: [
 			"import { BrConfig } from './components/config/config'",
-			'const { Colors, FontSizes, Radii, Shadows, Sizes, Spaces, Transitions } = BrConfig.Tokens',
+			'const { Colors, FontSizes, Radii, Shadows, Spaces, Transitions } = BrConfig.Tokens',
 		],
 		stylesheet: 'src/components/config/config.scss',
 	},
@@ -173,10 +164,10 @@ export const themingPage: DemoPage = {
 				'\tbackground-color: rgb(var(--br-config-color-surface));',
 				'\tcolor: rgb(var(--br-config-color-on-surface));',
 				'\tborder: 1px solid rgba(var(--br-config-color-accent), 0.25);',
-				'\tborder-radius: var(--br-config-radius-md);',
+				'\tborder-radius: var(--br-config-radius-m);',
 				'\tbox-shadow: var(--br-config-shadow-2);',
-				'\tgap: var(--br-config-space-sm);',
-				'\tpadding: var(--br-config-space-lg);',
+				'\tgap: var(--br-config-space-s);',
+				'\tpadding: var(--br-config-space-l);',
 				'\ttransition: transform var(--br-config-duration-transition) var(--br-config-transition-spring);',
 				'}',
 			].join('\n'),
@@ -223,9 +214,9 @@ export const themingPage: DemoPage = {
 				},
 				{
 					term: 'br:density="auto | compact | comfortable"',
-					text: 'Defaults to `-compact` tokens and switches `--br-config-radius-*`, `--br-config-space-*`, '
-						+ 'and `--br-config-size-*` to `-comfortable` when `"comfortable"` is set or when `"auto"` '
-						+ 'matches `@media (pointer: coarse)`. Each density-adaptive token also exposes '
+					text: 'Defaults to `-compact` tokens and switches `--br-config-radius-*` and `--br-config-space-*` '
+						+ 'to `-comfortable` when `"comfortable"` is set or when `"auto"` matches '
+						+ '`@media (pointer: coarse)`. Each density-adaptive token also exposes '
 						+ '`-compact` and `-comfortable` override pairs.',
 				},
 				{
@@ -253,7 +244,7 @@ export const themingPage: DemoPage = {
 			name: 'br:density',
 			type: "'auto' | 'compact' | 'comfortable'",
 			defaultValue: "'auto'",
-			description: 'Attribute on `.br:config` switching `--br-config-radius-*`, `--br-config-space-*`, and `--br-config-size-*` between compact and comfortable tokens.',
+			description: 'Attribute on `.br:config` switching `--br-config-radius-*` and `--br-config-space-*` between compact and comfortable tokens.',
 		},
 		{
 			name: 'br:background',
@@ -296,38 +287,27 @@ export const themingPage: DemoPage = {
 			entries: [
 				{ key: 'BrConfig.Tokens.Radii.None', value: 'var(--br-config-radius-none)', note: '0 (invariant)' },
 				{ key: 'BrConfig.Tokens.Radii.XS', value: 'var(--br-config-radius-xs)', note: 'Compact: 0.125rem · Comfortable: 0.25rem' },
-				{ key: 'BrConfig.Tokens.Radii.SM', value: 'var(--br-config-radius-sm)', note: 'Compact: 0.25rem · Comfortable: 0.5rem' },
-				{ key: 'BrConfig.Tokens.Radii.MD', value: 'var(--br-config-radius-md)', note: 'Compact: 0.5rem · Comfortable: 1rem' },
-				{ key: 'BrConfig.Tokens.Radii.LG', value: 'var(--br-config-radius-lg)', note: 'Compact: 0.5rem · Comfortable: 1.5rem' },
+				{ key: 'BrConfig.Tokens.Radii.S', value: 'var(--br-config-radius-s)', note: 'Compact: 0.25rem · Comfortable: 0.5rem' },
+				{ key: 'BrConfig.Tokens.Radii.M', value: 'var(--br-config-radius-m)', note: 'Compact: 0.5rem · Comfortable: 1rem' },
+				{ key: 'BrConfig.Tokens.Radii.L', value: 'var(--br-config-radius-l)', note: 'Compact: 0.5rem · Comfortable: 1.5rem' },
 				{ key: 'BrConfig.Tokens.Radii.Pill', value: 'var(--br-config-radius-pill)', note: 'Compact: 0.25rem · Comfortable: 1.25rem' },
 				{ key: 'BrConfig.Tokens.Radii.Full', value: 'var(--br-config-radius-full)', note: '9999px (invariant)' },
 			],
 		},
 		{
 			name: 'BrConfig.Tokens.Spaces',
-			description: 'Unified density-aware spacing scale for `padding` and `gap` (with `-compact` / `-comfortable` override pairs).',
+			description: 'Unified density-aware scale for `padding`, `gap`, and control/element sizes (with `-compact` / `-comfortable` override pairs).',
 			entries: [
 				{ key: 'BrConfig.Tokens.Spaces.XXS', value: 'var(--br-config-space-xxs)', note: 'Compact: 0.125rem · Comfortable: 0.25rem' },
 				{ key: 'BrConfig.Tokens.Spaces.XS', value: 'var(--br-config-space-xs)', note: 'Compact: 0.25rem · Comfortable: 0.5rem' },
-				{ key: 'BrConfig.Tokens.Spaces.SM', value: 'var(--br-config-space-sm)', note: 'Compact: 0.5rem · Comfortable: 0.75rem' },
-				{ key: 'BrConfig.Tokens.Spaces.MD', value: 'var(--br-config-space-md)', note: 'Compact: 0.75rem · Comfortable: 1rem' },
-				{ key: 'BrConfig.Tokens.Spaces.LG', value: 'var(--br-config-space-lg)', note: 'Compact: 1rem · Comfortable: 1.25rem' },
+				{ key: 'BrConfig.Tokens.Spaces.S', value: 'var(--br-config-space-s)', note: 'Compact: 0.5rem · Comfortable: 0.75rem' },
+				{ key: 'BrConfig.Tokens.Spaces.M', value: 'var(--br-config-space-m)', note: 'Compact: 0.75rem · Comfortable: 1rem' },
+				{ key: 'BrConfig.Tokens.Spaces.L', value: 'var(--br-config-space-l)', note: 'Compact: 1rem · Comfortable: 1.25rem' },
 				{ key: 'BrConfig.Tokens.Spaces.XL', value: 'var(--br-config-space-xl)', note: 'Compact: 1.25rem · Comfortable: 1.5rem' },
 				{ key: 'BrConfig.Tokens.Spaces.XXL', value: 'var(--br-config-space-xxl)', note: 'Compact: 1.5rem · Comfortable: 2rem' },
 				{ key: 'BrConfig.Tokens.Spaces.XXXL', value: 'var(--br-config-space-xxxl)', note: 'Compact: 2rem · Comfortable: 2.5rem' },
-			],
-		},
-		{
-			name: 'BrConfig.Tokens.Sizes',
-			description: 'Density-aware control, icon, and touch-target size custom properties (with `-compact` / `-comfortable` override pairs).',
-			entries: [
-				{ key: 'BrConfig.Tokens.Sizes.XS', value: 'var(--br-config-size-xs)', note: 'Compact: 1.25rem · Comfortable: 1.5rem' },
-				{ key: 'BrConfig.Tokens.Sizes.SM', value: 'var(--br-config-size-sm)', note: 'Compact: 1.5rem · Comfortable: 2rem' },
-				{ key: 'BrConfig.Tokens.Sizes.MD', value: 'var(--br-config-size-md)', note: 'Compact: 2rem · Comfortable: 2.5rem' },
-				{ key: 'BrConfig.Tokens.Sizes.LG', value: 'var(--br-config-size-lg)', note: 'Compact: 2.5rem · Comfortable: 3rem' },
-				{ key: 'BrConfig.Tokens.Sizes.XL', value: 'var(--br-config-size-xl)', note: 'Compact: 3rem · Comfortable: 3.5rem' },
-				{ key: 'BrConfig.Tokens.Sizes.IconSM', value: 'var(--br-config-size-icon-sm)', note: 'Compact: 1rem · Comfortable: 1.5rem' },
-				{ key: 'BrConfig.Tokens.Sizes.Target', value: 'var(--br-config-size-target)', note: 'Compact: 1.5rem · Comfortable: 2.5rem' },
+				{ key: 'BrConfig.Tokens.Spaces.XXXXL', value: 'var(--br-config-space-xxxxl)', note: 'Compact: 2.5rem · Comfortable: 3rem' },
+				{ key: 'BrConfig.Tokens.Spaces.XXXXXL', value: 'var(--br-config-space-xxxxxl)', note: 'Compact: 3rem · Comfortable: 3.5rem' },
 			],
 		},
 		{
@@ -404,24 +384,6 @@ export const themingPage: DemoPage = {
 			])
 		))
 
-		const sizeRows = SIZE_TOKENS.map(item => (
-			el('div', {
-				attrs: { 'data-demo': 'scale-row' },
-			}, [
-				codeTag(`${item.token} (${item.values})`),
-				el('div', {
-					style: {
-						'background-color': `rgba(${Colors.Accent}, 0.24)`,
-						border: `1px solid rgb(${Colors.Accent})`,
-						'border-radius': Radii.SM,
-						height: item.css,
-						transition: `width ${BrConfig.Tokens.Durations.Transition}, height ${BrConfig.Tokens.Durations.Transition}`,
-						width: item.css,
-					},
-				}, []),
-			])
-		))
-
 		const densityPreview = new BrConfig({
 			density: previewDensity,
 			background: false,
@@ -440,7 +402,6 @@ export const themingPage: DemoPage = {
 				},
 			}, radiusBoxes),
 			el('div', { attrs: { 'data-demo': 'scale-list' } }, spaceRows),
-			el('div', { attrs: { 'data-demo': 'scale-list' } }, sizeRows),
 		])
 
 		const swatchCards = COLOR_SWATCHES.map(swatch => (
@@ -605,13 +566,13 @@ export const themingPage: DemoPage = {
 			sectionBlock('Typography Scale', [
 				el('div', { attrs: { 'data-demo': 'scale-list' } }, typographyRows),
 			], 'Twelve modular scale steps from BrConfig.Tokens.FontSizes.S (0.75rem) to BrConfig.Tokens.FontSizes.XXD (3.75rem).'),
-			sectionBlock('Density Tokens (Radius, Space & Size)', [
+			sectionBlock('Density Tokens (Radius & Space)', [
 				el('div', {
 					style: { display: 'flex', 'flex-wrap': 'wrap', gap: '0.5rem' },
 				}, densityButtons),
 				densityPreview,
-			], 'Density-adaptive border-radius (`--br-config-radius-*`), unified spacing (`--br-config-space-*`), '
-				+ 'and control/element size (`--br-config-size-*`) tokens that follow `br:density` on `.br:config`.'),
+			], 'Density-adaptive border-radius (`--br-config-radius-*`) and unified spacing/size '
+				+ '(`--br-config-space-*`) tokens that follow `br:density` on `.br:config`.'),
 			sectionBlock('Elevation Shadows', [
 				el('div', { attrs: { 'data-demo': 'shadow-grid' } }, shadowBoxes),
 			], 'Theme-adaptive box shadows (`--br-config-shadow-1` through `--br-config-shadow-5`).'),

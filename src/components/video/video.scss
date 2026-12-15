@@ -11,7 +11,7 @@
 .br\:video {
 	aspect-ratio: var(--br-video-aspect-ratio, auto);
 	background-color: #000;
-	border-radius: var(--br-config-radius-sm);
+	border-radius: var(--br-config-radius-s);
 	display: block;
 	overflow: hidden;
 	position: relative;
@@ -150,7 +150,7 @@
 		backdrop-filter: blur(12px);
 		background-color: rgba(var(--br-config-color-surface), 0.88);
 		border: 1px solid rgba(var(--br-config-color-border-elevated));
-		border-radius: var(--br-video-controls-radius, var(--br-config-radius-md));
+		border-radius: var(--br-video-controls-radius, var(--br-config-radius-m));
 		bottom: 0.75rem;
 		box-shadow: var(--br-config-shadow-3);
 		color: rgb(var(--br-config-color-on-surface));

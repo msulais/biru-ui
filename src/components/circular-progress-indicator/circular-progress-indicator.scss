@@ -42,7 +42,7 @@
 }
 
 .br\:circular-progress-indicator {
-	--br-circular-progress-size: var(--br-circular-progress-size-medium, var(--br-config-size-md));
+	--br-circular-progress-size: var(--br-circular-progress-size-medium, var(--br-config-space-xxxl));
 	--br-circular-progress-thickness: var(--br-circular-progress-thickness-medium, 3px);
 
 	display: flex;
@@ -51,12 +51,12 @@
 	width: var(--br-circular-progress-size);
 
 	&[br\:size="small"] {
-		--br-circular-progress-size: var(--br-circular-progress-size-small, var(--br-config-size-xs));
+		--br-circular-progress-size: var(--br-circular-progress-size-small, var(--br-config-space-xl));
 		--br-circular-progress-thickness: var(--br-circular-progress-thickness-small, 3px);
 	}
 
 	&[br\:size="large"] {
-		--br-circular-progress-size: var(--br-circular-progress-size-large, var(--br-config-size-xl));
+		--br-circular-progress-size: var(--br-circular-progress-size-large, var(--br-config-space-xxxxxl));
 		--br-circular-progress-thickness: var(--br-circular-progress-thickness-large, 3.5px);
 	}
 

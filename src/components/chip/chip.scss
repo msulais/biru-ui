@@ -5,6 +5,7 @@
 	--br-chip-font-size: var(--br-config-font-size-xs);
 	--br-chip-icon-size: 1rem;
 	--br-chip-padding-inline: 0.5rem;
+	--br-chip-remove-size: 1rem;
 }
 
 @include density.comfortable {
@@ -12,6 +13,7 @@
 	--br-chip-font-size: var(--br-config-font-size-xs);
 	--br-chip-icon-size: 1.25rem;
 	--br-chip-padding-inline: 1rem;
+	--br-chip-remove-size: 1.5rem;
 }
 
 .br\:chip {
@@ -26,7 +28,7 @@
 	font-size: var(--br-chip-font-size, var(--br-config-font-size-xs));
 	gap: var(--br-chip-gap, var(--br-config-space-xs));
 	justify-content: center;
-	min-height: var(--br-chip-height, var(--br-config-size-sm));
+	min-height: var(--br-chip-height, var(--br-config-space-xxl));
 	padding: 0 var(--br-chip-padding-inline, 0.5rem);
 	position: relative;
 	text-decoration: none;
@@ -75,9 +77,9 @@
 
 	& [br\:leading] :is(img, .br\:image) {
 		border-radius: 50%;
-		height: var(--br-chip-avatar-size, var(--br-config-size-xs));
+		height: var(--br-chip-avatar-size, var(--br-config-space-xl));
 		object-fit: cover;
-		width: var(--br-chip-avatar-size, var(--br-config-size-xs));
+		width: var(--br-chip-avatar-size, var(--br-config-space-xl));
 	}
 
 	& [br\:label] {
@@ -117,7 +119,7 @@
 		font-size: inherit;
 		gap: var(--br-chip-gap, var(--br-config-space-xs));
 		justify-content: center;
-		min-height: calc(var(--br-chip-height, var(--br-config-size-sm)) - 2px);
+		min-height: calc(var(--br-chip-height, var(--br-config-space-xxl)) - 2px);
 		padding: 0 var(--br-chip-padding-inline, 0.5rem);
 		text-decoration: none;
 
@@ -143,13 +145,13 @@
 		cursor: pointer;
 		display: inline-flex;
 		flex-shrink: 0;
-		height: var(--br-chip-remove-size, var(--br-config-size-icon-sm));
+		height: var(--br-chip-remove-size, 1rem);
 		justify-content: center;
 		margin-inline-end: 0.25rem;
 		padding: 0;
 		transition-duration: var(--br-config-duration-transition);
 		transition-property: background-color, color;
-		width: var(--br-chip-remove-size, var(--br-config-size-icon-sm));
+		width: var(--br-chip-remove-size, 1rem);
 
 		&:focus-visible {
 			outline: 2px solid rgb(var(--br-config-color-accent));

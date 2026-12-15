@@ -1,13 +1,13 @@
 .br\:list {
 	--br-list-gap: var(--br-list-gap-medium, 0.75rem);
-	--br-list-icon-size: var(--br-list-icon-size-medium, var(--br-config-size-xs));
-	--br-list-item-padding-block: var(--br-list-item-padding-block-medium, var(--br-config-space-sm));
-	--br-list-item-padding-inline: var(--br-list-item-padding-inline-medium, var(--br-config-space-md));
+	--br-list-icon-size: var(--br-list-icon-size-medium, var(--br-config-space-xl));
+	--br-list-item-padding-block: var(--br-list-item-padding-block-medium, var(--br-config-space-s));
+	--br-list-item-padding-inline: var(--br-list-item-padding-inline-medium, var(--br-config-space-m));
 
 	background-clip: padding-box;
 	background-color: transparent;
 	border: 1px solid transparent;
-	border-radius: var(--br-list-border-radius, var(--br-config-radius-sm));
+	border-radius: var(--br-list-border-radius, var(--br-config-radius-s));
 	color: rgb(var(--br-config-color-on-surface));
 	display: flex;
 	flex-direction: column;
@@ -17,10 +17,10 @@
 	padding: 0;
 
 	&[br\:size="small"] {
-		--br-list-gap: var(--br-list-gap-small, var(--br-config-space-sm));
+		--br-list-gap: var(--br-list-gap-small, var(--br-config-space-s));
 		--br-list-icon-size: var(--br-list-icon-size-small, 1.25rem);
 		--br-list-item-padding-block: var(--br-list-item-padding-block-small, var(--br-config-space-xs));
-		--br-list-item-padding-inline: var(--br-list-item-padding-inline-small, var(--br-config-space-sm));
+		--br-list-item-padding-inline: var(--br-list-item-padding-inline-small, var(--br-config-space-s));
 	}
 
 	&[br\:variant="outlined"] {
@@ -103,8 +103,8 @@
 	list-style: none;
 	min-width: 0;
 	padding:
-		var(--br-list-item-padding-block, var(--br-config-space-sm))
-		var(--br-list-item-padding-inline, var(--br-config-space-md));
+		var(--br-list-item-padding-block, var(--br-config-space-s))
+		var(--br-list-item-padding-inline, var(--br-config-space-m));
 	transition-duration: var(--br-config-duration-transition);
 	transition-property: background-color;
 
@@ -133,13 +133,13 @@
 
 	&[br\:drag-ghost] {
 		--br-list-gap: var(--br-list-gap-medium, 0.75rem);
-		--br-list-icon-size: var(--br-list-icon-size-medium, var(--br-config-size-xs));
-		--br-list-item-padding-block: var(--br-list-item-padding-block-medium, var(--br-config-space-sm));
-		--br-list-item-padding-inline: var(--br-list-item-padding-inline-medium, var(--br-config-space-md));
+		--br-list-icon-size: var(--br-list-icon-size-medium, var(--br-config-space-xl));
+		--br-list-item-padding-block: var(--br-list-item-padding-block-medium, var(--br-config-space-s));
+		--br-list-item-padding-inline: var(--br-list-item-padding-inline-medium, var(--br-config-space-m));
 
 		background-color: rgb(var(--br-config-color-surface));
 		border: 1px solid rgba(var(--br-config-color-border-elevated));
-		border-radius: var(--br-list-border-radius, var(--br-config-radius-sm));
+		border-radius: var(--br-list-border-radius, var(--br-config-radius-s));
 		box-shadow: var(--br-config-shadow-3);
 		margin: 0;
 		pointer-events: none;
@@ -149,10 +149,10 @@
 		z-index: 9999;
 
 		&[br\:size="small"] {
-			--br-list-gap: var(--br-list-gap-small, var(--br-config-space-sm));
+			--br-list-gap: var(--br-list-gap-small, var(--br-config-space-s));
 			--br-list-icon-size: var(--br-list-icon-size-small, 1.25rem);
 			--br-list-item-padding-block: var(--br-list-item-padding-block-small, var(--br-config-space-xs));
-			--br-list-item-padding-inline: var(--br-list-item-padding-inline-small, var(--br-config-space-sm));
+			--br-list-item-padding-inline: var(--br-list-item-padding-inline-small, var(--br-config-space-s));
 		}
 	}
 

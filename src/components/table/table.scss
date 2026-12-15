@@ -1,7 +1,7 @@
 .br\:table {
 	background-color: rgb(var(--br-config-color-surface));
 	border: 1px solid rgba(var(--br-config-color-border-surface));
-	border-radius: var(--br-table-border-radius, var(--br-config-radius-sm));
+	border-radius: var(--br-table-border-radius, var(--br-config-radius-s));
 	box-sizing: border-box;
 	color: rgb(var(--br-config-color-on-surface));
 	font-size: var(--br-config-font-size-xs);
@@ -40,7 +40,7 @@
 
 		& th[br\:column] {
 			padding-inline-end: calc(
-				var(--br-table-cell-padding-inline, var(--br-config-space-md)) +
+				var(--br-table-cell-padding-inline, var(--br-config-space-m)) +
 				var(--br-table-drag-handle-width, var(--br-config-space-xs))
 			);
 		}
@@ -51,12 +51,12 @@
 		& td {
 			padding:
 				var(--br-table-cell-padding-block-small, var(--br-config-space-xs))
-				var(--br-table-cell-padding-inline-small, var(--br-config-space-sm));
+				var(--br-table-cell-padding-inline-small, var(--br-config-space-s));
 		}
 
 		&[br\:resizable="true"] th[br\:column] {
 			padding-inline-end: calc(
-				var(--br-table-cell-padding-inline-small, var(--br-config-space-sm)) +
+				var(--br-table-cell-padding-inline-small, var(--br-config-space-s)) +
 				var(--br-table-drag-handle-width, var(--br-config-space-xs))
 			);
 		}
@@ -87,8 +87,8 @@
 	& td {
 		border-bottom: 1px solid rgba(var(--br-config-color-border-surface));
 		padding:
-			var(--br-table-cell-padding-block, var(--br-config-space-sm))
-			var(--br-table-cell-padding-inline, var(--br-config-space-md));
+			var(--br-table-cell-padding-block, var(--br-config-space-s))
+			var(--br-table-cell-padding-inline, var(--br-config-space-m));
 		text-align: start;
 		vertical-align: middle;
 
@@ -174,7 +174,7 @@
 	& :is(th, td)[br\:options] {
 		padding-inline: 0.25rem;
 		text-align: center;
-		width: var(--br-table-control-col-width, var(--br-config-size-lg));
+		width: var(--br-table-control-col-width, var(--br-config-space-xxxxl));
 	}
 
 	& :is(th, td)[br\:filler] {
@@ -240,7 +240,7 @@
 		&:focus-visible,
 		&[br\:dragging="true"] {
 			outline: 0;
-			width: var(--br-table-drag-handle-width-active, var(--br-config-space-sm));
+			width: var(--br-table-drag-handle-width-active, var(--br-config-space-s));
 
 			&::after {
 				background-color: rgb(var(--br-config-color-accent));

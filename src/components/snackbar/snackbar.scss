@@ -1,7 +1,7 @@
 @use '../_density' as density;
 
 @include density.compact {
-	--br-snackbar-border-radius: var(--br-config-radius-md-compact);
+	--br-snackbar-border-radius: var(--br-config-radius-m-compact);
 	--br-snackbar-font-size: var(--br-config-font-size-xs);
 }
 
@@ -74,17 +74,17 @@
 	background-clip: padding-box;
 	background-color: rgb(var(--br-config-color-surface));
 	border: 1px solid rgba(var(--br-config-color-border-elevated));
-	border-radius: var(--br-snackbar-border-radius, var(--br-config-radius-md));
+	border-radius: var(--br-snackbar-border-radius, var(--br-config-radius-m));
 	box-shadow: var(--br-config-shadow-3);
 	color: rgb(var(--br-config-color-on-surface));
 	display: none;
 	font-size: var(--br-snackbar-font-size, var(--br-config-font-size-xs));
-	gap: var(--br-config-space-md);
+	gap: var(--br-config-space-m);
 	line-height: 1.4;
 	max-width: min(30rem, calc(100dvw - 2rem));
 	min-width: min(16rem, calc(100dvw - 2rem));
 	opacity: 0;
-	padding: var(--br-snackbar-padding, var(--br-config-space-md) var(--br-config-space-lg));
+	padding: var(--br-snackbar-padding, var(--br-config-space-m) var(--br-config-space-l));
 	pointer-events: none;
 	transform: translateY(var(--br-snackbar-offset-y)) scale(0.98);
 	transition-behavior: allow-discrete;

@@ -3,11 +3,13 @@
 @include density.compact {
 	--br-combobox-font-size: var(--br-config-font-size-xs);
 	--br-combobox-font-size-large: var(--br-config-font-size-xxs);
+	--br-combobox-icon-size-small: 1rem;
 }
 
 @include density.comfortable {
 	--br-combobox-font-size: var(--br-config-font-size-xxs);
 	--br-combobox-font-size-large: var(--br-config-font-size-xxs);
+	--br-combobox-icon-size-small: 1.5rem;
 }
 
 .br\:combobox {
@@ -17,21 +19,21 @@
 
 	& > button[role="combobox"] {
 		--br-combobox-border: rgba(var(--br-config-color-on-surface), 0.14);
-		--br-combobox-size: var(--br-combobox-size-medium, var(--br-config-size-md));
+		--br-combobox-size: var(--br-combobox-size-medium, var(--br-config-space-xxxl));
 
 		align-items: center;
 		background-color: rgb(var(--br-config-color-surface));
 		border: 1px solid var(--br-combobox-border);
-		border-radius: var(--br-combobox-border-radius, var(--br-config-radius-sm));
+		border-radius: var(--br-combobox-border-radius, var(--br-config-radius-s));
 		color: rgb(var(--br-config-color-on-surface));
 		cursor: pointer;
 		display: inline-flex;
 		font-size: var(--br-combobox-font-size, var(--br-config-font-size-xs));
-		gap: var(--br-config-space-sm);
+		gap: var(--br-config-space-s);
 		min-height: var(--br-combobox-size);
 		min-width: 0;
 		padding-block: 0.125rem;
-		padding-inline: var(--br-combobox-padding-left, var(--br-config-space-md)) 0.5rem;
+		padding-inline: var(--br-combobox-padding-left, var(--br-config-space-m)) 0.5rem;
 		transition-duration: var(--br-config-duration-transition);
 		transition-property: background-color, border-color, box-shadow;
 		user-select: none;
@@ -133,28 +135,28 @@
 	}
 
 	&[br\:size=small] > button[role="combobox"] {
-		--br-combobox-size: var(--br-combobox-size-small, var(--br-config-size-sm));
+		--br-combobox-size: var(--br-combobox-size-small, var(--br-config-space-xxl));
 
 		gap: 0.25rem;
 		padding-block: 0;
-		padding-inline: var(--br-combobox-padding-left-small, var(--br-config-space-sm)) 0.25rem;
+		padding-inline: var(--br-combobox-padding-left-small, var(--br-config-space-s)) 0.25rem;
 
 		&:has(> span + span + .br\:icon) {
 			padding-inline-start: 0.25rem;
 		}
 
 		& .br\:icon {
-			height: var(--br-combobox-icon-size-small, var(--br-config-size-icon-sm));
-			width: var(--br-combobox-icon-size-small, var(--br-config-size-icon-sm));
+			height: var(--br-combobox-icon-size-small, 1rem);
+			width: var(--br-combobox-icon-size-small, 1rem);
 		}
 	}
 
 	&[br\:size=large] > button[role="combobox"] {
-		--br-combobox-size: var(--br-combobox-size-large, var(--br-config-size-lg));
+		--br-combobox-size: var(--br-combobox-size-large, var(--br-config-space-xxxxl));
 
 		font-size: var(--br-combobox-font-size-large, var(--br-config-font-size-xxs));
 		padding-block: 0.25rem;
-		padding-inline: var(--br-combobox-padding-left, var(--br-config-space-md)) 0.5rem;
+		padding-inline: var(--br-combobox-padding-left, var(--br-config-space-m)) 0.5rem;
 
 		&:has(> span + span + .br\:icon) {
 			padding-inline-start: 0.5rem;
@@ -301,10 +303,10 @@
 		}
 
 		& .br\:button[role="option"] {
-			border-radius: var(--br-combobox-option-radius, var(--br-config-radius-sm));
+			border-radius: var(--br-combobox-option-radius, var(--br-config-radius-s));
 			flex-shrink: 0;
 			justify-content: flex-start;
-			padding: 0.125rem var(--br-combobox-option-padding-inline, var(--br-config-space-sm));
+			padding: 0.125rem var(--br-combobox-option-padding-inline, var(--br-config-space-s));
 			text-align: start;
 			width: 100%;
 

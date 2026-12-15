@@ -101,16 +101,14 @@ describe("BrConfig", () => {
 		expect(BrConfig.Tokens.FontFamilies.SansSerif).toBe("var(--br-config-font-family-sans-serif)")
 		expect(BrConfig.Tokens.FontSizes.XS).toBe("var(--br-config-font-size-xs)")
 		expect(BrConfig.Tokens.Radii.None).toBe("var(--br-config-radius-none)")
-		expect(BrConfig.Tokens.Radii.SM).toBe("var(--br-config-radius-sm)")
+		expect(BrConfig.Tokens.Radii.S).toBe("var(--br-config-radius-s)")
 		expect(BrConfig.Tokens.Radii.Pill).toBe("var(--br-config-radius-pill)")
 		expect(BrConfig.Tokens.Radii.Full).toBe("var(--br-config-radius-full)")
 		expect(BrConfig.Tokens.Shadows.Shadow1).toBe("var(--br-config-shadow-1)")
-		expect(BrConfig.Tokens.Sizes.MD).toBe("var(--br-config-size-md)")
-		expect(BrConfig.Tokens.Sizes.IconSM).toBe("var(--br-config-size-icon-sm)")
-		expect(BrConfig.Tokens.Sizes.Target).toBe("var(--br-config-size-target)")
 		expect(BrConfig.Tokens.Spaces.XXS).toBe("var(--br-config-space-xxs)")
-		expect(BrConfig.Tokens.Spaces.MD).toBe("var(--br-config-space-md)")
+		expect(BrConfig.Tokens.Spaces.M).toBe("var(--br-config-space-m)")
 		expect(BrConfig.Tokens.Spaces.XXXL).toBe("var(--br-config-space-xxxl)")
+		expect(BrConfig.Tokens.Spaces.XXXXXL).toBe("var(--br-config-space-xxxxxl)")
 		expect(BrConfig.Tokens.Transitions.Spring).toBe("var(--br-config-transition-spring)")
 	})
 
@@ -227,10 +225,10 @@ describe("BrConfig", () => {
 		expect(configCss).toContain("@media(pointer: coarse){.br\\:config[br\\:density=auto]{")
 		expect(configCss).toContain("--br-config-radius-pill-compact: 0.25rem")
 		expect(configCss).toContain("--br-config-radius-pill-comfortable: 1.25rem")
-		expect(configCss).toContain("--br-config-space-md-compact: 0.75rem")
-		expect(configCss).toContain("--br-config-space-md-comfortable: 1rem")
-		expect(configCss).toContain("--br-config-size-md-compact: 2rem")
-		expect(configCss).toContain("--br-config-size-md-comfortable: 2.5rem")
+		expect(configCss).toContain("--br-config-space-m-compact: 0.75rem")
+		expect(configCss).toContain("--br-config-space-m-comfortable: 1rem")
+		expect(configCss).toContain("--br-config-space-xxxl-compact: 2rem")
+		expect(configCss).toContain("--br-config-space-xxxl-comfortable: 2.5rem")
 		expect(configCss).toContain(":where(.br\\:config,.br\\:config *)")
 
 		expect(configCss).not.toContain(":root")
@@ -254,7 +252,7 @@ describe("BrConfig", () => {
 		]
 		for (const stylesheet of tokenDrivenStylesheets) {
 			expect(stylesheet).not.toContain(":root")
-			expect(stylesheet).toMatch(/var\(--br-config-(radius|space|size)-/)
+			expect(stylesheet).toMatch(/var\(--br-config-(radius|space)-/)
 		}
 
 		const densityStylesheets = [

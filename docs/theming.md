@@ -25,7 +25,7 @@ Managed automatically by `BrConfig` options (or set directly on `.br:config`):
 - **`br:density="auto | compact | comfortable"`**
 	- Defaults to `auto`, which detects touch/coarse-pointer devices via `@media (pointer: coarse)` (exposed reactively through `config.isCurrentDensityComfortable`).
 	- Set `density: BrConfig.Density.Comfortable` or `BrConfig.Density.Compact` to force a specific density regardless of pointer type.
-	- Switches active density tokens (`--br-config-radius-*`, `--br-config-space-*`, and `--br-config-size-*`) between `-compact` and `-comfortable` directly on `.br:config`, while components with additional component-specific density rules (such as control typography or custom track dimensions) use `src/components/_density.scss` mixins (`density.compact` / `density.comfortable`). Both preserve clean nested `BrConfig` inheritance.
+	- Switches active density tokens (`--br-config-radius-*` and `--br-config-space-*`) between `-compact` and `-comfortable` directly on `.br:config`, while components with additional component-specific density rules (such as control typography or custom track dimensions) use `src/components/_density.scss` mixins (`density.compact` / `density.comfortable`). Both preserve clean nested `BrConfig` inheritance.
 - **`br:direction="auto | ltr | rtl"`** & **`dir="ltr | rtl"`**
 	- Defaults to `auto`, which resolves `dir` from the active `locale` (`Locale.dir` or BCP 47 RTL language/script detection, e.g. `arSA` → `dir="rtl"`).
 	- Set `direction: BrConfig.Direction.Rtl` or `BrConfig.Direction.Ltr` to force a writing direction explicitly regardless of `locale`, including in nested `BrConfig` scopes.
@@ -87,35 +87,29 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 - **Shadows**:
 	- `--br-config-shadow-1`..`--br-config-shadow-5` (aliases `--br-config-shadow-light-1`..`5` or `--br-config-shadow-dark-1`..`5` based on active theme)
 
-### Density Tokens (Radius, Space & Size)
+### Density Tokens (Radius & Space)
 
-All density-adaptive tokens expose `-compact` and `-comfortable` override pairs (e.g. `--br-config-space-md-compact` / `--br-config-space-md-comfortable`) and automatically follow `br:density` on `.br:config`:
+All density-adaptive tokens expose `-compact` and `-comfortable` override pairs (e.g. `--br-config-space-m-compact` / `--br-config-space-m-comfortable`) and automatically follow `br:density` on `.br:config`:
 
 - **Border radius** (`--br-config-radius-*`):
 	- `--br-config-radius-none`: `0` (invariant)
 	- `--br-config-radius-xs`: `0.125rem` (`2px`) compact / `0.25rem` (`4px`) comfortable
-	- `--br-config-radius-sm`: `0.25rem` (`4px`) compact / `0.5rem` (`8px`) comfortable
-	- `--br-config-radius-md`: `0.5rem` (`8px`) compact / `1rem` (`16px`) comfortable
-	- `--br-config-radius-lg`: `0.5rem` (`8px`) compact / `1.5rem` (`24px`) comfortable
+	- `--br-config-radius-s`: `0.25rem` (`4px`) compact / `0.5rem` (`8px`) comfortable
+	- `--br-config-radius-m`: `0.5rem` (`8px`) compact / `1rem` (`16px`) comfortable
+	- `--br-config-radius-l`: `0.5rem` (`8px`) compact / `1.5rem` (`24px`) comfortable
 	- `--br-config-radius-pill`: `0.25rem` (`4px`) compact / `1.25rem` (`20px`) comfortable (bounded pill silhouette for buttons and controls without distorting tall or multi-line elements)
 	- `--br-config-radius-full`: `9999px` (invariant, for bounded circular/capsule elements like switches, avatars, and progress tracks)
-- **Spacing** (`--br-config-space-*`, unified for `padding` and `gap`):
+- **Space** (`--br-config-space-*`, unified for `padding`, `gap`, and control/element sizes):
 	- `--br-config-space-xxs`: `0.125rem` (`2px`) compact / `0.25rem` (`4px`) comfortable
 	- `--br-config-space-xs`: `0.25rem` (`4px`) compact / `0.5rem` (`8px`) comfortable
-	- `--br-config-space-sm`: `0.5rem` (`8px`) compact / `0.75rem` (`12px`) comfortable
-	- `--br-config-space-md`: `0.75rem` (`12px`) compact / `1rem` (`16px`) comfortable
-	- `--br-config-space-lg`: `1rem` (`16px`) compact / `1.25rem` (`20px`) comfortable
+	- `--br-config-space-s`: `0.5rem` (`8px`) compact / `0.75rem` (`12px`) comfortable
+	- `--br-config-space-m`: `0.75rem` (`12px`) compact / `1rem` (`16px`) comfortable
+	- `--br-config-space-l`: `1rem` (`16px`) compact / `1.25rem` (`20px`) comfortable
 	- `--br-config-space-xl`: `1.25rem` (`20px`) compact / `1.5rem` (`24px`) comfortable
 	- `--br-config-space-xxl`: `1.5rem` (`24px`) compact / `2rem` (`32px`) comfortable
 	- `--br-config-space-xxxl`: `2rem` (`32px`) compact / `2.5rem` (`40px`) comfortable
-- **Control & element sizes** (`--br-config-size-*`):
-	- `--br-config-size-xs`: `1.25rem` (`20px`) compact / `1.5rem` (`24px`) comfortable
-	- `--br-config-size-sm`: `1.5rem` (`24px`) compact / `2rem` (`32px`) comfortable
-	- `--br-config-size-md`: `2rem` (`32px`) compact / `2.5rem` (`40px`) comfortable
-	- `--br-config-size-lg`: `2.5rem` (`40px`) compact / `3rem` (`48px`) comfortable
-	- `--br-config-size-xl`: `3rem` (`48px`) compact / `3.5rem` (`56px`) comfortable
-	- `--br-config-size-icon-sm`: `1rem` (`16px`) compact / `1.5rem` (`24px`) comfortable
-	- `--br-config-size-target`: `1.5rem` (`24px`) compact / `2.5rem` (`40px`) comfortable
+	- `--br-config-space-xxxxl`: `2.5rem` (`40px`) compact / `3rem` (`48px`) comfortable
+	- `--br-config-space-xxxxxl`: `3rem` (`48px`) compact / `3.5rem` (`56px`) comfortable
 
 ## TypeScript Token Constants (`BrConfig.Tokens`)
 
@@ -125,10 +119,9 @@ Use `BrConfig.Tokens` (from `src/components/config/config.ts`) when referencing 
 - `BrConfig.Tokens.Durations`: `Transition`
 - `BrConfig.Tokens.FontFamilies`: `SansSerif`, `Monospace`
 - `BrConfig.Tokens.FontSizes`: `S`, `XS`, `XXS`, `M`, `XM`, `XXM`, `L`, `XL`, `XXL`, `D`, `XD`, `XXD`
-- `BrConfig.Tokens.Radii`: `None`, `XS`, `SM`, `MD`, `LG`, `Pill`, `Full`
+- `BrConfig.Tokens.Radii`: `None`, `XS`, `S`, `M`, `L`, `Pill`, `Full`
 - `BrConfig.Tokens.Shadows`: `Shadow1`..`Shadow5`
-- `BrConfig.Tokens.Sizes`: `XS`, `SM`, `MD`, `LG`, `XL`, `IconSM`, `Target`
-- `BrConfig.Tokens.Spaces`: `XXS`, `XS`, `SM`, `MD`, `LG`, `XL`, `XXL`, `XXXL`
+- `BrConfig.Tokens.Spaces`: `XXS`, `XS`, `S`, `M`, `L`, `XL`, `XXL`, `XXXL`, `XXXXL`, `XXXXXL`
 - `BrConfig.Tokens.Transitions`: `Spring`, `SpringBounce`, `SpringInverse`, `SpringBounceInverse`
 
 ## Auto Accent & Color Contrast Utilities (`src/components/_color.ts`)

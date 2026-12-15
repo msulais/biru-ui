@@ -2,14 +2,16 @@
 
 @include density.compact {
 	--br-button-font-size: var(--br-config-font-size-xs);
+	--br-button-icon-size-small: 1rem;
 }
 
 @include density.comfortable {
 	--br-button-font-size: var(--br-config-font-size-xxs);
+	--br-button-icon-size-small: 1.5rem;
 }
 
 .br\:button {
-	--br-button-size: var(--br-button-size-medium, var(--br-config-size-md));
+	--br-button-size: var(--br-button-size-medium, var(--br-config-space-xxxl));
 
 	align-items: center;
 	background-color: transparent;
@@ -19,10 +21,10 @@
 	cursor: pointer;
 	display: flex;
 	font-size: var(--br-button-font-size, var(--br-config-font-size-xs));
-	gap: var(--br-config-space-sm);
+	gap: var(--br-config-space-s);
 	justify-content: center;
 	min-height: var(--br-button-size);
-	padding: .125rem var(--br-button-padding-inline, var(--br-config-space-md));
+	padding: .125rem var(--br-button-padding-inline, var(--br-config-space-m));
 	text-decoration: none;
 	user-select: none;
 	width: fit-content;
@@ -73,16 +75,16 @@
 	}
 
 	&[br\:size=small] {
-		--br-button-size: var(--br-button-size-small, var(--br-config-size-sm));
+		--br-button-size: var(--br-button-size-small, var(--br-config-space-xxl));
 
 		& .br\:icon {
-			height: var(--br-button-icon-size-small, var(--br-config-size-icon-sm));
-			width: var(--br-button-icon-size-small, var(--br-config-size-icon-sm));
+			height: var(--br-button-icon-size-small, 1rem);
+			width: var(--br-button-icon-size-small, 1rem);
 		}
 	}
 
 	&[br\:size=large] {
-		--br-button-size: var(--br-button-size-large, var(--br-config-size-lg));
+		--br-button-size: var(--br-button-size-large, var(--br-config-space-xxxxl));
 	}
 
 	&[br\:variant~=icon] {

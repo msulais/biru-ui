@@ -5,21 +5,21 @@
 .br\:time-input {
 	--br-input-border: rgba(var(--br-config-color-on-surface), 0.14);
 	--br-input-border-bottom-color: rgba(var(--br-config-color-on-surface), 0.48);
-	--br-input-size: var(--br-input-size-medium, var(--br-config-size-md));
+	--br-input-size: var(--br-input-size-medium, var(--br-config-space-xxxl));
 
 	align-items: center;
 	background-color: rgb(var(--br-config-color-surface));
 	border: 1px solid var(--br-input-border);
-	border-radius: var(--br-input-border-radius, var(--br-config-radius-sm));
+	border-radius: var(--br-input-border-radius, var(--br-config-radius-s));
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: text;
 	display: flex;
 	font-size: var(--br-input-font-size, var(--br-config-font-size-xs));
-	gap: var(--br-config-space-sm);
+	gap: var(--br-config-space-s);
 	max-width: 100%;
 	min-height: var(--br-input-size);
 	overflow: hidden;
-	padding: 0.125rem var(--br-input-padding-inline, var(--br-config-space-md));
+	padding: 0.125rem var(--br-input-padding-inline, var(--br-config-space-m));
 	position: relative;
 	transition-duration: var(--br-config-duration-transition);
 	transition-property: background-color, border-color;
@@ -105,10 +105,10 @@
 	}
 
 	&[br\:size=small] {
-		--br-input-size: var(--br-input-size-small, var(--br-config-size-sm));
+		--br-input-size: var(--br-input-size-small, var(--br-config-space-xxl));
 
 		gap: var(--br-config-space-xs);
-		padding: 0 var(--br-input-padding-inline-small, var(--br-config-space-sm));
+		padding: 0 var(--br-input-padding-inline-small, var(--br-config-space-s));
 
 		&:has(> [br\:leading]) {
 			padding-inline-start: 0.25rem;
@@ -120,16 +120,16 @@
 
 		& > [br\:leading] > .br\:icon,
 		& > [br\:trailing] > .br\:icon {
-			height: var(--br-input-icon-size-small, var(--br-config-size-icon-sm));
-			width: var(--br-input-icon-size-small, var(--br-config-size-icon-sm));
+			height: var(--br-input-icon-size-small, 1rem);
+			width: var(--br-input-icon-size-small, 1rem);
 		}
 	}
 
 	&[br\:size=large] {
-		--br-input-size: var(--br-input-size-large, var(--br-config-size-lg));
+		--br-input-size: var(--br-input-size-large, var(--br-config-space-xxxxl));
 
 		font-size: var(--br-input-font-size-large, var(--br-config-font-size-xxs));
-		padding: 0.25rem var(--br-input-padding-inline, var(--br-config-space-md));
+		padding: 0.25rem var(--br-input-padding-inline, var(--br-config-space-m));
 
 		&:has(> [br\:leading]) {
 			padding-inline-start: 0.5rem;

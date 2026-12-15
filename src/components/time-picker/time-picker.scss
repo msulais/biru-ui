@@ -38,9 +38,9 @@
 		&::before {
 			background-color: rgba(var(--br-config-color-accent), 0.12);
 			border: 1px solid rgba(var(--br-config-color-accent), 0.24);
-			border-radius: var(--br-time-picker-item-radius, var(--br-config-radius-sm));
+			border-radius: var(--br-time-picker-item-radius, var(--br-config-radius-s));
 			content: '';
-			height: var(--br-time-picker-item-height, var(--br-config-size-md));
+			height: var(--br-time-picker-item-height, var(--br-config-space-xxxl));
 			left: 0;
 			pointer-events: none;
 			position: absolute;
@@ -86,14 +86,14 @@
 					align-items: center;
 					background-color: transparent;
 					border: 0;
-					border-radius: var(--br-time-picker-item-radius, var(--br-config-radius-sm));
+					border-radius: var(--br-time-picker-item-radius, var(--br-config-radius-s));
 					color: rgba(var(--br-config-color-on-surface), 0.72);
 					cursor: pointer;
 					display: inline-flex;
 					flex-shrink: 0;
 					font-size: var(--br-time-picker-font-size, var(--br-config-font-size-xs));
 					font-variant-numeric: tabular-nums;
-					height: var(--br-time-picker-item-height, var(--br-config-size-md));
+					height: var(--br-time-picker-item-height, var(--br-config-space-xxxl));
 					justify-content: center;
 					padding: 0;
 					position: relative;

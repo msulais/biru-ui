@@ -564,7 +564,7 @@ describe("BrImage", () => {
 		expect(errorImgBlocks.length).toBeGreaterThan(0)
 		expect(errorImgBlocks.some(block => block.includes("position: absolute;"))).toBe(true)
 
-		expect(css).toContain("border-radius: var(--br-image-border-radius, var(--br-config-radius-sm));")
-		expect(css).toContain("border-radius: var(--br-image-preview-toolbar-radius, var(--br-config-radius-lg));")
+		expect(css).toContain("border-radius: var(--br-image-border-radius, var(--br-config-radius-s));")
+		expect(css).toContain("border-radius: var(--br-image-preview-toolbar-radius, var(--br-config-radius-l));")
 	})
 })

@@ -14,7 +14,7 @@
 	color: rgb(var(--br-config-color-on-surface));
 	display: flex;
 	flex-direction: column;
-	gap: var(--br-file-picker-gap, var(--br-config-space-sm));
+	gap: var(--br-file-picker-gap, var(--br-config-space-s));
 
 	& > input[type="file"] {
 		display: none;
@@ -25,7 +25,7 @@
 		background-clip: padding-box;
 		background-color: transparent;
 		border: 1.5px dashed rgba(var(--br-config-color-on-surface), 0.24);
-		border-radius: var(--br-file-picker-border-radius, var(--br-config-radius-md));
+		border-radius: var(--br-file-picker-border-radius, var(--br-config-radius-m));
 		cursor: pointer;
 		display: flex;
 		flex-direction: column;

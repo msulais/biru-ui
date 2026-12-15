@@ -12,8 +12,8 @@
 
 .br\:slider {
 	--br-slider-color: var(--br-config-color-accent);
-	--br-slider-dot-size: var(--br-slider-dot-size-base, var(--br-config-space-md));
-	--br-slider-height: var(--br-slider-height-base, var(--br-config-size-md));
+	--br-slider-dot-size: var(--br-slider-dot-size-base, var(--br-config-space-m));
+	--br-slider-height: var(--br-slider-height-base, var(--br-config-space-xxxl));
 	--br-slider-thumb-size: var(--br-slider-thumb-size-base, 1.25rem);
 	--br-slider-tick-gap: 0.25rem;
 	--br-slider-tick-length: 0.25rem;
@@ -191,7 +191,7 @@
 		background-clip: padding-box;
 		background-color: rgb(var(--br-config-color-surface));
 		border: 1px solid rgba(var(--br-config-color-border-elevated));
-		border-radius: var(--br-slider-tooltip-radius, var(--br-config-radius-sm));
+		border-radius: var(--br-slider-tooltip-radius, var(--br-config-radius-s));
 		bottom: calc(50% + var(--br-slider-thumb-size) / 2 + 0.5rem);
 		box-shadow: var(--br-config-shadow-2);
 		color: rgb(var(--br-config-color-on-surface));

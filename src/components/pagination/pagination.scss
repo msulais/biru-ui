@@ -13,14 +13,14 @@
 }
 
 .br\:pagination {
-	--br-pagination-button-size: var(--br-pagination-button-size-medium, var(--br-config-size-md));
+	--br-pagination-button-size: var(--br-pagination-button-size-medium, var(--br-config-space-xxxl));
 
 	align-items: center;
 	color: rgb(var(--br-config-color-on-surface));
 	display: flex;
 	flex-wrap: wrap;
 	font-size: var(--br-config-font-size-xs);
-	gap: var(--br-pagination-section-gap, var(--br-config-space-md));
+	gap: var(--br-pagination-section-gap, var(--br-config-space-m));
 
 	&[hidden] {
 		display: none;

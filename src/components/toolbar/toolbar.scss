@@ -1,12 +1,12 @@
 .br\:toolbar {
-	--br-toolbar-gap: var(--br-toolbar-gap-base, var(--br-config-space-sm));
+	--br-toolbar-gap: var(--br-toolbar-gap-base, var(--br-config-space-s));
 
 	align-items: center;
 	box-sizing: border-box;
 	display: flex;
 	flex-direction: row;
 	gap: var(--br-toolbar-gap);
-	padding: var(--br-toolbar-density-padding, var(--br-config-space-sm));
+	padding: var(--br-toolbar-density-padding, var(--br-config-space-s));
 
 	& > [br\:leading],
 	& > [br\:content],
