@@ -1,17 +1,48 @@
-import type { ComponentArgs } from "../component/component.ts"
+import type {
+	ComponentArgs,
+	DefaultsMap,
+	StyleOption,
+	StyleRecord,
+} from "../component/component.ts"
 import { State } from "../../utils/state.ts"
-import { BrComponent } from "../component/component.ts"
+import {
+	BrComponent,
+	currentDefaultsMap,
+	mergeStyleOptions,
+} from "../component/component.ts"
 import { manageChildren, renderChildren, type OptionalComponentChildren } from "../_utils.ts"
 
-/** Supported HTML tag name (standard `HTMLElementTagNameMap` keys or custom element tags). */
-export type BrElementTag = keyof HTMLElementTagNameMap | (string & {})
+const _SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
+
+const _SVG_TAGS = new Set<string>([
+	'animate', 'animateMotion', 'animateTransform', 'circle', 'clipPath', 'defs', 'desc',
+	'ellipse', 'feBlend', 'feColorMatrix', 'feComponentTransfer', 'feComposite',
+	'feConvolveMatrix', 'feDiffuseLighting', 'feDisplacementMap', 'feDistantLight',
+	'feDropShadow', 'feFlood', 'feFuncA', 'feFuncB', 'feFuncG', 'feFuncR',
+	'feGaussianBlur', 'feImage', 'feMerge', 'feMergeNode', 'feMorphology', 'feOffset',
+	'fePointLight', 'feSpecularLighting', 'feSpotLight', 'feTile', 'feTurbulence',
+	'filter', 'foreignObject', 'g', 'image', 'line', 'linearGradient', 'marker', 'mask',
+	'metadata', 'mpath', 'path', 'pattern', 'polygon', 'polyline', 'radialGradient',
+	'rect', 'set', 'stop', 'svg', 'switch', 'symbol', 'text', 'textPath', 'tspan',
+	'use', 'view',
+])
+
+/** Supported HTML, SVG, or custom element tag name. */
+export type BrElementTag =
+	| keyof HTMLElementTagNameMap
+	| keyof SVGElementTagNameMap
+	| (string & {})
 
 /** Static tag name or lazy tag factory resolved when `.element()` creates the node. */
 export type BrElementTagInput<K extends BrElementTag> = K | (() => K)
 
-/** Resolves the DOM element interface for tag `K`. */
+/** Resolves the DOM element interface for tag `K` (HTML takes precedence over overlapping SVG tags). */
 export type BrElementTarget<K extends BrElementTag> =
-	K extends keyof HTMLElementTagNameMap ? HTMLElementTagNameMap[K] : HTMLElement
+	K extends keyof HTMLElementTagNameMap
+		? HTMLElementTagNameMap[K]
+		: K extends keyof SVGElementTagNameMap
+			? SVGElementTagNameMap[K]
+			: HTMLElement
 
 /** Allowed primitive value types for an HTML attribute on `BrElement`. */
 export type BrElementAttributeValue = string | number | boolean
@@ -56,15 +87,24 @@ export type BrElementIdOption =
 	| undefined
 	| _ReadableState<string | undefined>
 
+/** Map of DOM event names to listener callbacks accepted by `BrElementOptions.events`. */
+export type BrElementEvents = {
+	[K in keyof GlobalEventHandlersEventMap]?: (ev: GlobalEventHandlersEventMap[K]) => unknown
+}
+
 /**
  * Configuration options for `BrElement`, extending `ComponentArgs` with
- * reactive `id`, `className`, and `attributes` bindings.
+ * reactive `id`, `className`, `attributes`, `style`, declarative `events`,
+ * and optional XML `namespace`.
  */
 export type BrElementOptions<K extends BrElementTag = BrElementTag> =
 	ComponentArgs<BrElementTarget<K>> & {
 		id        ?: BrElementIdOption
 		className ?: BrElementClassNameOption
 		attributes?: BrElementAttributesOption
+		style     ?: StyleOption
+		events    ?: BrElementEvents
+		namespace ?: string
 	}
 
 function _parseClassTokens(value: BrElementClassName | undefined): Set<string> {
@@ -97,8 +137,9 @@ function _parseClassTokens(value: BrElementClassName | undefined): Set<string> {
 }
 
 /**
- * Typed HTML element component wrapping `document.createElement(tag)` with
- * reactive `id`, `className`, `attributes`, `children`, and `ComponentArgs`.
+ * Typed HTML/SVG element component wrapping `document.createElement(tag)` /
+ * `document.createElementNS(ns, tag)` with reactive `id`, `className`,
+ * `attributes`, `style`, `events`, `children`, and `ComponentArgs`.
  */
 export class BrElement<
 	K extends BrElementTag = keyof HTMLElementTagNameMap
@@ -110,16 +151,20 @@ export class BrElement<
 		return `ID${(++BrElement.#idIndex).toString(32)}`
 	}
 
-	#tag            : BrElementTagInput<K>
-	#resolvedTag   ?: K
-	#options       ?: BrElementOptions<K>
-	#children      ?: OptionalComponentChildren
-	#ref           ?: BrElementTarget<K>
-	#ref_children   : BrComponent<any>[] = []
-	#subscribers    : (() => void)[] = []
+	#tag             : BrElementTagInput<K>
+	#resolvedTag    ?: K
+	#options        ?: BrElementOptions<K>
+	#children       ?: OptionalComponentChildren
+	#defaultKey     ?: symbol
+	#parentDefaults ?: DefaultsMap
+	#ref            ?: BrElementTarget<K>
+	#ref_children    : BrComponent<any>[] = []
+	#subscribers     : (() => void)[] = []
 	#attrSubscribers = new Map<string, () => void>()
-	#managedAttrs   = new Set<string>()
-	#managedClasses = new Set<string>()
+	#styleSubscribers = new Map<string, () => unknown>()
+	#existedStyles   = new Set<string>()
+	#managedAttrs    = new Set<string>()
+	#managedClasses  = new Set<string>()
 	#childSubscribers = new Map<number, () => void>()
 
 	/** Creates an element component for `tag` with optional `options`, `children`, and `defaultKey`. */
@@ -133,15 +178,36 @@ export class BrElement<
 			() => {
 				const resolved = typeof tag === 'function' ? tag() : tag
 				this.#resolvedTag = resolved
-				return document.createElement(resolved) as BrElementTarget<K>
+				this.#parentDefaults = currentDefaultsMap()
+				const ns = options?.namespace
+					?? (_SVG_TAGS.has(resolved) ? _SVG_NAMESPACE : undefined)
+				const node = ns
+					? document.createElementNS(ns, resolved)
+					: document.createElement(resolved)
+				return node as BrElementTarget<K>
 			},
-			options,
-			defaultKey
+			options
+				? {
+					ref: options.ref,
+					effect: options.effect,
+				}
+				: undefined
 		)
 		this.#tag = tag
 		this.#options = options
 		this.#children = children
+		this.#defaultKey = defaultKey
 		super.onCreate((ref) => this.#onCreate(ref))
+		if (options?.onCreate) {
+			const userOnCreate = options.onCreate
+			super.onCreate((ref) => userOnCreate(ref))
+		}
+
+		if (options?.onRemove) {
+			const userOnRemove = options.onRemove
+			super.onRemove((ref) => userOnRemove(ref))
+		}
+
 		super.onRemove(() => this.#onRemove())
 	}
 
@@ -160,6 +226,34 @@ export class BrElement<
 	#onCreate(ref: BrElementTarget<K>): void {
 		this.#ref = ref
 		const opt = this.#options
+
+		const scopedDefaults = this.#defaultKey
+			? this.#parentDefaults?.get(this.#defaultKey)
+			: undefined
+		const style = mergeStyleOptions(
+			scopedDefaults?.style as StyleOption | undefined,
+			opt?.style
+		)
+		if (style instanceof State) {
+			const sb = style.subscribe((nextStyle) => {
+				this.#clearManagedStyles()
+				if (nextStyle !== undefined) {
+					this.#updateStyle(nextStyle)
+				}
+			}, true)
+			this.#subscribers.push(sb)
+		}
+		else if (style !== undefined) {
+			this.#updateStyle(style)
+		}
+
+		for (const [key, value] of Object.entries(opt?.events ?? {})) {
+			if (typeof value === 'function') {
+				const handler = value as EventListener
+				ref.addEventListener(key, handler)
+				this.#subscribers.push(() => ref.removeEventListener(key, handler))
+			}
+		}
 
 		if (opt?.attributes !== undefined) {
 			const attributes = opt.attributes
@@ -297,7 +391,44 @@ export class BrElement<
 		this.#managedClasses = next
 	}
 
+	#updateStyle(style: StyleRecord): void {
+		for (const [key, value] of Object.entries(style)) {
+			if (value instanceof State) {
+				const sb = value.subscribe((v) => {
+					const elStyle = (this.#ref as HTMLElement | SVGElement | undefined)?.style
+					if (v === undefined) {
+						elStyle?.removeProperty(key)
+						this.#existedStyles.delete(key)
+					}
+					else {
+						elStyle?.setProperty(key, v)
+						this.#existedStyles.add(key)
+					}
+				}, true)
+				this.#styleSubscribers.get(key)?.()
+				this.#styleSubscribers.set(key, sb)
+			}
+			else if (value !== undefined) {
+				const elStyle = (this.#ref as HTMLElement | SVGElement | undefined)?.style
+				elStyle?.setProperty(key, value)
+				this.#existedStyles.add(key)
+			}
+		}
+	}
+
+	#clearManagedStyles(): void {
+		const elStyle = (this.#ref as HTMLElement | SVGElement | undefined)?.style
+		this.#existedStyles.forEach((key) => elStyle?.removeProperty(key))
+		this.#existedStyles.clear()
+		for (const fn of this.#styleSubscribers.values()) {
+			fn()
+		}
+
+		this.#styleSubscribers.clear()
+	}
+
 	#onRemove(): void {
+		this.#clearManagedStyles()
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 
@@ -320,6 +451,7 @@ export class BrElement<
 
 		this.#childSubscribers.clear()
 		this.#resolvedTag = undefined
+		this.#parentDefaults = undefined
 		this.#ref = undefined
 	}
 

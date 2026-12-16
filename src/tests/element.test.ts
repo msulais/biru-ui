@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest"
 import type { BrElementAttributes, BrElementClassName } from "../components/element/element"
+import type { OptionalStateData } from "../utils/state"
 import type { MockElement } from "./_mock-dom"
 import "./_mock-dom"
+import { AddCircle } from "../enums/icons.enum"
 import { BrButton } from "../components/button/button"
 import { BrElement } from "../components/element/element"
 import { BrFragment } from "../components/fragment/fragment"
 import { BrHeading } from "../components/heading/heading"
+import { BrIcon } from "../components/icon/icon"
 import { BrIf } from "../components/if/if"
 import { BrLink } from "../components/link/link"
 import { BrLinkButton } from "../components/link-button/link-button"
@@ -221,7 +224,125 @@ describe("BrElement", () => {
 		expect(dom.textContent).toBe("Written in onCreate")
 	})
 
-	it("supports ComponentArgs (style, events, ref, effect, onCreate, onRemove) and reopen lifecycle", () => {
+	it("applies static and reactive inline styles and cleans up on remove()", () => {
+		const color = new State<string | undefined>("red")
+		const styleObj = new State<Record<string, OptionalStateData<string>> | undefined>({
+			color,
+			"font-size": "12px",
+		})
+
+		const comp = new BrElement("div", {
+			style: styleObj,
+		})
+		const el = comp.element() as unknown as MockElement
+
+		expect(el.style.getPropertyValue("color")).toBe("red")
+		expect(el.style.getPropertyValue("font-size")).toBe("12px")
+
+		color.set("blue")
+		expect(el.style.getPropertyValue("color")).toBe("blue")
+
+		color.set(undefined)
+		expect(el.style.getPropertyValue("color")).toBe("")
+
+		styleObj.set({ padding: "8px" })
+		expect(el.style.getPropertyValue("font-size")).toBe("")
+		expect(el.style.getPropertyValue("padding")).toBe("8px")
+
+		// Old property State should be unsubscribed after outer style replacement
+		color.set("green")
+		expect(el.style.getPropertyValue("color")).toBe("")
+
+		styleObj.set(undefined)
+		expect(el.style.getPropertyValue("padding")).toBe("")
+
+		styleObj.set({ margin: "4px" })
+		expect(el.style.getPropertyValue("margin")).toBe("4px")
+
+		comp.remove()
+		expect(el.style.getPropertyValue("margin")).toBe("")
+
+		styleObj.set({ margin: "10px" })
+		expect(el.style.getPropertyValue("margin")).toBe("")
+	})
+
+	it("binds and cleans up events listeners", () => {
+		let clicks = 0
+		const comp = new BrElement("button", {
+			events: {
+				click: () => {
+					clicks++
+				},
+			},
+		})
+
+		const el = comp.element() as unknown as MockElement
+		const listeners = el.eventListeners.get("click")
+		expect(listeners?.size).toBe(1)
+
+		for (const listener of listeners ?? []) {
+			listener({ type: "click" } as unknown as Event)
+		}
+		expect(clicks).toBe(1)
+
+		comp.remove()
+		expect(listeners?.size).toBe(0)
+	})
+
+	it("supports SVG tags, explicit XML namespaces, and BrIcon extending BrElement", () => {
+		const calls: Array<{ ns: string; tag: string }> = []
+		const origCreateElementNS = document.createElementNS
+		document.createElementNS = ((ns: string, tag: string) => {
+			calls.push({ ns, tag })
+			return origCreateElementNS.call(document, ns, tag)
+		}) as typeof document.createElementNS
+
+		try {
+			const svg = new BrElement("svg", {
+				attributes: { viewBox: "0 0 24 24" },
+				style: { width: "1.5rem" },
+			})
+			const svgEl = svg.element() as unknown as MockElement
+			expect(svgEl.tagName).toBe("SVG")
+			expect(svgEl.getAttribute("viewBox")).toBe("0 0 24 24")
+			expect(svgEl.style.getPropertyValue("width")).toBe("1.5rem")
+
+			const customNs = new BrElement("a", {
+				namespace: "http://www.w3.org/2000/svg",
+				attributes: { href: "#target" },
+			})
+			customNs.element()
+
+			const icon = new BrIcon(AddCircle, {
+				id: "add-icon",
+				className: "custom-icon",
+				style: { color: "red" },
+			})
+			expect(icon).toBeInstanceOf(BrElement)
+			const iconEl = icon.element() as unknown as MockElement
+			expect(iconEl.tagName).toBe("SVG")
+			expect(iconEl.getAttribute("id")).toBe("add-icon")
+			expect(iconEl.classList.contains("br:icon")).toBe(true)
+			expect(iconEl.classList.contains("custom-icon")).toBe(true)
+			expect(iconEl.style.getPropertyValue("color")).toBe("red")
+
+			expect(calls).toEqual([
+				{ ns: "http://www.w3.org/2000/svg", tag: "svg" },
+				{ ns: "http://www.w3.org/2000/svg", tag: "a" },
+				{ ns: "http://www.w3.org/2000/svg", tag: "svg" },
+				{ ns: "http://www.w3.org/2000/svg", tag: "path" },
+			])
+
+			svg.remove()
+			customNs.remove()
+			icon.remove()
+		}
+		finally {
+			document.createElementNS = origCreateElementNS
+		}
+	})
+
+	it("supports style, events, ref, effect, onCreate, onRemove, and reopen lifecycle", () => {
 		const accent = new State("blue")
 		const label = new State("Initial")
 		let clicks = 0

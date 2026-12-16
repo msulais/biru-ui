@@ -1,4 +1,3 @@
-import type { OptionalStateData } from '../../utils/state'
 import type { DemoPage } from '../types'
 import { Add, Category, Delete, Refresh } from '../../enums/icons.enum'
 import { BrConfig } from '../../components/config/config'
@@ -21,11 +20,10 @@ export const componentPage: DemoPage = {
 		'BrComponent',
 		'ComponentArgs',
 		'lifecycle',
+		'ref',
 		'onCreate',
 		'onRemove',
-		'style',
 		'effect',
-		'events',
 		'element',
 		'nodes',
 		'remove',
@@ -34,9 +32,9 @@ export const componentPage: DemoPage = {
 		'syncRange',
 		'clearRange',
 	],
-	description: 'Lazy DOM component base class deferring node creation until `.element()` '
-		+ 'or `.nodes()`, managing reactive inline styles, declarative DOM events, auto-tracked '
-		+ 'effects, and teardown/reopen lifecycles.',
+	description: 'Node-agnostic lazy DOM component base class deferring node creation until '
+		+ '`.element()` or `.nodes()`, managing callback refs, auto-tracked effects, and '
+		+ 'teardown/reopen lifecycles.',
 	api: {
 		importFrom: './components/component/component',
 		exports: ['BrComponent', 'type ComponentArgs'],
@@ -48,33 +46,24 @@ export const componentPage: DemoPage = {
 	},
 	example: [
 		{
-			title: 'Custom BrComponent with Reactive Styles, Effect & Events',
+			title: 'Custom BrComponent with Ref, Effect & Lifecycle Hooks',
 			code: [
-				"import { BrConfig } from './components/config/config'",
 				"import { State } from './utils/state'",
 				"import { BrComponent } from './components/component/component'",
 				'',
 				'const count = new State(0)',
 				'',
-				"const box = new BrComponent(() => document.createElement('div'), {",
-				'\tstyle: {',
-				"\t\tpadding: '0.75rem 1rem',",
-				'\t\tborder: `1px solid rgb(${BrConfig.Tokens.Colors.Accent})`,',
-				"\t\t'border-radius': '0.25rem',",
-				'\t\topacity: State.computed(() => count.value > 0 ? "1" : "0.75"),',
-				'\t},',
-				'\teffect: (ref) => {',
-				'\t\tref.textContent = `Clicks: ${count.value}`',
-				'\t},',
-				'\tevents: {',
-				'\t\tclick: () => count.set(v => v + 1),',
+				"const text = new BrComponent(() => document.createTextNode(''), {",
+				'\tref: (node) => console.log("Mounted node:", node),',
+				'\teffect: (node) => {',
+				'\t\tnode.textContent = `Count: ${count.value}`',
 				'\t},',
 				'\tonCreate: () => console.log("Created"),',
 				'\tonRemove: () => console.log("Removed"),',
 				'})',
 				'',
-				'document.body.append(box.element())',
-				'// Later: box.remove() tears down DOM, styles, events, and effect',
+				'document.body.append(text.element())',
+				'// Later: text.remove() detaches the node, stops effect, and calls ref(undefined)',
 			].join('\n'),
 		},
 		{
@@ -122,30 +111,12 @@ export const componentPage: DemoPage = {
 			paragraphs: [
 				'Constructing `new BrComponent(factory, args)` stores the factory without '
 					+ 'touching the DOM. The node is created and cached on the first `.element()` '
-					+ 'or `.nodes()` call, applying `style`, attaching `events`, invoking `onCreate` '
-					+ 'listeners, and starting the auto-tracked `effect`.',
-				'Calling `.remove()` runs `onRemove` hooks, removes managed inline style '
-					+ 'properties, clears event listeners and `effect` subscriptions, detaches the '
-					+ 'node, and clears the internal cache so a later `.element()` call cleanly '
-					+ 'reinstantiates the component.',
-			],
-		},
-		{
-			title: 'Reactive Inline Style Bindings',
-			paragraphs: [
-				'Both `args.style` itself and individual CSS property entries accept `State` '
-					+ 'instances. Setting a property value—or the entire `style` object—to `undefined` '
-					+ 'automatically removes previously applied inline properties and releases stale '
-					+ 'property subscriptions.',
-			],
-			callouts: [
-				{
-					variant: 'tip',
-					title: 'Kebab-case CSS property names',
-					text: 'Because `BrComponent` applies styles via `element.style.setProperty(key, val)`, '
-						+ 'always write standard CSS property names such as `\'font-size\'` or '
-						+ '`\'background-color\'` (as well as CSS custom properties like `--my-var`).',
-				},
+					+ 'or `.nodes()` call, invoking `onCreate` listeners, calling `ref(node)`, '
+					+ 'and starting the auto-tracked `effect`.',
+				'Calling `.remove()` runs `onRemove` hooks, detaches the node, clears the '
+					+ 'internal cache, stops the `effect`, and invokes `ref(undefined)` so a later '
+					+ '`.element()` call cleanly reinstantiates the component. For HTML/SVG elements '
+					+ 'with reactive `style`, `events`, `className`, and `attributes`, use `BrElement`.',
 			],
 		},
 		{
@@ -164,9 +135,9 @@ export const componentPage: DemoPage = {
 	],
 	options: [
 		{
-			name: 'style',
-			type: 'OptionalStateData<Record<string, OptionalStateData<string>>>',
-			description: 'Inline CSS property record applied to Element nodes; supports reactive record and property states.',
+			name: 'ref',
+			type: '(e: T | undefined) => unknown',
+			description: 'Callback ref invoked with the created node after `onCreate` (before `effect`), and with `undefined` on `.remove()`.',
 		},
 		{
 			name: 'effect',
@@ -176,17 +147,12 @@ export const componentPage: DemoPage = {
 		{
 			name: 'onCreate',
 			type: '(ref: T) => unknown',
-			description: 'Lifecycle callback invoked immediately after `.element()` creates the node and attaches events.',
+			description: 'Lifecycle callback invoked immediately after `.element()` creates the node.',
 		},
 		{
 			name: 'onRemove',
 			type: '(ref: T) => unknown',
-			description: 'Lifecycle callback invoked at the start of `.remove()` before styles and listeners are torn down.',
-		},
-		{
-			name: 'events',
-			type: '{ [K in keyof GlobalEventHandlersEventMap]?: (ev) => unknown }',
-			description: 'Declarative DOM event map bound in `.element()` and detached automatically on `.remove()`.',
+			description: 'Lifecycle callback invoked at the start of `.remove()` before the node is detached.',
 		},
 	],
 	methods: [
@@ -194,7 +160,7 @@ export const componentPage: DemoPage = {
 			name: 'element',
 			signature: 'component.element()',
 			returns: 'T',
-			description: 'Instantiates and caches the DOM node on first call, binding styles, events, hooks, and effect.',
+			description: 'Instantiates and caches the DOM node on first call, running `onCreate`, `ref`, and `effect`.',
 		},
 		{
 			name: 'nodes',
@@ -206,7 +172,7 @@ export const componentPage: DemoPage = {
 			name: 'remove',
 			signature: 'component.remove()',
 			returns: 'void',
-			description: 'Runs `onRemove`, removes managed styles, detaches the node, clears cache, and stops listeners/effect.',
+			description: 'Runs `onRemove`, detaches the node, clears cache, stops `effect`, and calls `ref(undefined)`.',
 		},
 		{
 			name: 'onCreate',
@@ -238,26 +204,7 @@ export const componentPage: DemoPage = {
 			logEntries.set([...logs])
 		}
 
-		const sampleStyle = State.computed<Record<string, OptionalStateData<string>>>(() => (
-			highlighted.value
-				? {
-					border: `2px solid rgb(${BrConfig.Tokens.Colors.Accent})`,
-					'background-color': `rgba(${BrConfig.Tokens.Colors.Accent}, 0.1)`,
-					'border-radius': '0.25rem',
-					padding: '0.75rem 1rem',
-					cursor: 'pointer',
-				}
-				: {
-					border: `1px solid rgba(${BrConfig.Tokens.Colors.OnSurface}, 0.25)`,
-					'background-color': 'transparent',
-					'border-radius': '0.25rem',
-					padding: '0.75rem 1rem',
-					cursor: 'pointer',
-				}
-		))
-
 		const targetBox = new BrComponent(() => document.createElement('div'), {
-			style: sampleStyle,
 			onCreate: () => {
 				mountSequence++
 				pushLog(`onCreate #${mountSequence}`)
@@ -266,11 +213,16 @@ export const componentPage: DemoPage = {
 				pushLog(`onRemove #${mountSequence}`)
 			},
 			effect: (ref) => {
-				ref.textContent = `Interactive BrComponent (clicks: ${clicks.value})`
-				pushLog(`effect -> clicks=${clicks.value}`)
-			},
-			events: {
-				click: () => clicks.set(c => c + 1),
+				ref.style.border = highlighted.value
+					? `2px solid rgb(${BrConfig.Tokens.Colors.Accent})`
+					: `1px solid rgba(${BrConfig.Tokens.Colors.OnSurface}, 0.25)`
+				ref.style.backgroundColor = highlighted.value
+					? `rgba(${BrConfig.Tokens.Colors.Accent}, 0.1)`
+					: 'transparent'
+				ref.style.borderRadius = '0.25rem'
+				ref.style.padding = '0.75rem 1rem'
+				ref.textContent = `Interactive BrComponent (count: ${clicks.value})`
+				pushLog(`effect -> count=${clicks.value}`)
 			},
 		})
 

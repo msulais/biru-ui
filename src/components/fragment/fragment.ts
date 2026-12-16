@@ -3,10 +3,9 @@ import { BrComponent } from "../component/component.ts"
 import { clearRange, manageChildren, syncRange, type OptionalComponentChildren } from "../_utils.ts"
 
 /** Configuration options for `BrFragment`. */
-export type BrFragmentOptions =
-	Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'> & {
-		label?: string
-	}
+export type BrFragmentOptions = ComponentArgs<DocumentFragment> & {
+	label?: string
+}
 
 /**
  * Multi-node grouping primitive anchored between start and end `Comment` markers.

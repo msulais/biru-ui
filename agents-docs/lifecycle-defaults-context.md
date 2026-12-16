@@ -5,12 +5,11 @@ Internal architecture of `BrComponent` (`src/components/component/component.ts`)
 ## Lazy Lifecycle & Reopenability
 
 - `BrComponent` defers DOM creation until `.element()` or `.nodes()` is called.
-- Execution order inside `.element()`:
+- Execution order inside `BrComponent.element()`:
   1. Create & cache DOM node (within the component's `DefaultsMap` transformer if registered).
-  2. Bind reactive `style` and `events`.
-  3. Run `onCreate` hooks.
-  4. Invoke `ref(node)`.
-  5. Start `effect` via `State.effect()`.
+  2. Run `onCreate` hooks (for `BrElement`, its internal hook runs first to bind reactive `style` merged with `defaultKey`, `events`, `attributes`, `id`, `className`, and `children`, before user/subclass `onCreate` hooks).
+  3. Invoke `ref(node)`.
+  4. Start `effect` via `State.effect()`.
 - `.remove()` must tear down **everything** cleanly (child components, subscriptions, `events`, managed `style`, `effect`, `onRemove` hooks, `ref(undefined)`, cached node) so calling `.element()` again later reopens cleanly without leaked listeners or stale state.
 
 ## `DefaultsMap` Stack & Scoped Providers

@@ -39,6 +39,7 @@ export type {
 	BrElementAttributeValue,
 	BrElementClassName,
 	BrElementClassNameOption,
+	BrElementEvents,
 	BrElementIdOption,
 	BrElementOptions,
 	BrElementTag,

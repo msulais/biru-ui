@@ -6,7 +6,7 @@ type _CSSValue = string
 /** Map of CSS property names to static or `State`-wrapped string values. */
 export type StyleRecord = Record<_CSSProperty, OptionalStateData<_CSSValue>>
 
-/** Static or reactive inline style map accepted by `ComponentArgs.style` and `.Default`. */
+/** Static or reactive inline style map accepted by `BrElementOptions.style` and `.Default`. */
 export type StyleOption = OptionalStateData<StyleRecord>
 
 /** Immutable snapshot of active scoped default option records keyed by scope symbol. */
@@ -179,70 +179,37 @@ export function mergeDefaultOptions<T extends Record<string, unknown>>(
 	return merged as T
 }
 
-/** Base configuration options for `BrComponent`, supporting reactive inline styles, callback refs, auto-tracked effects, lifecycle hooks, and DOM event listeners. */
+/** Base configuration options for `BrComponent`, supporting callback refs, auto-tracked effects, and lifecycle hooks. */
 export type ComponentArgs<T extends Element | Text | Comment | DocumentFragment = Element> = {
-	style?: StyleOption
 	ref?: (e: T | undefined) => unknown
 	effect?: (ref: T) => unknown
 	onCreate?: (ref: T) => unknown
 	onRemove?: (ref: T) => unknown
-	events?: {
-		[K in keyof GlobalEventHandlersEventMap]?: (ev: GlobalEventHandlersEventMap[K]) => unknown
-	}
 }
 
 /**
  * Base lazy DOM component wrapper.
- * Manages deferred node instantiation, reactive inline `style` bindings,
- * callback `ref` assignment/teardown, auto-tracked `effect` callbacks,
- * declarative `events` listener binding/cleanup, and `onCreate`/`onRemove` lifecycle hooks.
+ * Manages deferred node instantiation, callback `ref` assignment/teardown,
+ * auto-tracked `effect` callbacks, and `onCreate`/`onRemove` lifecycle hooks.
  */
 export class BrComponent<T extends Element | Text | Comment | DocumentFragment = Element> {
 	#element: () => T
 	#args: ComponentArgs<T> | undefined
-	#defaultKey: symbol | undefined
 	#ref: T | undefined
-	#existedStyles = new Set<_CSSProperty>()
 	#onCreateListeners = new Set<(v: T) => unknown>()
 	#onRemoveListeners = new Set<(v: T) => unknown>()
 	#cleanups: (() => void)[] = []
-	#styleSubscribers = new Map<_CSSProperty, () => unknown>()
 
 	/** Creates a component wrapping a lazy DOM node `element` factory and optional `ComponentArgs`. */
-	constructor(element: () => T, args?: ComponentArgs<T>, defaultKey?: symbol) {
+	constructor(element: () => T, args?: ComponentArgs<T>) {
 		this.#element = element
 		this.#args = args
-		this.#defaultKey = defaultKey
 		if (args?.onCreate) {
 			this.onCreate((ref) => args.onCreate!(ref))
 		}
 
 		if (args?.onRemove) {
 			this.onRemove((ref) => args.onRemove!(ref))
-		}
-	}
-
-	#updateStyle(style: StyleRecord) {
-		for (const [key, value] of Object.entries(style)) {
-			if (value instanceof State) {
-				const sb = value.subscribe(v => {
-					const ref = this.#ref as HTMLElement | undefined
-					if (v === undefined) {
-						ref?.style?.removeProperty(key)
-						this.#existedStyles.delete(key)
-					}
-					else {
-						ref?.style?.setProperty(key, v)
-						this.#existedStyles.add(key)
-					}
-				}, true)
-				this.#styleSubscribers.get(key)?.()
-				this.#styleSubscribers.set(key, sb)
-			}
-			else if (value !== undefined) {
-				(this.#ref as HTMLElement)?.style?.setProperty(key, value)
-				this.#existedStyles.add(key)
-			}
 		}
 	}
 
@@ -260,7 +227,7 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 
 	/**
 	 * Returns the underlying DOM node, creating it on first call.
-	 * Applies inline `style` bindings, binds `events` listeners, triggers `onCreate` hooks, invokes `ref`, and starts `effect`.
+	 * Triggers `onCreate` hooks, invokes `ref`, and starts `effect`.
 	 */
 	public element(): T {
 		if (this.#ref) {
@@ -272,42 +239,6 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 		const childDefaults = transform ? transform(parentDefaults) : parentDefaults
 
 		this.#ref = withDefaultsMap(parentDefaults, () => this.#element())
-
-		if (this.#ref instanceof Element) {
-			const scopedDefaults = this.#defaultKey
-				? parentDefaults.get(this.#defaultKey)
-				: undefined
-			const style = mergeStyleOptions(
-				scopedDefaults?.style as StyleOption | undefined,
-				this.#args?.style
-			)
-			if (style instanceof State) {
-				const sb = style.subscribe((nextStyle) => {
-					this.#existedStyles.forEach(key =>
-						(this.#ref as HTMLElement)?.style?.removeProperty(key)
-					)
-					this.#styleSubscribers.forEach((fn) => fn())
-					this.#existedStyles.clear()
-					this.#styleSubscribers.clear()
-					if (nextStyle !== undefined) {
-						this.#updateStyle(nextStyle)
-					}
-				}, true)
-				this.#cleanups.push(sb)
-			}
-			else if (style !== undefined) {
-				this.#updateStyle(style)
-			}
-		}
-
-		for (const [key, value] of Object.entries(this.#args?.events ?? {})) {
-			if (typeof value === 'function') {
-				const handler = value as EventListener
-				const ref = this.#ref
-				ref.addEventListener(key, handler)
-				this.#cleanups.push(() => ref.removeEventListener(key, handler))
-			}
-		}
 
 		withDefaultsMap(childDefaults, () => {
 			for (const listener of this.#onCreateListeners) {
@@ -337,7 +268,7 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 		return [this.element()]
 	}
 
-	/** Invokes `onRemove` hooks, clears inline styles and subscriptions (including `effect`), detaches the DOM node, clears `#ref`, and calls `ref(undefined)`. */
+	/** Invokes `onRemove` hooks, detaches the DOM node, clears `#ref`, runs cleanups (including `effect`), and calls `ref(undefined)`. */
 	public remove(): void {
 		const hadRef = this.#ref !== undefined
 		if (this.#ref) {
@@ -346,18 +277,10 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 			}
 		}
 
-		if (this.#ref instanceof Element) {
-			this.#existedStyles.forEach(key =>
-				(this.#ref as HTMLElement)?.style?.removeProperty(key)
-			)
-			this.#existedStyles.clear()
-		}
-
-		this.#styleSubscribers.forEach(fn => fn())
-		this.#styleSubscribers.clear()
 		if (this.#ref && 'remove' in this.#ref && typeof this.#ref.remove === 'function') {
 			this.#ref.remove()
 		}
+
 		this.#ref = undefined
 		this.#cleanups.forEach(fn => fn())
 		this.#cleanups.length = 0

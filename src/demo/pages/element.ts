@@ -30,8 +30,9 @@ export const elementPage: DemoPage = {
 		'DOM',
 		'wrapper',
 	],
-	description: 'Typed HTML element wrapper over `BrComponent` supporting any tag name, '
-		+ 'reactive `id`, `className`, `attributes`, and reactive child component lists.',
+	description: 'Typed HTML and SVG element wrapper over `BrComponent` supporting any tag name, '
+		+ 'reactive `id`, `className`, `attributes`, `style`, declarative `events`, and reactive '
+		+ 'child component lists.',
 	api: {
 		importFrom: './components/element/element',
 		exports: [
@@ -39,13 +40,14 @@ export const elementPage: DemoPage = {
 			'type BrElementOptions',
 			'type BrElementAttributes',
 			'type BrElementClassName',
+			'type BrElementEvents',
 		],
 		signatures: [
-			'new BrElement<K extends BrElementTag>(tag: K, options?: BrElementOptions<K>, children?: BrElementChildren)',
+			'new BrElement<K extends BrElementTag>(tag: BrElementTagInput<K>, options?: BrElementOptions<K>, children?: OptionalComponentChildren, defaultKey?: symbol)',
 		],
 		extends: 'BrComponent<BrElementTarget<K>>',
 		extendsPageId: 'component',
-		domElement: 'HTMLElementTagNameMap[K] | HTMLElement',
+		domElement: 'HTMLElementTagNameMap[K] | SVGElementTagNameMap[K] | HTMLElement',
 	},
 	example: [
 		{
@@ -123,10 +125,22 @@ export const elementPage: DemoPage = {
 		{
 			title: 'Tag Inference & Typed DOM References',
 			paragraphs: [
-				'`BrElement` infers the exact DOM interface from `HTMLElementTagNameMap` so '
-					+ '`new BrElement(\'a\', ...)` exposes `HTMLAnchorElement` in `onCreate`, `onRemove`, '
-					+ '`effect`, and `.element()`, while custom element tags like `\'my-card\'` default '
-					+ 'to `HTMLElement`.',
+				'`BrElement` infers the exact DOM interface from `HTMLElementTagNameMap` and '
+					+ '`SVGElementTagNameMap` so `new BrElement(\'a\', ...)` exposes `HTMLAnchorElement` '
+					+ 'and `new BrElement(\'svg\', ...)` exposes `SVGSVGElement` (created via '
+					+ '`document.createElementNS`), while custom element tags like `\'my-card\'` default '
+					+ 'to `HTMLElement`. Pass `namespace` to override the XML namespace explicitly.',
+			],
+		},
+		{
+			title: 'Reactive Inline `style` & Declarative `events`',
+			paragraphs: [
+				'Both `options.style` itself and individual CSS property entries accept `State` '
+					+ 'instances (using kebab-case CSS property names or custom properties like '
+					+ '`--my-var`). Setting a property or the entire `style` object to `undefined` '
+					+ 'removes previously applied inline properties and releases stale subscriptions.',
+				'`options.events` attaches DOM event listeners typed from `GlobalEventHandlersEventMap` '
+					+ 'on `.element()` and detaches them automatically on `.remove()`.',
 			],
 		},
 		{
@@ -328,7 +342,22 @@ export const elementPage: DemoPage = {
 		{
 			name: 'attributes',
 			type: 'BrElementAttributes | undefined | State<BrElementAttributes | undefined>',
-			description: 'Static or reactive map of HTML attributes (`string`, `number`, `boolean`, or `undefined`).',
+			description: 'Static or reactive map of HTML/SVG attributes (`string`, `number`, `boolean`, or `undefined`).',
+		},
+		{
+			name: 'style',
+			type: 'StyleOption',
+			description: 'Static or reactive inline CSS property record (supports reactive record and per-property `State` values, merged with scoped defaults).',
+		},
+		{
+			name: 'events',
+			type: 'BrElementEvents',
+			description: 'Declarative DOM event listener map bound in `.element()` and detached automatically on `.remove()`.',
+		},
+		{
+			name: 'namespace',
+			type: 'string',
+			description: 'Optional XML namespace URI for `document.createElementNS()` (SVG-only tags use the SVG namespace automatically).',
 		},
 		{
 			name: 'children',

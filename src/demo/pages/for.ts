@@ -98,7 +98,7 @@ export const forPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: "Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'>",
+	inheritsArgs: 'ComponentArgs<DocumentFragment>',
 	options: [
 		{
 			name: 'each',

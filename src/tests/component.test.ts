@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import type { OptionalStateData } from "../utils/state"
 import type { MockElement } from "./_mock-dom"
 import "./_mock-dom"
 import { BrComponent } from "../components/component/component"
@@ -49,71 +48,6 @@ describe("BrComponent", () => {
 		expect(creations).toBe(1)
 		expect(nodes).toEqual([comp.element()])
 		expect(creations).toBe(1)
-	})
-
-	it("applies static and reactive inline styles and cleans up on remove()", () => {
-		const color = new State<string | undefined>("red")
-		const styleObj = new State<Record<string, OptionalStateData<string>> | undefined>({
-			color,
-			"font-size": "12px",
-		})
-
-		const comp = new BrComponent(() => document.createElement("div"), {
-			style: styleObj,
-		})
-		const el = comp.element() as unknown as MockElement
-
-		expect(el.style.getPropertyValue("color")).toBe("red")
-		expect(el.style.getPropertyValue("font-size")).toBe("12px")
-
-		color.set("blue")
-		expect(el.style.getPropertyValue("color")).toBe("blue")
-
-		color.set(undefined)
-		expect(el.style.getPropertyValue("color")).toBe("")
-
-		styleObj.set({ padding: "8px" })
-		expect(el.style.getPropertyValue("font-size")).toBe("")
-		expect(el.style.getPropertyValue("padding")).toBe("8px")
-
-		// Old property State should be unsubscribed after outer style replacement
-		color.set("green")
-		expect(el.style.getPropertyValue("color")).toBe("")
-
-		styleObj.set(undefined)
-		expect(el.style.getPropertyValue("padding")).toBe("")
-
-		styleObj.set({ margin: "4px" })
-		expect(el.style.getPropertyValue("margin")).toBe("4px")
-
-		comp.remove()
-		expect(el.style.getPropertyValue("margin")).toBe("")
-
-		styleObj.set({ margin: "10px" })
-		expect(el.style.getPropertyValue("margin")).toBe("")
-	})
-
-	it("binds and cleans up events listeners", () => {
-		let clicks = 0
-		const comp = new BrComponent(() => document.createElement("button"), {
-			events: {
-				click: () => {
-					clicks++
-				},
-			},
-		})
-
-		const el = comp.element() as unknown as MockElement
-		const listeners = el.eventListeners.get("click")
-		expect(listeners?.size).toBe(1)
-
-		for (const listener of listeners ?? []) {
-			listener({ type: "click" } as unknown as Event)
-		}
-		expect(clicks).toBe(1)
-
-		comp.remove()
-		expect(listeners?.size).toBe(0)
 	})
 
 	it("runs auto-tracked effect lazily, tracks reactive dependencies, and cleans up on remove()", () => {

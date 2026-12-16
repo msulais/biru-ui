@@ -6,23 +6,17 @@ Lazy DOM component primitives built on native DOM APIs (`Element`, `Text`, `Comm
 
 ```ts
 export type ComponentArgs<T extends Element | Text | Comment | DocumentFragment = Element> = {
-	style?: OptionalStateData<Record<string, OptionalStateData<string>>>
 	ref?: (e: T | undefined) => unknown
 	effect?: (ref: T) => unknown
 	onCreate?: (ref: T) => unknown
 	onRemove?: (ref: T) => unknown
-	events?: {
-		[K in keyof GlobalEventHandlersEventMap]?: (ev: GlobalEventHandlersEventMap[K]) => unknown
-	}
 }
 ```
 
 Base configuration accepted by `BrComponent` and its subclasses:
-- `style` — Optional inline CSS property record (applied when the created node is an `Element`). Both the entire record and individual property values may be reactive `State` instances; setting a property or style record to `undefined` removes previously applied properties and unsubscribes stale property states.
 - `ref` — Optional callback ref (`(e: T | undefined) => unknown`), similar to SolidJS `ref`, invoked with the created DOM node after `onCreate` hooks (and before `effect`) in `.element()`, and invoked with `undefined` after cleanup when `.remove()` tears down the node.
 - `effect` — Optional callback run via `State.effect()` when `.element()` creates the node. Automatically tracks any `State` read via `.value`, re-runs with the node reference when tracked states change, and automatically unsubscribes when `.remove()` is called.
 - `onCreate` / `onRemove` — Optional lifecycle callbacks invoked with the node reference when `.element()` instantiates it or `.remove()` tears it down.
-- `events` — Optional DOM event listener map typed from `GlobalEventHandlersEventMap` (for example `click`, `input`, `keydown`). Listeners are attached in `.element()` and detached in `.remove()`.
 
 ## `BrComponent<T extends Element | Text | Comment | DocumentFragment = Element>` (`src/components/component/component.ts`)
 
@@ -30,27 +24,25 @@ Base wrapper for deferred DOM node instantiation and lifecycle management.
 
 ```ts
 import { BrComponent } from '../components/component/component'
+import { State } from '../utils/state'
 
-const box = new BrComponent(() => document.createElement('div'), {
-	style: {
-		padding: '8px',
+const count = new State(0)
+
+const text = new BrComponent(() => document.createTextNode(''), {
+	effect: (node) => {
+		node.textContent = `Count: ${count.value}`
 	},
-	events: {
-		click: () => {
-			console.log('clicked')
-		}
-	}
 })
 
-document.body.append(box.element())
+document.body.append(text.element())
 ```
 
 ### Methods
 
 - `new BrComponent(element: () => T, args?: ComponentArgs<T>)` — Stores a DOM factory function and optional `ComponentArgs<T>`.
-- `.element(): T` — Creates and caches the DOM node on first call, binds reactive `style` properties, attaches `events` listeners, runs `onCreate` listeners, invokes `ref` with the node, and starts the auto-tracked `effect`. Subsequent calls return the cached node until `.remove()`.
+- `.element(): T` — Creates and caches the DOM node on first call, runs `onCreate` listeners, invokes `ref` with the node, and starts the auto-tracked `effect`. Subsequent calls return the cached node until `.remove()`.
 - `.nodes(): Node[]` — Returns all DOM nodes owned by the component (defaults to `[this.element()]`; overridden by multi-node components like `BrFragment`).
-- `.remove(): void` — Runs `onRemove` listeners, removes managed inline styles and style subscriptions, detaches the DOM node when supported, clears the cached reference, runs cleanup callbacks (including stopping `effect` and removing `events` listeners), and invokes `ref(undefined)` if the node had been created.
+- `.remove(): void` — Runs `onRemove` listeners, detaches the DOM node when supported, clears the cached reference, runs cleanup callbacks (including stopping `effect`), and invokes `ref(undefined)` if the node had been created.
 - `.onCreate(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked after `.element()` creates the node; returns an unsubscribe callback.
 - `.onRemove(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked when `.remove()` tears down the component; returns an unsubscribe callback.
 
@@ -65,7 +57,7 @@ new BrElement<K extends BrElementTag = keyof HTMLElementTagNameMap>(
 )
 ```
 
-Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, and `children` management alongside all `ComponentArgs` (`style`, `ref`, `effect`, `onCreate`, `onRemove`, `events`). Direct-container components (`BrConfig`, `BrButton`, `BrCard`, `BrLink`, `BrLinkButton`, `BrHeading`, and `BrPopover`) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--br-config-font-size-xxs)`) is scoped under `.br:config` in `src/components/config/config.scss`.
+Extends `BrComponent<BrElementTarget<K>>` to wrap any standard HTML tag (`HTMLElementTagNameMap`), SVG tag (`SVGElementTagNameMap`), custom element tag, or lazy tag factory (`() => K`) with reactive `id`, `className`, `attributes`, `style`, declarative `events`, optional XML `namespace`, and `children` management alongside all `ComponentArgs` (`ref`, `effect`, `onCreate`, `onRemove`). Element-backed components (`BrConfig`, `BrButton`, `BrCard`, `BrIcon`, `BrLink`, `BrLinkButton`, `BrHeading`, `BrPopover`, etc.) extend `BrElement` and pass their `defaultKey`. Base `<p>` typography (`font-size: var(--br-config-font-size-xxs)`) is scoped under `.br:config` in `src/components/config/config.scss`.
 
 ```ts
 import { BrElement } from '../components/element/element'
@@ -99,6 +91,9 @@ Extends `ComponentArgs<BrElementTarget<K>>` with optional reactive fields:
 - `id?: BrElementIdOption` — Static or reactive `id` attribute (`string | undefined | State<string | undefined>`). Empty strings or `undefined` remove `id`. Takes precedence over `attributes.id`.
 - `className?: BrElementClassNameOption` — Space-separated string or array of class tokens (`string | readonly (string | undefined | null | false)[]`, or a `State` wrapping one). Diffs only managed tokens on updates so classes added manually via `classList` are preserved.
 - `attributes?: BrElementAttributesOption` — Static or reactive `Record<string, BrElementAttributeEntry>` where each entry may be `string`, `number`, `boolean`, `undefined`, or a `State`. Boolean `true` sets `""` (empty attribute), while `false` and `undefined` remove the attribute. Replacing an outer `State` attribute record removes stale managed attributes and unsubscribes stale inner attribute states.
+- `style?: StyleOption` — Optional inline CSS property record (merged per property with scoped `.Default` styles when `defaultKey` is provided). Both the entire record and individual property values may be reactive `State` instances; setting a property or style record to `undefined` removes previously applied properties and unsubscribes stale property states.
+- `events?: BrElementEvents` — Optional DOM event listener map typed from `GlobalEventHandlersEventMap` (for example `click`, `input`, `keydown`). Listeners are attached in `.element()` and detached in `.remove()`.
+- `namespace?: string` — Optional XML namespace URI for `document.createElementNS()`. SVG-only tags (`svg`, `path`, `circle`, etc.) automatically use `'http://www.w3.org/2000/svg'` unless overridden.
 - `children?: OptionalComponentChildren` — Optional static or reactive child list (`BrComponent`, `string`, `number`, `null`, `undefined`, a run-once `() => ComponentChild` function, or a `State` of those; booleans are not accepted). `null` and `undefined` render nothing. Function children run once on mount and auto-dispose their `State.effect()`, `subscribe()`, and `State.onCleanup()` registrations on unmount (see [docs/state.md](./state.md#function-components-with-effects-or-subscribers) for examples). Reactive `string`/`number` `State` items update their text node in place without remounting siblings, and `BrFragment` children are flattened automatically. Omitting `children` preserves DOM content written inside `onCreate`.
 
 ### Properties & Inherited / Subclass Methods
@@ -427,7 +422,7 @@ document.body.append(fragment.element())
 
 ### `BrFragmentOptions`
 
-Extends `Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'>` with:
+Extends `ComponentArgs<DocumentFragment>` with:
 - `label?: string` — Optional marker text for the start/end `Comment` nodes (defaults to `'br:fragment'`).
 
 ## Scoped Defaults — `BrDefault` & `<Component>.Default` (`src/components/default/default.ts`)
@@ -687,7 +682,7 @@ users.set(users.value.map(u => u.id === 1 ? { ...u, name: 'Alicia' } : u))
 new BrIcon(icon: StateData<string>, options?: BrIconOptions)
 ```
 
-Extends `BrComponent<SVGSVGElement>` to render a 24x24 `<svg viewBox="0 0 24 24">` containing a `<path>` element. Pass either a named path import from `src/enums/icons.enum.ts` (for tree-shaking) or any custom SVG path string, statically or wrapped in a `State<string>`. Styles are loaded from `src/components/icon/icon.scss` using the `.br:icon` class selector (`1.25rem` / `20px` width/height, `fill: currentColor`).
+Extends `BrElement<'svg'>` to render a 24x24 `<svg viewBox="0 0 24 24">` containing a `<path>` element. Pass either a named path import from `src/enums/icons.enum.ts` (for tree-shaking) or any custom SVG path string, statically or wrapped in a `State<string>`. Styles are loaded from `src/components/icon/icon.scss` using the `.br:icon` class selector (`1.25rem` / `20px` width/height, `fill: currentColor`).
 
 ```ts
 import { BrIcon } from '../components/icon/icon'
@@ -701,7 +696,7 @@ const customIcon = new BrIcon('M2 2h12v12H2z')
 
 ### `BrIconOptions`
 
-Alias of `ComponentArgs<SVGSVGElement>`.
+Alias of `BrElementOptions<'svg'>`.
 
 ### Static Constants
 

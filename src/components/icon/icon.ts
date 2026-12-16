@@ -1,13 +1,13 @@
 import type { StateData } from "../../utils/state.ts"
-import type { ComponentArgs } from "../component/component.ts"
+import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import { State } from "../../utils/state.ts"
-import { BrComponent } from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
+import { BrElement } from "../element/element.ts"
 import './icon.css.ts'
 
 /** Configuration options for `BrIcon`. */
-export type BrIconOptions = ComponentArgs<SVGSVGElement>
+export type BrIconOptions = BrElementOptions<'svg'>
 
 /** Scoped default options inherited by descendant `BrIcon` instances via `BrIcon.Default`. */
 export type BrIconDefaultOptions = Pick<BrIconOptions, 'style'>
@@ -18,7 +18,7 @@ const _iconDefault: BrDefaultScope<BrIconDefaultOptions> = createDefaultScope('b
  * Reactive 24x24 `<svg>` icon component rendering a `<path>` from
  * `src/enums/icons.enum.ts` or a custom SVG path string.
  */
-export class BrIcon extends BrComponent<SVGSVGElement> {
+export class BrIcon extends BrElement<'svg'> {
 	#ref        ?: SVGSVGElement
 	#ref_path   ?: SVGPathElement
 	#icon        : StateData<string>
@@ -26,11 +26,7 @@ export class BrIcon extends BrComponent<SVGSVGElement> {
 
 	/** Creates an SVG icon component bound to static or reactive SVG path data `icon`. */
 	constructor(icon: StateData<string>, options?: BrIconOptions) {
-		super(
-			() => document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
-			options,
-			_iconDefault.key
-		)
+		super('svg', options, undefined, _iconDefault.key)
 		this.#icon = icon
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())

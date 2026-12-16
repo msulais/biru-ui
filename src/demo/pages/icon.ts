@@ -40,8 +40,8 @@ export const iconPage: DemoPage = {
 		signatures: [
 			'new BrIcon(icon: StateData<string>, options?: BrIconOptions)',
 		],
-		extends: 'BrComponent<SVGSVGElement>',
-		extendsPageId: 'component',
+		extends: "BrElement<'svg'>",
+		extendsPageId: 'element',
 		domElement: '<svg viewBox="0 0 24 24">',
 		rootClass: 'br:icon',
 		stylesheet: 'src/components/icon/icon.scss',
@@ -88,7 +88,7 @@ export const iconPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: 'ComponentArgs<SVGSVGElement>',
+	inheritsArgs: "BrElementOptions<'svg'>",
 	options: [
 		{
 			name: 'icon',

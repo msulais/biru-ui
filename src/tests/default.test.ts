@@ -14,7 +14,8 @@ import {
 	BrComboBoxGroup,
 	BrComboBoxItem,
 } from "../components/combobox/combobox"
-import { BrComponent, type ComponentArgs } from "../components/component/component"
+import { BrComponent } from "../components/component/component"
+import { BrElement, type BrElementOptions } from "../components/element/element"
 import { BrDefault, createDefaultScope } from "../components/default/default"
 import { BrDialog } from "../components/dialog/dialog"
 import { BrDrawer } from "../components/drawer/drawer"
@@ -517,19 +518,19 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 	})
 
 	it("supports custom components via createDefaultScope() and reactive StyleRecord maps", () => {
-		type ChipOptions = ComponentArgs<HTMLSpanElement> & {
+		type ChipOptions = BrElementOptions<"span"> & {
 			tone?: StateData<"neutral" | "accent">
 		}
 		type ChipDefaults = Pick<ChipOptions, "style" | "tone">
 
 		const chipScope = createDefaultScope<ChipDefaults>("custom:chip:default")
 
-		class Chip extends BrComponent<HTMLSpanElement> {
+		class Chip extends BrElement<"span"> {
 			static Default = chipScope.Default
 			#options?: ChipOptions
 
 			constructor(text: string, options?: ChipOptions) {
-				super(() => document.createElement("span"), options, chipScope.key)
+				super("span", options, undefined, chipScope.key)
 				this.#options = options
 				super.onCreate((el) => {
 					const opt = chipScope.resolve(this.#options)

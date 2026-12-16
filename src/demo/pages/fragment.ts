@@ -76,7 +76,7 @@ export const fragmentPage: DemoPage = {
 			],
 		},
 	],
-	inheritsArgs: "Omit<ComponentArgs<DocumentFragment>, 'style' | 'events'>",
+	inheritsArgs: 'ComponentArgs<DocumentFragment>',
 	options: [
 		{
 			name: 'children',
