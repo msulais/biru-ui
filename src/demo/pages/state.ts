@@ -277,6 +277,16 @@ export const statePage: DemoPage = {
 					'dispose()',
 				].join('\n'),
 			},
+			callouts: [
+				{
+					variant: 'tip',
+					title: 'Function components with effects or subscribers',
+					text: 'Pass them as functions in `children` — `[Counter]` (no props), '
+						+ '`[Counter(props)]` when `Counter = (props) => () => ...`, or '
+						+ '`[() => Counter(props)]` — so their effects and subscribers '
+						+ 'auto-dispose on unmount.',
+				},
+			],
 		},
 	],
 	options: [

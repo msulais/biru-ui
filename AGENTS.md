@@ -14,10 +14,18 @@
 - Do not set `transition-timing-function: var(--br-config-transition-spring)`; it is already applied to `.br:config` descendants in `src/components/config/config.scss`.
 - Keep `font-size` at `var(--br-config-font-size-xs)` (`14px`) even for `size="small"`; do not shrink control text below `14px`.
 - Use standard `aria-*` attributes for accessible states, roles, and properties, and target them in CSS when no native pseudo-class applies.
+- Function components using `State.effect()`, `.subscribe()`, `State.onCleanup()`, or `BrContext.current()` must be passed to `children` as `() => ComponentChild` (return a factory `(props) => () => ...`, or wrap as `() => Comp(props)`) so `State.scope()` disposes them on unmount.
 
 ## Testing & Documentation
 
 - Test and document every change (via markdown docs or code comments).
+- Keep `docs/` example-focused for package users; put internal mechanics and agent-facing reference docs in `agents-docs/`:
+  - `agents-docs/state-scope-and-children.md` — `State.scope()`, `mountChildSlot()`, and function-child patterns
+  - `agents-docs/styles-pipeline.md` — SCSS → `*.css.ts` generation and `injectStyle()` layers
+  - `agents-docs/lifecycle-defaults-context.md` — `BrComponent` lifecycle, `DefaultsMap`, `BrContext`, and `BrConfig` overlays
+  - `agents-docs/comment-ranges.md` — Comment-anchored multi-node primitives (`BrFragment`, `BrIf`, `BrFor`, `BrViews`)
+  - `agents-docs/testing.md` — `_mock-dom.ts` unit tests vs Playwright E2E tests
+  - `agents-docs/demo.md` — Interactive demo app architecture and page authoring
 - Always update the demo (`src/demo/`) whenever a new component is added or an existing component changes. The demo must stay up to date.
 - Skip self-explanatory comments. Comment only exported symbols, public methods, or non-obvious internal logic.
 - Keep `AGENTS.md` explanations simple and concise — avoid unnecessary words.

@@ -146,10 +146,54 @@ export const elementPage: DemoPage = {
 			title: 'Empty (`null` / `undefined`) & Function Children',
 			paragraphs: [
 				'Any `children` slot accepts `null` or `undefined` to render nothing (booleans are '
-					+ 'intentionally excluded). Passing a function `() => ComponentChild` creates a '
-					+ 'run-once component factory evaluated lazily on mount inside a `State.scope()` '
-					+ 'and the active `DefaultsMap`, automatically cleaning up local `State.effect()`, '
-					+ '`subscribe()`, and `State.onCleanup()` registrations when unmounted.',
+					+ 'not accepted). Pass function components as functions in `children` so their '
+					+ '`State.effect()`, `subscribe()`, and `State.onCleanup()` auto-dispose on unmount.',
+			],
+			code: [
+				{
+					title: 'No Props',
+					code: [
+						'const Counter = () => {',
+						'\tconst count = new State(0)',
+						'\tState.effect(() => console.log(count.value))',
+						'\treturn new BrButton({',
+						'\t\tevents: { click: () => count.set(v => v + 1) },',
+						"\t}, ['Count: ', count])",
+						'}',
+						'',
+						"new BrElement('div', {}, [Counter])     // auto-disposes",
+						"// new BrElement('div', {}, [Counter()]) // leaks effect",
+					].join('\n'),
+				},
+				{
+					title: 'With Props (Recommended)',
+					code: [
+						'const Counter = (props: { initial?: number }) => () => {',
+						'\tconst count = new State(props.initial ?? 0)',
+						'\tState.effect(() => console.log(count.value))',
+						'\treturn new BrButton({',
+						'\t\tevents: { click: () => count.set(v => v + 1) },',
+						"\t}, ['Count: ', count])",
+						'}',
+						'',
+						"new BrElement('div', {}, [Counter({ initial: 5 })]) // auto-disposes",
+					].join('\n'),
+				},
+				{
+					title: 'With Props (Plain Function)',
+					code: [
+						'const PlainCounter = (props: { initial?: number }) => {',
+						'\tconst count = new State(props.initial ?? 0)',
+						'\tState.effect(() => console.log(count.value))',
+						'\treturn new BrButton({',
+						'\t\tevents: { click: () => count.set(v => v + 1) },',
+						"\t}, ['Count: ', count])",
+						'}',
+						'',
+						"new BrElement('div', {}, [() => PlainCounter({ initial: 5 })]) // auto-disposes",
+						"// new BrElement('div', {}, [PlainCounter({ initial: 5 })])    // leaks effect",
+					].join('\n'),
+				},
 			],
 		},
 	],

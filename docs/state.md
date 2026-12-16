@@ -105,6 +105,45 @@ dispose()
 - Function children (`() => ComponentChild`), `BrIf` branch/fallback factories, `BrFor` row/fallback renderers, and `BrContext` `Consumer` / lazy `Provider` callbacks automatically run inside a `State.scope()` that disposes when they unmount.
 - Inside `State.effect()`, each run also has an inner owner scope so `State.onCleanup(fn)` runs before the next re-run and when the effect stops.
 
+#### Function Components with Effects or Subscribers
+
+Pass function components as functions in `children` so their effects, subscribers, and cleanups auto-dispose on unmount:
+
+```ts
+// 1. No props — pass the function itself (do not call it)
+const Counter = () => {
+	const count = new State(0)
+	State.effect(() => console.log(count.value))
+	return new BrButton({ events: { click: () => count.set(v => v + 1) } }, ['Count: ', count])
+}
+
+new BrElement('div', {}, [Counter])   // ✅ auto-disposes
+// new BrElement('div', {}, [Counter()]) // ❌ leaks effect
+```
+
+```ts
+// 2. With props (recommended) — return a function
+const Counter = (props: { initial?: number }) => () => {
+	const count = new State(props.initial ?? 0)
+	State.effect(() => console.log(count.value))
+	return new BrButton({ events: { click: () => count.set(v => v + 1) } }, ['Count: ', count])
+}
+
+new BrElement('div', {}, [Counter({ initial: 5 })]) // ✅ auto-disposes
+```
+
+```ts
+// 3. With props (plain function) — wrap in `() =>` at the call site
+const PlainCounter = (props: { initial?: number }) => {
+	const count = new State(props.initial ?? 0)
+	State.effect(() => console.log(count.value))
+	return new BrButton({ events: { click: () => count.set(v => v + 1) } }, ['Count: ', count])
+}
+
+new BrElement('div', {}, [() => PlainCounter({ initial: 5 })]) // ✅ auto-disposes
+// new BrElement('div', {}, [PlainCounter({ initial: 5 })])    // ❌ leaks effect
+```
+
 ### `State.effect(callback)`
 
 Runs `callback` immediately and re-runs it whenever any `State` read via `.value` changes. Re-tracks dependencies on each run, unsubscribes stale dependencies no longer read on the latest pass, disposes per-run `State.onCleanup()` callbacks before re-running or stopping, auto-registers with any enclosing `State.scope()`, and returns a stop function.
