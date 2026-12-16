@@ -2,6 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrComponent } from "../component/component.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
+import type { BrTooltipContent } from "../tooltip/tooltip.ts"
 import type {
 	ComponentChild,
 	OptionalComponentChildren,
@@ -35,6 +36,7 @@ import {
 } from "../menu/menu.ts"
 import { BrPopover } from "../popover/popover.ts"
 import { BrRadioButton } from "../radio-button/radio-button.ts"
+import { BrTooltip } from "../tooltip/tooltip.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
 import './table.css.ts'
 
@@ -83,7 +85,7 @@ export type BrTableColumn<T extends Record<string, unknown> = Record<string, unk
 	hidden   ?: boolean
 	hideable ?: boolean
 	printable?: boolean
-	tooltip  ?: (row: T, rowIndex: number) => string | undefined
+	tooltip  ?: (row: T, rowIndex: number) => BrTooltipContent | undefined
 }
 
 /** Localizable UI labels used by `BrTable` menus, dialogs, and ARIA controls. */
@@ -1708,7 +1710,10 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 
 				for (const entry of visibleCols) {
 					const { column } = entry
-					const td = document.createElement('td')
+					const tip = column.tooltip?.(row, originalIndex)
+					const hasTooltip = tip !== undefined && tip !== null && tip !== ''
+					const tdComp = hasTooltip ? new BrElement('td') : undefined
+					const td = tdComp ? tdComp.element() : document.createElement('td')
 
 					if (column.align && isValidEnumValue(column.align, BrTable.Align)) {
 						td.setAttribute('br:align', column.align)
@@ -1716,11 +1721,6 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 
 					if (column.printable === false) {
 						td.setAttribute('br:printable', 'false')
-					}
-
-					const tip = column.tooltip?.(row, originalIndex)
-					if (tip !== undefined && tip !== '') {
-						td.setAttribute('title', tip)
 					}
 
 					if (column.cell) {
@@ -1743,7 +1743,14 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 							: String(rawVal)
 					}
 
-					tr.append(td)
+					if (hasTooltip && tdComp) {
+						const tooltipComp = new BrTooltip({ content: tip }, [tdComp])
+						this.#renderComps.push(tooltipComp)
+						tr.append(...tooltipComp.nodes())
+					}
+					else {
+						tr.append(td)
+					}
 				}
 
 				if (hasMenu) {

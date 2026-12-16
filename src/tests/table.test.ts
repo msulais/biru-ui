@@ -111,13 +111,61 @@ describe("BrTable", () => {
 		const tbody = findFirst(root, (e) => e.tagName === 'TBODY')!
 		const rows = tbody.children.filter((c) => c instanceof MockElement) as MockElement[]
 		expect(rows).toHaveLength(3)
-		const firstRowCells = rows[0]!.children as MockElement[]
+		const firstRowCells = rows[0]!.children.filter(
+			(c) => c instanceof MockElement
+		) as MockElement[]
 		expect(firstRowCells[0]!.textContent).toBe('Charlie')
-		expect(firstRowCells[0]!.getAttribute('title')).toBe('User: Charlie')
+		expect(firstRowCells[0]!.getAttribute('title')).toBeNull()
 		expect(firstRowCells[1]!.textContent).toBe('32')
 		expect(firstRowCells[2]!.textContent).toBe('Active')
 
 		table.remove()
+	})
+
+	it("renders cell tooltips using BrTooltip instead of native title attributes", () => {
+		vi.useFakeTimers()
+		try {
+			const table = new BrTable<Person>({
+				columns: [
+					{
+						id     : 'name',
+						label  : 'Name',
+						field  : 'name',
+						tooltip: (row) => `User: ${row.name}`,
+					},
+					{ id: 'age', label: 'Age', field: 'age' },
+				],
+				data: SAMPLE_DATA,
+			})
+			const config = new BrConfig({}, [table])
+			const configEl = config.element() as unknown as MockElement
+			document.body.append(configEl as unknown as Node)
+
+			const root = table.element() as unknown as MockElement
+			const tbody = findFirst(root, (e) => e.tagName === 'TBODY')!
+			const firstRow = tbody.children[0] as MockElement
+			const firstCell = findFirst(firstRow, (e) => e.tagName === 'TD')!
+			expect(firstCell.getAttribute('title')).toBeNull()
+
+			document.dispatchEvent({
+				type         : 'pointerover',
+				pointerType  : 'mouse',
+				clientX      : 40,
+				clientY      : 40,
+				target       : firstCell,
+				relatedTarget: null,
+			} as unknown as Event)
+			vi.advanceTimersByTime(500)
+
+			const tooltipEl = findFirst(configEl, (e) => e.getAttribute('role') === 'tooltip')
+			expect(tooltipEl).toBeDefined()
+			expect(tooltipEl!.textContent).toBe('User: Charlie')
+
+			config.remove()
+		}
+		finally {
+			vi.useRealTimers()
+		}
 	})
 
 	it("renders empty fallback when data is empty", () => {
