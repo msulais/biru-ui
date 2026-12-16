@@ -23,7 +23,7 @@ import { BrButton } from "../button/button.ts"
 import { BrCheckBox } from "../checkbox/checkbox.ts"
 import { BrDialog } from "../dialog/dialog.ts"
 import { BrElement } from "../element/element.ts"
-import { isEditableTarget, isRtlElement } from "../_utils.ts"
+import { isEditableTarget, isRtlElement, resolveConfigContainer } from "../_utils.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrInput } from "../input/input.ts"
 import { BrList, BrListItem } from "../list/list.ts"
@@ -1075,7 +1075,9 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			[form]
 		)
 
-		void BrDialog.open(dialog)
+		void BrDialog.open(dialog, {
+			container: resolveConfigContainer(undefined, this.#ref),
+		})
 	}
 
 	#openReorderDialog(): void {
@@ -1237,7 +1239,9 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			]
 		)
 
-		void BrDialog.open(dialog)
+		void BrDialog.open(dialog, {
+			container: resolveConfigContainer(undefined, this.#ref),
+		})
 	}
 
 	#onCreate(ref: HTMLDivElement): void {

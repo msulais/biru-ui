@@ -1,6 +1,6 @@
 .br\:table {
 	background-color: rgb(var(--br-config-color-surface));
-	border: 1px solid rgba(var(--br-config-color-border-surface));
+	border: 1px solid rgba(var(--br-config-color-on-surface), 0.2);
 	border-radius: var(--br-table-border-radius, var(--br-config-radius-s));
 	box-sizing: border-box;
 	color: rgb(var(--br-config-color-on-surface));
@@ -71,7 +71,7 @@
 	&[br\:bordered="true"] {
 		& th:not(:last-child),
 		& td:not(:last-child) {
-			border-inline-end: 1px solid rgba(var(--br-config-color-border-surface));
+			border-inline-end: 1px solid rgba(var(--br-config-color-on-surface), 0.12);
 		}
 	}
 
@@ -85,7 +85,7 @@
 
 	& th,
 	& td {
-		border-bottom: 1px solid rgba(var(--br-config-color-border-surface));
+		border-bottom: 1px solid rgba(var(--br-config-color-on-surface), 0.12);
 		padding:
 			var(--br-table-cell-padding-block, var(--br-config-space-s))
 			var(--br-table-cell-padding-inline, var(--br-config-space-m));
@@ -103,7 +103,7 @@
 
 	& th {
 		background-color: rgb(var(--br-config-color-surface));
-		border-bottom: 1px solid rgba(var(--br-config-color-border-elevated));
+		border-bottom: 1px solid rgba(var(--br-config-color-on-surface), 0.2);
 		font-weight: 600;
 		position: relative;
 		user-select: none;
@@ -225,12 +225,12 @@
 		z-index: 3;
 
 		&::after {
-			background-color: rgba(var(--br-config-color-border-elevated));
-			bottom: 0.25rem;
+			background-color: rgba(var(--br-config-color-on-surface), 0.2);
+			bottom: 0;
 			content: "";
 			inset-inline-end: 0;
 			position: absolute;
-			top: 0.25rem;
+			top: 0;
 			transition-duration: var(--br-config-duration-transition);
 			transition-property: background-color, width;
 			width: 1px;
@@ -244,8 +244,6 @@
 
 			&::after {
 				background-color: rgb(var(--br-config-color-accent));
-				bottom: 0;
-				top: 0;
 				width: 2px;
 			}
 		}

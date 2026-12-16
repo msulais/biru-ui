@@ -789,11 +789,12 @@ export class BrMenuItem extends BrElement<'button' | 'a'> {
 				return
 			}
 
-			opt?.onSelect?.(ev)
 			const owningMenu = _findOwningMenu(ref)
 			if (_shouldCloseOnSelect(opt?.closeOnSelect, owningMenu)) {
 				owningMenu?.closeTree()
 			}
+
+			opt?.onSelect?.(ev)
 		}
 		const onHoverOrFocus = () => {
 			_findOwningMenu(ref)?.closeChildSubMenus()
@@ -1054,11 +1055,12 @@ export class BrMenuItemCheckBox extends BrElement<'button'> {
 			}
 
 			const next = this.toggle()
-			opt?.onChange?.(next)
 			const owningMenu = _findOwningMenu(ref)
 			if (_shouldCloseOnSelect(opt?.closeOnSelect, owningMenu)) {
 				owningMenu?.closeTree()
 			}
+
+			opt?.onChange?.(next)
 		}
 		const onHoverOrFocus = () => {
 			_findOwningMenu(ref)?.closeChildSubMenus()
@@ -1335,11 +1337,14 @@ export class BrMenuItemRadio extends BrElement<'button'> {
 				this.select()
 			}
 
-			opt?.onChange?.(this.checked, this.value)
+			const checked = this.checked
+			const value = this.value
 			const owningMenu = _findOwningMenu(ref)
 			if (_shouldCloseOnSelect(opt?.closeOnSelect, owningMenu)) {
 				owningMenu?.closeTree()
 			}
+
+			opt?.onChange?.(checked, value)
 		}
 		const onHoverOrFocus = () => {
 			_findOwningMenu(ref)?.closeChildSubMenus()

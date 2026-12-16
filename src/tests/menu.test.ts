@@ -3,6 +3,8 @@ import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
 import { Edit } from "../enums/icons.enum"
 import { BrButton } from "../components/button/button"
+import { BrConfig } from "../components/config/config"
+import { BrDialog } from "../components/dialog/dialog"
 import { BrIcon } from "../components/icon/icon"
 import { css as menuCss } from "../components/menu/menu.css"
 import {
@@ -541,5 +543,40 @@ describe("BrMenu family", () => {
 		expect(menu.isOpen).toBe(true)
 
 		menu.remove()
+	})
+
+	it("closes the menu before firing onSelect so dialogs opened in onSelect stay mounted and open", async () => {
+		const config = new BrConfig({}, [])
+		const configEl = config.element() as unknown as MockElement
+		document.body.append(configEl as unknown as Node)
+
+		const dialog = new BrDialog({}, ["Dialog body"])
+		let menuWasOpenDuringOnSelect = true
+
+		const item = new BrMenuItem(
+			{
+				onSelect: () => {
+					menuWasOpenDuringOnSelect = menu.isOpen
+					void BrDialog.open(dialog)
+				},
+			},
+			["Open dialog"]
+		)
+		const menu = new BrMenu({}, [item])
+		const menuPromise = BrMenu.open(menu, { container: configEl as unknown as ParentNode })
+
+		const itemEl = item.element() as unknown as MockElement
+		itemEl.focus()
+		itemEl.dispatchEvent({ type: "click" })
+		await menuPromise
+
+		expect(menuWasOpenDuringOnSelect).toBe(false)
+		expect(dialog.isOpen).toBe(true)
+		const dialogEl = dialog.element() as unknown as MockElement
+		expect(dialogEl.isConnected).toBe(true)
+		expect(dialogEl.parentNode).toBe(configEl)
+
+		dialog.close()
+		config.remove()
 	})
 })

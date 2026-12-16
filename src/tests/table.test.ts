@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { BrTableColumn, BrTableRowKey, BrTableSort } from "../components/table/table"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
+import { BrConfig } from "../components/config/config"
 import { BrElement } from "../components/element/element"
 import { BrTable, calculateTableColumnWidth } from "../components/table/table"
+import { css as tableCss } from "../components/table/table.css"
 
 type Person = {
 	id    : number
@@ -355,5 +357,70 @@ describe("BrTable", () => {
 
 		expect(onRowClick).not.toHaveBeenCalled()
 		table.remove()
+	})
+
+	it("keeps column reorder and width dialogs open when opened from the header menu", async () => {
+		const table = new BrTable<Person>({
+			columns: [
+				{ id: 'name', label: 'Name', field: 'name', width: 150 },
+				{ id: 'age', label: 'Age', field: 'age', width: 100 },
+			],
+			data       : SAMPLE_DATA,
+			resizable  : true,
+			reorderable: true,
+		})
+		const config = new BrConfig({}, [table])
+		const configEl = config.element() as unknown as MockElement
+		document.body.append(configEl as unknown as Node)
+
+		const root = table.element() as unknown as MockElement
+		const optionsBtn = findFirst(
+			root,
+			(e) => e.tagName === 'BUTTON' && e.getAttribute('aria-label') === 'Table options'
+		)!
+		optionsBtn.dispatchEvent({ type: 'click' })
+
+		const menuEl = findFirst(configEl, (e) => e.classList.contains('br:menu'))!
+		expect(menuEl).toBeDefined()
+
+		const reorderItem = findFirst(
+			menuEl,
+			(e) => e.getAttribute('role') === 'menuitem' && e.textContent === 'Columns & order'
+		)!
+		reorderItem.focus()
+		reorderItem.dispatchEvent({ type: 'click' })
+
+		// Menu closes and unmounts, while dialog stays mounted on BrConfig and open
+		const reorderDialog = findFirst(configEl, (e) => e.tagName === 'DIALOG')!
+		expect(reorderDialog).toBeDefined()
+		expect(reorderDialog.parentNode).toBe(configEl)
+		expect(reorderDialog.open).toBe(true)
+		expect(reorderDialog.isConnected).toBe(true)
+
+		// Opening column width dialog from the reorder dialog keeps the new dialog open
+		const widthBtn = findFirst(
+			reorderDialog,
+			(e) => e.tagName === 'BUTTON' && e.textContent === '150 px'
+		)!
+		widthBtn.focus()
+		widthBtn.dispatchEvent({ type: 'click' })
+
+		const dialogs = findAll(configEl, (e) => e.tagName === 'DIALOG')
+		const widthDialog = dialogs.find((d) => d.open)
+		expect(widthDialog).toBeDefined()
+		expect(widthDialog!.parentNode).toBe(configEl)
+		expect(widthDialog!.isConnected).toBe(true)
+
+		widthDialog!.close()
+		config.remove()
+	})
+
+	it("uses on-surface color tokens for table borders and full-height header separators", () => {
+		expect(tableCss).not.toContain("--br-config-color-border-surface")
+		expect(tableCss).not.toContain("--br-config-color-border-elevated")
+		expect(tableCss).toContain("border:1px solid rgba(var(--br-config-color-on-surface),")
+		expect(tableCss).toContain("rgba(var(--br-config-color-on-surface), 0.12)")
+		expect(tableCss).toContain("rgba(var(--br-config-color-on-surface), 0.2)")
+		expect(tableCss).toMatch(/\[role=separator\]::after\{[^}]*bottom:0[^}]*top:0/)
 	})
 })
