@@ -101,6 +101,38 @@ arr.value.pop()
 arr.notify()
 ```
 
+### Function Children & Auto-Cleanup
+
+When a function component uses `State.effect()`, `.subscribe()`, `State.onCleanup()`, or `BrContext.current()`, **pass it to `children` as a function (`() => ComponentChild`) instead of calling it eagerly**. Biru UI runs function children lazily inside a `State.scope()` on mount so all effects, subscriptions, and cleanups dispose automatically on unmount (and ambient context is resolved at mount time):
+
+```ts
+import { BrButton, BrElement, State } from '@biru/biru-ui'
+
+// No props: pass the function reference directly
+const Counter = () => {
+    const count = new State(0)
+    State.effect(() => console.log(count.value))
+    return new BrButton({ events: { click: () => count.set(v => v + 1) } }, ['Count: ', count])
+}
+
+// With props: return a factory `(props) => () => ...` (or wrap as `() => Comp(props)`)
+const StepCounter = (props: { step: number }) => () => {
+    const count = new State(0)
+    State.effect(() => console.log(count.value))
+    return new BrButton({
+        events: { click: () => count.set(v => v + props.step) },
+    }, ['Count: ', count])
+}
+
+new BrElement('div', {}, [
+    Counter,                    // ✅ auto-disposes on unmount
+    StepCounter({ step: 5 }),   // ✅ auto-disposes on unmount
+    // Counter(),               // ❌ runs outside State.scope() and leaks effect
+])
+```
+
+See [Function Components with Effects or Subscribers](https://github.com/msulais/biru-ui/blob/main/docs/state.md#function-components-with-effects-or-subscribers) for more patterns.
+
 ### Control Flow (`BrIf`, `BrFor`)
 
 Render conditional branches and keyed lists directly between `Comment` markers without wrapper elements:
