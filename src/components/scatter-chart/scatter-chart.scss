@@ -1,0 +1,19 @@
+@use '../_chart' as chart;
+
+.br\:scatter-chart {
+	@include chart.chart-base;
+
+	> [data-chart='stage'] > [data-chart='svg'] {
+		[data-scatter-point] {
+			fill-opacity: 0.78;
+			stroke-width: 1.5px;
+			transition-duration: var(--br-config-duration-transition);
+			transition-property: opacity, fill-opacity, filter;
+
+			&:hover {
+				fill-opacity: 0.96;
+				filter: brightness(1.08);
+			}
+		}
+	}
+}

@@ -1,0 +1,40 @@
+@use '../_chart' as chart;
+
+.br\:gauge-chart {
+	@include chart.chart-base;
+
+	> [data-chart='stage'] > [data-chart='svg'] {
+		[data-gauge-track] {
+			fill: none;
+			stroke: rgba(var(--br-config-color-on-surface), 0.12);
+			stroke-linecap: round;
+		}
+
+		[data-gauge-value] {
+			fill: none;
+			stroke-linecap: round;
+			transition-duration: var(--br-config-duration-transition);
+			transition-property: stroke, stroke-dashoffset;
+		}
+
+		[data-gauge-target] {
+			stroke: rgb(var(--br-config-color-on-surface));
+			stroke-linecap: round;
+			stroke-width: 2.5px;
+		}
+
+		[data-gauge-metric] {
+			fill: rgb(var(--br-config-color-on-surface));
+			font-family: var(--br-config-font-family-sans-serif);
+			font-size: var(--br-config-font-size-xl);
+			font-weight: 700;
+			font-variant-numeric: tabular-nums;
+		}
+
+		[data-gauge-label] {
+			fill: rgba(var(--br-config-color-on-surface), 0.68);
+			font-family: var(--br-config-font-family-sans-serif);
+			font-size: var(--br-config-font-size-xs);
+		}
+	}
+}

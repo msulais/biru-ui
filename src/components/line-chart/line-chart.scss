@@ -1,0 +1,28 @@
+@use '../_chart' as chart;
+
+.br\:line-chart {
+	@include chart.chart-base;
+
+	> [data-chart='stage'] > [data-chart='svg'] {
+		[data-line-path] {
+			fill: none;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+
+		[data-area-path] {
+			pointer-events: none;
+		}
+
+		[data-line-point] {
+			stroke: rgb(var(--br-config-color-surface));
+			stroke-width: 2px;
+			transition-duration: var(--br-config-duration-transition);
+			transition-property: r, opacity, transform;
+
+			&:hover {
+				filter: brightness(1.1);
+			}
+		}
+	}
+}

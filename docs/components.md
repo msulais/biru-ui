@@ -2477,3 +2477,151 @@ Material Design 3 filter and input chip components. Styles are loaded from `src/
 - **`BrInputChip`** (`<div class="br:chip">`): Represents a discrete user input item (tag, contact, or applied filter) with a primary `<button br:action>` (clickable and optionally selectable via `selectable` / `selected`, exposing `aria-pressed`), an optional `leading` icon or circular avatar slot, and an optional trailing `<button br:remove>` (rendered when `removable` is `true` or `onRemove` is provided). Clicking the remove button or pressing `Backspace`/`Delete` emits `onRemove` only and never self-removes the element.
   - **Options**: `value`, `variant` (`'outlined' | 'tonal'`), `selected`, `selectable`, `removable`, `disabled`, `leading` (`BrChipSlot`), `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy`, `labels` (`{ remove?: string }`, defaulting to `locale.common.remove`), `onClick`, `onSelect`, `onRemove`, `parts`, plus `BrInputChip.Default`.
   - **Members**: `.action`, `.removeButton`, `.selected`, `.value`, `.disabled`, `.toggle(force?)`, `.focus(options?)`.
+
+
+## Data Charts — `BrBarChart`, `BrLineChart`, `BrPieChart`, `BrScatterChart`
+
+All chart components share a zero-dependency reactive SVG core (`src/components/_chart.ts`) backed by a single lazy shared `ResizeObserver`, nice-number axis scaling, locale-aware formatting, `BrConfig` theme/accent tokens, interactive series legends, hover tooltips, and click/keyboard selection.
+
+### `BrBarChart` (`src/components/bar-chart/bar-chart.ts`)
+
+```ts
+import { BrBarChart } from 'biru-ui'
+
+const barChart = new BrBarChart({
+	title      : 'Monthly Active Users',
+	categories : ['Jan', 'Feb', 'Mar', 'Apr'],
+	orientation: BrBarChart.Orientation.Vertical,
+	stacked    : false,
+	showValues : true,
+	series     : [
+		{ name: 'Desktop', data: [120, 148, 136, 172] },
+		{ name: 'Mobile', data: [84, 96, 112, 128] },
+	],
+	onSelect   : (sel) => console.log(sel.category, sel.seriesName, sel.value),
+})
+```
+
+### `BrLineChart` (`src/components/line-chart/line-chart.ts`)
+
+```ts
+import { BrLineChart } from 'biru-ui'
+
+const lineChart = new BrLineChart({
+	title : 'Weekly Revenue',
+	labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+	curve : BrLineChart.Curve.Smooth,
+	area  : true,
+	series: [
+		{ name: 'Revenue', data: [42, 56, 51, 68, 82] },
+		{ name: 'Expenses', data: [30, 34, null, 41, 46], dashed: true },
+	],
+})
+```
+
+### `BrPieChart` (`src/components/pie-chart/pie-chart.ts`)
+
+```ts
+import { BrPieChart } from 'biru-ui'
+
+const donutChart = new BrPieChart({
+	title      : 'Acquisition Channels',
+	innerRadius: 0.6,
+	centerLabel: 'Visits',
+	showLabels : true,
+	data       : [
+		{ label: 'Organic', value: 420 },
+		{ label: 'Direct', value: 260 },
+		{ label: 'Referral', value: 185 },
+	],
+})
+```
+
+### `BrScatterChart` (`src/components/scatter-chart/scatter-chart.ts`)
+
+```ts
+import { BrScatterChart } from 'biru-ui'
+
+const bubbleChart = new BrScatterChart({
+	title : 'Engagement vs Satisfaction',
+	xAxis : { label: 'Engagement (%)' },
+	yAxis : { label: 'Satisfaction (%)' },
+	series: [
+		{
+			name: 'Web Apps',
+			data: [
+				{ x: 32, y: 82, size: 340, label: 'Dashboard' },
+				{ x: 64, y: 91, size: 520, label: 'Storefront' },
+			],
+		},
+	],
+})
+```
+
+### `BrRadarChart` (`src/components/radar-chart/radar-chart.ts`)
+
+```ts
+import { BrRadarChart } from 'biru-ui'
+
+const radarChart = new BrRadarChart({
+	title    : 'Framework Scorecard',
+	axes     : ['Speed', 'Reliability', 'Accessibility', 'DX', 'Bundle Size'],
+	max      : 100,
+	gridShape: BrRadarChart.GridShape.Polygon,
+	series   : [
+		{ name: 'Biru UI', data: [95, 92, 94, 90, 98] },
+		{ name: 'Baseline', data: [72, 80, 76, 84, 62] },
+	],
+})
+```
+
+### `BrGaugeChart` (`src/components/gauge-chart/gauge-chart.ts`)
+
+```ts
+import { BrGaugeChart } from 'biru-ui'
+
+const gaugeChart = new BrGaugeChart({
+	title     : 'Service Health',
+	label     : 'Uptime',
+	value     : 82,
+	target    : 90,
+	variant   : BrGaugeChart.Variant.Semi,
+	thresholds: [
+		{ value: 0, color: '#ef4444' },
+		{ value: 50, color: '#f59e0b' },
+		{ value: 75, color: '#10b981' },
+	],
+	format    : (v) => `${v}%`,
+})
+```
+
+### `BrHeatmapChart` (`src/components/heatmap-chart/heatmap-chart.ts`)
+
+```ts
+import { BrHeatmapChart } from 'biru-ui'
+
+const heatmapChart = new BrHeatmapChart({
+	title     : 'Weekly Traffic Density',
+	xLabels   : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+	yLabels   : ['Morning', 'Afternoon', 'Evening'],
+	showValues: true,
+	data      : [
+		[18, 42, 64, 58, 49],
+		[52, 78, 92, 86, 74],
+		[28, 36, 46, 52, 61],
+	],
+})
+```
+
+### `BrSparkline` (`src/components/sparkline/sparkline.ts`)
+
+```ts
+import { BrSparkline } from 'biru-ui'
+
+const sparkline = new BrSparkline({
+	data   : [14, 18, 16, 24, 29, 34, 42, 48],
+	variant: BrSparkline.Variant.Area,
+	width  : 140,
+	height : 36,
+})
+```

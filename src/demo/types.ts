@@ -12,6 +12,7 @@ export type DemoCategory =
 	| 'Overlays'
 	| 'Feedback'
 	| 'Media'
+	| 'Charts'
 	| 'Control Flow'
 	| 'Routing'
 

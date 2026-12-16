@@ -1,5 +1,6 @@
 import type { Router } from '../../router'
 import type { DemoCategory, DemoPage } from '../types'
+import { barChartPage } from './bar-chart'
 import { breadcrumbPage } from './breadcrumb'
 import { buttonPage } from './button'
 import { cardPage } from './card'
@@ -23,12 +24,15 @@ import { expanderPage } from './expander'
 import { filePickerAreaPage } from './file-picker-area'
 import { forPage } from './for'
 import { fragmentPage } from './fragment'
+import { gaugeChartPage } from './gauge-chart'
 import { gettingStartedPage } from './getting-started'
 import { headingPage } from './heading'
+import { heatmapChartPage } from './heatmap-chart'
 import { iconPage } from './icon'
 import { ifPage } from './if'
 import { imagePage } from './image'
 import { inputPage } from './input'
+import { lineChartPage } from './line-chart'
 import { linearProgressIndicatorPage } from './linear-progress-indicator'
 import { linkButtonPage } from './link-button'
 import { linkPage } from './link'
@@ -38,12 +42,16 @@ import { multiLineInputPage } from './multi-line-input'
 import { navigationRailPage } from './navigation-rail'
 import { createOverviewPage } from './overview'
 import { paginationPage } from './pagination'
+import { pieChartPage } from './pie-chart'
 import { popoverPage } from './popover'
+import { radarChartPage } from './radar-chart'
 import { radioButtonPage } from './radio-button'
 import { routerPage } from './router'
+import { scatterChartPage } from './scatter-chart'
 import { scrollAreaPage } from './scroll-area'
 import { sliderPage } from './slider'
 import { snackbarPage } from './snackbar'
+import { sparklinePage } from './sparkline'
 import { statePage } from './state'
 import { switchPage } from './switch'
 import { tablePage } from './table'
@@ -67,6 +75,7 @@ export const DEMO_CATEGORIES: readonly DemoCategory[] = [
 	'Overlays',
 	'Feedback',
 	'Media',
+	'Charts',
 	'Control Flow',
 	'Routing',
 ] as const
@@ -127,6 +136,14 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		snackbarPage,
 		imagePage,
 		videoPage,
+		barChartPage,
+		lineChartPage,
+		pieChartPage,
+		scatterChartPage,
+		radarChartPage,
+		gaugeChartPage,
+		heatmapChartPage,
+		sparklinePage,
 		fragmentPage,
 		ifPage,
 		forPage,

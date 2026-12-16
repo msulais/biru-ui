@@ -687,6 +687,97 @@ export type {
 	BrVideoTrack,
 } from './components/video/video.ts'
 
+// Charts
+export {
+	CHART_DEFAULT_HEIGHT,
+	CHART_DEFAULT_WIDTH,
+	CHART_SVG_NS,
+	ChartLegendPosition,
+	computeNiceScale,
+	DEFAULT_CHART_PALETTE,
+	formatChartNumber,
+	observeChartResize,
+	resolveChartColor,
+	truncateChartLabel,
+} from './components/_chart.ts'
+export type {
+	ChartAxisOptions,
+	ChartBaseOptions,
+	ChartBaseParts,
+	ChartLegendItem,
+	ChartNiceScale,
+	ChartTooltipData,
+	ChartTooltipItem,
+} from './components/_chart.ts'
+
+export { BrBarChart } from './components/bar-chart/bar-chart.ts'
+export type {
+	BrBarChartDefaultOptions,
+	BrBarChartOptions,
+	BrBarChartOrientation,
+	BrBarChartSelection,
+	BrBarChartSeries,
+} from './components/bar-chart/bar-chart.ts'
+
+export { BrLineChart } from './components/line-chart/line-chart.ts'
+export type {
+	BrLineChartCurve,
+	BrLineChartDefaultOptions,
+	BrLineChartOptions,
+	BrLineChartSelection,
+	BrLineChartSeries,
+} from './components/line-chart/line-chart.ts'
+
+export { BrPieChart } from './components/pie-chart/pie-chart.ts'
+export type {
+	BrPieChartDefaultOptions,
+	BrPieChartOptions,
+	BrPieChartSelection,
+	BrPieChartSlice,
+} from './components/pie-chart/pie-chart.ts'
+
+export { BrScatterChart } from './components/scatter-chart/scatter-chart.ts'
+export type {
+	BrScatterChartDefaultOptions,
+	BrScatterChartOptions,
+	BrScatterChartPoint,
+	BrScatterChartSelection,
+	BrScatterChartSeries,
+} from './components/scatter-chart/scatter-chart.ts'
+
+export { BrRadarChart } from './components/radar-chart/radar-chart.ts'
+export type {
+	BrRadarChartDefaultOptions,
+	BrRadarChartGridShape,
+	BrRadarChartOptions,
+	BrRadarChartSelection,
+	BrRadarChartSeries,
+} from './components/radar-chart/radar-chart.ts'
+
+export { BrGaugeChart } from './components/gauge-chart/gauge-chart.ts'
+export type {
+	BrGaugeChartDefaultOptions,
+	BrGaugeChartOptions,
+	BrGaugeChartThreshold,
+	BrGaugeChartVariant,
+} from './components/gauge-chart/gauge-chart.ts'
+
+export { BrHeatmapChart } from './components/heatmap-chart/heatmap-chart.ts'
+export type {
+	BrHeatmapChartDefaultOptions,
+	BrHeatmapChartOptions,
+	BrHeatmapChartSelection,
+} from './components/heatmap-chart/heatmap-chart.ts'
+
+export { BrSparkline } from './components/sparkline/sparkline.ts'
+export type {
+	BrSparklineCurve,
+	BrSparklineDefaultOptions,
+	BrSparklineOptions,
+	BrSparklineSelection,
+	BrSparklineVariant,
+} from './components/sparkline/sparkline.ts'
+
 // Routing
 export {
 	bindRouterLink,

@@ -56,8 +56,8 @@ describe("Biru UI Demo", () => {
 		const pages = createDemoPages(router)
 		const ids = new Set<string>()
 
-		expect(pages.length).toBe(55)
-		expect(DEMO_CATEGORIES.length).toBe(11)
+		expect(pages.length).toBe(63)
+		expect(DEMO_CATEGORIES.length).toBe(12)
 
 		for (const page of pages) {
 			expect(page.id.trim().length).toBeGreaterThan(0)
@@ -722,7 +722,7 @@ describe("Biru UI Demo", () => {
 		)!
 		clearEmptyBtn.dispatchEvent({ type: "click" })
 		expect(searchInput.value).toBe("")
-		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(55)
+		expect(findAll(sidebar, el => el.tagName === "A").length).toBe(63)
 
 		app.remove()
 	})

@@ -1,0 +1,36 @@
+@use '../_chart' as chart;
+
+.br\:radar-chart {
+	@include chart.chart-base;
+
+	> [data-chart='stage'] > [data-chart='svg'] {
+		[data-radar-grid] {
+			fill: none;
+			stroke: var(--br-chart-grid-color);
+			stroke-width: 1px;
+		}
+
+		[data-radar-spoke] {
+			stroke: var(--br-chart-grid-color);
+			stroke-width: 1px;
+		}
+
+		[data-radar-polygon] {
+			stroke-linejoin: round;
+			stroke-width: 2px;
+			transition-duration: var(--br-config-duration-transition);
+			transition-property: opacity, fill-opacity;
+		}
+
+		[data-radar-point] {
+			stroke: rgb(var(--br-config-color-surface));
+			stroke-width: 2px;
+			transition-duration: var(--br-config-duration-transition);
+			transition-property: opacity, filter;
+
+			&:hover {
+				filter: brightness(1.1);
+			}
+		}
+	}
+}
