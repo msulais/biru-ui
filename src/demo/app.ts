@@ -720,7 +720,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				id: 'playground',
 				'data-demo': 'playground-wrap',
 			},
-		}, [page.render(router)])
+		}, [() => page.render(router)])
 		addSection(
 			'playground',
 			page.id === 'overview' ? 'Directory' : 'Interactive Demo',
@@ -957,12 +957,12 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			{
 				title: `${page.title} · Biru UI`,
 			},
-			() => [buildPageView(page)]
+			() => [() => buildPageView(page)]
 		)
 	))
 	const notFoundView = new BrView('*', {
 		title: 'Page Not Found · Biru UI',
-	}, () => [buildNotFoundView()])
+	}, () => [() => buildNotFoundView()])
 
 	const mainViews = new BrViews({ router }, [...pageViews, notFoundView])
 	const mainHost = el('main', {

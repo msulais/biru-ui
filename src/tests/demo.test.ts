@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
+import { State } from "../utils/state"
 import { Router } from "../router"
 import { DEMO_CATEGORIES, createDemoPages } from "../demo/pages"
+import { statePage } from "../demo/pages/state"
 import { createDemoApp } from "../demo/app"
 
 function findAll(
@@ -1023,5 +1025,46 @@ describe("Biru UI Demo", () => {
 
 		app.remove()
 		router.destroy()
+	})
+
+	it("mounts page.render() inside State.scope() and auto-disposes on route change", () => {
+		const router = new Router({ mode: Router.Mode.Memory, initialEntries: ["/state"] })
+		const signal = new State(0)
+		const onDispose = vi.fn()
+		let effectRuns = 0
+
+		const originalRender = statePage.render
+		const renderSpy = vi.spyOn(statePage, "render").mockImplementation((r) => {
+			State.effect(() => {
+				void signal.value
+				effectRuns++
+			})
+			State.onCleanup(onDispose)
+			return originalRender.call(statePage, r)
+		})
+
+		try {
+			const app = createDemoApp({ router })
+			document.body.appendChild(app.element())
+
+			expect(renderSpy).toHaveBeenCalledTimes(1)
+			expect(effectRuns).toBe(1)
+			expect(onDispose).not.toHaveBeenCalled()
+
+			signal.set(1)
+			expect(effectRuns).toBe(2)
+
+			router.navigate("/button")
+			expect(onDispose).toHaveBeenCalledTimes(1)
+
+			signal.set(2)
+			expect(effectRuns).toBe(2)
+
+			app.remove()
+		}
+		finally {
+			renderSpy.mockRestore()
+			router.destroy()
+		}
 	})
 })
