@@ -110,6 +110,188 @@ Extends `ComponentArgs<BrElementTarget<K>>` with optional reactive fields:
 - `.remove(): void` — Removes child components, detaches the element, and unsubscribes all attribute, class, id, style, event, effect, and child listeners cleanly so `.element()` can reopen later.
 - `protected onChildrenUpdate(): void` — Optional subclass hook invoked after reactive child updates re-render into the element (used by `BrPopover` to reposition when open).
 
+### Building Custom Components
+
+Extend `BrElement` to create reusable class components that can be passed directly into `children` (`new Counter(...)`) with automatic mount/unmount cleanup:
+
+```ts
+import { BrElement, State, type BrElementOptions } from '@biru/biru-ui'
+
+type CounterOptions = BrElementOptions<'button'> & {
+	initial?: number
+}
+
+class Counter extends BrElement<'button'> {
+	constructor(options: CounterOptions = {}) {
+		const { initial = 0, ...rest } = options
+		const count = new State(initial)
+
+		super('button', {
+			...rest,
+			effect: () => {
+				console.log(count.value)
+			},
+			events: {
+				...rest.events,
+				click: (ev) => {
+					count.set(v => v + 1)
+					rest.events?.click?.(ev)
+				},
+			},
+		}, ['Count: ', count])
+	}
+}
+
+new BrElement('div', {}, [
+	new Counter({ initial: 5 }),
+])
+```
+
+If a subclass needs multiple `State.effect()` or `.subscribe()` calls, group them in `State.scope()` inside `onCreate` and dispose in `onRemove`:
+
+```ts
+let dispose: (() => void) | undefined
+this.onCreate(() => {
+	dispose = State.scope(() => {
+		State.effect(() => console.log(count.value))
+	}).dispose
+})
+this.onRemove(() => {
+	dispose?.()
+	dispose = undefined
+})
+```
+
+To support scoped `<MyComponent>.Default` providers on a custom `BrElement` subclass, create a scope with `createDefaultScope()`, pass `scope.key` as the 4th argument to `super(...)`, and call `scope.resolve(options)` (or `scope.current()`) inside `onCreate`:
+
+```ts
+import {
+	BrElement,
+	State,
+	createDefaultScope,
+	type BrDefaultProvider,
+	type BrElementOptions,
+	type OptionalStateData,
+} from '@biru/biru-ui'
+
+type CounterOptions = BrElementOptions<'button'> & {
+	step?: OptionalStateData<number>
+}
+type CounterDefaults = Pick<CounterOptions, 'style' | 'step'>
+
+const _counterDefault = createDefaultScope<CounterDefaults>('counter:default')
+
+class Counter extends BrElement<'button'> {
+	public static readonly Default: BrDefaultProvider<CounterDefaults> = _counterDefault.Default
+
+	#options: CounterOptions
+	#step: OptionalStateData<number> = 1
+
+	constructor(options: CounterOptions = {}) {
+		const count = new State(0)
+		super('button', {
+			...options,
+			events: {
+				...options.events,
+				click: (ev) => {
+					const step = this.#step instanceof State ? this.#step.value : (this.#step ?? 1)
+					count.set(v => v + step)
+					options.events?.click?.(ev)
+				},
+			},
+		}, ['Count: ', count], _counterDefault.key)
+
+		this.#options = options
+		this.onCreate(() => {
+			const resolved = _counterDefault.resolve(this.#options)
+			this.#step = resolved?.step ?? 1
+		})
+	}
+}
+
+new Counter.Default({ step: 5, style: { padding: '0.5rem 1rem' } }, {}, [
+	new Counter(),            // inherits step = 5 and padding
+	new Counter({ step: 2 }), // overrides step = 2, inherits padding
+])
+```
+
+To build a custom portal (like `BrMenu`, `BrDialog`, or `BrPopover`) that attaches inside the active `BrConfig` only while open and detaches cleanly after closing animations, use `BrConfig.current()`, `afterAnimations()`, and `this.remove()`:
+
+```ts
+import {
+	BrButton,
+	BrConfig,
+	BrElement,
+	afterAnimations,
+	type BrElementOptions,
+	type OptionalComponentChildren,
+} from '@biru/biru-ui'
+
+class CustomPortal extends BrElement<'div'> {
+	#el?: HTMLDivElement
+	#token = 0
+
+	constructor(
+		options: BrElementOptions<'div'> = {},
+		children?: OptionalComponentChildren
+	) {
+		super('div', {
+			...options,
+			attributes: { popover: 'manual', ...options.attributes },
+		}, children)
+
+		this.onCreate((el) => {
+			this.#el = el
+		})
+		this.onRemove(() => {
+			this.#el = undefined
+		})
+	}
+
+	public open(container?: ParentNode): void {
+		this.#token++
+		const target = container ?? BrConfig.current()?.element() ?? document.body
+		const el = this.element()
+
+		if (!el.isConnected) {
+			target.append(el)
+		}
+
+		el.showPopover?.()
+	}
+
+	public close(): void {
+		const el = this.#el
+		if (!el) {
+			return
+		}
+
+		const token = ++this.#token
+		el.hidePopover?.()
+
+		afterAnimations(el, () => {
+			if (token === this.#token) {
+				this.remove()
+			}
+		})
+	}
+}
+
+const portal = new CustomPortal({ className: 'my-portal' }, [
+	new BrElement('p', {}, ['Mounted only while open!']),
+	new BrButton({ events: { click: () => portal.close() } }, ['Close']),
+])
+
+new BrButton({
+	events: {
+		click: (ev) => {
+			const host = BrConfig.current(ev.currentTarget)?.element()
+			portal.open(host)
+		},
+	},
+}, ['Open Portal'])
+```
+
 ## `BrConfig` (`src/components/config/config.ts`)
 
 ```ts
