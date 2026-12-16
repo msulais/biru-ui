@@ -16,7 +16,7 @@ import { BrButton } from "../button/button.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
-import { manageChildren, renderChildren } from "../_utils.ts"
+import { manageChildren, onChildrenChange, renderChildren } from "../_utils.ts"
 import './scroll-area.css.ts'
 
 /** Orientation preset for `BrScrollArea`. */
@@ -160,7 +160,7 @@ export class BrScrollArea extends BrElement<'div'> {
 	#subscribers      : (() => void)[] = []
 	#childSubscribers = new Map<number, () => void>()
 	#resizeObserver  ?: ResizeObserver
-	#mutationObserver?: MutationObserver
+	#childrenCleanup ?: () => void
 	#canScrollStart   = false
 	#canScrollEnd     = false
 	#onScrollListener?: (ev: Event) => void
@@ -437,8 +437,8 @@ export class BrScrollArea extends BrElement<'div'> {
 	#onRemove(): void {
 		this.#resizeObserver?.disconnect()
 		this.#resizeObserver = undefined
-		this.#mutationObserver?.disconnect()
-		this.#mutationObserver = undefined
+		this.#childrenCleanup?.()
+		this.#childrenCleanup = undefined
 
 		if (this.#viewportEl && this.#onScrollListener) {
 			this.#viewportEl.removeEventListener('scroll', this.#onScrollListener)
@@ -491,11 +491,10 @@ export class BrScrollArea extends BrElement<'div'> {
 			this.#resizeObserver = ro
 		}
 
-		if (typeof MutationObserver !== 'undefined') {
-			const mo = new MutationObserver(() => this.refresh())
-			mo.observe(content, { childList: true, subtree: true })
-			this.#mutationObserver = mo
-		}
+		this.#childrenCleanup?.()
+		this.#childrenCleanup = onChildrenChange(content, () => this.refresh(), {
+			subtree: true,
+		})
 	}
 
 	#createControl(

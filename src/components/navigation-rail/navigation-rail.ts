@@ -19,6 +19,7 @@ import {
 	isEditableTarget,
 	isRtlElement,
 	manageChildren,
+	onChildrenChange,
 	renderChildren,
 	resolveConfigContainer,
 	syncChildren,
@@ -223,6 +224,7 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 	#chevronBtnIcon  ?: BrIcon
 	#groupComp       ?: BrElement<'div'>
 	#groupContentEl  ?: HTMLDivElement
+	#groupChangeCleanup?: () => void
 	#refChildren      : BrComponent<any>[] = []
 	#childItems       : BrNavigationRailItem<any>[] = []
 	#childSubs        = new Map<number, () => void>()
@@ -568,6 +570,8 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 		this.#controlComp = undefined
 		this.#rowComp?.remove()
 		this.#rowComp = undefined
+		this.#groupChangeCleanup?.()
+		this.#groupChangeCleanup = undefined
 		this.#groupComp?.remove()
 		this.#groupComp = undefined
 
@@ -717,6 +721,8 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 			}
 
 			this.#childItems.length = 0
+			this.#groupChangeCleanup?.()
+			this.#groupChangeCleanup = undefined
 			this.#groupComp?.remove()
 			this.#groupComp = undefined
 			this.#groupContentEl = undefined
@@ -738,12 +744,23 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 			this.#groupContentEl = contentEl
 			groupEl.append(contentEl)
 			ref.append(groupEl)
+
+			this.#groupChangeCleanup?.()
+			this.#groupChangeCleanup = onChildrenChange(contentEl, () => {
+				if (!this.#flyoutOpen) {
+					this.#syncChildItemsFromDom()
+				}
+			}, { subtree: true })
 		}
 
 		if (this.#groupContentEl && !this.#flyoutOpen) {
 			renderChildren(this.#groupContentEl, this.#refChildren)
 		}
 
+		this.#syncChildItemsFromDom()
+	}
+
+	#syncChildItemsFromDom(): void {
 		const found: BrNavigationRailItem<any>[] = []
 		if (this.#groupContentEl) {
 			_collectItemsFromElement(this.#groupContentEl, found)
@@ -1247,6 +1264,7 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 			for (const node of remaining) {
 				groupContentEl.append(node)
 			}
+			this.#syncChildItemsFromDom()
 		}
 	}
 
@@ -1803,6 +1821,9 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 		this.#setupBreakpoint()
 		this.#syncAttributes()
 		this.#updateHTMLStructure()
+		this.#subscribers.push(onChildrenChange(navEl, () => this.#syncItemsFromDom(), {
+			subtree: true,
+		}))
 		if (this.#isModal.value && this.#wantOpen) {
 			this.#applyModalOpen(true)
 		}
@@ -2096,6 +2117,14 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 		)
 
 		syncChildren(panelEl, sections)
+		this.#syncItemsFromDom()
+	}
+
+	#syncItemsFromDom(): void {
+		const navEl = this.#navEl
+		if (!navEl) {
+			return
+		}
 
 		const found: BrNavigationRailItem<any>[] = []
 		_collectItemsFromElement(navEl, found)

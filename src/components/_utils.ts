@@ -55,8 +55,11 @@ function _createTextComponent(getInitialText: () => string): _TextComponentHandl
 	return {
 		component,
 		setText: (text) => {
-			if (textRef) {
+			if (textRef && textRef.nodeValue !== text) {
 				textRef.nodeValue = text
+				if (textRef.parentNode) {
+					_notifyChildrenChange(textRef.parentNode, true)
+				}
 			}
 		},
 	}
@@ -260,6 +263,78 @@ export function afterAnimations(el: Element, onDone: () => void): void {
 	})
 }
 
+/** Options for `onChildrenChange()`. */
+export type ChildrenChangeOptions = {
+	subtree?: boolean
+}
+
+type _ContainerListenerEntry = {
+	listener: () => void
+	subtree : boolean
+}
+
+const _containerListeners = new WeakMap<ParentNode, Set<_ContainerListenerEntry>>()
+
+/**
+ * Registers a synchronous listener invoked whenever `syncChildren()`, `syncRange()`,
+ * `clearRange()`, or reactive text updates mutate `container` (or its descendants when
+ * `options.subtree` is `true`). Returns an unsubscribe function.
+ */
+export function onChildrenChange(
+	container: ParentNode,
+	listener: () => void,
+	options?: ChildrenChangeOptions
+): () => void {
+	let set = _containerListeners.get(container)
+	if (!set) {
+		set = new Set()
+		_containerListeners.set(container, set)
+	}
+
+	const entry: _ContainerListenerEntry = {
+		listener,
+		subtree: Boolean(options?.subtree),
+	}
+	set.add(entry)
+
+	return () => {
+		const current = _containerListeners.get(container)
+		if (!current) {
+			return
+		}
+
+		current.delete(entry)
+		if (current.size === 0) {
+			_containerListeners.delete(container)
+		}
+	}
+}
+
+function _notifyChildrenChange(target: ParentNode, isTextMutation = false): void {
+	if (!isTextMutation) {
+		const direct = _containerListeners.get(target)
+		if (direct && direct.size > 0) {
+			for (const entry of [...direct]) {
+				entry.listener()
+			}
+		}
+	}
+
+	let curr: ParentNode | null = isTextMutation ? target : target.parentNode
+	while (curr) {
+		const set = _containerListeners.get(curr)
+		if (set && set.size > 0) {
+			for (const entry of [...set]) {
+				if (entry.subtree) {
+					entry.listener()
+				}
+			}
+		}
+
+		curr = curr.parentNode
+	}
+}
+
 /**
  * Reconciles `container`'s direct child nodes to match `nextNodes` in order
  * without detaching unchanged in-place nodes (preserving focus, caret, and scroll).
@@ -288,6 +363,8 @@ export function syncChildren(
 
 		anchor = node
 	}
+
+	_notifyChildrenChange(container)
 }
 
 /**
@@ -341,6 +418,8 @@ export function syncRange(
 
 		anchor = node
 	}
+
+	_notifyChildrenChange(parent)
 }
 
 /**
@@ -362,6 +441,8 @@ export function clearRange(
 		parent.removeChild(curr)
 		curr = next
 	}
+
+	_notifyChildrenChange(parent)
 }
 
 /** Mounted component group and slot subscriptions managed by range-based primitives. */

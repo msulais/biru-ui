@@ -15,7 +15,13 @@ import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { manageSlot } from "../_input.ts"
-import { isEditableTarget, manageChildren, renderChildren, syncChildren } from "../_utils.ts"
+import {
+	isEditableTarget,
+	manageChildren,
+	onChildrenChange,
+	renderChildren,
+	syncChildren,
+} from "../_utils.ts"
 import './list.css.ts'
 
 /** Visual style variant preset for `BrList`. */
@@ -339,7 +345,6 @@ export class BrList extends BrElement<'ul'> {
 	#keyboardGrab ?: _KeyboardGrabState
 	#flipAnims     = new WeakMap<Element, Animation>()
 	#movingDom     = false
-	#observer     ?: MutationObserver
 
 	/** Creates a list container with `BrListOptions` and optional `children`. */
 	constructor(options: BrListOptions = {}, children?: OptionalComponentChildren) {
@@ -1187,18 +1192,14 @@ export class BrList extends BrElement<'ul'> {
 			ref.removeEventListener('focusout', onFocusOut)
 		})
 
-		if (typeof MutationObserver !== 'undefined') {
-			const observer = new MutationObserver(() => {
-				if (this.#movingDom) {
-					return
-				}
+		this.#subscribers.push(onChildrenChange(ref, () => {
+			if (this.#movingDom) {
+				return
+			}
 
-				this.#syncInteractiveItems()
-				this.#syncReorderableItems()
-			})
-			observer.observe(ref, { childList: true })
-			this.#observer = observer
-		}
+			this.#syncInteractiveItems()
+			this.#syncReorderableItems()
+		}))
 
 		_syncStringAttr(ref, 'aria-label', opt.ariaLabel, this.#subscribers)
 		_syncStringAttr(ref, 'aria-labelledby', opt.ariaLabelledBy, this.#subscribers)
@@ -1208,8 +1209,6 @@ export class BrList extends BrElement<'ul'> {
 	#onRemove(): void {
 		this.#finishPointerDrag(true)
 		this.#cancelKeyboardGrab(false)
-		this.#observer?.disconnect()
-		this.#observer = undefined
 		this.#liveRegion?.remove()
 		this.#liveRegion = undefined
 		this.#subscribers.forEach(fn => fn())

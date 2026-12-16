@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { MockElement } from "./_mock-dom"
 import { BrButton } from "../components/button/button"
 import { BrElement } from "../components/element/element"
+import { BrFor } from "../components/for/for"
+import { BrIcon } from "../components/icon/icon"
+import { BrIf } from "../components/if/if"
 import {
 	BrNavigationRail,
 	BrNavigationRailItem,
@@ -789,6 +792,99 @@ describe("BrNavigationRail", () => {
 		expect(routeChild.isSelected).toBe(true)
 		expect((routeParent.element() as unknown as MockElement).getAttribute("br:has-selected")).toBe("")
 		expect(routeParent.expanded).toBe(true)
+
+		rail.remove()
+	})
+
+	it("attaches level-1 and level-2 items mounted later via BrFor and BrIf", () => {
+		const isVisible = new State(false)
+		let groupItem!: BrNavigationRailItem
+		let childItem!: BrNavigationRailItem
+
+		const groups = [
+			{
+				label: "Academic",
+				icon: Folder,
+				routes: [{ label: "Classes", value: "classes", icon: Inbox }],
+			},
+		]
+
+		const rail = new BrNavigationRail({ mode: "collapsed" }, [
+			new BrFor(groups, {}, (g) => [
+				new BrIf(isVisible, {}, () => {
+					groupItem = new BrNavigationRailItem({
+						label: State.computed(() => g.value.label),
+						icon: new BrIcon(State.computed(() => g.value.icon)),
+					}, [
+						new BrFor(g.value.routes, {}, (r) => [
+							new BrIf(isVisible, {}, () => {
+								childItem = new BrNavigationRailItem({
+									label: State.computed(() => r.value.label),
+									value: State.computed(() => r.value.value),
+									icon: new BrIcon(State.computed(() => r.value.icon)),
+								})
+								return [childItem]
+							}),
+						]),
+					])
+					return [groupItem]
+				}),
+			]),
+		])
+
+		const el = rail.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+
+		// Initially nothing is mounted while isVisible is false
+		expect(groupItem).toBeUndefined()
+
+		// Simulate async user load flipping BrIf to true after rail mounted
+		isVisible.set(true)
+
+		const groupEl = groupItem.element() as unknown as MockElement
+		const childEl = childItem.element() as unknown as MockElement
+		expect(groupEl.getAttribute("br:level")).toBe("1")
+		expect(childEl.getAttribute("br:level")).toBe("2")
+		expect(groupItem.hasChildren).toBe(true)
+
+		// In collapsed mode, clicking the group opens the flyout popover
+		;(groupItem.controlElement as unknown as MockElement).click()
+		expect(groupItem.isFlyoutOpen).toBe(true)
+
+		// Expanding closes flyout and keeps level-2 attribute for CSS icon hiding
+		rail.expand()
+		expect(groupItem.isFlyoutOpen).toBe(false)
+		expect(childEl.getAttribute("br:level")).toBe("2")
+
+		rail.remove()
+	})
+
+	it("updates level-2 children and chevrons when nested BrIf toggles dynamically", () => {
+		const showChild = new State(false)
+		const child = new BrNavigationRailItem({ label: "Sub", value: "sub", icon: Inbox })
+		const group = new BrNavigationRailItem({ label: "Parent", icon: Folder }, [
+			new BrIf(showChild, {}, [child]),
+		])
+
+		const rail = new BrNavigationRail({ mode: "collapsed" }, [group])
+		const el = rail.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+
+		expect(group.hasChildren).toBe(false)
+
+		showChild.set(true)
+		expect(group.hasChildren).toBe(true)
+		expect(group.childItems).toEqual([child])
+		expect((child.element() as unknown as MockElement).getAttribute("br:level")).toBe("2")
+
+		// Flyout works now that the child is mounted
+		;(group.controlElement as unknown as MockElement).click()
+		expect(group.isFlyoutOpen).toBe(true)
+		group.closeFlyout()
+
+		showChild.set(false)
+		expect(group.hasChildren).toBe(false)
+		expect(group.childItems).toEqual([])
 
 		rail.remove()
 	})

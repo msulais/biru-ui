@@ -31,6 +31,7 @@ import {
 	collectSlotNodes,
 	manageChildren,
 	mountSlotGroup,
+	onChildrenChange,
 	renderChildren,
 	unmountSlotGroup,
 } from "../_utils.ts"
@@ -742,7 +743,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#selectedGroup         ?: SlotGroup
 	#queryState            ?: State<string | undefined>
 	#popoverSizeState      ?: State<InputSize>
-	#mutationObserver      ?: MutationObserver
 	#resizeListener        ?: () => void
 	#listboxId              : string
 	#currentValue          ?: T
@@ -1234,16 +1234,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		this.#subscribers.push(() => popoverEl.removeEventListener('beforetoggle', onBeforeToggle))
 		this.#subscribers.push(() => popoverEl.removeEventListener('toggle', onToggle))
 
-		if (typeof MutationObserver === 'function' && this.#ref_listbox) {
-			const observer = new MutationObserver(() => this.#onListboxMutation())
-			observer.observe(this.#ref_listbox, {
-				childList: true,
-				subtree: true,
-				characterData: true,
-			})
-			this.#mutationObserver = observer
-		}
-
 		const valOpt = opt?.value
 		this.#currentValue = valOpt instanceof State
 			? valOpt.value
@@ -1256,6 +1246,14 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		this.#updateHiddenInput()
 		this.#updateTriggerDisplay()
 		this.#applyFilter()
+
+		if (this.#ref_listbox) {
+			this.#subscribers.push(
+				onChildrenChange(this.#ref_listbox, () => this.#onListboxMutation(), {
+					subtree: true,
+				})
+			)
+		}
 
 		const openOpt = opt?.open
 		const initialOpen = ((openOpt instanceof State ? openOpt.value : openOpt) ?? false)
@@ -1275,8 +1273,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 
 		this.#clearTypeAhead()
 		this.#detachResizeListener()
-		this.#mutationObserver?.disconnect()
-		this.#mutationObserver = undefined
 
 		if (this.#selectedGroup) {
 			unmountSlotGroup(this.#selectedGroup)

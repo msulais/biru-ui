@@ -15,6 +15,7 @@ import {
 	isEditableTarget,
 	isRtlElement,
 	manageChildren,
+	onChildrenChange,
 	renderChildren,
 	syncChildren,
 	syncRange,
@@ -1176,7 +1177,6 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 	#syncingValue        = false
 	#ready               = false
 	#resizeObserver     ?: ResizeObserver
-	#mutationObserver   ?: MutationObserver
 
 	/** Creates a tab list with optional `BrTabsOptions<T>` and `BrTab` `children`. */
 	constructor(options: BrTabsOptions<T> = {}, children?: OptionalComponentChildren) {
@@ -1385,16 +1385,11 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 			this.#resizeObserver = ro
 		}
 
-		if (typeof MutationObserver === 'function') {
-			const mo = new MutationObserver(() => {
-				this.#syncTabsFromDom(false)
-			})
-			mo.observe(listEl, { childList: true })
-			this.#mutationObserver = mo
-		}
-
 		this.#updateAttributes()
 		this.#updateHTMLStructure()
+		this.#subscribers.push(onChildrenChange(listEl, () => {
+			this.#syncTabsFromDom(false)
+		}, { subtree: true }))
 
 		if (typeof requestAnimationFrame === 'function') {
 			requestAnimationFrame(() => {
@@ -1416,8 +1411,6 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 
 		this.#resizeObserver?.disconnect()
 		this.#resizeObserver = undefined
-		this.#mutationObserver?.disconnect()
-		this.#mutationObserver = undefined
 
 		const leadingComp = this.#ref_leading_comp
 		const listComp = this.#ref_list_comp

@@ -18,6 +18,7 @@ Wrapper `<div>`s break CSS direct-child combinators (`>`), `:first-child` / `:la
 - `renderChildren(container, refs)` — Flattens `ref.nodes()` for each `BrComponent` (including nested `BrFragment`s) and calls `syncChildren()`.
 - `syncRange(start, end, nextNodes)` — Reconciles only the sibling nodes strictly between `start` and `end` comments, inserting backwards from `end` so unchanged nodes keep their exact DOM position.
 - `clearRange(start, end)` — Removes all nodes strictly between `start` and `end` when both share a parent.
+- `onChildrenChange(container, listener, { subtree? })` — Registers a synchronous listener notified whenever `syncChildren()`, `syncRange()`, `clearRange()`, or reactive text updates mutate `container` (or its descendants when `subtree: true`). Used by container components (`BrNavigationRail`, `BrTabs`, `BrList`, `BrComboBox`, `BrScrollArea`) to react to dynamic `BrIf`/`BrFor` children without `MutationObserver`.
 - `mountSlotGroup(raw, onSlotChange)` / `unmountSlotGroup(group)` / `collectSlotNodes(group)` — Mounts a `ComponentChild[]` list with captured `DefaultsMap`, collects flattened DOM nodes across nested fragments, and cleans up all slot subscriptions + child components on teardown.
 
 ## Invariants When Authoring Multi-Node Components
