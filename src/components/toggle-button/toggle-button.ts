@@ -397,14 +397,14 @@ export class BrToggleButton extends BrElement<'label'> {
 	static Default: BrDefaultProvider<BrToggleButtonDefaultOptions> = _toggleButtonDefault.Default
 
 	/** Attribute names managed by `BrToggleButton`. */
-	static Attributes = BrButton.Attributes
+	static Attributes: typeof BrButton.Attributes = BrButton.Attributes
 
 	/** CSS class names applied by `BrToggleButton`. */
-	static Classes = BrButton.Classes
+	static Classes: typeof BrButton.Classes = BrButton.Classes
 
 	/** Available button style variants. */
-	static Variant = BrButton.Variant
+	static Variant: typeof BrButton.Variant = BrButton.Variant
 
 	/** Available button size presets. */
-	static Size = BrButton.Size
+	static Size: typeof BrButton.Size = BrButton.Size
 }

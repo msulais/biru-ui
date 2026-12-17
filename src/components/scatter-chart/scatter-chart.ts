@@ -518,7 +518,7 @@ export class BrScatterChart extends BrElement<'div'> {
 	} as const
 
 	/** Legend placement presets for `BrScatterChart`. */
-	public static readonly LegendPosition = ChartLegendPosition
+	public static readonly LegendPosition: typeof ChartLegendPosition = ChartLegendPosition
 
 	/** Scoped defaults provider (`BrScatterChart.Default`) for descendant `BrScatterChart` instances. */
 	public static readonly Default: BrDefaultProvider<BrScatterChartDefaultOptions> =

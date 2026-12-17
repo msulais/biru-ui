@@ -613,7 +613,7 @@ export class BrBarChart extends BrElement<'div'> {
 	} as const
 
 	/** Legend placement presets for `BrBarChart`. */
-	public static readonly LegendPosition = ChartLegendPosition
+	public static readonly LegendPosition: typeof ChartLegendPosition = ChartLegendPosition
 
 	/** Scoped defaults provider (`BrBarChart.Default`) for descendant `BrBarChart` instances. */
 	public static readonly Default: BrDefaultProvider<BrBarChartDefaultOptions> =

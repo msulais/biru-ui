@@ -1724,7 +1724,10 @@ export class BrTooltip extends BrFragment {
 	static Default: BrDefaultProvider<BrTooltipDefaultOptions> = _tooltipDefault.Default
 
 	/** CSS class names applied to the tooltip popover surface. */
-	static Classes = {
+	static Classes: {
+		readonly Popover: typeof BrPopover.Classes.Popover
+		readonly Tooltip: 'br:tooltip'
+	} = {
 		Popover: BrPopover.Classes.Popover,
 		Tooltip: 'br:tooltip',
 	} as const
@@ -1750,5 +1753,5 @@ export class BrTooltip extends BrFragment {
 	} as const
 
 	/** Re-exported `BrPopover.Position` placement presets. */
-	static Position = BrPopover.Position
+	static Position: typeof BrPopover.Position = BrPopover.Position
 }

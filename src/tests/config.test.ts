@@ -102,6 +102,8 @@ describe("BrConfig", () => {
 			Rtl: "rtl",
 		})
 		expect(BrConfig.Tokens.Colors.Accent).toBe("var(--br-config-color-accent)")
+		expect(BrConfig.Tokens.Colors.Border).toBe("var(--br-config-color-border)")
+		expect(configCss).toContain("--br-config-color-border: var(--br-config-color-on-surface), 0.32")
 		expect(BrConfig.Tokens.Durations.Transition).toBe("var(--br-config-duration-transition)")
 		expect(BrConfig.Tokens.FontFamilies.SansSerif).toBe("var(--br-config-font-family-sans-serif)")
 		expect(BrConfig.Tokens.FontSizes.XS).toBe("var(--br-config-font-size-xs)")

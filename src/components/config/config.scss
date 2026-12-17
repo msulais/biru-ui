@@ -110,6 +110,7 @@
 	--br-config-color-on-error      : var(--br-config-color-on-error-light);
 
 	/* border */
+	--br-config-color-border               : var(--br-config-color-on-surface), 0.32;
 	--br-config-color-border-surface-light : 15, 23, 42, 0.1;
 	--br-config-color-border-surface-dark  :  0,  0,  0, 0.28;
 	--br-config-color-border-elevated-light: 15, 23, 42, 0.14;

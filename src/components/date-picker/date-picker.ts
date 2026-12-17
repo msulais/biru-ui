@@ -269,22 +269,25 @@ export class BrDatePicker extends BrPopover {
 	static Default: BrDefaultProvider<BrDatePickerDefaultOptions> = _datePickerDefault.Default
 
 	/** CSS class names applied by `BrDatePicker`. */
-	static Classes = {
+	static Classes: {
+		readonly Popover   : typeof BrPopover.Classes.Popover
+		readonly DatePicker: 'br:date-picker'
+	} = {
 		Popover   : BrPopover.Classes.Popover,
 		DatePicker: 'br:date-picker',
 	} as const
 
 	/** Date selection mode presets (`'single'` or `'range'`). */
-	static SelectionMode = BrDatePickerView.SelectionMode
+	static SelectionMode: typeof BrDatePickerView.SelectionMode = BrDatePickerView.SelectionMode
 
 	/** Calendar zoom view levels (`'days'`, `'months'`, or `'years'`). */
-	static View = BrDatePickerView.View
+	static View: typeof BrDatePickerView.View = BrDatePickerView.View
 
 	/** Re-exported `BrPopover.Mode` constants. */
-	static override Mode = BrPopover.Mode
+	static override Mode: typeof BrPopover.Mode = BrPopover.Mode
 
 	/** Re-exported `BrPopover.Position` constants. */
-	static override Position = BrPopover.Position
+	static override Position: typeof BrPopover.Position = BrPopover.Position
 }
 
 export type { BrDatePickerSelectionMode, BrDatePickerCalendarView }

@@ -209,17 +209,20 @@ export class BrColorPicker extends BrPopover {
 	static Default: BrDefaultProvider<BrColorPickerDefaultOptions>	= _colorPickerDefault.Default
 
 	/** CSS class names applied by `BrColorPicker`. */
-	static Classes = {
+	static Classes: {
+		readonly Popover    : typeof BrPopover.Classes.Popover
+		readonly ColorPicker: 'br:color-picker'
+	} = {
 		Popover    : BrPopover.Classes.Popover,
 		ColorPicker: 'br:color-picker',
 	} as const
 
 	/** Supported color string formats. */
-	static Format = ColorFormat
+	static Format: typeof ColorFormat = ColorFormat
 
 	/** Re-exported `BrPopover.Mode` constants. */
-	static override Mode = BrPopover.Mode
+	static override Mode: typeof BrPopover.Mode = BrPopover.Mode
 
 	/** Re-exported `BrPopover.Position` constants. */
-	static override Position = BrPopover.Position
+	static override Position: typeof BrPopover.Position = BrPopover.Position
 }

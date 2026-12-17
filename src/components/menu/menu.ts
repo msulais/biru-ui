@@ -661,7 +661,10 @@ export class BrMenu extends BrPopover {
 	static Default: BrDefaultProvider<BrMenuDefaultOptions> = _menuDefault.Default
 
 	/** CSS class names applied by `BrMenu`. */
-	static Classes = {
+	static Classes: {
+		readonly Popover: typeof BrPopover.Classes.Popover
+		readonly Menu   : 'br:menu'
+	} = {
 		Popover: BrPopover.Classes.Popover,
 		Menu   : 'br:menu',
 	} as const
@@ -678,10 +681,10 @@ export class BrMenu extends BrPopover {
 	} as const
 
 	/** Re-exported `BrPopover.Mode` constants. */
-	static override Mode = BrPopover.Mode
+	static override Mode: typeof BrPopover.Mode = BrPopover.Mode
 
 	/** Re-exported `BrPopover.Position` constants. */
-	static override Position = BrPopover.Position
+	static override Position: typeof BrPopover.Position = BrPopover.Position
 }
 
 /**

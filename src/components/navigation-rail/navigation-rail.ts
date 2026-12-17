@@ -63,9 +63,11 @@ export type BrNavigationRailOptions<T extends string = string> =
 		mode           ?: OptionalStateData<BrNavigationRailMode>
 		open           ?: OptionalStateData<boolean>
 		value          ?: NoInfer<T> | undefined | State<T> | State<T | undefined>
-		layout         ?: OptionalStateData<BrNavigationRailLayout>
-		hideLabel      ?: OptionalStateData<boolean>
-		modalBreakpoint?: OptionalStateData<string | false>
+		layout          ?: OptionalStateData<BrNavigationRailLayout>
+		hideLabel       ?: OptionalStateData<boolean>
+		hideHeaderBorder?: OptionalStateData<boolean>
+		hideFooterBorder?: OptionalStateData<boolean>
+		modalBreakpoint ?: OptionalStateData<string | false>
 		side           ?: OptionalStateData<BrNavigationRailSide>
 		size           ?: OptionalStateData<BrNavigationRailSize>
 		dismissible    ?: OptionalStateData<boolean>
@@ -84,7 +86,16 @@ export type BrNavigationRailOptions<T extends string = string> =
 /** Scoped default options inherited by descendant `BrNavigationRail` instances. */
 export type BrNavigationRailDefaultOptions = Pick<
 	BrNavigationRailOptions<string>,
-	'style' | 'mode' | 'layout' | 'hideLabel' | 'modalBreakpoint' | 'side' | 'size' | 'dismissible'
+	| 'style'
+	| 'mode'
+	| 'layout'
+	| 'hideLabel'
+	| 'hideHeaderBorder'
+	| 'hideFooterBorder'
+	| 'modalBreakpoint'
+	| 'side'
+	| 'size'
+	| 'dismissible'
 >
 
 /** Icon input accepted by `BrNavigationRailItemOptions.icon` (SVG path or component). */
@@ -1406,6 +1417,18 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 		return Boolean(_readOption(opt?.hideLabel))
 	}
 
+	/** Whether the bottom border of the header slot is hidden. */
+	public get hideHeaderBorder(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return Boolean(_readOption(opt?.hideHeaderBorder))
+	}
+
+	/** Whether the top border of the footer slot is hidden. */
+	public get hideFooterBorder(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return Boolean(_readOption(opt?.hideFooterBorder))
+	}
+
 	/** Currently selected item value, if any. */
 	public get value(): T | undefined {
 		return this.#value
@@ -1725,6 +1748,8 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 			opt.side,
 			opt.size,
 			opt.hideLabel,
+			opt.hideHeaderBorder,
+			opt.hideFooterBorder,
 			opt.ariaLabel,
 			opt.ariaLabelledBy,
 			opt.ariaDescribedBy,
@@ -2036,6 +2061,20 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 			ref.removeAttribute(BrNavigationRail.Attributes.HideLabel)
 		}
 
+		if (this.hideHeaderBorder) {
+			ref.setAttribute(BrNavigationRail.Attributes.HideHeaderBorder, '')
+		}
+		else {
+			ref.removeAttribute(BrNavigationRail.Attributes.HideHeaderBorder)
+		}
+
+		if (this.hideFooterBorder) {
+			ref.setAttribute(BrNavigationRail.Attributes.HideFooterBorder, '')
+		}
+		else {
+			ref.removeAttribute(BrNavigationRail.Attributes.HideFooterBorder)
+		}
+
 		if (this.#isModal.value) {
 			panelEl.setAttribute('aria-modal', 'true')
 		}
@@ -2260,15 +2299,17 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 
 	/** Attribute names managed by `BrNavigationRail`. */
 	static Attributes = {
-		Mode     : 'br:mode',
-		Layout   : 'br:layout',
-		Side     : 'br:side',
-		Size     : 'br:size',
-		HideLabel: 'br:hide-label',
-		Panel    : 'br:panel',
-		Header   : 'br:header',
-		Footer   : 'br:footer',
-		Divider  : 'br:divider',
+		Mode            : 'br:mode',
+		Layout          : 'br:layout',
+		Side            : 'br:side',
+		Size            : 'br:size',
+		HideLabel       : 'br:hide-label',
+		HideHeaderBorder: 'br:hide-header-border',
+		HideFooterBorder: 'br:hide-footer-border',
+		Panel           : 'br:panel',
+		Header          : 'br:header',
+		Footer          : 'br:footer',
+		Divider         : 'br:divider',
 	} as const
 
 	/** CSS custom properties used by `BrNavigationRail`. */

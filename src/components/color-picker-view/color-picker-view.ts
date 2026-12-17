@@ -1315,5 +1315,5 @@ export class BrColorPickerView extends BrElement<'div'> {
 	} as const
 
 	/** Supported color string formats. */
-	static Format = ColorFormat
+	static Format: typeof ColorFormat = ColorFormat
 }

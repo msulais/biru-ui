@@ -1297,7 +1297,10 @@ export class BrTimePicker extends BrPopover {
 	static Default: BrDefaultProvider<BrTimePickerDefaultOptions> = _timePickerDefault.Default
 
 	/** CSS class names applied by `BrTimePicker`. */
-	static Classes = {
+	static Classes: {
+		readonly Popover   : typeof BrPopover.Classes.Popover
+		readonly TimePicker: 'br:time-picker'
+	} = {
 		Popover   : BrPopover.Classes.Popover,
 		TimePicker: 'br:time-picker',
 	} as const
@@ -1312,11 +1315,11 @@ export class BrTimePicker extends BrPopover {
 	} as const
 
 	/** Supported clock hour cycles (`12` or `24`). */
-	static HourCycle = TimeHourCycle
+	static HourCycle: typeof TimeHourCycle = TimeHourCycle
 
 	/** Re-exported `BrPopover.Mode` constants. */
-	static override Mode = BrPopover.Mode
+	static override Mode: typeof BrPopover.Mode = BrPopover.Mode
 
 	/** Re-exported `BrPopover.Position` constants. */
-	static override Position = BrPopover.Position
+	static override Position: typeof BrPopover.Position = BrPopover.Position
 }

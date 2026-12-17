@@ -441,7 +441,7 @@ export class BrPieChart extends BrElement<'div'> {
 	} as const
 
 	/** Legend placement presets for `BrPieChart`. */
-	public static readonly LegendPosition = ChartLegendPosition
+	public static readonly LegendPosition: typeof ChartLegendPosition = ChartLegendPosition
 
 	/** Scoped defaults provider (`BrPieChart.Default`) for descendant `BrPieChart` instances. */
 	public static readonly Default: BrDefaultProvider<BrPieChartDefaultOptions> =

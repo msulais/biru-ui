@@ -895,4 +895,57 @@ describe("BrNavigationRail", () => {
 			/\.br\\:navigation-rail-item>\[br\\:group\]>\[br\\:group-content\]>:first-child\{margin-block-start:var\(--br-navigation-rail-gap,\s*0\.25rem\)\}/
 		)
 	})
+
+	it("supports hiding header and footer borders reactively and via BrNavigationRail.Default", () => {
+		const hideHeaderBorder = new State(false)
+		const hideFooterBorder = new State(true)
+		const rail = new BrNavigationRail({
+			hideHeaderBorder,
+			hideFooterBorder,
+			header: [new BrElement("span", {}, ["Header"])],
+			footer: [new BrElement("span", {}, ["Footer"])],
+		}, [
+			new BrNavigationRailItem({ value: "home", icon: Home, label: "Home" }),
+		])
+		const el = rail.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+
+		expect(rail.hideHeaderBorder).toBe(false)
+		expect(rail.hideFooterBorder).toBe(true)
+		expect(el.getAttribute(BrNavigationRail.Attributes.HideHeaderBorder)).toBeNull()
+		expect(el.getAttribute(BrNavigationRail.Attributes.HideFooterBorder)).toBe("")
+
+		hideHeaderBorder.set(true)
+		hideFooterBorder.set(false)
+		expect(rail.hideHeaderBorder).toBe(true)
+		expect(rail.hideFooterBorder).toBe(false)
+		expect(el.getAttribute(BrNavigationRail.Attributes.HideHeaderBorder)).toBe("")
+		expect(el.getAttribute(BrNavigationRail.Attributes.HideFooterBorder)).toBeNull()
+
+		rail.remove()
+
+		const inheritedRail = new BrNavigationRail({}, [
+			new BrNavigationRailItem({ value: "home", icon: Home, label: "Home" }),
+		])
+		const provider = new BrNavigationRail.Default(
+			{ hideHeaderBorder: true, hideFooterBorder: true },
+			{},
+			[inheritedRail]
+		)
+		const host = document.createElement("div")
+		host.append(provider.element())
+		const inheritedEl = inheritedRail.element() as unknown as MockElement
+		expect(inheritedRail.hideHeaderBorder).toBe(true)
+		expect(inheritedRail.hideFooterBorder).toBe(true)
+		expect(inheritedEl.getAttribute(BrNavigationRail.Attributes.HideHeaderBorder)).toBe("")
+		expect(inheritedEl.getAttribute(BrNavigationRail.Attributes.HideFooterBorder)).toBe("")
+		provider.remove()
+
+		expect(navigationRailCss).toContain(
+			".br\\:navigation-rail[br\\:hide-header-border]>[br\\:panel]>[br\\:header]{border-bottom:0}"
+		)
+		expect(navigationRailCss).toContain(
+			".br\\:navigation-rail[br\\:hide-footer-border]>[br\\:panel]>[br\\:footer]{border-top:0}"
+		)
+	})
 })

@@ -114,6 +114,14 @@
 		border-left-width: 1px;
 	}
 
+	&[br\:hide-header-border] > [br\:panel] > [br\:header] {
+		border-bottom: 0;
+	}
+
+	&[br\:hide-footer-border] > [br\:panel] > [br\:footer] {
+		border-top: 0;
+	}
+
 	&[br\:mode="expanded"] {
 		& > [br\:panel] {
 			width: var(--br-navigation-rail-expanded-width, 15rem);

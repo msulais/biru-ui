@@ -1190,11 +1190,11 @@ export class BrTimeInput extends BrElement<'div'> {
 	} as const
 
 	/** Available visual container variants. */
-	static Variant = InputVariant
+	static Variant: typeof InputVariant = InputVariant
 
 	/** Available input size presets. */
-	static Size = InputSize
+	static Size: typeof InputSize = InputSize
 
 	/** Supported clock hour cycles (`12` or `24`). */
-	static HourCycle = TimeHourCycle
+	static HourCycle: typeof TimeHourCycle = TimeHourCycle
 }

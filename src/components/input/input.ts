@@ -422,10 +422,10 @@ export class BrInput extends BrElement<'div'> {
 	} as const
 
 	/** Available visual container variants. */
-	static Variant = InputVariant
+	static Variant: typeof InputVariant = InputVariant
 
 	/** Available input size presets. */
-	static Size = InputSize
+	static Size: typeof InputSize = InputSize
 
 	/** Supported HTML `<input>` types for text and data entry. */
 	static Type = {

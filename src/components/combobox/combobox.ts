@@ -567,13 +567,16 @@ export class BrComboBoxItem<T extends string = string> extends BrElement<'button
 	static Default: BrDefaultProvider<BrComboBoxItemDefaultOptions> = _comboBoxItemDefault.Default
 
 	/** Attribute names managed by `BrComboBoxItem`. */
-	static Attributes = {
+	static Attributes: {
+		readonly Active: 'br:active'
+		readonly Size  : typeof BrButton.Attributes.Size
+	} = {
 		Active: 'br:active',
 		Size  : BrButton.Attributes.Size,
 	} as const
 
 	/** CSS class names applied by `BrComboBoxItem`. */
-	static Classes = BrButton.Classes
+	static Classes: typeof BrButton.Classes = BrButton.Classes
 }
 
 /**
@@ -2228,8 +2231,8 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	} as const
 
 	/** Available visual container variants. */
-	static Variant = InputVariant
+	static Variant: typeof InputVariant = InputVariant
 
 	/** Available combobox trigger size presets. */
-	static Size = InputSize
+	static Size: typeof InputSize = InputSize
 }

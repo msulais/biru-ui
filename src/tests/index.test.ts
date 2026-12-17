@@ -149,6 +149,7 @@ describe("src/index barrel entrypoint", () => {
 		expect(BrList).toBeTypeOf("function")
 		expect(BrListItem).toBeTypeOf("function")
 		expect(BrListDivider).toBeTypeOf("function")
+		expect(BrConfig.Tokens.Colors.Border).toBe("var(--br-config-color-border)")
 		expect(BrConfig.Tokens.Colors.BorderSurface).toBe("var(--br-config-color-border-surface)")
 		expect(BrConfig.Tokens.Colors.BorderElevated).toBe("var(--br-config-color-border-elevated)")
 		expect(BrConfig.Tokens.Durations.Transition).toBe("var(--br-config-duration-transition)")

@@ -778,6 +778,7 @@ export class BrConfig extends BrElement<'div'> {
 			OnAccent      : 'var(--br-config-color-on-accent)',
 			Error         : 'var(--br-config-color-error)',
 			OnError       : 'var(--br-config-color-on-error)',
+			Border        : 'var(--br-config-color-border)',
 			BorderSurface : 'var(--br-config-color-border-surface)',
 			BorderElevated: 'var(--br-config-color-border-elevated)',
 		},

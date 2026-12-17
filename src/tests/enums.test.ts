@@ -21,6 +21,7 @@ describe("enum and CSS variable utilities", () => {
 		const { Colors, Durations, FontFamilies, FontSizes, Shadows, Transitions } = BrConfig.Tokens
 		expect(Colors.Accent).toBe("var(--br-config-color-accent)")
 		expect(Colors.SurfaceLayer).toBe("var(--br-config-color-surface-layer)")
+		expect(Colors.Border).toBe("var(--br-config-color-border)")
 		expect(Colors.BorderSurface).toBe("var(--br-config-color-border-surface)")
 		expect(Colors.BorderElevated).toBe("var(--br-config-color-border-elevated)")
 		expect(Colors.OnAccent).toBe("var(--br-config-color-on-accent)")

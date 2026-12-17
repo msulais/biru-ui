@@ -593,7 +593,7 @@ export class BrFilterChip extends BrElement<'label'> {
 	} as const
 
 	/** Available chip visual variants. */
-	static Variant = _ChipVariant
+	static Variant: typeof _ChipVariant = _ChipVariant
 }
 
 /**
@@ -1068,5 +1068,5 @@ export class BrInputChip extends BrElement<'div'> {
 	} as const
 
 	/** Available chip visual variants. */
-	static Variant = _ChipVariant
+	static Variant: typeof _ChipVariant = _ChipVariant
 }

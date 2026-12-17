@@ -234,16 +234,16 @@ export class BrLinkButton extends BrElement<'a'> {
 	static Default: BrDefaultProvider<BrLinkButtonDefaultOptions> = _linkButtonDefault.Default
 
 	/** Attribute names managed by `BrLinkButton`. */
-	static Attributes = BrButton.Attributes
+	static Attributes: typeof BrButton.Attributes = BrButton.Attributes
 
 	/** CSS class names applied by `BrLinkButton`. */
-	static Classes = BrButton.Classes
+	static Classes: typeof BrButton.Classes = BrButton.Classes
 
 	/** Available button style variants. */
-	static Variant = BrButton.Variant
+	static Variant: typeof BrButton.Variant = BrButton.Variant
 
 	/** Available button size presets. */
-	static Size = BrButton.Size
+	static Size: typeof BrButton.Size = BrButton.Size
 
 	/** Standard HTML anchor `target` values. */
 	static Target = {

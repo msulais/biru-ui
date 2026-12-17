@@ -135,6 +135,18 @@ export const navigationRailPage: DemoPage = {
 			description: 'Hides item labels in collapsed mode and enables hover/focus tooltips.',
 		},
 		{
+			name: 'hideHeaderBorder',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'false',
+			description: 'Hides the bottom border below the optional header slot.',
+		},
+		{
+			name: 'hideFooterBorder',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'false',
+			description: 'Hides the top border above the optional footer slot.',
+		},
+		{
 			name: 'modalBreakpoint',
 			type: 'OptionalStateData<string | false>',
 			defaultValue: "'37.5rem'",
@@ -204,17 +216,28 @@ export const navigationRailPage: DemoPage = {
 		const side = new State<BrNavigationRailSide>(BrNavigationRail.Side.Left)
 		const size = new State<BrNavigationRailSize>(BrNavigationRail.Size.Medium)
 		const hideLabel = new State(false)
+		const hideHeaderBorder = new State(false)
+		const hideFooterBorder = new State(false)
 		const active = new State<string | undefined>('inbox')
 
-		const rail = new BrNavigationRail({
+		const rail: BrNavigationRail = new BrNavigationRail({
 			mode,
 			value: active,
 			layout,
 			side,
 			size,
 			hideLabel,
+			hideHeaderBorder,
+			hideFooterBorder,
 			modalBreakpoint: false,
 			ariaLabel: 'Demo navigation',
+			header: [
+				new BrButton({
+					variant: [BrButton.Variant.Icon],
+					attributes: { 'aria-label': 'Toggle rail' },
+					events: { click: () => { rail.toggle() } },
+				}, [new BrIcon(Menu)]),
+			],
 			footer: [
 				new BrNavigationRailItem({
 					value: 'settings',
@@ -290,6 +313,8 @@ export const navigationRailPage: DemoPage = {
 						State.computed(() => (
 							`mode=${mode.value} • layout=${layout.value} • side=${side.value}`
 							+ ` • size=${size.value} • hideLabel=${hideLabel.value}`
+							+ ` • hideHeaderBorder=${hideHeaderBorder.value}`
+							+ ` • hideFooterBorder=${hideFooterBorder.value}`
 						)),
 					]),
 				],
@@ -312,11 +337,19 @@ export const navigationRailPage: DemoPage = {
 						checked: State.computed(() => size.value === opt.value),
 						events: { change: () => size.set(opt.value) },
 					}, [opt.label]))),
-					controlField('Collapsed Options', [
+					controlField('Display Options', [
 						new BrSwitch({
 							name: 'demo-nav-rail-hide-label',
 							checked: hideLabel,
 						}, ['Hide labels in collapsed mode']),
+						new BrSwitch({
+							name: 'demo-nav-rail-hide-header-border',
+							checked: hideHeaderBorder,
+						}, ['Hide header border']),
+						new BrSwitch({
+							name: 'demo-nav-rail-hide-footer-border',
+							checked: hideFooterBorder,
+						}, ['Hide footer border']),
 					]),
 				],
 			}),

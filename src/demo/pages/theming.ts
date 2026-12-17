@@ -82,6 +82,12 @@ const SHADOW_CARDS: { name: string, css: string }[] = [
 
 const BORDER_CARDS: { name: string, css: string, shadow: string, note: string }[] = [
 	{
+		name: 'BrConfig.Tokens.Colors.Border',
+		css: Colors.Border,
+		shadow: Shadows.Shadow1,
+		note: 'Standard borders and dividers (Table)',
+	},
+	{
 		name: 'BrConfig.Tokens.Colors.BorderSurface',
 		css: Colors.BorderSurface,
 		shadow: Shadows.Shadow1,
@@ -266,6 +272,7 @@ export const themingPage: DemoPage = {
 				{ key: 'BrConfig.Tokens.Colors.OnAccent', value: 'var(--br-config-color-on-accent)', note: 'Light: 255,255,255 · Dark: 0,1,2' },
 				{ key: 'BrConfig.Tokens.Colors.Error', value: 'var(--br-config-color-error)', note: 'Light: 220,38,38 · Dark: 248,113,113' },
 				{ key: 'BrConfig.Tokens.Colors.OnError', value: 'var(--br-config-color-on-error)', note: 'Light: 255,255,255 · Dark: 15,23,42' },
+				{ key: 'BrConfig.Tokens.Colors.Border', value: 'var(--br-config-color-border)', note: 'var(--br-config-color-on-surface), 0.32 (standard borders)' },
 				{ key: 'BrConfig.Tokens.Colors.BorderSurface', value: 'var(--br-config-color-border-surface)', note: 'Light: 15,23,42,0.1 · Dark: 0,0,0,0.28 (resting surfaces)' },
 				{ key: 'BrConfig.Tokens.Colors.BorderElevated', value: 'var(--br-config-color-border-elevated)', note: 'Light: 15,23,42,0.14 · Dark: 0,0,0,0.44 (floating overlays)' },
 			],

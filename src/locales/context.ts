@@ -12,7 +12,7 @@ import {
 import { enUS } from "./en-US.ts"
 
 /** Internal `DefaultsMap` key storing the active `BrConfig` reactive locale state. */
-export const LOCALE_CONTEXT_KEY = Symbol('br:config:locale')
+export const LOCALE_CONTEXT_KEY: unique symbol = Symbol('br:config:locale')
 
 preserveDefaultKey(LOCALE_CONTEXT_KEY)
 

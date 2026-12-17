@@ -427,7 +427,7 @@ export const configPage: DemoPage = {
 			name: 'BrConfig.Tokens',
 			description: 'Scoped `var(--br-config-*)` CSS custom property references grouped by category.',
 			entries: [
-				{ key: 'Colors', value: 'Background, Surface, SurfaceLayer, OnSurface, Accent, OnAccent, Error, OnError, BorderSurface, BorderElevated' },
+				{ key: 'Colors', value: 'Background, Surface, SurfaceLayer, OnSurface, Accent, OnAccent, Error, OnError, Border, BorderSurface, BorderElevated' },
 				{ key: 'Durations', value: 'Transition' },
 				{ key: 'FontFamilies', value: 'SansSerif, Monospace' },
 				{ key: 'FontSizes', value: 'S, XS, XXS, M, XM, XXM, L, XL, XXL, D, XD, XXD' },

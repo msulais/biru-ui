@@ -964,7 +964,7 @@ export class BrSnackBar extends BrElement<'div'> {
 	}
 
 	/** Default maximum visible snackbars per stack host when not overridden via options or `Default`. */
-	static maxVisible = DEFAULT_MAX_VISIBLE
+	static maxVisible: number = DEFAULT_MAX_VISIBLE
 
 	/** Scoped default provider propagating `BrSnackBarDefaultOptions` to descendant `BrSnackBar` components. */
 	static Default: BrDefaultProvider<BrSnackBarDefaultOptions> = _snackbarDefault.Default

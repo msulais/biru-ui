@@ -74,6 +74,7 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 - `--br-config-color-surface-layer` (`--br-config-color-surface-layer-light`: `255, 255, 255, 0.86`, `--br-config-color-surface-layer-dark`: `255, 255, 255, 0.06`) — RGBA channel list used with `rgba(var(--br-config-color-surface-layer))` for stackable `BrCard` (`variant="elevated"`) surfaces while `--br-config-color-surface` stays opaque for overlays and inputs.
 - `--br-config-color-accent`, `--br-config-color-on-accent` (`-light`, `-dark`)
 - `--br-config-color-error`, `--br-config-color-on-error` (`-light`, `-dark`)
+- `--br-config-color-border` (`var(--br-config-color-on-surface), 0.32`) — RGBA channel list used with `rgba(var(--br-config-color-border))` for standard component borders and dividers (such as `BrTable` borders and column separators), automatically following the active theme's `--br-config-color-on-surface`.
 - `--br-config-color-border-surface` (`-light`: `15, 23, 42, 0.1`, `-dark`: `0, 0, 0, 0.28`) — RGBA channel list used with `rgba(var(--br-config-color-border-surface))` for resting layout surfaces (`Card`, `Drawer`, demo containers).
 - `--br-config-color-border-elevated` (`-light`: `15, 23, 42, 0.14`, `-dark`: `0, 0, 0, 0.44`) — RGBA channel list used with `rgba(var(--br-config-color-border-elevated))` for floating overlays (`Popover`, `Menu`, `ComboBox`, `Dialog`, `Tooltip`, slider tooltip). Pair surface borders with `background-clip: padding-box` so translucent black dark-mode strokes blend against the canvas behind the surface rather than its `#2B2B2B` fill.
 
@@ -136,7 +137,7 @@ All density-adaptive tokens expose `-compact` and `-comfortable` override pairs 
 
 Use `BrConfig.Tokens` (from `src/components/config/config.ts`) when referencing scoped `.br:config` CSS custom properties in TypeScript:
 
-- `BrConfig.Tokens.Colors`: `Background`, `Surface`, `SurfaceLayer`, `OnSurface`, `Accent`, `OnAccent`, `Error`, `OnError`, `BorderSurface`, `BorderElevated` (returns `var(--br-config-color-*)` RGB triplets or RGBA channels for composing `rgb(${BrConfig.Tokens.Colors.Accent})`, `rgba(${BrConfig.Tokens.Colors.Accent}, 0.5)`, `rgba(${BrConfig.Tokens.Colors.SurfaceLayer})`, or `rgba(${BrConfig.Tokens.Colors.BorderSurface})`)
+- `BrConfig.Tokens.Colors`: `Background`, `Surface`, `SurfaceLayer`, `OnSurface`, `Accent`, `OnAccent`, `Error`, `OnError`, `Border`, `BorderSurface`, `BorderElevated` (returns `var(--br-config-color-*)` RGB triplets or RGBA channels for composing `rgb(${BrConfig.Tokens.Colors.Accent})`, `rgba(${BrConfig.Tokens.Colors.Accent}, 0.5)`, `rgba(${BrConfig.Tokens.Colors.SurfaceLayer})`, `rgba(${BrConfig.Tokens.Colors.Border})`, or `rgba(${BrConfig.Tokens.Colors.BorderSurface})`)
 - `BrConfig.Tokens.Durations`: `Transition`
 - `BrConfig.Tokens.FontFamilies`: `SansSerif`, `Monospace`
 - `BrConfig.Tokens.FontSizes`: `S`, `XS`, `XXS`, `M`, `XM`, `XXM`, `L`, `XL`, `XXL`, `D`, `XD`, `XXD`

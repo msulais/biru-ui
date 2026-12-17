@@ -496,10 +496,10 @@ export class BrMultiLineInput extends BrElement<'div'> {
 	} as const
 
 	/** Available visual container variants. */
-	static Variant = InputVariant
+	static Variant: typeof InputVariant = InputVariant
 
 	/** Available input size presets. */
-	static Size = InputSize
+	static Size: typeof InputSize = InputSize
 
 	/** Vertical alignment presets for `leading` and `trailing` slots. */
 	static Align = {
