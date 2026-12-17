@@ -54,6 +54,7 @@ export const zhCN: Locale = {
 		last        : '最后一页',
 		page        : '第 {page} 页',
 		pageSize    : '每页条数',
+		goToPage    : '跳至页',
 		summary     : '显示第 {start}–{end} 项，共 {total} 项',
 		pageSummary : '第 {page} 页，共 {totalPages} 页',
 		emptySummary: '0 项',

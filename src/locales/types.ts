@@ -64,6 +64,7 @@ export type Locale = {
 		last        : string
 		page        : LocaleTemplate<[page: number]>
 		pageSize    : string
+		goToPage    : string
 		summary     : LocaleTemplate<[start: number, end: number, total: number]>
 		pageSummary : LocaleTemplate<[page: number, totalPages: number]>
 		emptySummary: string
@@ -288,6 +289,7 @@ export function mergeLocale(base: Locale, override?: LocaleInput): Locale {
 			last        : op?.last ?? base.pagination.last,
 			page        : op?.page ?? base.pagination.page,
 			pageSize    : op?.pageSize ?? base.pagination.pageSize,
+			goToPage    : op?.goToPage ?? base.pagination.goToPage,
 			summary     : op?.summary ?? base.pagination.summary,
 			pageSummary : op?.pageSummary ?? base.pagination.pageSummary,
 			emptySummary: op?.emptySummary ?? base.pagination.emptySummary,

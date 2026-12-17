@@ -54,6 +54,7 @@ export const trTR: Locale = {
 		last        : 'Son sayfaya git',
 		page        : 'Sayfa {page}',
 		pageSize    : 'Sayfa başına',
+		goToPage    : 'Sayfaya git',
 		summary     : '{total} öğeden {start}–{end} arası gösteriliyor',
 		pageSummary : 'Sayfa {page} / {totalPages}',
 		emptySummary: '0 öğe',

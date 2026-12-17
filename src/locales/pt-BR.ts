@@ -54,6 +54,7 @@ export const ptBR: Locale = {
 		last        : 'Ir para a última página',
 		page        : 'Página {page}',
 		pageSize    : 'Por página',
+		goToPage    : 'Ir para a página',
 		summary     : 'Exibindo {start}–{end} de {total}',
 		pageSummary : 'Página {page} de {totalPages}',
 		emptySummary: '0 itens',

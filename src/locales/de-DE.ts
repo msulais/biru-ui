@@ -54,6 +54,7 @@ export const deDE: Locale = {
 		last        : 'Zur letzten Seite',
 		page        : 'Seite {page}',
 		pageSize    : 'Pro Seite',
+		goToPage    : 'Gehe zu Seite',
 		summary     : '{start}–{end} von {total}',
 		pageSummary : 'Seite {page} von {totalPages}',
 		emptySummary: '0 Einträge',

@@ -54,6 +54,7 @@ export const nlNL: Locale = {
 		last        : 'Naar de laatste pagina',
 		page        : 'Pagina {page}',
 		pageSize    : 'Per pagina',
+		goToPage    : 'Ga naar pagina',
 		summary     : '{start}–{end} van {total} weergegeven',
 		pageSummary : 'Pagina {page} van {totalPages}',
 		emptySummary: '0 items',

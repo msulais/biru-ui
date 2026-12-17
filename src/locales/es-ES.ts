@@ -54,6 +54,7 @@ export const esES: Locale = {
 		last        : 'Ir a la última página',
 		page        : 'Página {page}',
 		pageSize    : 'Por página',
+		goToPage    : 'Ir a la página',
 		summary     : 'Mostrando {start}–{end} de {total}',
 		pageSummary : 'Página {page} de {totalPages}',
 		emptySummary: '0 elementos',

@@ -55,6 +55,7 @@ export const arSA: Locale = {
 		last        : 'الانتقال إلى الصفحة الأخيرة',
 		page        : 'صفحة {page}',
 		pageSize    : 'لكل صفحة',
+		goToPage    : 'الانتقال إلى الصفحة',
 		summary     : 'عرض {start}–{end} من {total}',
 		pageSummary : 'صفحة {page} من {totalPages}',
 		emptySummary: '0 عناصر',

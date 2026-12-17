@@ -9,6 +9,7 @@ import {
 	BrNavigationRail,
 	BrNavigationRailItem,
 } from "../components/navigation-rail/navigation-rail"
+import { css as navigationRailCss } from "../components/navigation-rail/navigation-rail.css"
 import { Home, Inbox, Folder } from "../enums/icons.enum"
 import { Router } from "../router/router"
 import { State } from "../utils/state"
@@ -887,5 +888,11 @@ describe("BrNavigationRail", () => {
 		expect(group.childItems).toEqual([])
 
 		rail.remove()
+	})
+
+	it("applies --br-navigation-rail-gap between an item and its first subitem", () => {
+		expect(navigationRailCss).toMatch(
+			/\.br\\:navigation-rail-item>\[br\\:group\]>\[br\\:group-content\]>:first-child\{margin-block-start:var\(--br-navigation-rail-gap,\s*0\.25rem\)\}/
+		)
 	})
 })

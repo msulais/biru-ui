@@ -102,9 +102,9 @@
 			bottom: 0;
 			content: "";
 			height: 2px;
-			left: 0.75rem;
+			inset-inline-end: 0.75rem;
+			inset-inline-start: 0.75rem;
 			position: absolute;
-			right: 0.75rem;
 		}
 	}
 
@@ -204,9 +204,9 @@
 			bottom: 0;
 			content: "";
 			height: 2px;
-			left: 0.75rem;
+			inset-inline-end: 0.75rem;
+			inset-inline-start: 0.75rem;
 			position: absolute;
-			right: 0.75rem;
 		}
 	}
 
@@ -223,15 +223,15 @@
 			}
 
 			&:not(:disabled, [aria-disabled="true"])[aria-selected="false"]:hover::after {
-				left: var(--br-tab-padding-inline-small, var(--br-config-space-s));
-				right: var(--br-tab-padding-inline-small, var(--br-config-space-s));
+				inset-inline-end: var(--br-tab-padding-inline-small, var(--br-config-space-s));
+				inset-inline-start: var(--br-tab-padding-inline-small, var(--br-config-space-s));
 			}
 		}
 
 		&:not(:has(> [br\:list] > [br\:indicator][br\:positioned="true"])) {
 			& > [br\:list] > .br\:tab[aria-selected="true"]::after {
-				left: var(--br-tab-padding-inline-small, var(--br-config-space-s));
-				right: var(--br-tab-padding-inline-small, var(--br-config-space-s));
+				inset-inline-end: var(--br-tab-padding-inline-small, var(--br-config-space-s));
+				inset-inline-start: var(--br-tab-padding-inline-small, var(--br-config-space-s));
 			}
 		}
 	}
@@ -249,15 +249,31 @@
 			}
 
 			&:not(:disabled, [aria-disabled="true"])[aria-selected="false"]:hover::after {
-				left: var(--br-tab-padding-inline-large, var(--br-config-space-l));
-				right: var(--br-tab-padding-inline-large, var(--br-config-space-l));
+				inset-inline-end: var(--br-tab-padding-inline-large, var(--br-config-space-l));
+				inset-inline-start: var(--br-tab-padding-inline-large, var(--br-config-space-l));
 			}
 		}
 
 		&:not(:has(> [br\:list] > [br\:indicator][br\:positioned="true"])) {
 			& > [br\:list] > .br\:tab[aria-selected="true"]::after {
-				left: var(--br-tab-padding-inline-large, var(--br-config-space-l));
-				right: var(--br-tab-padding-inline-large, var(--br-config-space-l));
+				inset-inline-end: var(--br-tab-padding-inline-large, var(--br-config-space-l));
+				inset-inline-start: var(--br-tab-padding-inline-large, var(--br-config-space-l));
+			}
+		}
+	}
+
+	&[br\:variant="transparent"]:not(:has(> [role="tablist"][aria-orientation="vertical"])) {
+		& > [br\:list] > .br\:tab {
+			padding-inline-start: 0;
+
+			&:not(:disabled, [aria-disabled="true"])[aria-selected="false"]:hover::after {
+				inset-inline-start: 0;
+			}
+		}
+
+		&:not(:has(> [br\:list] > [br\:indicator][br\:positioned="true"])) {
+			& > [br\:list] > .br\:tab[aria-selected="true"]::after {
+				inset-inline-start: 0;
 			}
 		}
 	}

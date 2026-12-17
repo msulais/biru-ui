@@ -32,6 +32,7 @@ describe("BrPagination", () => {
 		expect(BrPagination.Attributes.Size).toBe("br:size")
 		expect(BrPagination.Attributes.Summary).toBe("br:summary")
 		expect(BrPagination.Attributes.Ellipsis).toBe("br:ellipsis")
+		expect(BrPagination.Attributes.PageInput).toBe("br:page-input")
 		expect(BrPagination.Attributes.PageSize).toBe("br:page-size")
 		expect(BrPagination.Variant.Outlined).toBe("outlined")
 		expect(BrPagination.Variant.Tonal).toBe("tonal")
@@ -192,5 +193,84 @@ describe("BrPagination", () => {
 		expect(nav.getAttribute("br:size")).toBe("small")
 
 		def.remove()
+	})
+
+	it("renders BrInput inline at the selected page slot when showPageInput is enabled", () => {
+		const page = new State(5)
+		const showPageInput = new State(true)
+		const totalPages = new State(10)
+		const onChange = vi.fn()
+
+		const pager = new BrPagination({
+			page,
+			totalPages,
+			showPageInput,
+			onChange,
+		})
+		const nav = pager.element() as unknown as MockElement
+
+		const findInput = (): MockElement | undefined => {
+			const ol = nav.children.find(
+				c => c instanceof MockElement && c.tagName === "OL"
+			) as MockElement | undefined
+			const li = ol?.children.find(
+				c => c instanceof MockElement && c.getAttribute("br:page-input") !== null
+			) as MockElement | undefined
+			const brInput = li?.children.find(
+				c => c instanceof MockElement && c.classList.contains("br:input")
+			) as MockElement | undefined
+			return brInput?.children.find(
+				c => c instanceof MockElement && c.tagName === "INPUT"
+			) as MockElement | undefined
+		}
+
+		// Inline between page 4 and page 6 in <ol>
+		const items = _pageButtons(nav)
+		// prev, 1, ..., 4, [input:5], 6, ..., 10, next
+		expect(items.length).toBe(9)
+		expect(items[3]!.textContent).toBe("4")
+		expect(items[4]!.classList.contains("br:input")).toBe(true)
+		expect(items[5]!.textContent).toBe("6")
+
+		let input = findInput()!
+		expect(input).toBeDefined()
+		expect(input.getAttribute("type")).toBe("number")
+		expect(input.getAttribute("min")).toBe("1")
+		expect(input.getAttribute("max")).toBe("10")
+		expect(input.getAttribute("aria-label")).toBe("Go to page")
+		expect(input.getAttribute("aria-current")).toBe("page")
+		expect(input.value).toBe("5")
+
+		// Jump to page 7 via Enter
+		input.value = "7"
+		input.dispatchEvent({ type: "keydown", key: "Enter", preventDefault: vi.fn() })
+		expect(page.value).toBe(7)
+		expect(onChange).toHaveBeenCalledWith(7)
+
+		// Out-of-range value clamps to totalPages on change
+		input = findInput()!
+		expect(input.value).toBe("7")
+		input.value = "99"
+		input.dispatchEvent({ type: "change" })
+		expect(page.value).toBe(10)
+		expect(onChange).toHaveBeenLastCalledWith(10)
+
+		// Invalid or empty input resets to current page on blur
+		input = findInput()!
+		input.value = ""
+		input.dispatchEvent({ type: "blur" })
+		expect(page.value).toBe(10)
+		expect(input.value).toBe("10")
+
+		// Single-page disables the page input
+		totalPages.set(1)
+		input = findInput()!
+		expect(input.disabled).toBe(true)
+
+		// Reactive toggle switches back to normal page button
+		showPageInput.set(false)
+		expect(findInput()).toBeUndefined()
+
+		pager.remove()
 	})
 })

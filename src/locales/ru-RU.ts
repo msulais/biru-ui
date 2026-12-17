@@ -68,6 +68,7 @@ export const ruRU: Locale = {
 		last        : 'На последнюю страницу',
 		page        : 'Страница {page}',
 		pageSize    : 'На странице',
+		goToPage    : 'Перейти к странице',
 		summary     : 'Показано {start}–{end} из {total}',
 		pageSummary : 'Страница {page} из {totalPages}',
 		emptySummary: '0 элементов',

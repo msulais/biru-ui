@@ -1686,10 +1686,23 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 				? 8
 				: (this.size === BrTabs.Size.Large ? 16 : 12))
 		const minIndicatorSize = Math.min(size, 12)
-		const maxInset = Math.max(0, (size - minIndicatorSize) / 2)
-		const inset = Math.min(baseInset, maxInset)
-		const indicatorOffset = offset + inset
-		const indicatorSize = Math.max(0, size - inset * 2)
+		const transparentHorizontal = !vertical && this.variant === BrTabs.Variant.Transparent
+		let indicatorOffset: number
+		let indicatorSize: number
+
+		if (transparentHorizontal) {
+			const rtl = isRtlElement(this.#ref)
+			const maxInset = Math.max(0, size - minIndicatorSize)
+			const inset = Math.min(baseInset, maxInset)
+			indicatorOffset = offset + (rtl ? inset : 0)
+			indicatorSize = Math.max(0, size - inset)
+		}
+		else {
+			const maxInset = Math.max(0, (size - minIndicatorSize) / 2)
+			const inset = Math.min(baseInset, maxInset)
+			indicatorOffset = offset + inset
+			indicatorSize = Math.max(0, size - inset * 2)
+		}
 
 		indicatorEl.style.setProperty(BrTabs.CSSVars.IndicatorOffset, `${indicatorOffset}px`)
 		indicatorEl.style.setProperty(BrTabs.CSSVars.IndicatorSize, `${indicatorSize}px`)

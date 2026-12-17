@@ -2,6 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrComponent } from "../component/component.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
+import type { BrInputOptions } from "../input/input.ts"
 import type { Locale } from "../../locales/types.ts"
 import {
 	ChevronLeft,
@@ -15,6 +16,7 @@ import { State } from "../../utils/state.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
+import { BrInput } from "../input/input.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
 import { formatLocaleTemplate } from "../../locales/types.ts"
 import { syncChildren } from "../_utils.ts"
@@ -37,6 +39,7 @@ export type BrPaginationLabels = {
 	last        ?: string
 	page        ?: (page: number) => string
 	pageSize    ?: string
+	goToPage    ?: string
 	summary     ?: (start: number, end: number, total: number) => string
 	pageSummary ?: (page: number, totalPages: number) => string
 	emptySummary?: string
@@ -47,16 +50,17 @@ export type BrPaginationParts = {
 	summary ?: BrElementOptions<'div'>
 	list    ?: BrElementOptions<'ol'>
 	button  ?: BrElementOptions<'button'>
-	ellipsis?: BrElementOptions<'span'>
-	pageSize?: BrElementOptions<'label'>
+	ellipsis ?: BrElementOptions<'span'>
+	pageInput?: BrInputOptions
+	pageSize ?: BrElementOptions<'label'>
 }
 
 /**
  * Configuration options for `BrPagination`, supporting 1-based reactive `page`,
- * `totalPages` or `totalItems` + `pageSize`, optional `pageSizeOptions` and
- * `showSummary`, ellipsis truncation via `siblingCount` and `boundaryCount`,
- * `showPrevNext`, `showFirstLast`, `hideOnSinglePage`, `variant`, `size`,
- * `disabled`, `labels`, `parts`, and change callbacks.
+ * `totalPages` or `totalItems` + `pageSize`, optional `pageSizeOptions`,
+ * `showPageInput`, and `showSummary`, ellipsis truncation via `siblingCount`
+ * and `boundaryCount`, `showPrevNext`, `showFirstLast`, `hideOnSinglePage`,
+ * `variant`, `size`, `disabled`, `labels`, `parts`, and change callbacks.
  */
 export type BrPaginationOptions = BrElementOptions<'nav'> & {
 	page            ?: OptionalStateData<number>
@@ -64,6 +68,7 @@ export type BrPaginationOptions = BrElementOptions<'nav'> & {
 	totalItems      ?: OptionalStateData<number>
 	pageSize        ?: OptionalStateData<number>
 	pageSizeOptions ?: OptionalStateData<number[]>
+	showPageInput   ?: OptionalStateData<boolean>
 	showSummary     ?: OptionalStateData<boolean>
 	siblingCount    ?: OptionalStateData<number>
 	boundaryCount   ?: OptionalStateData<number>
@@ -93,6 +98,7 @@ export type BrPaginationDefaultOptions = Pick<
 	| 'showPrevNext'
 	| 'showFirstLast'
 	| 'hideOnSinglePage'
+	| 'showPageInput'
 	| 'showSummary'
 	| 'pageSize'
 	| 'labels'
@@ -461,6 +467,76 @@ export class BrPagination extends BrElement<'nav'> {
 		return liComp.element()
 	}
 
+	#createPageInputItem(
+		currentPage: number,
+		totalPages: number,
+		isDisabled: boolean,
+		ariaLabel: string
+	): HTMLLIElement {
+		const opt = this.#resolvedOptions ?? this.#options
+		const maxPage = Math.max(1, totalPages)
+		const inputSize = _readOption(opt.size) === BrPagination.Size.Small
+			? BrInput.Size.Small
+			: BrInput.Size.Medium
+
+		let committed = false
+		const commitInput = (): void => {
+			if (committed) {
+				return
+			}
+
+			const trimmed = inputComp.value.trim()
+			if (trimmed === '') {
+				inputComp.value = String(this.page)
+				return
+			}
+
+			const parsed = Number(trimmed)
+			if (Number.isFinite(parsed)) {
+				const prev = this.page
+				this.goTo(parsed)
+				if (this.page !== prev) {
+					committed = true
+					return
+				}
+			}
+
+			inputComp.value = String(this.page)
+		}
+
+		const inputComp = new BrInput({
+			...opt.parts?.pageInput,
+			type       : BrInput.Type.Number,
+			inputMode  : BrInput.InputMode.Numeric,
+			min        : 1,
+			max        : maxPage,
+			step       : 1,
+			value      : String(currentPage),
+			variant    : opt.variant,
+			size       : inputSize,
+			disabled   : isDisabled,
+			ariaLabel,
+			inputEvents: {
+				keydown: (ev) => {
+					if ((ev as KeyboardEvent).key === 'Enter') {
+						ev.preventDefault?.()
+						commitInput()
+					}
+				},
+				change: () => commitInput(),
+				blur  : () => commitInput(),
+			},
+		})
+		inputComp.element()
+		inputComp.input?.setAttribute('aria-current', 'page')
+
+		const liComp = new BrElement('li', {}, [inputComp])
+		const liEl = liComp.element()
+		liEl.setAttribute(BrPagination.Attributes.PageInput, '')
+		this.#itemComps.push(liComp)
+		return liEl
+	}
+
 	#renderSummary(): HTMLDivElement | undefined {
 		const opt = this.#resolvedOptions ?? this.#options
 		if (!_readOption(opt.showSummary)) {
@@ -613,6 +689,7 @@ export class BrPagination extends BrElement<'nav'> {
 
 		const showPrevNext = _readOption(opt.showPrevNext) ?? true
 		const showFirstLast = _readOption(opt.showFirstLast) ?? false
+		const showPageInput = Boolean(_readOption(opt.showPageInput))
 		const siblingCount = Math.max(0, Math.floor(_readOption(opt.siblingCount) ?? 1))
 		const boundaryCount = Math.max(0, Math.floor(_readOption(opt.boundaryCount) ?? 1))
 		const labels = opt.labels
@@ -644,6 +721,15 @@ export class BrPagination extends BrElement<'nav'> {
 		for (const token of tokens) {
 			if (token === 'start-ellipsis' || token === 'end-ellipsis') {
 				items.push(this.#createEllipsis())
+			}
+			else if (showPageInput && token === current) {
+				const goToLabel = labels?.goToPage ?? locale?.goToPage ?? 'Go to page'
+				items.push(this.#createPageInputItem(
+					current,
+					total,
+					disabled || total <= 1,
+					goToLabel
+				))
 			}
 			else {
 				const pageLabel = labels?.page
@@ -731,7 +817,10 @@ export class BrPagination extends BrElement<'nav'> {
 
 		if (opt.size instanceof State) {
 			applySize(opt.size.value)
-			this.#subscribers.push(opt.size.subscribe(applySize))
+			this.#subscribers.push(opt.size.subscribe((raw) => {
+				applySize(raw)
+				this.#render()
+			}))
 		}
 		else {
 			applySize(opt.size)
@@ -773,6 +862,7 @@ export class BrPagination extends BrElement<'nav'> {
 			opt.totalItems,
 			opt.pageSize,
 			opt.pageSizeOptions,
+			opt.showPageInput,
 			opt.showSummary,
 			opt.siblingCount,
 			opt.boundaryCount,
@@ -821,8 +911,9 @@ export class BrPagination extends BrElement<'nav'> {
 		Variant : 'br:variant',
 		Size    : 'br:size',
 		Summary : 'br:summary',
-		Ellipsis: 'br:ellipsis',
-		PageSize: 'br:page-size',
+		Ellipsis : 'br:ellipsis',
+		PageInput: 'br:page-input',
+		PageSize : 'br:page-size',
 	} as const
 
 	/** Visual style variant presets for `BrPagination`. */

@@ -12,7 +12,9 @@ import {
 	BrTabs,
 	type BrTabsActivation,
 	type BrTabsOrientation,
+	type BrTabsVariant,
 } from "../components/tabs/tabs"
+import { css as tabsCss } from "../components/tabs/tabs.css"
 import { Home, Info, Settings } from "../enums/icons.enum"
 
 function findAll(
@@ -540,9 +542,10 @@ describe("BrTabs, BrTab, BrTabPanel", () => {
 	})
 
 	it("computes sliding indicator CSS custom properties from tab dimensions", () => {
+		const variant = new State<BrTabsVariant>(BrTabs.Variant.Transparent)
 		const t1 = new BrTab({ value: "a" }, ["Alpha"])
 		const t2 = new BrTab({ value: "b" }, ["Beta"])
-		const tabs = new BrTabs({}, [t1, t2])
+		const tabs = new BrTabs({ variant }, [t1, t2])
 		const rootEl = tabs.element() as unknown as MockElement
 		const listEl = findFirst(rootEl, el => el.getAttribute("role") === "tablist")!
 		const indicatorEl = findFirst(rootEl, el => el.getAttribute("br:indicator") !== null)!
@@ -554,16 +557,35 @@ describe("BrTabs, BrTab, BrTabPanel", () => {
 		;(e2 as unknown as { offsetLeft: number }).offsetLeft = 100
 		;(e2 as unknown as { offsetWidth: number }).offsetWidth = 80
 
+		// Transparent horizontal tabs have no start padding, so only the end inset is subtracted
 		tabs.select("b")
 		expect(indicatorEl.getAttribute("br:positioned")).toBe("true")
-		expect(indicatorEl.style.getPropertyValue("--br-tabs-indicator-offset")).toBe("112px")
-		expect(indicatorEl.style.getPropertyValue("--br-tabs-indicator-size")).toBe("56px")
+		expect(indicatorEl.style.getPropertyValue("--br-tabs-indicator-offset")).toBe("100px")
+		expect(indicatorEl.style.getPropertyValue("--br-tabs-indicator-size")).toBe("68px")
 
 		listEl.dispatchEvent({ type: "keydown", key: "ArrowLeft", target: e2, bubbles: true })
+		expect(indicatorEl.style.getPropertyValue("--br-tabs-indicator-offset")).toBe("0px")
+		expect(indicatorEl.style.getPropertyValue("--br-tabs-indicator-size")).toBe("88px")
+
+		// Subtle horizontal tabs keep symmetric inline padding on both sides
+		variant.set(BrTabs.Variant.Subtle)
 		expect(indicatorEl.style.getPropertyValue("--br-tabs-indicator-offset")).toBe("12px")
 		expect(indicatorEl.style.getPropertyValue("--br-tabs-indicator-size")).toBe("76px")
 
+		tabs.select("b")
+		expect(indicatorEl.style.getPropertyValue("--br-tabs-indicator-offset")).toBe("112px")
+		expect(indicatorEl.style.getPropertyValue("--br-tabs-indicator-size")).toBe("56px")
+
 		tabs.remove()
+	})
+
+	it("removes inline-start padding and indicator start inset for horizontal transparent tabs", () => {
+		expect(tabsCss).toMatch(
+			/\[br\\:variant=transparent\]:not\(:has\(>\[role=tablist\]\[aria-orientation=vertical\]\)\)>\[br\\:list\]>\.br\\:tab\{padding-inline-start:0\}/
+		)
+		expect(tabsCss).toMatch(
+			/\[br\\:variant=transparent\]:not\(:has\(>\[role=tablist\]\[aria-orientation=vertical\]\)\)>\[br\\:list\]>\.br\\:tab:not\(:disabled,\[aria-disabled=true\]\)\[aria-selected=false\]:hover::after\{inset-inline-start:0\}/
+		)
 	})
 
 	it("cleans up subscriptions on remove and reopens cleanly on re-element()", () => {

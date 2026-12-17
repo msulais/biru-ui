@@ -54,6 +54,7 @@ export const thTH: Locale = {
 		last        : 'ไปหน้าสุดท้าย',
 		page        : 'หน้า {page}',
 		pageSize    : 'ต่อหน้า',
+		goToPage    : 'ไปที่หน้า',
 		summary     : 'แสดง {start}–{end} จาก {total}',
 		pageSummary : 'หน้า {page} จาก {totalPages}',
 		emptySummary: '0 รายการ',

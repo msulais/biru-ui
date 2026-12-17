@@ -75,6 +75,7 @@ export const paginationPage: DemoPage = {
 				'\ttotalItems: 145,',
 				'\tpageSize,',
 				'\tpageSizeOptions: [10, 20, 50],',
+				'\tshowPageInput: true,',
 				'\tshowSummary: true,',
 				'\tshowFirstLast: true,',
 				'})',
@@ -89,6 +90,7 @@ export const paginationPage: DemoPage = {
 		{ name: 'totalItems', type: 'OptionalStateData<number>', description: 'Total number of items used with pageSize to compute totalPages and item ranges.' },
 		{ name: 'pageSize', type: 'OptionalStateData<number>', description: 'Items per page (default 10); two-way synced when passed as State<number>.' },
 		{ name: 'pageSizeOptions', type: 'OptionalStateData<number[]>', description: 'Renders a page-size selector when non-empty.' },
+		{ name: 'showPageInput', type: 'OptionalStateData<boolean>', description: 'Replaces the active page button with an inline numeric BrInput to jump directly to a page (default false).' },
 		{ name: 'showSummary', type: 'OptionalStateData<boolean>', description: 'Displays an item-range or page summary alongside controls (default false).' },
 		{ name: 'siblingCount', type: 'OptionalStateData<number>', description: 'Number of sibling pages rendered on each side of the current page (default 1).' },
 		{ name: 'boundaryCount', type: 'OptionalStateData<number>', description: 'Number of boundary pages always shown at start and end (default 1).' },
@@ -108,6 +110,7 @@ export const paginationPage: DemoPage = {
 		const variant = new State<BrPaginationVariant>(BrPagination.Variant.Outlined)
 		const size = new State<BrPaginationSize>(BrPagination.Size.Medium)
 		const showFirstLast = new State(true)
+		const showPageInput = new State(true)
 		const showSummary = new State(true)
 		const disabled = new State(false)
 
@@ -139,6 +142,7 @@ export const paginationPage: DemoPage = {
 			variant,
 			size,
 			showFirstLast,
+			showPageInput,
 			showSummary,
 			disabled,
 		})
@@ -159,6 +163,7 @@ export const paginationPage: DemoPage = {
 					controlField('Size', sizeRadios),
 					controlField('Options', [
 						new BrSwitch({ checked: showSummary }, ['Summary']),
+						new BrSwitch({ checked: showPageInput }, ['Page Input']),
 						new BrSwitch({ checked: showFirstLast }, ['First / Last']),
 						new BrSwitch({ checked: disabled }, ['Disabled']),
 					]),

@@ -54,6 +54,7 @@ export const itIT: Locale = {
 		last        : "Vai all'ultima pagina",
 		page        : 'Pagina {page}',
 		pageSize    : 'Per pagina',
+		goToPage    : 'Vai alla pagina',
 		summary     : 'Visualizzati {start}–{end} di {total}',
 		pageSummary : 'Pagina {page} di {totalPages}',
 		emptySummary: '0 elementi',

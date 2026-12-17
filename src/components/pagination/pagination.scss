@@ -156,6 +156,26 @@
 		}
 	}
 
+	& > ol > li[br\:page-input] > .br\:input {
+		border-radius: var(--br-pagination-radius, var(--br-config-radius-pill));
+		min-height: var(--br-pagination-button-size);
+		padding-inline: 0.25rem;
+		width: var(--br-pagination-input-width, 3.5rem);
+
+		& > input {
+			appearance: textfield;
+			font-variant-numeric: tabular-nums;
+			font-weight: 500;
+			text-align: center;
+
+			&::-webkit-inner-spin-button,
+			&::-webkit-outer-spin-button {
+				appearance: none;
+				margin: 0;
+			}
+		}
+	}
+
 	& > [br\:page-size] {
 		align-items: center;
 		color: rgba(var(--br-config-color-on-surface), 0.72);

@@ -54,6 +54,7 @@ export const idID: Locale = {
 		last        : 'Ke halaman terakhir',
 		page        : 'Halaman {page}',
 		pageSize    : 'Per halaman',
+		goToPage    : 'Ke halaman',
 		summary     : 'Menampilkan {start}–{end} dari {total}',
 		pageSummary : 'Halaman {page} dari {totalPages}',
 		emptySummary: '0 item',

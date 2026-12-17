@@ -54,6 +54,7 @@ export const hiIN: Locale = {
 		last        : 'अंतिम पृष्ठ पर जाएं',
 		page        : 'पृष्ठ {page}',
 		pageSize    : 'प्रति पृष्ठ',
+		goToPage    : 'पृष्ठ पर जाएँ',
 		summary     : '{total} में से {start}–{end} दिखा रहा है',
 		pageSummary : 'पृष्ठ {page} / {totalPages}',
 		emptySummary: '0 आइटम',

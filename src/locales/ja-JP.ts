@@ -54,6 +54,7 @@ export const jaJP: Locale = {
 		last        : '最後のページへ',
 		page        : '{page} ページ',
 		pageSize    : '表示件数',
+		goToPage    : 'ページへ移動',
 		summary     : '{total} 件中 {start}–{end} 件を表示',
 		pageSummary : '{page} / {totalPages} ページ',
 		emptySummary: '0 件',

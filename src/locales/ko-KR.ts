@@ -54,6 +54,7 @@ export const koKR: Locale = {
 		last        : '마지막 페이지로 이동',
 		page        : '{page}페이지',
 		pageSize    : '페이지당 항목 수',
+		goToPage    : '페이지 이동',
 		summary     : '총 {total}개 중 {start}–{end} 표시',
 		pageSummary : '{page} / {totalPages}페이지',
 		emptySummary: '0개 항목',

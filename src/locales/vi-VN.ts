@@ -54,6 +54,7 @@ export const viVN: Locale = {
 		last        : 'Đến trang cuối',
 		page        : 'Trang {page}',
 		pageSize    : 'Mỗi trang',
+		goToPage    : 'Đi tới trang',
 		summary     : 'Hiển thị {start}–{end} trong tổng số {total}',
 		pageSummary : 'Trang {page} / {totalPages}',
 		emptySummary: '0 mục',

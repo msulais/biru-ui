@@ -54,6 +54,7 @@ export const enUS: Locale = {
 		last        : 'Go to last page',
 		page        : 'Page {page}',
 		pageSize    : 'Per page',
+		goToPage    : 'Go to page',
 		summary     : 'Showing {start}–{end} of {total}',
 		pageSummary : 'Page {page} of {totalPages}',
 		emptySummary: '0 items',

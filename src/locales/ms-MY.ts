@@ -54,6 +54,7 @@ export const msMY: Locale = {
 		last        : 'Ke halaman terakhir',
 		page        : 'Halaman {page}',
 		pageSize    : 'Setiap halaman',
+		goToPage    : 'Ke halaman',
 		summary     : 'Memaparkan {start}–{end} daripada {total}',
 		pageSummary : 'Halaman {page} daripada {totalPages}',
 		emptySummary: '0 item',

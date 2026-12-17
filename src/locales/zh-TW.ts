@@ -54,6 +54,7 @@ export const zhTW: Locale = {
 		last        : '最後一頁',
 		page        : '第 {page} 頁',
 		pageSize    : '每頁筆數',
+		goToPage    : '前往頁',
 		summary     : '顯示第 {start}–{end} 筆，共 {total} 筆',
 		pageSummary : '第 {page} 頁，共 {totalPages} 頁',
 		emptySummary: '0 筆項目',
