@@ -463,12 +463,20 @@ describe("BrTable", () => {
 		config.remove()
 	})
 
-	it("uses on-surface color tokens for table borders and full-height header separators", () => {
+	it("uses on-surface color tokens at 0.32 opacity for table borders and full-height header separators", () => {
 		expect(tableCss).not.toContain("--br-config-color-border-surface")
 		expect(tableCss).not.toContain("--br-config-color-border-elevated")
-		expect(tableCss).toContain("border:1px solid rgba(var(--br-config-color-on-surface),")
-		expect(tableCss).toContain("rgba(var(--br-config-color-on-surface), 0.12)")
-		expect(tableCss).toContain("rgba(var(--br-config-color-on-surface), 0.2)")
-		expect(tableCss).toMatch(/\[role=separator\]::after\{[^}]*bottom:0[^}]*top:0/)
+		expect(tableCss).toContain("border:1px solid rgba(var(--br-config-color-on-surface), 0.32)")
+		expect(tableCss).toContain(
+			"border-bottom:1px solid rgba(var(--br-config-color-on-surface), 0.32)"
+		)
+		expect(tableCss).toContain(
+			"border-inline-end:1px solid rgba(var(--br-config-color-on-surface), 0.32)"
+		)
+		expect(tableCss).not.toContain("rgba(var(--br-config-color-on-surface), 0.12)")
+		expect(tableCss).not.toContain("rgba(var(--br-config-color-on-surface), 0.2)")
+		expect(tableCss).toMatch(
+			/\[role=separator\]::after\{[^}]*background-color:rgba\(var\(--br-config-color-on-surface\), 0\.32\)[^}]*bottom:0[^}]*top:0/
+		)
 	})
 })
