@@ -2,7 +2,6 @@ import type { DemoPage } from '../types'
 import type { BrComboBoxSize, BrComboBoxVariant } from '../../components/combobox/combobox'
 import {
 	Database,
-	ExpandAll,
 	FilterList,
 	Home,
 	Palette,
@@ -10,6 +9,7 @@ import {
 	RocketLaunch,
 	School,
 	Settings,
+	UnfoldMore,
 	Work,
 } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
@@ -59,7 +59,7 @@ export const comboboxPage: DemoPage = {
 	category: 'Form Controls',
 	title: 'ComboBox',
 	subtitle: 'BrComboBox',
-	icon: ExpandAll,
+	icon: UnfoldMore,
 	keywords: [
 		'combobox',
 		'select',

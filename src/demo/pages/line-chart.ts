@@ -3,7 +3,7 @@ import type {
 	BrLineChartCurve,
 	BrLineChartSeries,
 } from '../../components/line-chart/line-chart'
-import { Speed } from '../../enums/icons.enum'
+import { ShowChart } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button/button'
 import { BrLineChart } from '../../components/line-chart/line-chart'
@@ -24,7 +24,7 @@ export const lineChartPage: DemoPage = {
 	category   : 'Charts',
 	title      : 'Line Chart',
 	subtitle   : 'BrLineChart',
-	icon       : Speed,
+	icon       : ShowChart,
 	keywords   : [
 		'chart',
 		'diagram',

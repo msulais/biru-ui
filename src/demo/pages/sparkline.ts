@@ -3,7 +3,7 @@ import type {
 	BrSparklineCurve,
 	BrSparklineVariant,
 } from '../../components/sparkline/sparkline'
-import { Animation } from '../../enums/icons.enum'
+import { TrendingUp } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrRadioButton } from '../../components/radio-button/radio-button'
 import { BrSparkline } from '../../components/sparkline/sparkline'
@@ -19,7 +19,7 @@ export const sparklinePage: DemoPage = {
 	category   : 'Charts',
 	title      : 'Sparkline',
 	subtitle   : 'BrSparkline',
-	icon       : Animation,
+	icon       : TrendingUp,
 	keywords   : ['chart', 'diagram', 'sparkline', 'inline', 'mini', 'trend', 'kpi', 'BrSparkline'],
 	description: 'Compact inline SVG trend graphic (line, area, or bar) designed for '
 		+ 'BrTable cells, BrCard KPI headers, and dense dashboards.',

@@ -1,6 +1,6 @@
 import type { DemoPage } from '../types'
 import type { BrPieChartSlice } from '../../components/pie-chart/pie-chart'
-import { Category } from '../../enums/icons.enum'
+import { PieChart } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrPieChart } from '../../components/pie-chart/pie-chart'
 import { BrSlider } from '../../components/slider/slider'
@@ -20,7 +20,7 @@ export const pieChartPage: DemoPage = {
 	category   : 'Charts',
 	title      : 'Pie & Donut Chart',
 	subtitle   : 'BrPieChart',
-	icon       : Category,
+	icon       : PieChart,
 	keywords   : [
 		'chart',
 		'diagram',

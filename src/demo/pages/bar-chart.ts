@@ -3,7 +3,7 @@ import type {
 	BrBarChartOrientation,
 	BrBarChartSeries,
 } from '../../components/bar-chart/bar-chart'
-import { Dashboard } from '../../enums/icons.enum'
+import { BarChart } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrBarChart } from '../../components/bar-chart/bar-chart'
 import { BrButton } from '../../components/button/button'
@@ -25,7 +25,7 @@ export const barChartPage: DemoPage = {
 	category   : 'Charts',
 	title      : 'Bar Chart',
 	subtitle   : 'BrBarChart',
-	icon       : Dashboard,
+	icon       : BarChart,
 	keywords   : [
 		'chart',
 		'diagram',
