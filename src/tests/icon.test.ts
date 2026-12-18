@@ -48,6 +48,31 @@ describe("BrIcon", () => {
 		expect(pathEl.getAttribute("d")).toBe(Check)
 	})
 
+	it("omits or removes the d attribute when icon path is undefined or empty", () => {
+		const emptyStatic = new BrIcon(undefined)
+		const emptyStaticEl = emptyStatic.element() as unknown as MockElement
+		const emptyStaticPath = emptyStaticEl.children[0] as MockElement
+		expect(emptyStaticPath.getAttribute("d")).toBeNull()
+
+		const pathState = new State<string | undefined>(undefined)
+		const reactive = new BrIcon(pathState)
+		const reactiveEl = reactive.element() as unknown as MockElement
+		const reactivePath = reactiveEl.children[0] as MockElement
+		expect(reactivePath.getAttribute("d")).toBeNull()
+
+		pathState.set(Add)
+		expect(reactivePath.getAttribute("d")).toBe(Add)
+
+		pathState.set("")
+		expect(reactivePath.getAttribute("d")).toBeNull()
+
+		pathState.set(Check)
+		expect(reactivePath.getAttribute("d")).toBe(Check)
+
+		pathState.set(undefined)
+		expect(reactivePath.getAttribute("d")).toBeNull()
+	})
+
 	it("uses density-aware --br-config-space-xl fallback in icon stylesheet", () => {
 		expect(iconCss).toContain(".br\\:icon{")
 		expect(iconCss).toContain("height:var(--br-icon-size, var(--br-config-space-xl))")

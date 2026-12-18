@@ -1,4 +1,4 @@
-import type { StateData } from "../../utils/state.ts"
+import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import { State } from "../../utils/state.ts"
@@ -21,15 +21,28 @@ const _iconDefault: BrDefaultScope<BrIconDefaultOptions> = createDefaultScope('b
 export class BrIcon extends BrElement<'svg'> {
 	#ref        ?: SVGSVGElement
 	#ref_path   ?: SVGPathElement
-	#icon        : StateData<string>
+	#icon        : OptionalStateData<string>
 	#subscribers : (() => void)[] = []
 
 	/** Creates an SVG icon component bound to static or reactive SVG path data `icon`. */
-	constructor(icon: StateData<string>, options?: BrIconOptions) {
+	constructor(icon: OptionalStateData<string>, options?: BrIconOptions) {
 		super('svg', options, undefined, _iconDefault.key)
 		this.#icon = icon
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
+	}
+
+	#setPath(d: string | undefined): void {
+		if (!this.#ref_path) {
+			return
+		}
+
+		if (d && d.trim() !== '') {
+			this.#ref_path.setAttribute('d', d)
+		}
+		else {
+			this.#ref_path.removeAttribute('d')
+		}
 	}
 
 	#onCreate(ref: SVGSVGElement): void {
@@ -41,14 +54,13 @@ export class BrIcon extends BrElement<'svg'> {
 		this.#ref_path = path
 
 		if (this.#icon instanceof State) {
-			path.setAttribute('d', this.#icon.value)
 			const sb = this.#icon.subscribe(v => {
-				this.#ref_path?.setAttribute('d', v)
-			})
+				this.#setPath(v)
+			}, true)
 			this.#subscribers.push(sb)
 		}
 		else {
-			path.setAttribute('d', this.#icon)
+			this.#setPath(this.#icon)
 		}
 
 		this.#ref.replaceChildren(path)

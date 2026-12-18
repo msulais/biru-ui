@@ -38,7 +38,7 @@ export const iconPage: DemoPage = {
 		importFrom: './components/icon/icon',
 		exports: ['BrIcon', 'type BrIconOptions'],
 		signatures: [
-			'new BrIcon(icon: StateData<string>, options?: BrIconOptions)',
+			'new BrIcon(icon: OptionalStateData<string>, options?: BrIconOptions)',
 		],
 		extends: "BrElement<'svg'>",
 		extendsPageId: 'element',
@@ -92,8 +92,9 @@ export const iconPage: DemoPage = {
 	options: [
 		{
 			name: 'icon',
-			type: 'StateData<string>',
-			description: 'SVG <path> d string (static or reactive State<string>).',
+			type: 'OptionalStateData<string>',
+			description: 'SVG <path> d string (static or reactive State<string | undefined>); '
+				+ 'omits the d attribute when undefined or empty.',
 		},
 	],
 	constants: [
