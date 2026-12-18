@@ -6,7 +6,6 @@
 	--br-menu-item-font-size: var(--br-config-font-size-xs);
 	--br-menu-item-height-medium: 1.75rem;
 	--br-menu-meta-font-size: var(--br-config-font-size-s);
-	--br-menu-min-width: 11.5rem;
 	--br-menu-radio-dot-size: 0.375rem;
 }
 
@@ -16,7 +15,6 @@
 	--br-menu-item-font-size: var(--br-config-font-size-xxs);
 	--br-menu-item-height-medium: 2.5rem;
 	--br-menu-meta-font-size: var(--br-config-font-size-xs);
-	--br-menu-min-width: 14rem;
 	--br-menu-radio-dot-size: 0.5rem;
 }
 
@@ -30,7 +28,6 @@
 
 	flex-direction: column;
 	gap: 0.125rem;
-	min-width: var(--br-menu-min-width, 11.5rem);
 	padding: var(--br-menu-padding, var(--br-config-space-xs));
 
 	&:popover-open {
