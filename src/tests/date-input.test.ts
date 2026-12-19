@@ -189,7 +189,7 @@ describe("BrDateInput", () => {
 		calBtn.dispatchEvent({ type: "click" })
 		expect(input.isPickerOpen).toBe(true)
 
-		const pickerEl = input.picker!.element() as unknown as MockElement
+		const pickerEl = input.picker!.popoverElement as unknown as MockElement
 		const cell20 = findFirst(pickerEl, el => el.getAttribute("data-date") === "2026-12-20")!
 		cell20.dispatchEvent({ type: "click" })
 

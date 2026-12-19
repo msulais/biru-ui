@@ -985,11 +985,16 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		}
 
 		const menu = new BrMenu({ ariaLabel: labels.tableOptions }, items)
-		void BrMenu.open(menu, {
+		const host = this.#ref ?? resolveConfigContainer(undefined, anchorOrPoint.anchor)
+		if (host) {
+			host.append(...menu.nodes())
+		}
+
+		void menu.open({
 			anchor  : anchorOrPoint.anchor,
 			pointer : anchorOrPoint.pointer,
 			position: anchorOrPoint.anchor ? BrPopover.Position.CenterBottomToLeft : undefined,
-		})
+		}).finally(() => menu.remove())
 	}
 
 	#openColumnWidthDialog(columnId: string): void {
@@ -1077,9 +1082,12 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			[form]
 		)
 
-		void BrDialog.open(dialog, {
-			container: resolveConfigContainer(undefined, this.#ref),
-		})
+		const host = resolveConfigContainer(undefined, this.#ref) ?? this.#ref
+		if (host) {
+			host.append(...dialog.nodes())
+		}
+
+		void dialog.open().finally(() => dialog.remove())
 	}
 
 	#openReorderDialog(): void {
@@ -1241,9 +1249,12 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			]
 		)
 
-		void BrDialog.open(dialog, {
-			container: resolveConfigContainer(undefined, this.#ref),
-		})
+		const host = resolveConfigContainer(undefined, this.#ref) ?? this.#ref
+		if (host) {
+			host.append(...dialog.nodes())
+		}
+
+		void dialog.open().finally(() => dialog.remove())
 	}
 
 	#onCreate(ref: HTMLDivElement): void {

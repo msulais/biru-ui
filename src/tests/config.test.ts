@@ -311,21 +311,29 @@ describe("BrConfig", () => {
 			imgA,
 			tip,
 		])
+		const pop = new BrPopover({}, ["Pop B"])
+		const dialog = new BrDialog({}, ["Hello B"])
+		const drawer = new BrDrawer({}, ["Custom"])
+
 		const islandB = new BrConfig({ id: "island-b", theme: BrConfig.Theme.Dark }, [
 			btnB,
+			pop,
+			dialog,
+			drawer,
 		])
 
 		const elA = islandA.element() as unknown as MockElement
 		const elB = islandB.element() as unknown as MockElement
 		document.body.append(elA as unknown as Node, elB as unknown as Node)
 
-		// Popover anchored inside islandB mounts into islandB, not document.body
-		const pop = new BrPopover({}, ["Pop B"])
-		const popPromise = BrPopover.open(pop, { anchor: btnB })
-		const popEl = pop.element() as unknown as MockElement
+		// Popover placed inside islandB mounts into islandB, not document.body
+		expect(pop.popoverElement).toBeUndefined()
+		const popPromise = pop.open({ anchor: btnB })
+		const popEl = pop.popoverElement as unknown as MockElement
 		expect(popEl.parentNode).toBe(elB)
-		pop.hide()
+		pop.close()
 		await popPromise
+		expect(pop.popoverElement).toBeUndefined()
 
 		// Pointer-mode Tooltip inside islandA mounts into islandA
 		const tipTriggerEl = tipBtn.element() as unknown as MockElement
@@ -344,39 +352,35 @@ describe("BrConfig", () => {
 		expect(previewDialog).toBeDefined()
 		imgA.closePreview()
 
-		// Dialog resolves activeElement's island when multiple islands exist
-		;(document as unknown as { activeElement?: Element | null }).activeElement =
-			btnB.element() as unknown as Element
-		const dialog = new BrDialog({}, ["Hello B"])
-		const dlgPromise = BrDialog.open(dialog)
-		expect((dialog.element() as unknown as MockElement).parentNode).toBe(elB)
+		// Dialog placed inside islandB mounts into islandB when opened
+		expect(dialog.dialogElement).toBeUndefined()
+		const dlgPromise = dialog.open()
+		expect((dialog.dialogElement as unknown as MockElement).parentNode).toBe(elB)
 		dialog.close()
 		await dlgPromise
+		expect(dialog.dialogElement).toBeUndefined()
 
-		// Explicit container always wins
-		const customHost = new MockElement("div")
-		customHost.isConnected = true
-		const drawer = new BrDrawer({}, ["Custom"])
-		const drwPromise = BrDrawer.open(drawer, {
-			container: customHost as unknown as ParentNode,
-		})
-		expect((drawer.element() as unknown as MockElement).parentNode).toBe(customHost)
+		// Drawer placed inside islandB mounts into islandB when opened
+		expect(drawer.drawerElement).toBeUndefined()
+		const drwPromise = drawer.open()
+		expect((drawer.drawerElement as unknown as MockElement).parentNode).toBe(elB)
 		drawer.close()
 		await drwPromise
+		expect(drawer.drawerElement).toBeUndefined()
 
 		islandA.remove()
 		islandB.remove()
 	})
 
-	it("falls back to sole connected root BrConfig even when a nested BrConfig exists", async () => {
+	it("mounts tree-placed BrDialog inside enclosing BrConfig even when a nested BrConfig exists", async () => {
 		const nested = new BrConfig({ theme: BrConfig.Theme.Dark }, ["Preview"])
-		const appShell = new BrConfig({ theme: BrConfig.Theme.Light }, [nested])
+		const dialog = new BrDialog({}, ["Root fallback"])
+		const appShell = new BrConfig({ theme: BrConfig.Theme.Light }, [nested, dialog])
 		const appEl = appShell.element() as unknown as MockElement
 		document.body.append(appEl as unknown as Node)
 
-		const dialog = new BrDialog({}, ["Root fallback"])
-		const promise = BrDialog.open(dialog)
-		expect((dialog.element() as unknown as MockElement).parentNode).toBe(appEl)
+		const promise = dialog.open()
+		expect((dialog.dialogElement as unknown as MockElement).parentNode).toBe(appEl)
 		dialog.close()
 		await promise
 

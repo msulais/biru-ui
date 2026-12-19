@@ -1,4 +1,5 @@
 import type { OptionalStateData } from "../../utils/state.ts"
+import type { DefaultsMap } from "../component/component.ts"
 import type { BrButtonOptions } from "../button/button.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
@@ -7,7 +8,11 @@ import { Close } from "../../enums/icons.enum.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { State } from "../../utils/state.ts"
 import { BrButton } from "../button/button.ts"
-import { BrComponent } from "../component/component.ts"
+import {
+	BrComponent,
+	currentDefaultsMap,
+	withDefaultsMap,
+} from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
@@ -39,11 +44,6 @@ export type BrSnackBarParts = {
 	actions?: BrElementOptions<'div'>
 	footer ?: BrElementOptions<'footer'>
 	close  ?: BrButtonOptions
-}
-
-/** Options for `BrSnackBar.open()`, specifying an optional mount `container`. */
-export type BrSnackBarOpenOptions = {
-	container?: ParentNode
 }
 
 /**
@@ -257,11 +257,19 @@ function _drainHostQueue(host: _SnackBarHost): void {
 }
 
 /**
- * Reactive transient feedback snackbar component supporting stacked viewport
- * hosts with `maxVisible` queueing, auto-dismiss timers with hover/focus pause,
- * built-in dismiss button, Escape handling, and ARIA live-region announcements.
+ * Lazy, comment-anchored reactive transient feedback snackbar component supporting
+ * stacked viewport hosts with `maxVisible` queueing, auto-dismiss timers with
+ * hover/focus pause, built-in dismiss button, Escape handling, and ARIA live-region
+ * announcements. Renders only comment markers while closed and mounts its snackbar
+ * DOM into the viewport stack host on open, inheriting `DefaultsMap` and `BrContext`
+ * from its position in the component tree.
  */
-export class BrSnackBar extends BrElement<'div'> {
+export class BrSnackBar extends BrComponent<DocumentFragment> {
+	#start                   ?: Comment
+	#end                     ?: Comment
+	#capturedDefaults         : DefaultsMap = currentDefaultsMap()
+	#hostSubscribers          : (() => void)[] = []
+	#surfaceComp             ?: BrElement<'div'>
 	#ref                     ?: HTMLDivElement
 	#ref_leading_comp        ?: BrElement<'div'>
 	#ref_content_comp        ?: BrElement<'section'>
@@ -282,7 +290,6 @@ export class BrSnackBar extends BrElement<'div'> {
 	#isOpen                   = false
 	#wantOpen                 = false
 	#returnValue              = ''
-	#autoMounted              = false
 	#openToken                = 0
 	#openPromise             ?: Promise<string>
 	#resolveOpen             ?: (returnValue: string) => void
@@ -294,13 +301,28 @@ export class BrSnackBar extends BrElement<'div'> {
 	#isFocused                = false
 	#isPaused                 = false
 
-	/** Creates a snackbar component with `BrSnackBarOptions` and `children`. */
+	/** Creates a lazy snackbar component with `BrSnackBarOptions` and `children`. */
 	constructor(options: BrSnackBarOptions, children?: OptionalComponentChildren) {
-		super('div', options, undefined, _snackbarDefault.key)
+		super(() => document.createDocumentFragment())
 		this.#options = options
 		this.#children = children
-		super.onCreate((ref) => this.#onCreate(ref))
-		super.onRemove(() => this.#onRemove())
+		super.onCreate((ref) => this.#onHostCreate(ref))
+		super.onRemove(() => this.#onHostRemove())
+	}
+
+	/** Opening `Comment` boundary marker when mounted, or `undefined` when removed. */
+	public get startMarker(): Comment | undefined {
+		return this.#start
+	}
+
+	/** Closing `Comment` boundary marker when mounted, or `undefined` when removed. */
+	public get endMarker(): Comment | undefined {
+		return this.#end
+	}
+
+	/** Active `<div class="br:snackbar">` DOM element while open, or `undefined` when closed. */
+	public get snackbarElement(): HTMLDivElement | undefined {
+		return this.#ref
 	}
 
 	/** Whether the snackbar is currently open. */
@@ -315,7 +337,9 @@ export class BrSnackBar extends BrElement<'div'> {
 
 	/** Resolved viewport stack position. */
 	public get position(): BrSnackBarPosition {
-		const opt = this.#resolvedOptions ?? this.#options
+		const opt = this.#resolvedOptions
+			?? withDefaultsMap(this.#capturedDefaults, () => _snackbarDefault.resolve(this.#options))
+			?? this.#options
 		const raw = _readOption(opt?.position)
 		return isValidEnumValue(raw, BrSnackBar.Position)
 			? raw
@@ -324,7 +348,9 @@ export class BrSnackBar extends BrElement<'div'> {
 
 	/** Resolved visual variant (`'default'`, `'accent'`, or `'error'`). */
 	public get variant(): BrSnackBarVariant {
-		const opt = this.#resolvedOptions ?? this.#options
+		const opt = this.#resolvedOptions
+			?? withDefaultsMap(this.#capturedDefaults, () => _snackbarDefault.resolve(this.#options))
+			?? this.#options
 		const raw = _readOption(opt?.variant)
 		return isValidEnumValue(raw, BrSnackBar.Variant)
 			? raw
@@ -333,13 +359,17 @@ export class BrSnackBar extends BrElement<'div'> {
 
 	/** Whether the snackbar can be dismissed via the close button or Escape key. */
 	public get dismissible(): boolean {
-		const opt = this.#resolvedOptions ?? this.#options
+		const opt = this.#resolvedOptions
+			?? withDefaultsMap(this.#capturedDefaults, () => _snackbarDefault.resolve(this.#options))
+			?? this.#options
 		return _readOption(opt?.dismissible) ?? true
 	}
 
 	/** Resolved maximum number of concurrently visible snackbars in its stack host. */
 	public get maxVisible(): number {
-		const opt = this.#resolvedOptions ?? this.#options
+		const opt = this.#resolvedOptions
+			?? withDefaultsMap(this.#capturedDefaults, () => _snackbarDefault.resolve(this.#options))
+			?? this.#options
 		const raw = _readOption(opt?.maxVisible)
 		if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 1) {
 			return Math.floor(raw)
@@ -353,13 +383,33 @@ export class BrSnackBar extends BrElement<'div'> {
 		return DEFAULT_MAX_VISIBLE
 	}
 
-	/** Opens the snackbar and starts its auto-dismiss timer when `duration > 0`. */
-	public show(): void {
+	/**
+	 * Opens the snackbar into the shared viewport stack host for its `position`,
+	 * queueing when `maxVisible` is reached, starts its auto-dismiss timer when
+	 * `duration > 0`, and resolves with `returnValue` after exit animations and teardown.
+	 */
+	public open(): Promise<string> {
+		if (this.#openPromise && (this.#isOpen || this.#host || this.#wantOpen)) {
+			return this.#openPromise
+		}
+
+		const token = ++this.#openToken
+		const prevResolve = this.#resolveOpen
+		this.#openPromise = new Promise<string>((resolve) => {
+			this.#resolveOpen = resolve
+		})
+		prevResolve?.(this.#returnValue)
+
 		this.#wantOpen = true
-		this.#applyOpen(true)
+		if (this.#start && this.#end) {
+			this.#enqueueAndShow(token)
+		}
+
 		if (this.#options?.open instanceof State && !this.#options.open.value) {
 			this.#options.open.set(true)
 		}
+
+		return this.#openPromise
 	}
 
 	/** Closes the snackbar with an optional `returnValue` (e.g. `'dismiss'`, `'timeout'`). */
@@ -378,14 +428,17 @@ export class BrSnackBar extends BrElement<'div'> {
 				this.#openPromise = undefined
 				this.#resolveOpen = undefined
 				this.#host = undefined
-				this.#autoMounted = false
 				_cleanupHostIfEmpty(host)
+				if (this.#options?.open instanceof State && this.#options.open.value) {
+					this.#options.open.set(false)
+				}
+
 				resolveOpen?.(nextValue)
 				return
 			}
 		}
 
-		this.#applyOpen(false, nextValue)
+		this.#closeActive(nextValue)
 		if (this.#options?.open instanceof State && this.#options.open.value) {
 			this.#options.open.set(false)
 		}
@@ -398,13 +451,23 @@ export class BrSnackBar extends BrElement<'div'> {
 	public toggle(force?: boolean): boolean {
 		const next = force ?? !this.isOpen
 		if (next) {
-			this.show()
+			void this.open()
 		}
 		else {
 			this.close()
 		}
 
 		return next
+	}
+
+	/** Returns `[startMarker, endMarker]`. Active snackbar DOM mounts into the stack host on open. */
+	public override nodes(): Node[] {
+		this.element()
+		if (!this.#start || !this.#end) {
+			return []
+		}
+
+		return [this.#start, this.#end]
 	}
 
 	/** Pauses the active auto-dismiss timer, preserving the remaining time. */
@@ -491,15 +554,141 @@ export class BrSnackBar extends BrElement<'div'> {
 		}, ms)
 	}
 
-	#onCreate(ref: HTMLDivElement): void {
+	#onHostCreate(ref: DocumentFragment): void {
+		this.#capturedDefaults = currentDefaultsMap()
+		this.#start = document.createComment('br:snackbar')
+		this.#end = document.createComment('/br:snackbar')
+		ref.append(this.#start, this.#end)
+
+		if (this.#options?.open instanceof State) {
+			const sb = this.#options.open.subscribe((v) => {
+				const next = v ?? false
+				if (next === this.#wantOpen && (next ? Boolean(this.#ref || this.#host) : !this.#ref && !this.#host)) {
+					return
+				}
+
+				if (next) {
+					this.#wantOpen = true
+					this.#enqueueAndShow(++this.#openToken)
+				}
+				else {
+					this.close()
+				}
+			})
+			this.#hostSubscribers.push(sb)
+		}
+
+		const initialOpen = _readOption(this.#options?.open) ?? false
+		if (initialOpen || this.#wantOpen) {
+			this.#wantOpen = true
+			const token = this.#openToken || ++this.#openToken
+			this.#enqueueAndShow(token)
+		}
+	}
+
+	#onHostRemove(): void {
+		const resolveOpen = this.#resolveOpen
+		const returnValue = this.#returnValue
+		this.#openToken += 1
+		this.#wantOpen = false
+		this.#openPromise = undefined
+		this.#resolveOpen = undefined
+
+		this.#hostSubscribers.forEach(fn => fn())
+		this.#hostSubscribers.length = 0
+
+		this.#unmountSurface()
+		this.#start?.remove()
+		this.#end?.remove()
+		this.#start = undefined
+		this.#end = undefined
+
+		resolveOpen?.(returnValue)
+	}
+
+	#enqueueAndShow(token: number): void {
+		if (!this.#start || !this.#end) {
+			return
+		}
+
+		if (this.#ref && this.#isOpen) {
+			return
+		}
+
+		if (this.#ref) {
+			this.#unmountSurface()
+		}
+
+		const startOpen = () => {
+			if (this.#openToken !== token || !this.#wantOpen || !this.#start) {
+				return
+			}
+
+			const container = resolveConfigContainer(undefined, this.#start)
+			const host = container ? _getOrCreateHost(container, this.position) : undefined
+			this.#host = host
+
+			const showInHost = () => {
+				if (this.#openToken !== token || !this.#wantOpen) {
+					return
+				}
+
+				const el = withDefaultsMap(this.#capturedDefaults, () => this.#mountSurface(token))
+				if (host) {
+					if (!host.el.isConnected) {
+						host.container.append(host.el)
+					}
+
+					host.el.append(el)
+					if (!host.visible.includes(this)) {
+						host.visible.push(this)
+					}
+
+					_showHostPopover(host.el)
+				}
+
+				this.#isOpen = true
+				this.#returnValue = ''
+				el.setAttribute(BrSnackBar.Attributes.Open, '')
+				_trackOpen(this)
+
+				const duration = this.#getDuration()
+				if (duration > 0) {
+					this.#startTimer(duration)
+				}
+			}
+
+			if (host && host.visible.length >= this.maxVisible) {
+				host.queue.push({ snackbar: this, token, onShow: showInHost })
+			}
+			else {
+				showInHost()
+			}
+		}
+
+		// Defer initial open if nodes have not been appended to DOM yet so config container resolves
+		if (!this.#start.isConnected) {
+			queueMicrotask(startOpen)
+			return
+		}
+
+		startOpen()
+	}
+
+	#mountSurface(token: number): HTMLDivElement {
 		const opt = _snackbarDefault.resolve(this.#options)
 		this.#resolvedOptions = opt
+
+		const surfaceComp = new BrElement('div', this.#options, undefined, _snackbarDefault.key)
+		this.#surfaceComp = surfaceComp
+		const ref = surfaceComp.element()
 		this.#ref = ref
+
 		const contentComp = new BrElement('section', opt?.parts?.content)
 		this.#ref_content_comp = contentComp
 		this.#ref_content_el = contentComp.element()
-		this.#ref.classList.add(BrSnackBar.Classes.SnackBar)
-		this.#ref.setAttribute('aria-atomic', 'true')
+		ref.classList.add(BrSnackBar.Classes.SnackBar)
+		ref.setAttribute('aria-atomic', 'true')
 
 		const onUpdate = () => this.#updateHTMLStructure()
 		manageChildren(
@@ -543,14 +732,6 @@ export class BrSnackBar extends BrElement<'div'> {
 			this.#subscribers.push(sb)
 		}
 
-		if (opt?.open instanceof State) {
-			const sb = opt.open.subscribe((v) => {
-				this.#wantOpen = v ?? false
-				this.#applyOpen(this.#wantOpen)
-			})
-			this.#subscribers.push(sb)
-		}
-
 		const onPointerEnter = () => {
 			this.#isHovered = true
 			if (this.#shouldPauseOnHover()) {
@@ -581,29 +762,63 @@ export class BrSnackBar extends BrElement<'div'> {
 			}
 		}
 
+		const onClosed = () => {
+			const returnValue = this.#returnValue
+			afterAnimations(ref, () => {
+				if (this.#openToken !== token || this.#ref !== ref || this.#wantOpen) {
+					return
+				}
+
+				const resolveOpen = this.#resolveOpen
+				this.#openPromise = undefined
+				this.#resolveOpen = undefined
+				this.#unmountSurface()
+				resolveOpen?.(returnValue)
+			})
+		}
+
 		ref.addEventListener('pointerenter', onPointerEnter)
 		ref.addEventListener('pointerleave', onPointerLeave)
 		ref.addEventListener('focusin', onFocusIn)
 		ref.addEventListener('focusout', onFocusOut)
+		ref.addEventListener('close', onClosed)
 		this.#subscribers.push(() => ref.removeEventListener('pointerenter', onPointerEnter))
 		this.#subscribers.push(() => ref.removeEventListener('pointerleave', onPointerLeave))
 		this.#subscribers.push(() => ref.removeEventListener('focusin', onFocusIn))
 		this.#subscribers.push(() => ref.removeEventListener('focusout', onFocusOut))
+		this.#subscribers.push(() => ref.removeEventListener('close', onClosed))
 
 		this.#updateAttributes()
 		this.#updateHTMLStructure()
-
-		const initialOpen = _readOption(opt?.open) ?? false
-		if (initialOpen || this.#wantOpen) {
-			this.#wantOpen = true
-			this.#applyOpen(true)
-		}
+		return ref
 	}
 
-	#onRemove(): void {
-		const resolveOpen = this.#resolveOpen
-		const returnValue = this.#returnValue
+	#closeActive(returnValue: string): void {
+		const ref = this.#ref
+		if (!ref || !this.#isOpen) {
+			this.#returnValue = returnValue
+			const resolveOpen = this.#resolveOpen
+			this.#openPromise = undefined
+			this.#resolveOpen = undefined
+			if (ref) {
+				this.#unmountSurface()
+			}
+
+			resolveOpen?.(returnValue)
+			return
+		}
+
+		this.#isOpen = false
+		this.#returnValue = returnValue
+		this.#clearTimer()
+		_untrackOpen(this)
+		ref.removeAttribute(BrSnackBar.Attributes.Open)
+		_dispatchClose(ref)
+	}
+
+	#unmountSurface(): void {
 		const host = this.#host
+		const surfaceComp = this.#surfaceComp
 		const leadingComp = this.#ref_leading_comp
 		const contentComp = this.#ref_content_comp
 		const actionsComp = this.#ref_actions_comp
@@ -626,6 +841,7 @@ export class BrSnackBar extends BrElement<'div'> {
 		}
 
 		this.#ref = undefined
+		this.#surfaceComp = undefined
 		this.#resolvedOptions = undefined
 		this.#ref_leading_comp = undefined
 		this.#ref_content_comp = undefined
@@ -634,12 +850,8 @@ export class BrSnackBar extends BrElement<'div'> {
 		this.#ref_close_comp = undefined
 		this.#ref_footer_comp = undefined
 		this.#isOpen = false
-		this.#wantOpen = false
-		this.#autoMounted = false
 		this.#isHovered = false
 		this.#isFocused = false
-		this.#openPromise = undefined
-		this.#resolveOpen = undefined
 		this.#host = undefined
 
 		this.#subscribers.forEach(fn => fn())
@@ -667,46 +879,11 @@ export class BrSnackBar extends BrElement<'div'> {
 			subs.clear()
 		}
 
+		surfaceComp?.remove()
+
 		if (host) {
 			_drainHostQueue(host)
 			_cleanupHostIfEmpty(host)
-		}
-
-		resolveOpen?.(returnValue)
-	}
-
-	#applyOpen(nextOpen: boolean, returnValue?: string): void {
-		if (!this.#ref) {
-			return
-		}
-
-		if (nextOpen) {
-			if (this.#isOpen) {
-				return
-			}
-
-			this.#isOpen = true
-			this.#returnValue = ''
-			this.#ref.setAttribute(BrSnackBar.Attributes.Open, '')
-			_trackOpen(this)
-
-			const duration = this.#getDuration()
-			if (duration > 0) {
-				this.#startTimer(duration)
-			}
-		}
-		else {
-			if (!this.#isOpen) {
-				return
-			}
-
-			this.#isOpen = false
-			this.#returnValue = returnValue ?? ''
-			this.#clearTimer()
-			_untrackOpen(this)
-			this.#ref.removeAttribute(BrSnackBar.Attributes.Open)
-
-			_dispatchClose(this.#ref)
 		}
 	}
 
@@ -850,101 +1027,6 @@ export class BrSnackBar extends BrElement<'div'> {
 		}
 
 		syncChildren(this.#ref, sections)
-	}
-
-	/**
-	 * Mounts an unconnected `snackbar` into the shared viewport stack host for its
-	 * `position` inside `options.container` (or the active `BrConfig`, falling back
-	 * to `document.body`), queues it when `maxVisible` is reached, opens it, waits
-	 * for closing transitions, unmounts it via `.remove()`, and resolves with
-	 * `snackbar.returnValue`. Pre-mounted snackbars stay in DOM.
-	 */
-	static open(snackbar: BrSnackBar, options?: BrSnackBarOpenOptions): Promise<string> {
-		const el = snackbar.element()
-		if (snackbar.#openPromise && (snackbar.isOpen || snackbar.#host)) {
-			return snackbar.#openPromise
-		}
-
-		const token = ++snackbar.#openToken
-		const prevResolve = snackbar.#resolveOpen
-
-		const preMounted = el.isConnected
-		let host: _SnackBarHost | undefined
-		if (!preMounted) {
-			const container = resolveConfigContainer(options?.container)
-			if (container) {
-				host = _getOrCreateHost(container, snackbar.position)
-				snackbar.#host = host
-				snackbar.#autoMounted = true
-			}
-		}
-
-		snackbar.#openPromise = new Promise<string>((resolve) => {
-			snackbar.#resolveOpen = resolve
-
-			const showInHost = () => {
-				if (snackbar.#openToken !== token) {
-					return
-				}
-
-				if (host) {
-					if (!host.el.isConnected) {
-						host.container.append(host.el)
-					}
-
-					host.el.append(el)
-					if (!host.visible.includes(snackbar)) {
-						host.visible.push(snackbar)
-					}
-					_showHostPopover(host.el)
-				}
-
-				const onClosed = () => {
-					el.removeEventListener('close', onClosed)
-					const returnValue = snackbar.#returnValue
-
-					afterAnimations(el, () => {
-						if (snackbar.#openToken !== token) {
-							resolve(returnValue)
-							return
-						}
-
-						snackbar.#openPromise = undefined
-						snackbar.#resolveOpen = undefined
-						snackbar.#host = undefined
-
-						if (snackbar.#autoMounted && !snackbar.isOpen && snackbar.#ref === el) {
-							snackbar.remove()
-						}
-
-						if (host) {
-							const vIdx = host.visible.indexOf(snackbar)
-							if (vIdx !== -1) {
-								host.visible.splice(vIdx, 1)
-							}
-							_drainHostQueue(host)
-							_cleanupHostIfEmpty(host)
-						}
-
-						resolve(returnValue)
-					})
-				}
-
-				el.addEventListener('close', onClosed)
-				snackbar.#subscribers.push(() => el.removeEventListener('close', onClosed))
-				snackbar.show()
-			}
-
-			if (host && host.visible.length >= snackbar.maxVisible) {
-				host.queue.push({ snackbar, token, onShow: showInHost })
-			}
-			else {
-				showInHost()
-			}
-		})
-
-		prevResolve?.(snackbar.#returnValue)
-		return snackbar.#openPromise
 	}
 
 	/** Closes all currently open and queued snackbars with `returnValue`. */

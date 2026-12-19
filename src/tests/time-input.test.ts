@@ -136,7 +136,7 @@ describe("BrTimeInput", () => {
 		clockBtn.dispatchEvent({ type: "click" })
 		expect(input.isPickerOpen).toBe(true)
 
-		const pickerEl = input.picker!.element() as unknown as MockElement
+		const pickerEl = input.picker!.popoverElement as unknown as MockElement
 		const hourCol = findFirst(pickerEl, el => el.getAttribute("br:column") === "hour")!
 		const hour16 = findAll(hourCol, el => el.getAttribute("role") === "option")
 			.find(o => o.textContent === "16")!

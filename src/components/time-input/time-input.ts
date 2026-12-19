@@ -300,7 +300,7 @@ export class BrTimeInput extends BrElement<'div'> {
 		const picker = this.#ensurePicker()
 		const opt = this.#resolvedOptions ?? this.#options
 		const pos = _readOption(opt?.pickerPosition)
-		void BrTimePicker.open(picker, {
+		void picker.open({
 			anchor: this.#ref,
 			position: pos,
 		})
@@ -308,7 +308,7 @@ export class BrTimeInput extends BrElement<'div'> {
 
 	/** Closes the integrated `BrTimePicker` if open. */
 	public closePicker(): void {
-		this.#picker?.hide()
+		this.#picker?.close()
 	}
 
 	/** Focuses the first time segment. */
@@ -450,17 +450,20 @@ export class BrTimeInput extends BrElement<'div'> {
 			onClose: () => {
 				this.#ref_picker_btn?.element().setAttribute('aria-expanded', 'false')
 			},
+			events: {
+				toggle: (ev) => {
+					const isOpen = (ev as ToggleEvent).newState === 'open'
+					this.#ref_picker_btn?.element().setAttribute(
+						'aria-expanded',
+						isOpen ? 'true' : 'false'
+					)
+				},
+			},
 		}))
 
-		picker.onCreate((el) => {
-			el.addEventListener('toggle', (ev) => {
-				const isOpen = (ev as ToggleEvent).newState === 'open'
-				this.#ref_picker_btn?.element().setAttribute(
-					'aria-expanded',
-					isOpen ? 'true' : 'false'
-				)
-			})
-		})
+		if (this.#ref) {
+			this.#ref.append(...withoutDefaults(() => picker.nodes()))
+		}
 
 		this.#picker = picker
 		return picker

@@ -84,10 +84,15 @@ describe("BrPopover", () => {
 		expect(BrPopover.Role.Status).toBe("status")
 	})
 
-	it("renders div with br:popover, popover=auto, and omitted unset attributes", () => {
+	it("renders only comment markers while closed and mounts div with br:popover on open", () => {
 		const popover = new BrPopover({}, ["Menu item"])
-		const el = popover.element() as unknown as MockElement
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
+		expect(popover.popoverElement).toBeUndefined()
+		expect(popover.isOpen).toBe(false)
+
+		void popover.open()
+		const el = popover.popoverElement as unknown as MockElement
 		expect(el.tagName).toBe("DIV")
 		expect(el.classList.contains("br:popover")).toBe(true)
 		expect(el.getAttribute("popover")).toBe("auto")
@@ -96,12 +101,16 @@ describe("BrPopover", () => {
 		expect(el.getAttribute("aria-label")).toBeNull()
 		expect(el.getAttribute("aria-labelledby")).toBeNull()
 		expect(el.getAttribute("aria-describedby")).toBeNull()
-		expect(popover.isOpen).toBe(false)
+		expect(popover.isOpen).toBe(true)
 		expect(el.children.length).toBe(1)
 		expect((el.children[0] as MockTextNode).nodeValue).toBe("Menu item")
+
+		popover.close()
+		expect(popover.popoverElement).toBeUndefined()
+		popover.remove()
 	})
 
-	it("applies static and reactive mode, id, role, and aria-* attributes", () => {
+	it("applies static and reactive mode, id, role, and aria-* attributes while open", () => {
 		type PopoverMode = (typeof BrPopover.Mode)[keyof typeof BrPopover.Mode]
 		const mode = new State<PopoverMode | undefined>(BrPopover.Mode.Manual)
 		const id = new State<string | undefined>("actions-popover")
@@ -118,7 +127,9 @@ describe("BrPopover", () => {
 			ariaLabelledBy,
 			ariaDescribedBy,
 		}, ["Action"])
-		const el = popover.element() as unknown as MockElement
+		document.body.append(...(popover.nodes() as unknown as Node[]))
+		void popover.open()
+		const el = popover.popoverElement as unknown as MockElement
 
 		expect(el.getAttribute("popover")).toBe("manual")
 		expect(el.getAttribute("id")).toBe("actions-popover")
@@ -146,45 +157,51 @@ describe("BrPopover", () => {
 		expect(el.getAttribute("aria-label")).toBeNull()
 		expect(el.getAttribute("aria-labelledby")).toBeNull()
 		expect(el.getAttribute("aria-describedby")).toBeNull()
+
+		popover.remove()
 	})
 
-	it("supports imperative show(), hide(), and toggle() with optional source", () => {
+	it("supports open(), close(), and toggle() with optional source", async () => {
 		const trigger = new MockElement("button")
 		const popover = new BrPopover({}, ["Details"])
-		const el = popover.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
-		popover.show({ source: trigger as unknown as HTMLElement })
+		const p = popover.open({ source: trigger as unknown as HTMLElement })
+		const el = popover.popoverElement as unknown as MockElement
 		expect(popover.isOpen).toBe(true)
 		expect(el.popoverOpen).toBe(true)
 		expect(el.lastPopoverSource).toBe(trigger)
 
-		popover.hide()
+		popover.close()
+		await p
 		expect(popover.isOpen).toBe(false)
 		expect(el.popoverOpen).toBe(false)
+		expect(popover.popoverElement).toBeUndefined()
 
 		expect(popover.toggle()).toBe(true)
 		expect(popover.isOpen).toBe(true)
-		expect(el.popoverOpen).toBe(true)
+		expect((popover.popoverElement as unknown as MockElement).popoverOpen).toBe(true)
 
 		expect(popover.toggle(true)).toBe(true)
 		expect(popover.isOpen).toBe(true)
 
 		expect(popover.toggle({ force: false })).toBe(false)
 		expect(popover.isOpen).toBe(false)
-		expect(el.popoverOpen).toBe(false)
+		expect(popover.popoverElement).toBeUndefined()
+
+		popover.remove()
 	})
 
 	it("two-way syncs reactive open state with methods and native toggle events", () => {
 		const open = new State(false)
 		const popover = new BrPopover({ open }, ["Sync"])
-		const el = popover.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
 		expect(popover.isOpen).toBe(false)
-		expect(el.popoverOpen).toBe(false)
+		expect(popover.popoverElement).toBeUndefined()
 
 		open.set(true)
+		const el = popover.popoverElement as unknown as MockElement
 		expect(popover.isOpen).toBe(true)
 		expect(el.popoverOpen).toBe(true)
 
@@ -193,8 +210,9 @@ describe("BrPopover", () => {
 		el.dispatchEvent({ type: "toggle", oldState: "open", newState: "closed" })
 		expect(popover.isOpen).toBe(false)
 		expect(open.value).toBe(false)
+		expect(popover.popoverElement).toBeUndefined()
 
-		popover.show()
+		void popover.open()
 		expect(open.value).toBe(true)
 		expect(popover.isOpen).toBe(true)
 
@@ -202,25 +220,29 @@ describe("BrPopover", () => {
 		expect(open.value).toBe(false)
 		expect(popover.isOpen).toBe(false)
 
-		popover.show()
-		popover.hide()
+		void popover.open()
+		popover.close()
 		expect(open.value).toBe(false)
 		expect(popover.isOpen).toBe(false)
+
+		popover.remove()
 	})
 
 	it("defers showPopover() via microtask when created disconnected and open is true", async () => {
 		const popover = new BrPopover({ open: true }, ["Deferred"])
-		const el = popover.element() as unknown as MockElement
+		const nodes = popover.nodes()
+		const el = popover.popoverElement as unknown as MockElement
 
 		expect(el.isConnected).toBe(false)
 		expect(el.popoverOpen).toBe(false)
 		expect(popover.isOpen).toBe(false)
 
-		document.body.append(el as unknown as Node)
+		document.body.append(...(nodes as unknown as Node[]))
 		await Promise.resolve()
 
 		expect(el.popoverOpen).toBe(true)
 		expect(popover.isOpen).toBe(true)
+		popover.remove()
 	})
 
 	it("updates reactive children and cleans up listeners and subscriptions on remove()", () => {
@@ -239,15 +261,15 @@ describe("BrPopover", () => {
 
 		const list = new State<ComponentChildren>([child])
 		const popover = new BrPopover({ open, role }, list)
-		const el = popover.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(popover.nodes() as unknown as Node[]))
+
+		void popover.open()
+		const el = popover.popoverElement as unknown as MockElement
 		const textNode = el.children[0] as MockTextNode
 
 		expect(textNode.nodeValue).toBe("Initial")
 		label.set("Updated")
 		expect(textNode.nodeValue).toBe("Updated")
-
-		popover.show()
 		expect(popover.isOpen).toBe(true)
 
 		popover.remove()
@@ -267,7 +289,7 @@ describe("BrPopover", () => {
 		expect(textNode.nodeValue).toBe("Updated")
 	})
 
-	it("BrPopover.open() lazily mounts to body/container, cleans up on close, and reopens", async () => {
+	it("popover.open() lazily mounts children, cleans up on close, and reopens", async () => {
 		let childCreates = 0
 		let childRemoves = 0
 		const label = new State("Lazy")
@@ -281,13 +303,15 @@ describe("BrPopover", () => {
 		})
 		const trigger = new MockElement("button")
 		const popover = new BrPopover({}, [child, label])
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
 		expect(childCreates).toBe(0)
+		expect(popover.popoverElement).toBeUndefined()
 
-		const firstPromise = BrPopover.open(popover, {
+		const firstPromise = popover.open({
 			source: trigger as unknown as HTMLElement,
 		})
-		const firstEl = popover.element() as unknown as MockElement
+		const firstEl = popover.popoverElement as unknown as MockElement
 
 		expect(childCreates).toBe(1)
 		expect(firstEl.parentNode).toBe(document.body)
@@ -295,92 +319,84 @@ describe("BrPopover", () => {
 		expect(firstEl.lastPopoverSource).toBe(trigger)
 		expect(popover.isOpen).toBe(true)
 
-		popover.hide()
+		popover.close()
 		await firstPromise
 
 		expect(childRemoves).toBe(1)
 		expect(firstEl.removed).toBe(true)
 		expect(firstEl.isConnected).toBe(false)
-		expect(document.body.children.length).toBe(0)
+		expect(popover.popoverElement).toBeUndefined()
 
-		// Reopen the same BrPopover instance into a custom container
-		const container = new MockElement("section")
-		document.body.append(container as unknown as Node)
-		const secondPromise = BrPopover.open(popover, {
-			container: container as unknown as ParentNode,
-		})
-		const secondEl = popover.element() as unknown as MockElement
+		const secondPromise = popover.open()
+		const secondEl = popover.popoverElement as unknown as MockElement
 
 		expect(secondEl).not.toBe(firstEl)
 		expect(childCreates).toBe(2)
-		expect(secondEl.parentNode).toBe(container)
 		expect(popover.isOpen).toBe(true)
 
-		popover.hide()
+		popover.close()
 		await secondPromise
 
 		expect(childRemoves).toBe(2)
 		expect(secondEl.removed).toBe(true)
-		expect(container.children.length).toBe(0)
+		popover.remove()
 	})
 
-	it("BrPopover.open() keeps pre-mounted popovers in DOM and is idempotent while open", async () => {
-		const popover = new BrPopover({}, ["Pre-mounted"])
-		const el = popover.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+	it("popover.open() is idempotent while open", async () => {
+		const popover = new BrPopover({}, ["Idempotent"])
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
-		const p1 = BrPopover.open(popover)
-		const p2 = BrPopover.open(popover)
+		const p1 = popover.open()
+		const p2 = popover.open()
+		const el = popover.popoverElement as unknown as MockElement
 
 		const body = document.body as unknown as MockElement
 		expect(p2).toBe(p1)
 		expect(body.children.filter(c => c === el).length).toBe(1)
 		expect(popover.isOpen).toBe(true)
 
-		popover.hide()
+		popover.close()
 		await p1
-
-		expect(el.removed).toBe(false)
-		expect(el.isConnected).toBe(true)
-		expect(el.parentNode).toBe(document.body)
+		popover.remove()
 	})
 
-	it("BrPopover.open() waits for closing animations and cancels removal if reopened", async () => {
+	it("popover.open() waits for closing animations and handles reopening mid-animation", async () => {
 		const anim1 = deferredPromise()
 		const popover = new BrPopover({}, ["Animated"])
-		const p1 = BrPopover.open(popover)
-		const el = popover.element() as unknown as MockElement
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
-		el.animations = [{ finished: anim1.promise }]
-		popover.hide()
+		const p1 = popover.open()
+		const el1 = popover.popoverElement as unknown as MockElement
+
+		el1.animations = [{ finished: anim1.promise }]
+		popover.close()
 
 		expect(popover.isOpen).toBe(false)
-		expect(el.removed).toBe(false)
-		expect(el.isConnected).toBe(true)
+		expect(el1.removed).toBe(false)
+		expect(el1.isConnected).toBe(true)
 
-		// Reopen mid-animation: must resolve p1 and cancel removal of el
-		el.animations = []
-		const p2 = BrPopover.open(popover)
+		const p2 = popover.open()
 		await p1
-
-		expect(el.removed).toBe(false)
-		expect(el.isConnected).toBe(true)
+		const el2 = popover.popoverElement as unknown as MockElement
+		expect(el2.isConnected).toBe(true)
 		expect(popover.isOpen).toBe(true)
 
 		anim1.resolve()
 		await Promise.resolve()
-		expect(el.removed).toBe(false)
+		expect(el2.removed).toBe(false)
 		expect(popover.isOpen).toBe(true)
 
-		popover.hide()
+		popover.close()
 		await p2
-		expect(el.removed).toBe(true)
-		expect(el.isConnected).toBe(false)
+		expect(el2.removed).toBe(true)
+		expect(el2.isConnected).toBe(false)
+		popover.remove()
 	})
 
-	it("BrPopover.open() settles if popover.remove() is called externally while open", async () => {
+	it("popover.open() settles if popover.remove() is called externally while open", async () => {
 		const popover = new BrPopover({}, ["External"])
-		const openPromise = BrPopover.open(popover)
+		document.body.append(...(popover.nodes() as unknown as Node[]))
+		const openPromise = popover.open()
 
 		expect(popover.isOpen).toBe(true)
 		popover.remove()
@@ -422,106 +438,71 @@ describe("BrPopover", () => {
 		expect(BrPopover.Position.CenterCenterRightBottom).toBe("center-center-right-bottom")
 	})
 
-	it("anchors to raw Element and BrComponent via show(), toggle(), open(), and constructor", async () => {
+	it("anchors to raw Element and BrComponent via open(), toggle(), and constructor", async () => {
 		const rawAnchor = new MockElement("button")
 		setRect(rawAnchor, 400, 300, 100, 40)
 
-		const popover = new BrPopover({}, ["Anchored"])
-		const el = popover.element() as unknown as MockElement
-		setRect(el, 0, 0, 200, 100)
-		document.body.append(el as unknown as Node)
+		const popover = new BrPopover({
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
+		}, ["Anchored"])
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
-		popover.show({ anchor: rawAnchor as unknown as Element })
+		void popover.open({ anchor: rawAnchor as unknown as Element })
+		let el = popover.popoverElement as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "350px", y: "348px", margin: "" })
 		expect(el.lastPopoverSource).toBe(rawAnchor)
 
-		popover.hide()
+		popover.close()
 		setRect(rawAnchor, 200, 150, 80, 30)
-		popover.show({ source: rawAnchor as unknown as HTMLElement })
+		void popover.open({ source: rawAnchor as unknown as HTMLElement })
+		el = popover.popoverElement as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "140px", y: "188px", margin: "" })
 
-		popover.hide()
+		popover.close()
 		setRect(rawAnchor, 300, 200, 60, 20)
 		expect(popover.toggle({ anchor: rawAnchor as unknown as Element })).toBe(true)
+		el = popover.popoverElement as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "230px", y: "228px", margin: "" })
+		popover.remove()
 
 		const btn = new BrButton({}, ["Btn"])
 		const btnEl = btn.element() as unknown as MockElement
 		setRect(btnEl, 500, 250, 120, 40)
 
-		const ctorPopover = new BrPopover({ anchor: btn }, ["Ctor"])
-		const ctorEl = ctorPopover.element() as unknown as MockElement
-		setRect(ctorEl, 0, 0, 160, 80)
-		const openPromise = BrPopover.open(ctorPopover)
+		const ctorPopover = new BrPopover({
+			anchor: btn,
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 160, 80),
+		}, ["Ctor"])
+		document.body.append(...(ctorPopover.nodes() as unknown as Node[]))
+		const openPromise = ctorPopover.open()
+		const ctorEl = ctorPopover.popoverElement as unknown as MockElement
 		expect(getCoords(ctorEl)).toEqual({ x: "480px", y: "298px", margin: "" })
 
-		ctorPopover.hide()
+		ctorPopover.close()
 		await openPromise
+		ctorPopover.remove()
 
-		const lazyPopover = new BrPopover({}, ["Lazy"])
-		const lazyEl = lazyPopover.element() as unknown as MockElement
-		setRect(lazyEl, 0, 0, 100, 50)
-		const p2 = BrPopover.open(lazyPopover, { anchor: btn })
+		const lazyPopover = new BrPopover({
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 100, 50),
+		}, ["Lazy"])
+		document.body.append(...(lazyPopover.nodes() as unknown as Node[]))
+		const p2 = lazyPopover.open({ anchor: btn })
+		const lazyEl = lazyPopover.popoverElement as unknown as MockElement
 		expect(getCoords(lazyEl)).toEqual({ x: "510px", y: "298px", margin: "" })
-		lazyPopover.hide()
+		lazyPopover.close()
 		await p2
-	})
-
-	it("anchors to native popovertarget invoker via beforetoggle and toggle source", async () => {
-		const invoker = new MockElement("button")
-		setRect(invoker, 200, 100, 80, 32)
-
-		const popover = new BrPopover({ id: "native-pop" }, ["Native"])
-		const el = popover.element() as unknown as MockElement
-		setRect(el, 0, 0, 200, 100)
-		document.body.append(el as unknown as Node)
-
-		// Simulate native invoker: beforetoggle fires before :popover-open entry
-		el.dispatchEvent({
-			type: "beforetoggle",
-			oldState: "closed",
-			newState: "open",
-			source: invoker,
-		})
-		el.popoverOpen = true
-		await Promise.resolve()
-
-		expect(popover.isOpen).toBe(true)
-		expect(getCoords(el)).toEqual({ x: "140px", y: "140px", margin: "" })
-
-		el.dispatchEvent({
-			type: "toggle",
-			oldState: "closed",
-			newState: "open",
-			source: invoker,
-		})
-		expect(popover.isOpen).toBe(true)
-		expect(getCoords(el)).toEqual({ x: "140px", y: "140px", margin: "" })
-
-		el.popoverOpen = false
-		el.dispatchEvent({
-			type: "toggle",
-			oldState: "open",
-			newState: "closed",
-			source: null,
-		})
-		expect(popover.isOpen).toBe(false)
-
-		const invoker2 = new MockElement("button")
-		setRect(invoker2, 420, 220, 100, 40)
-		el.showPopover({ source: invoker2 })
-		expect(popover.isOpen).toBe(true)
-		expect(getCoords(el)).toEqual({ x: "370px", y: "268px", margin: "" })
+		lazyPopover.remove()
 	})
 
 	it("falls back to snapshotted pointer position when no anchor is provided", () => {
-		const popover = new BrPopover({}, ["Pointer"])
-		const el = popover.element() as unknown as MockElement
-		setRect(el, 0, 0, 200, 100)
-		document.body.append(el as unknown as Node)
+		const popover = new BrPopover({
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
+		}, ["Pointer"])
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
 		dispatchPointer("pointermove", 200, 150)
-		popover.show()
+		void popover.open()
+		let el = popover.popoverElement as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "100px", y: "158px", margin: "" })
 
 		// Moving pointer while open must not move the popover
@@ -529,10 +510,12 @@ describe("BrPopover", () => {
 		popover.reposition()
 		expect(getCoords(el)).toEqual({ x: "100px", y: "158px", margin: "" })
 
-		popover.hide()
+		popover.close()
 		dispatchPointer("pointerdown", 500, 260)
-		popover.show()
+		void popover.open()
+		el = popover.popoverElement as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "400px", y: "268px", margin: "" })
+		popover.remove()
 	})
 
 	it("supports custom explicit pointer coordinate and per-open overrides", () => {
@@ -542,28 +525,31 @@ describe("BrPopover", () => {
 		const popover = new BrPopover({
 			anchor: anchor as unknown as Element,
 			pointer: { x: 150, y: 120 },
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
 		}, ["Custom pointer"])
-		const el = popover.element() as unknown as MockElement
-		setRect(el, 0, 0, 200, 100)
-		document.body.append(el as unknown as Node)
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
 		// Constructor anchor takes precedence over constructor pointer
-		popover.show()
-		expect(getCoords(el)).toEqual({ x: "350px", y: "348px", margin: "" })
+		void popover.open()
+		expect(getCoords(popover.popoverElement as unknown as MockElement))
+			.toEqual({ x: "350px", y: "348px", margin: "" })
 
 		// Per-open pointer overrides constructor anchor
-		popover.hide()
-		popover.show({ pointer: { x: 250, y: 200 } })
-		expect(getCoords(el)).toEqual({ x: "150px", y: "208px", margin: "" })
+		popover.close()
+		void popover.open({ pointer: { x: 250, y: 200 } })
+		expect(getCoords(popover.popoverElement as unknown as MockElement))
+			.toEqual({ x: "150px", y: "208px", margin: "" })
+		popover.remove()
 
 		const ptrOnly = new BrPopover({
 			pointer: { x: 300, y: 180 },
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 120, 60),
 		}, ["Ptr only"])
-		const ptrEl = ptrOnly.element() as unknown as MockElement
-		setRect(ptrEl, 0, 0, 120, 60)
-		document.body.append(ptrEl as unknown as Node)
-		ptrOnly.show()
-		expect(getCoords(ptrEl)).toEqual({ x: "240px", y: "188px", margin: "" })
+		document.body.append(...(ptrOnly.nodes() as unknown as Node[]))
+		void ptrOnly.open()
+		expect(getCoords(ptrOnly.popoverElement as unknown as MockElement))
+			.toEqual({ x: "240px", y: "188px", margin: "" })
+		ptrOnly.remove()
 	})
 
 	it("computes all 25 Position presets and falls back for invalid positions", () => {
@@ -574,11 +560,11 @@ describe("BrPopover", () => {
 			anchor: anchor as unknown as Element,
 			gap: 8,
 			padding: 4,
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
 		}, ["Grid"])
-		const el = popover.element() as unknown as MockElement
-		setRect(el, 0, 0, 200, 100)
-		document.body.append(el as unknown as Node)
-		popover.show()
+		document.body.append(...(popover.nodes() as unknown as Node[]))
+		void popover.open()
+		const el = popover.popoverElement as unknown as MockElement
 
 		const cases: [BrPopoverPosition, number, number][] = [
 			[BrPopover.Position.LeftTop, 192, 192],
@@ -609,7 +595,7 @@ describe("BrPopover", () => {
 		]
 
 		for (const [position, expectedX, expectedY] of cases) {
-			popover.show({ position })
+			void popover.open({ position })
 			expect(getCoords(el)).toEqual({
 				x: `${expectedX}px`,
 				y: `${expectedY}px`,
@@ -617,8 +603,9 @@ describe("BrPopover", () => {
 			})
 		}
 
-		popover.show({ position: "not-a-position" as BrPopoverPosition })
+		void popover.open({ position: "not-a-position" as BrPopoverPosition })
 		expect(getCoords(el)).toEqual({ x: "350px", y: "348px", margin: "" })
+		popover.remove()
 	})
 
 	it("applies custom gap, padding, and margin and normalizes invalid numbers", () => {
@@ -631,63 +618,65 @@ describe("BrPopover", () => {
 			gap: 12,
 			padding: 6,
 			margin: 16,
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
 		}, ["Spacing"])
-		const el = popover.element() as unknown as MockElement
-		setRect(el, 0, 0, 200, 100)
-		document.body.append(el as unknown as Node)
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
-		popover.show()
+		void popover.open()
+		const el = popover.popoverElement as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "394px", y: "352px", margin: "16px" })
 
 		// Explicit 0 values are respected; default margin clears inline CSS variable
-		popover.show({ gap: 0, padding: 0, margin: 8 })
+		void popover.open({ gap: 0, padding: 0, margin: 8 })
 		expect(getCoords(el)).toEqual({ x: "400px", y: "340px", margin: "" })
 
 		// Invalid numeric options fall back to defaults (gap=8, padding=0, margin=8)
-		popover.show({ gap: -4, padding: Number.NaN, margin: Number.POSITIVE_INFINITY })
+		void popover.open({ gap: -4, padding: Number.NaN, margin: Number.POSITIVE_INFINITY })
 		expect(getCoords(el)).toEqual({ x: "400px", y: "348px", margin: "" })
+		popover.remove()
 	})
 
 	it("flips across opposite edges on overflow and clamps oversized popovers to viewport", () => {
 		const anchor = new MockElement("button")
 		const popover = new BrPopover({
 			anchor: anchor as unknown as Element,
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
 		}, ["Flip"])
-		const el = popover.element() as unknown as MockElement
-		setRect(el, 0, 0, 200, 100)
-		document.body.append(el as unknown as Node)
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
 		// Bottom overflow -> flips above
 		setRect(anchor, 400, 700, 100, 40)
-		popover.show({ position: BrPopover.Position.CenterBottom })
+		void popover.open({ position: BrPopover.Position.CenterBottom })
+		const el = popover.popoverElement as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "350px", y: "592px", margin: "" })
 
 		// Top overflow -> flips below
 		setRect(anchor, 400, 20, 100, 40)
-		popover.show({ position: BrPopover.Position.CenterTop })
+		void popover.open({ position: BrPopover.Position.CenterTop })
 		expect(getCoords(el)).toEqual({ x: "350px", y: "68px", margin: "" })
 
 		// Left overflow -> flips right
 		setRect(anchor, 20, 300, 100, 40)
-		popover.show({ position: BrPopover.Position.LeftCenter })
+		void popover.open({ position: BrPopover.Position.LeftCenter })
 		expect(getCoords(el)).toEqual({ x: "128px", y: "270px", margin: "" })
 
 		// Right overflow -> flips left
 		setRect(anchor, 900, 300, 100, 40)
-		popover.show({ position: BrPopover.Position.RightCenter })
+		void popover.open({ position: BrPopover.Position.RightCenter })
 		expect(getCoords(el)).toEqual({ x: "692px", y: "270px", margin: "" })
 
 		// Edge-aligned flip (center-bottom-to-right overflowing right edge)
 		setRect(anchor, 900, 300, 80, 40)
-		popover.show({ position: BrPopover.Position.CenterBottomToRight, padding: 4 })
+		void popover.open({ position: BrPopover.Position.CenterBottomToRight, padding: 4 })
 		expect(getCoords(el)).toEqual({ x: "784px", y: "348px", margin: "" })
 
 		// Popover larger than viewport clamps cleanly to [margin, margin]
 		setViewport(300, 200)
 		setRect(el, 0, 0, 400, 300)
 		setRect(anchor, 140, 90, 20, 20)
-		popover.show({ position: BrPopover.Position.CenterBottom, padding: 0 })
+		void popover.open({ position: BrPopover.Position.CenterBottom, padding: 0 })
 		expect(getCoords(el)).toEqual({ x: "8px", y: "8px", margin: "" })
+		popover.remove()
 	})
 
 	it("repositions reactively on positioning State and children changes while open", () => {
@@ -711,12 +700,12 @@ describe("BrPopover", () => {
 			gap,
 			padding,
 			margin,
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
 		}, children)
-		const el = popover.element() as unknown as MockElement
-		setRect(el, 0, 0, 200, 100)
-		document.body.append(el as unknown as Node)
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
-		popover.show()
+		void popover.open()
+		const el = popover.popoverElement as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "150px", y: "248px", margin: "" })
 
 		anchor.set(a2 as unknown as Element)
@@ -739,30 +728,34 @@ describe("BrPopover", () => {
 		anchor.set(undefined)
 		pointer.set({ x: 300, y: 100 })
 		expect(getCoords(el)).toEqual({ x: "316px", y: "96px", margin: "12px" })
+		popover.remove()
 	})
 
-	it("re-anchors an already-open popover via show() and BrPopover.open()", async () => {
+	it("re-anchors an already-open popover via open()", async () => {
 		const a1 = new MockElement("button")
 		const a2 = new MockElement("button")
 		setRect(a1, 100, 100, 80, 30)
 		setRect(a2, 500, 300, 80, 30)
 
-		const popover = new BrPopover({}, ["Re-anchor"])
-		const el = popover.element() as unknown as MockElement
-		setRect(el, 0, 0, 160, 80)
+		const popover = new BrPopover({
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 160, 80),
+		}, ["Re-anchor"])
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
-		const p1 = BrPopover.open(popover, { anchor: a1 as unknown as Element })
+		const p1 = popover.open({ anchor: a1 as unknown as Element })
+		const el = popover.popoverElement as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "60px", y: "138px", margin: "" })
 
-		const p2 = BrPopover.open(popover, { anchor: a2 as unknown as Element })
+		const p2 = popover.open({ anchor: a2 as unknown as Element })
 		expect(p2).toBe(p1)
 		expect(getCoords(el)).toEqual({ x: "460px", y: "338px", margin: "" })
 
-		popover.show({ pointer: { x: 200, y: 200 } })
+		void popover.open({ pointer: { x: 200, y: 200 } })
 		expect(getCoords(el)).toEqual({ x: "120px", y: "208px", margin: "" })
 
-		popover.hide()
+		popover.close()
 		await p1
+		popover.remove()
 	})
 
 	it("repositions on window resize and external scroll, ignoring internal scroll, and cleans up", () => {
@@ -770,13 +763,14 @@ describe("BrPopover", () => {
 		setRect(anchor, 400, 300, 100, 40)
 
 		const innerChild = new BrComponent(() => document.createElement("div"))
-		const popover = new BrPopover({}, [innerChild])
-		const el = popover.element() as unknown as MockElement
-		const innerEl = innerChild.element() as unknown as MockElement
-		setRect(el, 0, 0, 200, 100)
-		document.body.append(el as unknown as Node)
+		const popover = new BrPopover({
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
+		}, [innerChild])
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
-		popover.show({ anchor: anchor as unknown as Element })
+		void popover.open({ anchor: anchor as unknown as Element })
+		const el = popover.popoverElement as unknown as MockElement
+		const innerEl = innerChild.element() as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "350px", y: "348px", margin: "" })
 
 		// Scroll inside popover or on popover itself should not trigger reposition
@@ -801,34 +795,42 @@ describe("BrPopover", () => {
 		expect(win.eventListeners.get("resize")?.size).toBe(1)
 		expect(win.eventListeners.get("scroll")?.size).toBe(1)
 
-		popover.hide()
+		popover.close()
 		expect(win.eventListeners.get("resize")?.size ?? 0).toBe(0)
 		expect(win.eventListeners.get("scroll")?.size ?? 0).toBe(0)
 
 		// Opening again then removing cleans up both window and element listeners
-		popover.show({ anchor: anchor as unknown as Element })
+		void popover.open({ anchor: anchor as unknown as Element })
+		const el2 = popover.popoverElement as unknown as MockElement
 		expect(win.eventListeners.get("resize")?.size).toBe(1)
 		popover.remove()
 		expect(win.eventListeners.get("resize")?.size ?? 0).toBe(0)
 		expect(win.eventListeners.get("scroll")?.size ?? 0).toBe(0)
-		expect(el.eventListeners.get("beforetoggle")?.size ?? 0).toBe(0)
-		expect(el.eventListeners.get("toggle")?.size ?? 0).toBe(0)
+		expect(el2.eventListeners.get("beforetoggle")?.size ?? 0).toBe(0)
+		expect(el2.eventListeners.get("toggle")?.size ?? 0).toBe(0)
 	})
 
-	it("preserves coordinates on hide() so closing animations fade out in place", () => {
+	it("preserves coordinates on close() so closing animations fade out in place", async () => {
+		const anim = deferredPromise()
 		const anchor = new MockElement("button")
 		setRect(anchor, 300, 200, 100, 40)
 
-		const popover = new BrPopover({}, ["Fade"])
-		const el = popover.element() as unknown as MockElement
-		setRect(el, 0, 0, 160, 80)
-		document.body.append(el as unknown as Node)
+		const popover = new BrPopover({
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 160, 80),
+		}, ["Fade"])
+		document.body.append(...(popover.nodes() as unknown as Node[]))
 
-		popover.show({ anchor: anchor as unknown as Element })
+		const p = popover.open({ anchor: anchor as unknown as Element })
+		const el = popover.popoverElement as unknown as MockElement
 		expect(getCoords(el)).toEqual({ x: "270px", y: "248px", margin: "" })
 
-		popover.hide()
+		el.animations = [{ finished: anim.promise }]
+		popover.close()
 		expect(popover.isOpen).toBe(false)
 		expect(getCoords(el)).toEqual({ x: "270px", y: "248px", margin: "" })
+
+		anim.resolve()
+		await p
+		popover.remove()
 	})
 })

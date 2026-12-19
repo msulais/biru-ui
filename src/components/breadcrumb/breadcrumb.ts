@@ -555,7 +555,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 	#teardownDynamicChrome(): void {
 		this.#ellipsisCleanup?.()
 		this.#ellipsisCleanup = undefined
-		this.#ellipsisMenu?.hide()
+		this.#ellipsisMenu?.close()
 		this.#ellipsisMenu?.remove()
 		this.#ellipsisMenu = undefined
 		this.#ellipsisBtn?.remove()
@@ -641,12 +641,12 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 
 		const onClick = (): void => {
 			if (menu.isOpen) {
-				menu.hide()
+				menu.close()
 				btnEl.setAttribute('aria-expanded', 'false')
 			}
 			else {
 				btnEl.setAttribute('aria-expanded', 'true')
-				void BrMenu.open(menu, { anchor: btnEl })
+				void menu.open({ anchor: btnEl })
 			}
 		}
 
@@ -655,7 +655,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 			btnEl.removeEventListener('click', onClick)
 		}
 
-		const liComp = new BrElement('li', {}, [btnComp])
+		const liComp = new BrElement('li', {}, [btnComp, menu])
 		const liEl = liComp.element()
 		liEl.setAttribute(BrBreadcrumb.Attributes.Ellipsis, '')
 

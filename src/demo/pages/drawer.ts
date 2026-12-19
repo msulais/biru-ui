@@ -39,7 +39,7 @@ export const drawerPage: DemoPage = {
 		],
 		signatures: [
 			'new BrDrawer(options: BrDrawerOptions, children: OptionalComponentChildren)',
-			'BrDrawer.open(drawer: BrDrawer, options?: BrDrawerOpenOptions): Promise<string>',
+			'drawer.open(): Promise<string>',
 		],
 		extends: "BrElement<'dialog'>",
 		extendsPageId: 'element',
@@ -71,7 +71,7 @@ export const drawerPage: DemoPage = {
 		'',
 		'const openBtn = new BrButton({',
 		'\tevents: {',
-		'\t\tclick: () => BrDrawer.open(drawer),',
+		'\t\tclick: () => drawer.open(),',
 		'\t},',
 		"}, ['Open Drawer'])",
 	].join('\n'),
@@ -147,7 +147,7 @@ export const drawerPage: DemoPage = {
 		{ name: 'show', signature: 'drawer.show()', returns: 'void', description: 'Opens modally via `showModal()` and syncs reactive `open`.' },
 		{ name: 'close', signature: 'drawer.close(returnValue?: string)', returns: 'void', description: 'Closes via `close(returnValue)` and syncs reactive `open`.' },
 		{ name: 'toggle', signature: 'drawer.toggle(force?: boolean)', returns: 'boolean', description: 'Toggles the drawer open/closed (or forces `force`) and returns resulting state.' },
-		{ name: 'open', signature: 'BrDrawer.open(drawer: BrDrawer, options?: BrDrawerOpenOptions)', returns: 'Promise<string>', isStatic: true, description: 'Lazily mounts if disconnected, opens modally, waits for closing animations, tears down, and resolves `returnValue`.' },
+		{ name: 'open', signature: 'drawer.open()', returns: 'Promise<string>', description: 'Lazily mounts the drawer in-place, opens modally, waits for closing animations, tears down, and resolves `returnValue`.' },
 	],
 	constants: [
 		{
@@ -224,17 +224,15 @@ export const drawerPage: DemoPage = {
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
-			onRemove: () => {
-				drawer.remove()
-			},
 		}, [
+			drawer,
 			playground({
 				preview: [
 					new BrButton({
 						variant: [BrButton.Variant.Filled],
 						events: {
 							click: async () => {
-								const result = await BrDrawer.open(drawer)
+								const result = await drawer.open()
 								lastResult.set(result || 'dismissed')
 							},
 						},

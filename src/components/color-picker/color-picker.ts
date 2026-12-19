@@ -78,8 +78,8 @@ function _pickPopoverOptions(options: BrColorPickerOptions): BrPopoverOptions {
 }
 
 /**
- * Popover-backed color picker (`<div popover role="dialog">`) wrapping `BrColorPickerView`
- * with anchor/pointer placement and `BrColorPicker.open()` support.
+ * Lazy, popover-backed color picker (`<div popover role="dialog">`) wrapping `BrColorPickerView`
+ * with anchor/pointer placement and instance `open()` / `close()` support.
  */
 export class BrColorPicker extends BrPopover {
 	#view          ?: BrColorPickerView
@@ -90,8 +90,6 @@ export class BrColorPicker extends BrPopover {
 	constructor(options: BrColorPickerOptions = {}) {
 		super(_pickPopoverOptions(options), undefined, _colorPickerDefault.key)
 		this.#pickerOptions = options
-		super.onCreate((ref) => this.#onPickerCreate(ref))
-		super.onRemove(() => this.#onPickerRemove())
 	}
 
 	protected override resolvePopoverOptions(
@@ -159,7 +157,7 @@ export class BrColorPicker extends BrPopover {
 		}
 	}
 
-	#onPickerCreate(ref: HTMLDivElement): void {
+	protected override onPopoverCreate(ref: HTMLDivElement): void {
 		const opt = _colorPickerDefault.resolve(this.#pickerOptions) ?? this.#pickerOptions
 		ref.classList.add(BrColorPicker.Classes.ColorPicker)
 
@@ -187,22 +185,11 @@ export class BrColorPicker extends BrPopover {
 		this.#subscribers.push(() => ref.removeEventListener('toggle', onToggle))
 	}
 
-	#onPickerRemove(): void {
+	protected override onPopoverRemove(): void {
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 		this.#view?.remove()
 		this.#view = undefined
-	}
-
-	/**
-	 * Mounts an unconnected `picker` to `options.container` (or `document.body`),
-	 * opens it, waits for closing transitions, and unmounts it via `.remove()`.
-	 */
-	static override open(
-		picker: BrColorPicker,
-		options?: BrColorPickerOpenOptions
-	): Promise<void> {
-		return BrPopover.open(picker, options)
 	}
 
 	/** Scoped default provider propagating `BrColorPickerDefaultOptions`. */

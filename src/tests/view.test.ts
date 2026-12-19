@@ -242,7 +242,9 @@ describe("BrView (standalone)", () => {
 		const dialog = new BrDialog({}, [
 			new BrView("/home", { router }, ["DialogHome"]),
 		])
-		expect((dialog.element() as unknown as MockElement).textContent).toBe("DialogHome")
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
+		void dialog.open()
+		expect((dialog.dialogElement as unknown as MockElement).textContent).toBe("DialogHome")
 
 		button.remove()
 		dialog.remove()

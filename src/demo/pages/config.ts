@@ -597,18 +597,19 @@ export const configPage: DemoPage = {
 			}, [item.label])
 		))
 
+		const customPicker = new BrColorPicker({
+			value: pickerValue,
+			alpha: false,
+			onChange: (value) => accentSeed.set(value),
+		})
+
 		const customPickerBtn = new BrButton({
 			size: BrButton.Size.Small,
 			variant: [BrButton.Variant.Tonal, BrButton.Variant.Colored],
 			events: {
 				click: () => {
 					pickerValue.set(accentSeed.value ?? '#01427f')
-					const picker = new BrColorPicker({
-						value: pickerValue,
-						alpha: false,
-						onChange: (value) => accentSeed.set(value),
-					})
-					void BrColorPicker.open(picker, { anchor: customPickerBtn })
+					void customPicker.open({ anchor: customPickerBtn })
 				},
 			},
 		}, [new BrIcon(Palette), 'Custom Seed…'])
@@ -616,6 +617,7 @@ export const configPage: DemoPage = {
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
 		}, [
+			customPicker,
 			playground({
 				preview: [scopedPreview],
 				status: [

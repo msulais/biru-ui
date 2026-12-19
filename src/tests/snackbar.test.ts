@@ -60,10 +60,17 @@ describe("BrSnackBar", () => {
 		expect(BrSnackBar.Role.Alert).toBe("alert")
 	})
 
-	it("renders default snackbar with status role, content section, and close button", () => {
-		const bar = new BrSnackBar({}, ["Saved changes"])
-		const el = bar.element() as unknown as MockElement
+	it("renders only comment markers while closed and mounts snackbar on open", () => {
+		const bar = new BrSnackBar({ duration: 0 }, ["Saved changes"])
+		document.body.append(...(bar.nodes() as unknown as Node[]))
 
+		expect(bar.snackbarElement).toBeUndefined()
+		expect(bar.isOpen).toBe(false)
+		expect(bar.returnValue).toBe("")
+		expect(bar.dismissible).toBe(true)
+
+		void bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
 		expect(el.tagName).toBe("DIV")
 		expect(el.classList.contains("br:snackbar")).toBe(true)
 		expect(el.getAttribute("role")).toBe("status")
@@ -71,10 +78,8 @@ describe("BrSnackBar", () => {
 		expect(el.getAttribute("aria-atomic")).toBe("true")
 		expect(el.getAttribute("br:position")).toBe("bottom-center")
 		expect(el.getAttribute("br:variant")).toBeNull()
-		expect(el.getAttribute("br:open")).toBeNull()
-		expect(bar.isOpen).toBe(false)
-		expect(bar.returnValue).toBe("")
-		expect(bar.dismissible).toBe(true)
+		expect(el.getAttribute("br:open")).toBe("")
+		expect(bar.isOpen).toBe(true)
 
 		expect(el.children.length).toBe(2)
 		const section = el.children[0] as MockElement
@@ -84,17 +89,24 @@ describe("BrSnackBar", () => {
 		const closeBtn = findCloseButton(el)
 		expect(closeBtn).toBeDefined()
 		expect(closeBtn?.getAttribute("aria-label")).toBe("Dismiss")
+
+		bar.close()
+		expect(bar.snackbarElement).toBeUndefined()
+		bar.remove()
 	})
 
-	it("supports leading, actions, and reactive dismissible slots", () => {
+	it("supports leading, actions, and reactive dismissible slots while open", () => {
 		const dismissible = new State(true)
 		const undoBtn = new BrButton({}, ["Undo"])
 		const bar = new BrSnackBar({
+			duration: 0,
 			dismissible,
 			leading: ["!"],
 			actions: [undoBtn],
 		}, ["Item deleted"])
-		const el = bar.element() as unknown as MockElement
+		document.body.append(...(bar.nodes() as unknown as Node[]))
+		void bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
 
 		expect(el.children.length).toBe(3)
 		const leading = el.children[0] as MockElement
@@ -111,17 +123,22 @@ describe("BrSnackBar", () => {
 		expect(bar.dismissible).toBe(false)
 		expect(findCloseButton(el)).toBeUndefined()
 		expect(footer.children.length).toBe(1)
+
+		bar.remove()
 	})
 
 	it("omits footer when dismissible is false and no actions are provided", () => {
-		const bar = new BrSnackBar({ dismissible: false }, ["Uploading..."])
-		const el = bar.element() as unknown as MockElement
+		const bar = new BrSnackBar({ duration: 0, dismissible: false }, ["Uploading..."])
+		document.body.append(...(bar.nodes() as unknown as Node[]))
+		void bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
 
 		expect(el.children.length).toBe(1)
 		expect((el.children[0] as MockElement).tagName).toBe("SECTION")
+		bar.remove()
 	})
 
-	it("applies reactive position, variant, role, ariaLabel, and closeLabel", () => {
+	it("applies reactive position, variant, role, ariaLabel, and closeLabel while open", () => {
 		type Pos = (typeof BrSnackBar.Position)[keyof typeof BrSnackBar.Position]
 		type Var = (typeof BrSnackBar.Variant)[keyof typeof BrSnackBar.Variant]
 		type Role = (typeof BrSnackBar.Role)[keyof typeof BrSnackBar.Role]
@@ -133,13 +150,16 @@ describe("BrSnackBar", () => {
 		const closeLabel = new State<string>("Close notification")
 
 		const bar = new BrSnackBar({
+			duration: 0,
 			position,
 			variant,
 			role,
 			ariaLabel,
 			closeLabel,
 		}, ["Connection lost"])
-		const el = bar.element() as unknown as MockElement
+		document.body.append(...(bar.nodes() as unknown as Node[]))
+		void bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
 
 		expect(el.getAttribute("br:position")).toBe("top-right")
 		expect(el.getAttribute("br:variant")).toBe("error")
@@ -163,29 +183,35 @@ describe("BrSnackBar", () => {
 
 		closeLabel.set("Hide")
 		expect(findCloseButton(el)?.getAttribute("aria-label")).toBe("Hide")
+		bar.remove()
 	})
 
-	it("syncs show(), close(), toggle(), and reactive open State", () => {
+	it("syncs open(), close(), toggle(), and reactive open State", async () => {
 		const open = new State(false)
-		const bar = new BrSnackBar({ open, duration: 0 }, ["Sync test"])
-		const el = bar.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
-
 		let closeCount = 0
-		el.addEventListener("close", () => {
-			closeCount++
-		})
+		const bar = new BrSnackBar({
+			open,
+			duration: 0,
+			events: {
+				close: () => {
+					closeCount++
+				},
+			},
+		}, ["Sync test"])
+		document.body.append(...(bar.nodes() as unknown as Node[]))
 
-		bar.show()
+		const p1 = bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
 		expect(bar.isOpen).toBe(true)
 		expect(open.value).toBe(true)
 		expect(el.getAttribute("br:open")).toBe("")
 
 		bar.close("manual")
+		expect(await p1).toBe("manual")
 		expect(bar.isOpen).toBe(false)
 		expect(open.value).toBe(false)
 		expect(bar.returnValue).toBe("manual")
-		expect(el.getAttribute("br:open")).toBeNull()
+		expect(bar.snackbarElement).toBeUndefined()
 		expect(closeCount).toBe(1)
 
 		open.set(true)
@@ -196,6 +222,8 @@ describe("BrSnackBar", () => {
 
 		expect(bar.toggle(true)).toBe(true)
 		expect(bar.isOpen).toBe(true)
+
+		bar.remove()
 	})
 
 	it("dismisses when built-in close button is clicked and respects preventDefault", () => {
@@ -214,9 +242,9 @@ describe("BrSnackBar", () => {
 				},
 			},
 		}, ["Closable"])
-		const el = bar.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
-		bar.show()
+		document.body.append(...(bar.nodes() as unknown as Node[]))
+		void bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
 
 		const closeBtn = findCloseButton(el)!
 		closeBtn.dispatchEvent({ type: "click" })
@@ -226,14 +254,15 @@ describe("BrSnackBar", () => {
 		closeBtn.dispatchEvent({ type: "click" })
 		expect(bar.isOpen).toBe(false)
 		expect(bar.returnValue).toBe("dismiss")
+		bar.remove()
 	})
 
 	it("auto-dismisses after duration and pauses/resumes on hover and focus", () => {
 		const bar = new BrSnackBar({ duration: 3000 }, ["Timed"])
-		const el = bar.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(bar.nodes() as unknown as Node[]))
 
-		bar.show()
+		void bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
 		vi.advanceTimersByTime(1000)
 		expect(bar.isOpen).toBe(true)
 
@@ -257,57 +286,65 @@ describe("BrSnackBar", () => {
 		vi.advanceTimersByTime(500)
 		expect(bar.isOpen).toBe(false)
 		expect(bar.returnValue).toBe("timeout")
+		bar.remove()
 	})
 
 	it("does not pause on hover when pauseOnHover is false", () => {
 		const bar = new BrSnackBar({ duration: 1000, pauseOnHover: false }, ["No pause"])
-		const el = bar.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(bar.nodes() as unknown as Node[]))
 
-		bar.show()
+		void bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
 		el.dispatchEvent({ type: "pointerenter" })
 		vi.advanceTimersByTime(1000)
 		expect(bar.isOpen).toBe(false)
 		expect(bar.returnValue).toBe("timeout")
+		bar.remove()
 	})
 
 	it("stays open indefinitely when duration is 0 or Infinity", () => {
 		const bar = new BrSnackBar({ duration: 0 }, ["Persistent"])
-		const el = bar.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(bar.nodes() as unknown as Node[]))
 
-		bar.show()
+		void bar.open()
 		vi.advanceTimersByTime(60_000)
 		expect(bar.isOpen).toBe(true)
+		bar.remove()
 	})
 
 	it("dismisses topmost dismissible snackbar on Escape", () => {
 		const first = new BrSnackBar({ duration: 0, dismissible: true }, ["First"])
 		const second = new BrSnackBar({ duration: 0, dismissible: false }, ["Locked"])
-		document.body.append(first.element(), second.element())
+		document.body.append(
+			...(first.nodes() as unknown as Node[]),
+			...(second.nodes() as unknown as Node[])
+		)
 
-		first.show()
-		second.show()
+		void first.open()
+		void second.open()
 
 		document.dispatchEvent({ type: "keydown", key: "Escape" } as unknown as Event)
 		expect(second.isOpen).toBe(true)
 		expect(first.isOpen).toBe(false)
 		expect(first.returnValue).toBe("escape")
+
+		first.remove()
+		second.remove()
 	})
 
 	it("mounts into BrConfig host, stacks up to maxVisible, queues overflow, and cleans up", async () => {
-		const cfg = new BrConfig({}, [])
-		document.body.append(cfg.element())
-
 		const b1 = new BrSnackBar({ duration: 0, maxVisible: 2 }, ["One"])
 		const b2 = new BrSnackBar({ duration: 0, maxVisible: 2 }, ["Two"])
 		const b3 = new BrSnackBar({ duration: 0, maxVisible: 2 }, ["Three"])
 		const b4 = new BrSnackBar({ duration: 0, maxVisible: 2 }, ["Four"])
 
-		const p1 = BrSnackBar.open(b1)
-		const p2 = BrSnackBar.open(b2)
-		const p3 = BrSnackBar.open(b3)
-		const p4 = BrSnackBar.open(b4)
+		const cfg = new BrConfig({}, [b1, b2, b3, b4])
+		document.body.append(cfg.element())
+
+		const p1 = b1.open()
+		const p2 = b2.open()
+		const p3 = b3.open()
+		const p4 = b4.open()
 
 		expect(b1.isOpen).toBe(true)
 		expect(b2.isOpen).toBe(true)
@@ -339,15 +376,17 @@ describe("BrSnackBar", () => {
 		expect(await p3).toBe("done")
 
 		expect(host?.isConnected).toBe(false)
+		cfg.remove()
 	})
 
-	it("waits for closing animations before unmounting via BrSnackBar.open()", async () => {
+	it("waits for closing animations before unmounting via bar.open()", async () => {
 		const anim = deferredPromise()
 		const bar = new BrSnackBar({ duration: 0 }, ["Animated"])
-		const el = bar.element() as unknown as MockElement
-		el.getAnimations = () => [{ finished: anim.promise }] as unknown as Animation[]
+		document.body.append(...(bar.nodes() as unknown as Node[]))
 
-		const promise = BrSnackBar.open(bar)
+		const promise = bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
+		el.getAnimations = () => [{ finished: anim.promise }] as unknown as Animation[]
 		expect(el.isConnected).toBe(true)
 
 		bar.close("ok")
@@ -356,10 +395,12 @@ describe("BrSnackBar", () => {
 		anim.resolve()
 		expect(await promise).toBe("ok")
 		expect(el.isConnected).toBe(false)
+		expect(bar.snackbarElement).toBeUndefined()
+		bar.remove()
 	})
 
 	it("supports BrSnackBar.Default scoped options", () => {
-		const bar = new BrSnackBar({}, ["From default"])
+		const bar = new BrSnackBar({ duration: 0 }, ["From default"])
 		const provider = new BrSnackBar.Default({
 			position: BrSnackBar.Position.TopCenter,
 			variant: BrSnackBar.Variant.Accent,
@@ -367,13 +408,15 @@ describe("BrSnackBar", () => {
 			maxVisible: 5,
 			role: BrSnackBar.Role.Alert,
 		}, {}, [bar])
-		provider.element()
+		document.body.append(...(provider.nodes() as unknown as Node[]))
 
 		expect(bar.position).toBe("top-center")
 		expect(bar.variant).toBe("accent")
 		expect(bar.dismissible).toBe(false)
 		expect(bar.maxVisible).toBe(5)
-		const el = bar.element() as unknown as MockElement
+
+		void bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
 		expect(el.getAttribute("role")).toBe("alert")
 		expect(el.getAttribute("aria-live")).toBe("assertive")
 		provider.remove()
@@ -382,20 +425,29 @@ describe("BrSnackBar", () => {
 	it("supports BrSnackBar.dismissAll()", async () => {
 		const b1 = new BrSnackBar({ duration: 0, maxVisible: 1 }, ["A"])
 		const b2 = new BrSnackBar({ duration: 0, maxVisible: 1 }, ["B"])
+		document.body.append(
+			...(b1.nodes() as unknown as Node[]),
+			...(b2.nodes() as unknown as Node[])
+		)
 
-		const p1 = BrSnackBar.open(b1)
-		const p2 = BrSnackBar.open(b2)
+		const p1 = b1.open()
+		const p2 = b2.open()
 		expect(b1.isOpen).toBe(true)
 		expect(b2.isOpen).toBe(false)
 
 		BrSnackBar.dismissAll("cleared")
 		expect(await p1).toBe("cleared")
 		expect(await p2).toBe("cleared")
+
+		b1.remove()
+		b2.remove()
 	})
 
 	it("uses regular button size for built-in close button and concentric comfortable border-radius", () => {
-		const bar = new BrSnackBar({}, ["Saved"])
-		const el = bar.element() as unknown as MockElement
+		const bar = new BrSnackBar({ duration: 0 }, ["Saved"])
+		document.body.append(...(bar.nodes() as unknown as Node[]))
+		void bar.open()
+		const el = bar.snackbarElement as unknown as MockElement
 		const closeBtn = findCloseButton(el)
 
 		expect(closeBtn).toBeDefined()
@@ -406,18 +458,24 @@ describe("BrSnackBar", () => {
 		)
 		expect(comfortableMatch).not.toBeNull()
 		expect(comfortableMatch![0]).toContain("--br-snackbar-border-radius: 2.25rem")
+		bar.remove()
 	})
 
 	it("waits for exit animation removal before promoting queued snackbars", async () => {
 		const b1 = new BrSnackBar({ duration: 0, maxVisible: 2 }, ["One"])
 		const b2 = new BrSnackBar({ duration: 0, maxVisible: 2 }, ["Two"])
 		const b3 = new BrSnackBar({ duration: 0, maxVisible: 2 }, ["Three"])
+		document.body.append(
+			...(b1.nodes() as unknown as Node[]),
+			...(b2.nodes() as unknown as Node[]),
+			...(b3.nodes() as unknown as Node[])
+		)
 
-		const p1 = BrSnackBar.open(b1)
-		const p2 = BrSnackBar.open(b2)
-		const p3 = BrSnackBar.open(b3)
+		const p1 = b1.open()
+		const p2 = b2.open()
+		const p3 = b3.open()
 
-		const el1 = b1.element() as unknown as MockElement
+		const el1 = b1.snackbarElement as unknown as MockElement
 		const host = el1.parentNode as MockElement
 		expect(host.children.length).toBe(2)
 		expect(b3.isOpen).toBe(false)
@@ -442,5 +500,8 @@ describe("BrSnackBar", () => {
 		b2.close("done")
 		b3.close("done")
 		await Promise.all([p2, p3])
+		b1.remove()
+		b2.remove()
+		b3.remove()
 	})
 })

@@ -231,6 +231,7 @@ describe("Localization", () => {
 		])
 		const cfg = new BrConfig({ locale }, [combo])
 		document.body.append(cfg.element())
+		combo.open()
 
 		const walk = (n: unknown): MockElement[] => {
 			if (!n || typeof n !== "object" || !("children" in n)) {
@@ -261,7 +262,7 @@ describe("Localization", () => {
 			liveUpdate: false,
 		})
 		const cfg = new BrConfig({ locale }, [bc, img, vid, tp])
-		cfg.element()
+		document.body.append(cfg.element())
 
 		expect((bc.element() as unknown as MockElement).getAttribute("aria-label")).toBe(
 			"Navigasi halaman"
@@ -288,7 +289,8 @@ describe("Localization", () => {
 			return undefined
 		}
 
-		const tpEl = tp.element() as unknown as MockElement
+		void tp.open()
+		const tpEl = tp.popoverElement as unknown as MockElement
 		expect(findAttr(tpEl, "aria-label", "Batal")).toBeDefined()
 		expect(findAttr(tpEl, "aria-label", "Konfirmasi")).toBeDefined()
 

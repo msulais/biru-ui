@@ -379,7 +379,9 @@ describe("BrIf", () => {
 		const box = el("div", {}, [frag])
 
 		expect((box.element() as unknown as MockElement).textContent).toBe("FragIf")
-		expect((dialog.element() as unknown as MockElement).textContent).toBe("DialogIf")
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
+		void dialog.open()
+		expect((dialog.dialogElement as unknown as MockElement).textContent).toBe("DialogIf")
 
 		button.remove()
 		dialog.remove()

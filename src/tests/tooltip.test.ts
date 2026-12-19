@@ -780,7 +780,7 @@ describe("BrTooltip", () => {
 		expect(open.value).toBe(true)
 
 		// Remove tears down popover and ARIA links cleanly, and reopen works
-		const popRef = tooltip.popover!.element() as unknown as MockElement
+		const popRef = tooltip.popover!.popoverElement as unknown as MockElement
 		tooltip.remove()
 		expect(tooltip.isOpen).toBe(false)
 		expect(popRef.removed).toBe(true)

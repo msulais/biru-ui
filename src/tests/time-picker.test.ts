@@ -43,20 +43,22 @@ describe("BrTimePicker", () => {
 			onConfirm,
 			onCancel,
 		})
-		const el = picker.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(picker.nodes() as unknown as Node[]))
+		expect(picker.popoverElement).toBeUndefined()
+
+		void picker.open()
+		let el = picker.popoverElement as unknown as MockElement
 
 		expect(el.classList.contains(BrPopover.Classes.Popover)).toBe(true)
 		expect(el.classList.contains(BrTimePicker.Classes.TimePicker)).toBe(true)
 
-		const cols = findAll(el, n => n.getAttribute("br:column") !== null)
+		let cols = findAll(el, n => n.getAttribute("br:column") !== null)
 		expect(cols.map(c => c.getAttribute("br:column"))).toEqual(["hour", "minute"])
 
-		const minOptions = findAll(cols[1]!, n => n.getAttribute("role") === "option")
+		let minOptions = findAll(cols[1]!, n => n.getAttribute("role") === "option")
 		expect(minOptions.map(o => o.textContent)).toEqual(["00", "15", "30", "45"])
 
-		picker.show()
-		const hour14 = findAll(cols[0]!, n => n.getAttribute("role") === "option")
+		let hour14 = findAll(cols[0]!, n => n.getAttribute("role") === "option")
 			.find(o => o.textContent === "14")!
 		hour14.dispatchEvent({ type: "click" })
 		expect(value.value).toBe("09:30")
@@ -67,7 +69,12 @@ describe("BrTimePicker", () => {
 		expect(value.value).toBe("09:30")
 		expect(picker.isOpen).toBe(false)
 
-		picker.show()
+		void picker.open()
+		el = picker.popoverElement as unknown as MockElement
+		cols = findAll(el, n => n.getAttribute("br:column") !== null)
+		minOptions = findAll(cols[1]!, n => n.getAttribute("role") === "option")
+		hour14 = findAll(cols[0]!, n => n.getAttribute("role") === "option")
+			.find(o => o.textContent === "14")!
 		hour14.dispatchEvent({ type: "click" })
 		minOptions[3]!.dispatchEvent({ type: "click" }) // 45
 		const confirmBtn = findFirst(el, n => n.tagName === "BUTTON" && n.getAttribute("aria-label") === "Confirm")!
@@ -93,8 +100,9 @@ describe("BrTimePicker", () => {
 			liveUpdate: true,
 			onChange,
 		})
-		const openPromise = BrTimePicker.open(picker)
-		const el = picker.element() as unknown as MockElement
+		document.body.append(...(picker.nodes() as unknown as Node[]))
+		const openPromise = picker.open()
+		const el = picker.popoverElement as unknown as MockElement
 
 		const cols = findAll(el, n => n.getAttribute("br:column") !== null)
 		expect(cols.map(c => c.getAttribute("br:column"))).toEqual(["hour", "minute", "second", "period"])
@@ -112,19 +120,18 @@ describe("BrTimePicker", () => {
 
 		hourListbox.dispatchEvent({ type: "keydown", key: "Escape" })
 		await openPromise
+		picker.remove()
 	})
 
 	it("inherits BrTimePicker.Default", () => {
+		const picker = new BrTimePicker({ value: "08:00:00" })
 		const scoped = new BrTimePicker.Default({
 			hourCycle: BrTimePicker.HourCycle.H12,
 			showSeconds: true,
-		}, {}, [
-			new BrTimePicker({ value: "08:00:00" }),
-		])
-		const nodes = scoped.nodes()
-		const el = nodes.find(
-			n => n instanceof MockElement && n.classList.contains("br:time-picker")
-		) as unknown as MockElement
+		}, {}, [picker])
+		document.body.append(...(scoped.nodes() as unknown as Node[]))
+		void picker.open()
+		const el = picker.popoverElement as unknown as MockElement
 		const cols = findAll(el, n => n.getAttribute("br:column") !== null)
 		expect(cols.length).toBe(4)
 		scoped.remove()
@@ -142,9 +149,9 @@ describe("BrTimePicker", () => {
 				liveUpdate: true,
 				onChange,
 			})
-			const el = picker.element() as unknown as MockElement
-			document.body.append(el as unknown as Node)
-			picker.show()
+			document.body.append(...(picker.nodes() as unknown as Node[]))
+			void picker.open()
+			const el = picker.popoverElement as unknown as MockElement
 
 			const cols = findAll(el, n => n.getAttribute("br:column") !== null)
 			const [hourCol, minCol, secCol, periodCol] = cols as [

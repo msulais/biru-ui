@@ -27,7 +27,7 @@ export const colorPickerPage: DemoPage = {
 		],
 		signatures: [
 			'new BrColorPicker(options?: BrColorPickerOptions)',
-			'BrColorPicker.open(picker: BrColorPicker, options?: BrColorPickerOpenOptions): Promise<void>',
+			'picker.open(options?: BrColorPickerOpenOptions): Promise<void>',
 		],
 		extends: 'BrPopover',
 		extendsPageId: 'popover',
@@ -45,7 +45,7 @@ export const colorPickerPage: DemoPage = {
 		'',
 		'const trigger = new BrButton({',
 		'\tvariant: [BrButton.Variant.Outlined],',
-		'\tevents: { click: (ev) => BrColorPicker.open(picker, { anchor: ev.currentTarget as HTMLElement }) },',
+		'\tevents: { click: (ev) => picker.open({ anchor: ev.currentTarget as HTMLElement }) },',
 		"}, ['Pick Color'])",
 	].join('\n'),
 	options: [
@@ -109,14 +109,14 @@ export const colorPickerPage: DemoPage = {
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
-			onRemove: () => picker.remove(),
 		}, [
+			picker,
 			playground({
 				preview: [
 					new BrButton({
 						variant: [BrButton.Variant.Outlined],
 						events: {
-							click: (ev) => BrColorPicker.open(picker, {
+							click: (ev) => picker.open({
 								anchor: ev.currentTarget as HTMLElement,
 							}),
 						},

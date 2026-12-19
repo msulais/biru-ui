@@ -33,8 +33,10 @@ Internal architecture of `BrComponent` (`src/components/component/component.ts`)
   - When `override[key]` is a `State` and `base[key]` is defined, a `State.computed()` falls back to `base` whenever the `State` emits `undefined`.
   - `style` records merge **per CSS property** rather than replacing the entire object.
 
-## Top Layer Overlay Mounting (`BrConfig`)
+## Top Layer Overlay Mounting (`BrConfig` & Lazy Overlays)
 
-- `BrConfig` registers its host element via `registerConfigHost()` / `unregisterConfigHost()` (`src/components/_utils.ts`).
-- Overlays (`BrPopover`, `BrMenu`, `BrTooltip`, `BrDialog`, `BrDrawer`, `BrSnackBar`, `BrImage` previews) resolve their mount container via `resolveConfigContainer()` / `findConfigContainer()` so they inherit `.br:config` tokens, theme, density, direction, and accent even when opened in the Top Layer.
+- `BrDialog`, `BrDrawer`, `BrPopover` (and subclasses `BrMenu`, `BrColorPicker`, `BrDatePicker`, `BrTimePicker`), and `BrSnackBar` are **lazy, comment-anchored components** (`BrComponent<DocumentFragment>`).
+- They must be placed in component `children` (rendering only comment markers while closed; DOM elements and children are created only on open and torn down after exit animations) and opened via reactive `open: State<boolean>` or instance `.open()` / `.close()` (no `.show()` or static `.open(comp)`).
+- Because they live in the component tree, they unambiguously capture `DefaultsMap` and `BrContext` from their exact tree position — even when multiple `<Component>.Default` scopes exist on the page.
+- `BrConfig` registers its host element via `registerConfigHost()` / `unregisterConfigHost()` (`src/components/_utils.ts`). `BrSnackBar` mounts its active surface into the shared viewport stack host inside `resolveConfigContainer(undefined, startMarker)` so stacking and `maxVisible` queueing work seamlessly.
 - `BrConfig.current(hint?)` resolves from: active render stack → DOM `hint` ancestor → sole connected root `BrConfig`.

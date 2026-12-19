@@ -471,7 +471,9 @@ describe("BrFor", () => {
 				]),
 			]),
 		])
-		expect((dialog.element() as unknown as MockElement).textContent).toBe("D1D2")
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
+		void dialog.open()
+		expect((dialog.dialogElement as unknown as MockElement).textContent).toBe("D1D2")
 
 		button.remove()
 		dialog.remove()

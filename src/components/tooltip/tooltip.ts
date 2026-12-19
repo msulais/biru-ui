@@ -28,7 +28,7 @@ import {
 } from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrFragment } from "../fragment/fragment.ts"
-import { findConfigContainer } from "../_utils.ts"
+import { findConfigContainer, resolveConfigContainer } from "../_utils.ts"
 import { BrPopover } from "../popover/popover.ts"
 import './tooltip.css.ts'
 
@@ -991,7 +991,7 @@ export class BrTooltip extends BrFragment {
 					this.#syncPopoverAttributes()
 					if (this.#isOpen) {
 						this.#syncAriaLink()
-						this.#popover?.show(this.#buildOpenOptions())
+						void this.#popover?.open(this.#buildOpenOptions())
 					}
 				}))
 			}
@@ -1118,7 +1118,7 @@ export class BrTooltip extends BrFragment {
 			&& this.#isFollowPointer()
 			&& this.#readTarget() === BrTooltip.Target.Pointer
 		) {
-			this.#popover?.show(this.#buildOpenOptions())
+			void this.#popover?.open(this.#buildOpenOptions())
 		}
 	}
 
@@ -1342,7 +1342,7 @@ export class BrTooltip extends BrFragment {
 		this.#syncAriaLink()
 		this.#syncExternalOpenState(true)
 
-		void withoutDefaults(() => BrPopover.open(popover, openOptions))
+		void withoutDefaults(() => popover.open(openOptions))
 		this.#syncPopoverAttributes()
 		this.#syncAriaLink()
 	}
@@ -1363,7 +1363,7 @@ export class BrTooltip extends BrFragment {
 		this.#clearAriaLink()
 
 		if (wasOpen && this.#popover?.isOpen) {
-			this.#popover.hide()
+			this.#popover.close()
 		}
 
 		if (wasOpen) {
@@ -1463,6 +1463,14 @@ export class BrTooltip extends BrFragment {
 			},
 		}, contentFragment ? [contentFragment] : undefined))
 
+		const container = _readOption(opt.container)
+			?? this.endMarker?.parentNode
+			?? findConfigContainer(this.#activeTrigger ?? this.#firstTrigger())
+			?? resolveConfigContainer(undefined, this.startMarker)
+		if (container) {
+			container.append(...withoutDefaults(() => popover.nodes()))
+		}
+
 		this.#popover = popover
 		return popover
 	}
@@ -1497,16 +1505,6 @@ export class BrTooltip extends BrFragment {
 			openOptions.margin = margin
 		}
 
-		const container = _readOption(opt.container)
-			?? findConfigContainer(
-				_resolveAnchorElement(override?.anchor)
-					?? this.#activeTrigger
-					?? this.#firstTrigger()
-			)
-		if (container) {
-			openOptions.container = container
-		}
-
 		return openOptions
 	}
 
@@ -1522,7 +1520,7 @@ export class BrTooltip extends BrFragment {
 
 		if (this.#isOpen) {
 			this.#syncPopoverAttributes()
-			this.#popover?.show(this.#buildOpenOptions(this.#openOverride))
+			void this.#popover?.open(this.#buildOpenOptions(this.#openOverride))
 		}
 	}
 

@@ -523,7 +523,7 @@ describe("BrElement", () => {
 			attributes: { "aria-busy": popBusy },
 		}, ["Help"])
 
-		for (const comp of [btn, link, linkBtn, heading, paragraph, popover]) {
+		for (const comp of [btn, link, linkBtn, heading, paragraph]) {
 			expect(comp).toBeInstanceOf(BrElement)
 		}
 
@@ -570,7 +570,9 @@ describe("BrElement", () => {
 		expect(pEl.getAttribute("id")).toBe("lead-copy")
 		expect(pEl.getAttribute("data-copy")).toBe("lead")
 
-		const popEl = popover.element() as unknown as MockElement
+		document.body.append(...(popover.nodes() as unknown as Node[]))
+		void popover.open()
+		const popEl = popover.popoverElement as unknown as MockElement
 		expect(popEl.classList.contains("br:popover")).toBe(true)
 		expect(popEl.classList.contains("floating-card")).toBe(true)
 		expect(popEl.getAttribute("id")).toBe("help-popover")

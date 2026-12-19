@@ -1,14 +1,20 @@
 import type { OptionalStateData } from "../../utils/state.ts"
+import type { DefaultsMap } from "../component/component.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
-import { BrComponent } from "../component/component.ts"
+import {
+	BrComponent,
+	currentDefaultsMap,
+	withDefaultsMap,
+} from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import {
 	afterAnimations,
-	resolveConfigContainer,
+	clearRange,
+	syncRange,
 	type OptionalComponentChildren,
 } from "../_utils.ts"
 import './popover.css.ts'
@@ -53,10 +59,10 @@ export type BrPopoverPoint = {
 export type BrPopoverPosition = (typeof BrPopover.Position)[keyof typeof BrPopover.Position]
 
 /**
- * Options for `BrPopover.show()`, extending native `ShowPopoverOptions`
+ * Options for `popover.open()`, extending native `ShowPopoverOptions`
  * with anchor, pointer, and placement overrides.
  */
-export type BrPopoverShowOptions = ShowPopoverOptions & {
+export type BrPopoverOpenOptions = ShowPopoverOptions & {
 	anchor  ?: BrPopoverAnchor
 	pointer ?: BrPopoverPoint
 	position?: BrPopoverPosition
@@ -66,15 +72,10 @@ export type BrPopoverShowOptions = ShowPopoverOptions & {
 }
 
 /**
- * Options for `BrPopover.toggle()`, combining `TogglePopoverOptions`
+ * Options for `popover.toggle()`, combining `TogglePopoverOptions`
  * and placement overrides.
  */
-export type BrPopoverToggleOptions = TogglePopoverOptions & BrPopoverShowOptions
-
-/** Options for `BrPopover.open()`, adding an optional mount `container`. */
-export type BrPopoverOpenOptions = BrPopoverShowOptions & {
-	container?: ParentNode
-}
+export type BrPopoverToggleOptions = TogglePopoverOptions & BrPopoverOpenOptions
 
 /**
  * Configuration options for `BrPopover`, supporting the native Popover API
@@ -291,51 +292,6 @@ function _normalizeNumber(value: unknown, fallback: number): number {
 	return value
 }
 
-function _extractShowOptions(options?: BrPopoverOpenOptions): BrPopoverShowOptions | undefined {
-	if (!options) {
-		return undefined
-	}
-
-	const showOptions: BrPopoverShowOptions = {}
-	let hasField = false
-	if (options.source !== undefined) {
-		showOptions.source = options.source
-		hasField = true
-	}
-
-	if (options.anchor !== undefined) {
-		showOptions.anchor = options.anchor
-		hasField = true
-	}
-
-	if (options.pointer !== undefined) {
-		showOptions.pointer = options.pointer
-		hasField = true
-	}
-
-	if (options.position !== undefined) {
-		showOptions.position = options.position
-		hasField = true
-	}
-
-	if (options.gap !== undefined) {
-		showOptions.gap = options.gap
-		hasField = true
-	}
-
-	if (options.padding !== undefined) {
-		showOptions.padding = options.padding
-		hasField = true
-	}
-
-	if (options.margin !== undefined) {
-		showOptions.margin = options.margin
-		hasField = true
-	}
-
-	return hasField ? showOptions : undefined
-}
-
 function _calculatePosition(
 	popoverSize: _Size,
 	viewport: _Size,
@@ -522,43 +478,104 @@ function _calculatePosition(
 	return [left, top]
 }
 
-/**
- * Reactive Popover API component (`<div popover>`) supporting element anchoring,
- * pointer-position fallback, customizable placement, imperative `show()`, `hide()`,
- * and `toggle()` methods, and two-way `open` state.
- */
-export class BrPopover extends BrElement<'div'> {
-	#ref             ?: HTMLDivElement
-	#options          : BrPopoverOptions
-	#resolvedOptions ?: BrPopoverOptions
-	#subscribers      : (() => void)[] = []
-	#isOpen             = false
-	#wantOpen           = false
-	#autoMounted        = false
-	#openToken          = 0
-	#openPromise       ?: Promise<void>
-	#resolveOpen       ?: () => void
-	#activeOpenOptions ?: BrPopoverShowOptions
-	#nativeSource      ?: Element
-	#snapshotPointer   ?: BrPopoverPoint
-	#programmaticOpen   = false
+class _PopoverSurface extends BrElement<'div'> {
+	#onUpdate: () => void
 
-	/** Creates a popover component with `BrPopoverOptions` and `children`. */
 	constructor(
 		options: BrPopoverOptions,
 		children: OptionalComponentChildren,
+		defaultKey: symbol,
+		onUpdate: () => void
+	) {
+		super('div', options, children, defaultKey)
+		this.#onUpdate = onUpdate
+	}
+
+	protected override onChildrenUpdate(): void {
+		this.#onUpdate()
+	}
+}
+
+/**
+ * Lazy, comment-anchored Popover API component (`<div popover>`) supporting
+ * element anchoring, pointer-position fallback, customizable placement,
+ * instance `open()`, `close()`, and `toggle()` methods, and two-way `open` state.
+ * Renders only comment markers while closed and mounts its `<div popover>` subtree
+ * on open, inheriting the enclosing `DefaultsMap` and `BrContext` from its tree position.
+ */
+export class BrPopover extends BrComponent<DocumentFragment> {
+	#start            ?: Comment
+	#end              ?: Comment
+	#capturedDefaults  : DefaultsMap = currentDefaultsMap()
+	#hostSubscribers   : (() => void)[] = []
+	#surfaceComp      ?: _PopoverSurface
+	#ref              ?: HTMLDivElement
+	#options           : BrPopoverOptions
+	#children          : OptionalComponentChildren
+	#defaultKey        : symbol
+	#resolvedOptions  ?: BrPopoverOptions
+	#subscribers       : (() => void)[] = []
+	#isOpen            = false
+	#wantOpen          = false
+	#openToken         = 0
+	#openPromise      ?: Promise<void>
+	#resolveOpen      ?: () => void
+	#activeOpenOptions?: BrPopoverOpenOptions
+	#nativeSource     ?: Element
+	#snapshotPointer  ?: BrPopoverPoint
+	#programmaticOpen  = false
+
+	/** Creates a lazy popover component with `BrPopoverOptions` and `children`. */
+	constructor(
+		options: BrPopoverOptions,
+		children?: OptionalComponentChildren,
 		defaultKey?: symbol
 	) {
-		super('div', options, children, defaultKey ?? _popoverDefault.key)
+		super(() => document.createDocumentFragment())
 		_ensurePointerTracking()
 		this.#options = options
-		super.onCreate((ref) => this.#onCreate(ref))
-		super.onRemove(() => this.#onRemove())
+		this.#children = children
+		this.#defaultKey = defaultKey ?? _popoverDefault.key
+		super.onCreate((ref) => this.#onHostCreate(ref))
+		super.onRemove(() => this.#onHostRemove())
+	}
+
+	/** Opening `Comment` boundary marker when mounted, or `undefined` when removed. */
+	public get startMarker(): Comment | undefined {
+		return this.#start
+	}
+
+	/** Closing `Comment` boundary marker when mounted, or `undefined` when removed. */
+	public get endMarker(): Comment | undefined {
+		return this.#end
+	}
+
+	/** Active `<div popover>` DOM element while open, or `undefined` when closed. */
+	public get popoverElement(): HTMLDivElement | undefined {
+		return this.#ref
+	}
+
+	/** Captured `DefaultsMap` from the tree position where this popover is mounted. */
+	protected get capturedDefaults(): DefaultsMap {
+		return this.#capturedDefaults
 	}
 
 	/** Resolves scoped defaults for `BrPopover` (overridden by subclasses such as `BrMenu`). */
 	protected resolvePopoverOptions(options: BrPopoverOptions): BrPopoverOptions | undefined {
 		return _popoverDefault.resolve(options)
+	}
+
+	/** Lifecycle hook invoked for subclasses when the inner `<div popover>` mounts on open. */
+	protected onPopoverCreate(_ref: HTMLDivElement): void {}
+
+	/** Lifecycle hook invoked for subclasses before the inner `<div popover>` tears down. */
+	protected onPopoverRemove(): void {}
+
+	/** Invoked after child nodes are rendered into the open popover element. */
+	protected onChildrenUpdate(): void {
+		if (this.#isOpen) {
+			this.reposition()
+		}
 	}
 
 	/** Whether the popover is currently open in the top layer. */
@@ -567,66 +584,81 @@ export class BrPopover extends BrElement<'div'> {
 	}
 
 	/**
-	 * Opens the popover via `showPopover()`, optionally passing an anchor,
-	 * pointer coordinate, or placement overrides.
+	 * Opens the popover via `showPopover()`, mounting its `<div popover>` and children
+	 * inside the tree's captured defaults scope, and resolves after exit animations
+	 * finish and the popover unmounts.
 	 */
-	public show(options?: BrPopoverShowOptions): void {
+	public open(options?: BrPopoverOpenOptions): Promise<void> {
+		if (this.#openPromise && (this.#isOpen || this.#wantOpen)) {
+			if (options !== undefined) {
+				this.#prepareOpen(options)
+				if (this.#isOpen) {
+					this.reposition()
+				}
+			}
+
+			return this.#openPromise
+		}
+
+		const token = ++this.#openToken
+		const prevResolve = this.#resolveOpen
+		this.#openPromise = new Promise<void>((resolve) => {
+			this.#resolveOpen = resolve
+		})
+		prevResolve?.()
+
 		this.#wantOpen = true
-		this.#applyOpen(true, options)
+		this.#prepareOpen(options)
+		if (this.#start && this.#end) {
+			this.#mountAndShow(token)
+		}
+
 		if (this.#options?.open instanceof State) {
 			this.#options.open.set(true)
 		}
+
+		return this.#openPromise
 	}
 
-	/** Closes the popover via `hidePopover()`. */
-	public hide(): void {
+	/** Closes the popover via `hidePopover()` and tears down its DOM after exit animations. */
+	public close(): void {
 		this.#wantOpen = false
-		this.#applyOpen(false)
+		this.#closeActive()
 		if (this.#options?.open instanceof State) {
 			this.#options.open.set(false)
 		}
 	}
 
 	/**
-	 * Toggles the popover open/closed via `togglePopover()`, or updates pending
-	 * open state when detached, returning the resulting open boolean.
+	 * Toggles the popover open/closed, returning the resulting open boolean.
 	 */
 	public toggle(options?: BrPopoverToggleOptions | boolean): boolean {
 		const force = typeof options === 'boolean' ? options : options?.force
 		const nextOpen = force ?? !this.#isOpen
-		const showOptions = typeof options === 'object' ? options : undefined
+		const openOptions = typeof options === 'object' ? options : undefined
 
-		if (this.#ref?.isConnected) {
-			if (nextOpen) {
-				this.#prepareOpen(showOptions)
-			}
-
-			const nativeOptions = this.#buildNativeToggleOptions(options)
-			const result = this.#ref.togglePopover(nativeOptions)
-			this.#isOpen = result
-			this.#wantOpen = result
-			if (result) {
-				this.#registerOpen()
-				this.reposition()
-			}
-			else {
-				this.#clearOpenState()
-			}
-
-			if (this.#options?.open instanceof State) {
-				this.#options.open.set(result)
-			}
-
-			return result
+		if (nextOpen) {
+			void this.open(openOptions)
+			return true
 		}
 
-		this.#wantOpen = nextOpen
-		this.#applyOpen(nextOpen, showOptions)
-		if (this.#options?.open instanceof State) {
-			this.#options.open.set(nextOpen)
+		this.close()
+		return false
+	}
+
+	/**
+	 * Returns `[startMarker, endMarker]` when closed, or `[startMarker, popoverEl, endMarker]`
+	 * when open.
+	 */
+	public override nodes(): Node[] {
+		this.element()
+		if (!this.#start || !this.#end) {
+			return []
 		}
 
-		return nextOpen
+		return this.#ref
+			? [this.#start, this.#ref, this.#end]
+			: [this.#start, this.#end]
 	}
 
 	/**
@@ -687,11 +719,105 @@ export class BrPopover extends BrElement<'div'> {
 		this.#ref.style.setProperty(BrPopover.CSSVars.Y, `${y}px`)
 	}
 
-	#onCreate(ref: HTMLDivElement): void {
+	#onHostCreate(ref: DocumentFragment): void {
+		this.#capturedDefaults = currentDefaultsMap()
+		this.#start = document.createComment('br:popover')
+		this.#end = document.createComment('/br:popover')
+		ref.append(this.#start, this.#end)
+
+		if (this.#options?.open instanceof State) {
+			const sb = this.#options.open.subscribe((v) => {
+				const next = v ?? false
+				if (next === this.#wantOpen && (next ? Boolean(this.#ref) : !this.#ref)) {
+					return
+				}
+
+				if (next) {
+					this.#wantOpen = true
+					this.#prepareOpen()
+					this.#mountAndShow(++this.#openToken)
+				}
+				else {
+					this.#wantOpen = false
+					this.#closeActive()
+				}
+			})
+			this.#hostSubscribers.push(sb)
+		}
+
+		const openOpt = this.#options?.open
+		const initialOpen = (openOpt instanceof State ? openOpt.value : openOpt) ?? false
+		if (initialOpen || this.#wantOpen) {
+			this.#wantOpen = true
+			if (this.#snapshotPointer === undefined) {
+				this.#prepareOpen()
+			}
+
+			const token = this.#openToken || ++this.#openToken
+			this.#mountAndShow(token)
+		}
+	}
+
+	#onHostRemove(): void {
+		const resolveOpen = this.#resolveOpen
+		this.#openToken += 1
+		this.#wantOpen = false
+		this.#openPromise = undefined
+		this.#resolveOpen = undefined
+
+		this.#hostSubscribers.forEach(fn => fn())
+		this.#hostSubscribers.length = 0
+
+		this.#unmountPopover()
+		clearRange(this.#start, this.#end)
+		this.#start?.remove()
+		this.#end?.remove()
+		this.#start = undefined
+		this.#end = undefined
+
+		resolveOpen?.()
+	}
+
+	#mountAndShow(token: number): void {
+		if (!this.#start || !this.#end) {
+			return
+		}
+
+		if (this.#ref) {
+			if (this.#isOpen) {
+				this.reposition()
+				return
+			}
+
+			this.#unmountPopover()
+		}
+
+		const ref = withDefaultsMap(this.#capturedDefaults, () => this.#mountPopover(token))
+		if (!ref) {
+			return
+		}
+
+		if (this.#start.parentNode) {
+			syncRange(this.#start, this.#end, [ref])
+		}
+
+		this.#openRef(token)
+	}
+
+	#mountPopover(token: number): HTMLDivElement {
 		const opt = this.resolvePopoverOptions(this.#options)
 		this.#resolvedOptions = opt
+
+		const surfaceComp = new _PopoverSurface(
+			this.#options,
+			this.#children,
+			this.#defaultKey,
+			() => this.onChildrenUpdate()
+		)
+		this.#surfaceComp = surfaceComp
+		const ref = surfaceComp.element()
 		this.#ref = ref
-		this.#ref.classList.add(BrPopover.Classes.Popover)
+		ref.classList.add(BrPopover.Classes.Popover)
 
 		const attrStates = [
 			opt?.mode,
@@ -722,14 +848,6 @@ export class BrPopover extends BrElement<'div'> {
 			}
 		}
 
-		if (opt?.open instanceof State) {
-			const sb = opt.open.subscribe((v) => {
-				this.#wantOpen = v ?? false
-				this.#applyOpen(this.#wantOpen)
-			})
-			this.#subscribers.push(sb)
-		}
-
 		const onBeforeToggle = (ev: Event) => {
 			const toggleEv = ev as ToggleEvent & { source?: Element | null }
 			if (toggleEv.newState !== 'open') {
@@ -748,7 +866,7 @@ export class BrPopover extends BrElement<'div'> {
 			if (!this.#isOpen) {
 				// Position native invoker popovers right after top-layer entry, before first paint
 				queueMicrotask(() => {
-					if (this.#ref?.isConnected && !this.#isOpen && _isPopoverOpen(this.#ref)) {
+					if (this.#ref === ref && ref.isConnected && !this.#isOpen && _isPopoverOpen(ref)) {
 						this.#isOpen = true
 						this.#wantOpen = true
 						this.#registerOpen()
@@ -784,6 +902,17 @@ export class BrPopover extends BrElement<'div'> {
 			}
 			else {
 				this.#clearOpenState()
+				afterAnimations(ref, () => {
+					if (this.#openToken !== token || this.#ref !== ref || this.#wantOpen) {
+						return
+					}
+
+					const resolveOpen = this.#resolveOpen
+					this.#openPromise = undefined
+					this.#resolveOpen = undefined
+					this.#unmountPopover()
+					resolveOpen?.()
+				})
 			}
 
 			if (this.#options?.open instanceof State) {
@@ -797,41 +926,79 @@ export class BrPopover extends BrElement<'div'> {
 		this.#subscribers.push(() => ref.removeEventListener('toggle', onToggle))
 
 		this.#updateAttributes()
-
-		const openOpt = opt?.open
-		const initialOpen = (openOpt instanceof State ? openOpt.value : openOpt) ?? false
-		if (initialOpen || this.#wantOpen) {
-			const preservePrepared = this.#wantOpen && this.#snapshotPointer !== undefined
-			this.#wantOpen = true
-			if (preservePrepared) {
-				this.#openRef()
-			}
-			else {
-				this.#applyOpen(true)
-			}
-		}
+		this.onPopoverCreate(ref)
+		return ref
 	}
 
-	#onRemove(): void {
+	#closeActive(): void {
+		const ref = this.#ref
+		if (!ref) {
+			this.#clearOpenState()
+			const resolveOpen = this.#resolveOpen
+			this.#openPromise = undefined
+			this.#resolveOpen = undefined
+			resolveOpen?.()
+			return
+		}
+
+		if (this.#isOpen) {
+			ref.hidePopover()
+			if (this.#isOpen) {
+				// Real browsers fire toggle asynchronously; mock DOM fires synchronously
+				this.#isOpen = false
+				this.#clearOpenState()
+			}
+
+			return
+		}
+
 		const resolveOpen = this.#resolveOpen
-		this.#clearOpenState()
-		this.#ref = undefined
-		this.#resolvedOptions = undefined
-		this.#isOpen = false
-		this.#wantOpen = false
-		this.#autoMounted = false
 		this.#openPromise = undefined
 		this.#resolveOpen = undefined
+		this.#unmountPopover()
+		resolveOpen?.()
+	}
+
+	#unmountPopover(): void {
+		const ref = this.#ref
+		const surfaceComp = this.#surfaceComp
+		const wasOpen = this.#isOpen
+
+		this.#clearOpenState()
+		this.#isOpen = false
+
+		// Detach listeners first so hiding on teardown does not trigger external open State
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
-		resolveOpen?.()
+
+		if (ref && wasOpen) {
+			try {
+				ref.hidePopover()
+			}
+			catch {
+				// Ignore if already disconnected or closed
+			}
+		}
+
+		if (ref) {
+			this.onPopoverRemove()
+		}
+
+		this.#ref = undefined
+		this.#surfaceComp = undefined
+		this.#resolvedOptions = undefined
+
+		surfaceComp?.remove()
+		if (this.#start?.parentNode && this.#end?.parentNode) {
+			clearRange(this.#start, this.#end)
+		}
 	}
 
 	#unwrapOption<T>(prop: OptionalStateData<T> | undefined): T | undefined {
 		return prop instanceof State ? prop.value : prop
 	}
 
-	#prepareOpen(options?: BrPopoverShowOptions): void {
+	#prepareOpen(options?: BrPopoverOpenOptions): void {
 		this.#activeOpenOptions = options ? { ...options } : undefined
 		this.#nativeSource = undefined
 		this.#snapshotPointer = { x: _pointerX, y: _pointerY }
@@ -889,7 +1056,7 @@ export class BrPopover extends BrElement<'div'> {
 		_attachViewportListeners()
 	}
 
-	#buildNativeShowOptions(options?: BrPopoverShowOptions): ShowPopoverOptions | undefined {
+	#buildNativeShowOptions(options?: BrPopoverOpenOptions): ShowPopoverOptions | undefined {
 		if (options?.source) {
 			return { source: options.source }
 		}
@@ -907,29 +1074,6 @@ export class BrPopover extends BrElement<'div'> {
 			_resolveAnchor(this.#unwrapOption(this.#options?.anchor))
 		)
 		return ctorAnchor ? { source: ctorAnchor } : undefined
-	}
-
-	#buildNativeToggleOptions(
-		options?: BrPopoverToggleOptions | boolean
-	): TogglePopoverOptions | boolean | undefined {
-		if (typeof options !== 'object' || options === null) {
-			return options
-		}
-
-		const showOpts = this.#buildNativeShowOptions(options)
-		if (options.force !== undefined && showOpts?.source) {
-			return { force: options.force, source: showOpts.source }
-		}
-
-		if (options.force !== undefined) {
-			return { force: options.force }
-		}
-
-		if (showOpts?.source) {
-			return { source: showOpts.source }
-		}
-
-		return undefined
 	}
 
 	#resolvePlacementTarget(): { anchor?: Element, pointer?: BrPopoverPoint } {
@@ -981,17 +1125,24 @@ export class BrPopover extends BrElement<'div'> {
 		return _normalizeNumber(this.#unwrapOption(ctorOption), fallback)
 	}
 
-	#openRef(): void {
-		if (!this.#ref) {
+	#openRef(token: number): void {
+		const ref = this.#ref
+		if (!ref) {
 			return
 		}
 
-		// Defer showPopover until the caller appends the returned element to the DOM
-		if (!this.#ref.isConnected) {
+		// Defer showPopover until the caller appends the returned nodes to the DOM
+		if (!ref.isConnected) {
 			queueMicrotask(() => {
-				if (this.#ref?.isConnected && this.#wantOpen && !this.#isOpen) {
+				if (
+					this.#ref === ref
+					&& this.#openToken === token
+					&& ref.isConnected
+					&& this.#wantOpen
+					&& !this.#isOpen
+				) {
 					const opts = this.#buildNativeShowOptions(this.#activeOpenOptions)
-					this.#ref.showPopover(opts)
+					ref.showPopover(opts)
 					if (!this.#isOpen) {
 						this.#isOpen = true
 						this.#registerOpen()
@@ -1003,45 +1154,11 @@ export class BrPopover extends BrElement<'div'> {
 		}
 
 		const nativeOptions = this.#buildNativeShowOptions(this.#activeOpenOptions)
-		this.#ref.showPopover(nativeOptions)
+		ref.showPopover(nativeOptions)
 		if (!this.#isOpen) {
 			this.#isOpen = true
 			this.#registerOpen()
 			this.reposition()
-		}
-	}
-
-	#applyOpen(nextOpen: boolean, options?: BrPopoverShowOptions): void {
-		if (nextOpen) {
-			if (this.#isOpen) {
-				if (options !== undefined) {
-					this.#prepareOpen(options)
-					this.reposition()
-				}
-				return
-			}
-
-			this.#prepareOpen(options)
-			if (!this.#ref) {
-				return
-			}
-
-			this.#openRef()
-		}
-		else {
-			if (!this.#ref) {
-				this.#clearOpenState()
-				return
-			}
-
-			if (!this.#isOpen) {
-				this.#clearOpenState()
-				return
-			}
-
-			this.#ref.hidePopover()
-			this.#isOpen = false
-			this.#clearOpenState()
 		}
 	}
 
@@ -1076,79 +1193,6 @@ export class BrPopover extends BrElement<'div'> {
 				this.#ref.setAttribute(name, value)
 			}
 		}
-	}
-
-	protected override onChildrenUpdate(): void {
-		if (this.#isOpen) {
-			this.reposition()
-		}
-	}
-
-	/**
-	 * Mounts an unconnected `popover` to `options.container` (or the nearest
-	 * enclosing `BrConfig` / active `BrConfig`, falling back to `document.body`),
-	 * opens it, waits for any closing transitions, and unmounts it via `.remove()`.
-	 * Pre-mounted popovers remain in the DOM on close.
-	 */
-	static open(popover: BrPopover, options?: BrPopoverOpenOptions): Promise<void> {
-		const showOptions = _extractShowOptions(options)
-		const el = popover.element()
-		if (popover.#openPromise && popover.isOpen) {
-			if (showOptions) {
-				popover.show(showOptions)
-			}
-
-			return popover.#openPromise
-		}
-
-		if (!el.isConnected) {
-			const optAnchor = popover.#resolvedOptions?.anchor ?? popover.#options.anchor
-			const resolvedOptAnchor = optAnchor instanceof State
-				? optAnchor.value
-				: optAnchor
-			const hint = _resolveAnchor(options?.anchor)
-				?? options?.source
-				?? _resolveAnchor(resolvedOptAnchor)
-			const container = resolveConfigContainer(options?.container, hint)
-			if (container) {
-				container.append(el)
-				popover.#autoMounted = true
-			}
-		}
-
-		const token = ++popover.#openToken
-		const prevResolve = popover.#resolveOpen
-
-		popover.#openPromise = new Promise<void>((resolve) => {
-			popover.#resolveOpen = resolve
-			const onClosed = (ev: Event) => {
-				if ((ev as ToggleEvent).newState !== 'closed') {
-					return
-				}
-
-				el.removeEventListener('toggle', onClosed)
-				afterAnimations(el, () => {
-					if (popover.#openToken !== token) {
-						resolve()
-						return
-					}
-
-					popover.#openPromise = undefined
-					popover.#resolveOpen = undefined
-					if (popover.#autoMounted && !popover.isOpen && popover.#ref === el) {
-						popover.remove()
-					}
-					resolve()
-				})
-			}
-
-			el.addEventListener('toggle', onClosed)
-			popover.#subscribers.push(() => el.removeEventListener('toggle', onClosed))
-		})
-
-		prevResolve?.()
-		popover.show(showOptions)
-		return popover.#openPromise
 	}
 
 	/** Scoped default provider propagating `BrPopoverDefaultOptions` to descendant `BrPopover` components. */

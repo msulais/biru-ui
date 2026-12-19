@@ -853,15 +853,12 @@ export class BrVideo extends BrElement<'div'> {
 					}
 
 					if (popover.isOpen) {
-						popover.hide()
+						popover.close()
 					}
 					else {
-						withoutDefaults(() => {
-							void BrPopover.open(popover, {
-								anchor: volumeBtn,
-								source: volumeBtn.element(),
-								container: this.#ref,
-							})
+						void popover.open({
+							anchor: volumeBtn,
+							source: volumeBtn.element(),
 						})
 					}
 				},
@@ -952,15 +949,12 @@ export class BrVideo extends BrElement<'div'> {
 					}
 
 					if (menu.isOpen) {
-						menu.hide()
+						menu.close()
 					}
 					else {
-						withoutDefaults(() => {
-							void BrMenu.open(menu, {
-								anchor: settingsBtn,
-								source: settingsBtn.element(),
-								container: this.#ref,
-							})
+						void menu.open({
+							anchor: settingsBtn,
+							source: settingsBtn.element(),
 						})
 					}
 				},
@@ -1147,6 +1141,9 @@ export class BrVideo extends BrElement<'div'> {
 			},
 		}, [muteTip, volumeSlider])
 		this.#volumePopover = popover
+		if (this.#ref) {
+			this.#ref.append(...withoutDefaults(() => popover.nodes()))
+		}
 
 		this.#bindPopoverAutoHide(this.#volumeOpen)
 	}
@@ -1160,6 +1157,9 @@ export class BrVideo extends BrElement<'div'> {
 			open: this.#settingsOpen,
 		}, this.#settingsMenuItems)
 		this.#settingsMenu = menu
+		if (this.#ref) {
+			this.#ref.append(...withoutDefaults(() => menu.nodes()))
+		}
 
 		this.#bindPopoverAutoHide(this.#settingsOpen)
 	}

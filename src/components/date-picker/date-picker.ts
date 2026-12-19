@@ -100,8 +100,8 @@ function _pickPopoverOptions(options: BrDatePickerOptions): BrPopoverOptions {
 }
 
 /**
- * Popover-backed calendar date picker (`<div popover role="dialog">`) wrapping
- * `BrDatePickerView` with anchor/pointer placement and `BrDatePicker.open()` support.
+ * Lazy, popover-backed calendar date picker (`<div popover role="dialog">`) wrapping
+ * `BrDatePickerView` with anchor/pointer placement and instance `open()` / `close()` support.
  */
 export class BrDatePicker extends BrPopover {
 	#view          ?: BrDatePickerView
@@ -112,8 +112,6 @@ export class BrDatePicker extends BrPopover {
 	constructor(options: BrDatePickerOptions = {}) {
 		super(_pickPopoverOptions(options), undefined, _datePickerDefault.key)
 		this.#pickerOptions = { ...options }
-		super.onCreate((ref) => this.#onPickerCreate(ref))
-		super.onRemove(() => this.#onPickerRemove())
 	}
 
 	protected override resolvePopoverOptions(
@@ -184,7 +182,7 @@ export class BrDatePicker extends BrPopover {
 		}
 	}
 
-	#onPickerCreate(ref: HTMLDivElement): void {
+	protected override onPopoverCreate(ref: HTMLDivElement): void {
 		const opt = _datePickerDefault.resolve(this.#pickerOptions) ?? this.#pickerOptions
 		ref.classList.add(BrDatePicker.Classes.DatePicker)
 
@@ -219,11 +217,11 @@ export class BrDatePicker extends BrPopover {
 				const mode = view.selectionMode
 				if (mode === BrDatePickerView.SelectionMode.Range) {
 					if (range && range[0] !== undefined && range[1] !== undefined) {
-						this.hide()
+						this.close()
 					}
 				}
 				else if (val !== undefined) {
-					this.hide()
+					this.close()
 				}
 			},
 		}))
@@ -247,22 +245,11 @@ export class BrDatePicker extends BrPopover {
 		this.#subscribers.push(() => ref.removeEventListener('toggle', onToggle))
 	}
 
-	#onPickerRemove(): void {
+	protected override onPopoverRemove(): void {
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 		this.#view?.remove()
 		this.#view = undefined
-	}
-
-	/**
-	 * Mounts an unconnected `picker` to `options.container` (or `document.body`),
-	 * opens it, waits for closing transitions, and unmounts it via `.remove()`.
-	 */
-	static override open(
-		picker: BrDatePicker,
-		options?: BrDatePickerOpenOptions
-	): Promise<void> {
-		return BrPopover.open(picker, options)
 	}
 
 	/** Scoped default provider propagating `BrDatePickerDefaultOptions`. */

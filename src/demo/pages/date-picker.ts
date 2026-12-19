@@ -35,7 +35,7 @@ export const datePickerPage: DemoPage = {
 		],
 		signatures: [
 			'new BrDatePicker(options?: BrDatePickerOptions)',
-			'BrDatePicker.open(picker: BrDatePicker, options?: BrDatePickerOpenOptions): Promise<void>',
+			'picker.open(options?: BrDatePickerOpenOptions): Promise<void>',
 		],
 		extends: 'BrPopover',
 		extendsPageId: 'popover',
@@ -53,7 +53,7 @@ export const datePickerPage: DemoPage = {
 		'',
 		'const trigger = new BrButton({',
 		'\tvariant: [BrButton.Variant.Outlined],',
-		'\tevents: { click: (ev) => BrDatePicker.open(picker, { anchor: ev.currentTarget as HTMLElement }) },',
+		'\tevents: { click: (ev) => picker.open({ anchor: ev.currentTarget as HTMLElement }) },',
 		"}, ['Select Date'])",
 	].join('\n'),
 	options: [
@@ -106,14 +106,14 @@ export const datePickerPage: DemoPage = {
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
-			onRemove: () => picker.remove(),
 		}, [
+			picker,
 			playground({
 				preview: [
 					new BrButton({
 						variant: [BrButton.Variant.Outlined],
 						events: {
-							click: (ev) => BrDatePicker.open(picker, {
+							click: (ev) => picker.open({
 								anchor: ev.currentTarget as HTMLElement,
 							}),
 						},

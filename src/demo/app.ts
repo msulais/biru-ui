@@ -463,9 +463,9 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 				State.computed(() => accent.value ?? 'Default'),
 			]),
 			onSelect: () => {
-				optionsMenu.hide()
+				optionsMenu.close()
 				accentPickerValue.set(accent.value ?? DEFAULT_ACCENT_HEX)
-				void BrDialog.open(accentDialog)
+				void accentDialog.open()
 			},
 		}, ['Accent']),
 		new BrSubMenu({
@@ -553,10 +553,10 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			events: {
 				click: (ev) => {
 					if (optionsMenu.isOpen) {
-						optionsMenu.hide()
+						optionsMenu.close()
 					}
 					else {
-						void BrMenu.open(optionsMenu, {
+						void optionsMenu.open({
 							anchor: ev.currentTarget as HTMLElement,
 						})
 					}
@@ -981,6 +981,8 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		topbar,
 		sidebarRail,
 		mainHost,
+		optionsMenu,
+		accentDialog,
 	])
 
 	let cleanups: (() => void)[] = []
@@ -992,7 +994,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 
 		cleanups.push(sidebarRail.isModal.subscribe((isModal) => {
 			if (!isModal && optionsMenu.isOpen) {
-				optionsMenu.hide()
+				optionsMenu.close()
 			}
 		}))
 

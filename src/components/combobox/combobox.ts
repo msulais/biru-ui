@@ -729,6 +729,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#ref_chevron           ?: BrIcon
 	#ref_hidden_input      ?: HTMLInputElement
 	#ref_hidden_input_comp ?: BrElement<'input'>
+	#ref_listbox_comp      ?: BrElement<'div'>
 	#ref_listbox           ?: HTMLDivElement
 	#ref_empty             ?: HTMLParagraphElement
 	#ref_search_input      ?: BrInput
@@ -911,7 +912,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		}
 
 		this.#syncWidth()
-		this.#popover.show()
+		void this.#popover.open()
 		if (!this.#isOpen) {
 			this.#syncExternalOpenState(true)
 		}
@@ -925,7 +926,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			return
 		}
 
-		this.#popover.hide()
+		this.#popover.close()
 	}
 
 	/** Toggles the combobox popover open/closed (or forces `force`) and returns open state. */
@@ -937,7 +938,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			}
 
 			this.open()
-			return this.#popover?.element().isConnected ? this.#isOpen : true
+			return this.#popover?.startMarker?.isConnected ? this.#isOpen : true
 		}
 
 		this.close()
@@ -1016,17 +1017,19 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		const searchBranch = new BrIf(searchableWhen, {}, () => [this.#buildSearchHeader()])
 
 		const listboxComp = new BrElement('div', opt?.parts?.listbox)
+		this.#ref_listbox_comp = listboxComp
 		listboxComp.onCreate((listboxEl) => {
 			this.#ref_listbox = listboxEl
 			listboxEl.setAttribute('id', this.#listboxId)
 			listboxEl.setAttribute('role', 'listbox')
 			_listboxByElement.set(listboxEl, this)
-			withDefaultsMap(capturedDefaults, () => this.#updateListbox())
 		})
 		listboxComp.onRemove((listboxEl) => {
 			_listboxByElement.delete(listboxEl)
 			this.#ref_listbox = undefined
 		})
+		const listboxEl = withoutDefaults(() => listboxComp.element())
+		const listboxSlot = new BrComponent(() => listboxEl)
 
 		const emptyTextOpt = opt?.emptyText
 		const emptyText = State.computed(() => {
@@ -1067,12 +1070,49 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 				? opt.gap
 				: DEFAULT_POPOVER_GAP)
 
+		const onBeforeToggle = (ev: Event) => {
+			const toggleEv = ev as ToggleEvent
+			if (toggleEv.newState !== 'open') {
+				return
+			}
+
+			if (this.disabled) {
+				ev.preventDefault?.()
+				return
+			}
+
+			this.#syncWidth()
+		}
+
+		const onToggle = (ev: Event) => {
+			if (!this.#ref) {
+				return
+			}
+
+			const toggleEv = ev as ToggleEvent
+			if (toggleEv.newState === 'open') {
+				if (this.disabled) {
+					this.#popover?.close()
+					return
+				}
+
+				this.#onPopoverOpen()
+			}
+			else {
+				this.#onPopoverClose()
+			}
+		}
+
 		const popover = new BrPopover({
 			mode: BrPopover.Mode.Auto,
 			anchor: trigger,
 			position: positionOpt,
 			gap: gapOpt,
-		}, [searchBranch, listboxComp, emptyComp])
+			events: {
+				beforetoggle: onBeforeToggle,
+				toggle: onToggle,
+			},
+		}, [searchBranch, listboxSlot, emptyComp])
 		this.#popover = popover
 
 		manageSlot(
@@ -1090,10 +1130,11 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			this.#childSubscribers,
 			() => this.#updateListbox()
 		)
+		withDefaultsMap(capturedDefaults, () => this.#updateListbox())
 
-		const popoverEl = withoutDefaults(() => popover.element())
+		const popoverNodes = withoutDefaults(() => popover.nodes())
 
-		ref.replaceChildren(trigger, popoverEl)
+		ref.replaceChildren(trigger, ...popoverNodes)
 
 		const attrStates = [
 			opt?.id,
@@ -1203,40 +1244,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		this.#subscribers.push(() => trigger.removeEventListener('click', onTriggerClick))
 		this.#subscribers.push(() => trigger.removeEventListener('keydown', onTriggerKeyDown))
 
-		const onBeforeToggle = (ev: Event) => {
-			const toggleEv = ev as ToggleEvent
-			if (toggleEv.newState !== 'open') {
-				return
-			}
-
-			if (this.disabled) {
-				ev.preventDefault?.()
-				return
-			}
-
-			this.#syncWidth()
-		}
-
-		const onToggle = (ev: Event) => {
-			const toggleEv = ev as ToggleEvent
-			if (toggleEv.newState === 'open') {
-				if (this.disabled) {
-					this.#popover?.hide()
-					return
-				}
-
-				this.#onPopoverOpen()
-			}
-			else {
-				this.#onPopoverClose()
-			}
-		}
-
-		popoverEl.addEventListener('beforetoggle', onBeforeToggle)
-		popoverEl.addEventListener('toggle', onToggle)
-		this.#subscribers.push(() => popoverEl.removeEventListener('beforetoggle', onBeforeToggle))
-		this.#subscribers.push(() => popoverEl.removeEventListener('toggle', onToggle))
-
 		const valOpt = opt?.value
 		this.#currentValue = valOpt instanceof State
 			? valOpt.value
@@ -1273,6 +1280,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		const valueEl = this.#ref_value_el
 		const leadingComp = this.#ref_leading_comp
 		const hiddenInputComp = this.#ref_hidden_input_comp
+		const listboxComp = this.#ref_listbox_comp
 
 		this.#clearTypeAhead()
 		this.#detachResizeListener()
@@ -1310,6 +1318,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		this.#ref_chevron = undefined
 		this.#ref_hidden_input = undefined
 		this.#ref_hidden_input_comp = undefined
+		this.#ref_listbox_comp = undefined
 		this.#ref_listbox = undefined
 		this.#ref_empty = undefined
 		this.#ref_search_input = undefined
@@ -1320,6 +1329,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		valueEl?.remove()
 		leadingComp?.remove()
 		hiddenInputComp?.remove()
+		listboxComp?.remove()
 
 		this.#ref_leading.forEach(v => v.remove())
 		this.#ref_leading.length = 0
@@ -1633,7 +1643,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			hidden = hiddenComp.element()
 			hidden.setAttribute('type', 'hidden')
 			hidden.type = 'hidden'
-			this.#ref.insertBefore(hidden, this.#popover?.element() ?? null)
+			this.#ref.insertBefore(hidden, this.#popover?.startMarker ?? null)
 			this.#ref_hidden_input_comp = hiddenComp
 			this.#ref_hidden_input = hidden
 		}

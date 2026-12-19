@@ -215,7 +215,9 @@ describe("BrFragment", () => {
 		const dialog = new BrDialog({
 			header: [new BrFragment({}, ["HeaderFrag"])],
 		}, [dialogFrag])
-		const dialogEl = dialog.element() as unknown as MockElement
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
+		void dialog.open()
+		const dialogEl = dialog.dialogElement as unknown as MockElement
 		expect(dialogEl.textContent).toBe("HeaderFragBodyFrag")
 
 		const box = el("div", {}, [new BrFragment({}, ["ElFrag"])])

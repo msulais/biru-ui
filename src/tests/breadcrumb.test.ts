@@ -11,6 +11,23 @@ import { Home } from "../enums/icons.enum"
 import { css as breadcrumbCss } from "../components/breadcrumb/breadcrumb.css"
 import { State } from "../utils/state"
 
+function findFirst(root: MockElement, pred: (el: MockElement) => boolean): MockElement | undefined {
+	if (pred(root)) {
+		return root
+	}
+
+	for (const child of root.children) {
+		if (child instanceof MockElement) {
+			const hit = findFirst(child, pred)
+			if (hit) {
+				return hit
+			}
+		}
+	}
+
+	return undefined
+}
+
 describe("BrBreadcrumb", () => {
 	beforeEach(() => {
 		document.body.replaceChildren()
@@ -120,9 +137,10 @@ describe("BrBreadcrumb", () => {
 		expect(ellipsisBtn.getAttribute("aria-expanded")).toBe("true")
 
 		const body = document.body as unknown as MockElement
-		const menuEl = body.children.find(
-			c => c instanceof MockElement && c.classList.contains("br:menu")
-		) as MockElement | undefined
+		const menuEl = findFirst(
+			body,
+			c => c.classList.contains("br:menu")
+		)
 		expect(menuEl).toBeDefined()
 		// Hidden items: Docs, Components
 		expect(menuEl!.children.length).toBe(2)

@@ -15,6 +15,7 @@ import {
 	BrComboBoxItem,
 } from "../components/combobox/combobox"
 import { BrComponent } from "../components/component/component"
+import { createContext } from "../components/context/context"
 import { BrElement, type BrElementOptions } from "../components/element/element"
 import { BrDefault, createDefaultScope } from "../components/default/default"
 import { BrDialog } from "../components/dialog/dialog"
@@ -31,6 +32,7 @@ import { BrMultiLineInput } from "../components/multi-line-input/multi-line-inpu
 import { BrPopover } from "../components/popover/popover"
 import { BrRadioButton } from "../components/radio-button/radio-button"
 import { BrSlider } from "../components/slider/slider"
+import { BrSnackBar } from "../components/snackbar/snackbar"
 import { BrSwitch } from "../components/switch/switch"
 import {
 	BrToggleButton,
@@ -437,11 +439,13 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 
 		// Internal chrome (combobox search input, combobox popover, chevron, item check, checkbox check)
 		// MUST ignore outer BrInput.Default / BrPopover.Default / BrIcon.Default
+		combo.open()
 		expect(combo.searchInput?.input?.disabled).toBe(false)
 		expect((combo.searchInput?.element() as unknown as MockElement).getAttribute("br:size"))
 			.toBe("small")
-		expect((combo.popover?.element() as unknown as MockElement).getAttribute("role"))
+		expect((combo.popover?.popoverElement as unknown as MockElement).getAttribute("role"))
 			.toBeNull()
+		combo.close()
 
 		const triggerChildren = (combo.trigger as unknown as MockElement).children
 		const chevronSvg = triggerChildren[triggerChildren.length - 1] as MockElement
@@ -483,14 +487,20 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		const host = document.body as unknown as MockElement
 		renderChildren(host as unknown as ParentNode, [overlays])
 
-		const popEl = popover.element() as unknown as MockElement
+		// Overlays are lazy and not loaded until opened
+		expect(popover.popoverElement).toBeUndefined()
+		expect(dialog.dialogElement).toBeUndefined()
+		expect(drawer.drawerElement).toBeUndefined()
+
+		void popover.open({ pointer: { x: 50, y: 50 } })
+		const popEl = popover.popoverElement as unknown as MockElement
 		expect(popEl.getAttribute("popover")).toBe("manual")
 		expect(popEl.getAttribute("role")).toBe("menu")
-		popover.show({ pointer: { x: 50, y: 50 } })
 		expect(popEl.style.getPropertyValue("--br-popover-margin")).toBe("24px")
-		popover.hide()
+		popover.close()
 
-		const dialogEl = dialog.element() as unknown as MockElement
+		void dialog.open()
+		const dialogEl = dialog.dialogElement as unknown as MockElement
 		expect(dialogEl.getAttribute("role")).toBe("alertdialog")
 		let cancelPrevented = false
 		dialogEl.dispatchEvent({
@@ -500,8 +510,10 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 			},
 		})
 		expect(cancelPrevented).toBe(true)
+		dialog.close()
 
-		const drawerEl = drawer.element() as unknown as MockElement
+		void drawer.open()
+		const drawerEl = drawer.drawerElement as unknown as MockElement
 		expect(drawer.side).toBe("right")
 		expect(drawerEl.getAttribute("br:side")).toBe("right")
 		expect(drawerEl.getAttribute("role")).toBe("alertdialog")
@@ -513,6 +525,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 			},
 		})
 		expect(drawerCancelPrevented).toBe(true)
+		drawer.close()
 
 		overlays.remove()
 	})
@@ -599,7 +612,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		document.body.append(...(tree.nodes() as unknown as Node[]))
 		tooltip.show()
 
-		const popEl = tooltip.popover!.element() as unknown as MockElement
+		const popEl = tooltip.popover!.popoverElement as unknown as MockElement
 		expect(popEl.getAttribute("role")).toBe("tooltip")
 		expect(popEl.getAttribute(BrTooltip.Attributes.Target)).toBe("anchor")
 		expect(popEl.getAttribute(BrTooltip.Attributes.Interactive)).toBe("")
@@ -770,5 +783,103 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		expect(remountedEl.style.getPropertyValue("width")).toBe("")
 		inherited.remove()
 		standalone.remove()
+	})
+
+	it("unambiguously inherits defaults and BrContext from tree position across multiple Default scopes", async () => {
+		const ScopeCtx = createContext("root", "test:overlay:scope")
+		let seenCtx = ""
+
+		const dialogBtn = new BrButton({}, ["Confirm"])
+		const drawerBtn = new BrButton({}, ["Save"])
+		const popoverBtn = new BrButton({}, ["Action"])
+		const snackBtn = new BrButton({}, ["Undo"])
+
+		const dialog = new BrDialog({}, [
+			() => {
+				seenCtx = ScopeCtx.current()
+				return dialogBtn
+			},
+		])
+		const drawer = new BrDrawer({}, [drawerBtn])
+		const popover = new BrPopover({}, [popoverBtn])
+		const snackbar = new BrSnackBar({ actions: [snackBtn] }, ["Saved"])
+
+		// Trigger buttons live in Scope A (Small + Filled), while overlays live in Scope B (Large + Outlined)
+		const openAllBtn = new BrButton({
+			events: {
+				click: () => {
+					void dialog.open()
+					void drawer.open()
+					void popover.open({ anchor: openAllBtn })
+					void snackbar.open()
+				},
+			},
+		}, ["Open"])
+
+		const tree = new BrElement("div", {}, [
+			new ScopeCtx.Provider("toolbar", {}, [
+				new BrButton.Default({
+					size: BrButton.Size.Small,
+					variant: [BrButton.Variant.Filled],
+				}, {}, [openAllBtn]),
+			]),
+			new ScopeCtx.Provider("overlays", {}, [
+				new BrButton.Default({
+					size: BrButton.Size.Large,
+					variant: [BrButton.Variant.Outlined],
+				}, {}, [
+					new BrDialog.Default({ role: BrDialog.Role.AlertDialog }, {}, [dialog]),
+					new BrDrawer.Default({ side: BrDrawer.Side.Right }, {}, [drawer]),
+					new BrPopover.Default({ role: BrPopover.Role.Dialog }, {}, [popover]),
+					new BrSnackBar.Default({ variant: BrSnackBar.Variant.Accent }, {}, [snackbar]),
+				]),
+			]),
+		])
+
+		document.body.append(tree.element() as unknown as Node)
+
+		// None of the overlays are loaded before open
+		expect(dialog.dialogElement).toBeUndefined()
+		expect(drawer.drawerElement).toBeUndefined()
+		expect(popover.popoverElement).toBeUndefined()
+		expect(snackbar.snackbarElement).toBeUndefined()
+		expect(seenCtx).toBe("")
+
+		;(openAllBtn.element() as unknown as MockElement).dispatchEvent({ type: "click" })
+
+		// Overlays inherit Scope B (their tree position), NOT Scope A (the trigger button)
+		expect(seenCtx).toBe("overlays")
+		expect((dialog.dialogElement as unknown as MockElement).getAttribute("role"))
+			.toBe("alertdialog")
+		expect((dialogBtn.element() as unknown as MockElement).getAttribute("br:size"))
+			.toBe("large")
+		expect((dialogBtn.element() as unknown as MockElement).getAttribute("br:variant"))
+			.toBe("outlined")
+
+		expect(drawer.side).toBe("right")
+		expect((drawerBtn.element() as unknown as MockElement).getAttribute("br:size"))
+			.toBe("large")
+
+		expect((popover.popoverElement as unknown as MockElement).getAttribute("role"))
+			.toBe("dialog")
+		expect((popoverBtn.element() as unknown as MockElement).getAttribute("br:size"))
+			.toBe("large")
+
+		expect((snackbar.snackbarElement as unknown as MockElement).getAttribute("br:variant"))
+			.toBe("accent")
+		expect((snackBtn.element() as unknown as MockElement).getAttribute("br:size"))
+			.toBe("large")
+
+		dialog.close("ok")
+		drawer.close("done")
+		popover.close()
+		snackbar.close("dismiss")
+
+		expect(dialog.dialogElement).toBeUndefined()
+		expect(drawer.drawerElement).toBeUndefined()
+		expect(popover.popoverElement).toBeUndefined()
+		expect(snackbar.snackbarElement).toBeUndefined()
+
+		tree.remove()
 	})
 })

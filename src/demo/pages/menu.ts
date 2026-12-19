@@ -112,7 +112,7 @@ export const menuPage: DemoPage = {
 		'\t\t\t\tmenu.hide()',
 		'\t\t\t}',
 		'\t\t\telse {',
-		'\t\t\t\tvoid BrMenu.open(menu, { anchor: ev.currentTarget as HTMLElement })',
+		'\t\t\t\tvoid menu.open({ anchor: ev.currentTarget as HTMLElement })',
 		'\t\t\t}',
 		'\t\t},',
 		'\t},',
@@ -123,7 +123,7 @@ export const menuPage: DemoPage = {
 		{
 			title: 'Lazy Mount on Open & Custom Radio Dots',
 			paragraphs: [
-				'`BrMenu.open(menu, options?)` mounts an unconnected `BrMenu` to `options.container` '
+				'`menu.open(options?)` lazily mounts the menu in-place, '
 					+ '(default `document.body`), opens it, waits for closing animations, and '
 					+ 'removes it from the DOM after close. Nested `BrSubMenu` panels follow the '
 					+ 'same lazy mount-on-open / unmount-on-close lifecycle automatically.',
@@ -161,7 +161,7 @@ export const menuPage: DemoPage = {
 		},
 	],
 	methods: [
-		{ name: 'open', signature: 'BrMenu.open(menu, options?)', returns: 'Promise<void>', description: 'Lazily mounts an unconnected menu to options.container (default document.body), opens it, waits for animations, and removes it on close.' },
+		{ name: 'open', signature: 'menu.open(options?)', returns: 'Promise<void>', description: 'Lazily mounts the menu in-place, opens it, waits for animations, and tears down on close.' },
 		{ name: 'closeTree', signature: 'menu.closeTree()', returns: 'void', description: 'Closes this menu and any enclosing parent BrMenu.' },
 		{ name: 'closeChildSubMenus', signature: 'menu.closeChildSubMenus(except?)', returns: 'void', description: 'Closes open child BrSubMenu popovers.' },
 		{ name: 'focusFirstItem', signature: 'menu.focusFirstItem()', returns: 'void', description: 'Moves focus to the first enabled direct menu item.' },
@@ -257,10 +257,10 @@ export const menuPage: DemoPage = {
 			events: {
 				click: (ev) => {
 					if (menu.isOpen) {
-						menu.hide()
+						menu.close()
 					}
 					else {
-						void BrMenu.open(menu, {
+						void menu.open({
 							anchor: ev.currentTarget as HTMLElement,
 						})
 					}
@@ -280,8 +280,8 @@ export const menuPage: DemoPage = {
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
-			onRemove: () => menu.remove(),
 		}, [
+			menu,
 			playground({
 				preview: [trigger],
 				status: [

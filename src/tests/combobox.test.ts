@@ -131,7 +131,9 @@ describe("BrComboBox", () => {
 
 		const popover = combo.popover!
 		expect(popover).toBeInstanceOf(BrPopover)
-		const popoverEl = popover.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+		combo.open()
+		const popoverEl = popover.popoverElement as unknown as MockElement
 		expect(popoverEl.getAttribute("popover")).toBe("auto")
 
 		const listbox = findFirst(popoverEl, node => node.getAttribute("role") === "listbox")!
@@ -305,7 +307,7 @@ describe("BrComboBox", () => {
 
 		// Reopen-bounce guard: pointerdown while open -> native light-dismiss -> mouse click stays closed
 		trigger.dispatchEvent({ type: "pointerdown", button: 0 })
-		combo.popover!.hide()
+		combo.popover!.close()
 		expect(combo.isOpen).toBe(false)
 		trigger.dispatchEvent({ type: "click", detail: 1 })
 		expect(combo.isOpen).toBe(false)
@@ -552,16 +554,16 @@ describe("BrComboBox", () => {
 		const trigger = combo.trigger as unknown as MockElement
 		document.body.append(el as unknown as Node)
 
+		// Open via click mounts and focuses search input and sets aria-activedescendant on it
+		trigger.dispatchEvent({ type: "click", detail: 1 })
+		expect(combo.isOpen).toBe(true)
+
 		const searchInputComp = combo.searchInput!
 		expect(searchInputComp).toBeDefined()
 		const searchInput = searchInputComp.input as unknown as MockElement
 		expect(searchInput.getAttribute("role")).toBe("combobox")
 		expect(searchInput.getAttribute("aria-autocomplete")).toBe("list")
 		expect(searchInput.getAttribute("placeholder")).toBe("Type city...")
-
-		// Open via click focuses search input and sets aria-activedescendant on it
-		trigger.dispatchEvent({ type: "click", detail: 1 })
-		expect(combo.isOpen).toBe(true)
 		expect(searchInput.focusCalls).toBe(1)
 		expect(searchInput.getAttribute("aria-activedescendant")).toBe(item1.itemId)
 		expect(trigger.getAttribute("aria-activedescendant")).toBeNull()
@@ -599,7 +601,7 @@ describe("BrComboBox", () => {
 		// Empty query shows status element
 		searchQuery.set("zzzzz")
 		const emptyEl = findFirst(
-			combo.popover!.element() as unknown as MockElement,
+			combo.popover!.popoverElement as unknown as MockElement,
 			n => n.getAttribute("role") === "status"
 		)!
 		expect(emptyEl.textContent).toBe("Nothing matches")
@@ -620,13 +622,13 @@ describe("BrComboBox", () => {
 		expect(item3.active).toBe(true)
 
 		// Enter on search input selects highlighted match and closes
-		dispatchKey(searchInput, "Enter")
+		dispatchKey(combo.searchInput!.input as unknown as MockElement, "Enter")
 		expect(combo.value).toBe("lon")
 		expect(combo.isOpen).toBe(false)
 
 		// Tab inside open searchable popover restores focus to trigger and closes
 		combo.open()
-		const tabEv = dispatchKey(searchInput, "Tab")
+		const tabEv = dispatchKey(combo.searchInput!.input as unknown as MockElement, "Tab")
 		expect(tabEv.defaultPrevented).toBe(false)
 		expect(combo.isOpen).toBe(false)
 		expect(trigger.focusCalls).toBe(3)
@@ -790,7 +792,9 @@ describe("BrComboBox", () => {
 		expect(valueEl.classList.contains("combo-value")).toBe(true)
 		expect(hiddenEl.classList.contains("combo-hidden")).toBe(true)
 
-		const popEl = combo.popover!.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+		combo.open()
+		const popEl = combo.popover!.popoverElement as unknown as MockElement
 		const listboxEl = findFirst(popEl, n => n.getAttribute("role") === "listbox")!
 		const emptyEl = findFirst(popEl, n => n.tagName === "P")!
 		expect(listboxEl.classList.contains("combo-listbox")).toBe(true)
@@ -834,6 +838,8 @@ describe("BrComboBox", () => {
 		])
 
 		const el = combo.element() as unknown as MockElement
+		document.body.append(el as unknown as Node)
+		combo.open()
 		const searchEl = combo.searchInput!.element() as unknown as MockElement
 		const optionSize = (idx: number) => (
 			(combo.items[idx]!.element() as unknown as MockElement).getAttribute("br:size")

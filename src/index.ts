@@ -545,7 +545,6 @@ export type {
 	BrPopoverPoint,
 	BrPopoverPosition,
 	BrPopoverRole,
-	BrPopoverShowOptions,
 	BrPopoverToggleOptions,
 } from './components/popover/popover.ts'
 
@@ -597,7 +596,6 @@ export type {
 export { BrDialog } from './components/dialog/dialog.ts'
 export type {
 	BrDialogDefaultOptions,
-	BrDialogOpenOptions,
 	BrDialogOptions,
 	BrDialogParts,
 	BrDialogRole,
@@ -606,7 +604,6 @@ export type {
 export { BrDrawer } from './components/drawer/drawer.ts'
 export type {
 	BrDrawerDefaultOptions,
-	BrDrawerOpenOptions,
 	BrDrawerOptions,
 	BrDrawerParts,
 	BrDrawerRole,
@@ -651,7 +648,6 @@ export type {
 export { BrSnackBar } from './components/snackbar/snackbar.ts'
 export type {
 	BrSnackBarDefaultOptions,
-	BrSnackBarOpenOptions,
 	BrSnackBarOptions,
 	BrSnackBarParts,
 	BrSnackBarPosition,

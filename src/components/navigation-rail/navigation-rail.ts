@@ -369,7 +369,7 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 		this.#restoreFlyoutNodes()
 		if (pop) {
 			this.#flyoutPopover = undefined
-			pop.hide()
+			pop.close()
 			pop.remove()
 		}
 
@@ -1136,38 +1136,6 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 			? BrPopover.Position.LeftCenterToBottom
 			: BrPopover.Position.RightCenterToBottom
 
-		const popover = withoutDefaults(() => new BrPopover({
-			className: BrNavigationRail.Classes.Flyout,
-			mode: BrPopover.Mode.Auto,
-			role: BrPopover.Role.Menu,
-			ariaLabel: this.label,
-			anchor: controlEl,
-			position,
-			gap: 8,
-		}, []))
-
-		const popEl = popover.element()
-		if (this.#rail) {
-			popEl.setAttribute(BrNavigationRail.Attributes.Size, this.#rail.size)
-		}
-		this.#flyoutPopover = popover
-		this.#flyoutOpen = true
-		this.#flyoutExtras = []
-
-		if (this.isPage) {
-			const headerItem = this.#createFlyoutParentEntry()
-			const divider = document.createElement('hr')
-			divider.setAttribute(BrNavigationRail.Attributes.Divider, '')
-			this.#flyoutExtras.push(headerItem, divider)
-			popEl.append(headerItem, divider)
-		}
-
-		// Move existing level-2 item DOM nodes into the flyout so state/listeners stay intact
-		const childNodes = Array.from(groupContentEl.childNodes ?? (groupContentEl as any).children)
-		for (const node of childNodes) {
-			popEl.append(node)
-		}
-
 		const onToggle = (ev: Event) => {
 			const toggleEv = ev as Event & { newState?: string }
 			if (toggleEv.newState === 'closed' && this.#flyoutPopover === popover) {
@@ -1190,15 +1158,49 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 			}
 		}
 
-		popEl.addEventListener('toggle', onToggle)
-		popEl.addEventListener('keydown', onKeyDown as EventListener)
+		const popover = withoutDefaults(() => new BrPopover({
+			className: BrNavigationRail.Classes.Flyout,
+			mode: BrPopover.Mode.Auto,
+			role: BrPopover.Role.Menu,
+			ariaLabel: this.label,
+			anchor: controlEl,
+			position,
+			gap: 8,
+			events: {
+				toggle: onToggle,
+				keydown: onKeyDown,
+			},
+			onCreate: (popEl) => {
+				if (this.#rail) {
+					popEl.setAttribute(BrNavigationRail.Attributes.Size, this.#rail.size)
+				}
+
+				this.#flyoutExtras = []
+				if (this.isPage) {
+					const headerItem = this.#createFlyoutParentEntry()
+					const divider = document.createElement('hr')
+					divider.setAttribute(BrNavigationRail.Attributes.Divider, '')
+					this.#flyoutExtras.push(headerItem, divider)
+					popEl.append(headerItem, divider)
+				}
+
+				// Move existing level-2 item DOM nodes into the flyout so state/listeners stay intact
+				const childNodes = Array.from(groupContentEl.childNodes ?? (groupContentEl as any).children)
+				for (const node of childNodes) {
+					popEl.append(node)
+				}
+			},
+		}, []))
+
+		this.#flyoutPopover = popover
+		this.#flyoutOpen = true
 
 		const container = resolveConfigContainer(undefined, controlEl)
-		if (container && !popEl.isConnected) {
-			container.append(popEl)
+		if (container) {
+			container.append(...withoutDefaults(() => popover.nodes()))
 		}
 
-		popover.show({ anchor: controlEl, position })
+		void popover.open({ anchor: controlEl, position })
 		this.#syncAriaAndVisuals()
 	}
 
@@ -1261,7 +1263,7 @@ export class BrNavigationRailItem<T extends string = string> extends BrElement<'
 
 	#restoreFlyoutNodes(): void {
 		const groupContentEl = this.#groupContentEl
-		const popEl = this.#flyoutPopover?.element()
+		const popEl = this.#flyoutPopover?.popoverElement
 
 		for (const extra of this.#flyoutExtras) {
 			if ('remove' in extra && typeof extra.remove === 'function') {

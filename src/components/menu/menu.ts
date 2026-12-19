@@ -1,5 +1,5 @@
 import type { OptionalStateData, StateData } from "../../utils/state.ts"
-import type { BrComponent, DefaultsMap } from "../component/component.ts"
+import type { BrComponent } from "../component/component.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { InputSlot } from "../_input.ts"
 import type {
@@ -12,7 +12,7 @@ import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { Check, ChevronRight } from "../../enums/icons.enum.ts"
-import { currentDefaultsMap, withDefaultsMap, withoutDefaults } from "../component/component.ts"
+import { withoutDefaults } from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
@@ -356,8 +356,6 @@ export class BrMenu extends BrPopover {
 			_menuDefault.key
 		)
 		this.#menuOptions = options
-		super.onCreate((ref) => this.#onMenuCreate(ref))
-		super.onRemove(() => this.#onMenuRemove())
 	}
 
 	protected override resolvePopoverOptions(
@@ -419,12 +417,12 @@ export class BrMenu extends BrPopover {
 		const parentSub = _subMenuByMenu.get(this)
 		if (parentSub) {
 			const parentMenu = _findOwningMenu(parentSub.element())
-			this.hide()
+			this.close()
 			parentMenu?.closeTree()
 			return
 		}
 
-		this.hide()
+		this.close()
 	}
 
 	/** Moves keyboard focus to the first enabled item inside this menu if present. */
@@ -438,7 +436,7 @@ export class BrMenu extends BrPopover {
 		items[0]?.focus?.()
 	}
 
-	#onMenuCreate(ref: HTMLDivElement): void {
+	protected override onPopoverCreate(ref: HTMLDivElement): void {
 		const opt = _menuDefault.resolve(this.#menuOptions)
 		this.#resolvedMenuOpt = opt
 		this.#ref = ref
@@ -587,7 +585,7 @@ export class BrMenu extends BrPopover {
 				parentSub.closeMenu(true)
 			}
 			else {
-				this.hide()
+				this.close()
 			}
 
 			return
@@ -630,7 +628,7 @@ export class BrMenu extends BrPopover {
 		}
 	}
 
-	#onMenuRemove(): void {
+	protected override onPopoverRemove(): void {
 		if (this.#typeAheadTimer !== undefined) {
 			clearTimeout(this.#typeAheadTimer)
 			this.#typeAheadTimer = undefined
@@ -646,15 +644,6 @@ export class BrMenu extends BrPopover {
 		this.#menuSubscribers.length = 0
 		this.#ref = undefined
 		this.#resolvedMenuOpt = undefined
-	}
-
-	/**
-	 * Mounts an unconnected `menu` to `options.container` (or `document.body`),
-	 * opens it, waits for any closing transitions, and unmounts it via `.remove()`.
-	 * Pre-mounted menus remain in the DOM on close.
-	 */
-	static override open(menu: BrMenu, options?: BrMenuOpenOptions): Promise<void> {
-		return BrPopover.open(menu, options)
 	}
 
 	/** Scoped default provider propagating `BrMenuDefaultOptions` to descendant `BrMenu`s. */
@@ -1465,7 +1454,6 @@ export class BrSubMenu extends BrElement<'div'> {
 	#openTimer       ?: ReturnType<typeof setTimeout>
 	#closeTimer      ?: ReturnType<typeof setTimeout>
 	#unregisterSub   ?: () => void
-	#capturedDefaults : DefaultsMap = currentDefaultsMap()
 
 	/** Creates a nested submenu with `BrSubMenuOptions` and submenu `children`. */
 	constructor(options: BrSubMenuOptions, children: OptionalComponentChildren = []) {
@@ -1507,13 +1495,10 @@ export class BrSubMenu extends BrElement<'div'> {
 			const defaultPos = isRtlElement(this.#triggerEl)
 				? BrPopover.Position.LeftCenterToBottom
 				: BrPopover.Position.RightCenterToBottom
-			withDefaultsMap(this.#capturedDefaults, () => {
-				void BrMenu.open(this.#menuComp!, {
-					anchor: this.#triggerEl,
-					source: this.#triggerEl,
-					container: this.#ref,
-					...(opt.position === undefined ? { position: defaultPos } : {}),
-				})
+			void this.#menuComp.open({
+				anchor: this.#triggerEl,
+				source: this.#triggerEl,
+				...(opt.position === undefined ? { position: defaultPos } : {}),
 			})
 			if (focusFirst) {
 				this.#menuComp.focusFirstItem()
@@ -1530,7 +1515,7 @@ export class BrSubMenu extends BrElement<'div'> {
 	/** Closes the nested submenu and optionally restores focus to its trigger button. */
 	public closeMenu(restoreFocus = false): void {
 		this.#clearTimers()
-		this.#menuComp?.hide()
+		this.#menuComp?.close()
 		if (restoreFocus) {
 			this.#triggerEl?.focus?.()
 		}
@@ -1549,7 +1534,6 @@ export class BrSubMenu extends BrElement<'div'> {
 	}
 
 	#onCreate(ref: HTMLDivElement): void {
-		this.#capturedDefaults = currentDefaultsMap()
 		this.#openState.set(false)
 		const opt = _subMenuDefault.resolve(this.#options)
 		this.#resolvedOptions = opt
@@ -1625,7 +1609,7 @@ export class BrSubMenu extends BrElement<'div'> {
 		this.#menuComp = menuComp
 		_subMenuByMenu.set(menuComp, this)
 
-		ref.append(triggerEl)
+		ref.append(triggerEl, ...menuComp.nodes())
 
 		this.#subscribers.push(this.#openState.subscribe(open => {
 			triggerEl.setAttribute('aria-expanded', String(open))

@@ -4,7 +4,6 @@ import type { BrDrawerSide } from "../components/drawer/drawer"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component/component"
-import { BrElement } from "../components/element/element"
 import { BrDrawer } from "../components/drawer/drawer"
 import { State } from "../utils/state"
 
@@ -33,30 +32,39 @@ describe("BrDrawer", () => {
 		expect(BrDrawer.Role.AlertDialog).toBe("alertdialog")
 	})
 
-	it("renders modal drawer element with br:drawer, br:side=left, aria-modal=true, and children", () => {
+	it("renders only comment markers while closed and mounts modal <dialog> on open", () => {
 		const drawer = new BrDrawer({}, ["Navigation"])
-		const el = drawer.element() as unknown as MockElement
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
 
+		expect(drawer.drawerElement).toBeUndefined()
+		expect(drawer.isOpen).toBe(false)
+		expect(drawer.returnValue).toBe("")
+		expect(drawer.side).toBe("left")
+
+		void drawer.open()
+		const el = drawer.drawerElement as unknown as MockElement
 		expect(el.tagName).toBe("DIALOG")
 		expect(el.classList.contains("br:drawer")).toBe(true)
 		expect(el.getAttribute("aria-modal")).toBe("true")
 		expect(el.getAttribute("br:side")).toBe("left")
-		expect(drawer.side).toBe("left")
 		expect(el.getAttribute("id")).toBeNull()
 		expect(el.getAttribute("role")).toBeNull()
 		expect(el.getAttribute("aria-label")).toBeNull()
 		expect(el.getAttribute("aria-labelledby")).toBeNull()
 		expect(el.getAttribute("aria-describedby")).toBeNull()
-		expect(drawer.isOpen).toBe(false)
-		expect(drawer.returnValue).toBe("")
+		expect(drawer.isOpen).toBe(true)
 		expect(el.children.length).toBe(1)
 		const section = el.children[0] as MockElement
 		expect(section.tagName).toBe("SECTION")
 		expect(section.children.length).toBe(1)
 		expect((section.children[0] as MockTextNode).nodeValue).toBe("Navigation")
+
+		drawer.close()
+		expect(drawer.drawerElement).toBeUndefined()
+		drawer.remove()
 	})
 
-	it("applies static and reactive side, id, role, and aria-* attributes", () => {
+	it("applies static and reactive side, id, role, and aria-* attributes while open", () => {
 		type DrawerRole = (typeof BrDrawer.Role)[keyof typeof BrDrawer.Role]
 		const side = new State<BrDrawerSide | undefined>(BrDrawer.Side.Right)
 		const id = new State<string | undefined>("nav-drawer")
@@ -73,7 +81,9 @@ describe("BrDrawer", () => {
 			ariaLabelledBy,
 			ariaDescribedBy,
 		}, ["Body"])
-		const el = drawer.element() as unknown as MockElement
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
+		void drawer.open()
+		const el = drawer.drawerElement as unknown as MockElement
 
 		expect(el.getAttribute("br:side")).toBe("right")
 		expect(drawer.side).toBe("right")
@@ -109,22 +119,26 @@ describe("BrDrawer", () => {
 		expect(el.getAttribute("aria-label")).toBeNull()
 		expect(el.getAttribute("aria-labelledby")).toBeNull()
 		expect(el.getAttribute("aria-describedby")).toBeNull()
+
+		drawer.remove()
 	})
 
-	it("supports show(), close(returnValue), toggle(force?), and getters", () => {
+	it("supports open(), close(returnValue), toggle(force?), and getters", async () => {
 		const drawer = new BrDrawer({}, ["Panel"])
-		const el = drawer.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
 
-		drawer.show()
+		const promise = drawer.open()
+		const el = drawer.drawerElement as unknown as MockElement
 		expect(el.showModalCalls).toBe(1)
 		expect(el.open).toBe(true)
 		expect(drawer.isOpen).toBe(true)
 
 		drawer.close("saved")
+		expect(await promise).toBe("saved")
 		expect(el.open).toBe(false)
 		expect(drawer.isOpen).toBe(false)
 		expect(drawer.returnValue).toBe("saved")
+		expect(drawer.drawerElement).toBeUndefined()
 
 		expect(drawer.toggle()).toBe(true)
 		expect(drawer.isOpen).toBe(true)
@@ -137,17 +151,19 @@ describe("BrDrawer", () => {
 
 		expect(drawer.toggle(false)).toBe(false)
 		expect(drawer.isOpen).toBe(false)
+
+		drawer.remove()
 	})
 
 	it("two-way syncs reactive open state with methods and native close events", () => {
 		const open = new State(false)
 		const drawer = new BrDrawer({ open }, ["Sync"])
-		const el = drawer.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
 
 		expect(drawer.isOpen).toBe(false)
 
 		open.set(true)
+		const el = drawer.drawerElement as unknown as MockElement
 		expect(el.showModalCalls).toBe(1)
 		expect(drawer.isOpen).toBe(true)
 
@@ -155,14 +171,17 @@ describe("BrDrawer", () => {
 		expect(drawer.isOpen).toBe(false)
 		expect(open.value).toBe(false)
 		expect(drawer.returnValue).toBe("esc")
+		expect(drawer.drawerElement).toBeUndefined()
 
-		drawer.show()
+		void drawer.open()
 		expect(open.value).toBe(true)
 		expect(drawer.isOpen).toBe(true)
 
 		drawer.close()
 		expect(open.value).toBe(false)
 		expect(drawer.isOpen).toBe(false)
+
+		drawer.remove()
 	})
 
 	it("respects dismissible on cancel events", async () => {
@@ -171,10 +190,10 @@ describe("BrDrawer", () => {
 			open: true,
 			dismissible,
 		}, ["Locked"])
-		const el = drawer.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
 		await Promise.resolve()
 
+		const el = drawer.drawerElement as unknown as MockElement
 		const blocked = { type: "cancel", defaultPrevented: false }
 		const notCancelled = el.dispatchEvent(blocked)
 		expect(notCancelled).toBe(false)
@@ -186,6 +205,8 @@ describe("BrDrawer", () => {
 		const proceeded = el.dispatchEvent(allowed)
 		expect(proceeded).toBe(true)
 		expect(allowed.defaultPrevented).toBe(false)
+
+		drawer.remove()
 	})
 
 	it("dismisses on outside backdrop click only when dismissible, not inside, drag, or synthetic", async () => {
@@ -194,10 +215,11 @@ describe("BrDrawer", () => {
 			open: true,
 			dismissible,
 		}, ["Backdrop"])
-		const el = drawer.element() as unknown as MockElement
-		el.rect = { left: 0, right: 280, top: 0, bottom: 768 }
-		document.body.append(el as unknown as Node)
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
 		await Promise.resolve()
+
+		const el = drawer.drawerElement as unknown as MockElement
+		el.rect = { left: 0, right: 280, top: 0, bottom: 768 }
 
 		// Click inside bounds must not close
 		el.dispatchEvent({
@@ -276,22 +298,25 @@ describe("BrDrawer", () => {
 		})
 		expect(drawer.isOpen).toBe(false)
 		expect(drawer.returnValue).toBe("")
+		drawer.remove()
 	})
 
 	it("defers showModal() via microtask when created disconnected and open is true", async () => {
 		const drawer = new BrDrawer({ open: true }, ["Deferred"])
-		const el = drawer.element() as unknown as MockElement
+		const nodes = drawer.nodes()
+		const el = drawer.drawerElement as unknown as MockElement
 
 		expect(el.isConnected).toBe(false)
 		expect(el.open).toBe(false)
 		expect(el.showModalCalls).toBe(0)
 
-		document.body.append(el as unknown as Node)
+		document.body.append(...(nodes as unknown as Node[]))
 		await Promise.resolve()
 
 		expect(el.open).toBe(true)
 		expect(el.showModalCalls).toBe(1)
 		expect(drawer.isOpen).toBe(true)
+		drawer.remove()
 	})
 
 	it("updates reactive children and cleans up listeners and subscriptions on remove()", async () => {
@@ -310,9 +335,10 @@ describe("BrDrawer", () => {
 
 		const list = new State<ComponentChildren>([child])
 		const drawer = new BrDrawer({ open, side }, list)
-		const el = drawer.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
 		await Promise.resolve()
+
+		const el = drawer.drawerElement as unknown as MockElement
 		const section = el.children[0] as MockElement
 		const textNode = section.children[0] as MockTextNode
 
@@ -347,7 +373,7 @@ describe("BrDrawer", () => {
 		expect(textNode.nodeValue).toBe("Edited")
 	})
 
-	it("renders static and reactive header, body section, and footer slots", () => {
+	it("renders static and reactive header, body section, and footer slots when open", () => {
 		const headerLabel = new State("Initial Header")
 		const footerLabel = new State("Action")
 		let headerRemoved = false
@@ -383,7 +409,9 @@ describe("BrDrawer", () => {
 			header: headerState,
 			footer: footerState,
 		}, [bodyChild])
-		const el = drawer.element() as unknown as MockElement
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
+		void drawer.open()
+		const el = drawer.drawerElement as unknown as MockElement
 
 		expect(el.children.length).toBe(2)
 		expect((el.children[0] as MockElement).tagName).toBe("HEADER")
@@ -420,7 +448,7 @@ describe("BrDrawer", () => {
 		expect(footerRemoved).toBe(true)
 	})
 
-	it("BrDrawer.open() lazily mounts, returns returnValue, cleans up on close, and reopens", async () => {
+	it("drawer.open() lazily mounts, returns returnValue, unmounts on close, and reopens", async () => {
 		let childCreates = 0
 		let childRemoves = 0
 		const child = new BrComponent(() => {
@@ -432,11 +460,13 @@ describe("BrDrawer", () => {
 			},
 		})
 		const drawer = new BrDrawer({}, [child])
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
 
 		expect(childCreates).toBe(0)
+		expect(drawer.drawerElement).toBeUndefined()
 
-		const firstPromise = BrDrawer.open(drawer)
-		const firstEl = drawer.element() as unknown as MockElement
+		const firstPromise = drawer.open()
+		const firstEl = drawer.drawerElement as unknown as MockElement
 
 		expect(childCreates).toBe(1)
 		expect(firstEl.parentNode).toBe(document.body)
@@ -451,18 +481,13 @@ describe("BrDrawer", () => {
 		expect(childRemoves).toBe(1)
 		expect(firstEl.removed).toBe(true)
 		expect(firstEl.isConnected).toBe(false)
-		expect(document.body.children.length).toBe(0)
+		expect(drawer.drawerElement).toBeUndefined()
 
-		const container = new MockElement("main")
-		document.body.append(container as unknown as Node)
-		const secondPromise = BrDrawer.open(drawer, {
-			container: container as unknown as ParentNode,
-		})
-		const secondEl = drawer.element() as unknown as MockElement
+		const secondPromise = drawer.open()
+		const secondEl = drawer.drawerElement as unknown as MockElement
 
 		expect(secondEl).not.toBe(firstEl)
 		expect(childCreates).toBe(2)
-		expect(secondEl.parentNode).toBe(container)
 		expect(secondEl.showModalCalls).toBe(1)
 
 		drawer.close("closed")
@@ -471,16 +496,16 @@ describe("BrDrawer", () => {
 		expect(res2).toBe("closed")
 		expect(childRemoves).toBe(2)
 		expect(secondEl.removed).toBe(true)
-		expect(container.children.length).toBe(0)
+		drawer.remove()
 	})
 
-	it("BrDrawer.open() keeps pre-mounted drawers in DOM and is idempotent while open", async () => {
-		const drawer = new BrDrawer({}, ["Pre-mounted"])
-		const el = drawer.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+	it("drawer.open() is idempotent while open", async () => {
+		const drawer = new BrDrawer({}, ["Idempotent"])
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
 
-		const p1 = BrDrawer.open(drawer)
-		const p2 = BrDrawer.open(drawer)
+		const p1 = drawer.open()
+		const p2 = drawer.open()
+		const el = drawer.drawerElement as unknown as MockElement
 
 		const body = document.body as unknown as MockElement
 		expect(p2).toBe(p1)
@@ -489,47 +514,46 @@ describe("BrDrawer", () => {
 
 		drawer.close("done")
 		expect(await p1).toBe("done")
-
-		expect(el.removed).toBe(false)
-		expect(el.isConnected).toBe(true)
-		expect(el.parentNode).toBe(document.body)
+		drawer.remove()
 	})
 
-	it("BrDrawer.open() waits for closing animations and cancels removal if reopened", async () => {
+	it("drawer.open() waits for closing animations and handles reopening mid-animation", async () => {
 		const anim1 = deferredPromise()
 		const drawer = new BrDrawer({}, ["Animated"])
-		const p1 = BrDrawer.open(drawer)
-		const el = drawer.element() as unknown as MockElement
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
 
-		el.animations = [{ finished: anim1.promise }]
+		const p1 = drawer.open()
+		const el1 = drawer.drawerElement as unknown as MockElement
+
+		el1.animations = [{ finished: anim1.promise }]
 		drawer.close("first")
 
 		expect(drawer.isOpen).toBe(false)
-		expect(el.removed).toBe(false)
-		expect(el.isConnected).toBe(true)
+		expect(el1.removed).toBe(false)
+		expect(el1.isConnected).toBe(true)
 
-		el.animations = []
-		const p2 = BrDrawer.open(drawer)
+		const p2 = drawer.open()
 		expect(await p1).toBe("first")
-
-		expect(el.removed).toBe(false)
-		expect(el.isConnected).toBe(true)
+		const el2 = drawer.drawerElement as unknown as MockElement
+		expect(el2.isConnected).toBe(true)
 		expect(drawer.isOpen).toBe(true)
 
 		anim1.resolve()
 		await Promise.resolve()
-		expect(el.removed).toBe(false)
+		expect(el2.removed).toBe(false)
 		expect(drawer.isOpen).toBe(true)
 
 		drawer.close("second")
 		expect(await p2).toBe("second")
-		expect(el.removed).toBe(true)
-		expect(el.isConnected).toBe(false)
+		expect(el2.removed).toBe(true)
+		expect(el2.isConnected).toBe(false)
+		drawer.remove()
 	})
 
-	it("BrDrawer.open() resolves cleanly if drawer.remove() is called externally", async () => {
+	it("drawer.open() resolves cleanly if drawer.remove() is called externally", async () => {
 		const drawer = new BrDrawer({}, ["External"])
-		const openPromise = BrDrawer.open(drawer)
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
+		const openPromise = drawer.open()
 
 		expect(drawer.isOpen).toBe(true)
 		drawer.remove()
@@ -540,7 +564,7 @@ describe("BrDrawer", () => {
 		expect(document.body.children.length).toBe(0)
 	})
 
-	it("extends BrElement and supports root className/attributes plus header/section/footer parts", () => {
+	it("supports root className/attributes plus header/section/footer parts", () => {
 		const footer = new State<ComponentChildren>(["Done"])
 		const secClass = new State<string | undefined>("drawer-body-a")
 		const drawer = new BrDrawer({
@@ -556,8 +580,9 @@ describe("BrDrawer", () => {
 			},
 		}, ["Links"])
 
-		expect(drawer).toBeInstanceOf(BrElement)
-		const el = drawer.element() as unknown as MockElement
+		document.body.append(...(drawer.nodes() as unknown as Node[]))
+		void drawer.open()
+		const el = drawer.drawerElement as unknown as MockElement
 		expect(el.classList.contains("br:drawer")).toBe(true)
 		expect(el.classList.contains("sheet-drawer")).toBe(true)
 		expect(el.getAttribute("id")).toBe("nav-drawer")

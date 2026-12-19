@@ -108,8 +108,11 @@ describe("BrMenu family", () => {
 		])
 
 		const anchor = new MockElement("button")
-		const menuEl = menu.element() as unknown as MockElement
-		document.body.append(anchor as unknown as Node, menuEl as unknown as Node)
+		document.body.append(anchor as unknown as Node, ...(menu.nodes() as unknown as Node[]))
+		expect(menu.popoverElement).toBeUndefined()
+
+		void menu.open({ anchor: anchor as unknown as HTMLElement })
+		const menuEl = menu.popoverElement as unknown as MockElement
 
 		expect(menuEl.classList.contains("br:popover")).toBe(true)
 		expect(menuEl.classList.contains("br:menu")).toBe(true)
@@ -135,7 +138,6 @@ describe("BrMenu family", () => {
 		const delEl = deleteItem.element() as unknown as MockElement
 		expect(delEl.getAttribute("br:variant")).toBe("error")
 
-		menu.show({ anchor: anchor as unknown as HTMLElement })
 		expect(menu.isOpen).toBe(true)
 
 		// Disabled item does not fire onSelect or close menu
@@ -184,9 +186,9 @@ describe("BrMenu family", () => {
 		}, ["Ascending"])
 
 		const menu = new BrMenu({}, [checkItem, radioA, radioB, otherRadio])
-		const menuEl = menu.element() as unknown as MockElement
-		document.body.append(menuEl as unknown as Node)
+		document.body.append(...(menu.nodes() as unknown as Node[]))
 
+		void menu.open()
 		const checkEl = checkItem.element() as unknown as MockElement
 		expect(checkEl.getAttribute("role")).toBe("menuitemcheckbox")
 		expect(checkEl.getAttribute("aria-checked")).toBe("false")
@@ -208,19 +210,20 @@ describe("BrMenu family", () => {
 		expect(findFirst(radioAEl, el => el.tagName === "INPUT")).toBeUndefined()
 
 		// Clicking checkbox toggles and closes menu by default
-		menu.show()
 		checkEl.dispatchEvent({ type: "click" })
 		expect(grid.value).toBe(true)
 		expect(checkEl.getAttribute("aria-checked")).toBe("true")
 		expect(menu.isOpen).toBe(false)
 
 		// Clicking radioB unchecks radioA in same name group without affecting 'order' group
-		menu.show()
-		radioBEl.dispatchEvent({ type: "click" })
+		void menu.open()
+		const radioAEl2 = radioA.element() as unknown as MockElement
+		const radioBEl2 = radioB.element() as unknown as MockElement
+		radioBEl2.dispatchEvent({ type: "click" })
 		expect(sortB.value).toBe(true)
 		expect(sortA.value).toBe(false)
-		expect(radioAEl.getAttribute("aria-checked")).toBe("false")
-		expect(radioBEl.getAttribute("aria-checked")).toBe("true")
+		expect(radioAEl2.getAttribute("aria-checked")).toBe("false")
+		expect(radioBEl2.getAttribute("aria-checked")).toBe("true")
 		expect(otherRadio.checked).toBe(true)
 		expect(onRadioChange).toHaveBeenCalledWith(true, "date")
 		expect(menu.isOpen).toBe(false)
@@ -246,10 +249,10 @@ describe("BrMenu family", () => {
 			subMenuA,
 			subMenuB,
 		])
-		const rootEl = rootMenu.element() as unknown as MockElement
-		document.body.append(rootEl as unknown as Node)
+		document.body.append(...(rootMenu.nodes() as unknown as Node[]))
 
-		rootMenu.show()
+		void rootMenu.open()
+		const rootEl = rootMenu.popoverElement as unknown as MockElement
 		expect(rootMenu.isOpen).toBe(true)
 		expect(subMenuA.menu!.size).toBe("small")
 
@@ -288,7 +291,7 @@ describe("BrMenu family", () => {
 		expect(subItemEl.focusCalls).toBe(1)
 
 		// ArrowLeft inside nested menu closes only the submenu and unmounts it from DOM
-		const subAMenuEl = subMenuA.menu!.element() as unknown as MockElement
+		const subAMenuEl = subMenuA.menu!.popoverElement as unknown as MockElement
 		subAMenuEl.dispatchEvent({
 			type: "keydown",
 			key: "ArrowLeft",
@@ -314,7 +317,7 @@ describe("BrMenu family", () => {
 		rootMenu.remove()
 	})
 
-	it("BrMenu.open() lazily mounts, removes on close, preserves uncontrolled state, and inherits Defaults into BrSubMenu", async () => {
+	it("menu.open() lazily mounts, removes on close, preserves uncontrolled state, and inherits Defaults into BrSubMenu", async () => {
 		let itemCreates = 0
 		let itemRemoves = 0
 		const tracked = new BrMenuItemCheckBox({
@@ -338,15 +341,16 @@ describe("BrMenu family", () => {
 			}, {}, [lazySub]),
 		])
 		const anchor = new MockElement("button")
+		document.body.append(...(menu.nodes() as unknown as Node[]))
 
-		// Nothing in DOM before BrMenu.open()
+		// Nothing loaded before menu.open()
 		expect(itemCreates).toBe(0)
-		expect(document.body.children.length).toBe(0)
+		expect(menu.popoverElement).toBeUndefined()
 
-		const firstPromise = BrMenu.open(menu, {
+		const firstPromise = menu.open({
 			anchor: anchor as unknown as HTMLElement,
 		})
-		const firstEl = menu.element() as unknown as MockElement
+		const firstEl = menu.popoverElement as unknown as MockElement
 		expect(itemCreates).toBe(1)
 		expect(firstEl.parentNode).toBe(document.body)
 		expect(firstEl.isConnected).toBe(true)
@@ -366,29 +370,24 @@ describe("BrMenu family", () => {
 		expect(checkEl.getAttribute("aria-checked")).toBe("true")
 		expect(menu.isOpen).toBe(true)
 
-		menu.hide()
+		menu.close()
 		await firstPromise
 		expect(itemRemoves).toBe(1)
 		expect(firstEl.removed).toBe(true)
-		expect(document.body.children.length).toBe(0)
+		expect(menu.popoverElement).toBeUndefined()
 
-		// Reopen in a custom container: uncontrolled checkbox preserves checked state
-		const container = new MockElement("section")
-		document.body.append(container as unknown as Node)
-		const secondPromise = BrMenu.open(menu, {
-			container: container as unknown as ParentNode,
-		})
-		const secondEl = menu.element() as unknown as MockElement
+		// Reopen: uncontrolled checkbox preserves checked state
+		const secondPromise = menu.open()
+		const secondEl = menu.popoverElement as unknown as MockElement
 		const reopenedCheckEl = tracked.element() as unknown as MockElement
 
 		expect(secondEl).not.toBe(firstEl)
-		expect(secondEl.parentNode).toBe(container)
 		expect(reopenedCheckEl.getAttribute("aria-checked")).toBe("true")
 
-		menu.hide()
+		menu.close()
 		await secondPromise
 		expect(secondEl.removed).toBe(true)
-		expect(container.children.length).toBe(0)
+		menu.remove()
 	})
 
 	it("supports scoped BrMenu.Default and isolates internal check/arrow icons", () => {
@@ -413,7 +412,8 @@ describe("BrMenu family", () => {
 		document.body.append(host)
 		host.append(...(scope.nodes() as unknown as Node[]))
 
-		const menuEl = menu.element() as unknown as MockElement
+		void menu.open()
+		const menuEl = menu.popoverElement as unknown as MockElement
 		expect(menuEl.getAttribute("br:size")).toBe("small")
 		expect(menu.closeOnSelect).toBe(false)
 
@@ -444,8 +444,8 @@ describe("BrMenu family", () => {
 			staticSub,
 			reactiveSub,
 		])
-		const menuEl = menu.element() as unknown as MockElement
-		document.body.append(menuEl as unknown as Node)
+		document.body.append(...(menu.nodes() as unknown as Node[]))
+		void menu.open()
 
 		const headerEl = header.element() as unknown as MockElement
 		const plainEl = plainItem.element() as unknown as MockElement
@@ -486,8 +486,8 @@ describe("BrMenu family", () => {
 			new BrMenuItem.Default({ indent: true }, {}, [inheritedItem, overriddenItem]),
 			new BrSubMenu.Default({ indent: true }, {}, [inheritedSub]),
 		])
-		const scopedEl = scopedMenu.element() as unknown as MockElement
-		document.body.append(scopedEl as unknown as Node)
+		document.body.append(...(scopedMenu.nodes() as unknown as Node[]))
+		void scopedMenu.open()
 
 		expect((inheritedItem.element() as unknown as MockElement).getAttribute("br:indent"))
 			.toBe("true")
@@ -517,10 +517,10 @@ describe("BrMenu family", () => {
 		const item1 = new BrMenuItem({}, ["Alpha"])
 		const item2 = new BrMenuItem({}, ["Beta"])
 		const menu = new BrMenu({}, [item1, item2])
-		const rootEl = menu.element() as unknown as MockElement
+		document.body.append(...(menu.nodes() as unknown as Node[]))
+		void menu.open()
+		const rootEl = menu.popoverElement as unknown as MockElement
 		rootEl.append(inputEl)
-		document.body.append(rootEl as unknown as Node)
-		menu.show()
 
 		const item1El = item1.element() as unknown as MockElement
 		const item2El = item2.element() as unknown as MockElement
@@ -546,10 +546,6 @@ describe("BrMenu family", () => {
 	})
 
 	it("closes the menu before firing onSelect so dialogs opened in onSelect stay mounted and open", async () => {
-		const config = new BrConfig({}, [])
-		const configEl = config.element() as unknown as MockElement
-		document.body.append(configEl as unknown as Node)
-
 		const dialog = new BrDialog({}, ["Dialog body"])
 		let menuWasOpenDuringOnSelect = true
 
@@ -557,13 +553,17 @@ describe("BrMenu family", () => {
 			{
 				onSelect: () => {
 					menuWasOpenDuringOnSelect = menu.isOpen
-					void BrDialog.open(dialog)
+					void dialog.open()
 				},
 			},
 			["Open dialog"]
 		)
 		const menu = new BrMenu({}, [item])
-		const menuPromise = BrMenu.open(menu, { container: configEl as unknown as ParentNode })
+		const config = new BrConfig({}, [menu, dialog])
+		const configEl = config.element() as unknown as MockElement
+		document.body.append(configEl as unknown as Node)
+
+		const menuPromise = menu.open()
 
 		const itemEl = item.element() as unknown as MockElement
 		itemEl.focus()
@@ -572,7 +572,7 @@ describe("BrMenu family", () => {
 
 		expect(menuWasOpenDuringOnSelect).toBe(false)
 		expect(dialog.isOpen).toBe(true)
-		const dialogEl = dialog.element() as unknown as MockElement
+		const dialogEl = dialog.dialogElement as unknown as MockElement
 		expect(dialogEl.isConnected).toBe(true)
 		expect(dialogEl.parentNode).toBe(configEl)
 

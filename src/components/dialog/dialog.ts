@@ -1,17 +1,23 @@
 import type { OptionalStateData } from "../../utils/state.ts"
+import type { DefaultsMap } from "../component/component.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
-import { BrComponent } from "../component/component.ts"
+import {
+	BrComponent,
+	currentDefaultsMap,
+	withDefaultsMap,
+} from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import {
 	afterAnimations,
+	clearRange,
 	manageChildren,
 	renderChildren,
-	resolveConfigContainer,
 	syncChildren,
+	syncRange,
 	type OptionalComponentChildren,
 } from "../_utils.ts"
 import './dialog.css.ts'
@@ -24,11 +30,6 @@ export type BrDialogParts = {
 	header ?: BrElementOptions<'header'>
 	section?: BrElementOptions<'section'>
 	footer ?: BrElementOptions<'footer'>
-}
-
-/** Options for `BrDialog.open()`, specifying an optional mount `container`. */
-export type BrDialogOpenOptions = {
-	container?: ParentNode
 }
 
 /**
@@ -59,10 +60,17 @@ const _dialogDefault: BrDefaultScope<BrDialogDefaultOptions> = createDefaultScop
 )
 
 /**
- * Reactive modal `<dialog>` component opening via `showModal()`, structured into
- * optional `<header>`, scrollable `<section>`, and optional `<footer>` slots.
+ * Lazy, comment-anchored reactive modal `<dialog>` component opening via `showModal()`,
+ * structured into optional `<header>`, scrollable `<section>`, and optional `<footer>` slots.
+ * Renders only comment markers while closed and mounts its `<dialog>` subtree on open,
+ * inheriting the enclosing `DefaultsMap` and `BrContext` from its position in the tree.
  */
-export class BrDialog extends BrElement<'dialog'> {
+export class BrDialog extends BrComponent<DocumentFragment> {
+	#start                ?: Comment
+	#end                  ?: Comment
+	#capturedDefaults      : DefaultsMap = currentDefaultsMap()
+	#hostSubscribers       : (() => void)[] = []
+	#dialogComp           ?: BrElement<'dialog'>
 	#ref                  ?: HTMLDialogElement
 	#ref_header_comp      ?: BrElement<'header'>
 	#ref_body_comp        ?: BrElement<'section'>
@@ -79,18 +87,33 @@ export class BrDialog extends BrElement<'dialog'> {
 	#childSubscribers       = new Map<number, () => void>()
 	#footerChildSubscribers = new Map<number, () => void>()
 	#wantOpen              = false
-	#autoMounted           = false
 	#openToken             = 0
+	#returnValue           = ''
 	#openPromise          ?: Promise<string>
 	#resolveOpen          ?: (returnValue: string) => void
 
-	/** Creates a modal dialog component with `BrDialogOptions` and `children`. */
+	/** Creates a lazy modal dialog component with `BrDialogOptions` and `children`. */
 	constructor(options: BrDialogOptions, children: OptionalComponentChildren) {
-		super('dialog', options, undefined, _dialogDefault.key)
+		super(() => document.createDocumentFragment())
 		this.#options = options
 		this.#children = children
-		super.onCreate((ref) => this.#onCreate(ref))
-		super.onRemove(() => this.#onRemove())
+		super.onCreate((ref) => this.#onHostCreate(ref))
+		super.onRemove(() => this.#onHostRemove())
+	}
+
+	/** Opening `Comment` boundary marker when mounted, or `undefined` when removed. */
+	public get startMarker(): Comment | undefined {
+		return this.#start
+	}
+
+	/** Closing `Comment` boundary marker when mounted, or `undefined` when removed. */
+	public get endMarker(): Comment | undefined {
+		return this.#end
+	}
+
+	/** Active `<dialog>` DOM element while open, or `undefined` when closed. */
+	public get dialogElement(): HTMLDialogElement | undefined {
+		return this.#ref
 	}
 
 	/** Whether the dialog is currently open. */
@@ -100,25 +123,60 @@ export class BrDialog extends BrElement<'dialog'> {
 
 	/** Return value passed to the most recent `close(returnValue)` call. */
 	public get returnValue(): string {
-		return this.#ref?.returnValue ?? ''
+		return this.#ref?.returnValue ?? this.#returnValue
 	}
 
-	/** Opens the dialog modally via `showModal()`. */
-	public show(): void {
+	/**
+	 * Opens the dialog modally via `showModal()`, mounting its `<dialog>` and children
+	 * inside the tree's captured defaults scope, and resolves with `returnValue` after
+	 * closing animations finish and the dialog unmounts.
+	 */
+	public open(): Promise<string> {
+		if (this.#openPromise && (this.isOpen || this.#wantOpen)) {
+			return this.#openPromise
+		}
+
+		const token = ++this.#openToken
+		const prevResolve = this.#resolveOpen
+		this.#openPromise = new Promise<string>((resolve) => {
+			this.#resolveOpen = resolve
+		})
+		prevResolve?.(this.#returnValue)
+
 		this.#wantOpen = true
-		this.#applyOpen(true)
+		if (this.#start && this.#end) {
+			this.#mountAndShow(token)
+		}
+
 		if (this.#options?.open instanceof State) {
 			this.#options.open.set(true)
 		}
+
+		return this.#openPromise
 	}
 
-	/** Closes the dialog via `close(returnValue)`. */
+	/** Closes the dialog via `close(returnValue)` and tears down its DOM after exit animations. */
 	public close(returnValue?: string): void {
 		this.#wantOpen = false
-		this.#applyOpen(false, returnValue)
+		this.#closeActive(returnValue)
 		if (this.#options?.open instanceof State) {
 			this.#options.open.set(false)
 		}
+	}
+
+	/**
+	 * Returns `[startMarker, endMarker]` when closed, or `[startMarker, dialogEl, endMarker]`
+	 * when open.
+	 */
+	public override nodes(): Node[] {
+		this.element()
+		if (!this.#start || !this.#end) {
+			return []
+		}
+
+		return this.#ref
+			? [this.#start, this.#ref, this.#end]
+			: [this.#start, this.#end]
 	}
 
 	#isDismissible(): boolean {
@@ -127,15 +185,114 @@ export class BrDialog extends BrElement<'dialog'> {
 		return (dismissible instanceof State ? dismissible.value : dismissible) ?? true
 	}
 
-	#onCreate(ref: HTMLDialogElement): void {
+	#onHostCreate(ref: DocumentFragment): void {
+		this.#capturedDefaults = currentDefaultsMap()
+		this.#start = document.createComment('br:dialog')
+		this.#end = document.createComment('/br:dialog')
+		ref.append(this.#start, this.#end)
+
+		if (this.#options?.open instanceof State) {
+			const sb = this.#options.open.subscribe((v) => {
+				const next = v ?? false
+				if (next === this.#wantOpen && (next ? Boolean(this.#ref) : !this.#ref)) {
+					return
+				}
+
+				if (next) {
+					this.#wantOpen = true
+					this.#mountAndShow(++this.#openToken)
+				}
+				else {
+					this.#wantOpen = false
+					this.#closeActive()
+				}
+			})
+			this.#hostSubscribers.push(sb)
+		}
+
+		const openOpt = this.#options?.open
+		const initialOpen = (openOpt instanceof State ? openOpt.value : openOpt) ?? false
+		if (initialOpen || this.#wantOpen) {
+			this.#wantOpen = true
+			const token = this.#openToken || ++this.#openToken
+			this.#mountAndShow(token)
+		}
+	}
+
+	#onHostRemove(): void {
+		const resolveOpen = this.#resolveOpen
+		this.#openToken += 1
+		this.#wantOpen = false
+		this.#openPromise = undefined
+		this.#resolveOpen = undefined
+
+		this.#hostSubscribers.forEach(fn => fn())
+		this.#hostSubscribers.length = 0
+
+		this.#unmountDialog()
+		clearRange(this.#start, this.#end)
+		this.#start?.remove()
+		this.#end?.remove()
+		this.#start = undefined
+		this.#end = undefined
+
+		resolveOpen?.(this.#returnValue)
+	}
+
+	#mountAndShow(token: number): void {
+		if (!this.#start || !this.#end) {
+			return
+		}
+
+		if (this.#ref) {
+			if (this.#ref.open) {
+				return
+			}
+
+			this.#unmountDialog()
+		}
+
+		const ref = withDefaultsMap(this.#capturedDefaults, () => this.#mountDialog(token))
+		if (!ref) {
+			return
+		}
+
+		if (this.#start.parentNode) {
+			syncRange(this.#start, this.#end, [ref])
+		}
+
+		if (!ref.isConnected) {
+			queueMicrotask(() => {
+				if (
+					this.#ref === ref
+					&& this.#openToken === token
+					&& this.#wantOpen
+					&& ref.isConnected
+					&& !ref.open
+				) {
+					ref.showModal()
+				}
+			})
+			return
+		}
+
+		ref.showModal()
+	}
+
+	#mountDialog(token: number): HTMLDialogElement {
 		const opt = _dialogDefault.resolve(this.#options)
 		this.#resolvedOptions = opt
+
+		const dialogComp = new BrElement('dialog', this.#options, undefined, _dialogDefault.key)
+		this.#dialogComp = dialogComp
+		const ref = dialogComp.element()
 		this.#ref = ref
+
 		const bodyComp = new BrElement('section', opt?.parts?.section)
 		this.#ref_body_comp = bodyComp
 		this.#ref_body_el = bodyComp.element()
-		this.#ref.classList.add(BrDialog.Classes.Dialog)
-		this.#ref.setAttribute('aria-modal', 'true')
+		ref.classList.add(BrDialog.Classes.Dialog)
+		ref.setAttribute('aria-modal', 'true')
 
 		const onUpdate = () => this.#updateHTMLStructure()
 		manageChildren(
@@ -173,19 +330,24 @@ export class BrDialog extends BrElement<'dialog'> {
 			}
 		}
 
-		if (opt?.open instanceof State) {
-			const sb = opt.open.subscribe((v) => {
-				this.#wantOpen = v ?? false
-				this.#applyOpen(this.#wantOpen)
-			})
-			this.#subscribers.push(sb)
-		}
-
 		const onClose = () => {
+			this.#returnValue = ref.returnValue
 			this.#wantOpen = false
 			if (this.#options?.open instanceof State) {
 				this.#options.open.set(false)
 			}
+
+			afterAnimations(ref, () => {
+				if (this.#openToken !== token || this.#ref !== ref || this.#wantOpen) {
+					return
+				}
+
+				const resolveOpen = this.#resolveOpen
+				this.#openPromise = undefined
+				this.#resolveOpen = undefined
+				this.#unmountDialog()
+				resolveOpen?.(this.#returnValue)
+			})
 		}
 
 		const onCancel = (ev: Event) => {
@@ -201,31 +363,50 @@ export class BrDialog extends BrElement<'dialog'> {
 
 		this.#updateAttributes()
 		this.#updateHTMLStructure()
-
-		const openOpt = opt?.open
-		const initialOpen = (openOpt instanceof State ? openOpt.value : openOpt) ?? false
-		if (initialOpen || this.#wantOpen) {
-			this.#wantOpen = true
-			this.#applyOpen(true)
-		}
+		return ref
 	}
 
-	#onRemove(): void {
+	#closeActive(returnValue?: string): void {
 		const ref = this.#ref
+		if (!ref) {
+			if (returnValue !== undefined) {
+				this.#returnValue = returnValue
+			}
+
+			const resolveOpen = this.#resolveOpen
+			this.#openPromise = undefined
+			this.#resolveOpen = undefined
+			resolveOpen?.(this.#returnValue)
+			return
+		}
+
+		if (ref.open) {
+			ref.close(returnValue)
+			return
+		}
+
+		this.#returnValue = returnValue ?? ref.returnValue ?? ''
 		const resolveOpen = this.#resolveOpen
+		this.#openPromise = undefined
+		this.#resolveOpen = undefined
+		this.#unmountDialog()
+		resolveOpen?.(this.#returnValue)
+	}
+
+	#unmountDialog(): void {
+		const ref = this.#ref
+		const dialogComp = this.#dialogComp
 		const headerComp = this.#ref_header_comp
 		const bodyComp = this.#ref_body_comp
 		const footerComp = this.#ref_footer_comp
+
 		this.#ref = undefined
+		this.#dialogComp = undefined
 		this.#resolvedOptions = undefined
 		this.#ref_header_comp = undefined
 		this.#ref_body_comp = undefined
 		this.#ref_body_el = undefined
 		this.#ref_footer_comp = undefined
-		this.#wantOpen = false
-		this.#autoMounted = false
-		this.#openPromise = undefined
-		this.#resolveOpen = undefined
 
 		// Detach listeners first so closing on teardown does not update external open State
 		this.#subscribers.forEach(fn => fn())
@@ -255,37 +436,9 @@ export class BrDialog extends BrElement<'dialog'> {
 			subs.clear()
 		}
 
-		resolveOpen?.(ref?.returnValue ?? '')
-	}
-
-	#applyOpen(nextOpen: boolean, returnValue?: string): void {
-		if (!this.#ref) {
-			return
-		}
-
-		if (nextOpen) {
-			if (this.#ref.open) {
-				return
-			}
-
-			// Defer showModal until the caller appends the returned element to the DOM
-			if (!this.#ref.isConnected) {
-				queueMicrotask(() => {
-					if (this.#ref?.isConnected && this.#wantOpen && !this.#ref.open) {
-						this.#ref.showModal()
-					}
-				})
-				return
-			}
-
-			this.#ref.showModal()
-		}
-		else {
-			if (!this.#ref.open) {
-				return
-			}
-
-			this.#ref.close(returnValue)
+		dialogComp?.remove()
+		if (this.#start?.parentNode && this.#end?.parentNode) {
+			clearRange(this.#start, this.#end)
 		}
 	}
 
@@ -373,58 +526,6 @@ export class BrDialog extends BrElement<'dialog'> {
 		)
 
 		syncChildren(this.#ref, sections)
-	}
-
-	/**
-	 * Mounts an unconnected `dialog` to `options.container` (or the active
-	 * `BrConfig`, falling back to `document.body`), opens it via `showModal()`,
-	 * waits for any closing transitions, unmounts it via `.remove()`, and
-	 * resolves with `dialog.returnValue`. Pre-mounted dialogs stay in DOM.
-	 */
-	static open(dialog: BrDialog, options?: BrDialogOpenOptions): Promise<string> {
-		const el = dialog.element()
-		if (dialog.#openPromise && dialog.isOpen) {
-			return dialog.#openPromise
-		}
-
-		if (!el.isConnected) {
-			const container = resolveConfigContainer(options?.container)
-			if (container) {
-				container.append(el)
-				dialog.#autoMounted = true
-			}
-		}
-
-		const token = ++dialog.#openToken
-		const prevResolve = dialog.#resolveOpen
-
-		dialog.#openPromise = new Promise<string>((resolve) => {
-			dialog.#resolveOpen = resolve
-			const onClosed = () => {
-				el.removeEventListener('close', onClosed)
-				const returnValue = el.returnValue
-				afterAnimations(el, () => {
-					if (dialog.#openToken !== token) {
-						resolve(returnValue)
-						return
-					}
-
-					dialog.#openPromise = undefined
-					dialog.#resolveOpen = undefined
-					if (dialog.#autoMounted && !dialog.isOpen && dialog.#ref === el) {
-						dialog.remove()
-					}
-					resolve(returnValue)
-				})
-			}
-
-			el.addEventListener('close', onClosed)
-			dialog.#subscribers.push(() => el.removeEventListener('close', onClosed))
-		})
-
-		prevResolve?.(el.returnValue)
-		dialog.show()
-		return dialog.#openPromise
 	}
 
 	/** Scoped default provider propagating `BrDialogDefaultOptions` to descendant `BrDialog` components. */

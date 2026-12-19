@@ -32,7 +32,7 @@ export const timePickerPage: DemoPage = {
 		],
 		signatures: [
 			'new BrTimePicker(options?: BrTimePickerOptions)',
-			'BrTimePicker.open(picker: BrTimePicker, options?: BrTimePickerOpenOptions): Promise<void>',
+			'picker.open(options?: BrTimePickerOpenOptions): Promise<void>',
 		],
 		extends: 'BrPopover',
 		extendsPageId: 'popover',
@@ -54,7 +54,7 @@ export const timePickerPage: DemoPage = {
 		'',
 		'const trigger = new BrButton({',
 		'\tvariant: [BrButton.Variant.Outlined],',
-		'\tevents: { click: (ev) => BrTimePicker.open(picker, { anchor: ev.currentTarget as HTMLElement }) },',
+		'\tevents: { click: (ev) => picker.open({ anchor: ev.currentTarget as HTMLElement }) },',
 		"}, ['Select Time'])",
 	].join('\n'),
 	options: [
@@ -117,14 +117,14 @@ export const timePickerPage: DemoPage = {
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
-			onRemove: () => picker.remove(),
 		}, [
+			picker,
 			playground({
 				preview: [
 					new BrButton({
 						variant: [BrButton.Variant.Outlined],
 						events: {
-							click: (ev) => BrTimePicker.open(picker, {
+							click: (ev) => picker.open({
 								anchor: ev.currentTarget as HTMLElement,
 							}),
 						},

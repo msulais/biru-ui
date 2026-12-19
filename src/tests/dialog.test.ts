@@ -3,7 +3,6 @@ import type { ComponentChildren } from "../components/_utils"
 import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrComponent } from "../components/component/component"
-import { BrElement } from "../components/element/element"
 import { BrDialog } from "../components/dialog/dialog"
 import { State } from "../utils/state"
 
@@ -26,10 +25,19 @@ describe("BrDialog", () => {
 		expect(BrDialog.Role.AlertDialog).toBe("alertdialog")
 	})
 
-	it("renders modal dialog element with br:dialog, aria-modal=true, and children", () => {
+	it("renders only comment markers while closed and mounts modal <dialog> on open", () => {
 		const dialog = new BrDialog({}, ["Confirm?"])
-		const el = dialog.element() as unknown as MockElement
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
 
+		expect(dialog.dialogElement).toBeUndefined()
+		expect(dialog.isOpen).toBe(false)
+		expect(dialog.returnValue).toBe("")
+		expect((document.body as unknown as MockElement).children.filter(
+			c => c instanceof MockElement
+		).length).toBe(0)
+
+		void dialog.open()
+		const el = dialog.dialogElement as unknown as MockElement
 		expect(el.tagName).toBe("DIALOG")
 		expect(el.classList.contains("br:dialog")).toBe(true)
 		expect(el.getAttribute("aria-modal")).toBe("true")
@@ -38,16 +46,19 @@ describe("BrDialog", () => {
 		expect(el.getAttribute("aria-label")).toBeNull()
 		expect(el.getAttribute("aria-labelledby")).toBeNull()
 		expect(el.getAttribute("aria-describedby")).toBeNull()
-		expect(dialog.isOpen).toBe(false)
-		expect(dialog.returnValue).toBe("")
+		expect(dialog.isOpen).toBe(true)
 		expect(el.children.length).toBe(1)
 		const section = el.children[0] as MockElement
 		expect(section.tagName).toBe("SECTION")
 		expect(section.children.length).toBe(1)
 		expect((section.children[0] as MockTextNode).nodeValue).toBe("Confirm?")
+
+		dialog.close()
+		expect(dialog.dialogElement).toBeUndefined()
+		dialog.remove()
 	})
 
-	it("applies static and reactive id, role, and aria-* attributes", () => {
+	it("applies static and reactive id, role, and aria-* attributes while open", () => {
 		type DialogRole = (typeof BrDialog.Role)[keyof typeof BrDialog.Role]
 		const id = new State<string | undefined>("delete-modal")
 		const role = new State<DialogRole | undefined>(BrDialog.Role.AlertDialog)
@@ -62,7 +73,9 @@ describe("BrDialog", () => {
 			ariaLabelledBy,
 			ariaDescribedBy,
 		}, ["Delete item"])
-		const el = dialog.element() as unknown as MockElement
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
+		void dialog.open()
+		const el = dialog.dialogElement as unknown as MockElement
 
 		expect(el.getAttribute("id")).toBe("delete-modal")
 		expect(el.getAttribute("role")).toBe("alertdialog")
@@ -85,48 +98,59 @@ describe("BrDialog", () => {
 		expect(el.getAttribute("aria-label")).toBeNull()
 		expect(el.getAttribute("aria-labelledby")).toBeNull()
 		expect(el.getAttribute("aria-describedby")).toBeNull()
+
+		dialog.remove()
 	})
 
-	it("opens modally via showModal(), closes with returnValue, and exposes getters", () => {
+	it("opens modally via dialog.open(), closes with returnValue, and exposes getters", async () => {
 		const dialog = new BrDialog({}, ["Modal"])
-		const el = dialog.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
 
-		dialog.show()
+		const promise = dialog.open()
+		const el = dialog.dialogElement as unknown as MockElement
 		expect(el.showModalCalls).toBe(1)
 		expect(el.open).toBe(true)
 		expect(dialog.isOpen).toBe(true)
 
 		dialog.close("confirmed")
+		expect(await promise).toBe("confirmed")
 		expect(el.open).toBe(false)
 		expect(dialog.isOpen).toBe(false)
 		expect(dialog.returnValue).toBe("confirmed")
+		expect(dialog.dialogElement).toBeUndefined()
+		dialog.remove()
 	})
 
 	it("two-way syncs reactive open state with methods and native close events", () => {
 		const open = new State(false)
 		const dialog = new BrDialog({ open }, ["Sync"])
-		const el = dialog.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
 
 		expect(dialog.isOpen).toBe(false)
+		expect(dialog.dialogElement).toBeUndefined()
 
 		open.set(true)
-		expect(el.showModalCalls).toBe(1)
+		const el1 = dialog.dialogElement as unknown as MockElement
+		expect(el1.showModalCalls).toBe(1)
 		expect(dialog.isOpen).toBe(true)
 
-		el.close("esc")
+		el1.close("esc")
 		expect(dialog.isOpen).toBe(false)
 		expect(open.value).toBe(false)
 		expect(dialog.returnValue).toBe("esc")
+		expect(dialog.dialogElement).toBeUndefined()
 
-		dialog.show()
+		void dialog.open()
 		expect(open.value).toBe(true)
 		expect(dialog.isOpen).toBe(true)
+		expect(dialog.dialogElement).toBeDefined()
 
 		dialog.close()
 		expect(open.value).toBe(false)
 		expect(dialog.isOpen).toBe(false)
+		expect(dialog.dialogElement).toBeUndefined()
+
+		dialog.remove()
 	})
 
 	it("respects dismissible on cancel events", async () => {
@@ -135,10 +159,10 @@ describe("BrDialog", () => {
 			open: true,
 			dismissible,
 		}, ["Locked"])
-		const el = dialog.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
 		await Promise.resolve()
 
+		const el = dialog.dialogElement as unknown as MockElement
 		const blocked = { type: "cancel", defaultPrevented: false }
 		const notCancelled = el.dispatchEvent(blocked)
 		expect(notCancelled).toBe(false)
@@ -150,6 +174,8 @@ describe("BrDialog", () => {
 		const proceeded = el.dispatchEvent(allowed)
 		expect(proceeded).toBe(true)
 		expect(allowed.defaultPrevented).toBe(false)
+
+		dialog.remove()
 	})
 
 	it("does not close when clicking outside dialog bounds", async () => {
@@ -157,10 +183,10 @@ describe("BrDialog", () => {
 			open: true,
 			dismissible: true,
 		}, ["Body"])
-		const el = dialog.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
 		await Promise.resolve()
 
+		const el = dialog.dialogElement as unknown as MockElement
 		el.dispatchEvent({
 			type: "click",
 			target: el,
@@ -170,22 +196,25 @@ describe("BrDialog", () => {
 		})
 		expect(dialog.isOpen).toBe(true)
 		expect(el.eventListeners.get("click")?.size ?? 0).toBe(0)
+		dialog.remove()
 	})
 
 	it("defers showModal() via microtask when created disconnected and open is true", async () => {
 		const dialog = new BrDialog({ open: true }, ["Deferred"])
-		const el = dialog.element() as unknown as MockElement
+		const nodes = dialog.nodes()
+		const el = dialog.dialogElement as unknown as MockElement
 
 		expect(el.isConnected).toBe(false)
 		expect(el.open).toBe(false)
 		expect(el.showModalCalls).toBe(0)
 
-		document.body.append(el as unknown as Node)
+		document.body.append(...(nodes as unknown as Node[]))
 		await Promise.resolve()
 
 		expect(el.open).toBe(true)
 		expect(el.showModalCalls).toBe(1)
 		expect(dialog.isOpen).toBe(true)
+		dialog.remove()
 	})
 
 	it("updates reactive children and cleans up listeners and subscriptions on remove()", async () => {
@@ -204,9 +233,10 @@ describe("BrDialog", () => {
 
 		const list = new State<ComponentChildren>([child])
 		const dialog = new BrDialog({ open, role }, list)
-		const el = dialog.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
 		await Promise.resolve()
+
+		const el = dialog.dialogElement as unknown as MockElement
 		const section = el.children[0] as MockElement
 		const textNode = section.children[0] as MockTextNode
 
@@ -240,7 +270,7 @@ describe("BrDialog", () => {
 		expect(textNode.nodeValue).toBe("Edited")
 	})
 
-	it("BrDialog.open() lazily mounts, returns returnValue, cleans up on close, and reopens", async () => {
+	it("dialog.open() lazily mounts children, returns returnValue, unmounts on close, and reopens", async () => {
 		let childCreates = 0
 		let childRemoves = 0
 		const child = new BrComponent(() => {
@@ -252,11 +282,13 @@ describe("BrDialog", () => {
 			},
 		})
 		const dialog = new BrDialog({}, [child])
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
 
 		expect(childCreates).toBe(0)
+		expect(dialog.dialogElement).toBeUndefined()
 
-		const firstPromise = BrDialog.open(dialog)
-		const firstEl = dialog.element() as unknown as MockElement
+		const firstPromise = dialog.open()
+		const firstEl = dialog.dialogElement as unknown as MockElement
 
 		expect(childCreates).toBe(1)
 		expect(firstEl.parentNode).toBe(document.body)
@@ -271,19 +303,15 @@ describe("BrDialog", () => {
 		expect(childRemoves).toBe(1)
 		expect(firstEl.removed).toBe(true)
 		expect(firstEl.isConnected).toBe(false)
-		expect(document.body.children.length).toBe(0)
+		expect(dialog.dialogElement).toBeUndefined()
 
-		// Reopen the same BrDialog instance into a custom container
-		const container = new MockElement("main")
-		document.body.append(container as unknown as Node)
-		const secondPromise = BrDialog.open(dialog, {
-			container: container as unknown as ParentNode,
-		})
-		const secondEl = dialog.element() as unknown as MockElement
+		// Reopen the same BrDialog instance
+		const secondPromise = dialog.open()
+		const secondEl = dialog.dialogElement as unknown as MockElement
 
 		expect(secondEl).not.toBe(firstEl)
 		expect(childCreates).toBe(2)
-		expect(secondEl.parentNode).toBe(container)
+		expect(secondEl.parentNode).toBe(document.body)
 		expect(secondEl.showModalCalls).toBe(1)
 
 		dialog.close("cancelled")
@@ -292,16 +320,17 @@ describe("BrDialog", () => {
 		expect(res2).toBe("cancelled")
 		expect(childRemoves).toBe(2)
 		expect(secondEl.removed).toBe(true)
-		expect(container.children.length).toBe(0)
+		expect(dialog.dialogElement).toBeUndefined()
+		dialog.remove()
 	})
 
-	it("BrDialog.open() keeps pre-mounted dialogs in DOM and is idempotent while open", async () => {
-		const dialog = new BrDialog({}, ["Pre-mounted"])
-		const el = dialog.element() as unknown as MockElement
-		document.body.append(el as unknown as Node)
+	it("dialog.open() is idempotent while open", async () => {
+		const dialog = new BrDialog({}, ["Idempotent"])
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
 
-		const p1 = BrDialog.open(dialog)
-		const p2 = BrDialog.open(dialog)
+		const p1 = dialog.open()
+		const p2 = dialog.open()
+		const el = dialog.dialogElement as unknown as MockElement
 
 		const body = document.body as unknown as MockElement
 		expect(p2).toBe(p1)
@@ -310,48 +339,48 @@ describe("BrDialog", () => {
 
 		dialog.close("done")
 		expect(await p1).toBe("done")
-
-		expect(el.removed).toBe(false)
-		expect(el.isConnected).toBe(true)
-		expect(el.parentNode).toBe(document.body)
+		expect(dialog.dialogElement).toBeUndefined()
+		dialog.remove()
 	})
 
-	it("BrDialog.open() waits for closing animations and cancels removal if reopened", async () => {
+	it("dialog.open() waits for closing animations and handles reopening mid-animation", async () => {
 		const anim1 = deferredPromise()
 		const dialog = new BrDialog({}, ["Animated"])
-		const p1 = BrDialog.open(dialog)
-		const el = dialog.element() as unknown as MockElement
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
 
-		el.animations = [{ finished: anim1.promise }]
+		const p1 = dialog.open()
+		const el1 = dialog.dialogElement as unknown as MockElement
+
+		el1.animations = [{ finished: anim1.promise }]
 		dialog.close("first")
 
 		expect(dialog.isOpen).toBe(false)
-		expect(el.removed).toBe(false)
-		expect(el.isConnected).toBe(true)
+		expect(el1.removed).toBe(false)
+		expect(el1.isConnected).toBe(true)
 
-		// Reopen mid-animation: must resolve p1 and cancel removal of el
-		el.animations = []
-		const p2 = BrDialog.open(dialog)
+		// Reopen mid-animation: resolves p1 and mounts fresh dialog cleanly
+		const p2 = dialog.open()
 		expect(await p1).toBe("first")
-
-		expect(el.removed).toBe(false)
-		expect(el.isConnected).toBe(true)
+		const el2 = dialog.dialogElement as unknown as MockElement
+		expect(el2.isConnected).toBe(true)
 		expect(dialog.isOpen).toBe(true)
 
 		anim1.resolve()
 		await Promise.resolve()
-		expect(el.removed).toBe(false)
+		expect(el2.removed).toBe(false)
 		expect(dialog.isOpen).toBe(true)
 
 		dialog.close("second")
 		expect(await p2).toBe("second")
-		expect(el.removed).toBe(true)
-		expect(el.isConnected).toBe(false)
+		expect(el2.removed).toBe(true)
+		expect(el2.isConnected).toBe(false)
+		dialog.remove()
 	})
 
-	it("BrDialog.open() resolves cleanly if dialog.remove() is called externally", async () => {
+	it("dialog.open() resolves cleanly if dialog.remove() is called externally", async () => {
 		const dialog = new BrDialog({}, ["External"])
-		const openPromise = BrDialog.open(dialog)
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
+		const openPromise = dialog.open()
 
 		expect(dialog.isOpen).toBe(true)
 		dialog.remove()
@@ -362,12 +391,14 @@ describe("BrDialog", () => {
 		expect(document.body.children.length).toBe(0)
 	})
 
-	it("renders static header, body section, and footer slots in order", () => {
+	it("renders static header, body section, and footer slots in order when open", () => {
 		const dialog = new BrDialog({
 			header: ["Header title"],
 			footer: ["Cancel", "OK"],
 		}, ["Body copy"])
-		const el = dialog.element() as unknown as MockElement
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
+		void dialog.open()
+		const el = dialog.dialogElement as unknown as MockElement
 
 		expect(el.children.length).toBe(3)
 
@@ -385,6 +416,8 @@ describe("BrDialog", () => {
 		expect(footer.children.length).toBe(2)
 		expect((footer.children[0] as MockTextNode).nodeValue).toBe("Cancel")
 		expect((footer.children[1] as MockTextNode).nodeValue).toBe("OK")
+
+		dialog.remove()
 	})
 
 	it("reactively mounts/removes header and footer slots and cleans up on remove()", () => {
@@ -423,7 +456,9 @@ describe("BrDialog", () => {
 			header: headerState,
 			footer: footerState,
 		}, [bodyChild])
-		const el = dialog.element() as unknown as MockElement
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
+		void dialog.open()
+		const el = dialog.dialogElement as unknown as MockElement
 
 		expect(el.children.length).toBe(2)
 		expect((el.children[0] as MockElement).tagName).toBe("HEADER")
@@ -470,7 +505,7 @@ describe("BrDialog", () => {
 		expect(footerLabel.value).toBe("After remove")
 	})
 
-	it("extends BrElement and supports root className/attributes plus header/section/footer parts", () => {
+	it("supports root className/attributes plus header/section/footer parts", () => {
 		const header = new State<ComponentChildren>(["Title"])
 		const secClass = new State<string | undefined>("body-scroll")
 		const dialog = new BrDialog({
@@ -486,8 +521,9 @@ describe("BrDialog", () => {
 			},
 		}, ["Body"])
 
-		expect(dialog).toBeInstanceOf(BrElement)
-		const el = dialog.element() as unknown as MockElement
+		document.body.append(...(dialog.nodes() as unknown as Node[]))
+		void dialog.open()
+		const el = dialog.dialogElement as unknown as MockElement
 		expect(el.classList.contains("br:dialog")).toBe(true)
 		expect(el.classList.contains("wide-dialog")).toBe(true)
 		expect(el.getAttribute("id")).toBe("confirm-dlg")

@@ -31,7 +31,7 @@ export const dialogPage: DemoPage = {
 		],
 		signatures: [
 			'new BrDialog(options: BrDialogOptions, children: OptionalComponentChildren)',
-			'BrDialog.open(dialog: BrDialog, options?: BrDialogOpenOptions): Promise<string>',
+			'dialog.open(): Promise<string>',
 		],
 		extends: "BrElement<'dialog'>",
 		extendsPageId: 'element',
@@ -67,7 +67,7 @@ export const dialogPage: DemoPage = {
 		'const openBtn = new BrButton({',
 		'\tevents: {',
 		'\t\tclick: async () => {',
-		'\t\t\tconst result = await BrDialog.open(dialog)',
+		'\t\t\tconst result = await dialog.open()',
 		'\t\t\tconsole.log(result)',
 		'\t\t},',
 		'\t},',
@@ -81,7 +81,7 @@ export const dialogPage: DemoPage = {
 					+ 'and structures its content into an optional `<header>`, a scrollable `<section>` '
 					+ 'hosting `children`, and an optional right-aligned `<footer>`. Empty or undefined '
 					+ 'header/footer slots are omitted from the DOM.',
-				'Call `await BrDialog.open(dialog, { container })` to mount an unconnected dialog '
+				'Mount `dialog` inside your component tree (it renders only comment markers while closed) and call `await dialog.open()` (or toggle its `open` `State`) to mount, open modally, and resolve `returnValue` on close.',
 					+ 'lazily, resolve with `dialog.returnValue` when closed, wait for closing CSS '
 					+ 'animations, and clean up via `.remove()`.',
 			],
@@ -146,7 +146,7 @@ export const dialogPage: DemoPage = {
 		{ name: 'returnValue', signature: 'dialog.returnValue', returns: 'string', description: 'Value passed to the most recent `close(returnValue)` call.' },
 		{ name: 'show', signature: 'dialog.show()', returns: 'void', description: 'Opens modally via `showModal()` (deferred on microtask if detached) and syncs `open`.' },
 		{ name: 'close', signature: 'dialog.close(returnValue?: string)', returns: 'void', description: 'Closes the dialog via `close(returnValue)` and syncs `open`.' },
-		{ name: 'open', signature: 'BrDialog.open(dialog: BrDialog, options?: BrDialogOpenOptions)', returns: 'Promise<string>', isStatic: true, description: 'Lazily mounts if unconnected, opens modally, waits for closing transitions, unmounts, and resolves `returnValue`.' },
+		{ name: 'open', signature: 'dialog.open()', returns: 'Promise<string>', description: 'Lazily mounts the dialog in-place, opens modally, waits for closing transitions, unmounts, and resolves `returnValue`.' },
 	],
 	constants: [
 		{
@@ -198,7 +198,7 @@ export const dialogPage: DemoPage = {
 			ariaLabel: 'Confirm action dialog',
 		}, [
 			new BrElement('p', {}, [
-				'This modal dialog mounts lazily via BrDialog.open() '
+				'This modal dialog mounts lazily via dialog.open() '
 				+ 'and resolves its Promise with your chosen returnValue.',
 			]),
 		])
@@ -210,17 +210,15 @@ export const dialogPage: DemoPage = {
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
-			onRemove: () => {
-				dialog.remove()
-			},
 		}, [
+			dialog,
 			playground({
 				preview: [
 					new BrButton({
 						variant: [BrButton.Variant.Filled],
 						events: {
 							click: async () => {
-								const result = await BrDialog.open(dialog)
+								const result = await dialog.open()
 								lastResult.set(result || 'dismissed')
 							},
 						},

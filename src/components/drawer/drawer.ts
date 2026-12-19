@@ -1,17 +1,23 @@
 import type { OptionalStateData } from "../../utils/state.ts"
+import type { DefaultsMap } from "../component/component.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
-import { BrComponent } from "../component/component.ts"
+import {
+	BrComponent,
+	currentDefaultsMap,
+	withDefaultsMap,
+} from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import {
 	afterAnimations,
+	clearRange,
 	manageChildren,
 	renderChildren,
-	resolveConfigContainer,
 	syncChildren,
+	syncRange,
 	type OptionalComponentChildren,
 } from "../_utils.ts"
 import './drawer.css.ts'
@@ -27,11 +33,6 @@ export type BrDrawerParts = {
 	header ?: BrElementOptions<'header'>
 	section?: BrElementOptions<'section'>
 	footer ?: BrElementOptions<'footer'>
-}
-
-/** Options for `BrDrawer.open()`, specifying an optional mount `container`. */
-export type BrDrawerOpenOptions = {
-	container?: ParentNode
 }
 
 /**
@@ -72,10 +73,17 @@ function _isPointInsideRect(ev: MouseEvent, rect: DOMRect): boolean {
 }
 
 /**
- * Reactive slide-over `<dialog>` drawer component opening via `showModal()`,
+ * Lazy, comment-anchored slide-over `<dialog>` drawer component opening via `showModal()`,
  * structured into optional `<header>`, scrollable `<section>`, and optional `<footer>` slots.
+ * Renders only comment markers while closed and mounts its `<dialog>` subtree on open,
+ * inheriting the enclosing `DefaultsMap` and `BrContext` from its position in the tree.
  */
-export class BrDrawer extends BrElement<'dialog'> {
+export class BrDrawer extends BrComponent<DocumentFragment> {
+	#start                ?: Comment
+	#end                  ?: Comment
+	#capturedDefaults      : DefaultsMap = currentDefaultsMap()
+	#hostSubscribers       : (() => void)[] = []
+	#drawerComp           ?: BrElement<'dialog'>
 	#ref                  ?: HTMLDialogElement
 	#ref_header_comp      ?: BrElement<'header'>
 	#ref_body_comp        ?: BrElement<'section'>
@@ -92,19 +100,34 @@ export class BrDrawer extends BrElement<'dialog'> {
 	#childSubscribers       = new Map<number, () => void>()
 	#footerChildSubscribers = new Map<number, () => void>()
 	#wantOpen              = false
-	#autoMounted           = false
 	#openToken             = 0
+	#returnValue           = ''
 	#openPromise          ?: Promise<string>
 	#resolveOpen          ?: (returnValue: string) => void
 	#pointerDownInside     = false
 
-	/** Creates a slide-over drawer component with `BrDrawerOptions` and `children`. */
+	/** Creates a lazy slide-over drawer component with `BrDrawerOptions` and `children`. */
 	constructor(options: BrDrawerOptions, children: OptionalComponentChildren) {
-		super('dialog', options, undefined, _drawerDefault.key)
+		super(() => document.createDocumentFragment())
 		this.#options = options
 		this.#children = children
-		super.onCreate((ref) => this.#onCreate(ref))
-		super.onRemove(() => this.#onRemove())
+		super.onCreate((ref) => this.#onHostCreate(ref))
+		super.onRemove(() => this.#onHostRemove())
+	}
+
+	/** Opening `Comment` boundary marker when mounted, or `undefined` when removed. */
+	public get startMarker(): Comment | undefined {
+		return this.#start
+	}
+
+	/** Closing `Comment` boundary marker when mounted, or `undefined` when removed. */
+	public get endMarker(): Comment | undefined {
+		return this.#end
+	}
+
+	/** Active `<dialog>` DOM element while open, or `undefined` when closed. */
+	public get drawerElement(): HTMLDialogElement | undefined {
+		return this.#ref
 	}
 
 	/** Whether the drawer is currently open. */
@@ -114,7 +137,7 @@ export class BrDrawer extends BrElement<'dialog'> {
 
 	/** Return value passed to the most recent `close(returnValue)` call. */
 	public get returnValue(): string {
-		return this.#ref?.returnValue ?? ''
+		return this.#ref?.returnValue ?? this.#returnValue
 	}
 
 	/** Resolved edge placement (`'left'`, `'right'`, `'top'`, or `'bottom'`). */
@@ -127,19 +150,39 @@ export class BrDrawer extends BrElement<'dialog'> {
 			: BrDrawer.Side.Left
 	}
 
-	/** Opens the drawer modally via `showModal()`. */
-	public show(): void {
+	/**
+	 * Opens the drawer modally via `showModal()`, mounting its `<dialog>` and children
+	 * inside the tree's captured defaults scope, and resolves with `returnValue` after
+	 * closing animations finish and the drawer unmounts.
+	 */
+	public open(): Promise<string> {
+		if (this.#openPromise && (this.isOpen || this.#wantOpen)) {
+			return this.#openPromise
+		}
+
+		const token = ++this.#openToken
+		const prevResolve = this.#resolveOpen
+		this.#openPromise = new Promise<string>((resolve) => {
+			this.#resolveOpen = resolve
+		})
+		prevResolve?.(this.#returnValue)
+
 		this.#wantOpen = true
-		this.#applyOpen(true)
+		if (this.#start && this.#end) {
+			this.#mountAndShow(token)
+		}
+
 		if (this.#options?.open instanceof State) {
 			this.#options.open.set(true)
 		}
+
+		return this.#openPromise
 	}
 
-	/** Closes the drawer via `close(returnValue)`. */
+	/** Closes the drawer via `close(returnValue)` and tears down its DOM after exit animations. */
 	public close(returnValue?: string): void {
 		this.#wantOpen = false
-		this.#applyOpen(false, returnValue)
+		this.#closeActive(returnValue)
 		if (this.#options?.open instanceof State) {
 			this.#options.open.set(false)
 		}
@@ -152,7 +195,7 @@ export class BrDrawer extends BrElement<'dialog'> {
 	public toggle(force?: boolean): boolean {
 		const next = force ?? !this.isOpen
 		if (next) {
-			this.show()
+			void this.open()
 		}
 		else {
 			this.close()
@@ -161,22 +204,136 @@ export class BrDrawer extends BrElement<'dialog'> {
 		return next
 	}
 
+	/**
+	 * Returns `[startMarker, endMarker]` when closed, or `[startMarker, drawerEl, endMarker]`
+	 * when open.
+	 */
+	public override nodes(): Node[] {
+		this.element()
+		if (!this.#start || !this.#end) {
+			return []
+		}
+
+		return this.#ref
+			? [this.#start, this.#ref, this.#end]
+			: [this.#start, this.#end]
+	}
+
 	#isDismissible(): boolean {
 		const opt = this.#resolvedOptions ?? this.#options
 		const dismissible = opt?.dismissible
 		return (dismissible instanceof State ? dismissible.value : dismissible) ?? true
 	}
 
-	#onCreate(ref: HTMLDialogElement): void {
+	#onHostCreate(ref: DocumentFragment): void {
+		this.#capturedDefaults = currentDefaultsMap()
+		this.#start = document.createComment('br:drawer')
+		this.#end = document.createComment('/br:drawer')
+		ref.append(this.#start, this.#end)
+
+		if (this.#options?.open instanceof State) {
+			const sb = this.#options.open.subscribe((v) => {
+				const next = v ?? false
+				if (next === this.#wantOpen && (next ? Boolean(this.#ref) : !this.#ref)) {
+					return
+				}
+
+				if (next) {
+					this.#wantOpen = true
+					this.#mountAndShow(++this.#openToken)
+				}
+				else {
+					this.#wantOpen = false
+					this.#closeActive()
+				}
+			})
+			this.#hostSubscribers.push(sb)
+		}
+
+		const openOpt = this.#options?.open
+		const initialOpen = (openOpt instanceof State ? openOpt.value : openOpt) ?? false
+		if (initialOpen || this.#wantOpen) {
+			this.#wantOpen = true
+			const token = this.#openToken || ++this.#openToken
+			this.#mountAndShow(token)
+		}
+	}
+
+	#onHostRemove(): void {
+		const resolveOpen = this.#resolveOpen
+		this.#openToken += 1
+		this.#wantOpen = false
+		this.#openPromise = undefined
+		this.#resolveOpen = undefined
+
+		this.#hostSubscribers.forEach(fn => fn())
+		this.#hostSubscribers.length = 0
+
+		this.#unmountDrawer()
+		clearRange(this.#start, this.#end)
+		this.#start?.remove()
+		this.#end?.remove()
+		this.#start = undefined
+		this.#end = undefined
+
+		resolveOpen?.(this.#returnValue)
+	}
+
+	#mountAndShow(token: number): void {
+		if (!this.#start || !this.#end) {
+			return
+		}
+
+		if (this.#ref) {
+			if (this.#ref.open) {
+				return
+			}
+
+			this.#unmountDrawer()
+		}
+
+		const ref = withDefaultsMap(this.#capturedDefaults, () => this.#mountDrawer(token))
+		if (!ref) {
+			return
+		}
+
+		if (this.#start.parentNode) {
+			syncRange(this.#start, this.#end, [ref])
+		}
+
+		if (!ref.isConnected) {
+			queueMicrotask(() => {
+				if (
+					this.#ref === ref
+					&& this.#openToken === token
+					&& this.#wantOpen
+					&& ref.isConnected
+					&& !ref.open
+				) {
+					ref.showModal()
+				}
+			})
+			return
+		}
+
+		ref.showModal()
+	}
+
+	#mountDrawer(token: number): HTMLDialogElement {
 		const opt = _drawerDefault.resolve(this.#options)
 		this.#resolvedOptions = opt
-		this.#ref = ref
 		this.#pointerDownInside = false
+
+		const drawerComp = new BrElement('dialog', this.#options, undefined, _drawerDefault.key)
+		this.#drawerComp = drawerComp
+		const ref = drawerComp.element()
+		this.#ref = ref
+
 		const bodyComp = new BrElement('section', opt?.parts?.section)
 		this.#ref_body_comp = bodyComp
 		this.#ref_body_el = bodyComp.element()
-		this.#ref.classList.add(BrDrawer.Classes.Drawer)
-		this.#ref.setAttribute('aria-modal', 'true')
+		ref.classList.add(BrDrawer.Classes.Drawer)
+		ref.setAttribute('aria-modal', 'true')
 
 		const onUpdate = () => this.#updateHTMLStructure()
 		manageChildren(
@@ -215,20 +372,25 @@ export class BrDrawer extends BrElement<'dialog'> {
 			}
 		}
 
-		if (opt?.open instanceof State) {
-			const sb = opt.open.subscribe((v) => {
-				this.#wantOpen = v ?? false
-				this.#applyOpen(this.#wantOpen)
-			})
-			this.#subscribers.push(sb)
-		}
-
 		const onClose = () => {
+			this.#returnValue = ref.returnValue
 			this.#wantOpen = false
 			this.#pointerDownInside = false
 			if (this.#options?.open instanceof State) {
 				this.#options.open.set(false)
 			}
+
+			afterAnimations(ref, () => {
+				if (this.#openToken !== token || this.#ref !== ref || this.#wantOpen) {
+					return
+				}
+
+				const resolveOpen = this.#resolveOpen
+				this.#openPromise = undefined
+				this.#resolveOpen = undefined
+				this.#unmountDrawer()
+				resolveOpen?.(this.#returnValue)
+			})
 		}
 
 		const onCancel = (ev: Event) => {
@@ -277,31 +439,50 @@ export class BrDrawer extends BrElement<'dialog'> {
 
 		this.#updateAttributes()
 		this.#updateHTMLStructure()
-
-		const openOpt = opt?.open
-		const initialOpen = (openOpt instanceof State ? openOpt.value : openOpt) ?? false
-		if (initialOpen || this.#wantOpen) {
-			this.#wantOpen = true
-			this.#applyOpen(true)
-		}
+		return ref
 	}
 
-	#onRemove(): void {
+	#closeActive(returnValue?: string): void {
 		const ref = this.#ref
+		if (!ref) {
+			if (returnValue !== undefined) {
+				this.#returnValue = returnValue
+			}
+
+			const resolveOpen = this.#resolveOpen
+			this.#openPromise = undefined
+			this.#resolveOpen = undefined
+			resolveOpen?.(this.#returnValue)
+			return
+		}
+
+		if (ref.open) {
+			ref.close(returnValue)
+			return
+		}
+
+		this.#returnValue = returnValue ?? ref.returnValue ?? ''
 		const resolveOpen = this.#resolveOpen
+		this.#openPromise = undefined
+		this.#resolveOpen = undefined
+		this.#unmountDrawer()
+		resolveOpen?.(this.#returnValue)
+	}
+
+	#unmountDrawer(): void {
+		const ref = this.#ref
+		const drawerComp = this.#drawerComp
 		const headerComp = this.#ref_header_comp
 		const bodyComp = this.#ref_body_comp
 		const footerComp = this.#ref_footer_comp
+
 		this.#ref = undefined
+		this.#drawerComp = undefined
 		this.#resolvedOptions = undefined
 		this.#ref_header_comp = undefined
 		this.#ref_body_comp = undefined
 		this.#ref_body_el = undefined
 		this.#ref_footer_comp = undefined
-		this.#wantOpen = false
-		this.#autoMounted = false
-		this.#openPromise = undefined
-		this.#resolveOpen = undefined
 		this.#pointerDownInside = false
 
 		// Detach listeners first so closing on teardown does not overwrite external open State
@@ -332,37 +513,9 @@ export class BrDrawer extends BrElement<'dialog'> {
 			subs.clear()
 		}
 
-		resolveOpen?.(ref?.returnValue ?? '')
-	}
-
-	#applyOpen(nextOpen: boolean, returnValue?: string): void {
-		if (!this.#ref) {
-			return
-		}
-
-		if (nextOpen) {
-			if (this.#ref.open) {
-				return
-			}
-
-			// Defer showModal until the caller appends the returned element to the DOM
-			if (!this.#ref.isConnected) {
-				queueMicrotask(() => {
-					if (this.#ref?.isConnected && this.#wantOpen && !this.#ref.open) {
-						this.#ref.showModal()
-					}
-				})
-				return
-			}
-
-			this.#ref.showModal()
-		}
-		else {
-			if (!this.#ref.open) {
-				return
-			}
-
-			this.#ref.close(returnValue)
+		drawerComp?.remove()
+		if (this.#start?.parentNode && this.#end?.parentNode) {
+			clearRange(this.#start, this.#end)
 		}
 	}
 
@@ -452,58 +605,6 @@ export class BrDrawer extends BrElement<'dialog'> {
 		)
 
 		syncChildren(this.#ref, sections)
-	}
-
-	/**
-	 * Mounts an unconnected `drawer` to `options.container` (or the active
-	 * `BrConfig`, falling back to `document.body`), opens it via `showModal()`,
-	 * waits for any closing transitions, unmounts it via `.remove()`, and
-	 * resolves with `drawer.returnValue`. Pre-mounted drawers stay in DOM.
-	 */
-	static open(drawer: BrDrawer, options?: BrDrawerOpenOptions): Promise<string> {
-		const el = drawer.element()
-		if (drawer.#openPromise && drawer.isOpen) {
-			return drawer.#openPromise
-		}
-
-		if (!el.isConnected) {
-			const container = resolveConfigContainer(options?.container)
-			if (container) {
-				container.append(el)
-				drawer.#autoMounted = true
-			}
-		}
-
-		const token = ++drawer.#openToken
-		const prevResolve = drawer.#resolveOpen
-
-		drawer.#openPromise = new Promise<string>((resolve) => {
-			drawer.#resolveOpen = resolve
-			const onClosed = () => {
-				el.removeEventListener('close', onClosed)
-				const returnValue = el.returnValue
-				afterAnimations(el, () => {
-					if (drawer.#openToken !== token) {
-						resolve(returnValue)
-						return
-					}
-
-					drawer.#openPromise = undefined
-					drawer.#resolveOpen = undefined
-					if (drawer.#autoMounted && !drawer.isOpen && drawer.#ref === el) {
-						drawer.remove()
-					}
-					resolve(returnValue)
-				})
-			}
-
-			el.addEventListener('close', onClosed)
-			drawer.#subscribers.push(() => el.removeEventListener('close', onClosed))
-		})
-
-		prevResolve?.(el.returnValue)
-		drawer.show()
-		return drawer.#openPromise
 	}
 
 	/** Scoped default provider propagating `BrDrawerDefaultOptions` to descendant `BrDrawer` components. */

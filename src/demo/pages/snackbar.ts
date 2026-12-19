@@ -67,7 +67,7 @@ export const snackbarPage: DemoPage = {
 		],
 		signatures: [
 			'new BrSnackBar(options: BrSnackBarOptions, children?: OptionalComponentChildren)',
-			'BrSnackBar.open(snackbar: BrSnackBar, options?: BrSnackBarOpenOptions): Promise<string>',
+			'snackbar.open(): Promise<string>',
 			'BrSnackBar.dismissAll(returnValue?: string): void',
 		],
 		extends: "BrElement<'div'>",
@@ -90,20 +90,20 @@ export const snackbarPage: DemoPage = {
 		'\t],',
 		"}, ['Item moved to trash'])",
 		'',
-		'const result = await BrSnackBar.open(snackbar)',
+		'const result = await snackbar.open()',
 		'console.log(result)',
 	].join('\n'),
 	guides: [
 		{
 			title: 'Stacked Top-Layer Hosts & Queueing',
 			paragraphs: [
-				'Calling `BrSnackBar.open(snackbar, { container })` mounts the snackbar into a shared '
+				'Mount `snackbar` in your component tree and call `snackbar.open()` (or toggle `open` `State`) to mount it into a shared '
 					+ '`popover="manual"` host for its `position` inside the active `BrConfig`. Up to '
 					+ '`maxVisible` snackbars (default `3`) display simultaneously per position; excess '
 					+ 'snackbars queue automatically and promote as earlier ones close.',
 				'Each snackbar includes a built-in close button by default (`dismissible: true`), '
 					+ 'pauses its auto-dismiss timer on pointer hover or keyboard focus (`pauseOnHover: true`), '
-					+ 'and resolves `BrSnackBar.open(...)` with its `returnValue` (`\'timeout\'`, '
+					+ 'and resolves `snackbar.open()` with its `returnValue` (`\'timeout\'`, '
 					+ '`\'dismiss\'`, `\'escape\'`, or any custom value passed to `.close(value)`).',
 			],
 		},
@@ -180,7 +180,7 @@ export const snackbarPage: DemoPage = {
 		{ name: 'close', signature: 'snackbar.close(returnValue?)', returns: 'void', description: 'Closes the snackbar and records returnValue.' },
 		{ name: 'toggle', signature: 'snackbar.toggle(force?)', returns: 'boolean', description: 'Toggles open state and returns the new state.' },
 		{ name: 'pause / resume', signature: 'snackbar.pause()', returns: 'void', description: 'Pauses or resumes the active auto-dismiss timer.' },
-		{ name: 'BrSnackBar.open', signature: 'BrSnackBar.open(snackbar, options?)', returns: 'Promise<string>', description: 'Mounts into the stack host, opens, waits for exit animation, unmounts, and resolves with returnValue.' },
+		{ name: 'open', signature: 'snackbar.open()', returns: 'Promise<string>', description: 'Mounts into the stack host, opens, waits for exit animation, unmounts, and resolves with returnValue.' },
 		{ name: 'BrSnackBar.dismissAll', signature: 'BrSnackBar.dismissAll(returnValue?)', returns: 'void', description: 'Closes all open and queued snackbars.' },
 	],
 	constants: [
@@ -222,6 +222,7 @@ export const snackbarPage: DemoPage = {
 		const lastResult = new State('none')
 		let counter = 0
 
+		const activeBars = new State<BrSnackBar[]>([])
 		const openOne = async () => {
 			counter++
 			const id = counter
@@ -243,11 +244,14 @@ export const snackbarPage: DemoPage = {
 					: undefined,
 			}, [`Notification #${id}: changes saved.`])
 
-			const result = await BrSnackBar.open(bar)
+			activeBars.set(prev => [...prev, bar])
+			const result = await bar.open()
+			activeBars.set(prev => prev.filter(item => item !== bar))
 			lastResult.set(`#${id} -> "${result}"`)
 		}
 
 		return el('div', { attrs: { 'data-demo': 'stack' } }, [
+			el('div', { style: { display: 'contents' } }, activeBars),
 			playground({
 				preview: [
 					el('div', { style: { display: 'flex', 'flex-wrap': 'wrap', gap: '0.5rem' } }, [

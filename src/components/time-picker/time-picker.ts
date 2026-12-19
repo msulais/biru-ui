@@ -175,9 +175,6 @@ export class BrTimePicker extends BrPopover {
 			this.#committedValue = formatIsoTime(initial, Boolean(_readOption(options.showSeconds)))
 			this.#draft = { ...initial }
 		}
-
-		super.onCreate((ref) => this.#onPickerCreate(ref))
-		super.onRemove(() => this.#onPickerRemove())
 	}
 
 	protected override resolvePopoverOptions(
@@ -282,7 +279,7 @@ export class BrTimePicker extends BrPopover {
 
 		opt.onChange?.(formatted)
 		opt.onConfirm?.(formatted)
-		this.hide()
+		this.close()
 	}
 
 	/** Discards unconfirmed draft edits, invokes `onCancel`, and closes the popover. */
@@ -296,7 +293,7 @@ export class BrTimePicker extends BrPopover {
 		}
 
 		opt.onCancel?.()
-		this.hide()
+		this.close()
 	}
 
 	#getMinMax(): { min?: string, max?: string } {
@@ -714,7 +711,7 @@ export class BrTimePicker extends BrPopover {
 				this.confirm()
 			}
 			else {
-				this.hide()
+				this.close()
 			}
 			break
 		case 'Escape':
@@ -1258,6 +1255,14 @@ export class BrTimePicker extends BrPopover {
 		}
 	}
 
+	protected override onPopoverCreate(ref: HTMLDivElement): void {
+		this.#onPickerCreate(ref)
+	}
+
+	protected override onPopoverRemove(): void {
+		this.#onPickerRemove()
+	}
+
 	#onPickerRemove(): void {
 		if (typeof cancelAnimationFrame === 'function' && this.#openRafId !== undefined) {
 			cancelAnimationFrame(this.#openRafId)
@@ -1280,17 +1285,6 @@ export class BrTimePicker extends BrPopover {
 		this.#ref_footer_el = undefined
 		this.#ref_cancel_btn = undefined
 		this.#ref_confirm_btn = undefined
-	}
-
-	/**
-	 * Mounts an unconnected `picker` to `options.container` (or `document.body`),
-	 * opens it, waits for closing transitions, and unmounts it via `.remove()`.
-	 */
-	static override open(
-		picker: BrTimePicker,
-		options?: BrTimePickerOpenOptions
-	): Promise<void> {
-		return BrPopover.open(picker, options)
 	}
 
 	/** Scoped default provider propagating `BrTimePickerDefaultOptions`. */

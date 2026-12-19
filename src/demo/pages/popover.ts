@@ -31,7 +31,7 @@ export const popoverPage: DemoPage = {
 	icon: Cards,
 	keywords: ['popover', 'floating', 'anchor', 'pointer', 'position', 'tooltip', 'menu', 'top-layer'],
 	description: 'Top-layer Popover API wrapper with 25 placement presets, anchor or '
-		+ 'pointer positioning, viewport edge clamping, and lazy mount via BrPopover.open().',
+		+ 'pointer positioning, viewport edge clamping, and lazy mount via popover.open().',
 	api: {
 		importFrom: './components/popover/popover',
 		exports: [
@@ -46,7 +46,7 @@ export const popoverPage: DemoPage = {
 		],
 		signatures: [
 			'new BrPopover(options: BrPopoverOptions, children: OptionalComponentChildren)',
-			'BrPopover.open(popover: BrPopover, options?: BrPopoverOpenOptions): Promise<void>',
+			'popover.open(options?: BrPopoverOpenOptions): Promise<void>',
 		],
 		extends: "BrElement<'div'>",
 		extendsPageId: 'element',
@@ -76,7 +76,7 @@ export const popoverPage: DemoPage = {
 		"const trigger = new BrButton({",
 		'\tvariant: [BrButton.Variant.Filled],',
 		'\tevents: {',
-		'\t\tclick: (ev) => BrPopover.open(popover, {',
+		'\t\tclick: (ev) => popover.open({',
 		'\t\t\tanchor: ev.currentTarget as HTMLElement,',
 		'\t\t}),',
 		'\t},',
@@ -94,7 +94,7 @@ export const popoverPage: DemoPage = {
 					+ 'one popover is open.',
 			],
 			bullets: [
-				{ term: '1. Per-open anchor', text: '`anchor` passed to `.show()`, `.toggle()`, or `BrPopover.open()`' },
+				{ term: '1. Per-open anchor', text: '`anchor` passed to `.open()` or `.toggle()`' },
 				{ term: '2. Per-open source', text: 'Native `ShowPopoverOptions.source` invoker element' },
 				{ term: '3. Per-open pointer', text: 'Explicit `{ x, y }` viewport coordinate override' },
 				{ term: '4. Native invoker source', text: 'Captured from `beforetoggle`/`toggle` (e.g. `popovertarget`)' },
@@ -106,7 +106,7 @@ export const popoverPage: DemoPage = {
 		{
 			title: 'Lazy Mount vs Pre-Mounted Popovers',
 			paragraphs: [
-				'`BrPopover.open(popover, options?)` mounts an unconnected popover into '
+				'`popover.open(options?)` lazily mounts the popover in-place, opens it, '
 					+ '`options.container` (default `document.body`), opens it, waits for CSS closing '
 					+ 'transitions via `afterAnimations()`, and calls `.remove()` after close to free '
 					+ 'DOM nodes and child subscriptions.',
@@ -178,7 +178,7 @@ export const popoverPage: DemoPage = {
 		{ name: 'hide', signature: 'popover.hide()', returns: 'void', description: 'Closes via `hidePopover()`, preserving coordinates during fade-out.' },
 		{ name: 'toggle', signature: 'popover.toggle(options?: BrPopoverToggleOptions | boolean)', returns: 'boolean', description: 'Toggles open state via `togglePopover()` and returns resulting boolean.' },
 		{ name: 'reposition', signature: 'popover.reposition()', returns: 'void', description: 'Recomputes `--br-popover-x`, `--br-popover-y`, and `--br-popover-margin` while open.' },
-		{ name: 'open', signature: 'BrPopover.open(popover: BrPopover, options?: BrPopoverOpenOptions)', returns: 'Promise<void>', isStatic: true, description: 'Lazily mounts if disconnected, opens, waits for closing animations, and tears down on close.' },
+		{ name: 'open', signature: 'popover.open(options?: BrPopoverOpenOptions)', returns: 'Promise<void>', description: 'Lazily mounts in-place, opens, waits for closing animations, and tears down on close.' },
 	],
 	constants: [
 		{
@@ -228,7 +228,7 @@ export const popoverPage: DemoPage = {
 				variant: [BrButton.Variant.Filled],
 				style: { 'margin-top': '0.5rem' },
 				events: {
-					click: () => anchoredPopover.hide()
+					click: () => anchoredPopover.close()
 				}
 			}, [new BrIcon(Close), 'Close']),
 		])
@@ -261,17 +261,15 @@ export const popoverPage: DemoPage = {
 
 		return el('div', {
 			attrs: { 'data-demo': 'stack' },
-			onRemove: () => {
-				anchoredPopover.remove()
-				pointerPopover.remove()
-			},
 		}, [
+			anchoredPopover,
+			pointerPopover,
 			playground({
 				preview: [
 					new BrButton({
 						variant: [BrButton.Variant.Filled],
 						events: {
-							click: (ev) => BrPopover.open(anchoredPopover, {
+							click: (ev) => anchoredPopover.open({
 								anchor: ev.currentTarget as HTMLElement,
 							}),
 						},
@@ -279,7 +277,7 @@ export const popoverPage: DemoPage = {
 					new BrButton({
 						variant: [BrButton.Variant.Outlined],
 						events: {
-							click: () => BrPopover.open(pointerPopover),
+							click: () => pointerPopover.open(),
 						},
 					}, ['Open Pointer Popover']),
 				],
