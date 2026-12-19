@@ -37,7 +37,6 @@ export const popoverPage: DemoPage = {
 		exports: [
 			'BrPopover',
 			'type BrPopoverOptions',
-			'type BrPopoverShowOptions',
 			'type BrPopoverToggleOptions',
 			'type BrPopoverOpenOptions',
 			'type BrPopoverAnchor',
@@ -48,8 +47,8 @@ export const popoverPage: DemoPage = {
 			'new BrPopover(options: BrPopoverOptions, children: OptionalComponentChildren)',
 			'popover.open(options?: BrPopoverOpenOptions): Promise<void>',
 		],
-		extends: "BrElement<'div'>",
-		extendsPageId: 'element',
+		extends: 'BrComponent<DocumentFragment>',
+		extendsPageId: 'component',
 		domElement: '<div popover class="br:popover">',
 		rootClass: 'br:popover',
 		stylesheet: 'src/components/popover/popover.scss',
@@ -69,7 +68,7 @@ export const popoverPage: DemoPage = {
 		"\tnew BrButton({",
 		'\t\tvariant: [BrButton.Variant.Outlined],',
 		'\t\tsize: BrButton.Size.Small,',
-		'\t\tevents: { click: () => popover.hide() },',
+		'\t\tevents: { click: () => popover.close() },',
 		"\t}, ['Close']),",
 		'])',
 		'',
@@ -174,11 +173,10 @@ export const popoverPage: DemoPage = {
 	],
 	methods: [
 		{ name: 'isOpen', signature: 'popover.isOpen', returns: 'boolean', description: 'Whether the popover is currently open in the top layer.' },
-		{ name: 'show', signature: 'popover.show(options?: BrPopoverShowOptions)', returns: 'void', description: 'Opens via `showPopover()` (deferred on microtask if detached) and syncs `open`.' },
-		{ name: 'hide', signature: 'popover.hide()', returns: 'void', description: 'Closes via `hidePopover()`, preserving coordinates during fade-out.' },
+		{ name: 'open', signature: 'popover.open(options?: BrPopoverOpenOptions)', returns: 'Promise<void>', description: 'Lazily mounts in-place, opens, waits for closing animations, and tears down on close.' },
+		{ name: 'close', signature: 'popover.close()', returns: 'void', description: 'Closes via `hidePopover()`, preserving coordinates during fade-out, and tears down on close.' },
 		{ name: 'toggle', signature: 'popover.toggle(options?: BrPopoverToggleOptions | boolean)', returns: 'boolean', description: 'Toggles open state via `togglePopover()` and returns resulting boolean.' },
 		{ name: 'reposition', signature: 'popover.reposition()', returns: 'void', description: 'Recomputes `--br-popover-x`, `--br-popover-y`, and `--br-popover-margin` while open.' },
-		{ name: 'open', signature: 'popover.open(options?: BrPopoverOpenOptions)', returns: 'Promise<void>', description: 'Lazily mounts in-place, opens, waits for closing animations, and tears down on close.' },
 	],
 	constants: [
 		{

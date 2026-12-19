@@ -27,14 +27,13 @@ export const dialogPage: DemoPage = {
 			'BrDialog',
 			'type BrDialogOptions',
 			'type BrDialogParts',
-			'type BrDialogOpenOptions',
 		],
 		signatures: [
 			'new BrDialog(options: BrDialogOptions, children: OptionalComponentChildren)',
 			'dialog.open(): Promise<string>',
 		],
-		extends: "BrElement<'dialog'>",
-		extendsPageId: 'element',
+		extends: 'BrComponent<DocumentFragment>',
+		extendsPageId: 'component',
 		domElement: '<dialog class="br:dialog"> > [<header>] + <section> + [<footer>]',
 		rootClass: 'br:dialog',
 		stylesheet: 'src/components/dialog/dialog.scss',
@@ -144,9 +143,8 @@ export const dialogPage: DemoPage = {
 	methods: [
 		{ name: 'isOpen', signature: 'dialog.isOpen', returns: 'boolean', description: 'Whether the underlying `<dialog>` is currently open.' },
 		{ name: 'returnValue', signature: 'dialog.returnValue', returns: 'string', description: 'Value passed to the most recent `close(returnValue)` call.' },
-		{ name: 'show', signature: 'dialog.show()', returns: 'void', description: 'Opens modally via `showModal()` (deferred on microtask if detached) and syncs `open`.' },
-		{ name: 'close', signature: 'dialog.close(returnValue?: string)', returns: 'void', description: 'Closes the dialog via `close(returnValue)` and syncs `open`.' },
 		{ name: 'open', signature: 'dialog.open()', returns: 'Promise<string>', description: 'Lazily mounts the dialog in-place, opens modally, waits for closing transitions, unmounts, and resolves `returnValue`.' },
+		{ name: 'close', signature: 'dialog.close(returnValue?: string)', returns: 'void', description: 'Closes the dialog via `close(returnValue)` and syncs `open`.' },
 	],
 	constants: [
 		{

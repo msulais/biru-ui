@@ -109,7 +109,7 @@ export const menuPage: DemoPage = {
 		'\tevents: {',
 		'\t\tclick: (ev) => {',
 		'\t\t\tif (menu.isOpen) {',
-		'\t\t\t\tmenu.hide()',
+		'\t\t\t\tmenu.close()',
 		'\t\t\t}',
 		'\t\t\telse {',
 		'\t\t\t\tvoid menu.open({ anchor: ev.currentTarget as HTMLElement })',

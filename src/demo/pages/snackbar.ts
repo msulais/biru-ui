@@ -59,7 +59,6 @@ export const snackbarPage: DemoPage = {
 			'BrSnackBar',
 			'type BrSnackBarOptions',
 			'type BrSnackBarParts',
-			'type BrSnackBarOpenOptions',
 			'type BrSnackBarPosition',
 			'type BrSnackBarVariant',
 			'type BrSnackBarRole',
@@ -176,11 +175,10 @@ export const snackbarPage: DemoPage = {
 		},
 	],
 	methods: [
-		{ name: 'show', signature: 'snackbar.show()', returns: 'void', description: 'Opens the snackbar and starts its auto-dismiss timer.' },
+		{ name: 'open', signature: 'snackbar.open()', returns: 'Promise<string>', description: 'Mounts into the stack host, opens, waits for exit animation, unmounts, and resolves with returnValue.' },
 		{ name: 'close', signature: 'snackbar.close(returnValue?)', returns: 'void', description: 'Closes the snackbar and records returnValue.' },
 		{ name: 'toggle', signature: 'snackbar.toggle(force?)', returns: 'boolean', description: 'Toggles open state and returns the new state.' },
 		{ name: 'pause / resume', signature: 'snackbar.pause()', returns: 'void', description: 'Pauses or resumes the active auto-dismiss timer.' },
-		{ name: 'open', signature: 'snackbar.open()', returns: 'Promise<string>', description: 'Mounts into the stack host, opens, waits for exit animation, unmounts, and resolves with returnValue.' },
 		{ name: 'BrSnackBar.dismissAll', signature: 'BrSnackBar.dismissAll(returnValue?)', returns: 'void', description: 'Closes all open and queued snackbars.' },
 	],
 	constants: [

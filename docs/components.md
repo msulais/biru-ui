@@ -979,9 +979,10 @@ new BrPopover(
 )
 ```
 
-Extends `BrElement<'div'>` to wrap the native HTML Popover API (`<div popover>`). Automatically anchors to an element (`anchor`, `source`, or native `popovertarget` invoker), falls back to the last tracked pointer coordinate when no anchor is provided, and flips/clamps within the viewport using the 25-preset placement grid (`BrPopover.Position`). Supports imperative `.show(options?)`, `.hide()`, `.toggle(options?)`, and `.reposition()` methods alongside optional two-way `open: State<boolean>` synchronization via native `toggle` events. Styles are loaded from `src/components/popover/popover.scss` using `.br:popover` (`left: var(--br-popover-x)`, `top: var(--br-popover-y)`, `inset: auto`, `margin: 0`), `&:popover-open`, `transition-behavior: allow-discrete`, and `@starting-style`. Custom `left`, `top`, or `inset` styles passed via `style` or CSS override the computed CSS variables.
+Extends `BrComponent<DocumentFragment>` as a lazy, comment-anchored wrapper around the native HTML Popover API (`<div popover>`). Place `BrPopover` inside component `children`: while closed it renders only comment markers (`<!--br:popover-->` / `<!--/br:popover-->`) with zero child DOM nodes; on open it mounts `<div popover>` and its children in-place inside the enclosing `DefaultsMap` and `BrContext`, anchors to an element (`anchor` or `source`) or falls back to the last tracked pointer coordinate, and flips/clamps within the viewport using the 25-preset placement grid (`BrPopover.Position`). Supports instance `.open(options?)`, `.close()`, `.toggle(options?)`, and `.reposition()` methods alongside optional two-way `open: State<boolean>` synchronization via native `toggle` events. Styles are loaded from `src/components/popover/popover.scss` using `.br:popover` (`left: var(--br-popover-x)`, `top: var(--br-popover-y)`, `inset: auto`, `margin: 0`), `&:popover-open`, `transition-behavior: allow-discrete`, and `@starting-style`. Custom `left`, `top`, or `inset` styles passed via `style` or CSS override the computed CSS variables.
 
 ```ts
+import { BrElement } from '../components/element/element'
 import { BrPopover } from '../components/popover/popover'
 import { State } from '../utils/state'
 
@@ -996,17 +997,20 @@ const popover = new BrPopover({
 	gap: 8,
 }, ['Popover content'])
 
-// Anchor to a clicked element (or omit anchor/source to position at the pointer)
-popover.show({ anchor: triggerElement })
+// Mount popover inside component children (renders only comment markers while closed)
+const root = new BrElement('div', {}, [popover])
+
+// Open via State or instance .open() (omit anchor/source to position at the pointer)
+await popover.open({ anchor: triggerElement })
 ```
 
 ### Positioning Precedence & Viewport Updates
 
 When open, `BrPopover` resolves its base target in the following order:
-1. Per-open `anchor` passed to `.show()`, `.toggle()`, or `BrPopover.open()`.
+1. Per-open `anchor` passed to `.open()` or `.toggle()`.
 2. Per-open `source` (`ShowPopoverOptions`).
 3. Per-open `pointer` (`{ x, y }`).
-4. Native invoker `source` captured from `beforetoggle` / `toggle` (e.g. `popovertarget` clicks).
+4. Native invoker `source` captured from `beforetoggle` / `toggle`.
 5. Constructor `anchor` option (supports reactive `State`).
 6. Constructor `pointer` option (supports reactive `State`).
 7. Last tracked document `pointermove` / `pointerdown` coordinate snapshotted when opening.
@@ -1016,27 +1020,25 @@ While one or more popovers are open, `BrPopover` listens to `window` `resize` an
 ### Methods & Getters
 
 - `.isOpen: boolean` — Whether the popover is currently open in the top layer.
-- `.show(options?: BrPopoverShowOptions): void` — Opens the popover via `showPopover()` (deferred via microtask while disconnected), applies any anchor/pointer/placement overrides, and updates `open` if reactive.
-- `.hide(): void` — Closes the popover via `hidePopover()` (preserving computed `--br-popover-x` / `--br-popover-y` so closing transitions fade out in place) and updates `open` if reactive.
-- `.toggle(options?: BrPopoverToggleOptions | boolean): boolean` — Toggles the popover via `togglePopover()` when connected (or updates pending state when detached), returning the resulting open state.
+- `.popoverElement: HTMLDivElement | undefined` — Active `<div popover>` DOM element while open, or `undefined` when closed.
+- `.open(options?: BrPopoverOpenOptions): Promise<void>` — Lazily mounts `<div popover>` and its children in-place inside the captured defaults scope, opens via `showPopover()`, applies any anchor/pointer/placement overrides, waits for closing animations on close, tears down the DOM, and resolves. Calling `.open()` while already open updates placement if options are passed and returns the active promise.
+- `.close(): void` — Closes the popover via `hidePopover()` (preserving computed `--br-popover-x` / `--br-popover-y` during exit transitions), tears down the DOM after animations settle, and updates `open` if reactive.
+- `.toggle(options?: BrPopoverToggleOptions | boolean): boolean` — Toggles the popover open/closed and returns the resulting open state.
 - `.reposition(): void` — Recomputes and applies `--br-popover-x`, `--br-popover-y`, and `--br-popover-margin` while the popover is open and connected.
-- `BrPopover.open(popover: BrPopover, options?: BrPopoverOpenOptions): Promise<void>` — Lazily mounts an unconnected popover to `options.container` (defaulting to `document.body`), opens it, waits for any closing CSS animations, and tears it down via `.remove()` on close (freeing DOM nodes and child subscriptions while closed). Pre-mounted popovers (`isConnected === true`, such as those triggered via `popovertarget` or `[command]`) remain in the DOM on close. Calling `BrPopover.open()` while already open updates placement if positioning options are passed and returns the active promise.
 
 ### Placement & Open Option Types
 
 - **`BrPopoverAnchor`**: `Element | BrComponent<any>` — Raw DOM element or `BrComponent` whose `.element()` is measured as the anchor rect.
 - **`BrPopoverPoint`**: `{ x: number, y: number }` — Viewport coordinate pair in pixels.
 - **`BrPopoverPosition`**: `(typeof BrPopover.Position)[keyof typeof BrPopover.Position]` — Union of the 25 `BrPopover.Position` presets.
-- **`BrPopoverShowOptions`**: Extends `ShowPopoverOptions` (`source?: HTMLElement`) with optional per-open overrides:
+- **`BrPopoverOpenOptions`**: Extends `ShowPopoverOptions` (`source?: HTMLElement`) with optional per-open overrides:
 	- `anchor?: BrPopoverAnchor`
 	- `pointer?: BrPopoverPoint`
 	- `position?: BrPopoverPosition`
 	- `gap?: number`
 	- `padding?: number`
 	- `margin?: number`
-- **`BrPopoverToggleOptions`**: `TogglePopoverOptions & BrPopoverShowOptions` — Combines native `force` / `source` with per-open placement overrides.
-- **`BrPopoverOpenOptions`**: Extends `BrPopoverShowOptions` with:
-	- `container?: ParentNode` — Optional mount target when the popover is not already connected (defaults to `document.body`).
+- **`BrPopoverToggleOptions`**: `TogglePopoverOptions & BrPopoverOpenOptions` — Combines native `force` / `source` with per-open placement overrides.
 
 ### `BrPopoverOptions`
 
@@ -1157,7 +1159,7 @@ new BrDialog(
 )
 ```
 
-Extends `BrElement<'dialog'>` to render a native modal `<dialog>` opened via `showModal()`, with `aria-modal="true"` applied automatically. Content is structured into an optional `<header>`, a scrollable `<section>` (body `children`), and an optional right-aligned `<footer>`. Supports imperative `.show()` / `.close(returnValue?)` alongside two-way `open: State<boolean>` synchronization and configurable Escape dismissal (`dismissible`); clicking outside the dialog backdrop does not close it. Styles are loaded from `src/components/dialog/dialog.scss` using `.br:dialog`, `& > header`, `& > section`, `& > footer`, `&::backdrop`, `&[open]`, and `@starting-style`.
+Extends `BrComponent<DocumentFragment>` as a lazy, comment-anchored modal `<dialog>` opened via `showModal()`, with `aria-modal="true"` applied automatically. Place `BrDialog` inside component `children`: while closed it renders only comment markers (`<!--br:dialog-->` / `<!--/br:dialog-->`) with zero child DOM nodes; on open it mounts `<dialog>` and its children in-place inside the enclosing `DefaultsMap` and `BrContext`. Content is structured into an optional `<header>`, a scrollable `<section>` (body `children`), and an optional right-aligned `<footer>`. Supports instance `.open()` / `.close(returnValue?)` alongside two-way `open: State<boolean>` synchronization and configurable Escape dismissal (`dismissible`); clicking outside the dialog backdrop does not close it. Styles are loaded from `src/components/dialog/dialog.scss` using `.br:dialog`, `& > header`, `& > section`, `& > footer`, `&::backdrop`, `&[open]`, and `@starting-style`.
 
 ```ts
 import { BrButton } from '../components/button/button'
@@ -1186,20 +1188,18 @@ const dialog = new BrDialog({
 	new BrElement('p', {}, ['This action cannot be undone.']),
 ])
 
-dialog.show()
+// Place dialog inside component children, then open via open.set(true) or dialog.open()
+const root = new BrElement('div', {}, [dialog])
+const result = await dialog.open()
 ```
 
 ### Methods & Getters
 
 - `.isOpen: boolean` — Whether the underlying `<dialog>` is currently open.
+- `.dialogElement: HTMLDialogElement | undefined` — Active `<dialog>` DOM element while open, or `undefined` when closed.
 - `.returnValue: string` — Value passed to the most recent `close(returnValue)` call.
-- `.show(): void` — Opens the dialog modally via `showModal()` (deferred via microtask while disconnected) and updates `open` if reactive.
+- `.open(): Promise<string>` — Lazily mounts `<dialog>` and its children in-place inside the captured defaults scope, opens modally via `showModal()`, waits for closing CSS animations, tears down the DOM, and resolves with `returnValue`.
 - `.close(returnValue?: string): void` — Closes the dialog via `close(returnValue)` and updates `open` if reactive.
-- `BrDialog.open(dialog: BrDialog, options?: BrDialogOpenOptions): Promise<string>` — Lazily mounts an unconnected dialog to `options.container` (defaulting to `document.body`), opens it modally via `showModal()`, waits for any closing CSS animations, tears it down via `.remove()`, and resolves with `dialog.returnValue`. Pre-mounted dialogs (`isConnected === true`, such as those triggered via `[command]` / `commandfor`) remain in the DOM on close.
-
-### `BrDialogOpenOptions`
-
-- `container?: ParentNode` — Optional mount target when the dialog is not already connected (defaults to `document.body`).
 
 ### `BrDialogOptions`
 
@@ -1232,7 +1232,7 @@ new BrDrawer(
 )
 ```
 
-Extends `BrElement<'dialog'>` to render a native modal slide-over `<dialog>` opened via `showModal()`, with `aria-modal="true"` and `br:side` (`'left'`, `'right'`, `'top'`, or `'bottom'`) applied automatically. Content is structured into an optional sticky `<header>`, a scrollable `<section>` (body `children`), and an optional right-aligned `<footer>`. Supports imperative `.show()`, `.close(returnValue?)`, and `.toggle(force?)` alongside two-way `open: State<boolean>` synchronization and configurable Escape + backdrop click dismissal (`dismissible`, ignoring drags that originate inside the drawer). Styles are loaded from `src/components/drawer/drawer.scss` using `.br:drawer`, `&[br\:side=left|right|top|bottom]`, `& > header`, `& > section`, `& > footer`, `&::backdrop`, `&[open]`, and `@starting-style`.
+Extends `BrComponent<DocumentFragment>` as a lazy, comment-anchored slide-over modal `<dialog>` opened via `showModal()`, with `aria-modal="true"` and `br:side` (`'left'`, `'right'`, `'top'`, or `'bottom'`) applied automatically. Place `BrDrawer` inside component `children`: while closed it renders only comment markers (`<!--br:drawer-->` / `<!--/br:drawer-->`) and loads its `<dialog>` and children only when open, inheriting `DefaultsMap` and `BrContext` from its tree position. Content is structured into an optional sticky `<header>`, a scrollable `<section>` (body `children`), and an optional right-aligned `<footer>`. Supports instance `.open()`, `.close(returnValue?)`, and `.toggle(force?)` alongside two-way `open: State<boolean>` synchronization and configurable Escape + backdrop click dismissal (`dismissible`, ignoring drags that originate inside the drawer). Styles are loaded from `src/components/drawer/drawer.scss` using `.br:drawer`, `&[br\:side=left|right|top|bottom]`, `& > header`, `& > section`, `& > footer`, `&::backdrop`, `&[open]`, and `@starting-style`.
 
 ```ts
 import { BrButton } from '../components/button/button'
@@ -1258,22 +1258,19 @@ const drawer = new BrDrawer({
 	new BrElement('p', {}, ['Slide-over navigation or detail panel.']),
 ])
 
-BrDrawer.open(drawer)
+const root = new BrElement('div', {}, [drawer])
+const result = await drawer.open()
 ```
 
 ### Methods & Getters
 
 - `.isOpen: boolean` — Whether the underlying `<dialog>` is currently open.
+- `.drawerElement: HTMLDialogElement | undefined` — Active `<dialog>` DOM element while open, or `undefined` when closed.
 - `.returnValue: string` — Value passed to the most recent `close(returnValue)` call.
 - `.side: BrDrawerSide` — Resolved edge placement (`'left'`, `'right'`, `'top'`, or `'bottom'`; defaults to `'left'`).
-- `.show(): void` — Opens the drawer modally via `showModal()` (deferred via microtask while disconnected) and updates `open` if reactive.
+- `.open(): Promise<string>` — Lazily mounts `<dialog>` and its children in-place inside the captured defaults scope, opens modally via `showModal()`, waits for closing CSS animations, tears down the DOM, and resolves with `returnValue`.
 - `.close(returnValue?: string): void` — Closes the drawer via `close(returnValue)` and updates `open` if reactive.
 - `.toggle(force?: boolean): boolean` — Toggles the drawer open or closed (or sets it to `force`) and returns the resulting open state.
-- `BrDrawer.open(drawer: BrDrawer, options?: BrDrawerOpenOptions): Promise<string>` — Lazily mounts an unconnected drawer to `options.container` (defaulting to `document.body`), opens it modally via `showModal()`, waits for any closing CSS animations, tears it down via `.remove()`, and resolves with `drawer.returnValue`. Pre-mounted drawers (`isConnected === true`) remain in the DOM on close.
-
-### `BrDrawerOpenOptions`
-
-- `container?: ParentNode` — Optional mount target when the drawer is not already connected (defaults to `document.body`).
 
 ### `BrDrawerOptions`
 
@@ -1895,18 +1892,18 @@ new BrSnackBar(
 )
 ```
 
-Transient feedback snackbar rendered in a shared top-layer `popover="manual"` stack host per `(container, position)` with `maxVisible` queueing, auto-dismiss timers, hover/focus pause, built-in close button, Escape dismissal, and ARIA live-region announcements.
+Lazy, comment-anchored transient feedback snackbar (`BrComponent<DocumentFragment>`) placed inside component `children`. While closed it renders only comment markers (`<!--br:snackbar-->` / `<!--/br:snackbar-->`); on open it mounts its snackbar DOM (inheriting `DefaultsMap` and `BrContext` from its tree position) into a shared top-layer `popover="manual"` stack host per `(container, position)` with `maxVisible` queueing, auto-dismiss timers, hover/focus pause, built-in close button, Escape dismissal, and ARIA live-region announcements.
 
-### Imperative Stack API
+### Static Helpers
 
-- `BrSnackBar.open(snackbar: BrSnackBar, options?: BrSnackBarOpenOptions): Promise<string>` — Mounts an unconnected snackbar into the viewport stack host inside `options.container` (or the active `BrConfig`, falling back to `document.body`), queues it when `maxVisible` is reached, opens it, waits for closing transitions, unmounts it via `.remove()`, and resolves with `snackbar.returnValue`.
 - `BrSnackBar.dismissAll(returnValue?: string): void` — Closes all open and queued snackbars.
 - `BrSnackBar.maxVisible` — Global fallback stack cap (`3` default).
 
 ### Instance Methods & Properties
 
-- `snackbar.isOpen` / `snackbar.returnValue` / `snackbar.position` / `snackbar.variant` / `snackbar.dismissible` / `snackbar.maxVisible`
-- `snackbar.show()` / `snackbar.close(returnValue?)` / `snackbar.toggle(force?)` / `snackbar.pause()` / `snackbar.resume()`
+- `snackbar.isOpen` / `snackbar.snackbarElement` / `snackbar.returnValue` / `snackbar.position` / `snackbar.variant` / `snackbar.dismissible` / `snackbar.maxVisible`
+- `snackbar.open(): Promise<string>` — Mounts into the shared viewport stack host for its `position`, queues when `maxVisible` is reached, starts its auto-dismiss timer, waits for exit transitions on close, unmounts its DOM, and resolves with `returnValue`.
+- `snackbar.close(returnValue?)` / `snackbar.toggle(force?)` / `snackbar.pause()` / `snackbar.resume()`
 
 ### `BrSnackBarOptions`
 
@@ -1974,13 +1971,14 @@ const menu: BrMenu = new BrMenu({ size: BrMenu.Size.Small }, [
 	new BrMenuItem({ destructive: true, closeOnSelect: false }, ['Reset']),
 ])
 
-await BrMenu.open(menu, { anchor: triggerButton })
+// Mount menu inside component children, then open via menu.open()
+await menu.open({ anchor: triggerButton })
 ```
 
 ### Options & Highlights
 
-- **`BrMenu`** (`extends BrPopover`, omits `role`): adds `size?: OptionalStateData<BrMenuSize>` (`'small' | 'medium'`; `'small'` scales menu items to `1.5rem` and descendant `.br:icon` icons to `1rem`), `closeOnSelect?: OptionalStateData<boolean>` (`true` default), `onClose?: () => unknown`. Exposes `.size`, `.closeOnSelect`, `.registerSubMenu(subMenu)`, `.closeChildSubMenus(except?)`, `.closeTree()`, `.focusFirstItem()`, and static `.Default`, `.Classes`, `.Attributes`, `.Size`, `.Mode`, `.Position`, `.open(menu, options?: BrMenuOpenOptions)`. Calling `BrMenu.open()` mounts an unconnected menu to `options.container` (default `document.body`) only while open and removes it after closing transitions. When any direct item or submenu trigger has a `leading` slot or `indicator`, sibling `BrMenuItem` and `BrSubMenu` triggers automatically align to the text column unless `indent: false` is set, while `BrMenuItemHeader` stays left-aligned.
-- **`BrSubMenu`** (`extends BrElement<'div'>`): `label` (required), `leading?`, `trailing?`, `disabled?`, `indent?: OptionalStateData<boolean>`, `open?`, `position?`, `gap?`, `size?`, `closeOnSelect?`, `ariaLabel?`, `parts?` (`trigger`, `leading`, `content`, `trailing`). Exposes `.trigger`, `.menu`, `.isOpen`, `.openMenu(focusFirst?)`, `.closeMenu(restoreFocus?)`. Its nested `BrMenu` is mounted lazily via `BrMenu.open()` only when opened and unmounted after closing.
+- **`BrMenu`** (`extends BrPopover`, omits `role`): adds `size?: OptionalStateData<BrMenuSize>` (`'small' | 'medium'`; `'small'` scales menu items to `1.5rem` and descendant `.br:icon` icons to `1rem`), `closeOnSelect?: OptionalStateData<boolean>` (`true` default), `onClose?: () => unknown`. Exposes `.size`, `.closeOnSelect`, `.registerSubMenu(subMenu)`, `.closeChildSubMenus(except?)`, `.closeTree()`, `.focusFirstItem()`, instance `.open(options?: BrMenuOpenOptions)` / `.close()` inherited from `BrPopover`, and static `.Default`, `.Classes`, `.Attributes`, `.Size`, `.Mode`, `.Position`. When any direct item or submenu trigger has a `leading` slot or `indicator`, sibling `BrMenuItem` and `BrSubMenu` triggers automatically align to the text column unless `indent: false` is set, while `BrMenuItemHeader` stays left-aligned.
+- **`BrSubMenu`** (`extends BrElement<'div'>`): `label` (required), `leading?`, `trailing?`, `disabled?`, `indent?: OptionalStateData<boolean>`, `open?`, `position?`, `gap?`, `size?`, `closeOnSelect?`, `ariaLabel?`, `parts?` (`trigger`, `leading`, `content`, `trailing`). Exposes `.trigger`, `.menu`, `.isOpen`, `.openMenu(focusFirst?)`, `.closeMenu(restoreFocus?)`. Its nested `BrMenu` is comment-anchored inside the submenu and loads lazily only when opened.
 - **`BrMenuItem`** (`extends BrElement<'button' | 'a'>`): `leading?`, `trailing?`, `disabled?`, `closeOnSelect?`, `destructive?`, `indent?: OptionalStateData<boolean>`, `href?`, `target?`, `rel?`, `download?`, `onSelect?`, `parts?`. Exposes `.disabled`.
 - **`BrMenuItemCheckBox`** (`extends BrElement<'button'>`): `checked?`, `disabled?`, `closeOnSelect?`, `trailing?`, `onChange?`, `parts?`. Exposes `.checked` (get/set) and `.toggle(force?)`.
 - **`BrMenuItemRadio`** (`extends BrElement<'button'>`): `name` (required, mutually exclusive per owning menu/root), `value?`, `checked?`, `disabled?`, `closeOnSelect?`, `trailing?`, `onChange?`, `parts?`. Exposes `.name`, `.value`, `.checked` (get/set), and `.select()`.
@@ -2342,7 +2340,7 @@ Extends `BrElement<'div'>` to render an inline `<div class="br:color-picker-view
 
 ```ts
 new BrColorPicker(options?: BrColorPickerOptions)
-BrColorPicker.open(picker: BrColorPicker, options?: BrColorPickerOpenOptions): Promise<void>
+picker.open(options?: BrColorPickerOpenOptions): Promise<void>
 ```
 
 Extends `BrPopover` to present `BrColorPickerView` inside a `<div popover role="dialog" class="br:popover br:color-picker">`. Styles are loaded from `src/components/color-picker/color-picker.scss`.
@@ -2365,7 +2363,7 @@ Extends `BrElement<'div'>` to render an inline `<div class="br:date-picker-view"
 
 ```ts
 new BrDatePicker(options?: BrDatePickerOptions)
-BrDatePicker.open(picker: BrDatePicker, options?: BrDatePickerOpenOptions): Promise<void>
+picker.open(options?: BrDatePickerOpenOptions): Promise<void>
 ```
 
 Extends `BrPopover` to present `BrDatePickerView` inside a `<div popover role="dialog" class="br:popover br:date-picker">`, automatically resetting to `'days'` view on open and optionally closing on selection (`closeOnSelect`, default `true`). Styles are loaded from `src/components/date-picker/date-picker.scss`.
@@ -2387,7 +2385,7 @@ Extends `BrElement<'div'>` to render a `BrInput`-styled segmented keyboard date 
 
 ```ts
 new BrTimePicker(options?: BrTimePickerOptions)
-BrTimePicker.open(picker: BrTimePicker, options?: BrTimePickerOpenOptions): Promise<void>
+picker.open(options?: BrTimePickerOpenOptions): Promise<void>
 ```
 
 Extends `BrPopover` to render a multi-column scroll-wheel time picker (`<div popover role="dialog" class="br:popover br:time-picker">`) supporting `12` (`AM`/`PM`) and `24` hour cycles, optional seconds (`showSeconds`), configurable `minuteStep`/`secondStep`, `min`/`max` bounds, keyboard column navigation, and Confirm/Cancel footer or `liveUpdate: true`. Styles are loaded from `src/components/time-picker/time-picker.scss`.
