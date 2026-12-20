@@ -63,6 +63,8 @@ export const trTR: Locale = {
 		tableOptions          : 'Tablo seçenekleri',
 		fitColumn             : 'Sütunu sığdır',
 		fitAllColumns         : 'Tüm sütunları sığdır',
+		wrapText              : 'Metni kaydır',
+		columns               : 'Sütunlar',
 		columnWidth           : 'Sütun genişliği',
 		columnsAndOrder       : 'Sütunlar ve sıra',
 		columnWidthDialogTitle: 'Sütun genişliği',

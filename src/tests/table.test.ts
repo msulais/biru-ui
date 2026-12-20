@@ -463,6 +463,140 @@ describe("BrTable", () => {
 		config.remove()
 	})
 
+	it("toggles resizable via the Wrap text menu item and respects enableResizableToggle", () => {
+		const onResizableChange = vi.fn()
+		const resizableState = new State(true)
+		const table = new BrTable<Person>({
+			columns: [
+				{ id: 'name', label: 'Name', field: 'name', width: 150 },
+				{ id: 'age', label: 'Age', field: 'age', width: 100 },
+			],
+			data             : SAMPLE_DATA,
+			resizable        : resizableState,
+			onResizableChange,
+		})
+		const config = new BrConfig({}, [table])
+		const configEl = config.element() as unknown as MockElement
+		document.body.append(configEl as unknown as Node)
+
+		const root = table.element() as unknown as MockElement
+		expect(root.getAttribute(BrTable.Attributes.Resizable)).toBe('true')
+		expect(findFirst(root, (e) => e.tagName === 'COLGROUP')).toBeDefined()
+
+		const openMenu = () => {
+			const optionsBtn = findFirst(
+				root,
+				(e) => e.tagName === 'BUTTON' && e.getAttribute('aria-label') === 'Table options'
+			)!
+			optionsBtn.dispatchEvent({ type: 'click' })
+			return findFirst(configEl, (e) => e.classList.contains('br:menu'))!
+		}
+
+		// Wrap text is unchecked while resizable is true
+		const menu1 = openMenu()
+		const wrapItem1 = findFirst(
+			menu1,
+			(e) => e.getAttribute('role') === 'menuitemcheckbox' && e.textContent === 'Wrap text'
+		)!
+		expect(wrapItem1).toBeDefined()
+		expect(wrapItem1.getAttribute('aria-checked')).toBe('false')
+
+		// Checking Wrap text disables resizable and keeps the options button visible
+		wrapItem1.dispatchEvent({ type: 'click' })
+		expect(resizableState.value).toBe(false)
+		expect(table.resizable).toBe(false)
+		expect(onResizableChange).toHaveBeenLastCalledWith(false)
+		expect(root.getAttribute(BrTable.Attributes.Resizable)).toBe('false')
+		expect(findFirst(root, (e) => e.tagName === 'COLGROUP')).toBeUndefined()
+		expect(findAll(root, (e) => e.getAttribute('role') === 'separator')).toHaveLength(0)
+
+		const optionsBtnAfter = findFirst(
+			root,
+			(e) => e.tagName === 'BUTTON' && e.getAttribute('aria-label') === 'Table options'
+		)
+		expect(optionsBtnAfter).toBeDefined()
+
+		// Reopening menu shows Wrap text checked; unchecking restores resizable
+		const menu2 = openMenu()
+		const wrapItem2 = findFirst(
+			menu2,
+			(e) => e.getAttribute('role') === 'menuitemcheckbox' && e.textContent === 'Wrap text'
+		)!
+		expect(wrapItem2.getAttribute('aria-checked')).toBe('true')
+		wrapItem2.dispatchEvent({ type: 'click' })
+		expect(resizableState.value).toBe(true)
+		expect(onResizableChange).toHaveBeenLastCalledWith(true)
+		expect(root.getAttribute(BrTable.Attributes.Resizable)).toBe('true')
+		expect(findFirst(root, (e) => e.tagName === 'COLGROUP')).toBeDefined()
+
+		config.remove()
+
+		// enableResizableToggle: false hides the Wrap text item
+		const noToggleTable = new BrTable<Person>({
+			columns              : [{ id: 'name', label: 'Name', field: 'name' }],
+			data                 : SAMPLE_DATA,
+			resizable            : true,
+			enableResizableToggle: false,
+		})
+		const config2 = new BrConfig({}, [noToggleTable])
+		const configEl2 = config2.element() as unknown as MockElement
+		document.body.append(configEl2 as unknown as Node)
+		const root2 = noToggleTable.element() as unknown as MockElement
+		const optionsBtn2 = findFirst(
+			root2,
+			(e) => e.tagName === 'BUTTON' && e.getAttribute('aria-label') === 'Table options'
+		)!
+		optionsBtn2.dispatchEvent({ type: 'click' })
+		const menu3 = findFirst(configEl2, (e) => e.classList.contains('br:menu'))!
+		const wrapItem3 = findFirst(
+			menu3,
+			(e) => e.getAttribute('role') === 'menuitemcheckbox' && e.textContent === 'Wrap text'
+		)
+		expect(wrapItem3).toBeUndefined()
+		config2.remove()
+	})
+
+	it("renders hideable column checkboxes inside a Columns submenu after a divider", () => {
+		const table = new BrTable<Person>({
+			columns: [
+				{ id: 'name', label: 'Name', field: 'name', hideable: false },
+				{ id: 'age', label: 'Age', field: 'age' },
+			],
+			data     : SAMPLE_DATA,
+			resizable: true,
+			hideable : true,
+		})
+		const config = new BrConfig({}, [table])
+		const configEl = config.element() as unknown as MockElement
+		document.body.append(configEl as unknown as Node)
+
+		const root = table.element() as unknown as MockElement
+		const optionsBtn = findFirst(
+			root,
+			(e) => e.tagName === 'BUTTON' && e.getAttribute('aria-label') === 'Table options'
+		)!
+		optionsBtn.dispatchEvent({ type: 'click' })
+
+		const menuEl = findFirst(configEl, (e) => e.classList.contains('br:menu'))!
+		expect(findFirst(menuEl, (e) => e.tagName === 'HR')).toBeDefined()
+
+		const subTrigger = findFirst(
+			menuEl,
+			(e) => e.getAttribute('aria-haspopup') === 'menu' && e.textContent?.includes('Columns')
+		)
+		expect(subTrigger).toBeDefined()
+
+		// Direct menu checkboxes should not contain column names
+		const directAgeItem = menuEl.children.find(
+			(c) => c instanceof MockElement
+				&& c.getAttribute('role') === 'menuitemcheckbox'
+				&& c.textContent === 'Age'
+		)
+		expect(directAgeItem).toBeUndefined()
+
+		config.remove()
+	})
+
 	it("uses border color token for table borders and full-height header separators", () => {
 		expect(tableCss).not.toContain("--br-config-color-border-surface")
 		expect(tableCss).not.toContain("--br-config-color-border-elevated")
@@ -471,6 +605,7 @@ describe("BrTable", () => {
 		expect(tableCss).toContain("border-inline-end:1px solid rgba(var(--br-config-color-border))")
 		expect(tableCss).not.toContain("rgba(var(--br-config-color-on-surface), 0.12)")
 		expect(tableCss).not.toContain("rgba(var(--br-config-color-on-surface), 0.2)")
+		expect(tableCss).toContain("th[br\\:column]>[role=separator]")
 		expect(tableCss).toMatch(
 			/\[role=separator\]::after\{[^}]*background-color:rgba\(var\(--br-config-color-border\)\)[^}]*bottom:0[^}]*top:0/
 		)

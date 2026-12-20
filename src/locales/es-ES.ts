@@ -63,6 +63,8 @@ export const esES: Locale = {
 		tableOptions          : 'Opciones de tabla',
 		fitColumn             : 'Ajustar columna',
 		fitAllColumns         : 'Ajustar todas las columnas',
+		wrapText              : 'Ajustar texto',
+		columns               : 'Columnas',
 		columnWidth           : 'Ancho de columna',
 		columnsAndOrder       : 'Columnas y orden',
 		columnWidthDialogTitle: 'Ancho de columna',

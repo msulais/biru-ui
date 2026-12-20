@@ -63,6 +63,8 @@ export const deDE: Locale = {
 		tableOptions          : 'Tabellenoptionen',
 		fitColumn             : 'Spalte anpassen',
 		fitAllColumns         : 'Alle Spalten anpassen',
+		wrapText              : 'Text umbrechen',
+		columns               : 'Spalten',
 		columnWidth           : 'Spaltenbreite',
 		columnsAndOrder       : 'Spalten & Reihenfolge',
 		columnWidthDialogTitle: 'Spaltenbreite',

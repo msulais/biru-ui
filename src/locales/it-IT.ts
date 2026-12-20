@@ -63,6 +63,8 @@ export const itIT: Locale = {
 		tableOptions          : 'Opzioni tabella',
 		fitColumn             : 'Adatta colonna',
 		fitAllColumns         : 'Adatta tutte le colonne',
+		wrapText              : 'Testo a capo',
+		columns               : 'Colonne',
 		columnWidth           : 'Larghezza colonna',
 		columnsAndOrder       : 'Colonne e ordine',
 		columnWidthDialogTitle: 'Larghezza colonna',

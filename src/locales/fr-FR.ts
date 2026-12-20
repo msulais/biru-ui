@@ -63,6 +63,8 @@ export const frFR: Locale = {
 		tableOptions          : 'Options du tableau',
 		fitColumn             : 'Ajuster la colonne',
 		fitAllColumns         : 'Ajuster toutes les colonnes',
+		wrapText              : 'Retour à la ligne',
+		columns               : 'Colonnes',
 		columnWidth           : 'Largeur de colonne',
 		columnsAndOrder       : 'Colonnes et ordre',
 		columnWidthDialogTitle: 'Largeur de colonne',

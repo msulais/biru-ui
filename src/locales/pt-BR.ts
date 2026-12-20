@@ -63,6 +63,8 @@ export const ptBR: Locale = {
 		tableOptions          : 'Opções da tabela',
 		fitColumn             : 'Ajustar coluna',
 		fitAllColumns         : 'Ajustar todas as colunas',
+		wrapText              : 'Quebrar texto',
+		columns               : 'Colunas',
 		columnWidth           : 'Largura da coluna',
 		columnsAndOrder       : 'Colunas e ordem',
 		columnWidthDialogTitle: 'Largura da coluna',

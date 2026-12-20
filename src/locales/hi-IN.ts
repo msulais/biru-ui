@@ -63,6 +63,8 @@ export const hiIN: Locale = {
 		tableOptions          : 'तालिका विकल्प',
 		fitColumn             : 'कॉलम फ़िट करें',
 		fitAllColumns         : 'सभी कॉलम फ़िट करें',
+		wrapText              : 'टेक्स्ट रैप करें',
+		columns               : 'कॉलम',
 		columnWidth           : 'कॉलम की चौड़ाई',
 		columnsAndOrder       : 'कॉलम और क्रम',
 		columnWidthDialogTitle: 'कॉलम की चौड़ाई',

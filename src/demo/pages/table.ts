@@ -141,6 +141,12 @@ export const tablePage: DemoPage = {
 			description : 'Enables fixed table layout, pointer/keyboard drag handles, double-click auto-fit, and width dialogs.',
 		},
 		{
+			name        : 'enableResizableToggle',
+			type        : 'OptionalStateData<boolean>',
+			defaultValue: 'true',
+			description : 'Shows a "Wrap text" toggle in the header options menu to switch between resizable (fixed) and wrapping (auto) layouts when the menu is enabled.',
+		},
+		{
 			name        : 'reorderable',
 			type        : 'OptionalStateData<boolean>',
 			defaultValue: 'false',
@@ -183,6 +189,7 @@ export const tablePage: DemoPage = {
 	related: ['card', 'menu', 'dialog', 'checkbox'],
 	render : () => {
 		const resizable = new State(true)
+		const enableResizableToggle = new State(true)
 		const reorderable = new State(true)
 		const hideable = new State(true)
 		const striped = new State(false)
@@ -258,6 +265,7 @@ export const tablePage: DemoPage = {
 			data,
 			rowKey           : (row) => row.id,
 			resizable,
+			enableResizableToggle,
 			reorderable,
 			hideable,
 			selectable,
@@ -305,6 +313,7 @@ export const tablePage: DemoPage = {
 					))),
 					controlField('Features', [
 						new BrSwitch({ checked: resizable }, ['Resizable']),
+						new BrSwitch({ checked: enableResizableToggle }, ['Resizable toggle']),
 						new BrSwitch({ checked: reorderable }, ['Reorderable']),
 						new BrSwitch({ checked: hideable }, ['Hideable']),
 					]),

@@ -63,6 +63,8 @@ export const nlNL: Locale = {
 		tableOptions          : 'Tabelopties',
 		fitColumn             : 'Kolom aanpassen',
 		fitAllColumns         : 'Alle kolommen aanpassen',
+		wrapText              : 'Tekst teruglopen',
+		columns               : 'Kolommen',
 		columnWidth           : 'Kolombreedte',
 		columnsAndOrder       : 'Kolommen & volgorde',
 		columnWidthDialogTitle: 'Kolombreedte',

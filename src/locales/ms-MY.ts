@@ -63,6 +63,8 @@ export const msMY: Locale = {
 		tableOptions          : 'Pilihan jadual',
 		fitColumn             : 'Muatkan lajur',
 		fitAllColumns         : 'Muatkan semua lajur',
+		wrapText              : 'Balut teks',
+		columns               : 'Lajur',
 		columnWidth           : 'Lebar lajur',
 		columnsAndOrder       : 'Lajur & susunan',
 		columnWidthDialogTitle: 'Lebar lajur',

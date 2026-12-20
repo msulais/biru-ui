@@ -63,6 +63,8 @@ export const idID: Locale = {
 		tableOptions          : 'Opsi tabel',
 		fitColumn             : 'Sesuaikan lebar kolom',
 		fitAllColumns         : 'Sesuaikan semua kolom',
+		wrapText              : 'Bungkus teks',
+		columns               : 'Kolom',
 		columnWidth           : 'Lebar kolom',
 		columnsAndOrder       : 'Kolom & urutan',
 		columnWidthDialogTitle: 'Lebar kolom',

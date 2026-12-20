@@ -63,6 +63,8 @@ export const thTH: Locale = {
 		tableOptions          : 'ตัวเลือกตาราง',
 		fitColumn             : 'ปรับความกว้างคอลัมน์',
 		fitAllColumns         : 'ปรับความกว้างทุกคอลัมน์',
+		wrapText              : 'ตัดข้อความ',
+		columns               : 'คอลัมน์',
 		columnWidth           : 'ความกว้างคอลัมน์',
 		columnsAndOrder       : 'คอลัมน์และลำดับ',
 		columnWidthDialogTitle: 'ความกว้างคอลัมน์',

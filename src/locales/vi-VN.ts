@@ -63,6 +63,8 @@ export const viVN: Locale = {
 		tableOptions          : 'Tùy chọn bảng',
 		fitColumn             : 'Vừa cột',
 		fitAllColumns         : 'Vừa tất cả các cột',
+		wrapText              : 'Ngắt dòng văn bản',
+		columns               : 'Cột',
 		columnWidth           : 'Độ rộng cột',
 		columnsAndOrder       : 'Cột & thứ tự',
 		columnWidthDialogTitle: 'Độ rộng cột',

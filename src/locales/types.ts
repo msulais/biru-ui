@@ -73,6 +73,8 @@ export type Locale = {
 		tableOptions          : string
 		fitColumn             : string
 		fitAllColumns         : string
+		wrapText              : string
+		columns               : string
 		columnWidth           : string
 		columnsAndOrder       : string
 		columnWidthDialogTitle: string
@@ -298,6 +300,8 @@ export function mergeLocale(base: Locale, override?: LocaleInput): Locale {
 			tableOptions          : ot?.tableOptions ?? base.table.tableOptions,
 			fitColumn             : ot?.fitColumn ?? base.table.fitColumn,
 			fitAllColumns         : ot?.fitAllColumns ?? base.table.fitAllColumns,
+			wrapText              : ot?.wrapText ?? base.table.wrapText,
+			columns               : ot?.columns ?? base.table.columns,
 			columnWidth           : ot?.columnWidth ?? base.table.columnWidth,
 			columnsAndOrder       : ot?.columnsAndOrder ?? base.table.columnsAndOrder,
 			columnWidthDialogTitle: ot?.columnWidthDialogTitle

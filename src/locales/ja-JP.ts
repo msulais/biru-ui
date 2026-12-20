@@ -63,6 +63,8 @@ export const jaJP: Locale = {
 		tableOptions          : 'テーブル設定',
 		fitColumn             : '列幅を自動調整',
 		fitAllColumns         : 'すべての列幅を自動調整',
+		wrapText              : 'テキストを折り返す',
+		columns               : '列',
 		columnWidth           : '列幅',
 		columnsAndOrder       : '列と並び順',
 		columnWidthDialogTitle: '列幅',

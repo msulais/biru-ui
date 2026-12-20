@@ -63,6 +63,8 @@ export const zhTW: Locale = {
 		tableOptions          : '表格選項',
 		fitColumn             : '自動調整欄寬',
 		fitAllColumns         : '自動調整所有欄寬',
+		wrapText              : '自動換行',
+		columns               : '欄位',
 		columnWidth           : '欄寬',
 		columnsAndOrder       : '欄位與順序',
 		columnWidthDialogTitle: '欄寬',

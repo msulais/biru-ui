@@ -63,6 +63,8 @@ export const koKR: Locale = {
 		tableOptions          : '표 옵션',
 		fitColumn             : '열 너비 맞추기',
 		fitAllColumns         : '모든 열 너비 맞추기',
+		wrapText              : '텍스트 줄바꿈',
+		columns               : '열',
 		columnWidth           : '열 너비',
 		columnsAndOrder       : '열 및 순서',
 		columnWidthDialogTitle: '열 너비',

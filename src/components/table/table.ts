@@ -33,6 +33,7 @@ import {
 	BrMenuItem,
 	BrMenuItemCheckBox,
 	BrMenuItemDivider,
+	BrSubMenu,
 } from "../menu/menu.ts"
 import { BrPopover } from "../popover/popover.ts"
 import { BrRadioButton } from "../radio-button/radio-button.ts"
@@ -93,6 +94,8 @@ export type BrTableLabels = {
 	tableOptions          ?: string
 	fitColumn             ?: string
 	fitAllColumns         ?: string
+	wrapText              ?: string
+	columns               ?: string
 	columnWidth           ?: string
 	columnsAndOrder       ?: string
 	columnWidthDialogTitle?: string
@@ -132,6 +135,7 @@ export type BrTableOptions<T extends Record<string, unknown> = Record<string, un
 		rowKey                  ?: (row: T, index: number) => BrTableRowKey
 		rowOptions              ?: (row: T, index: number) => BrElementOptions<'tr'>
 		resizable               ?: OptionalStateData<boolean>
+		enableResizableToggle   ?: OptionalStateData<boolean>
 		reorderable             ?: OptionalStateData<boolean>
 		hideable                ?: OptionalStateData<boolean>
 		selectable              ?: OptionalStateData<BrTableSelectionMode | false>
@@ -151,6 +155,7 @@ export type BrTableOptions<T extends Record<string, unknown> = Record<string, un
 		labels                  ?: OptionalStateData<BrTableLabels>
 		onRowClick              ?: (row: T, index: number, ev: Event) => unknown
 		onSortChange            ?: (sort: BrTableSort | null) => unknown
+		onResizableChange       ?: (resizable: boolean) => unknown
 		onSelectionChange       ?: (keys: BrTableRowKey[], rows: T[]) => unknown
 		onColumnResize          ?: (
 			columnId: string,
@@ -171,6 +176,7 @@ export type BrTableDefaultOptions = Pick<
 	BrTableOptions<any>,
 	| 'style'
 	| 'resizable'
+	| 'enableResizableToggle'
 	| 'reorderable'
 	| 'hideable'
 	| 'size'
@@ -194,6 +200,8 @@ const _DEFAULT_LABELS: Required<BrTableLabels> = {
 	tableOptions          : 'Table options',
 	fitColumn             : 'Fit column',
 	fitAllColumns         : 'Fit all columns',
+	wrapText              : 'Wrap text',
+	columns               : 'Columns',
 	columnWidth           : 'Column width',
 	columnsAndOrder       : 'Columns & order',
 	columnWidthDialogTitle: 'Column width',
@@ -373,6 +381,8 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	#columnState        = new Map<string, _ColumnState<T>>()
 	#colElements        = new Map<string, HTMLTableColElement>()
 	#sortState         ?: BrTableSort | null
+	#resizableOverride ?: boolean
+	#hadResizable       = false
 	#selectedKeys       = new Set<BrTableRowKey>()
 	#subscribers        : (() => void)[] = []
 	#renderComps        : BrComponent<any>[] = []
@@ -412,6 +422,31 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		}
 
 		return widths
+	}
+
+	/** Whether column resizing is currently enabled. */
+	public get resizable(): boolean {
+		return this.#isResizable()
+	}
+
+	/** Enables or disables column resizing and notifies `onResizableChange`. */
+	public setResizable(resizable: boolean): void {
+		const opt = this.#resolvedOptions ?? this.#options
+		const next = Boolean(resizable)
+		if (next) {
+			this.#hadResizable = true
+		}
+
+		this.#resizableOverride = next
+		if (opt.resizable instanceof State) {
+			opt.resizable.set(next)
+		}
+		else {
+			this.#updateAttributes()
+			this.#renderTable()
+		}
+
+		opt.onResizableChange?.(next)
 	}
 
 	/** Active sort state, or `null` when unsorted. */
@@ -589,7 +624,20 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 
 	#isResizable(): boolean {
 		const opt = this.#resolvedOptions ?? this.#options
+		if (opt.resizable instanceof State) {
+			return Boolean(opt.resizable.value)
+		}
+
+		if (this.#resizableOverride !== undefined) {
+			return this.#resizableOverride
+		}
+
 		return Boolean(_readOption(opt.resizable))
+	}
+
+	#isResizableToggleEnabled(): boolean {
+		const opt = this.#resolvedOptions ?? this.#options
+		return _readOption(opt.enableResizableToggle) ?? true
 	}
 
 	#isReorderable(): boolean {
@@ -603,7 +651,8 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	}
 
 	#hasColumnMenu(): boolean {
-		return this.#isResizable() || this.#isReorderable() || this.#isHideable()
+		const hasBase = this.#isResizable() || this.#isReorderable() || this.#isHideable()
+		return hasBase || (this.#hadResizable && this.#isResizableToggleEnabled())
 	}
 
 	#getSelectionMode(): BrTableSelectionMode | false {
@@ -957,14 +1006,31 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			)
 		}
 
+		if (this.#isResizableToggleEnabled()) {
+			const wrapState = new State(!resizable)
+			items.push(
+				new BrMenuItemCheckBox(
+					{
+						checked      : wrapState,
+						closeOnSelect: true,
+						onChange     : (checked) => {
+							this.setResizable(!checked)
+						},
+					},
+					[labels.wrapText]
+				)
+			)
+		}
+
 		if (hideable) {
 			if (items.length > 0) {
 				items.push(new BrMenuItemDivider({}))
 			}
 
+			const columnItems: BrMenuItemCheckBox[] = []
 			for (const entry of this.#getOrderedColumnStates()) {
 				const checkedState = new State(!this.#isColumnEffectivelyHidden(entry))
-				items.push(
+				columnItems.push(
 					new BrMenuItemCheckBox(
 						{
 							checked      : checkedState,
@@ -978,6 +1044,16 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 					)
 				)
 			}
+
+			items.push(
+				new BrSubMenu(
+					{
+						label        : labels.columns,
+						closeOnSelect: false,
+					},
+					columnItems
+				)
+			)
 		}
 
 		if (items.length === 0) {
@@ -1298,6 +1374,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			opt.columns,
 			opt.data,
 			opt.resizable,
+			opt.enableResizableToggle,
 			opt.reorderable,
 			opt.hideable,
 			opt.selectable,
@@ -1337,6 +1414,9 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		}
 
 		this.#syncColumnsFromOption()
+		if (this.#isResizable()) {
+			this.#hadResizable = true
+		}
 		this.#updateAttributes()
 		this.#renderTable()
 	}
@@ -1349,6 +1429,9 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		}
 
 		const opt = this.#resolvedOptions ?? this.#options
+		if (this.#isResizable()) {
+			this.#hadResizable = true
+		}
 		const rawSize = _readOption(opt.size)
 		const size = isValidEnumValue(rawSize, BrTable.Size) ? rawSize : BrTable.Size.Medium
 

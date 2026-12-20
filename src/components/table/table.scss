@@ -210,7 +210,7 @@
 		white-space: normal;
 	}
 
-	& [role="separator"] {
+	& th[br\:column] > [role="separator"] {
 		background-color: transparent;
 		cursor: col-resize;
 		height: 100%;
@@ -276,7 +276,7 @@
 		& [br\:selection],
 		& [br\:options],
 		& [br\:filler],
-		& [role="separator"] {
+		& th[br\:column] > [role="separator"] {
 			display: none;
 		}
 	}

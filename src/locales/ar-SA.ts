@@ -64,6 +64,8 @@ export const arSA: Locale = {
 		tableOptions          : 'خيارات الجدول',
 		fitColumn             : 'ملاءمة العمود',
 		fitAllColumns         : 'ملاءمة جميع الأعمدة',
+		wrapText              : 'التفاف النص',
+		columns               : 'الأعمدة',
 		columnWidth           : 'عرض العمود',
 		columnsAndOrder       : 'الأعمدة والترتيب',
 		columnWidthDialogTitle: 'عرض العمود',

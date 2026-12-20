@@ -77,6 +77,8 @@ export const ruRU: Locale = {
 		tableOptions          : 'Параметры таблицы',
 		fitColumn             : 'Подогнать столбец',
 		fitAllColumns         : 'Подогнать все столбцы',
+		wrapText              : 'Переносить текст',
+		columns               : 'Столбцы',
 		columnWidth           : 'Ширина столбца',
 		columnsAndOrder       : 'Столбцы и порядок',
 		columnWidthDialogTitle: 'Ширина столбца',

@@ -63,6 +63,8 @@ export const zhCN: Locale = {
 		tableOptions          : '表格选项',
 		fitColumn             : '自适应列宽',
 		fitAllColumns         : '自适应所有列宽',
+		wrapText              : '自动换行',
+		columns               : '列',
 		columnWidth           : '列宽',
 		columnsAndOrder       : '列与顺序',
 		columnWidthDialogTitle: '列宽',
