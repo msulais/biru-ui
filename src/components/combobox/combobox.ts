@@ -10,7 +10,7 @@ import type {
 	OptionalComponentChildren,
 	SlotGroup,
 } from "../_utils.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { ArrowKeyboardDown, Check, Close, Search } from "../../enums/icons.enum.ts"
 import {
@@ -997,7 +997,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 
 		trigger.replaceChildren(valueEl, chevronEl)
 
-		const queryState: State<string | undefined> = opt?.searchQuery instanceof State
+		const queryState: State<string | undefined> = isState(opt?.searchQuery)
 			? (opt.searchQuery as State<string | undefined>)
 			: new State<string | undefined>(opt?.searchQuery ?? '')
 		this.#queryState = queryState
@@ -1033,8 +1033,8 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 
 		const emptyTextOpt = opt?.emptyText
 		const emptyText = State.computed(() => {
-			const explicit = emptyTextOpt instanceof State
-				? (emptyTextOpt as State<string | undefined>).value
+			const explicit = isState(emptyTextOpt)
+				? emptyTextOpt.value
 				: emptyTextOpt
 			return explicit ?? this.#localeState?.value.comboBox.emptyText ?? DEFAULT_EMPTY_TEXT
 		})
@@ -1350,8 +1350,8 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		const opt = this.#resolvedOptions ?? this.#options
 		const queryState = this.#queryState!
 		const searchPlaceholder = State.computed(() => {
-			const explicit = opt?.searchPlaceholder instanceof State
-				? (opt.searchPlaceholder as State<string | undefined>).value
+			const explicit = isState(opt?.searchPlaceholder)
+				? opt.searchPlaceholder.value
 				: opt?.searchPlaceholder
 			return explicit
 				?? this.#localeState?.value.comboBox.searchPlaceholder

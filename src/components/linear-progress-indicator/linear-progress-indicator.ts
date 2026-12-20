@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
@@ -40,7 +40,7 @@ const _linearProgressDefault: BrDefaultScope<BrLinearProgressIndicatorDefaultOpt
 )
 
 function _readOption<T>(v: OptionalStateData<T> | undefined): T | undefined {
-	return v instanceof State ? v.value : v
+	return isState(v) ? v.value : v
 }
 
 function _normalizeMin(raw: unknown): number {

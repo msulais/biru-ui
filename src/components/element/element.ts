@@ -4,7 +4,7 @@ import type {
 	StyleOption,
 	StyleRecord,
 } from "../component/component.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import {
 	BrComponent,
 	currentDefaultsMap,
@@ -298,7 +298,7 @@ export class BrElement<
 			scopedDefaults?.style as StyleOption | undefined,
 			opt?.style
 		)
-		if (style instanceof State) {
+		if (isState(style)) {
 			const sb = style.subscribe((nextStyle) => {
 				this.#clearManagedStyles()
 				if (nextStyle !== undefined) {
@@ -473,10 +473,10 @@ export class BrElement<
 
 	#updateStyle(style: StyleRecord): void {
 		for (const [key, value] of Object.entries(style)) {
-			if (value instanceof State) {
+			if (isState(value)) {
 				const sb = value.subscribe((v) => {
 					const elStyle = (this.#ref as HTMLElement | SVGElement | undefined)?.style
-					if (v === undefined) {
+					if (v === undefined || v === null) {
 						elStyle?.removeProperty(key)
 						this.#existedStyles.delete(key)
 					}
@@ -488,7 +488,7 @@ export class BrElement<
 				this.#styleSubscribers.get(key)?.()
 				this.#styleSubscribers.set(key, sb)
 			}
-			else if (value !== undefined) {
+			else if (value !== undefined && value !== null) {
 				const elStyle = (this.#ref as HTMLElement | SVGElement | undefined)?.style
 				elStyle?.setProperty(key, value)
 				this.#existedStyles.add(key)
@@ -532,7 +532,7 @@ export class BrElement<
 	): void {
 		const sb = state.subscribe((v) => {
 			const elStyle = (this.#ref as HTMLElement | SVGElement | undefined)?.style
-			if (v === undefined) {
+			if (v === undefined || v === null) {
 				elStyle?.removeProperty(key)
 				this.#existedStyles.delete(key)
 			}

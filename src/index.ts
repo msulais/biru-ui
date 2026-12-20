@@ -4,8 +4,8 @@
  */
 
 // Reactivity & utilities
-export { State } from './utils/state.ts'
-export type { OptionalStateData, StateData, StateScope } from './utils/state.ts'
+export { isState, State } from './utils/state.ts'
+export type { OptionalStateData, ReadableState, StateData, StateScope } from './utils/state.ts'
 export { injectStyle } from './utils/styles.ts'
 export type { InjectStyleOptions, StyleLayer } from './utils/styles.ts'
 export { isValidEnumValue } from './utils/enums.ts'
@@ -52,9 +52,11 @@ export type {
 export { BrDefault, createDefaultScope } from './components/default/default.ts'
 export type {
 	BrDefaultChildren,
+	BrDefaultDensity,
 	BrDefaultProvider,
 	BrDefaultProviderOptions,
 	BrDefaultScope,
+	ScopedDefaultOptions,
 } from './components/default/default.ts'
 
 export { BrContext, createContext } from './components/context/context.ts'
@@ -136,7 +138,6 @@ export type {
 	ComponentChildValue,
 	ComponentTextChild,
 	OptionalComponentChildren,
-	ReadableState,
 	SlotGroup,
 } from './components/_utils.ts'
 
@@ -173,6 +174,7 @@ export type {
 	BrBreadcrumbOptions,
 	BrBreadcrumbParts,
 	BrBreadcrumbSeparator,
+	BrBreadcrumbSize,
 	BrBreadcrumbSlot,
 } from './components/breadcrumb/breadcrumb.ts'
 

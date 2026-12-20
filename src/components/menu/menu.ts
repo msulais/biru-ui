@@ -9,10 +9,15 @@ import type {
 } from "../popover/popover.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { Check, ChevronRight } from "../../enums/icons.enum.ts"
-import { withoutDefaults } from "../component/component.ts"
+import {
+	currentDefaultsMap,
+	withDefaultsMap,
+	withoutDefaults,
+	type DefaultsMap,
+} from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
@@ -192,7 +197,7 @@ const SUBMENU_HOVER_CLOSE_DELAY_MS = 180
 const TYPEAHEAD_RESET_DELAY_MS = 500
 
 function _readOption<T>(v: OptionalStateData<T> | undefined): T | undefined {
-	return v instanceof State ? v.value : v
+	return isState(v) ? v.value : v
 }
 
 function _findOwningMenu(el: Element | undefined | null): BrMenu | undefined {
@@ -695,6 +700,7 @@ export class BrMenuItem extends BrElement<'button' | 'a'> {
 	#leadingSubs      = new Map<number, () => void>()
 	#contentSubs      = new Map<number, () => void>()
 	#trailingSubs     = new Map<number, () => void>()
+	#capturedDefaults?: DefaultsMap
 
 	/** Creates a menu item with `BrMenuItemOptions` and label `children`. */
 	constructor(options: BrMenuItemOptions = {}, children: OptionalComponentChildren = []) {
@@ -720,6 +726,7 @@ export class BrMenuItem extends BrElement<'button' | 'a'> {
 		children: OptionalComponentChildren
 	): void {
 		const opt = _menuItemDefault.resolve(this.#options)
+		this.#capturedDefaults = currentDefaultsMap()
 		this.#resolvedOptions = opt
 		this.#ref = ref
 		ref.classList.add(BrMenuItem.Classes.Item)
@@ -786,7 +793,13 @@ export class BrMenuItem extends BrElement<'button' | 'a'> {
 				owningMenu?.closeTree()
 			}
 
-			opt?.onSelect?.(ev)
+			const captured = this.#capturedDefaults
+			if (captured) {
+				withDefaultsMap(captured, () => opt?.onSelect?.(ev))
+			}
+			else {
+				opt?.onSelect?.(ev)
+			}
 		}
 		const onHoverOrFocus = () => {
 			_findOwningMenu(ref)?.closeChildSubMenus()

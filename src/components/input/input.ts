@@ -7,7 +7,7 @@ import type {
 	InputEventMap,
 	InputSlot,
 } from "../_input.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
@@ -123,7 +123,7 @@ export class BrInput extends BrElement<'div'> {
 		}
 
 		const val = this.#options?.value
-		if (val instanceof State) {
+		if (isState(val)) {
 			return val.value ?? ''
 		}
 

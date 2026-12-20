@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrFragmentOptions } from "../fragment/fragment.ts"
 import type { ComponentChild, ComponentChildren, SlotGroup } from "../_utils.ts"
-import { isForcedNotify, State } from "../../utils/state.ts"
+import { isForcedNotify, isState, State } from "../../utils/state.ts"
 import { BrComponent, currentDefaultsMap, withDefaultsMap } from "../component/component.ts"
 import {
 	clearRange,
@@ -127,7 +127,7 @@ export class BrFor<T = unknown> extends BrComponent<DocumentFragment> {
 		ref.append(this.#start, this.#end)
 		this.#mounted = true
 
-		if (each instanceof State) {
+		if (isState(each)) {
 			this.#eachSubscriber = each.subscribe(
 				(list) => withDefaultsMap(capturedDefaults, () => this.#reconcile(list)),
 				true

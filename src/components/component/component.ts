@@ -1,9 +1,9 @@
-import { State, type OptionalStateData } from "../../utils/state.ts"
+import { isState, State, type OptionalStateData } from "../../utils/state.ts"
 
 type _CSSProperty = string
-type _CSSValue = string
+type _CSSValue = string | null
 
-/** Map of CSS property names to static or `State`-wrapped string values. */
+/** Map of CSS property names to static or `State`-wrapped string, `null`, or `undefined` values. */
 export type StyleRecord = Record<_CSSProperty, OptionalStateData<_CSSValue>>
 
 /** Static or reactive inline style map accepted by `BrElementOptions.style` and `.Default`. */
@@ -110,10 +110,10 @@ export function mergeStyleOptions(
 		return base
 	}
 
-	if (base instanceof State || override instanceof State) {
+	if (isState(base) || isState(override)) {
 		return State.computed<StyleRecord | undefined>(() => {
-			const b = base instanceof State ? base.value : base
-			const o = override instanceof State ? override.value : override
+			const b = isState(base) ? base.value : base
+			const o = isState(override) ? override.value : override
 			if (b === undefined) {
 				return o
 			}

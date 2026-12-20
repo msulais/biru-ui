@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import './button.css.ts'
@@ -102,7 +102,7 @@ export class BrButton extends BrElement<'button'> {
 
 		{ // variant
 			const variant = opt?.variant
-			const value = (variant instanceof State
+			const value = (isState(variant)
 				? variant.value?.join(' ')
 				: variant?.join(' ')
 			) ?? ''

@@ -2,7 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { InputEventMap } from "../_input.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
@@ -227,7 +227,7 @@ export class BrSlider extends BrElement<'div'> {
 		const step = this.step
 		const optVal = this.#options?.value
 		const fallback = _defaultValue(min, max, step)
-		if (optVal instanceof State) {
+		if (isState(optVal)) {
 			const raw = optVal.value
 			const base = raw !== undefined && Number.isFinite(raw) ? raw : fallback
 			return _clampAndStep(base, min, max, step)

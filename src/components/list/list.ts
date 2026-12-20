@@ -10,7 +10,7 @@ import { resolveLocaleState } from "../../locales/context.ts"
 import { enUS } from "../../locales/en-US.ts"
 import { formatLocaleTemplate } from "../../locales/types.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
@@ -314,7 +314,7 @@ function _syncStringAttr(
 		}
 	}
 
-	if (value instanceof State) {
+	if (isState(value)) {
 		apply(value.value)
 		subscribers.push(value.subscribe(apply))
 	}
@@ -1053,7 +1053,7 @@ export class BrList extends BrElement<'ul'> {
 			ref.setAttribute(BrList.Attributes.Variant, next)
 		}
 
-		if (opt.variant instanceof State) {
+		if (isState(opt.variant)) {
 			applyVariant(opt.variant.value)
 			this.#subscribers.push(opt.variant.subscribe(applyVariant))
 		}
@@ -1068,7 +1068,7 @@ export class BrList extends BrElement<'ul'> {
 			ref.setAttribute(BrList.Attributes.Size, next)
 		}
 
-		if (opt.size instanceof State) {
+		if (isState(opt.size)) {
 			applySize(opt.size.value)
 			this.#subscribers.push(opt.size.subscribe(applySize))
 		}
@@ -1085,7 +1085,7 @@ export class BrList extends BrElement<'ul'> {
 			}
 		}
 
-		if (opt.dividers instanceof State) {
+		if (isState(opt.dividers)) {
 			applyDividers(opt.dividers.value)
 			this.#subscribers.push(opt.dividers.subscribe(applyDividers))
 		}
@@ -1104,7 +1104,7 @@ export class BrList extends BrElement<'ul'> {
 			this.#syncInteractiveItems()
 		}
 
-		if (opt.interactive instanceof State) {
+		if (isState(opt.interactive)) {
 			applyInteractive(opt.interactive.value)
 			this.#subscribers.push(opt.interactive.subscribe(applyInteractive))
 		}
@@ -1125,7 +1125,7 @@ export class BrList extends BrElement<'ul'> {
 			this.#syncReorderableItems()
 		}
 
-		if (opt.reorderable instanceof State) {
+		if (isState(opt.reorderable)) {
 			applyReorderable(opt.reorderable.value)
 			this.#subscribers.push(opt.reorderable.subscribe(applyReorderable))
 		}
@@ -1138,7 +1138,7 @@ export class BrList extends BrElement<'ul'> {
 			this.#syncReorderableItems()
 		}
 
-		if (opt.reorderHandle instanceof State) {
+		if (isState(opt.reorderHandle)) {
 			applyReorderHandle(opt.reorderHandle.value)
 			this.#subscribers.push(opt.reorderHandle.subscribe(applyReorderHandle))
 		}
@@ -1153,7 +1153,7 @@ export class BrList extends BrElement<'ul'> {
 			this.#syncReorderableItems()
 		}
 
-		if (opt.reorderTrigger instanceof State) {
+		if (isState(opt.reorderTrigger)) {
 			applyReorderTrigger(opt.reorderTrigger.value)
 			this.#subscribers.push(opt.reorderTrigger.subscribe(applyReorderTrigger))
 		}
@@ -1529,7 +1529,7 @@ export class BrListItem extends BrElement<'li'> {
 			}
 		}
 
-		if (opt.role instanceof State) {
+		if (isState(opt.role)) {
 			applyRole(opt.role.value)
 			this.#subscribers.push(opt.role.subscribe(applyRole))
 		}

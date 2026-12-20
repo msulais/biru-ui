@@ -15,6 +15,8 @@ import {
 	afterAnimations,
 	clearRange,
 	manageChildren,
+	mountOverlayInConfig,
+	notifyBeforeOverlayOpen,
 	renderChildren,
 	syncChildren,
 	syncRange,
@@ -91,6 +93,7 @@ export class BrDialog extends BrComponent<DocumentFragment> {
 	#returnValue           = ''
 	#openPromise          ?: Promise<string>
 	#resolveOpen          ?: (returnValue: string) => void
+	#autoUnmountOverlay   ?: () => void
 
 	/** Creates a lazy modal dialog component with `BrDialogOptions` and `children`. */
 	constructor(options: BrDialogOptions, children: OptionalComponentChildren) {
@@ -144,8 +147,18 @@ export class BrDialog extends BrComponent<DocumentFragment> {
 		prevResolve?.(this.#returnValue)
 
 		this.#wantOpen = true
+		notifyBeforeOverlayOpen()
 		if (this.#start && this.#end) {
 			this.#mountAndShow(token)
+		}
+		else {
+			const autoUnmount = mountOverlayInConfig(this, this.#capturedDefaults)
+			if (autoUnmount) {
+				this.#autoUnmountOverlay = autoUnmount
+				if (this.#ref && this.#ref.isConnected && !this.#ref.open && this.#wantOpen) {
+					this.#ref.showModal()
+				}
+			}
 		}
 
 		if (this.#options?.open instanceof State) {
@@ -221,10 +234,12 @@ export class BrDialog extends BrComponent<DocumentFragment> {
 
 	#onHostRemove(): void {
 		const resolveOpen = this.#resolveOpen
+		const autoUnmount = this.#autoUnmountOverlay
 		this.#openToken += 1
 		this.#wantOpen = false
 		this.#openPromise = undefined
 		this.#resolveOpen = undefined
+		this.#autoUnmountOverlay = undefined
 
 		this.#hostSubscribers.forEach(fn => fn())
 		this.#hostSubscribers.length = 0
@@ -236,6 +251,7 @@ export class BrDialog extends BrComponent<DocumentFragment> {
 		this.#start = undefined
 		this.#end = undefined
 
+		autoUnmount?.()
 		resolveOpen?.(this.#returnValue)
 	}
 
@@ -343,9 +359,12 @@ export class BrDialog extends BrComponent<DocumentFragment> {
 				}
 
 				const resolveOpen = this.#resolveOpen
+				const autoUnmount = this.#autoUnmountOverlay
 				this.#openPromise = undefined
 				this.#resolveOpen = undefined
+				this.#autoUnmountOverlay = undefined
 				this.#unmountDialog()
+				autoUnmount?.()
 				resolveOpen?.(this.#returnValue)
 			})
 		}
@@ -387,9 +406,12 @@ export class BrDialog extends BrComponent<DocumentFragment> {
 
 		this.#returnValue = returnValue ?? ref.returnValue ?? ''
 		const resolveOpen = this.#resolveOpen
+		const autoUnmount = this.#autoUnmountOverlay
 		this.#openPromise = undefined
 		this.#resolveOpen = undefined
+		this.#autoUnmountOverlay = undefined
 		this.#unmountDialog()
+		autoUnmount?.()
 		resolveOpen?.(this.#returnValue)
 	}
 

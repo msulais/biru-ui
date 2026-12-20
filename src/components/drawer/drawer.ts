@@ -15,6 +15,8 @@ import {
 	afterAnimations,
 	clearRange,
 	manageChildren,
+	mountOverlayInConfig,
+	notifyBeforeOverlayOpen,
 	renderChildren,
 	syncChildren,
 	syncRange,
@@ -105,6 +107,7 @@ export class BrDrawer extends BrComponent<DocumentFragment> {
 	#openPromise          ?: Promise<string>
 	#resolveOpen          ?: (returnValue: string) => void
 	#pointerDownInside     = false
+	#autoUnmountOverlay   ?: () => void
 
 	/** Creates a lazy slide-over drawer component with `BrDrawerOptions` and `children`. */
 	constructor(options: BrDrawerOptions, children: OptionalComponentChildren) {
@@ -168,8 +171,18 @@ export class BrDrawer extends BrComponent<DocumentFragment> {
 		prevResolve?.(this.#returnValue)
 
 		this.#wantOpen = true
+		notifyBeforeOverlayOpen()
 		if (this.#start && this.#end) {
 			this.#mountAndShow(token)
+		}
+		else {
+			const autoUnmount = mountOverlayInConfig(this, this.#capturedDefaults)
+			if (autoUnmount) {
+				this.#autoUnmountOverlay = autoUnmount
+				if (this.#ref && this.#ref.isConnected && !this.#ref.open && this.#wantOpen) {
+					this.#ref.showModal()
+				}
+			}
 		}
 
 		if (this.#options?.open instanceof State) {
@@ -261,10 +274,12 @@ export class BrDrawer extends BrComponent<DocumentFragment> {
 
 	#onHostRemove(): void {
 		const resolveOpen = this.#resolveOpen
+		const autoUnmount = this.#autoUnmountOverlay
 		this.#openToken += 1
 		this.#wantOpen = false
 		this.#openPromise = undefined
 		this.#resolveOpen = undefined
+		this.#autoUnmountOverlay = undefined
 
 		this.#hostSubscribers.forEach(fn => fn())
 		this.#hostSubscribers.length = 0
@@ -276,6 +291,7 @@ export class BrDrawer extends BrComponent<DocumentFragment> {
 		this.#start = undefined
 		this.#end = undefined
 
+		autoUnmount?.()
 		resolveOpen?.(this.#returnValue)
 	}
 
@@ -386,9 +402,12 @@ export class BrDrawer extends BrComponent<DocumentFragment> {
 				}
 
 				const resolveOpen = this.#resolveOpen
+				const autoUnmount = this.#autoUnmountOverlay
 				this.#openPromise = undefined
 				this.#resolveOpen = undefined
+				this.#autoUnmountOverlay = undefined
 				this.#unmountDrawer()
+				autoUnmount?.()
 				resolveOpen?.(this.#returnValue)
 			})
 		}
@@ -463,9 +482,12 @@ export class BrDrawer extends BrComponent<DocumentFragment> {
 
 		this.#returnValue = returnValue ?? ref.returnValue ?? ''
 		const resolveOpen = this.#resolveOpen
+		const autoUnmount = this.#autoUnmountOverlay
 		this.#openPromise = undefined
 		this.#resolveOpen = undefined
+		this.#autoUnmountOverlay = undefined
 		this.#unmountDrawer()
+		autoUnmount?.()
 		resolveOpen?.(this.#returnValue)
 	}
 

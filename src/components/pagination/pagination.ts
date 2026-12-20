@@ -12,7 +12,7 @@ import {
 	MoreHoriz,
 } from "../../enums/icons.enum.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import { BrIcon } from "../icon/icon.ts"
@@ -111,7 +111,7 @@ const _paginationDefault: BrDefaultScope<BrPaginationDefaultOptions> = createDef
 type _RangeToken = number | 'start-ellipsis' | 'end-ellipsis'
 
 function _readOption<T>(v: OptionalStateData<T> | undefined): T | undefined {
-	return v instanceof State ? v.value : v
+	return isState(v) ? v.value : v
 }
 
 function _setAttrOrRemove(el: Element, attr: string, value: string | undefined): void {
@@ -800,7 +800,7 @@ export class BrPagination extends BrElement<'nav'> {
 			ref.setAttribute(BrPagination.Attributes.Variant, next)
 		}
 
-		if (opt.variant instanceof State) {
+		if (isState(opt.variant)) {
 			applyVariant(opt.variant.value)
 			this.#subscribers.push(opt.variant.subscribe(applyVariant))
 		}
@@ -815,7 +815,7 @@ export class BrPagination extends BrElement<'nav'> {
 			ref.setAttribute(BrPagination.Attributes.Size, next)
 		}
 
-		if (opt.size instanceof State) {
+		if (isState(opt.size)) {
 			applySize(opt.size.value)
 			this.#subscribers.push(opt.size.subscribe((raw) => {
 				applySize(raw)

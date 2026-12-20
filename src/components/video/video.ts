@@ -3,7 +3,7 @@ import type { OptionalComponentChildren } from "../_utils.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { Locale } from "../../locales/types.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import {
 	ClosedCaption,
@@ -159,7 +159,7 @@ const TOUCH_BADGE_HIDE_DELAY_MS = 700
 type _TouchZone = 'left' | 'center' | 'right'
 
 function _readValue<T>(v: OptionalStateData<T>): T | undefined {
-	return v instanceof State ? v.value : v
+	return isState(v) ? v.value : v
 }
 
 function _clampVolume(raw: unknown): number {

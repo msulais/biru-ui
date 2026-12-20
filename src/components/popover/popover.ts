@@ -2,7 +2,7 @@ import type { OptionalStateData } from "../../utils/state.ts"
 import type { DefaultsMap } from "../component/component.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import {
 	BrComponent,
@@ -14,6 +14,8 @@ import { BrElement } from "../element/element.ts"
 import {
 	afterAnimations,
 	clearRange,
+	mountOverlayInConfig,
+	notifyBeforeOverlayOpen,
 	syncRange,
 	type OptionalComponentChildren,
 } from "../_utils.ts"
@@ -566,6 +568,7 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 	#nativeSource     ?: Element
 	#snapshotPointer  ?: BrPopoverPoint
 	#programmaticOpen  = false
+	#autoUnmountOverlay?: () => void
 
 	/** Creates a lazy popover component with `BrPopoverOptions` and `children`. */
 	constructor(
@@ -651,8 +654,28 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 
 		this.#wantOpen = true
 		this.#prepareOpen(options)
+		if (this.#unwrapOption(this.#options.role) !== BrPopover.Role.Tooltip) {
+			notifyBeforeOverlayOpen(_resolveAnchor(options?.anchor))
+		}
+
 		if (this.#start && this.#end) {
 			this.#mountAndShow(token)
+		}
+		else {
+			const anchorEl = _resolveAnchor(options?.anchor)
+			const autoUnmount = mountOverlayInConfig(this, this.#capturedDefaults, anchorEl)
+			if (autoUnmount) {
+				this.#autoUnmountOverlay = autoUnmount
+				if (this.#ref && this.#ref.isConnected && !this.#isOpen && this.#wantOpen) {
+					const nativeOptions = this.#buildNativeShowOptions(this.#activeOpenOptions)
+					this.#ref.showPopover(nativeOptions)
+					if (!this.#isOpen) {
+						this.#isOpen = true
+						this.#registerOpen()
+						this.reposition()
+					}
+				}
+			}
 		}
 
 		if (this.#options?.open instanceof State) {
@@ -818,10 +841,12 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 
 	#onHostRemove(): void {
 		const resolveOpen = this.#resolveOpen
+		const autoUnmount = this.#autoUnmountOverlay
 		this.#openToken += 1
 		this.#wantOpen = false
 		this.#openPromise = undefined
 		this.#resolveOpen = undefined
+		this.#autoUnmountOverlay = undefined
 
 		this.#hostSubscribers.forEach(fn => fn())
 		this.#hostSubscribers.length = 0
@@ -833,6 +858,7 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		this.#start = undefined
 		this.#end = undefined
 
+		autoUnmount?.()
 		resolveOpen?.()
 	}
 
@@ -966,9 +992,12 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 					}
 
 					const resolveOpen = this.#resolveOpen
+					const autoUnmount = this.#autoUnmountOverlay
 					this.#openPromise = undefined
 					this.#resolveOpen = undefined
+					this.#autoUnmountOverlay = undefined
 					this.#unmountPopover()
+					autoUnmount?.()
 					resolveOpen?.()
 				})
 			}
@@ -1011,9 +1040,12 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		}
 
 		const resolveOpen = this.#resolveOpen
+		const autoUnmount = this.#autoUnmountOverlay
 		this.#openPromise = undefined
 		this.#resolveOpen = undefined
+		this.#autoUnmountOverlay = undefined
 		this.#unmountPopover()
+		autoUnmount?.()
 		resolveOpen?.()
 	}
 
@@ -1053,7 +1085,7 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 	}
 
 	#unwrapOption<T>(prop: OptionalStateData<T> | undefined): T | undefined {
-		return prop instanceof State ? prop.value : prop
+		return isState(prop) ? prop.value : prop
 	}
 
 	#prepareOpen(options?: BrPopoverOpenOptions): void {

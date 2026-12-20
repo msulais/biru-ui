@@ -16,7 +16,7 @@ import type {
 	OptionalComponentChildren,
 	ReadableState,
 } from "../_utils.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import {
 	BrComponent,
@@ -28,7 +28,11 @@ import {
 } from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrFragment } from "../fragment/fragment.ts"
-import { findConfigContainer, resolveConfigContainer } from "../_utils.ts"
+import {
+	findConfigContainer,
+	onBeforeOverlayOpen,
+	resolveConfigContainer,
+} from "../_utils.ts"
 import { BrPopover } from "../popover/popover.ts"
 import './tooltip.css.ts'
 
@@ -658,7 +662,7 @@ function _unregisterTrigger(el: Element, handlers: _TriggerHandlers): void {
 }
 
 function _readOption<T>(prop: OptionalStateData<T> | undefined): T | undefined {
-	return prop instanceof State ? prop.value : prop
+	return isState(prop) ? prop.value : prop
 }
 
 function _readDelay(prop: OptionalStateData<number> | undefined, fallback: number): number {
@@ -867,6 +871,7 @@ export class BrTooltip extends BrFragment {
 	#openTimer       ?: ReturnType<typeof setTimeout>
 	#closeTimer      ?: ReturnType<typeof setTimeout>
 	#linkedAria      ?: _LinkedAria
+	#unsubOverlayOpen?: () => void
 
 	/** Creates a tooltip fragment wrapping trigger `children` with `options`. */
 	constructor(
@@ -1337,6 +1342,12 @@ export class BrTooltip extends BrFragment {
 			? (ev, triggers) => this.#onDocumentPointerDownWhileTouchOpen(ev, triggers)
 			: undefined
 		_syncEscapeListener()
+		this.#unsubOverlayOpen?.()
+		this.#unsubOverlayOpen = onBeforeOverlayOpen(() => {
+			if (this.#isOpen) {
+				this.hide()
+			}
+		})
 
 		this.#syncPopoverAttributes()
 		this.#syncAriaLink()
@@ -1353,6 +1364,9 @@ export class BrTooltip extends BrFragment {
 		this.#openedByTouch = false
 		this.#pointerInsideTip = false
 		this.#openOverride = undefined
+
+		this.#unsubOverlayOpen?.()
+		this.#unsubOverlayOpen = undefined
 
 		if (_activeTooltip === this) {
 			_activeTooltip = undefined
@@ -1442,7 +1456,10 @@ export class BrTooltip extends BrFragment {
 						this.#openedByTouch = false
 						this.#pointerInsideTip = false
 						this.#openOverride = undefined
-						if (_activeTooltip === this) {
+						this.#unsubOverlayOpen?.()
+		this.#unsubOverlayOpen = undefined
+
+		if (_activeTooltip === this) {
 							_activeTooltip = undefined
 							_activeTouchDismiss = undefined
 							_syncEscapeListener()

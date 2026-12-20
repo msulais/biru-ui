@@ -8,7 +8,8 @@ import type { OptionalComponentChildren } from "../_utils.ts"
 import type { BrMenuItemOptions } from "../menu/menu.ts"
 import type { Locale } from "../../locales/types.ts"
 import { ChevronRight, MoreHoriz } from "../../enums/icons.enum.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
+import { isValidEnumValue } from "../../utils/enums.ts"
 import { isExternalHref } from "../../router/history.ts"
 import { Router } from "../../router/router.ts"
 import { currentDefaultsMap, withDefaultsMap } from "../component/component.ts"
@@ -23,6 +24,9 @@ import { manageSlot } from "../_input.ts"
 import { manageChildren, renderChildren } from "../_utils.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
 import './breadcrumb.css.ts'
+
+/** Size preset accepted by `BrBreadcrumbOptions.size`. */
+export type BrBreadcrumbSize = (typeof BrBreadcrumb.Size)[keyof typeof BrBreadcrumb.Size]
 
 /** Separator value accepted by `BrBreadcrumbOptions.separator`. */
 export type BrBreadcrumbSeparator = string | (() => BrComponent<any>)
@@ -49,6 +53,7 @@ export type BrBreadcrumbParts = {
  * dropdown, `wrap`, `labels`, ARIA attributes, and `parts`.
  */
 export type BrBreadcrumbOptions = BrElementOptions<'nav'> & {
+	size               ?: OptionalStateData<BrBreadcrumbSize>
 	separator          ?: OptionalStateData<BrBreadcrumbSeparator>
 	maxItems           ?: OptionalStateData<number>
 	itemsBeforeCollapse?: OptionalStateData<number>
@@ -64,7 +69,14 @@ export type BrBreadcrumbOptions = BrElementOptions<'nav'> & {
 /** Scoped default options inherited by descendant `BrBreadcrumb` instances via `BrBreadcrumb.Default`. */
 export type BrBreadcrumbDefaultOptions = Pick<
 	BrBreadcrumbOptions,
-	'style' | 'separator' | 'maxItems' | 'itemsBeforeCollapse' | 'itemsAfterCollapse' | 'wrap' | 'labels'
+	| 'style'
+	| 'size'
+	| 'separator'
+	| 'maxItems'
+	| 'itemsBeforeCollapse'
+	| 'itemsAfterCollapse'
+	| 'wrap'
+	| 'labels'
 >
 
 /** Internal descendant element options accepted by `BrBreadcrumbItemOptions.parts`. */
@@ -121,13 +133,14 @@ type _ItemSnapshot = {
 
 type _ItemController = {
 	setAutoCurrent: (isCurrent: boolean) => void
+	setSize       : (size: BrBreadcrumbSize | undefined) => void
 	getSnapshot   : () => _ItemSnapshot
 }
 
 const _itemControllers = new WeakMap<BrBreadcrumbItem, _ItemController>()
 
 function _readOption<T>(v: OptionalStateData<T> | undefined): T | undefined {
-	return v instanceof State ? v.value : v
+	return isState(v) ? v.value : v
 }
 
 function _setAttrOrRemove(el: Element, attr: string, value: string | undefined): void {
@@ -167,6 +180,9 @@ export class BrBreadcrumbItem extends BrElement<'li'> {
 	#trailingSubs     = new Map<number, () => void>()
 	#controlCleanup  ?: () => void
 	#autoCurrent      = false
+	#breadcrumbSize   : State<BrBreadcrumbSize | undefined> = new State<
+		BrBreadcrumbSize | undefined
+	>(undefined)
 
 	/** Creates a breadcrumb item with optional `BrBreadcrumbItemOptions` and label `children`. */
 	constructor(options: BrBreadcrumbItemOptions = {}, children?: OptionalComponentChildren) {
@@ -181,6 +197,9 @@ export class BrBreadcrumbItem extends BrElement<'li'> {
 					this.#autoCurrent = isCurrent
 					this.#syncControlAttributes()
 				}
+			},
+			setSize: (size) => {
+				this.#breadcrumbSize.set(size)
 			},
 			getSnapshot: () => this.#getSnapshot(),
 		})
@@ -257,8 +276,10 @@ export class BrBreadcrumbItem extends BrElement<'li'> {
 
 		const controlComp = withDefaultsMap(this.#capturedDefaults, () => {
 			if (tag === 'a') {
+				const linkPart = opt.parts?.control as BrElementOptions<'a'> | undefined
 				return new BrLinkButton({
-					...(opt.parts?.control as BrElementOptions<'a'> | undefined),
+					size: this.#breadcrumbSize,
+					...linkPart,
 					href       : opt.href,
 					target     : opt.target,
 					rel        : opt.rel,
@@ -272,8 +293,10 @@ export class BrBreadcrumbItem extends BrElement<'li'> {
 			}
 
 			if (tag === 'button') {
+				const btnPart = opt.parts?.control as BrElementOptions<'button'> | undefined
 				return new BrButton({
-					...(opt.parts?.control as BrElementOptions<'button'> | undefined),
+					size: this.#breadcrumbSize,
+					...btnPart,
 					type    : BrButton.Type.Button,
 					disabled: opt.disabled,
 				}, []) as BrElement<'a' | 'button' | 'span'>
@@ -518,6 +541,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 	#ellipsisCleanup ?: () => void
 	#subscribers      : (() => void)[] = []
 	#childSubs        = new Map<number, () => void>()
+	#sizeState        = new State<BrBreadcrumbSize | undefined>(undefined)
 
 	/** Creates a breadcrumb trail with optional `BrBreadcrumbOptions` and `BrBreadcrumbItem` children. */
 	constructor(options: BrBreadcrumbOptions = {}, children?: OptionalComponentChildren) {
@@ -527,6 +551,15 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 		this.#capturedDefaults = currentDefaultsMap()
 		super.onCreate((ref) => this.#onCreate(ref))
 		super.onRemove(() => this.#onRemove())
+	}
+
+	/** Effective resolved size preset (`'small'` or `'medium'`). */
+	public get size(): BrBreadcrumbSize {
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = _readOption(opt.size)
+		return isValidEnumValue(raw, BrBreadcrumb.Size)
+			? raw
+			: BrBreadcrumb.Size.Medium
 	}
 
 	#createSeparator(): BrElement<'li'> {
@@ -569,12 +602,16 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 	#createEllipsisItem(hiddenItems: BrComponent<any>[]): HTMLLIElement {
 		const opt = this.#resolvedOptions ?? this.#options
 		const locale = this.#localeState?.value
-		const expandLabel = opt.labels?.expandCollapsed
+		const rawLabels = isState(opt.labels)
+			? (opt.labels.value as BrBreadcrumbLabels | undefined)
+			: opt.labels
+		const expandLabel = rawLabels?.expandCollapsed
 			?? locale?.breadcrumb.expandCollapsed
 			?? 'Show hidden breadcrumb items'
 
 		const btnComp = withDefaultsMap(this.#capturedDefaults, () => (
 			new BrButton({
+				size: this.#sizeState,
 				...opt.parts?.ellipsis,
 				type   : BrButton.Type.Button,
 				variant: [BrButton.Variant.Icon],
@@ -677,10 +714,16 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 		const items = this.#childRefs
 		const total = items.length
 
+		const explicitSize = _readOption(opt.size)
+		const effectiveItemSize = isValidEnumValue(explicitSize, BrBreadcrumb.Size)
+			? explicitSize
+			: undefined
 		for (let i = 0; i < total; i++) {
 			const comp = items[i]
 			if (comp instanceof BrBreadcrumbItem) {
-				_itemControllers.get(comp)?.setAutoCurrent(i === total - 1)
+				const ctrl = _itemControllers.get(comp)
+				ctrl?.setAutoCurrent(i === total - 1)
+				ctrl?.setSize(effectiveItemSize)
 			}
 		}
 
@@ -751,11 +794,29 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 		this.#listComp = listComp
 		ref.replaceChildren(listComp.element())
 
+		const applySize = (): void => {
+			const raw = _readOption(opt.size)
+			const itemSize = isValidEnumValue(raw, BrBreadcrumb.Size) ? raw : undefined
+			const navSize = itemSize ?? BrBreadcrumb.Size.Medium
+			this.#sizeState.set(itemSize)
+			ref.setAttribute(BrBreadcrumb.Attributes.Size, navSize)
+			for (const comp of this.#childRefs) {
+				if (comp instanceof BrBreadcrumbItem) {
+					_itemControllers.get(comp)?.setSize(itemSize)
+				}
+			}
+		}
+
+		applySize()
+		if (isState(opt.size)) {
+			this.#subscribers.push(opt.size.subscribe(applySize))
+		}
+
 		const applyWrap = (raw: boolean | undefined): void => {
 			ref.setAttribute(BrBreadcrumb.Attributes.Wrap, (raw ?? true) ? 'true' : 'false')
 		}
 
-		if (opt.wrap instanceof State) {
+		if (isState(opt.wrap)) {
 			applyWrap(opt.wrap.value)
 			this.#subscribers.push(opt.wrap.subscribe(applyWrap))
 		}
@@ -763,9 +824,15 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 			applyWrap(opt.wrap)
 		}
 
+		const getLabels = (): BrBreadcrumbLabels | undefined => {
+			const raw = opt.labels as BrBreadcrumbLabels | undefined
+			return isState(raw) ? (raw.value as BrBreadcrumbLabels | undefined) : raw
+		}
+
 		const applyAria = (): void => {
 			const explicitLabel = _readOption(opt.ariaLabel)
 			const labelledBy = _readOption(opt.ariaLabelledBy)
+			const labels = getLabels()
 			if (labelledBy) {
 				ref.setAttribute('aria-labelledby', labelledBy)
 				_setAttrOrRemove(ref, 'aria-label', explicitLabel)
@@ -774,7 +841,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 				ref.removeAttribute('aria-labelledby')
 				ref.setAttribute(
 					'aria-label',
-					explicitLabel ?? opt.labels?.nav ?? this.#localeState?.value.breadcrumb.nav ?? 'Breadcrumb'
+					explicitLabel ?? labels?.nav ?? this.#localeState?.value.breadcrumb.nav ?? 'Breadcrumb'
 				)
 			}
 
@@ -788,15 +855,21 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 			}
 		}
 
-		this.#subscribers.push(this.#localeState.subscribe(() => {
+		const syncLabels = (): void => {
 			applyAria()
 			if (this.#ellipsisBtn) {
-				const expandLabel = opt.labels?.expandCollapsed
+				const expandLabel = getLabels()?.expandCollapsed
 					?? this.#localeState?.value.breadcrumb.expandCollapsed
 					?? 'Show hidden breadcrumb items'
 				this.#ellipsisBtn.element().setAttribute('aria-label', expandLabel)
 			}
-		}))
+		}
+
+		if (isState(opt.labels)) {
+			this.#subscribers.push(opt.labels.subscribe(syncLabels))
+		}
+
+		this.#subscribers.push(this.#localeState.subscribe(syncLabels))
 
 		const rerenderProps = [
 			opt.separator,
@@ -848,8 +921,15 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 		Breadcrumb: 'br:breadcrumb',
 	} as const
 
+	/** Size presets for `size` and `br:size`. */
+	public static Size = {
+		Small : 'small',
+		Medium: 'medium',
+	} as const
+
 	/** Custom attributes managed by `BrBreadcrumb`. */
 	public static Attributes = {
+		Size     : 'br:size',
 		Wrap     : 'br:wrap',
 		Separator: 'br:separator',
 		Ellipsis : 'br:ellipsis',

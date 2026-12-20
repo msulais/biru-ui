@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest"
 import type { MockNode, MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrButton } from "../components/button/button"
+import { BrMenu, BrMenuItem } from "../components/menu/menu"
+import { BrSnackBar } from "../components/snackbar/snackbar"
 import {
 	colorContrastPercentage,
 	colorContrastRatio,
@@ -1185,5 +1187,64 @@ describe("BrConfig", () => {
 		outerCfg.remove()
 		expect(BrConfig.current()).toBeUndefined()
 		expect(BrConfig.current(innerChild.element())).toBeUndefined()
+	})
+
+	it("mounts imperative overlays on BrConfig's built-in overlay host inheriting defaults and locale", () => {
+		let dialogFromMenu: BrDialog | undefined
+		const menuBtn = new BrButton({}, ["Actions"])
+		const triggerMenu = new BrMenu({ anchor: menuBtn }, [
+			new BrMenuItem({
+				onSelect: () => {
+					dialogFromMenu = new BrDialog({
+						header: ["Confirm"],
+					}, ["Proceed?"])
+					void dialogFromMenu.open()
+				},
+			}, ["Open Dialog"]),
+		])
+
+		const cfg = new BrConfig({
+			theme: BrConfig.Theme.Dark,
+			locale: arSA,
+		}, [
+			new BrDialog.Default({ role: BrDialog.Role.AlertDialog }, {}, [
+				new BrButton({}, ["Open Menu"]),
+				menuBtn,
+				triggerMenu,
+			]),
+		])
+
+		document.body.append(cfg.element() as unknown as Node)
+
+		// Imperative BrPopover without consumer-managed host
+		const impPopover = new BrPopover({}, ["Pop content"])
+		void impPopover.open({ anchor: menuBtn })
+		expect(impPopover.isOpen).toBe(true)
+		expect(cfg.overlayHost?.contains(impPopover.popoverElement as unknown as Node)).toBe(true)
+		impPopover.close()
+
+		// Imperative BrSnackBar without consumer-managed host
+		const impSnack = new BrSnackBar({ duration: 0 }, ["Saved"])
+		void impSnack.open()
+		expect(impSnack.isOpen).toBe(true)
+		impSnack.close("dismiss")
+
+		// Opening BrDialog directly inside BrMenuItem.onSelect without queueMicrotask
+		void triggerMenu.open({ anchor: menuBtn })
+		expect(triggerMenu.isOpen).toBe(true)
+		const menuEl = triggerMenu.popoverElement as unknown as MockElement
+		const menuItemEl = menuEl.children[0] as MockElement
+		menuItemEl.dispatchEvent({ type: "click" })
+
+		expect(triggerMenu.isOpen).toBe(false)
+		expect(dialogFromMenu).toBeDefined()
+		expect(dialogFromMenu!.isOpen).toBe(true)
+		const dialogEl = dialogFromMenu!.dialogElement as unknown as MockElement
+		expect(dialogEl.getAttribute("role")).toBe("alertdialog")
+		expect(cfg.overlayHost?.contains(dialogEl as unknown as Node)).toBe(true)
+
+		dialogFromMenu!.close("ok")
+		expect(dialogFromMenu!.isOpen).toBe(false)
+		cfg.remove()
 	})
 })

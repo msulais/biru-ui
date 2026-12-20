@@ -3,7 +3,7 @@ import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { RouterLinkBinding, RouterLinkOptions } from "../../router/link.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { ChevronRight } from "../../enums/icons.enum.ts"
 import { createMediaQuery } from "../../router/media.ts"
@@ -155,7 +155,7 @@ const _itemByElement = new WeakMap<Element, BrNavigationRailItem<any>>()
 let _panelIdCounter = 0
 
 function _readOption<T>(prop: OptionalStateData<T> | undefined): T | undefined {
-	return prop instanceof State ? prop.value : prop
+	return isState(prop) ? prop.value : prop
 }
 
 function _isPointInsideRect(ev: MouseEvent, rect: DOMRect): boolean {

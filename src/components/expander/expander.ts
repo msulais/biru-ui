@@ -4,7 +4,7 @@ import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { InputSlot } from "../_input.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { ArrowKeyboardDown } from "../../enums/icons.enum.ts"
 import { createDefaultScope } from "../default/default.ts"
@@ -89,7 +89,7 @@ function _syncStringAttr(
 		}
 	}
 
-	if (value instanceof State) {
+	if (isState(value)) {
 		apply(value.value)
 		subscribers.push(value.subscribe(apply))
 	}
@@ -327,7 +327,7 @@ export class BrExpander extends BrElement<'details'> {
 			ref.setAttribute(BrExpander.Attributes.Variant, next)
 		}
 
-		if (opt.variant instanceof State) {
+		if (isState(opt.variant)) {
 			applyVariant(opt.variant.value)
 			this.#subscribers.push(opt.variant.subscribe(applyVariant))
 		}
@@ -342,7 +342,7 @@ export class BrExpander extends BrElement<'details'> {
 			ref.setAttribute(BrExpander.Attributes.Size, next)
 		}
 
-		if (opt.size instanceof State) {
+		if (isState(opt.size)) {
 			applySize(opt.size.value)
 			this.#subscribers.push(opt.size.subscribe(applySize))
 		}
@@ -364,7 +364,7 @@ export class BrExpander extends BrElement<'details'> {
 			}
 		}
 
-		if (opt.disabled instanceof State) {
+		if (isState(opt.disabled)) {
 			applyDisabled(opt.disabled.value)
 			this.#subscribers.push(opt.disabled.subscribe(applyDisabled))
 		}
@@ -377,7 +377,7 @@ export class BrExpander extends BrElement<'details'> {
 			this.#renderSummary()
 		}
 
-		if (opt.hideIcon instanceof State) {
+		if (isState(opt.hideIcon)) {
 			this.#hideIcon = opt.hideIcon.value ?? false
 			this.#subscribers.push(opt.hideIcon.subscribe(applyHideIcon))
 		}
@@ -393,7 +393,7 @@ export class BrExpander extends BrElement<'details'> {
 			this.#setDomOpen(raw ?? false)
 		}
 
-		if (opt.open instanceof State) {
+		if (isState(opt.open)) {
 			applyOpen(opt.open.value)
 			this.#subscribers.push(opt.open.subscribe(applyOpen))
 		}

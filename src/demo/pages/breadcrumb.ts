@@ -1,22 +1,20 @@
 import type { DemoPage } from '../types'
-import type { BrBreadcrumbSeparator } from '../../components/breadcrumb/breadcrumb'
+import type {
+	BrBreadcrumbSeparator,
+	BrBreadcrumbSize,
+} from '../../components/breadcrumb/breadcrumb'
 import { ChevronRight, Folder, Home } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrBreadcrumb, BrBreadcrumbItem } from '../../components/breadcrumb/breadcrumb'
-import { BrButton } from '../../components/button/button'
 import { BrElement } from '../../components/element/element'
 import { BrIcon } from '../../components/icon/icon'
-import { BrLinkButton } from '../../components/link-button/link-button'
 import { BrRadioButton } from '../../components/radio-button/radio-button'
 import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground, sectionBlock } from '../helpers'
 
-type _ButtonSize = (typeof BrButton.Size)[keyof typeof BrButton.Size]
-
-const BUTTON_SIZES: { label: string, value: _ButtonSize }[] = [
-	{ label: 'Small', value: BrButton.Size.Small },
-	{ label: 'Medium', value: BrButton.Size.Medium },
-	{ label: 'Large', value: BrButton.Size.Large },
+const BREADCRUMB_SIZES: { label: string, value: BrBreadcrumbSize }[] = [
+	{ label: 'Small', value: BrBreadcrumb.Size.Small },
+	{ label: 'Medium', value: BrBreadcrumb.Size.Medium },
 ]
 
 /** Demo page definition for `BrBreadcrumb` and `BrBreadcrumbItem`. */
@@ -44,6 +42,7 @@ export const breadcrumbPage: DemoPage = {
 		exports: [
 			'BrBreadcrumb',
 			'BrBreadcrumbItem',
+			'type BrBreadcrumbSize',
 			'type BrBreadcrumbSeparator',
 			'type BrBreadcrumbSlot',
 			'type BrBreadcrumbLabels',
@@ -86,6 +85,7 @@ export const breadcrumbPage: DemoPage = {
 		},
 	],
 	options: [
+		{ name: 'size', type: 'OptionalStateData<BrBreadcrumbSize>', description: 'Size preset scaling item height, padding, gap, separator, and icons (small or medium).' },
 		{ name: 'separator', type: 'OptionalStateData<BrBreadcrumbSeparator>', description: 'Custom separator string or component factory (default ChevronRight icon).' },
 		{ name: 'maxItems', type: 'OptionalStateData<number>', description: 'Collapses middle items into a BrMenu dropdown when item count exceeds maxItems.' },
 		{ name: 'itemsBeforeCollapse', type: 'OptionalStateData<number>', description: 'Number of leading items kept visible when collapsed (default 1).' },
@@ -96,7 +96,7 @@ export const breadcrumbPage: DemoPage = {
 	],
 	related: ['button', 'link-button', 'menu', 'pagination', 'tabs'],
 	render() {
-		const buttonSize = new State<_ButtonSize>(BrButton.Size.Medium)
+		const breadcrumbSize = new State<BrBreadcrumbSize>(BrBreadcrumb.Size.Medium)
 		const collapsed = new State(true)
 		const useSlash = new State(false)
 		const wrap = new State(true)
@@ -108,43 +108,40 @@ export const breadcrumbPage: DemoPage = {
 		const separator = new State<BrBreadcrumbSeparator | undefined>(undefined)
 		useSlash.subscribe(on => separator.set(on ? '/' : undefined))
 
-		const sizeRadios = BUTTON_SIZES.map(s => {
-			const checked = new State(s.value === BrButton.Size.Medium)
-			checked.subscribe(on => on && buttonSize.set(s.value))
+		const sizeRadios = BREADCRUMB_SIZES.map(s => {
+			const checked = new State(s.value === BrBreadcrumb.Size.Medium)
+			checked.subscribe(on => on && breadcrumbSize.set(s.value))
 			return new BrRadioButton({
-				name: 'demo-breadcrumb-btn-size',
+				name: 'demo-breadcrumb-size',
 				value: s.value,
 				checked,
 			}, [s.label])
 		})
 
-		const demoBreadcrumb = new BrButton.Default({ size: buttonSize }, {}, [
-			new BrLinkButton.Default({ size: buttonSize }, {}, [
-				new BrBreadcrumb({
-					maxItems,
-					separator,
-					wrap,
-				}, [
-					new BrBreadcrumbItem({
-						leading: new BrIcon(Home),
-						onClick: () => lastSelected.set('Home'),
-					}, ['Home']),
-					new BrBreadcrumbItem({
-						leading: new BrIcon(Folder),
-						onClick: () => lastSelected.set('Workspace'),
-					}, ['Workspace']),
-					new BrBreadcrumbItem({
-						onClick: () => lastSelected.set('Components'),
-					}, ['Components']),
-					new BrBreadcrumbItem({
-						onClick: () => lastSelected.set('Navigation'),
-					}, ['Navigation']),
-					new BrBreadcrumbItem({
-						onClick: () => lastSelected.set('Trails'),
-					}, ['Trails']),
-					new BrBreadcrumbItem({}, ['Breadcrumb']),
-				]),
-			]),
+		const demoBreadcrumb = new BrBreadcrumb({
+			size: breadcrumbSize,
+			maxItems,
+			separator,
+			wrap,
+		}, [
+			new BrBreadcrumbItem({
+				leading: new BrIcon(Home),
+				onClick: () => lastSelected.set('Home'),
+			}, ['Home']),
+			new BrBreadcrumbItem({
+				leading: new BrIcon(Folder),
+				onClick: () => lastSelected.set('Workspace'),
+			}, ['Workspace']),
+			new BrBreadcrumbItem({
+				onClick: () => lastSelected.set('Components'),
+			}, ['Components']),
+			new BrBreadcrumbItem({
+				onClick: () => lastSelected.set('Navigation'),
+			}, ['Navigation']),
+			new BrBreadcrumbItem({
+				onClick: () => lastSelected.set('Trails'),
+			}, ['Trails']),
+			new BrBreadcrumbItem({}, ['Breadcrumb']),
 		])
 
 		const statusText = new BrElement('p', {
@@ -159,7 +156,7 @@ export const breadcrumbPage: DemoPage = {
 			playground({
 				preview: [el('div', { style: { width: '100%' } }, [demoBreadcrumb, statusText])],
 				controls: [
-					controlField('BrButton.Default size', sizeRadios),
+					controlField('Size', sizeRadios),
 					controlField('Options', [
 						new BrSwitch({ checked: collapsed }, ['Collapse (maxItems: 4)']),
 						new BrSwitch({ checked: useSlash }, ['Slash separator']),

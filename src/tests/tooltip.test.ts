@@ -7,6 +7,7 @@ import { State } from "../utils/state"
 import { BrButton } from "../components/button/button"
 import { BrElement } from "../components/element/element"
 import { BrIcon } from "../components/icon/icon"
+import { BrMenu, BrMenuItem } from "../components/menu/menu"
 import { BrPopover } from "../components/popover/popover"
 import { BrTooltip } from "../components/tooltip/tooltip"
 
@@ -921,5 +922,45 @@ describe("BrTooltip", () => {
 
 		tooltip.remove()
 		expect(wrapperEl.eventListeners.size).toBe(0)
+	})
+
+	it("automatically hides active tooltip before BrPopover or BrMenu opens without queueMicrotask", () => {
+		const btn = new BrButton({}, ["More"])
+		const btnEl = btn.element() as unknown as MockElement
+		const menu = new BrMenu({}, [
+			new BrMenuItem({}, ["Edit"]),
+		])
+		const popover = new BrPopover({}, ["Popover body"])
+		const tooltip = new BrTooltip({
+			content: "More actions",
+			openDelay: 0,
+			closeOnClick: false,
+		}, [btn])
+
+		mountToBody(tooltip)
+		document.body.append(...menu.nodes())
+		document.body.append(...popover.nodes())
+
+		// Open tooltip via hover
+		dispatchPointer(btnEl, "pointerover", { clientX: 50, clientY: 50 })
+		expect(tooltip.isOpen).toBe(true)
+
+		// Opening BrMenu directly hides tooltip first
+		void menu.open({ anchor: btn })
+		expect(tooltip.isOpen).toBe(false)
+		expect(menu.isOpen).toBe(true)
+		menu.close()
+
+		// Open tooltip again and open BrPopover directly
+		tooltip.show()
+		expect(tooltip.isOpen).toBe(true)
+		void popover.open({ anchor: btn })
+		expect(tooltip.isOpen).toBe(false)
+		expect(popover.isOpen).toBe(true)
+		popover.close()
+
+		tooltip.remove()
+		menu.remove()
+		popover.remove()
 	})
 })

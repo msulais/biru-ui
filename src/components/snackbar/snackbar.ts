@@ -6,7 +6,7 @@ import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
 import { Close } from "../../enums/icons.enum.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { BrButton } from "../button/button.ts"
 import {
 	BrComponent,
@@ -19,6 +19,7 @@ import { BrIcon } from "../icon/icon.ts"
 import {
 	afterAnimations,
 	manageChildren,
+	mountOverlayInConfig,
 	renderChildren,
 	resolveConfigContainer,
 	syncChildren,
@@ -113,7 +114,7 @@ const _openStack: BrSnackBar[] = []
 let _escapeListenerAttached = false
 
 function _readOption<T>(prop: OptionalStateData<T> | undefined): T | undefined {
-	return prop instanceof State ? prop.value : prop
+	return isState(prop) ? prop.value : prop
 }
 
 function _dispatchClose(el: Element): void {
@@ -300,6 +301,7 @@ export class BrSnackBar extends BrComponent<DocumentFragment> {
 	#isHovered                = false
 	#isFocused                = false
 	#isPaused                 = false
+	#autoUnmountOverlay      ?: () => void
 
 	/** Creates a lazy snackbar component with `BrSnackBarOptions` and `children`. */
 	constructor(options: BrSnackBarOptions, children?: OptionalComponentChildren) {
@@ -404,6 +406,15 @@ export class BrSnackBar extends BrComponent<DocumentFragment> {
 		if (this.#start && this.#end) {
 			this.#enqueueAndShow(token)
 		}
+		else {
+			const autoUnmount = mountOverlayInConfig(this, this.#capturedDefaults)
+			if (autoUnmount) {
+				this.#autoUnmountOverlay = autoUnmount
+				if (this.#start?.isConnected && !this.#isOpen && !this.#host && this.#wantOpen) {
+					this.#enqueueAndShow(token)
+				}
+			}
+		}
 
 		if (this.#options?.open instanceof State && !this.#options.open.value) {
 			this.#options.open.set(true)
@@ -424,15 +435,18 @@ export class BrSnackBar extends BrComponent<DocumentFragment> {
 				this.#host.queue.splice(idx, 1)
 				this.#returnValue = nextValue
 				const resolveOpen = this.#resolveOpen
+				const autoUnmount = this.#autoUnmountOverlay
 				const host = this.#host
 				this.#openPromise = undefined
 				this.#resolveOpen = undefined
+				this.#autoUnmountOverlay = undefined
 				this.#host = undefined
 				_cleanupHostIfEmpty(host)
 				if (this.#options?.open instanceof State && this.#options.open.value) {
 					this.#options.open.set(false)
 				}
 
+				autoUnmount?.()
 				resolveOpen?.(nextValue)
 				return
 			}
@@ -588,11 +602,13 @@ export class BrSnackBar extends BrComponent<DocumentFragment> {
 
 	#onHostRemove(): void {
 		const resolveOpen = this.#resolveOpen
+		const autoUnmount = this.#autoUnmountOverlay
 		const returnValue = this.#returnValue
 		this.#openToken += 1
 		this.#wantOpen = false
 		this.#openPromise = undefined
 		this.#resolveOpen = undefined
+		this.#autoUnmountOverlay = undefined
 
 		this.#hostSubscribers.forEach(fn => fn())
 		this.#hostSubscribers.length = 0
@@ -603,6 +619,7 @@ export class BrSnackBar extends BrComponent<DocumentFragment> {
 		this.#start = undefined
 		this.#end = undefined
 
+		autoUnmount?.()
 		resolveOpen?.(returnValue)
 	}
 
@@ -620,7 +637,13 @@ export class BrSnackBar extends BrComponent<DocumentFragment> {
 		}
 
 		const startOpen = () => {
-			if (this.#openToken !== token || !this.#wantOpen || !this.#start) {
+			if (
+				this.#openToken !== token
+				|| !this.#wantOpen
+				|| !this.#start
+				|| this.#isOpen
+				|| this.#host
+			) {
 				return
 			}
 
@@ -770,9 +793,12 @@ export class BrSnackBar extends BrComponent<DocumentFragment> {
 				}
 
 				const resolveOpen = this.#resolveOpen
+				const autoUnmount = this.#autoUnmountOverlay
 				this.#openPromise = undefined
 				this.#resolveOpen = undefined
+				this.#autoUnmountOverlay = undefined
 				this.#unmountSurface()
+				autoUnmount?.()
 				resolveOpen?.(returnValue)
 			})
 		}
@@ -798,12 +824,15 @@ export class BrSnackBar extends BrComponent<DocumentFragment> {
 		if (!ref || !this.#isOpen) {
 			this.#returnValue = returnValue
 			const resolveOpen = this.#resolveOpen
+			const autoUnmount = this.#autoUnmountOverlay
 			this.#openPromise = undefined
 			this.#resolveOpen = undefined
+			this.#autoUnmountOverlay = undefined
 			if (ref) {
 				this.#unmountSurface()
 			}
 
+			autoUnmount?.()
 			resolveOpen?.(returnValue)
 			return
 		}

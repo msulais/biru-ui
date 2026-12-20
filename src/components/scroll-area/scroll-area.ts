@@ -10,7 +10,7 @@ import {
 	ChevronLeft,
 	ChevronRight,
 } from "../../enums/icons.enum.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { BrButton } from "../button/button.ts"
 import { createDefaultScope } from "../default/default.ts"
@@ -102,7 +102,7 @@ const _OVERFLOW_TOLERANCE = 1
 const _DEFAULT_STEP_RATIO = 0.75
 
 function _readOption<T>(v: OptionalStateData<T> | undefined): T | undefined {
-	return v instanceof State ? v.value : v
+	return isState(v) ? v.value : v
 }
 
 function _isRtlElement(el: Element): boolean {

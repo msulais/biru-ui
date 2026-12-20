@@ -1,23 +1,26 @@
 import type { OptionalStateData } from "../../utils/state.ts"
+import type { BrComponent, DefaultsMap } from "../component/component.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren, ReadableState } from "../_utils.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { Locale, LocaleDirection, LocaleInput } from "../../locales/types.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { createMediaQuery } from "../../router/media.ts"
 import { generateAccentPalette, parseColor, type RgbColor } from "../_color.ts"
-import { createDefaultScope } from "../default/default.ts"
+import { createDefaultScope, extendDensityDefaults } from "../default/default.ts"
 import {
 	currentDefaultsMap,
 	mergeDefaultOptions,
 	preserveDefaultKey,
 	setComponentDefaultsTransformer,
+	withDefaultsMap,
 } from "../component/component.ts"
 import { BrElement } from "../element/element.ts"
 import {
 	findConfigContainer,
 	registerConfigHost,
+	registerConfigOverlayMounter,
 	resolveConfigContainer,
 	unregisterConfigHost,
 } from "../_utils.ts"
@@ -173,10 +176,27 @@ export class BrConfig extends BrElement<'div'> {
 	#snapshotState       : State<BrConfigSnapshot>
 	#subscribers         : (() => void)[] = []
 	#managedAccent       = false
+	#activeDefaults     ?: DefaultsMap
+	#overlayHostComp     : BrElement<'div'>
+	#overlayHostEl      ?: HTMLDivElement
+	#hasOverlayHost      = new State(false)
+	#mountedOverlays     = new Map<BrComponent<any>, () => void>()
 
 	/** Creates a config scope component with optional `BrConfigOptions` and `children`. */
 	constructor(options: BrConfigOptions = {}, children?: OptionalComponentChildren) {
-		super('div', options, children, _configDefault.key)
+		const overlayHostComp = new BrElement('div', { className: BrConfig.Classes.OverlayHost })
+		const hasOverlayHost = new State(false)
+		const composedChildren: OptionalComponentChildren = State.computed(() => {
+			const base = children === undefined
+				? []
+				: isState(children)
+					? (children.value ?? [])
+					: children
+			return hasOverlayHost.value ? [...base, overlayHostComp] : base
+		})
+		super('div', options, composedChildren, _configDefault.key)
+		this.#overlayHostComp = overlayHostComp
+		this.#hasOverlayHost = hasOverlayHost
 		this.#options = options
 		this.#themeState = State.computed<BrConfigResolvedTheme>(() => this.currentTheme)
 		this.#animationState = State.computed<BrConfigResolvedAnimation>(
@@ -240,8 +260,10 @@ export class BrConfig extends BrElement<'div'> {
 				return mergeLocale(base, override)
 			})
 			this.#localeState.set(localeState)
-			const next = new Map(extendLocaleDefaults(parent, localeState))
+			const withLocale = extendLocaleDefaults(parent, localeState)
+			const next = new Map(extendDensityDefaults(withLocale, this.#densityState))
 			next.set(_CONFIG_CONTEXT_KEY, { config: this })
+			this.#activeDefaults = next
 			return next
 		})
 		super.onCreate((ref) => this.#onCreate(ref))
@@ -554,12 +576,75 @@ export class BrConfig extends BrElement<'div'> {
 			: BrConfig.Direction.Auto
 	}
 
+	/** Built-in overlay host element inside this `BrConfig` scope, if mounted. */
+	public get overlayHost(): HTMLDivElement | undefined {
+		return this.#overlayHostEl
+	}
+
+	/**
+	 * Mounts an imperative overlay component (`BrDialog`, `BrDrawer`, `BrPopover`, `BrMenu`,
+	 * etc.) into this `BrConfig`'s built-in overlay host so it inherits theme, accent, density,
+	 * locale, and `DefaultsMap`. Returns an idempotent teardown callback.
+	 */
+	public mountOverlay(
+		overlay: BrComponent<any>,
+		defaults?: DefaultsMap
+	): () => void {
+		const existing = this.#mountedOverlays.get(overlay)
+		if (existing) {
+			return existing
+		}
+
+		this.#hasOverlayHost.set(true)
+		const host = this.#overlayHostEl ?? this.#overlayHostComp.element()
+		this.#overlayHostEl = host
+
+		const baseDefaults = this.#activeDefaults ?? currentDefaultsMap()
+		let resolvedDefaults: DefaultsMap
+		if (defaults && defaults.size > 0) {
+			const merged = new Map(baseDefaults)
+			for (const [k, v] of defaults) {
+				merged.set(k, v)
+			}
+			resolvedDefaults = merged
+		}
+		else {
+			resolvedDefaults = baseDefaults
+		}
+
+		const nodes = withDefaultsMap(resolvedDefaults, () => overlay.nodes())
+		for (const node of nodes) {
+			host.appendChild(node)
+		}
+
+		let cleaned = false
+		const unmount = (): void => {
+			if (cleaned) {
+				return
+			}
+
+			cleaned = true
+			this.#mountedOverlays.delete(overlay)
+			for (const node of nodes) {
+				if (node.parentNode === host) {
+					host.removeChild(node)
+				}
+			}
+
+			overlay.remove()
+		}
+
+		this.#mountedOverlays.set(overlay, unmount)
+		return unmount
+	}
+
 	#onCreate(ref: HTMLDivElement): void {
 		const opt = this.#resolvedOptions.value ?? _configDefault.resolve(this.#options)
 		this.#resolvedOptions.set(opt)
 		this.#ref = ref
 		this.#ref.classList.add(BrConfig.Classes.Config)
 		registerConfigHost(ref)
+		registerConfigOverlayMounter(ref, (overlay, defaults) => this.mountOverlay(overlay, defaults))
 		_hostConfigs.set(ref, this)
 		const localeState = this.#localeState.value
 		if (localeState) {
@@ -664,6 +749,11 @@ export class BrConfig extends BrElement<'div'> {
 	}
 
 	#onRemove(): void {
+		for (const unmount of [...this.#mountedOverlays.values()]) {
+			unmount()
+		}
+		this.#mountedOverlays.clear()
+
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 
@@ -674,6 +764,9 @@ export class BrConfig extends BrElement<'div'> {
 			unregisterConfigHost(this.#ref)
 		}
 
+		this.#overlayHostEl = undefined
+		this.#hasOverlayHost.set(false)
+		this.#activeDefaults = undefined
 		this.#ref = undefined
 		this.#localeState.set(undefined)
 		this.#resolvedOptions.set(undefined)
@@ -742,7 +835,8 @@ export class BrConfig extends BrElement<'div'> {
 
 	/** CSS class names applied by `BrConfig`. */
 	static Classes = {
-		Config: 'br:config'
+		Config     : 'br:config',
+		OverlayHost: 'br:overlay-host',
 	} as const
 
 	/** Attribute names managed by `BrConfig`. */

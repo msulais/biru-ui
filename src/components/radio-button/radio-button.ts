@@ -1,7 +1,7 @@
 import type { OptionalStateData, StateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { BrComponent } from "../component/component.ts"
 import { createDefaultScope } from "../default/default.ts"
@@ -95,7 +95,7 @@ export class BrRadioButton extends BrElement<'label'> {
 		}
 
 		const checked = this.#options.checked
-		if (checked instanceof State) {
+		if (isState(checked)) {
 			return checked.value ?? false
 		}
 

@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import { State } from "../../utils/state.ts"
+import { isState } from "../../utils/state.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrElement } from "../element/element.ts"
 import './icon.css.ts'
@@ -53,7 +53,7 @@ export class BrIcon extends BrElement<'svg'> {
 		const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
 		this.#ref_path = path
 
-		if (this.#icon instanceof State) {
+		if (isState(this.#icon)) {
 			const sb = this.#icon.subscribe(v => {
 				this.#setPath(v)
 			}, true)

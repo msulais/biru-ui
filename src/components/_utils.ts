@@ -1,4 +1,4 @@
-import { State } from "../utils/state.ts"
+import { State, type ReadableState } from "../utils/state.ts"
 import {
 	BrComponent,
 	currentDefaultsMap,
@@ -6,8 +6,7 @@ import {
 	type DefaultsMap,
 } from "./component/component.ts"
 
-/** Covariant read-only view of `State<T>` for child and slot inputs. */
-export type ReadableState<T> = Pick<State<T>, 'value' | 'subscribe'>
+export type { ReadableState }
 
 /** Primitive text value rendered as a DOM `Text` node. */
 export type ComponentTextChild = string | number
@@ -523,7 +522,32 @@ export function shallowEqualRecord(
 	return true
 }
 
+const _beforeOverlayOpenListeners = new Set<(source?: Element) => void>()
+
+/** Registers a listener invoked right before a non-tooltip overlay opens. */
+export function onBeforeOverlayOpen(listener: (source?: Element) => void): () => void {
+	_beforeOverlayOpenListeners.add(listener)
+	return () => {
+		_beforeOverlayOpenListeners.delete(listener)
+	}
+}
+
+/** Notifies listeners (such as `BrTooltip`) that a non-tooltip overlay is about to open. */
+export function notifyBeforeOverlayOpen(source?: Element): void {
+	for (const listener of [..._beforeOverlayOpenListeners]) {
+		listener(source)
+	}
+}
+
 const _configHosts = new Set<HTMLElement>()
+
+/** Function registered by `BrConfig` to mount imperative overlays in its built-in overlay host. */
+export type ConfigOverlayMounter = (
+	overlay: BrComponent<any>,
+	defaults?: DefaultsMap
+) => () => void
+
+const _configOverlayMounters = new WeakMap<HTMLElement, ConfigOverlayMounter>()
 
 /** Registers a mounted `BrConfig` host element for fallback overlay resolution. */
 export function registerConfigHost(el: HTMLElement): void {
@@ -533,6 +557,68 @@ export function registerConfigHost(el: HTMLElement): void {
 /** Unregisters a `BrConfig` host element upon teardown. */
 export function unregisterConfigHost(el: HTMLElement): void {
 	_configHosts.delete(el)
+	_configOverlayMounters.delete(el)
+}
+
+/** Registers a `BrConfig` instance's imperative overlay mounter on its host element. */
+export function registerConfigOverlayMounter(
+	el: HTMLElement,
+	mounter: ConfigOverlayMounter
+): void {
+	_configOverlayMounters.set(el, mounter)
+}
+
+/**
+ * Mounts an imperative overlay component into the resolved `BrConfig` host's
+ * built-in overlay host so it inherits theme, accent, density, locale, and `DefaultsMap`.
+ * Returns a teardown callback, or `undefined` if no `BrConfig` host is available.
+ */
+export function mountOverlayInConfig(
+	overlay: BrComponent<any>,
+	defaults?: DefaultsMap,
+	hint?: Node | EventTarget | null
+): (() => void) | undefined {
+	const hostFromHint = findConfigContainer(hint)
+	const hostMounter = hostFromHint ? _configOverlayMounters.get(hostFromHint) : undefined
+	if (hostMounter) {
+		return hostMounter(overlay, defaults)
+	}
+
+	const active = typeof document !== 'undefined'
+		? (document as Document & { activeElement?: Element | null }).activeElement
+		: null
+	const hostFromActive = findConfigContainer(active)
+	const activeMounter = hostFromActive ? _configOverlayMounters.get(hostFromActive) : undefined
+	if (activeMounter) {
+		return activeMounter(overlay, defaults)
+	}
+
+	let soleRootHost: HTMLElement | undefined
+	let rootCount = 0
+	for (const host of _configHosts) {
+		if (!host.isConnected) {
+			continue
+		}
+
+		if (findConfigContainer(host.parentNode)) {
+			continue
+		}
+
+		soleRootHost = host
+		rootCount += 1
+		if (rootCount > 1) {
+			break
+		}
+	}
+
+	if (rootCount === 1 && soleRootHost) {
+		const mounter = _configOverlayMounters.get(soleRootHost)
+		if (mounter) {
+			return mounter(overlay, defaults)
+		}
+	}
+
+	return undefined
 }
 
 function _matchesPseudo(

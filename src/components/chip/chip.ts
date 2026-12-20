@@ -6,7 +6,7 @@ import type { InputSlot } from "../_input.ts"
 import type { OptionalComponentChildren, ReadableState } from "../_utils.ts"
 import type { Locale } from "../../locales/types.ts"
 import { Check, Close } from "../../enums/icons.enum.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
 import { createDefaultScope } from "../default/default.ts"
@@ -183,7 +183,7 @@ export class BrFilterChip extends BrElement<'label'> {
 		}
 
 		const selected = this.#options?.selected
-		if (selected instanceof State) {
+		if (isState(selected)) {
 			return selected.value ?? false
 		}
 
@@ -652,7 +652,7 @@ export class BrInputChip extends BrElement<'div'> {
 		}
 
 		const selected = this.#options?.selected
-		if (selected instanceof State) {
+		if (isState(selected)) {
 			return selected.value ?? false
 		}
 

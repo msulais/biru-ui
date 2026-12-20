@@ -6,6 +6,7 @@ import { MockElement } from "./_mock-dom"
 import { AddCircle, StarShine } from "../enums/icons.enum"
 import { Router } from "../router"
 import { State } from "../utils/state"
+import { BrBreadcrumb, BrBreadcrumbItem } from "../components/breadcrumb/breadcrumb"
 import { BrButton } from "../components/button/button"
 import { BrCard, type BrCardVariant } from "../components/card/card"
 import { BrCheckBox } from "../components/checkbox/checkbox"
@@ -15,6 +16,7 @@ import {
 	BrComboBoxItem,
 } from "../components/combobox/combobox"
 import { BrComponent } from "../components/component/component"
+import { BrConfig } from "../components/config/config"
 import { createContext } from "../components/context/context"
 import { BrElement, type BrElementOptions } from "../components/element/element"
 import { BrDefault, createDefaultScope } from "../components/default/default"
@@ -881,5 +883,92 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		expect(snackbar.snackbarElement).toBeUndefined()
 
 		tree.remove()
+	})
+
+	it("supports reactive compact and comfortable density overrides on .Default providers", () => {
+		const density = new State<(typeof BrConfig.Density)[keyof typeof BrConfig.Density]>(
+			BrConfig.Density.Compact
+		)
+		const inheritedBtn = new BrButton({}, ["Inherited"])
+		const explicitBtn = new BrButton({ size: BrButton.Size.Large }, ["Explicit"])
+		const nav = new BrBreadcrumb({}, [
+			new BrBreadcrumbItem({}, ["Home"]),
+		])
+
+		const tree = new BrConfig({ density }, [
+			new BrButton.Default({
+				variant: [BrButton.Variant.Outlined],
+				style: {
+					color: "rgb(10, 20, 30)",
+					"--btn-pad": "1rem",
+				},
+				compact: {
+					size: BrButton.Size.Small,
+					style: { "--btn-pad": "0.25rem", "letter-spacing": "0.01rem" },
+				},
+				comfortable: {
+					size: BrButton.Size.Medium,
+				},
+			}, {}, [
+				inheritedBtn,
+				explicitBtn,
+			]),
+			new BrBreadcrumb.Default({
+				labels: { nav: "Base nav", expandCollapsed: "More" },
+				compact: {
+					size: BrBreadcrumb.Size.Small,
+					labels: { nav: "Compact nav" },
+				},
+				comfortable: {
+					size: BrBreadcrumb.Size.Medium,
+				},
+			}, {}, [nav]),
+		])
+
+		document.body.append(tree.element() as unknown as Node)
+
+		const inheritedEl = inheritedBtn.element() as unknown as MockElement
+		const explicitEl = explicitBtn.element() as unknown as MockElement
+		const navEl = nav.element() as unknown as MockElement
+
+		// Compact density active
+		expect(inheritedEl.getAttribute("br:size")).toBe("small")
+		expect(inheritedEl.getAttribute("br:variant")).toBe("outlined")
+		expect(inheritedEl.style.getPropertyValue("color")).toBe("rgb(10, 20, 30)")
+		expect(inheritedEl.style.getPropertyValue("--btn-pad")).toBe("0.25rem")
+		expect(inheritedEl.style.getPropertyValue("letter-spacing")).toBe("0.01rem")
+		// Explicit instance option overrides .Default
+		expect(explicitEl.getAttribute("br:size")).toBe("large")
+		// Shallow-merged labels
+		expect(navEl.getAttribute("br:size")).toBe("small")
+		expect(navEl.getAttribute("aria-label")).toBe("Compact nav")
+
+		// Switching BrConfig density updates descendants reactively
+		density.set(BrConfig.Density.Comfortable)
+		expect(inheritedEl.getAttribute("br:size")).toBe("medium")
+		expect(inheritedEl.style.getPropertyValue("color")).toBe("rgb(10, 20, 30)")
+		expect(inheritedEl.style.getPropertyValue("--btn-pad")).toBe("1rem")
+		expect(inheritedEl.style.getPropertyValue("letter-spacing")).toBe("")
+		expect(explicitEl.getAttribute("br:size")).toBe("large")
+		expect(navEl.getAttribute("br:size")).toBe("medium")
+		expect(navEl.getAttribute("aria-label")).toBe("Base nav")
+
+		tree.remove()
+	})
+
+	it("disallows recursive compact/comfortable nesting in ScopedDefaultOptions", () => {
+		const def = new BrButton.Default({
+			compact: {
+				size: BrButton.Size.Small,
+				// @ts-expect-error compact overrides must not allow recursive compact nesting
+				compact: { size: BrButton.Size.Large },
+			},
+			comfortable: {
+				size: BrButton.Size.Medium,
+				// @ts-expect-error comfortable overrides must not allow recursive comfortable nesting
+				comfortable: { size: BrButton.Size.Large },
+			},
+		}, {}, [])
+		def.remove()
 	})
 })

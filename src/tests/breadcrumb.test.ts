@@ -205,4 +205,38 @@ describe("BrBreadcrumb", () => {
 
 		def.remove()
 	})
+
+	it("supports size option and BrBreadcrumb.Default size scaling item buttons and ellipsis", () => {
+		const size = new State<(typeof BrBreadcrumb.Size)[keyof typeof BrBreadcrumb.Size]>(
+			BrBreadcrumb.Size.Small
+		)
+		const def = new BrBreadcrumb.Default({ size }, {}, [
+			new BrBreadcrumb({ maxItems: 3 }, [
+				new BrBreadcrumbItem({ onClick: () => {} }, ["Home"]),
+				new BrBreadcrumbItem({ onClick: () => {} }, ["Docs"]),
+				new BrBreadcrumbItem({ onClick: () => {} }, ["Components"]),
+				new BrBreadcrumbItem({}, ["Breadcrumb"]),
+			]),
+		])
+		const host = document.createElement("div")
+		host.append(...def.nodes())
+
+		const nav = (host as unknown as MockElement).children.find(
+			c => c instanceof MockElement && c.tagName === "NAV"
+		) as MockElement
+		const ol = nav.children[0] as MockElement
+		const firstBtn = (ol.children[0] as MockElement).children[0] as MockElement
+		const ellipsisBtn = (ol.children[2] as MockElement).children[0] as MockElement
+
+		expect(nav.getAttribute("br:size")).toBe("small")
+		expect(firstBtn.getAttribute("br:size")).toBe("small")
+		expect(ellipsisBtn.getAttribute("br:size")).toBe("small")
+
+		size.set(BrBreadcrumb.Size.Medium)
+		expect(nav.getAttribute("br:size")).toBe("medium")
+		expect(firstBtn.getAttribute("br:size")).toBe("medium")
+		expect(ellipsisBtn.getAttribute("br:size")).toBe("medium")
+
+		def.remove()
+	})
 })

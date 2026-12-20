@@ -293,6 +293,10 @@
 	}
 }
 
+.br\:overlay-host {
+	display: contents;
+}
+
 :where(.br\:config, .br\:config *) {
 	box-sizing: border-box;
 	font-family: inherit;

@@ -1,7 +1,7 @@
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { Check } from "../../enums/icons.enum.ts"
 import { BrComponent, withoutDefaults } from "../component/component.ts"
@@ -97,7 +97,7 @@ export class BrCheckBox extends BrElement<'label'> {
 		}
 
 		const checked = this.#options?.checked
-		if (checked instanceof State) {
+		if (isState(checked)) {
 			return checked.value ?? false
 		}
 
@@ -129,7 +129,7 @@ export class BrCheckBox extends BrElement<'label'> {
 		}
 
 		const indeterminate = this.#options?.indeterminate
-		if (indeterminate instanceof State) {
+		if (isState(indeterminate)) {
 			return indeterminate.value ?? false
 		}
 

@@ -4,7 +4,7 @@ import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren } from "../_utils.ts"
 import type { Locale } from "../../locales/types.ts"
-import { State } from "../../utils/state.ts"
+import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import {
 	Close,
@@ -352,7 +352,7 @@ function _syncStringAttr(
 		}
 	}
 
-	if (value instanceof State) {
+	if (isState(value)) {
 		apply(value.value)
 		subscribers.push(value.subscribe(apply))
 	}
@@ -753,7 +753,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 			ref.setAttribute(BrFilePickerArea.Attributes.Variant, next)
 		}
 
-		if (opt.variant instanceof State) {
+		if (isState(opt.variant)) {
 			applyVariant(opt.variant.value)
 			this.#subscribers.push(opt.variant.subscribe(applyVariant))
 		}
@@ -773,7 +773,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 			this.#renderDropzone()
 		}
 
-		if (opt.directory instanceof State) {
+		if (isState(opt.directory)) {
 			this.#directory = opt.directory.value ?? false
 			this.#subscribers.push(opt.directory.subscribe(applyDirectory))
 		}
@@ -790,7 +790,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 			this.#renderDropzone()
 		}
 
-		if (opt.multiple instanceof State) {
+		if (isState(opt.multiple)) {
 			this.#multiple = opt.multiple.value ?? false
 			this.#subscribers.push(opt.multiple.subscribe(applyMultiple))
 		}
@@ -802,7 +802,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 			this.#append = raw ?? false
 		}
 
-		if (opt.append instanceof State) {
+		if (isState(opt.append)) {
 			applyAppend(opt.append.value)
 			this.#subscribers.push(opt.append.subscribe(applyAppend))
 		}
@@ -815,7 +815,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 			this.#syncInputAttributes()
 		}
 
-		if (opt.accept instanceof State) {
+		if (isState(opt.accept)) {
 			this.#accept = opt.accept.value
 			this.#subscribers.push(opt.accept.subscribe(applyAccept))
 		}
@@ -827,7 +827,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 			this.#maxSize = raw
 		}
 
-		if (opt.maxSize instanceof State) {
+		if (isState(opt.maxSize)) {
 			applyMaxSize(opt.maxSize.value)
 			this.#subscribers.push(opt.maxSize.subscribe(applyMaxSize))
 		}
@@ -839,7 +839,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 			this.#maxFiles = raw
 		}
 
-		if (opt.maxFiles instanceof State) {
+		if (isState(opt.maxFiles)) {
 			applyMaxFiles(opt.maxFiles.value)
 			this.#subscribers.push(opt.maxFiles.subscribe(applyMaxFiles))
 		}
@@ -865,7 +865,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 			this.#renderFileList()
 		}
 
-		if (opt.disabled instanceof State) {
+		if (isState(opt.disabled)) {
 			applyDisabled(opt.disabled.value)
 			this.#subscribers.push(opt.disabled.subscribe(applyDisabled))
 		}
@@ -878,7 +878,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 			this.#renderFileList()
 		}
 
-		if (opt.showFileList instanceof State) {
+		if (isState(opt.showFileList)) {
 			this.#showFileList = opt.showFileList.value ?? false
 			this.#subscribers.push(opt.showFileList.subscribe(applyShowFileList))
 		}
@@ -895,7 +895,7 @@ export class BrFilePickerArea extends BrElement<'div'> {
 			this.#renderFileList()
 		}
 
-		if (opt.files instanceof State) {
+		if (isState(opt.files)) {
 			this.#files = opt.files.value ? [...opt.files.value] : []
 			this.#subscribers.push(opt.files.subscribe(applyFiles))
 		}

@@ -673,4 +673,33 @@ describe("BrElement", () => {
 
 		elComp.remove()
 	})
+
+	it("supports null/undefined in StyleRecord and covariant ReadableState in OptionalStateData", () => {
+		const flag = new State(true)
+		const dynamicColor = State.computed(() => (flag.value ? "red" : null))
+		const dynamicVar = State.computed(() => (flag.value ? "1rem" : undefined))
+		const dynamicId = State.computed(() => (flag.value ? "el-a" : ""))
+
+		const comp = new BrElement("div", {
+			id: dynamicId,
+			style: {
+				color: dynamicColor,
+				background: null,
+				margin: undefined,
+				"--my-gap": dynamicVar,
+			},
+		})
+		const domEl = comp.element() as unknown as MockElement
+		expect(domEl.getAttribute("id")).toBe("el-a")
+		expect(domEl.style.getPropertyValue("color")).toBe("red")
+		expect(domEl.style.getPropertyValue("background")).toBe("")
+		expect(domEl.style.getPropertyValue("--my-gap")).toBe("1rem")
+
+		flag.set(false)
+		expect(domEl.getAttribute("id")).toBeNull()
+		expect(domEl.style.getPropertyValue("color")).toBe("")
+		expect(domEl.style.getPropertyValue("--my-gap")).toBe("")
+
+		comp.remove()
+	})
 })

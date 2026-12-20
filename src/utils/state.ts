@@ -36,11 +36,19 @@ export function isForcedNotify(): boolean {
 	return _forcedNotify
 }
 
+/** Covariant read-only view of `State<T>` for read-only option, child, and slot inputs. */
+export type ReadableState<T> = Pick<State<T>, 'value' | 'subscribe'>
+
 /** Static value or reactive `State` wrapping `T`. */
 export type StateData<T> = T | State<T>
 
-/** Static or reactive value that may also be `undefined`. */
-export type OptionalStateData<T> = StateData<T> | StateData<T | undefined>
+/** Static or covariant reactive value that may also be `undefined`. */
+export type OptionalStateData<T> = T | undefined | ReadableState<T | undefined>
+
+/** Returns `true` if `value` is a `State` instance, narrowing to `ReadableState<T>`. */
+export function isState<T>(value: unknown): value is ReadableState<T> {
+	return value instanceof State
+}
 
 /**
  * Fine-grained reactive container that notifies subscribers when its value changes.
