@@ -34,6 +34,7 @@ export type {
 export { BrElement } from './components/element/element.ts'
 export type {
 	BrElementAttributeEntry,
+	BrElementAttributeMap,
 	BrElementAttributes,
 	BrElementAttributesOption,
 	BrElementAttributeValue,
@@ -42,6 +43,7 @@ export type {
 	BrElementEvents,
 	BrElementIdOption,
 	BrElementOptions,
+	BrElementStyleMap,
 	BrElementTag,
 	BrElementTagInput,
 	BrElementTarget,

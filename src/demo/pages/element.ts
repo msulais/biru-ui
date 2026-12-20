@@ -24,6 +24,8 @@ export const elementPage: DemoPage = {
 		'tag',
 		'div',
 		'attributes',
+		'style',
+		'elementIfConnected',
 		'className',
 		'id',
 		'children',
@@ -39,6 +41,8 @@ export const elementPage: DemoPage = {
 			'BrElement',
 			'type BrElementOptions',
 			'type BrElementAttributes',
+			'type BrElementAttributeMap',
+			'type BrElementStyleMap',
 			'type BrElementClassName',
 			'type BrElementEvents',
 		],
@@ -139,6 +143,12 @@ export const elementPage: DemoPage = {
 					+ 'instances (using kebab-case CSS property names or custom properties like '
 					+ '`--my-var`). Setting a property or the entire `style` object to `undefined` '
 					+ 'removes previously applied inline properties and releases stale subscriptions.',
+				'You can also read, subscribe to, or mutate individual properties imperatively via '
+					+ '`el.style[prop]` and `el.attributes[name]`. Each returns a `State` (reusing the '
+					+ 'exact `State` passed in constructor options when present, or lazily creating one '
+					+ 'otherwise; camelCase CSS keys normalize to kebab-case). Direct DOM edits via '
+					+ '`el.elementIfConnected()` act as a low-level escape hatch and do not notify '
+					+ '`State` subscribers.',
 				'`options.events` attaches DOM event listeners typed from `GlobalEventHandlersEventMap` '
 					+ 'on `.element()` and detaches them automatically on `.remove()`.',
 			],
@@ -379,10 +389,28 @@ export const elementPage: DemoPage = {
 			description: 'Returns the HTML or custom tag name passed to the constructor.',
 		},
 		{
+			name: 'style',
+			signature: 'el.style',
+			returns: 'BrElementStyleMap',
+			description: 'Reactive proxy returning a `State<string | undefined>` per CSS property (reuses `options.style` `State` instances and normalizes camelCase to kebab-case).',
+		},
+		{
+			name: 'attributes',
+			signature: 'el.attributes',
+			returns: 'BrElementAttributeMap',
+			description: 'Reactive proxy returning a `State<BrElementAttributeValue | undefined>` per HTML/SVG attribute name (reuses `options.attributes` `State` instances).',
+		},
+		{
 			name: 'element',
 			signature: 'el.element()',
 			returns: 'BrElementTarget<K>',
 			description: 'Lazily creates and caches the DOM element, applying `id`, `className`, `attributes`, `children`, and `ComponentArgs`.',
+		},
+		{
+			name: 'elementIfConnected',
+			signature: 'el.elementIfConnected()',
+			returns: 'BrElementTarget<K> | undefined',
+			description: 'Returns the cached DOM element only if already created and connected (`isConnected === true`), without triggering lazy creation.',
 		},
 		{
 			name: 'nodes',

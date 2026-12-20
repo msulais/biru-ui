@@ -66,6 +66,12 @@ export type BrElementAttributeEntry =
 /** Map of HTML attribute names to static or `State`-wrapped values. */
 export type BrElementAttributes = Record<string, BrElementAttributeEntry>
 
+/** Reactive proxy map of CSS property names to `State<string | undefined>` exposed by `BrElement.style`. */
+export type BrElementStyleMap = Record<string, State<string | undefined>>
+
+/** Reactive proxy map of HTML attribute names to `State<BrElementAttributeValue | undefined>` exposed by `BrElement.attributes`. */
+export type BrElementAttributeMap = Record<string, State<BrElementAttributeValue | undefined>>
+
 /** Static or reactive attribute map accepted by `BrElementOptions.attributes`. */
 export type BrElementAttributesOption =
 	| BrElementAttributes
@@ -106,6 +112,14 @@ export type BrElementOptions<K extends BrElementTag = BrElementTag> =
 		events    ?: BrElementEvents
 		namespace ?: string
 	}
+
+function _normalizeStyleProp(prop: string): string {
+	if (prop.startsWith('--')) {
+		return prop
+	}
+
+	return prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)
+}
 
 function _parseClassTokens(value: BrElementClassName | undefined): Set<string> {
 	const tokens = new Set<string>()
@@ -160,8 +174,14 @@ export class BrElement<
 	#ref            ?: BrElementTarget<K>
 	#ref_children    : BrComponent<any>[] = []
 	#subscribers     : (() => void)[] = []
-	#attrSubscribers = new Map<string, () => void>()
-	#styleSubscribers = new Map<string, () => unknown>()
+	#attrSubscribers      = new Map<string, () => void>()
+	#styleSubscribers     = new Map<string, () => unknown>()
+	#attrProxySubscribers = new Map<string, () => void>()
+	#styleProxySubscribers = new Map<string, () => void>()
+	#attrStates          ?: Map<string, State<BrElementAttributeValue | undefined>>
+	#styleStates         ?: Map<string, State<string | undefined>>
+	#attrProxy           ?: BrElementAttributeMap
+	#styleProxy          ?: BrElementStyleMap
 	#existedStyles   = new Set<string>()
 	#managedAttrs    = new Set<string>()
 	#managedClasses  = new Set<string>()
@@ -220,6 +240,50 @@ export class BrElement<
 		return typeof this.#tag === 'function' ? this.#tag() : this.#tag
 	}
 
+	/**
+	 * Lazily allocated reactive map of inline CSS properties (`State<string | undefined>`).
+	 * Returns the original `State` instance when passed in `options.style`, or lazily creates
+	 * and binds a managed `State` per property (normalizing camelCase to kebab-case).
+	 */
+	public get style(): BrElementStyleMap {
+		if (!this.#styleProxy) {
+			this.#styleStates ??= new Map()
+			this.#styleProxy = new Proxy<BrElementStyleMap>({}, {
+				get: (_target, prop) => {
+					if (typeof prop !== 'string') {
+						return undefined
+					}
+
+					return this.#getOrCreateStyleState(prop)
+				},
+			})
+		}
+
+		return this.#styleProxy
+	}
+
+	/**
+	 * Lazily allocated reactive map of HTML attributes (`State<BrElementAttributeValue | undefined>`).
+	 * Returns the original `State` instance when passed in `options.attributes`, or lazily creates
+	 * and binds a managed `State` per attribute name.
+	 */
+	public get attributes(): BrElementAttributeMap {
+		if (!this.#attrProxy) {
+			this.#attrStates ??= new Map()
+			this.#attrProxy = new Proxy<BrElementAttributeMap>({}, {
+				get: (_target, prop) => {
+					if (typeof prop !== 'string') {
+						return undefined
+					}
+
+					return this.#getOrCreateAttributeState(prop)
+				},
+			})
+		}
+
+		return this.#attrProxy
+	}
+
 	/** Invoked after child nodes are rendered into the element. */
 	protected onChildrenUpdate(): void {}
 
@@ -247,6 +311,14 @@ export class BrElement<
 			this.#updateStyle(style)
 		}
 
+		if (this.#styleStates) {
+			for (const [key, state] of this.#styleStates) {
+				if (!this.#styleSubscribers.has(key)) {
+					this.#bindStyleProxyState(key, state, state.value !== undefined)
+				}
+			}
+		}
+
 		for (const [key, value] of Object.entries(opt?.events ?? {})) {
 			if (typeof value === 'function') {
 				const handler = value as EventListener
@@ -268,6 +340,14 @@ export class BrElement<
 			}
 			else {
 				this.#applyAttributes(attributes)
+			}
+		}
+
+		if (this.#attrStates) {
+			for (const [name, state] of this.#attrStates) {
+				if (!this.#attrSubscribers.has(name)) {
+					this.#bindAttributeProxyState(name, state, state.value !== undefined)
+				}
 			}
 		}
 
@@ -416,6 +496,98 @@ export class BrElement<
 		}
 	}
 
+	#getOrCreateStyleState(rawProp: string): State<string | undefined> {
+		const key = _normalizeStyleProp(rawProp)
+		const states = (this.#styleStates ??= new Map())
+		const existing = states.get(key)
+		if (existing) {
+			return existing
+		}
+
+		const optStyle = this.#options?.style
+		const record = optStyle instanceof State ? optStyle.value : optStyle
+		const optEntry = record?.[key] ?? (rawProp !== key ? record?.[rawProp] : undefined)
+
+		let state: State<string | undefined>
+		if (optEntry instanceof State) {
+			state = optEntry as State<string | undefined>
+		}
+		else {
+			const initial = typeof optEntry === 'string' ? optEntry : undefined
+			state = new State<string | undefined>(initial)
+		}
+
+		states.set(key, state)
+		if (this.#ref && !this.#styleSubscribers.has(key)) {
+			this.#bindStyleProxyState(key, state, false)
+		}
+
+		return state
+	}
+
+	#bindStyleProxyState(
+		key: string,
+		state: State<string | undefined>,
+		immediate: boolean
+	): void {
+		const sb = state.subscribe((v) => {
+			const elStyle = (this.#ref as HTMLElement | SVGElement | undefined)?.style
+			if (v === undefined) {
+				elStyle?.removeProperty(key)
+				this.#existedStyles.delete(key)
+			}
+			else {
+				elStyle?.setProperty(key, v)
+				this.#existedStyles.add(key)
+			}
+		}, immediate)
+		this.#styleProxySubscribers.get(key)?.()
+		this.#styleProxySubscribers.set(key, sb)
+	}
+
+	#getOrCreateAttributeState(name: string): State<BrElementAttributeValue | undefined> {
+		const states = (this.#attrStates ??= new Map())
+		const existing = states.get(name)
+		if (existing) {
+			return existing
+		}
+
+		const optAttrs = this.#options?.attributes
+		const record = _isState<BrElementAttributes | undefined>(optAttrs)
+			? optAttrs.value
+			: optAttrs
+		const optEntry = record?.[name]
+
+		let state: State<BrElementAttributeValue | undefined>
+		if (optEntry instanceof State) {
+			state = optEntry as State<BrElementAttributeValue | undefined>
+		}
+		else {
+			state = new State<BrElementAttributeValue | undefined>(
+				optEntry as BrElementAttributeValue | undefined
+			)
+		}
+
+		states.set(name, state)
+		if (this.#ref && !this.#attrSubscribers.has(name)) {
+			this.#bindAttributeProxyState(name, state, false)
+		}
+
+		return state
+	}
+
+	#bindAttributeProxyState(
+		name: string,
+		state: State<BrElementAttributeValue | undefined>,
+		immediate: boolean
+	): void {
+		const sb = state.subscribe((v) => {
+			this.#setAttribute(name, v)
+		}, immediate)
+		this.#attrProxySubscribers.get(name)?.()
+		this.#attrProxySubscribers.set(name, sb)
+	}
+
 	#clearManagedStyles(): void {
 		const elStyle = (this.#ref as HTMLElement | SVGElement | undefined)?.style
 		this.#existedStyles.forEach((key) => elStyle?.removeProperty(key))
@@ -428,6 +600,18 @@ export class BrElement<
 	}
 
 	#onRemove(): void {
+		for (const fn of this.#styleProxySubscribers.values()) {
+			fn()
+		}
+
+		this.#styleProxySubscribers.clear()
+
+		for (const fn of this.#attrProxySubscribers.values()) {
+			fn()
+		}
+
+		this.#attrProxySubscribers.clear()
+
 		this.#clearManagedStyles()
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0

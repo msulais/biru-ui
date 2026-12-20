@@ -25,6 +25,7 @@ export const componentPage: DemoPage = {
 		'onRemove',
 		'effect',
 		'element',
+		'elementIfConnected',
 		'nodes',
 		'remove',
 		'manageChildren',
@@ -161,6 +162,12 @@ export const componentPage: DemoPage = {
 			signature: 'component.element()',
 			returns: 'T',
 			description: 'Instantiates and caches the DOM node on first call, running `onCreate`, `ref`, and `effect`.',
+		},
+		{
+			name: 'elementIfConnected',
+			signature: 'component.elementIfConnected()',
+			returns: 'T | undefined',
+			description: 'Returns the cached DOM node only if it has already been created and is connected (`isConnected === true`), without triggering lazy creation.',
 		},
 		{
 			name: 'nodes',

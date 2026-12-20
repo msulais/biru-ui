@@ -41,6 +41,7 @@ document.body.append(text.element())
 
 - `new BrComponent(element: () => T, args?: ComponentArgs<T>)` — Stores a DOM factory function and optional `ComponentArgs<T>`.
 - `.element(): T` — Creates and caches the DOM node on first call, runs `onCreate` listeners, invokes `ref` with the node, and starts the auto-tracked `effect`. Subsequent calls return the cached node until `.remove()`.
+- `.elementIfConnected(): T | undefined` — Returns the cached DOM node only if it has already been created and is currently connected to the document (`isConnected === true`), without triggering lazy creation.
 - `.nodes(): Node[]` — Returns all DOM nodes owned by the component (defaults to `[this.element()]`; overridden by multi-node components like `BrFragment`).
 - `.remove(): void` — Runs `onRemove` listeners, detaches the DOM node when supported, clears the cached reference, runs cleanup callbacks (including stopping `effect`), and invokes `ref(undefined)` if the node had been created.
 - `.onCreate(fn: (ref: T) => unknown): () => boolean` — Registers a hook invoked after `.element()` creates the node; returns an unsubscribe callback.
@@ -100,7 +101,10 @@ Extends `ComponentArgs<BrElementTarget<K>>` with optional reactive fields:
 
 - `BrElement.createId(): string` — Static helper generating unique base-32 element IDs (`ID1`, `ID2`, …, `IDa`, …, `ID10`).
 - `.tag: K` — Tag name passed to `document.createElement` (or resolved from a lazy tag factory).
+- `.style: BrElementStyleMap` — Reactive proxy returning a `State<string | undefined>` per CSS property (camelCase keys normalize to kebab-case; custom properties `--*` stay unchanged). Returns the exact `State` passed in `options.style[prop]` when present, or lazily creates and binds a managed `State` otherwise. Direct DOM edits via `.elementIfConnected()` do not notify `State` subscribers.
+- `.attributes: BrElementAttributeMap` — Reactive proxy returning a `State<BrElementAttributeValue | undefined>` per HTML/SVG attribute name. Preserves the exact `State` from `options.attributes[name]` when present, or lazily creates and binds a managed `State` otherwise.
 - `.element(): BrElementTarget<K>` — Lazily creates and caches the typed DOM element, applying `attributes`, `id`, `className`, `children`, `style`, `events`, `onCreate`, `ref`, and `effect`.
+- `.elementIfConnected(): BrElementTarget<K> | undefined` — Inherited from `BrComponent`; returns the element only when already created and connected to the document.
 - `.nodes(): Node[]` — Returns `[this.element()]`, creating the DOM element on first call.
 - `.remove(): void` — Removes child components, detaches the element, and unsubscribes all attribute, class, id, style, event, effect, and child listeners cleanly so `.element()` can reopen later.
 - `protected onChildrenUpdate(): void` — Optional subclass hook invoked after reactive child updates re-render into the element (used by `BrPopover` to reposition when open).

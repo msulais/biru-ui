@@ -594,4 +594,83 @@ describe("BrElement", () => {
 		expect(linkEl.getAttribute("id")).toBe("updated-docs-link")
 		expect(popEl.getAttribute("aria-busy")).toBeNull()
 	})
+
+	it("exposes reactive Proxy-backed .style and .attributes State maps preserving State identity", () => {
+		const width = new State<string>("10px")
+		const dataId = new State<string | undefined>("item-1")
+		const widthEvents: (string | undefined)[] = []
+		width.subscribe(v => widthEvents.push(v))
+
+		const elComp = new BrElement("p", {
+			style: { width, color: "blue" },
+			attributes: { "data-id": dataId, "data-kind": "note" },
+		}, ["Hello"])
+
+		// Exact State identity for State-backed options
+		expect(elComp.style.width).toBe(width)
+		expect(elComp.attributes["data-id"]).toBe(dataId)
+
+		// Static options upgrade cleanly; unset entries start as undefined
+		expect(elComp.style.color!.value).toBe("blue")
+		expect(elComp.style.height!.value).toBeUndefined()
+		expect(elComp.attributes["data-kind"]!.value).toBe("note")
+		expect(elComp.attributes["aria-expanded"]!.value).toBeUndefined()
+
+		// CamelCase and kebab-case CSS keys share the same State
+		expect(elComp.style.backgroundColor).toBe(elComp.style["background-color"])
+
+		// Mutations before mount are applied on mount
+		elComp.style.width!.set("20px")
+		elComp.style.height!.set("10px")
+		elComp.style.backgroundColor!.set("red")
+		elComp.attributes["aria-expanded"]!.set("true")
+		expect(width.value).toBe("20px")
+		expect(elComp.style.height!.value).toBe("10px")
+
+		const domEl = elComp.element() as unknown as MockElement
+		document.body.append(domEl as unknown as Node)
+
+		expect(domEl.style.getPropertyValue("width")).toBe("20px")
+		expect(domEl.style.getPropertyValue("height")).toBe("10px")
+		expect(domEl.style.getPropertyValue("background-color")).toBe("red")
+		expect(domEl.style.getPropertyValue("color")).toBe("blue")
+		expect(domEl.getAttribute("data-id")).toBe("item-1")
+		expect(domEl.getAttribute("data-kind")).toBe("note")
+		expect(domEl.getAttribute("aria-expanded")).toBe("true")
+
+		// Reactive updates while mounted
+		const heightEvents: (string | undefined)[] = []
+		elComp.style.height!.subscribe(v => heightEvents.push(v))
+		elComp.style.height!.set("30px")
+		expect(domEl.style.getPropertyValue("height")).toBe("30px")
+		expect(heightEvents).toEqual(["30px"])
+
+		elComp.style.color!.set("green")
+		expect(domEl.style.getPropertyValue("color")).toBe("green")
+
+		elComp.attributes["data-flag"]!.set(true)
+		expect(domEl.getAttribute("data-flag")).toBe("")
+		elComp.attributes["data-flag"]!.set(false)
+		expect(domEl.getAttribute("data-flag")).toBeNull()
+
+		// Direct DOM mutation via elementIfConnected() does not fire State subscribers
+		const prevWidthCount = widthEvents.length
+		const connected = elComp.elementIfConnected() as unknown as MockElement
+		expect(connected).toBe(domEl)
+		connected.style.setProperty("width", "200px")
+		expect(domEl.style.getPropertyValue("width")).toBe("200px")
+		expect(widthEvents.length).toBe(prevWidthCount)
+
+		// Unmount cleans up subscriptions and reopen restores imperative State values
+		elComp.remove()
+		elComp.style.height!.set("40px")
+		expect(domEl.style.getPropertyValue("height")).toBe("")
+
+		const domEl2 = elComp.element() as unknown as MockElement
+		expect(domEl2.style.getPropertyValue("height")).toBe("40px")
+		expect(domEl2.style.getPropertyValue("color")).toBe("green")
+		expect(domEl2.getAttribute("aria-expanded")).toBe("true")
+
+		elComp.remove()
+	})
 })

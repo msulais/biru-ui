@@ -263,6 +263,14 @@ export class BrComponent<T extends Element | Text | Comment | DocumentFragment =
 		return this.#ref
 	}
 
+	/**
+	 * Returns the underlying DOM node if it has already been created and is
+	 * currently connected to the document, or `undefined` without triggering creation.
+	 */
+	public elementIfConnected(): T | undefined {
+		return this.#ref?.isConnected ? this.#ref : undefined
+	}
+
 	/** Returns all DOM nodes owned by this component, creating them on first call. */
 	public nodes(): Node[] {
 		return [this.element()]

@@ -167,4 +167,26 @@ describe("BrComponent", () => {
 		expect(refState.value).toBeUndefined()
 		expect(effectRuns).toBe(2)
 	})
+
+	it("elementIfConnected() returns node only when created and connected without triggering creation", () => {
+		let creates = 0
+		const comp = new BrComponent(() => {
+			creates++
+			return document.createElement("div")
+		})
+
+		expect(comp.elementIfConnected()).toBeUndefined()
+		expect(creates).toBe(0)
+
+		const el = comp.element()
+		expect(creates).toBe(1)
+		expect(comp.elementIfConnected()).toBeUndefined()
+
+		document.body.append(el)
+		expect(comp.elementIfConnected()).toBe(el)
+
+		comp.remove()
+		expect(comp.elementIfConnected()).toBeUndefined()
+		expect(creates).toBe(1)
+	})
 })
