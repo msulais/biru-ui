@@ -833,4 +833,68 @@ describe("BrPopover", () => {
 		await p
 		popover.remove()
 	})
+
+	it("computes dynamic transform-origin and uniform scale for anchor, flip, pointer, and sizes", () => {
+		const getTransform = (el: MockElement) => ({
+			originX: el.style.getPropertyValue(BrPopover.CSSVars.OriginX),
+			originY: el.style.getPropertyValue(BrPopover.CSSVars.OriginY),
+			scale: el.style.getPropertyValue(BrPopover.CSSVars.Scale),
+		})
+
+		const anchor = new MockElement("button")
+		setRect(anchor, 400, 300, 100, 40)
+
+		const popover = new BrPopover({
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
+		}, ["Content"])
+		document.body.append(...(popover.nodes() as unknown as Node[]))
+
+		// Positioned below anchor: origin clamps to top-center (100px, 0px)
+		void popover.open({ anchor: anchor as unknown as Element })
+		const el = popover.popoverElement as unknown as MockElement
+		expect(getTransform(el)).toEqual({
+			originX: "100px",
+			originY: "0px",
+			scale: "0.92",
+		})
+
+		// Flip above anchor: origin clamps to bottom-center (100px, 100px)
+		setRect(anchor, 420, 420, 100, 40)
+		setViewport(1024, 500)
+		popover.reposition()
+		expect(getTransform(el)).toEqual({
+			originX: "100px",
+			originY: "100px",
+			scale: "0.92",
+		})
+
+		// Pointer target with tall popover: scale caps far-edge travel to 16px (0.98)
+		setViewport(1024, 900)
+		setRect(el, 0, 0, 240, 800)
+		popover.close()
+		void popover.open({
+			pointer: { x: 100, y: 50 },
+			position: BrPopover.Position.CenterBottomToRight,
+		})
+		const tallEl = popover.popoverElement as unknown as MockElement
+		setRect(tallEl, 0, 0, 240, 800)
+		popover.reposition()
+		expect(getTransform(tallEl)).toEqual({
+			originX: "0px",
+			originY: "0px",
+			scale: "0.98",
+		})
+
+		// Small popover hits 0.92 minimum scale floor
+		setRect(tallEl, 0, 0, 80, 32)
+		popover.reposition()
+		expect(getTransform(tallEl).scale).toBe("0.92")
+
+		// Zero-size popover falls back to 0.96
+		setRect(tallEl, 0, 0, 0, 0)
+		popover.reposition()
+		expect(getTransform(tallEl).scale).toBe("0.96")
+
+		popover.remove()
+	})
 })

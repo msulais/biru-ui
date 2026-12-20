@@ -7,6 +7,7 @@ import type {
 import { Info, Notifications } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrButton } from '../../components/button/button'
+import { BrFor } from '../../components/for/for'
 import { BrIcon } from '../../components/icon/icon'
 import { BrRadioButton } from '../../components/radio-button/radio-button'
 import { BrSlider } from '../../components/slider/slider'
@@ -249,7 +250,7 @@ export const snackbarPage: DemoPage = {
 		}
 
 		return el('div', { attrs: { 'data-demo': 'stack' } }, [
-			el('div', { style: { display: 'contents' } }, activeBars),
+			new BrFor(activeBars, {}, (barState) => barState.value),
 			playground({
 				preview: [
 					el('div', { style: { display: 'flex', 'flex-wrap': 'wrap', gap: '0.5rem' } }, [

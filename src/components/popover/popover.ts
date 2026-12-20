@@ -110,6 +110,9 @@ const DEFAULT_POPOVER_GAP = 8
 const DEFAULT_POPOVER_PADDING = 0
 const DEFAULT_POPOVER_MARGIN = 8
 const DEFAULT_POPOVER_POSITION = 'center-bottom' as const
+const DEFAULT_POPOVER_SCALE = 0.96
+const MIN_POPOVER_SCALE = 0.92
+const POPOVER_SCALE_TRAVEL = 16
 
 let _pointerX = 0
 let _pointerY = 0
@@ -478,6 +481,45 @@ function _calculatePosition(
 	return [left, top]
 }
 
+function _calculateTransform(
+	popoverSize: _Size,
+	viewport: _Size,
+	x: number,
+	y: number,
+	margin: number,
+	anchorRect?: _Rect,
+	pointer?: BrPopoverPoint
+): { originX: string, originY: string, scale: string } {
+	const maxWidth = Math.max(0, viewport.width - margin * 2)
+	const maxHeight = Math.max(0, viewport.height - margin * 2)
+	const popoverWidth = Math.min(popoverSize.width, maxWidth)
+	const popoverHeight = Math.min(popoverSize.height, maxHeight)
+	const maxDim = Math.max(popoverWidth, popoverHeight)
+	const scaleValue = maxDim > 0
+		? Math.max(MIN_POPOVER_SCALE, 1 - POPOVER_SCALE_TRAVEL / maxDim)
+		: DEFAULT_POPOVER_SCALE
+	const scale = `${Number(scaleValue.toFixed(4))}`
+
+	if (!anchorRect && !pointer) {
+		return { originX: '50%', originY: '50%', scale }
+	}
+
+	const targetX = pointer
+		? pointer.x
+		: anchorRect!.left + (anchorRect!.width / 2)
+	const targetY = pointer
+		? pointer.y
+		: anchorRect!.top + (anchorRect!.height / 2)
+	const originX = Math.max(0, Math.min(popoverWidth, targetX - x))
+	const originY = Math.max(0, Math.min(popoverHeight, targetY - y))
+
+	return {
+		originX: `${originX}px`,
+		originY: `${originY}px`,
+		scale,
+	}
+}
+
 class _PopoverSurface extends BrElement<'div'> {
 	#onUpdate: () => void
 
@@ -662,8 +704,9 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 	}
 
 	/**
-	 * Recomputes and applies `--br-popover-x`, `--br-popover-y`, and
-	 * `--br-popover-margin` while the popover is open and connected.
+	 * Recomputes and applies `--br-popover-x`, `--br-popover-y`, `--br-popover-margin`,
+	 * `--br-popover-origin-x`, `--br-popover-origin-y`, and `--br-popover-scale` while
+	 * the popover is open and connected.
 	 */
 	public reposition(): void {
 		if (!this.#ref || !this.#isOpen) {
@@ -707,16 +750,31 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		this.#ref.style.setProperty(BrPopover.CSSVars.X, '0px')
 		this.#ref.style.setProperty(BrPopover.CSSVars.Y, '0px')
 
+		const popoverSize = _measurePopover(this.#ref)
+		const viewport = _getViewportSize()
+		const anchorRect = target.anchor ? _measureRect(target.anchor) : undefined
 		const [x, y] = _calculatePosition(
-			_measurePopover(this.#ref),
-			_getViewportSize(),
-			target.anchor ? _measureRect(target.anchor) : undefined,
+			popoverSize,
+			viewport,
+			anchorRect,
 			target.pointer,
 			{ position, gap, padding, margin }
+		)
+		const transform = _calculateTransform(
+			popoverSize,
+			viewport,
+			x,
+			y,
+			margin,
+			anchorRect,
+			target.pointer
 		)
 
 		this.#ref.style.setProperty(BrPopover.CSSVars.X, `${x}px`)
 		this.#ref.style.setProperty(BrPopover.CSSVars.Y, `${y}px`)
+		this.#ref.style.setProperty(BrPopover.CSSVars.OriginX, transform.originX)
+		this.#ref.style.setProperty(BrPopover.CSSVars.OriginY, transform.originY)
+		this.#ref.style.setProperty(BrPopover.CSSVars.Scale, transform.scale)
 	}
 
 	#onHostCreate(ref: DocumentFragment): void {
@@ -1203,11 +1261,14 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		Popover: 'br:popover'
 	} as const
 
-	/** CSS custom properties updated on the popover element for positioning and viewport margin. */
+	/** CSS custom properties updated on the popover element for positioning, margin, and transform. */
 	static CSSVars = {
-		X     : '--br-popover-x',
-		Y     : '--br-popover-y',
-		Margin: '--br-popover-margin',
+		X      : '--br-popover-x',
+		Y      : '--br-popover-y',
+		Margin : '--br-popover-margin',
+		OriginX: '--br-popover-origin-x',
+		OriginY: '--br-popover-origin-y',
+		Scale  : '--br-popover-scale',
 	} as const
 
 	/** Standard HTML Popover API modes. */

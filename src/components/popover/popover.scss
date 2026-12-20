@@ -1,5 +1,8 @@
 .br\:popover {
 	--br-popover-margin: 0.5rem;
+	--br-popover-origin-x: 50%;
+	--br-popover-origin-y: 50%;
+	--br-popover-scale: 0.96;
 	--br-popover-x: 0px;
 	--br-popover-y: 0px;
 
@@ -19,7 +22,8 @@
 	padding: var(--br-popover-padding, var(--br-config-space-m));
 	position: fixed;
 	top: var(--br-popover-y);
-	transform: scale(0.96);
+	transform: scale(var(--br-popover-scale));
+	transform-origin: var(--br-popover-origin-x) var(--br-popover-origin-y);
 	transition-behavior: allow-discrete;
 	transition-duration: var(--br-config-duration-transition);
 	transition-property: display, opacity, overlay, transform;
@@ -31,7 +35,7 @@
 
 		@starting-style {
 			opacity: 0;
-			transform: scale(0.96);
+			transform: scale(var(--br-popover-scale));
 		}
 	}
 }
