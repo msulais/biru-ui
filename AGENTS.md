@@ -18,6 +18,7 @@
 
 ## Testing & Documentation
 
+- Use `bun` instead of `npm` (and `bunx` instead of `npx`) for running scripts and CLI commands.
 - Test and document every change (via markdown docs or code comments).
 - Keep `docs/` example-focused for package users; put internal mechanics and agent-facing reference docs in `agents-docs/`:
   - `agents-docs/state-scope-and-children.md` — `State.scope()`, `mountChildSlot()`, and function-child patterns

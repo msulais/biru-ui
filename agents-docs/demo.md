@@ -21,4 +21,4 @@ Internal architecture and authoring guide for `src/demo/` (mounted by `src/main.
 2. Build interactive previews using `playground()` and `controlField()`.
 3. Each page view and `page.render(router)` mounts as a function child (`() => ...`), so top-level `State.effect()`, `.subscribe()`, and `State.onCleanup()` calls inside `render()` auto-dispose via `State.scope()` on route change. Clean up overlays (`BrPopover`, `BrDialog`, `BrDrawer`) or isolated sub-routers via `State.onCleanup()` or the root component's `onRemove` hook.
 4. Register new pages in `createDemoPages()` (`src/demo/pages/index.ts`).
-5. Verify with `npm run typecheck` and `npx vitest run src/tests/demo.test.ts`.
+5. Verify with `bun run typecheck` and `bunx vitest run src/tests/demo.test.ts`.

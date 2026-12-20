@@ -5,11 +5,11 @@ How unit tests (Vitest + custom mock DOM) and browser E2E tests (Playwright) are
 ## Test Commands
 
 ```bash
-npm run typecheck                             # tsc --noEmit
+bun run typecheck                             # tsc --noEmit
 npx vitest run --disable-console-intercept    # all unit tests (Node + _mock-dom.ts)
 npx vitest run src/tests/<file>.test.ts       # single unit test file
 bunx --bun playwright test                    # browser E2E tests
-npm test                                      # runs vitest then playwright
+bun run test                                  # runs vitest then playwright
 ```
 
 ## Unit Tests & `src/tests/_mock-dom.ts`

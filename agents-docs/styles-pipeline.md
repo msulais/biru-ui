@@ -7,7 +7,7 @@ Internal mechanics for SCSS compilation (`scripts/build-styles.mjs`) and runtime
 - **Never edit `*.css.ts` files directly.** They are generated from sibling `*.scss` sources.
 - After editing any `*.scss` file under `src/components/`, run:
   ```bash
-  bun run build:styles   # or: npm run build:styles
+  bun run build:styles
   bun run check:styles   # verifies no stale, missing, or orphaned *.css.ts files
   ```
 - Keep component styles scoped under `.br:config` tokens (`src/components/config/config.scss`) and import `./<name>.css.ts` as a side-effect in `<name>.ts`.
