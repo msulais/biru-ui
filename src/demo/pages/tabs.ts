@@ -39,6 +39,8 @@ const SIZES: { label: string, value: BrTabsSize }[] = [
 const VARIANTS: { label: string, value: BrTabsVariant }[] = [
 	{ label: 'Transparent', value: BrTabs.Variant.Transparent },
 	{ label: 'Subtle', value: BrTabs.Variant.Subtle },
+	{ label: 'Segmented', value: BrTabs.Variant.Segmented },
+	{ label: 'Folder', value: BrTabs.Variant.Folder },
 ]
 
 const ACTIVATIONS: { label: string, value: BrTabsActivation }[] = [

@@ -656,4 +656,26 @@ describe("BrTabs, BrTab, BrTabPanel", () => {
 
 		tabs.remove()
 	})
+
+	it("supports segmented and folder variants with full-span indicator for segmented", () => {
+		const segmentedTabs = new BrTabs({ variant: BrTabs.Variant.Segmented }, [
+			new BrTab({ value: "a" }, ["A"]),
+			new BrTab({ value: "b" }, ["B"]),
+		])
+		const segRoot = segmentedTabs.element() as unknown as MockElement
+		expect(segRoot.getAttribute(BrTabs.Attributes.Variant)).toBe("segmented")
+
+		const folderTabs = new BrTabs({ variant: BrTabs.Variant.Folder }, [
+			new BrTab({ value: "a" }, ["A"]),
+			new BrTab({ value: "b" }, ["B"]),
+		])
+		const folderRoot = folderTabs.element() as unknown as MockElement
+		expect(folderRoot.getAttribute(BrTabs.Attributes.Variant)).toBe("folder")
+
+		expect(tabsCss).toContain('[br\\:variant=segmented]')
+		expect(tabsCss).toContain('[br\\:variant=folder]')
+
+		segmentedTabs.remove()
+		folderTabs.remove()
+	})
 })

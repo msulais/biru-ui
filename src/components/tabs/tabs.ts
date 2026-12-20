@@ -1260,7 +1260,7 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 			: BrTabs.Size.Medium
 	}
 
-	/** Resolved tab hover/surface variant (`'transparent'` or `'subtle'`). */
+	/** Resolved tab hover/surface variant. */
 	public get variant(): BrTabsVariant {
 		const opt = this.#resolvedOptions ?? this.#options
 		const value = _readOption(opt?.variant)
@@ -1686,11 +1686,16 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 				? 8
 				: (this.size === BrTabs.Size.Large ? 16 : 12))
 		const minIndicatorSize = Math.min(size, 12)
+		const segmented = this.variant === BrTabs.Variant.Segmented
 		const transparentHorizontal = !vertical && this.variant === BrTabs.Variant.Transparent
 		let indicatorOffset: number
 		let indicatorSize: number
 
-		if (transparentHorizontal) {
+		if (segmented) {
+			indicatorOffset = offset
+			indicatorSize = size
+		}
+		else if (transparentHorizontal) {
 			const rtl = isRtlElement(this.#ref)
 			const maxInset = Math.max(0, size - minIndicatorSize)
 			const inset = Math.min(baseInset, maxInset)
@@ -1825,6 +1830,8 @@ export class BrTabs<T extends string = string> extends BrElement<'div'> {
 	static Variant = {
 		Transparent: 'transparent',
 		Subtle     : 'subtle',
+		Segmented  : 'segmented',
+		Folder     : 'folder',
 	} as const
 
 	/** Available keyboard focus-to-selection activation modes. */

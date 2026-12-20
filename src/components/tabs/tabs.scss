@@ -290,10 +290,180 @@
 		}
 	}
 
+	&[br\:variant="segmented"] {
+		& > [br\:list][role="tablist"] {
+			background-color: rgba(var(--br-config-color-on-surface), 0.08);
+			border-radius: var(--br-tabs-segmented-radius, var(--br-config-radius-m));
+			gap: var(--br-config-space-xs);
+			padding: var(--br-config-space-xs);
+		}
+
+		& > [br\:list] > .br\:tab {
+			border-radius: calc(
+				var(--br-tabs-segmented-radius, var(--br-config-radius-m))
+				- var(--br-config-space-xs)
+			);
+			z-index: 1;
+
+			&:not(:disabled, [aria-disabled="true"])[aria-selected="false"]:hover::after {
+				content: none;
+			}
+		}
+
+		& > [br\:list] > [br\:indicator] {
+			background-color: rgb(var(--br-config-color-surface));
+			border-radius: calc(
+				var(--br-tabs-segmented-radius, var(--br-config-radius-m))
+				- var(--br-config-space-xs)
+			);
+			bottom: var(--br-config-space-xs);
+			box-shadow: var(--br-config-shadow-1);
+			height: auto;
+			top: var(--br-config-space-xs);
+			z-index: 0;
+		}
+
+		&:not(:has(> [br\:list] > [br\:indicator][br\:positioned="true"])) {
+			& > [br\:list] > .br\:tab[aria-selected="true"] {
+				background-color: rgb(var(--br-config-color-surface));
+				box-shadow: var(--br-config-shadow-1);
+
+				&::after {
+					content: none;
+				}
+			}
+		}
+	}
+
+	&[br\:variant="folder"] {
+		--br-tab-folder-radius: var(--br-config-radius-m);
+
+		& > [br\:list][role="tablist"] {
+			background-color: rgba(var(--br-config-color-on-surface), 0.08);
+			border-radius: var(--br-tab-folder-radius) var(--br-tab-folder-radius) 0 0;
+			overflow-y: hidden;
+			padding:
+				var(--br-config-space-xs)
+				var(--br-tab-folder-radius)
+				0;
+		}
+
+		& > [br\:list] > [br\:indicator] {
+			display: none;
+		}
+
+		& > [br\:list] > .br\:tab {
+			border-radius: var(--br-tab-folder-radius) var(--br-tab-folder-radius) 0 0;
+
+			&:not(:disabled, [aria-disabled="true"])[aria-selected="false"]:hover {
+				background-color: rgba(var(--br-config-color-surface), 0.5);
+
+				&::after {
+					content: none;
+				}
+			}
+
+			&[aria-selected="false"]:not(:last-child)::after {
+				background-color: rgba(var(--br-config-color-on-surface), 0.24);
+				border-radius: 0;
+				bottom: 0.5rem;
+				content: "";
+				height: auto;
+				inset-inline-end: 0;
+				inset-inline-start: auto;
+				position: absolute;
+				top: 0.5rem;
+				width: 1px;
+			}
+
+			&[aria-selected="false"]:has(+ .br\:tab:is([aria-selected="true"], :hover))::after {
+				content: none;
+			}
+
+			&[aria-selected="true"] {
+				background-color: rgb(var(--br-config-color-surface));
+				z-index: 1;
+
+				&::before,
+				&::after {
+					bottom: 0;
+					content: "";
+					height: var(--br-tab-folder-radius);
+					inset-block-start: auto;
+					pointer-events: none;
+					position: absolute;
+					width: var(--br-tab-folder-radius);
+				}
+
+				&::before {
+					background-color: transparent;
+					background-image: radial-gradient(
+						circle at 0 0,
+						transparent var(--br-tab-folder-radius),
+						rgb(var(--br-config-color-surface)) var(--br-tab-folder-radius)
+					);
+					inset-inline-end: auto;
+					inset-inline-start: calc(var(--br-tab-folder-radius) * -1);
+				}
+
+				&::after {
+					background-color: transparent;
+					background-image: radial-gradient(
+						circle at 100% 0,
+						transparent var(--br-tab-folder-radius),
+						rgb(var(--br-config-color-surface)) var(--br-tab-folder-radius)
+					);
+					inset-inline-end: calc(var(--br-tab-folder-radius) * -1);
+					inset-inline-start: auto;
+				}
+
+				&:dir(rtl) {
+					&::before {
+						background-image: radial-gradient(
+							circle at 100% 0,
+							transparent var(--br-tab-folder-radius),
+							rgb(var(--br-config-color-surface)) var(--br-tab-folder-radius)
+						);
+					}
+
+					&::after {
+						background-image: radial-gradient(
+							circle at 0 0,
+							transparent var(--br-tab-folder-radius),
+							rgb(var(--br-config-color-surface)) var(--br-tab-folder-radius)
+						);
+					}
+				}
+			}
+		}
+
+		&:not(:has(> [br\:list] > [br\:indicator][br\:positioned="true"])) {
+			& > [br\:list] > .br\:tab[aria-selected="true"]::after {
+				background-color: transparent;
+				border-radius: 0;
+				bottom: 0;
+				height: var(--br-tab-folder-radius);
+				inset-inline-end: calc(var(--br-tab-folder-radius) * -1);
+				inset-inline-start: auto;
+				width: var(--br-tab-folder-radius);
+			}
+		}
+	}
+
 	&:has(> [role="tablist"][aria-orientation="vertical"]) {
 		align-items: stretch;
 		flex-direction: column;
 		width: fit-content;
+
+		&[br\:variant="segmented"] > [br\:list] > [br\:indicator] {
+			bottom: auto;
+			height: var(--br-tabs-indicator-size);
+			inset-inline-end: var(--br-config-space-xs);
+			inset-inline-start: var(--br-config-space-xs);
+			top: 0;
+			transform: translateY(var(--br-tabs-indicator-offset));
+			width: auto;
+		}
 
 		& > [br\:leading],
 		& > [br\:trailing] {
