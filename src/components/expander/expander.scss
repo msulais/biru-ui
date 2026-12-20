@@ -138,7 +138,7 @@
 
 			& > [br\:subtitle] {
 				color: rgba(var(--br-config-color-on-surface), 0.64);
-				font-size: var(--br-config-font-size-s);
+				font-size: var(--br-config-font-size-xs);
 				line-height: 1.35;
 				min-width: 0;
 				overflow-wrap: anywhere;
@@ -147,6 +147,7 @@
 
 		& > [br\:trailing] {
 			color: rgba(var(--br-config-color-on-surface), 0.64);
+			font-size: var(--br-config-font-size-xs);
 			margin-inline-start: auto;
 		}
 
