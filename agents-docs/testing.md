@@ -19,7 +19,7 @@ Unit tests run in **Node** (not jsdom/happy-dom) using the lightweight custom DO
 - **What `_mock-dom.ts` supports:** element/text/comment/fragment creation, `classList`, `attributes`, `style`, event dispatch/bubbling, `isConnected`, `popoverOpen` / `showPopover()` / `hidePopover()`, `<dialog>` `showModal()` / `close()`, mock `getBoundingClientRect()` (`rect`), mock `getAnimations()` (`animations`), mock media elements, and `matchMedia`.
 - **What `_mock-dom.ts` does NOT do:** real CSS cascade/computed styles, real layout/reflow, real browser Top Layer stacking, real keyboard focus traversal, or real media decoding.
 - **When adding a new DOM API usage in a component:** if unit tests fail because a DOM property/method is missing on `MockElement` or `MockDocument`, add minimal faithful support to `src/tests/_mock-dom.ts` rather than mocking around it in individual tests.
-- **When to use Playwright:** test real browser behavior (CSS layout, computed styles, focus/keyboard navigation, Popover/Dialog Top Layer, animations) in Playwright specs.
+- **When to use Playwright:** test real browser behavior (CSS layout, computed styles, focus/keyboard navigation, Popover/Dialog Top Layer, animations) in Playwright specs under `e2e/` (configured via `playwright.config.ts`).
 
 ## Demo Validation (`src/tests/demo.test.ts`)
 
