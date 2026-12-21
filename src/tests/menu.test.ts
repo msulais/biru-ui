@@ -579,4 +579,50 @@ describe("BrMenu family", () => {
 		dialog.close()
 		config.remove()
 	})
+
+	it("positions an imperative BrMenu inside BrConfig synchronously on first open", async () => {
+		window.innerWidth = 1024
+		window.innerHeight = 768
+		const docEl = document.documentElement as unknown as {
+			clientWidth: number
+			clientHeight: number
+		}
+		docEl.clientWidth = 1024
+		docEl.clientHeight = 768
+
+		const trigger = new BrButton({}, ["Actions"])
+		const config = new BrConfig({}, [trigger])
+		const configEl = config.element() as unknown as MockElement
+		document.body.append(configEl as unknown as Node)
+
+		const triggerEl = trigger.element() as unknown as MockElement
+		triggerEl.rect = { left: 400, right: 500, top: 300, bottom: 340 }
+		triggerEl.offsetWidth = 100
+		triggerEl.offsetHeight = 40
+
+		const menu = new BrMenu({
+			onCreate: (ref) => {
+				const el = ref as unknown as MockElement
+				el.rect = { left: 0, right: 200, top: 0, bottom: 100 }
+				el.offsetWidth = 200
+				el.offsetHeight = 100
+			},
+		}, [
+			new BrMenuItem({}, ["Edit"]),
+		])
+
+		const p = menu.open({ anchor: trigger })
+		const menuEl = menu.popoverElement as unknown as MockElement
+		expect(menu.isOpen).toBe(true)
+		expect(menuEl.isConnected).toBe(true)
+		expect(menuEl.popoverOpen).toBe(true)
+		expect(config.overlayHost).toBeDefined()
+		expect(menuEl.parentNode).toBe(config.overlayHost)
+		expect(menuEl.style.getPropertyValue(BrMenu.CSSVars.X)).toBe("350px")
+		expect(menuEl.style.getPropertyValue(BrMenu.CSSVars.Y)).toBe("348px")
+
+		menu.close()
+		await p
+		config.remove()
+	})
 })

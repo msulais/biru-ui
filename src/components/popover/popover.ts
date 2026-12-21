@@ -115,6 +115,7 @@ const DEFAULT_POPOVER_POSITION = 'center-bottom' as const
 const DEFAULT_POPOVER_SCALE = 0.96
 const MIN_POPOVER_SCALE = 0.92
 const POPOVER_SCALE_TRAVEL = 16
+const MAX_UNREADY_RETRIES = 2
 
 let _pointerX = 0
 let _pointerY = 0
@@ -568,6 +569,8 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 	#nativeSource     ?: Element
 	#snapshotPointer  ?: BrPopoverPoint
 	#programmaticOpen  = false
+	#deferHostOpen     = false
+	#unreadyRetries    = 0
 	#autoUnmountOverlay?: () => void
 
 	/** Creates a lazy popover component with `BrPopoverOptions` and `children`. */
@@ -663,17 +666,19 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		}
 		else {
 			const anchorEl = _resolveAnchor(options?.anchor)
-			const autoUnmount = mountOverlayInConfig(this, this.#capturedDefaults, anchorEl)
+			let autoUnmount: (() => void) | undefined
+			this.#deferHostOpen = true
+			try {
+				autoUnmount = mountOverlayInConfig(this, this.#capturedDefaults, anchorEl)
+			}
+			finally {
+				this.#deferHostOpen = false
+			}
+
 			if (autoUnmount) {
 				this.#autoUnmountOverlay = autoUnmount
-				if (this.#ref && this.#ref.isConnected && !this.#isOpen && this.#wantOpen) {
-					const nativeOptions = this.#buildNativeShowOptions(this.#activeOpenOptions)
-					this.#ref.showPopover(nativeOptions)
-					if (!this.#isOpen) {
-						this.#isOpen = true
-						this.#registerOpen()
-						this.reposition()
-					}
+				if (this.#start && this.#end && this.#wantOpen && !this.#isOpen) {
+					this.#mountAndShow(token)
 				}
 			}
 		}
@@ -769,6 +774,9 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 			this.#ref.style.removeProperty(BrPopover.CSSVars.Margin)
 		}
 
+		const prevX = this.#ref.style.getPropertyValue(BrPopover.CSSVars.X)
+		const prevY = this.#ref.style.getPropertyValue(BrPopover.CSSVars.Y)
+
 		// Reset to origin before measuring so near-edge text wrapping does not skew width
 		this.#ref.style.setProperty(BrPopover.CSSVars.X, '0px')
 		this.#ref.style.setProperty(BrPopover.CSSVars.Y, '0px')
@@ -776,6 +784,34 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		const popoverSize = _measurePopover(this.#ref)
 		const viewport = _getViewportSize()
 		const anchorRect = target.anchor ? _measureRect(target.anchor) : undefined
+		const popoverUnready = popoverSize.width === 0 && popoverSize.height === 0
+		const anchorUnready = Boolean(
+			anchorRect
+			&& anchorRect.width === 0
+			&& anchorRect.height === 0
+			&& anchorRect.left === 0
+			&& anchorRect.top === 0
+		)
+
+		if (anchorUnready) {
+			if (prevX) {
+				this.#ref.style.setProperty(BrPopover.CSSVars.X, prevX)
+			}
+			else {
+				this.#ref.style.removeProperty(BrPopover.CSSVars.X)
+			}
+
+			if (prevY) {
+				this.#ref.style.setProperty(BrPopover.CSSVars.Y, prevY)
+			}
+			else {
+				this.#ref.style.removeProperty(BrPopover.CSSVars.Y)
+			}
+
+			this.#scheduleUnreadyReposition()
+			return
+		}
+
 		const [x, y] = _calculatePosition(
 			popoverSize,
 			viewport,
@@ -798,6 +834,13 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		this.#ref.style.setProperty(BrPopover.CSSVars.OriginX, transform.originX)
 		this.#ref.style.setProperty(BrPopover.CSSVars.OriginY, transform.originY)
 		this.#ref.style.setProperty(BrPopover.CSSVars.Scale, transform.scale)
+
+		if (popoverUnready) {
+			this.#scheduleUnreadyReposition()
+		}
+		else {
+			this.#unreadyRetries = 0
+		}
 	}
 
 	#onHostCreate(ref: DocumentFragment): void {
@@ -828,7 +871,7 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 
 		const openOpt = this.#options?.open
 		const initialOpen = (openOpt instanceof State ? openOpt.value : openOpt) ?? false
-		if (initialOpen || this.#wantOpen) {
+		if (!this.#deferHostOpen && (initialOpen || this.#wantOpen)) {
 			this.#wantOpen = true
 			if (this.#snapshotPointer === undefined) {
 				this.#prepareOpen()
@@ -947,7 +990,7 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 				this.#snapshotPointer = { x: _pointerX, y: _pointerY }
 			}
 
-			if (!this.#isOpen) {
+			if (!this.#programmaticOpen && !this.#isOpen) {
 				// Position native invoker popovers right after top-layer entry, before first paint
 				queueMicrotask(() => {
 					if (this.#ref === ref && ref.isConnected && !this.#isOpen && _isPopoverOpen(ref)) {
@@ -1104,9 +1147,22 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 
 	#clearOpenState(): void {
 		this.#resetOpenFields()
+		this.#unreadyRetries = 0
 		_openedPopovers.delete(this)
 		_pendingReposition.delete(this)
 		BrPopover.#pruneDisconnected()
+	}
+
+	#scheduleUnreadyReposition(): void {
+		if (
+			typeof requestAnimationFrame !== 'function'
+			|| this.#unreadyRetries >= MAX_UNREADY_RETRIES
+		) {
+			return
+		}
+
+		this.#unreadyRetries += 1
+		_scheduleReposition(this)
 	}
 
 	static #pruneDisconnected(): void {
@@ -1231,18 +1287,16 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 					&& this.#wantOpen
 					&& !this.#isOpen
 				) {
-					const opts = this.#buildNativeShowOptions(this.#activeOpenOptions)
-					ref.showPopover(opts)
-					if (!this.#isOpen) {
-						this.#isOpen = true
-						this.#registerOpen()
-						this.reposition()
-					}
+					this.#showAndPosition(ref)
 				}
 			})
 			return
 		}
 
+		this.#showAndPosition(ref)
+	}
+
+	#showAndPosition(ref: HTMLDivElement): void {
 		const nativeOptions = this.#buildNativeShowOptions(this.#activeOpenOptions)
 		ref.showPopover(nativeOptions)
 		if (!this.#isOpen) {

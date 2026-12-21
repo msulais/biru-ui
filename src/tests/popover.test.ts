@@ -5,6 +5,7 @@ import type { MockTextNode } from "./_mock-dom"
 import { MockElement } from "./_mock-dom"
 import { BrButton } from "../components/button/button"
 import { BrComponent } from "../components/component/component"
+import { BrConfig } from "../components/config/config"
 import { BrPopover } from "../components/popover/popover"
 import { State } from "../utils/state"
 
@@ -896,5 +897,76 @@ describe("BrPopover", () => {
 		expect(getTransform(tallEl).scale).toBe("0.96")
 
 		popover.remove()
+	})
+
+	it("positions an imperative BrPopover inside BrConfig synchronously on first open", async () => {
+		const anchor = new BrButton({}, ["Open"])
+		const config = new BrConfig({}, [anchor])
+		const configEl = config.element() as unknown as MockElement
+		document.body.append(configEl as unknown as Node)
+
+		const anchorEl = anchor.element() as unknown as MockElement
+		setRect(anchorEl, 400, 300, 100, 40)
+
+		const popover = new BrPopover({
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
+		}, ["Imperative"])
+
+		const p = popover.open({ anchor })
+		const el = popover.popoverElement as unknown as MockElement
+		expect(popover.isOpen).toBe(true)
+		expect(el.isConnected).toBe(true)
+		expect(el.popoverOpen).toBe(true)
+		expect(config.overlayHost).toBeDefined()
+		expect(el.parentNode).toBe(config.overlayHost)
+		expect(getCoords(el)).toEqual({ x: "350px", y: "348px", margin: "" })
+
+		popover.close()
+		await p
+		config.remove()
+	})
+
+	it("avoids leaving coordinates at 0px when anchor measurement is unready and retries on rAF", () => {
+		const frames: FrameRequestCallback[] = []
+		const origRAF = globalThis.requestAnimationFrame
+		globalThis.requestAnimationFrame = (cb) => {
+			frames.push(cb)
+			return frames.length
+		}
+
+		try {
+			const anchor = new MockElement("button")
+			setRect(anchor, 400, 300, 100, 40)
+
+			const popover = new BrPopover({
+				onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 200, 100),
+			}, ["Retry"])
+			document.body.append(...(popover.nodes() as unknown as Node[]))
+
+			void popover.open({ anchor: anchor as unknown as Element })
+			const el = popover.popoverElement as unknown as MockElement
+			expect(getCoords(el)).toEqual({ x: "350px", y: "348px", margin: "" })
+
+			// Simulate temporarily unready anchor rect during layout
+			setRect(anchor, 0, 0, 0, 0)
+			popover.reposition()
+			expect(getCoords(el)).toEqual({ x: "350px", y: "348px", margin: "" })
+			expect(frames.length).toBe(1)
+
+			// Once layout completes, the scheduled rAF repositions to the new rect
+			setRect(anchor, 200, 100, 100, 40)
+			frames.shift()!(0)
+			expect(getCoords(el)).toEqual({ x: "150px", y: "148px", margin: "" })
+
+			popover.remove()
+		}
+		finally {
+			if (origRAF === undefined) {
+				delete (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame
+			}
+			else {
+				globalThis.requestAnimationFrame = origRAF
+			}
+		}
 	})
 })

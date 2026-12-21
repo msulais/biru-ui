@@ -4,7 +4,7 @@ import type { BrElementOptions } from "../element/element.ts"
 import type { OptionalComponentChildren, ReadableState } from "../_utils.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { Locale, LocaleDirection, LocaleInput } from "../../locales/types.ts"
-import { isState, State } from "../../utils/state.ts"
+import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { createMediaQuery } from "../../router/media.ts"
 import { generateAccentPalette, parseColor, type RgbColor } from "../_color.ts"
@@ -179,24 +179,12 @@ export class BrConfig extends BrElement<'div'> {
 	#activeDefaults     ?: DefaultsMap
 	#overlayHostComp     : BrElement<'div'>
 	#overlayHostEl      ?: HTMLDivElement
-	#hasOverlayHost      = new State(false)
 	#mountedOverlays     = new Map<BrComponent<any>, () => void>()
 
 	/** Creates a config scope component with optional `BrConfigOptions` and `children`. */
 	constructor(options: BrConfigOptions = {}, children?: OptionalComponentChildren) {
-		const overlayHostComp = new BrElement('div', { className: BrConfig.Classes.OverlayHost })
-		const hasOverlayHost = new State(false)
-		const composedChildren: OptionalComponentChildren = State.computed(() => {
-			const base = children === undefined
-				? []
-				: isState(children)
-					? (children.value ?? [])
-					: children
-			return hasOverlayHost.value ? [...base, overlayHostComp] : base
-		})
-		super('div', options, composedChildren, _configDefault.key)
-		this.#overlayHostComp = overlayHostComp
-		this.#hasOverlayHost = hasOverlayHost
+		super('div', options, children, _configDefault.key)
+		this.#overlayHostComp = new BrElement('div', { className: BrConfig.Classes.OverlayHost })
 		this.#options = options
 		this.#themeState = State.computed<BrConfigResolvedTheme>(() => this.currentTheme)
 		this.#animationState = State.computed<BrConfigResolvedAnimation>(
@@ -576,6 +564,12 @@ export class BrConfig extends BrElement<'div'> {
 			: BrConfig.Direction.Auto
 	}
 
+	protected override onChildrenUpdate(): void {
+		if (this.#ref && this.#overlayHostEl && this.#overlayHostEl.parentNode !== this.#ref) {
+			this.#ref.appendChild(this.#overlayHostEl)
+		}
+	}
+
 	/** Built-in overlay host element inside this `BrConfig` scope, if mounted. */
 	public get overlayHost(): HTMLDivElement | undefined {
 		return this.#overlayHostEl
@@ -595,9 +589,11 @@ export class BrConfig extends BrElement<'div'> {
 			return existing
 		}
 
-		this.#hasOverlayHost.set(true)
 		const host = this.#overlayHostEl ?? this.#overlayHostComp.element()
 		this.#overlayHostEl = host
+		if (this.#ref && host.parentNode !== this.#ref) {
+			this.#ref.appendChild(host)
+		}
 
 		const baseDefaults = this.#activeDefaults ?? currentDefaultsMap()
 		let resolvedDefaults: DefaultsMap
@@ -765,7 +761,6 @@ export class BrConfig extends BrElement<'div'> {
 		}
 
 		this.#overlayHostEl = undefined
-		this.#hasOverlayHost.set(false)
 		this.#activeDefaults = undefined
 		this.#ref = undefined
 		this.#localeState.set(undefined)
