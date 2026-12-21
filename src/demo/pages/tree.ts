@@ -106,6 +106,7 @@ export const treePage: DemoPage = {
 		{ name: 'variant', type: 'OptionalStateData<BrTreeVariant>', description: 'Item row style: transparent, outlined, or tonal.' },
 		{ name: 'size', type: 'OptionalStateData<BrTreeSize>', description: 'Spacing density: medium or small.' },
 		{ name: 'lines', type: 'OptionalStateData<boolean>', description: 'Show vertical indent guide lines.' },
+		{ name: 'wrapText', type: 'OptionalStateData<boolean>', description: 'Wrap overflowing label and subtitle text instead of truncating with ellipsis (default: true).' },
 		{ name: 'selectionMode', type: 'OptionalStateData<BrTreeSelectionMode>', description: 'Selection behavior: none, single, or multiple (checkbox).' },
 		{ name: 'selected', type: 'OptionalStateData<readonly string[]>', description: 'Two-way reactive list of selected item IDs.' },
 		{ name: 'expanded', type: 'OptionalStateData<readonly string[]>', description: 'Two-way reactive list of expanded item IDs.' },
@@ -122,6 +123,7 @@ export const treePage: DemoPage = {
 		const variant = new State<BrTreeVariant>(BrTree.Variant.Outlined)
 		const size = new State<BrTreeSize>(BrTree.Size.Medium)
 		const lines = new State(true)
+		const wrapText = new State(true)
 		const selectionMode = new State<BrTreeSelectionMode>(BrTree.SelectionMode.Multiple)
 		const cascadeSelection = new State(true)
 		const hideCheckboxes = new State(false)
@@ -135,6 +137,7 @@ export const treePage: DemoPage = {
 				variant,
 				size,
 				lines,
+				wrapText,
 				selectionMode,
 				cascadeSelection,
 				hideCheckboxes,
@@ -247,6 +250,7 @@ export const treePage: DemoPage = {
 			)),
 			controlField('Options', [
 				new BrSwitch({ checked: lines }, ['Indent guide lines']),
+				new BrSwitch({ checked: wrapText }, ['Wrap text']),
 				new BrSwitch({ checked: cascadeSelection }, ['Cascade checkboxes']),
 				new BrSwitch({ checked: hideCheckboxes }, ['Hide checkboxes']),
 				new BrSwitch({ checked: reorderable }, ['Reorderable']),

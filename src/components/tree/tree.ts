@@ -78,6 +78,7 @@ export type BrTreeOptions = BrElementOptions<'ul'> & {
 	variant         ?: OptionalStateData<BrTreeVariant>
 	size            ?: OptionalStateData<BrTreeSize>
 	lines           ?: OptionalStateData<boolean>
+	wrapText        ?: OptionalStateData<boolean>
 	selectionMode   ?: OptionalStateData<BrTreeSelectionMode>
 	selected        ?: OptionalStateData<readonly string[]>
 	expanded        ?: OptionalStateData<readonly string[]>
@@ -102,6 +103,7 @@ export type BrTreeDefaultOptions = Pick<
 	| 'variant'
 	| 'size'
 	| 'lines'
+	| 'wrapText'
 	| 'selectionMode'
 	| 'cascadeSelection'
 	| 'hideCheckboxes'
@@ -1349,6 +1351,23 @@ export class BrTree extends BrElement<'ul'> {
 		}
 		else {
 			applyLines(linesOpt)
+		}
+
+		const applyWrapText = (raw: boolean | undefined): void => {
+			if (raw !== false) {
+				ref.setAttribute('br:wrap-text', '')
+			}
+			else {
+				ref.removeAttribute('br:wrap-text')
+			}
+		}
+		const wrapTextOpt = options.wrapText
+		if (isState(wrapTextOpt)) {
+			applyWrapText(wrapTextOpt.value)
+			this.#subscribers.push(wrapTextOpt.subscribe(applyWrapText))
+		}
+		else {
+			applyWrapText(wrapTextOpt)
 		}
 
 		const applySelectionMode = (raw: BrTreeSelectionMode | undefined): void => {

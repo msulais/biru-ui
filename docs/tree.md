@@ -44,6 +44,8 @@ Set `hasChildren: true` and provide an `onLoad` handler on `BrTreeItem`. Expandi
 
 To keep multi-selection without rendering checkboxes, pass `hideCheckboxes: true` on `BrTree` (or via `BrTree.Default`).
 
+Long labels and subtitles wrap by default (`wrapText: true`). Pass `wrapText: false` to truncate overflowing text with an ellipsis.
+
 ```ts
 new BrTreeItem({
 	id: 'remote',

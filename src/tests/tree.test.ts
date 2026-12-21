@@ -391,6 +391,26 @@ describe('BrTree', () => {
 		tree.remove()
 	})
 
+	it('enables br:wrap-text by default and toggles reactively via wrapText option', () => {
+		const wrapText = new State<boolean | undefined>(undefined)
+		const tree = new BrTree(
+			{ wrapText },
+			[new BrTreeItem({ id: 'long', label: 'A very long tree item label that wraps' })]
+		)
+
+		const root = tree.element()
+		document.body.appendChild(root)
+		expect(root.getAttribute('br:wrap-text')).toBe('')
+
+		wrapText.set(false)
+		expect(root.getAttribute('br:wrap-text')).toBeNull()
+
+		wrapText.set(true)
+		expect(root.getAttribute('br:wrap-text')).toBe('')
+
+		tree.remove()
+	})
+
 	it('renders trailing slot and ignores clicks on interactive trailing controls', () => {
 		const onAction = vi.fn()
 		const actionBtn = document.createElement('button')
