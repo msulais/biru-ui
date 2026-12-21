@@ -235,6 +235,23 @@ export type {
 	BrToolBarSlot,
 } from './components/toolbar/toolbar.ts'
 
+export { BrTree, BrTreeItem } from './components/tree/tree.ts'
+export type {
+	BrTreeDefaultOptions,
+	BrTreeDropPosition,
+	BrTreeItemDefaultOptions,
+	BrTreeItemOptions,
+	BrTreeItemParts,
+	BrTreeLabels,
+	BrTreeOptions,
+	BrTreeReorderDetail,
+	BrTreeReorderTrigger,
+	BrTreeSelectionMode,
+	BrTreeSize,
+	BrTreeSlot,
+	BrTreeVariant,
+} from './components/tree/tree.ts'
+
 export { BrPagination } from './components/pagination/pagination.ts'
 export type {
 	BrPaginationDefaultOptions,

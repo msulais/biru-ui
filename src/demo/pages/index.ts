@@ -62,6 +62,7 @@ import { timePickerPage } from './time-picker'
 import { toggleButtonPage } from './toggle-button'
 import { toolbarPage } from './toolbar'
 import { tooltipPage } from './tooltip'
+import { treePage } from './tree'
 import { videoPage } from './video'
 
 /** Ordered sidebar navigation categories for the Biru UI documentation. */
@@ -101,6 +102,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		navigationRailPage,
 		paginationPage,
 		toolbarPage,
+		treePage,
 		scrollAreaPage,
 		tablePage,
 		tabsPage,
