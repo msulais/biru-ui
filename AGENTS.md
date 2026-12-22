@@ -29,4 +29,5 @@
   - `agents-docs/demo.md` — Interactive demo app architecture and page authoring
 - Always update the demo (`src/demo/`) whenever a new component is added or an existing component changes. The demo must stay up to date.
 - Skip self-explanatory comments. Comment only exported symbols, public methods, or non-obvious internal logic.
+- When updating the package version, keep `package.json` and `jsr.json` at the same version.
 - Keep `AGENTS.md` explanations simple and concise — avoid unnecessary words.
