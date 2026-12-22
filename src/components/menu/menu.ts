@@ -801,17 +801,24 @@ export class BrMenuItem extends BrElement<'button' | 'a'> {
 				opt?.onSelect?.(ev)
 			}
 		}
-		const onHoverOrFocus = () => {
+		const onPointerEnter = (ev: PointerEvent) => {
+			if (ev.pointerType === 'touch') {
+				return
+			}
+
+			_findOwningMenu(ref)?.closeChildSubMenus()
+		}
+		const onFocus = () => {
 			_findOwningMenu(ref)?.closeChildSubMenus()
 		}
 
 		ref.addEventListener('click', onClick)
-		ref.addEventListener('pointerenter', onHoverOrFocus)
-		ref.addEventListener('focus', onHoverOrFocus)
+		ref.addEventListener('pointerenter', onPointerEnter as EventListener)
+		ref.addEventListener('focus', onFocus)
 		this.#subscribers.push(() => {
 			ref.removeEventListener('click', onClick)
-			ref.removeEventListener('pointerenter', onHoverOrFocus)
-			ref.removeEventListener('focus', onHoverOrFocus)
+			ref.removeEventListener('pointerenter', onPointerEnter as EventListener)
+			ref.removeEventListener('focus', onFocus)
 		})
 
 		this.#syncSlots()
@@ -1067,17 +1074,24 @@ export class BrMenuItemCheckBox extends BrElement<'button'> {
 
 			opt?.onChange?.(next)
 		}
-		const onHoverOrFocus = () => {
+		const onPointerEnter = (ev: PointerEvent) => {
+			if (ev.pointerType === 'touch') {
+				return
+			}
+
+			_findOwningMenu(ref)?.closeChildSubMenus()
+		}
+		const onFocus = () => {
 			_findOwningMenu(ref)?.closeChildSubMenus()
 		}
 
 		ref.addEventListener('click', onClick)
-		ref.addEventListener('pointerenter', onHoverOrFocus)
-		ref.addEventListener('focus', onHoverOrFocus)
+		ref.addEventListener('pointerenter', onPointerEnter as EventListener)
+		ref.addEventListener('focus', onFocus)
 		this.#subscribers.push(() => {
 			ref.removeEventListener('click', onClick)
-			ref.removeEventListener('pointerenter', onHoverOrFocus)
-			ref.removeEventListener('focus', onHoverOrFocus)
+			ref.removeEventListener('pointerenter', onPointerEnter as EventListener)
+			ref.removeEventListener('focus', onFocus)
 		})
 
 		this.#syncSlots()
@@ -1351,17 +1365,24 @@ export class BrMenuItemRadio extends BrElement<'button'> {
 
 			opt?.onChange?.(checked, value)
 		}
-		const onHoverOrFocus = () => {
+		const onPointerEnter = (ev: PointerEvent) => {
+			if (ev.pointerType === 'touch') {
+				return
+			}
+
+			_findOwningMenu(ref)?.closeChildSubMenus()
+		}
+		const onFocus = () => {
 			_findOwningMenu(ref)?.closeChildSubMenus()
 		}
 
 		ref.addEventListener('click', onClick)
-		ref.addEventListener('pointerenter', onHoverOrFocus)
-		ref.addEventListener('focus', onHoverOrFocus)
+		ref.addEventListener('pointerenter', onPointerEnter as EventListener)
+		ref.addEventListener('focus', onFocus)
 		this.#subscribers.push(() => {
 			ref.removeEventListener('click', onClick)
-			ref.removeEventListener('pointerenter', onHoverOrFocus)
-			ref.removeEventListener('focus', onHoverOrFocus)
+			ref.removeEventListener('pointerenter', onPointerEnter as EventListener)
+			ref.removeEventListener('focus', onFocus)
 		})
 
 		this.#syncSlots()
@@ -1663,8 +1684,8 @@ export class BrSubMenu extends BrElement<'div'> {
 				this.openMenu(false)
 			}
 		}
-		const onPointerEnter = () => {
-			if (Boolean(_readOption(opt?.disabled))) {
+		const onPointerEnter = (ev: PointerEvent) => {
+			if (ev.pointerType === 'touch' || Boolean(_readOption(opt?.disabled))) {
 				return
 			}
 
@@ -1676,7 +1697,11 @@ export class BrSubMenu extends BrElement<'div'> {
 				}, SUBMENU_HOVER_OPEN_DELAY_MS)
 			}
 		}
-		const onPointerLeave = () => {
+		const onPointerLeave = (ev: PointerEvent) => {
+			if (ev.pointerType === 'touch') {
+				return
+			}
+
 			this.#clearTimers()
 			if (this.isOpen) {
 				this.#closeTimer = setTimeout(() => {

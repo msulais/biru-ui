@@ -236,6 +236,55 @@ export const menuPage: DemoPage = {
 					onChange: c => c && quality.set('720p'),
 				}, ['720p']),
 			]),
+			new BrSubMenu({
+				label: 'Export',
+				trailing: '5 levels',
+			}, [
+				new BrMenuItem({
+					onSelect: () => lastAction.set('Export > PNG'),
+				}, ['PNG']),
+				new BrMenuItem({
+					onSelect: () => lastAction.set('Export > SVG'),
+				}, ['SVG']),
+				new BrSubMenu({
+					label: 'Image Settings',
+				}, [
+					new BrMenuItem({
+						onSelect: () => lastAction.set('Export > 2x Scale'),
+					}, ['2x Scale']),
+					new BrSubMenu({
+						label: 'Color Profile',
+					}, [
+						new BrMenuItem({
+							onSelect: () => lastAction.set('Color > sRGB'),
+						}, ['sRGB']),
+						new BrMenuItem({
+							onSelect: () => lastAction.set('Color > Display P3'),
+						}, ['Display P3']),
+						new BrSubMenu({
+							label: 'CMYK Options',
+						}, [
+							new BrMenuItem({
+								onSelect: () => lastAction.set('CMYK > Standard'),
+							}, ['Standard']),
+							new BrSubMenu({
+								label: 'Print Preset',
+							}, [
+								new BrMenuItemHeader({}, ['Level 5']),
+								new BrMenuItem({
+									onSelect: () => lastAction.set('Preset > ISO Coated v2'),
+								}, ['ISO Coated v2']),
+								new BrMenuItem({
+									onSelect: () => lastAction.set('Preset > SWOP v2'),
+								}, ['SWOP v2']),
+								new BrMenuItem({
+									onSelect: () => lastAction.set('Preset > GRACoL'),
+								}, ['GRACoL']),
+							]),
+						]),
+					]),
+				]),
+			]),
 			new BrMenuItemDivider(),
 			new BrMenuItemCheckBox({
 				checked: showGrid,

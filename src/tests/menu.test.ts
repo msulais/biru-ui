@@ -625,4 +625,58 @@ describe("BrMenu family", () => {
 		await p
 		config.remove()
 	})
+
+	it("ignores touch pointerenter/pointerleave so nested BrSubMenu stays open on tap", () => {
+		vi.useFakeTimers()
+		const leafItem = new BrMenuItem({}, ["ISO Coated v2"])
+		const subLevel2 = new BrSubMenu({ label: "Image Settings" }, [leafItem])
+		const siblingItem = new BrMenuItem({}, ["PNG"])
+		const subLevel1 = new BrSubMenu({ label: "Export" }, [
+			siblingItem,
+			subLevel2,
+		])
+		const rootMenu = new BrMenu({}, [subLevel1])
+		document.body.append(...(rootMenu.nodes() as unknown as Node[]))
+
+		void rootMenu.open()
+		const sub1El = subLevel1.element() as unknown as MockElement
+		const sub1Trigger = subLevel1.trigger! as unknown as MockElement
+
+		// Touch pointerenter does not trigger hover-open timer
+		sub1El.dispatchEvent({ type: "pointerenter", pointerType: "touch" })
+		vi.advanceTimersByTime(150)
+		expect(subLevel1.isOpen).toBe(false)
+
+		// Tap opens level 1 submenu
+		sub1Trigger.dispatchEvent({ type: "click" })
+		expect(subLevel1.isOpen).toBe(true)
+
+		const sub2El = subLevel2.element() as unknown as MockElement
+		const sub2Trigger = subLevel2.trigger! as unknown as MockElement
+		const siblingEl = siblingItem.element() as unknown as MockElement
+
+		// Tapping level 2 fires touch pointerleave on level 1 before/around click
+		sub1El.dispatchEvent({ type: "pointerleave", pointerType: "touch" })
+		sub2El.dispatchEvent({ type: "pointerleave", pointerType: "touch" })
+		sub2Trigger.dispatchEvent({ type: "click" })
+		expect(subLevel1.isOpen).toBe(true)
+		expect(subLevel2.isOpen).toBe(true)
+
+		// Advancing past hover-close delay keeps both submenus open
+		vi.advanceTimersByTime(250)
+		expect(subLevel1.isOpen).toBe(true)
+		expect(subLevel2.isOpen).toBe(true)
+
+		// Touch pointerenter on sibling item does not close level 2 submenu
+		siblingEl.dispatchEvent({ type: "pointerenter", pointerType: "touch" })
+		expect(subLevel2.isOpen).toBe(true)
+
+		// Mouse pointerleave still closes level 1 after hover-close delay
+		sub1El.dispatchEvent({ type: "pointerleave", pointerType: "mouse" })
+		vi.advanceTimersByTime(180)
+		expect(subLevel1.isOpen).toBe(false)
+		expect(subLevel2.isOpen).toBe(false)
+
+		rootMenu.remove()
+	})
 })
