@@ -540,11 +540,49 @@ export function notifyBeforeOverlayOpen(source?: Element): void {
 }
 
 const _configHosts = new Set<HTMLElement>()
+const _openModals: HTMLDialogElement[] = []
+
+/** Records a modal `<dialog>` element as the most recently opened modal. */
+export function trackOpenModal(el: HTMLDialogElement): void {
+	const idx = _openModals.indexOf(el)
+	if (idx !== -1) {
+		_openModals.splice(idx, 1)
+	}
+
+	_openModals.push(el)
+}
+
+/** Removes a modal `<dialog>` element from the open modal stack. */
+export function untrackOpenModal(el: HTMLDialogElement): void {
+	const idx = _openModals.indexOf(el)
+	if (idx !== -1) {
+		_openModals.splice(idx, 1)
+	}
+}
+
+/**
+ * Returns the most recently opened modal `<dialog>` element that is still
+ * connected and open (pruning stale entries).
+ */
+export function getTopOpenModal(): HTMLDialogElement | undefined {
+	for (let i = _openModals.length - 1; i >= 0; i--) {
+		const modal = _openModals[i]!
+		const isModal = typeof modal.matches !== 'function' || _matchesPseudo(modal, ':modal')
+		if (modal.isConnected && modal.open && isModal) {
+			return modal
+		}
+
+		_openModals.splice(i, 1)
+	}
+
+	return undefined
+}
 
 /** Function registered by `BrConfig` to mount imperative overlays in its built-in overlay host. */
 export type ConfigOverlayMounter = (
 	overlay: BrComponent<any>,
-	defaults?: DefaultsMap
+	defaults?: DefaultsMap,
+	target?: HTMLElement
 ) => () => void
 
 const _configOverlayMounters = new WeakMap<HTMLElement, ConfigOverlayMounter>()
@@ -568,31 +606,7 @@ export function registerConfigOverlayMounter(
 	_configOverlayMounters.set(el, mounter)
 }
 
-/**
- * Mounts an imperative overlay component into the resolved `BrConfig` host's
- * built-in overlay host so it inherits theme, accent, density, locale, and `DefaultsMap`.
- * Returns a teardown callback, or `undefined` if no `BrConfig` host is available.
- */
-export function mountOverlayInConfig(
-	overlay: BrComponent<any>,
-	defaults?: DefaultsMap,
-	hint?: Node | EventTarget | null
-): (() => void) | undefined {
-	const hostFromHint = findConfigContainer(hint)
-	const hostMounter = hostFromHint ? _configOverlayMounters.get(hostFromHint) : undefined
-	if (hostMounter) {
-		return hostMounter(overlay, defaults)
-	}
-
-	const active = typeof document !== 'undefined'
-		? (document as Document & { activeElement?: Element | null }).activeElement
-		: null
-	const hostFromActive = findConfigContainer(active)
-	const activeMounter = hostFromActive ? _configOverlayMounters.get(hostFromActive) : undefined
-	if (activeMounter) {
-		return activeMounter(overlay, defaults)
-	}
-
+function _getSoleRootConfigHost(): HTMLElement | undefined {
 	let soleRootHost: HTMLElement | undefined
 	let rootCount = 0
 	for (const host of _configHosts) {
@@ -607,11 +621,90 @@ export function mountOverlayInConfig(
 		soleRootHost = host
 		rootCount += 1
 		if (rootCount > 1) {
-			break
+			return undefined
 		}
 	}
 
-	if (rootCount === 1 && soleRootHost) {
+	return rootCount === 1 ? soleRootHost : undefined
+}
+
+function _mountOverlayInElement(
+	host: HTMLElement,
+	overlay: BrComponent<any>,
+	defaults?: DefaultsMap
+): () => void {
+	const resolvedDefaults = defaults ?? currentDefaultsMap()
+	const nodes = withDefaultsMap(resolvedDefaults, () => overlay.nodes())
+	for (const node of nodes) {
+		host.appendChild(node)
+	}
+
+	let cleaned = false
+	return (): void => {
+		if (cleaned) {
+			return
+		}
+
+		cleaned = true
+		for (const node of nodes) {
+			if (node.parentNode === host) {
+				host.removeChild(node)
+			}
+		}
+
+		overlay.remove()
+	}
+}
+
+/**
+ * Mounts an imperative overlay component into the highest open modal `<dialog>`
+ * (when one is active, keeping the overlay interactive above the modal backdrop)
+ * or into the resolved `BrConfig` host's built-in overlay host so it inherits
+ * theme, accent, density, locale, and `DefaultsMap`.
+ * Returns a teardown callback, or `undefined` if neither is available.
+ */
+export function mountOverlayInConfig(
+	overlay: BrComponent<any>,
+	defaults?: DefaultsMap,
+	hint?: Node | EventTarget | null
+): (() => void) | undefined {
+	const active = typeof document !== 'undefined'
+		? (document as Document & { activeElement?: Element | null }).activeElement
+		: null
+
+	const topModal = getTopOpenModal()
+		?? findModalContainer(hint)
+		?? findModalContainer(active)
+
+	if (topModal) {
+		const modalConfigHost = findConfigContainer(topModal)
+			?? findConfigContainer(hint)
+			?? findConfigContainer(active)
+			?? _getSoleRootConfigHost()
+		const modalMounter = modalConfigHost
+			? _configOverlayMounters.get(modalConfigHost)
+			: undefined
+		if (modalMounter) {
+			return modalMounter(overlay, defaults, topModal)
+		}
+
+		return _mountOverlayInElement(topModal, overlay, defaults)
+	}
+
+	const hostFromHint = findConfigContainer(hint)
+	const hostMounter = hostFromHint ? _configOverlayMounters.get(hostFromHint) : undefined
+	if (hostMounter) {
+		return hostMounter(overlay, defaults)
+	}
+
+	const hostFromActive = findConfigContainer(active)
+	const activeMounter = hostFromActive ? _configOverlayMounters.get(hostFromActive) : undefined
+	if (activeMounter) {
+		return activeMounter(overlay, defaults)
+	}
+
+	const soleRootHost = _getSoleRootConfigHost()
+	if (soleRootHost) {
 		const mounter = _configOverlayMounters.get(soleRootHost)
 		if (mounter) {
 			return mounter(overlay, defaults)
@@ -656,6 +749,26 @@ function _isTopLayerElement(node: unknown): node is HTMLElement {
 	}
 
 	return false
+}
+
+/** Walks up `parentNode` from `node` to find the nearest active modal `<dialog>`. */
+export function findModalContainer(
+	node?: Node | EventTarget | null
+): HTMLDialogElement | undefined {
+	let curr: unknown = node
+	while (curr && typeof curr === 'object') {
+		const el = curr as {
+			matches?: (selector: string) => boolean
+			parentNode?: Node | null
+		}
+		if (_matchesPseudo(el, ':modal')) {
+			return curr as HTMLDialogElement
+		}
+
+		curr = el.parentNode ?? null
+	}
+
+	return undefined
 }
 
 /** Walks up `parentNode` from `node` to find the nearest active top-layer container. */

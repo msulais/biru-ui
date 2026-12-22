@@ -582,17 +582,26 @@ export class BrConfig extends BrElement<'div'> {
 	 */
 	public mountOverlay(
 		overlay: BrComponent<any>,
-		defaults?: DefaultsMap
+		defaults?: DefaultsMap,
+		target?: HTMLElement
 	): () => void {
 		const existing = this.#mountedOverlays.get(overlay)
 		if (existing) {
 			return existing
 		}
 
-		const host = this.#overlayHostEl ?? this.#overlayHostComp.element()
-		this.#overlayHostEl = host
-		if (this.#ref && host.parentNode !== this.#ref) {
-			this.#ref.appendChild(host)
+		let host: HTMLElement
+		if (target) {
+			host = target
+		}
+		else {
+			const overlayHost = this.#overlayHostEl ?? this.#overlayHostComp.element()
+			this.#overlayHostEl = overlayHost
+			if (this.#ref && overlayHost.parentNode !== this.#ref) {
+				this.#ref.appendChild(overlayHost)
+			}
+
+			host = overlayHost
 		}
 
 		const baseDefaults = this.#activeDefaults ?? currentDefaultsMap()
@@ -640,7 +649,10 @@ export class BrConfig extends BrElement<'div'> {
 		this.#ref = ref
 		this.#ref.classList.add(BrConfig.Classes.Config)
 		registerConfigHost(ref)
-		registerConfigOverlayMounter(ref, (overlay, defaults) => this.mountOverlay(overlay, defaults))
+		registerConfigOverlayMounter(
+			ref,
+			(overlay, defaults, target) => this.mountOverlay(overlay, defaults, target)
+		)
 		_hostConfigs.set(ref, this)
 		const localeState = this.#localeState.value
 		if (localeState) {

@@ -1247,4 +1247,59 @@ describe("BrConfig", () => {
 		expect(dialogFromMenu!.isOpen).toBe(false)
 		cfg.remove()
 	})
+
+	it("mounts unconnected overlays into the highest open modal before BrConfig overlay host", () => {
+		const cfg = new BrConfig({ theme: BrConfig.Theme.Dark }, [
+			new BrButton({}, ["App"]),
+		])
+		document.body.append(cfg.element() as unknown as Node)
+
+		// Open first modal dialog (A)
+		const modalA = new BrDialog({ header: ["A"] }, ["Body A"])
+		void modalA.open()
+		expect(modalA.isOpen).toBe(true)
+		const modalAEl = modalA.dialogElement as unknown as MockElement
+		expect(cfg.overlayHost?.contains(modalAEl as unknown as Node)).toBe(true)
+
+		// Unconnected popover while A is open -> mounts inside modal A
+		const popInA = new BrPopover({}, ["Popover in A"])
+		void popInA.open()
+		expect(popInA.isOpen).toBe(true)
+		expect(modalAEl.contains(popInA.popoverElement as unknown as Node)).toBe(true)
+		popInA.close()
+
+		// Open second modal dialog (B) while A is still open -> mounts inside modal A
+		const modalB = new BrDialog({ header: ["B"] }, ["Body B"])
+		void modalB.open()
+		expect(modalB.isOpen).toBe(true)
+		const modalBEl = modalB.dialogElement as unknown as MockElement
+		expect(modalAEl.contains(modalBEl as unknown as Node)).toBe(true)
+
+		// Unconnected popover while A and B are open -> mounts inside highest modal B
+		const popInB = new BrPopover({}, ["Popover in B"])
+		void popInB.open()
+		expect(popInB.isOpen).toBe(true)
+		expect(modalBEl.contains(popInB.popoverElement as unknown as Node)).toBe(true)
+		popInB.close()
+
+		// Close B -> next unconnected popover mounts back in A
+		modalB.close()
+		expect(modalB.isOpen).toBe(false)
+
+		const popBackInA = new BrPopover({}, ["Popover back in A"])
+		void popBackInA.open()
+		expect(modalAEl.contains(popBackInA.popoverElement as unknown as Node)).toBe(true)
+		popBackInA.close()
+
+		// Close A -> next unconnected popover mounts back in BrConfig overlay host
+		modalA.close()
+		expect(modalA.isOpen).toBe(false)
+
+		const popInConfig = new BrPopover({}, ["Popover in config"])
+		void popInConfig.open()
+		expect(cfg.overlayHost?.contains(popInConfig.popoverElement as unknown as Node)).toBe(true)
+		popInConfig.close()
+
+		cfg.remove()
+	})
 })

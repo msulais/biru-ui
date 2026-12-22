@@ -27,6 +27,8 @@ import {
 	manageChildren,
 	renderChildren,
 	resolveConfigContainer,
+	trackOpenModal,
+	untrackOpenModal,
 } from "../_utils.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
 import './image.css.ts'
@@ -1200,11 +1202,13 @@ export class BrImage extends BrElement<'figure'> {
 		if (!dialog.open) {
 			if (dialog.isConnected) {
 				dialog.showModal()
+				trackOpenModal(dialog)
 			}
 			else {
 				queueMicrotask(() => {
 					if (dialog.isConnected && this.#previewOpenState.value && !dialog.open) {
 						dialog.showModal()
+						trackOpenModal(dialog)
 					}
 				})
 			}
@@ -1404,6 +1408,7 @@ export class BrImage extends BrElement<'figure'> {
 		}
 
 		const onClose = () => {
+			untrackOpenModal(dialog)
 			const token = this.#previewToken
 			this.#syncPreviewOpenState(false)
 			afterAnimations(dialog, () => {
@@ -1681,6 +1686,7 @@ export class BrImage extends BrElement<'figure'> {
 		this.#previewDownloadBtn?.remove()
 		this.#previewCloseBtn?.remove()
 
+		untrackOpenModal(dialog)
 		if (dialog.open) {
 			dialog.close()
 		}

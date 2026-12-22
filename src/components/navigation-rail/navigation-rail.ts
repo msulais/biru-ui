@@ -23,6 +23,8 @@ import {
 	renderChildren,
 	resolveConfigContainer,
 	syncChildren,
+	trackOpenModal,
+	untrackOpenModal,
 } from "../_utils.ts"
 import './navigation-rail.css.ts'
 
@@ -1773,6 +1775,7 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 		}
 
 		const onClose = () => {
+			untrackOpenModal(panelEl)
 			this.#pointerDownInside = false
 			if (this.#suppressCloseSync) {
 				return
@@ -1876,10 +1879,13 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 
-		if (this.#panelEl?.open) {
-			this.#suppressCloseSync = true
-			this.#panelEl.close()
-			this.#suppressCloseSync = false
+		if (this.#panelEl) {
+			untrackOpenModal(this.#panelEl)
+			if (this.#panelEl.open) {
+				this.#suppressCloseSync = true
+				this.#panelEl.close()
+				this.#suppressCloseSync = false
+			}
 		}
 
 		this.#headerComp?.remove()
@@ -2024,14 +2030,17 @@ export class BrNavigationRail<T extends string = string> extends BrElement<'div'
 						&& !this.#panelEl.open
 					) {
 						this.#panelEl.showModal()
+						trackOpenModal(this.#panelEl)
 					}
 				})
 				return
 			}
 
 			panelEl.showModal()
+			trackOpenModal(panelEl)
 		}
 		else {
+			untrackOpenModal(panelEl)
 			if (!panelEl.open) {
 				return
 			}

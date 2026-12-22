@@ -20,6 +20,8 @@ import {
 	renderChildren,
 	syncChildren,
 	syncRange,
+	trackOpenModal,
+	untrackOpenModal,
 	type OptionalComponentChildren,
 } from "../_utils.ts"
 import './drawer.css.ts'
@@ -181,6 +183,7 @@ export class BrDrawer extends BrComponent<DocumentFragment> {
 				this.#autoUnmountOverlay = autoUnmount
 				if (this.#ref && this.#ref.isConnected && !this.#ref.open && this.#wantOpen) {
 					this.#ref.showModal()
+					trackOpenModal(this.#ref)
 				}
 			}
 		}
@@ -327,12 +330,14 @@ export class BrDrawer extends BrComponent<DocumentFragment> {
 					&& !ref.open
 				) {
 					ref.showModal()
+					trackOpenModal(ref)
 				}
 			})
 			return
 		}
 
 		ref.showModal()
+		trackOpenModal(ref)
 	}
 
 	#mountDrawer(token: number): HTMLDialogElement {
@@ -389,6 +394,7 @@ export class BrDrawer extends BrComponent<DocumentFragment> {
 		}
 
 		const onClose = () => {
+			untrackOpenModal(ref)
 			this.#returnValue = ref.returnValue
 			this.#wantOpen = false
 			this.#pointerDownInside = false
@@ -511,8 +517,11 @@ export class BrDrawer extends BrComponent<DocumentFragment> {
 		this.#subscribers.forEach(fn => fn())
 		this.#subscribers.length = 0
 
-		if (ref?.open) {
-			ref.close()
+		if (ref) {
+			untrackOpenModal(ref)
+			if (ref.open) {
+				ref.close()
+			}
 		}
 
 		headerComp?.remove()
