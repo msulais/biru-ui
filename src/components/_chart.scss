@@ -45,13 +45,11 @@
 			color: rgb(var(--br-config-color-on-surface));
 			font-size: var(--br-config-font-size-m);
 			font-weight: 600;
-			line-height: 1.3;
 		}
 
 		> [data-chart='subtitle'] {
 			color: rgba(var(--br-config-color-on-surface), 0.68);
 			font-size: var(--br-config-font-size-xs);
-			line-height: 1.4;
 		}
 	}
 

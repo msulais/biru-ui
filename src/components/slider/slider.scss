@@ -201,7 +201,6 @@
 			var(--br-slider-thumb-size) / 2
 			+ (100% - var(--br-slider-thumb-size)) * var(--br-slider-progress, 0)
 		);
-		line-height: 1.25;
 		opacity: 0;
 		padding: 0.125rem 0.5rem;
 		pointer-events: none;

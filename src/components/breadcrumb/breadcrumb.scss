@@ -20,7 +20,6 @@
 	color: rgb(var(--br-config-color-on-surface));
 	display: block;
 	font-size: var(--br-config-font-size-xs);
-	line-height: 1.4;
 
 	&[br\:size="small"] {
 		--br-breadcrumb-gap: var(--br-config-space-xxs);
@@ -108,7 +107,6 @@
 		display: inline-flex;
 		font-size: var(--br-config-font-size-xs);
 		gap: var(--br-breadcrumb-item-gap, var(--br-config-space-s));
-		line-height: 1.4;
 		max-width: 100%;
 		min-height: var(--br-breadcrumb-item-min-height, var(--br-config-space-xxxl));
 		min-width: 0;

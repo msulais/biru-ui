@@ -131,7 +131,6 @@
 			& > [br\:title] {
 				font-size: var(--br-config-font-size-xs);
 				font-weight: 500;
-				line-height: 1.4;
 				min-width: 0;
 				overflow-wrap: anywhere;
 			}
@@ -139,7 +138,6 @@
 			& > [br\:subtitle] {
 				color: rgba(var(--br-config-color-on-surface), 0.64);
 				font-size: var(--br-config-font-size-xs);
-				line-height: 1.35;
 				min-width: 0;
 				overflow-wrap: anywhere;
 			}

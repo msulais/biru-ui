@@ -252,7 +252,6 @@
 .br\:tree-item-label {
 	color: inherit;
 	font-size: var(--br-config-font-size-xs);
-	line-height: 1.35;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -261,7 +260,6 @@
 .br\:tree-item-subtitle {
 	color: rgba(var(--br-config-color-on-surface), 0.62);
 	font-size: var(--br-config-font-size-xs);
-	line-height: 1.25;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;

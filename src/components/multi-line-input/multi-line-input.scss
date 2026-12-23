@@ -51,7 +51,6 @@
 	& > textarea {
 		height: calc(var(--br-multi-line-input-lines, 3) * 1.5em);
 		height: calc(var(--br-multi-line-input-lines, 3) * 1lh);
-		line-height: 1.5;
 		max-height: calc(var(--br-multi-line-input-max-lines) * 1.5em);
 		max-height: calc(var(--br-multi-line-input-max-lines) * 1lh);
 		min-height: calc(var(--br-multi-line-input-min-lines, 1) * 1.5em);

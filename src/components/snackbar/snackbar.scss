@@ -80,7 +80,6 @@
 	display: none;
 	font-size: var(--br-snackbar-font-size, var(--br-config-font-size-xs));
 	gap: var(--br-config-space-m);
-	line-height: 1.4;
 	max-width: min(30rem, calc(100dvw - 2rem));
 	min-width: min(16rem, calc(100dvw - 2rem));
 	opacity: 0;
