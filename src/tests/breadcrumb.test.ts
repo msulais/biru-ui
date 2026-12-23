@@ -6,7 +6,9 @@ import {
 	type BrBreadcrumbSeparator,
 } from "../components/breadcrumb/breadcrumb"
 import { BrButton } from "../components/button/button"
+import { BrFor } from "../components/for/for"
 import { BrIcon } from "../components/icon/icon"
+import { BrIf } from "../components/if/if"
 import { Home } from "../enums/icons.enum"
 import { css as breadcrumbCss } from "../components/breadcrumb/breadcrumb.css"
 import { State } from "../utils/state"
@@ -238,5 +240,95 @@ describe("BrBreadcrumb", () => {
 		expect(ellipsisBtn.getAttribute("br:size")).toBe("medium")
 
 		def.remove()
+	})
+
+	it("renders separators, auto-current, and collapsing for items inside BrFor", () => {
+		const segments = new State([
+			{ id: "home", label: "Home", href: "/" },
+			{ id: "docs", label: "Docs", href: "/docs" },
+			{ id: "crumb", label: "Breadcrumb" },
+		])
+		const sep = new State<BrBreadcrumbSeparator>("/")
+		const maxItems = new State<number | undefined>(undefined)
+
+		const crumb = new BrBreadcrumb({ separator: sep, maxItems }, [
+			new BrFor(segments, { key: s => s.id }, (seg) => (
+				new BrBreadcrumbItem({ href: seg.value.href }, [seg.value.label])
+			)),
+		])
+		const nav = crumb.element() as unknown as MockElement
+		const ol = nav.children[0] as MockElement
+
+		// Home, sep, Docs, sep, Breadcrumb = 5 <li>
+		expect(ol.children.length).toBe(5)
+		expect((ol.children[0] as MockElement).textContent).toBe("Home")
+		expect((ol.children[1] as MockElement).getAttribute("br:separator")).toBe("")
+		expect((ol.children[1] as MockElement).textContent).toBe("/")
+		expect((ol.children[2] as MockElement).textContent).toBe("Docs")
+		expect((ol.children[3] as MockElement).getAttribute("br:separator")).toBe("")
+		expect((ol.children[4] as MockElement).textContent).toBe("Breadcrumb")
+		expect(((ol.children[4] as MockElement).children[0] as MockElement).getAttribute("aria-current"))
+			.toBe("page")
+
+		// Reactive separator update keeps BrFor items intact
+		sep.set(">")
+		expect(ol.children.length).toBe(5)
+		expect((ol.children[1] as MockElement).textContent).toBe(">")
+
+		// Reactive BrFor append updates separators and moves auto-current
+		segments.set([
+			{ id: "home", label: "Home", href: "/" },
+			{ id: "docs", label: "Docs", href: "/docs" },
+			{ id: "nav", label: "Navigation", href: "/docs/nav" },
+			{ id: "crumb", label: "Breadcrumb" },
+		])
+		expect(ol.children.length).toBe(7)
+		expect((ol.children[5] as MockElement).getAttribute("br:separator")).toBe("")
+		expect(((ol.children[4] as MockElement).children[0] as MockElement).getAttribute("aria-current"))
+			.toBeNull()
+		expect(((ol.children[6] as MockElement).children[0] as MockElement).getAttribute("aria-current"))
+			.toBe("page")
+
+		// Collapsing works on BrFor items
+		maxItems.set(3)
+		// Home, sep, ellipsis, sep, Navigation, sep, Breadcrumb = 7 <li>
+		expect(ol.children.length).toBe(7)
+		expect((ol.children[2] as MockElement).getAttribute("br:ellipsis")).toBe("")
+
+		// Clearing BrFor removes all items and separators
+		segments.set([])
+		expect(ol.children.length).toBe(0)
+
+		crumb.remove()
+	})
+
+	it("renders separators for mixed static, BrIf, and BrFor items", () => {
+		const showMiddle = new State(false)
+		const tail = new State(["Components", "Breadcrumb"])
+
+		const crumb = new BrBreadcrumb({ separator: "/" }, [
+			new BrBreadcrumbItem({ href: "/" }, ["Home"]),
+			new BrIf(showMiddle, {}, () => [
+				new BrBreadcrumbItem({ href: "/docs" }, ["Docs"]),
+			]),
+			new BrFor(tail, { key: v => v }, (label) => (
+				new BrBreadcrumbItem({}, [label])
+			)),
+		])
+		const nav = crumb.element() as unknown as MockElement
+		const ol = nav.children[0] as MockElement
+
+		// Home, /, Components, /, Breadcrumb = 5
+		expect(ol.children.length).toBe(5)
+		expect((ol.children[1] as MockElement).getAttribute("br:separator")).toBe("")
+		expect((ol.children[3] as MockElement).getAttribute("br:separator")).toBe("")
+
+		showMiddle.set(true)
+		// Home, /, Docs, /, Components, /, Breadcrumb = 7
+		expect(ol.children.length).toBe(7)
+		expect((ol.children[2] as MockElement).textContent).toBe("Docs")
+		expect((ol.children[3] as MockElement).getAttribute("br:separator")).toBe("")
+
+		crumb.remove()
 	})
 })

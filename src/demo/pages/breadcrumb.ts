@@ -6,7 +6,9 @@ import type {
 import { ChevronRight, Folder, Home } from '../../enums/icons.enum'
 import { State } from '../../utils/state'
 import { BrBreadcrumb, BrBreadcrumbItem } from '../../components/breadcrumb/breadcrumb'
+import { BrButton } from '../../components/button/button'
 import { BrElement } from '../../components/element/element'
+import { BrFor } from '../../components/for/for'
 import { BrIcon } from '../../components/icon/icon'
 import { BrRadioButton } from '../../components/radio-button/radio-button'
 import { BrSwitch } from '../../components/switch/switch'
@@ -152,6 +154,9 @@ export const breadcrumbPage: DemoPage = {
 			},
 		}, ['Last clicked: ', lastSelected])
 
+		const dynamicItems = new State(['Home', 'Docs', 'Components'])
+		let dynamicCount = 3
+
 		return el('div', { attrs: { 'data-demo': 'stack' } }, [
 			playground({
 				preview: [el('div', { style: { width: '100%' } }, [demoBreadcrumb, statusText])],
@@ -164,6 +169,40 @@ export const breadcrumbPage: DemoPage = {
 					]),
 				],
 			}),
+			sectionBlock(
+				'Dynamic Items (BrFor)',
+				[
+					new BrBreadcrumb({}, [
+						new BrFor(dynamicItems, { key: item => item }, (item) => (
+							new BrBreadcrumbItem({}, [item])
+						)),
+					]),
+					el('div', { style: { display: 'flex', gap: '0.5rem', marginTop: '0.5rem' } }, [
+						new BrButton({
+							size: BrButton.Size.Small,
+							events: {
+								click: () => {
+									dynamicCount += 1
+									dynamicItems.set([...dynamicItems.value, `Level ${dynamicCount}`])
+								},
+							},
+						}, ['Add level']),
+						new BrButton({
+							size: BrButton.Size.Small,
+							variant: [BrButton.Variant.Outlined],
+							events: {
+								click: () => {
+									if (dynamicItems.value.length > 1) {
+										dynamicItems.set(dynamicItems.value.slice(0, -1))
+										dynamicCount -= 1
+									}
+								},
+							},
+						}, ['Remove level']),
+					]),
+				],
+				'Items rendered inside BrFor, BrIf, or BrFragment automatically receive separators, auto-current state, and collapsing.'
+			),
 			sectionBlock(
 				'Custom Separator',
 				[

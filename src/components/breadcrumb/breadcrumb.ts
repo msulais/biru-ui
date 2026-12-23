@@ -21,7 +21,7 @@ import { BrLinkButton } from "../link-button/link-button.ts"
 import { BrMenu, BrMenuItem } from "../menu/menu.ts"
 import { BrPopover } from "../popover/popover.ts"
 import { manageSlot } from "../_input.ts"
-import { manageChildren, renderChildren } from "../_utils.ts"
+import { manageChildren, onChildrenChange, renderChildren } from "../_utils.ts"
 import { resolveLocaleState } from "../../locales/context.ts"
 import './breadcrumb.css.ts'
 
@@ -138,6 +138,12 @@ type _ItemController = {
 }
 
 const _itemControllers = new WeakMap<BrBreadcrumbItem, _ItemController>()
+const _itemByElement = new WeakMap<Element, BrBreadcrumbItem>()
+
+function _isElementNode(node: Node): node is Element {
+	const candidate = node as { nodeType?: number, tagName?: string }
+	return candidate.nodeType === 1 || typeof candidate.tagName === 'string'
+}
 
 function _readOption<T>(v: OptionalStateData<T> | undefined): T | undefined {
 	return isState(v) ? v.value : v
@@ -437,6 +443,7 @@ export class BrBreadcrumbItem extends BrElement<'li'> {
 		))
 		this.#resolvedOptions = opt
 		this.#ref = ref
+		_itemByElement.set(ref, this)
 		ref.classList.add(BrBreadcrumbItem.Classes.Item)
 
 		const syncProps = [
@@ -500,6 +507,9 @@ export class BrBreadcrumbItem extends BrElement<'li'> {
 		this.#trailingRefs = []
 
 		this.#teardownControl()
+		if (this.#ref) {
+			_itemByElement.delete(this.#ref)
+		}
 		this.#ref = undefined
 		this.#resolvedOptions = undefined
 	}
@@ -533,6 +543,9 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 	#children        ?: OptionalComponentChildren
 	#capturedDefaults : DefaultsMap
 	#listComp        ?: BrElement<'ol'>
+	#stagingEl       ?: HTMLOListElement
+	#itemElements     : Element[] = []
+	#syncing          = false
 	#childRefs        : BrComponent<any>[] = []
 	#separatorComps   : BrComponent<any>[] = []
 	#ellipsisLi      ?: BrElement<'li'>
@@ -599,7 +612,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 		this.#separatorComps = []
 	}
 
-	#createEllipsisItem(hiddenItems: BrComponent<any>[]): HTMLLIElement {
+	#createEllipsisItem(hiddenItems: Element[]): HTMLLIElement {
 		const opt = this.#resolvedOptions ?? this.#options
 		const locale = this.#localeState?.value
 		const rawLabels = isState(opt.labels)
@@ -622,8 +635,9 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 		btnEl.setAttribute('aria-expanded', 'false')
 		btnEl.setAttribute('aria-label', expandLabel)
 
-		const menuItems = hiddenItems.map((comp) => {
-			if (comp instanceof BrBreadcrumbItem) {
+		const menuItems = hiddenItems.map((el) => {
+			const comp = _itemByElement.get(el)
+			if (comp) {
 				// Ensure the item element is initialized so its label text is readable
 				comp.element()
 				const snap = _itemControllers.get(comp)?.getSnapshot()
@@ -664,8 +678,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 				return new BrMenuItem(itemOpts, [label])
 			}
 
-			const el = comp.element()
-			const text = el instanceof Node ? (el.textContent?.trim() ?? '') : ''
+			const text = el.textContent?.trim() ?? ''
 			return new BrMenuItem({}, [text])
 		})
 
@@ -711,7 +724,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 		this.#teardownDynamicChrome()
 
 		const opt = this.#resolvedOptions ?? this.#options
-		const items = this.#childRefs
+		const items = this.#itemElements
 		const total = items.length
 
 		const explicitSize = _readOption(opt.size)
@@ -719,8 +732,8 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 			? explicitSize
 			: undefined
 		for (let i = 0; i < total; i++) {
-			const comp = items[i]
-			if (comp instanceof BrBreadcrumbItem) {
+			const comp = _itemByElement.get(items[i]!)
+			if (comp) {
 				const ctrl = _itemControllers.get(comp)
 				ctrl?.setAutoCurrent(i === total - 1)
 				ctrl?.setSize(effectiveItemSize)
@@ -742,13 +755,6 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 
 		const nodes: Node[] = []
 
-		const appendItem = (comp: BrComponent<any>): void => {
-			const compNodes = withDefaultsMap(this.#capturedDefaults, () => comp.nodes())
-			for (const n of compNodes) {
-				nodes.push(n)
-			}
-		}
-
 		if (shouldCollapse) {
 			const leadingItems = items.slice(0, before)
 			const hiddenItems = items.slice(before, total - after)
@@ -758,7 +764,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 				if (i > 0) {
 					nodes.push(this.#createSeparator().element())
 				}
-				appendItem(leadingItems[i]!)
+				nodes.push(leadingItems[i]!)
 			}
 
 			nodes.push(this.#createSeparator().element())
@@ -766,7 +772,7 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 
 			for (let i = 0; i < trailingItems.length; i++) {
 				nodes.push(this.#createSeparator().element())
-				appendItem(trailingItems[i]!)
+				nodes.push(trailingItems[i]!)
 			}
 		}
 		else {
@@ -774,11 +780,46 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 				if (i > 0) {
 					nodes.push(this.#createSeparator().element())
 				}
-				appendItem(items[i]!)
+				nodes.push(items[i]!)
 			}
 		}
 
 		listEl.replaceChildren(...nodes)
+	}
+
+	#collectItemElements(): Element[] {
+		const result: Element[] = []
+		withDefaultsMap(this.#capturedDefaults, () => {
+			for (const ref of this.#childRefs) {
+				for (const node of ref.nodes()) {
+					if (_isElementNode(node)) {
+						result.push(node)
+					}
+				}
+			}
+		})
+
+		return result
+	}
+
+	#syncSource(): void {
+		const stagingEl = this.#stagingEl
+		if (!stagingEl) {
+			return
+		}
+
+		this.#syncing = true
+		try {
+			withDefaultsMap(this.#capturedDefaults, () => {
+				renderChildren(stagingEl, this.#childRefs)
+			})
+		}
+		finally {
+			this.#syncing = false
+		}
+
+		this.#itemElements = this.#collectItemElements()
+		this.#renderList()
 	}
 
 	#onCreate(ref: HTMLElement): void {
@@ -794,14 +835,26 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 		this.#listComp = listComp
 		ref.replaceChildren(listComp.element())
 
+		// Host raw child ranges (e.g. BrFor / BrIf / BrFragment) in a detached <ol>
+		// so comment markers stay intact when dynamic ranges reconcile.
+		const stagingEl = document.createElement('ol')
+		this.#stagingEl = stagingEl
+		this.#subscribers.push(onChildrenChange(stagingEl, () => {
+			if (!this.#syncing) {
+				this.#itemElements = this.#collectItemElements()
+				this.#renderList()
+			}
+		}))
+
 		const applySize = (): void => {
 			const raw = _readOption(opt.size)
 			const itemSize = isValidEnumValue(raw, BrBreadcrumb.Size) ? raw : undefined
 			const navSize = itemSize ?? BrBreadcrumb.Size.Medium
 			this.#sizeState.set(itemSize)
 			ref.setAttribute(BrBreadcrumb.Attributes.Size, navSize)
-			for (const comp of this.#childRefs) {
-				if (comp instanceof BrBreadcrumbItem) {
+			for (const el of this.#itemElements) {
+				const comp = _itemByElement.get(el)
+				if (comp) {
 					_itemControllers.get(comp)?.setSize(itemSize)
 				}
 			}
@@ -888,10 +941,10 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 			this.#childRefs,
 			this.#subscribers,
 			this.#childSubs,
-			() => this.#renderList()
+			() => this.#syncSource()
 		)
 
-		this.#renderList()
+		this.#syncSource()
 	}
 
 	#onRemove(): void {
@@ -905,6 +958,8 @@ export class BrBreadcrumb extends BrElement<'nav'> {
 
 		this.#childRefs.forEach(v => v.remove())
 		this.#childRefs = []
+		this.#itemElements = []
+		this.#stagingEl = undefined
 
 		this.#listComp?.remove()
 		this.#listComp = undefined
