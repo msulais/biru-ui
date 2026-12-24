@@ -2622,3 +2622,23 @@ const sparkline = new BrSparkline({
 	height : 36,
 })
 ```
+
+### `BrWysiwygEditor` (`src/components/wysiwyg-editor/wysiwyg-editor.ts`)
+
+Rich-text WYSIWYG HTML editor built on native `contenteditable` and `Selection`/`Range` APIs with allowlist HTML sanitization, top and/or floating toolbars, links, images (URL + upload/paste/drop), tables, multi-column layout blocks, printable page breaks, and undo/redo history.
+
+```ts
+import { BrWysiwygEditor, State } from 'biru-ui'
+
+const content = new State('<h2>Notes</h2><p>Edit <strong>formatted</strong> HTML.</p>')
+
+const editor = new BrWysiwygEditor({
+	value        : content,
+	toolbar      : BrWysiwygEditor.Toolbar.Both,
+	placeholder  : 'Start writing...',
+	onImageUpload: async (file) => URL.createObjectURL(file),
+	onChange     : (html) => console.log(html),
+})
+
+document.body.append(editor.element())
+```

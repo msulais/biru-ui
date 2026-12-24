@@ -29,6 +29,7 @@ export class MockStyle {
 /** Minimal `Element` mock supporting attributes, classes, styles, events, and children. */
 export class MockElement {
 	public tagName: string
+	public readonly nodeType = 1
 	public className = ""
 	public attributes = new Map<string, string>()
 	public disabled = false
@@ -480,6 +481,122 @@ export class MockElement {
 		return this.children[0] ?? null
 	}
 
+	/** Last child node within this element's child list, or `null`. */
+	public get lastChild(): MockNode | null {
+		return this.children[this.children.length - 1] ?? null
+	}
+
+	/** Live child node list alias matching standard `Node.childNodes`. */
+	public get childNodes(): MockNode[] {
+		return this.children
+	}
+
+	/** Parent element when parent is a `MockElement`, otherwise `null`. */
+	public get parentElement(): MockElement | null {
+		return this.parentNode instanceof MockElement ? this.parentNode : null
+	}
+
+	/** First child element, or `null`. */
+	public get firstElementChild(): MockElement | null {
+		for (const child of this.children) {
+			if (child instanceof MockElement) {
+				return child
+			}
+		}
+
+		return null
+	}
+
+	/** Last child element, or `null`. */
+	public get lastElementChild(): MockElement | null {
+		for (let i = this.children.length - 1; i >= 0; i--) {
+			const child = this.children[i]
+			if (child instanceof MockElement) {
+				return child
+			}
+		}
+
+		return null
+	}
+
+	/** Next sibling element, or `null`. */
+	public get nextElementSibling(): MockElement | null {
+		let cur = _nextSibling(this)
+		while (cur) {
+			if (cur instanceof MockElement) {
+				return cur
+			}
+
+			cur = _nextSibling(cur)
+		}
+
+		return null
+	}
+
+	/** Previous sibling element, or `null`. */
+	public get previousElementSibling(): MockElement | null {
+		if (!this.parentNode) {
+			return null
+		}
+
+		const siblings = this.parentNode.children
+		for (let i = siblings.indexOf(this) - 1; i >= 0; i--) {
+			const sib = siblings[i]
+			if (sib instanceof MockElement) {
+				return sib
+			}
+		}
+
+		return null
+	}
+
+	/** Returns whether an attribute named `name` is present on this element. */
+	public hasAttribute(name: string): boolean {
+		return this.attributes.has(name)
+	}
+
+	/** Serializes descendant nodes to an HTML string. */
+	public get innerHTML(): string {
+		return _serializeMockChildren(this.children)
+	}
+
+	/** Parses a basic HTML fragment into child `MockElement` and `MockTextNode` nodes. */
+	public set innerHTML(html: string) {
+		this.replaceChildren(..._parseMockHtml(html ?? ""))
+	}
+
+	/** Replaces `oldChild` with `newChild` inside this element. */
+	public replaceChild<T extends MockNode>(newChild: T, oldChild: MockNode): MockNode {
+		this.insertBefore(newChild, oldChild)
+		this.removeChild(oldChild)
+		return oldChild
+	}
+
+	/** Returns descendant elements matching a simple tag/attribute selector list. */
+	public querySelectorAll(selector: string): MockElement[] {
+		const parts = selector.split(",").map(s => s.trim()).filter(Boolean)
+		const results: MockElement[] = []
+		const visit = (node: MockElement) => {
+			for (const child of node.children) {
+				if (child instanceof MockElement) {
+					if (parts.some(p => _matchesSimpleSelector(child, p))) {
+						results.push(child)
+					}
+
+					visit(child)
+				}
+			}
+		}
+
+		visit(this)
+		return results
+	}
+
+	/** Returns the first descendant element matching `selector`, or `null`. */
+	public querySelector(selector: string): MockElement | null {
+		return this.querySelectorAll(selector)[0] ?? null
+	}
+
 	/** Appends child nodes and propagates connection state. */
 	public append(...nodes: (MockNode | MockDocumentFragment)[]): void {
 		_appendToParent(this, this.isConnected, nodes)
@@ -518,6 +635,7 @@ export class MockElement {
 
 /** Minimal `Text` node mock for node-based component tests. */
 export class MockTextNode {
+	public readonly nodeType = 3
 	public nodeValue: string
 	public removed = false
 	public isConnected = false
@@ -542,6 +660,7 @@ export class MockTextNode {
 
 /** Minimal `Comment` node mock for node-based component tests. */
 export class MockComment {
+	public readonly nodeType = 8
 	public data: string
 	public removed = false
 	public isConnected = false
@@ -674,6 +793,135 @@ function _setConnected(node: MockNode, connected: boolean): void {
 			_setConnected(child, connected)
 		}
 	}
+}
+
+const _MOCK_VOID_TAGS = new Set(["BR", "HR", "IMG", "INPUT", "META", "LINK"])
+
+function _matchesSimpleSelector(el: MockElement, sel: string): boolean {
+	if (sel === "*") {
+		return true
+	}
+
+	const match = /^([a-z0-9-]*)?(?:\[([a-z0-9:_-]+)(?:=["']?([^"'\]]*)["']?)?\])?$/i.exec(sel)
+	if (!match) {
+		return false
+	}
+
+	const [, tag, attr, val] = match
+	if (tag && el.tagName !== tag.toUpperCase()) {
+		return false
+	}
+
+	if (attr) {
+		if (!el.attributes.has(attr)) {
+			return false
+		}
+
+		if (val !== undefined && el.attributes.get(attr) !== val) {
+			return false
+		}
+	}
+
+	return Boolean(tag || attr)
+}
+
+function _serializeMockChildren(nodes: MockNode[]): string {
+	let out = ""
+	for (const node of nodes) {
+		if (node instanceof MockTextNode) {
+			out += node.nodeValue
+				.replace(/&/g, "&amp;")
+				.replace(/</g, "&lt;")
+				.replace(/>/g, "&gt;")
+		}
+		else if (node instanceof MockElement) {
+			const tag = node.tagName.toLowerCase()
+			let attrs = ""
+			for (const [k, v] of node.attributes.entries()) {
+				attrs += v === "" && k === "data-br-column"
+					? ` ${k}`
+					: ` ${k}="${v.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`
+			}
+
+			if (_MOCK_VOID_TAGS.has(node.tagName)) {
+				out += `<${tag}${attrs}>`
+			}
+			else {
+				out += `<${tag}${attrs}>${_serializeMockChildren(node.children)}</${tag}>`
+			}
+		}
+	}
+
+	return out
+}
+
+function _parseMockHtml(html: string): MockNode[] {
+	const root = new MockElement("div")
+	const stack: MockElement[] = [root]
+	let pos = 0
+
+	while (pos < html.length) {
+		const lt = html.indexOf("<", pos)
+		if (lt === -1) {
+			const txt = html.slice(pos)
+			if (txt) {
+				stack[stack.length - 1]!.appendChild(new MockTextNode(txt))
+			}
+
+			break
+		}
+
+		if (lt > pos) {
+			stack[stack.length - 1]!.appendChild(new MockTextNode(html.slice(pos, lt)))
+		}
+
+		const gt = html.indexOf(">", lt + 1)
+		if (gt === -1) {
+			break
+		}
+
+		const token = html.slice(lt + 1, gt).trim()
+		pos = gt + 1
+		if (!token || token.startsWith("!")) {
+			continue
+		}
+
+		if (token.startsWith("/")) {
+			const closeTag = token.slice(1).trim().toUpperCase()
+			for (let i = stack.length - 1; i >= 1; i--) {
+				if (stack[i]!.tagName === closeTag) {
+					stack.length = i
+					break
+				}
+			}
+
+			continue
+		}
+
+		const selfClosing = token.endsWith("/")
+		const body = selfClosing ? token.slice(0, -1).trim() : token
+		const sp = body.search(/[\s/]/)
+		const tag = (sp === -1 ? body : body.slice(0, sp)).toLowerCase()
+		const attrRaw = sp === -1 ? "" : body.slice(sp + 1)
+		const el = new MockElement(tag)
+		const attrRe = /([a-z0-9:_-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/gi
+		let m: RegExpExecArray | null
+		while ((m = attrRe.exec(attrRaw)) !== null) {
+			const val = (m[2] ?? m[3] ?? m[4] ?? "")
+				.replace(/&quot;/g, '"')
+				.replace(/&lt;/g, "<")
+				.replace(/&gt;/g, ">")
+				.replace(/&amp;/g, "&")
+			el.setAttribute(m[1]!, val)
+		}
+
+		stack[stack.length - 1]!.appendChild(el)
+		if (!selfClosing && !_MOCK_VOID_TAGS.has(el.tagName)) {
+			stack.push(el)
+		}
+	}
+
+	return [...root.children]
 }
 
 function _expandNodes(nodes: (MockNode | MockDocumentFragment)[]): MockNode[] {

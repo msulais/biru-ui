@@ -1,0 +1,1863 @@
+import type { BrComponent } from "../component/component.ts"
+import type {
+	BrWysiwygAlign,
+	BrWysiwygBlockType,
+	BrWysiwygCommand,
+	BrWysiwygImageAlign,
+	BrWysiwygImagePayload,
+	BrWysiwygImagePosition,
+	BrWysiwygLinkPayload,
+	EditorFormatState,
+} from "./_commands.ts"
+import { State } from "../../utils/state.ts"
+import {
+	AddColumnLeft,
+	AddColumnRight,
+	AddPhotoAlternate,
+	AddRowAbove,
+	AddRowBelow,
+	ArrowDropDown,
+	Code,
+	CodeBlocks,
+	Delete,
+	Edit,
+	FormatAlignCenter,
+	FormatAlignJustify,
+	FormatAlignLeft,
+	FormatAlignRight,
+	FormatBold,
+	FormatClear,
+	FormatColorReset,
+	FormatColorText,
+	FormatInkHighlighter,
+	FormatItalic,
+	FormatListBulleted,
+	FormatListNumbered,
+	FormatQuote,
+	FormatSize,
+	FormatStrikethrough,
+	FormatUnderlined,
+	HorizontalRule,
+	InsertPageBreak,
+	Link,
+	LinkOff,
+	MoreVert,
+	OpenInNew,
+	Print,
+	Redo,
+	Table,
+	Title,
+	Undo,
+	ViewColumn,
+} from "../../enums/icons.enum.ts"
+import { BrButton } from "../button/button.ts"
+import { BrCheckBox } from "../checkbox/checkbox.ts"
+import { BrColorPickerView } from "../color-picker-view/color-picker-view.ts"
+import { withoutDefaults } from "../component/component.ts"
+import { BrElement } from "../element/element.ts"
+import { BrIcon } from "../icon/icon.ts"
+import { BrInput } from "../input/input.ts"
+import {
+	BrMenu,
+	BrMenuItem,
+	BrMenuItemCheckBox,
+	BrMenuItemDivider,
+	BrMenuItemHeader,
+	BrMenuItemRadio,
+	BrSubMenu,
+} from "../menu/menu.ts"
+import { BrPopover } from "../popover/popover.ts"
+import { BrToggleButton } from "../toggle-button/toggle-button.ts"
+import { BrTooltip } from "../tooltip/tooltip.ts"
+
+/** Supported toolbar control item identifiers for `BrWysiwygEditor`. */
+export type BrWysiwygToolbarItem =
+	| 'undo'
+	| 'redo'
+	| 'block'
+	| 'fontFamily'
+	| 'fontSize'
+	| 'bold'
+	| 'italic'
+	| 'underline'
+	| 'strike'
+	| 'code'
+	| 'textColor'
+	| 'bgColor'
+	| 'clearFormat'
+	| 'align'
+	| 'bulletList'
+	| 'orderedList'
+	| 'blockquote'
+	| 'codeBlock'
+	| 'link'
+	| 'image'
+	| 'table'
+	| 'columns'
+	| 'horizontalRule'
+	| 'pageBreak'
+	| 'print'
+	| 'separator'
+
+/** Default top toolbar item layout for `BrWysiwygEditor`. */
+export const DEFAULT_TOOLBAR_ITEMS: readonly BrWysiwygToolbarItem[] = [
+	'undo',
+	'redo',
+	'separator',
+	'block',
+	'fontFamily',
+	'fontSize',
+	'separator',
+	'bold',
+	'italic',
+	'underline',
+	'strike',
+	'code',
+	'textColor',
+	'bgColor',
+	'clearFormat',
+	'separator',
+	'align',
+	'bulletList',
+	'orderedList',
+	'separator',
+	'link',
+	'image',
+	'table',
+	'columns',
+	'horizontalRule',
+	'pageBreak',
+	'separator',
+	'print',
+] as const
+
+/** Default floating selection bubble toolbar item layout for `BrWysiwygEditor`. */
+export const DEFAULT_FLOATING_ITEMS: readonly BrWysiwygToolbarItem[] = [
+	'bold',
+	'italic',
+	'underline',
+	'strike',
+	'code',
+	'separator',
+	'textColor',
+	'bgColor',
+	'separator',
+	'link',
+	'clearFormat',
+] as const
+
+const BLOCK_LABELS: Record<BrWysiwygBlockType, string> = {
+	p         : 'Paragraph',
+	h1        : 'Heading 1',
+	h2        : 'Heading 2',
+	h3        : 'Heading 3',
+	blockquote: 'Quote',
+	pre       : 'Code block',
+}
+
+const ALIGN_ICONS: Record<BrWysiwygAlign, string> = {
+	left   : FormatAlignLeft,
+	center : FormatAlignCenter,
+	right  : FormatAlignRight,
+	justify: FormatAlignJustify,
+}
+
+const COLOR_SWATCHES: readonly string[] = [
+	'#0f172a',
+	'#475569',
+	'#dc2626',
+	'#ea580c',
+	'#d97706',
+	'#16a34a',
+	'#0284c7',
+	'#01427f',
+	'#7c3aed',
+	'#db2777',
+]
+
+const HIGHLIGHT_SWATCHES: readonly string[] = [
+	'#fef08a',
+	'#fed7aa',
+	'#fecaca',
+	'#bbf7d0',
+	'#bae6fd',
+	'#ddd6fe',
+	'#fbcfe8',
+	'#e2e8f0',
+]
+
+const FONT_SIZE_PRESETS: readonly string[] = [
+	'12px',
+	'14px',
+	'16px',
+	'18px',
+	'20px',
+	'24px',
+	'28px',
+	'32px',
+	'36px',
+	'48px',
+]
+
+type _FontOption = {
+	label: string
+	value: string
+}
+
+const DEFAULT_FONT_FAMILIES: readonly _FontOption[] = [
+	{ label: 'Default', value: '' },
+	{ label: 'Sans-serif', value: 'ui-sans-serif, system-ui, sans-serif' },
+	{ label: 'Serif', value: "Georgia, 'Times New Roman', serif" },
+	{ label: 'Monospace', value: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' },
+	{ label: 'Arial', value: 'Arial, sans-serif' },
+	{ label: 'Georgia', value: 'Georgia, serif' },
+	{ label: 'Times New Roman', value: "'Times New Roman', Times, serif" },
+	{ label: 'Verdana', value: 'Verdana, sans-serif' },
+]
+
+type _LocalFontData = {
+	family        : string
+	fullName      : string
+	postscriptName: string
+	style         : string
+}
+
+type _WindowWithLocalFonts = Window & {
+	queryLocalFonts?: () => Promise<_LocalFontData[]>
+}
+
+function _hasQueryLocalFonts(): boolean {
+	return typeof window !== 'undefined'
+		&& typeof (window as _WindowWithLocalFonts).queryLocalFonts === 'function'
+}
+
+function _displayFontLabel(raw: string): string {
+	if (!raw) {
+		return 'Font'
+	}
+
+	const first = raw.split(',')[0]?.trim().replace(/^['"]+|['"]+$/g, '') ?? ''
+	if (!first) {
+		return 'Font'
+	}
+
+	if (first === 'ui-sans-serif') {
+		return 'Sans-serif'
+	}
+
+	if (first === 'ui-monospace') {
+		return 'Monospace'
+	}
+
+	return first
+}
+
+function _formatFontStackValue(family: string): string {
+	return /\s/.test(family) ? `'${family}'` : family
+}
+
+/** Contextual element kinds that display a top-right options button + menu. */
+export type ContextBlockKind = 'table' | 'columns' | 'image' | 'link' | 'pageBreak'
+
+/** Corner handle identifiers for interactive image resizing. */
+export type ImageResizeCorner = 'nw' | 'ne' | 'sw' | 'se'
+
+/** Host bridge passed to toolbar and contextual overlay builders. */
+export type ToolbarHost = {
+	formatState      : State<EditorFormatState>
+	canUndo          : State<boolean>
+	canRedo          : State<boolean>
+	disabled         : State<boolean>
+	readOnly         : State<boolean>
+	selectedImage    : State<HTMLImageElement | null>
+	selectedPageBreak: State<HTMLHRElement | null>
+	exec             : (command: BrWysiwygCommand, arg?: unknown) => boolean
+	saveSelection    : () => void
+	getSelectedText  : () => string
+	onUploadFile     : (file: File) => void
+	onUpdateImage    : (patch: Partial<BrWysiwygImagePayload>) => void
+	onDeleteImage    : () => void
+	onResizeImage    : (corner: ImageResizeCorner, ev: PointerEvent) => void
+	onNudgeImageWidth: (deltaPx: number) => void
+	onDeletePageBreak: () => void
+	openLinkDialog   : (anchor?: HTMLElement) => void
+}
+
+/** Handles returned by `buildContextOverlays` for positioning and teardown. */
+export type BuiltContextOverlays = {
+	element         : BrElement<'div'>
+	triggers        : Record<ContextBlockKind, () => HTMLDivElement | undefined>
+	imageResizer    : () => HTMLDivElement | undefined
+	setResizeReadout: (label: string | null) => void
+	closePopups     : () => void
+}
+
+/** Handles returned by `buildToolbarControls` for teardown and programmatic triggers. */
+export type BuiltToolbar = {
+	children   : BrComponent<any>[]
+	openLink   : (anchor?: HTMLElement) => void
+	closePopups: () => void
+	cleanup    : () => void
+}
+
+function _preventFocusLoss(ev: MouseEvent): void {
+	ev.preventDefault()
+}
+
+function _isInteractiveDisabled(host: ToolbarHost): State<boolean> {
+	return State.computed(() => host.disabled.value || host.readOnly.value)
+}
+
+function _withTooltip(label: string, child: BrComponent<any>): BrTooltip {
+	return new BrTooltip({
+		content: label,
+		target: BrTooltip.Target.Anchor,
+		position: BrTooltip.Position.CenterTop,
+		gap: 6,
+	}, [child])
+}
+
+function _makeIconBtn(
+	icon: string,
+	label: string,
+	onClick: (ev: MouseEvent) => void,
+	disabled: State<boolean>,
+	extra?: {
+		dataCmd?: string
+		ref    ?: (el: HTMLButtonElement | undefined) => void
+	}
+): BrTooltip {
+	return _withTooltip(label, new BrButton({
+		type: 'button',
+		variant: [BrButton.Variant.Icon],
+		disabled,
+		attributes: {
+			'aria-label': label,
+			...(extra?.dataCmd ? { 'data-br-cmd': extra.dataCmd } : {}),
+		},
+		ref: extra?.ref,
+		events: {
+			mousedown: _preventFocusLoss,
+			click: onClick,
+		},
+	}, [new BrIcon(icon)]))
+}
+
+function _makeToggleIconBtn(
+	icon: string,
+	label: string,
+	checked: State<boolean>,
+	onToggle: () => void,
+	disabled: State<boolean>,
+	dataCmd: string,
+	ref?: (el: HTMLLabelElement | undefined) => void
+): BrTooltip {
+	return _withTooltip(label, new BrToggleButton({
+		variant: [BrToggleButton.Variant.Icon],
+		ariaLabel: label,
+		checked,
+		disabled,
+		ref,
+		attributes: {
+			'data-br-cmd': dataCmd,
+		},
+		events: {
+			mousedown: _preventFocusLoss,
+			click: (ev) => {
+				ev.preventDefault()
+				if (!disabled.value) {
+					onToggle()
+				}
+			},
+		},
+	}, [new BrIcon(icon)]))
+}
+
+/** Builds a list of toolbar controls and lazy popovers for either the top or floating toolbar. */
+export function buildToolbarControls(
+	items: readonly BrWysiwygToolbarItem[],
+	host: ToolbarHost,
+	scopeId: string
+): BuiltToolbar {
+	const disabled = _isInteractiveDisabled(host)
+	const children: BrComponent<any>[] = []
+	const popovers: BrPopover[] = []
+	const cleanups: (() => void)[] = []
+
+	let linkTriggerEl: HTMLElement | undefined
+	let linkPopover: BrPopover | undefined
+	let linkUrlState = new State('')
+	let linkTextState = new State('')
+	let linkBlankState = new State(true)
+	let linkHasExisting = new State(false)
+
+	const openLink = (anchor?: HTMLElement) => {
+		if (disabled.value || !linkPopover) {
+			return
+		}
+
+		host.saveSelection()
+		const fmt = host.formatState.value
+		linkHasExisting.set(fmt.link)
+		linkUrlState.set(fmt.link ? fmt.linkHref : '')
+		linkTextState.set(fmt.link ? '' : host.getSelectedText())
+		linkBlankState.set(fmt.link ? fmt.linkTarget === '_blank' : true)
+		linkPopover.open({ anchor: anchor ?? linkTriggerEl })
+	}
+
+	const ensureLinkPopover = () => {
+		if (linkPopover) {
+			return
+		}
+
+		const submitLink = () => {
+			const payload: BrWysiwygLinkPayload = {
+				href  : linkUrlState.value,
+				text  : linkTextState.value || undefined,
+				target: linkBlankState.value ? '_blank' : '_self',
+			}
+			if (host.exec('link', payload)) {
+				linkPopover?.close()
+			}
+		}
+
+		linkPopover = withoutDefaults(() => new BrPopover({
+			role: BrPopover.Role.Dialog,
+			ariaLabel: 'Insert or edit link',
+			position: BrPopover.Position.CenterBottom,
+			gap: 6,
+			className: 'br:wysiwyg-popover',
+		}, [
+			new BrElement('div', { attributes: { 'data-br-popover-form': 'link' } }, [
+				new BrInput({
+					placeholder: 'https://example.com',
+					value: linkUrlState,
+					ariaLabel: 'Link URL',
+					inputEvents: {
+						keydown: (ev) => {
+							if (ev.key === 'Enter') {
+								ev.preventDefault()
+								submitLink()
+							}
+						},
+					},
+				}),
+				new BrInput({
+					placeholder: 'Display text (optional)',
+					value: linkTextState,
+					ariaLabel: 'Link text',
+					inputEvents: {
+						keydown: (ev) => {
+							if (ev.key === 'Enter') {
+								ev.preventDefault()
+								submitLink()
+							}
+						},
+					},
+				}),
+				new BrCheckBox({
+					checked: linkBlankState,
+				}, ['Open in new tab']),
+				new BrElement('div', { attributes: { 'data-br-popover-actions': '' } }, [
+					new BrButton({
+						type: 'button',
+						variant: [BrButton.Variant.Filled],
+						events: { click: submitLink },
+					}, ['Apply']),
+					new BrButton({
+						type: 'button',
+						variant: [BrButton.Variant.Outlined],
+						disabled: State.computed(() => !linkHasExisting.value),
+						events: {
+							click: () => {
+								host.exec('unlink')
+								linkPopover?.close()
+							},
+						},
+					}, ['Unlink']),
+				]),
+			]),
+		]))
+
+		popovers.push(linkPopover)
+		children.push(linkPopover)
+	}
+
+	withoutDefaults(() => {
+		for (const item of items) {
+			if (item === 'separator') {
+				children.push(new BrElement('span', {
+					attributes: {
+						role: 'separator',
+						'aria-orientation': 'vertical',
+						'data-br-separator': '',
+					},
+				}))
+				continue
+			}
+
+			if (item === 'undo') {
+				children.push(_makeIconBtn(
+					Undo,
+					'Undo (Ctrl+Z)',
+					() => host.exec('undo'),
+					State.computed(() => disabled.value || !host.canUndo.value),
+					{ dataCmd: 'undo' }
+				))
+				continue
+			}
+
+			if (item === 'redo') {
+				children.push(_makeIconBtn(
+					Redo,
+					'Redo (Ctrl+Y)',
+					() => host.exec('redo'),
+					State.computed(() => disabled.value || !host.canRedo.value),
+					{ dataCmd: 'redo' }
+				))
+				continue
+			}
+
+			if (item === 'block') {
+				let blockTrigger: HTMLButtonElement | undefined
+				const blockLabel = State.computed(() => BLOCK_LABELS[host.formatState.value.block])
+				const blockMenu = new BrMenu({
+					ariaLabel: 'Block format',
+					position: BrPopover.Position.CenterBottom,
+					gap: 4,
+				}, [
+					new BrMenuItemRadio({
+						name: `${scopeId}-block`,
+						value: 'p',
+						checked: State.computed(() => host.formatState.value.block === 'p'),
+						onChange: (checked) => checked && host.exec('paragraph'),
+					}, ['Paragraph']),
+					new BrMenuItemRadio({
+						name: `${scopeId}-block`,
+						value: 'h1',
+						checked: State.computed(() => host.formatState.value.block === 'h1'),
+						onChange: (checked) => checked && host.exec('h1'),
+					}, ['Heading 1']),
+					new BrMenuItemRadio({
+						name: `${scopeId}-block`,
+						value: 'h2',
+						checked: State.computed(() => host.formatState.value.block === 'h2'),
+						onChange: (checked) => checked && host.exec('h2'),
+					}, ['Heading 2']),
+					new BrMenuItemRadio({
+						name: `${scopeId}-block`,
+						value: 'h3',
+						checked: State.computed(() => host.formatState.value.block === 'h3'),
+						onChange: (checked) => checked && host.exec('h3'),
+					}, ['Heading 3']),
+					new BrMenuItemRadio({
+						name: `${scopeId}-block`,
+						value: 'blockquote',
+						checked: State.computed(() => host.formatState.value.block === 'blockquote'),
+						onChange: (checked) => checked && host.exec('blockquote'),
+					}, ['Quote']),
+					new BrMenuItemRadio({
+						name: `${scopeId}-block`,
+						value: 'pre',
+						checked: State.computed(() => host.formatState.value.block === 'pre'),
+						onChange: (checked) => checked && host.exec('codeBlock'),
+					}, ['Code block']),
+				])
+				popovers.push(blockMenu)
+
+				children.push(
+					_withTooltip('Block format', new BrButton({
+						type: 'button',
+						disabled,
+						attributes: {
+							'aria-label': 'Block format',
+							'aria-haspopup': 'menu',
+							'data-br-cmd': 'block',
+						},
+						ref: (el) => { blockTrigger = el },
+						events: {
+							mousedown: _preventFocusLoss,
+							click: () => {
+								host.saveSelection()
+								blockMenu.toggle({ anchor: blockTrigger })
+							},
+						},
+					}, [
+						new BrIcon(Title),
+						new BrElement('span', { attributes: { 'data-br-btn-label': '' } }, [blockLabel]),
+						new BrIcon(ArrowDropDown),
+					])),
+					blockMenu
+				)
+				continue
+			}
+
+			if (item === 'fontFamily') {
+				let fontTrigger: HTMLButtonElement | undefined
+				const fontQuery = new State('')
+				const localFonts = new State<readonly _FontOption[]>([])
+				const localFontStatus = new State<'idle' | 'loading' | 'loaded' | 'denied'>('idle')
+				const fontLabel = State.computed(() =>
+					_displayFontLabel(host.formatState.value.fontFamily)
+				)
+
+				const loadLocalFonts = async () => {
+					if (!_hasQueryLocalFonts() || localFontStatus.value === 'loading') {
+						return
+					}
+
+					localFontStatus.set('loading')
+					try {
+						const queryFn = (window as _WindowWithLocalFonts).queryLocalFonts!
+						const entries = await queryFn()
+						const seen = new Set<string>(
+							DEFAULT_FONT_FAMILIES.map(f => f.label.toLowerCase())
+						)
+						const families: string[] = []
+						for (const entry of entries) {
+							const fam = entry?.family?.trim()
+							if (fam && !seen.has(fam.toLowerCase())) {
+								seen.add(fam.toLowerCase())
+								families.push(fam)
+							}
+						}
+
+						families.sort((a, b) => a.localeCompare(b))
+						localFonts.set(families.map(fam => ({
+							label: fam,
+							value: _formatFontStackValue(fam),
+						})))
+						localFontStatus.set('loaded')
+					}
+					catch {
+						localFontStatus.set('denied')
+					}
+				}
+
+				const tryAutoLoadLocalFonts = async () => {
+					if (
+						!_hasQueryLocalFonts()
+						|| localFontStatus.value !== 'idle'
+						|| typeof navigator === 'undefined'
+						|| !navigator.permissions
+						|| typeof navigator.permissions.query !== 'function'
+					) {
+						return
+					}
+
+					try {
+						const perm = await navigator.permissions.query({
+							name: 'local-fonts' as PermissionName,
+						})
+						if (perm.state === 'granted') {
+							void loadLocalFonts()
+						}
+					}
+					catch {
+						// Permission query for 'local-fonts' unsupported; user can click Load
+					}
+				}
+
+				const filteredFonts = State.computed(() => {
+					const q = fontQuery.value.trim().toLowerCase()
+					const all = [...DEFAULT_FONT_FAMILIES, ...localFonts.value]
+					if (!q) {
+						return all
+					}
+
+					return all.filter(opt => opt.label.toLowerCase().includes(q))
+				})
+
+				const fontPopover = new BrPopover({
+					role: BrPopover.Role.Dialog,
+					ariaLabel: 'Font family',
+					position: BrPopover.Position.CenterBottom,
+					gap: 6,
+					className: 'br:wysiwyg-popover br:wysiwyg-font-popover',
+				}, [
+					new BrElement('div', { attributes: { 'data-br-popover-form': 'font-family' } }, [
+						new BrInput({
+							placeholder: 'Search fonts...',
+							value: fontQuery,
+							ariaLabel: 'Search font family',
+						}),
+						new BrElement('div', {
+							attributes: {
+								'data-br-local-fonts-bar': '',
+								hidden: State.computed(
+									() => !_hasQueryLocalFonts() || localFontStatus.value === 'loaded'
+								),
+							},
+						}, [
+							new BrButton({
+								type: 'button',
+								variant: [BrButton.Variant.Tonal],
+								disabled: State.computed(() => localFontStatus.value === 'loading'),
+								attributes: { 'data-br-cmd': 'loadLocalFonts' },
+								events: {
+									click: () => void loadLocalFonts(),
+								},
+							}, [
+								State.computed(() => {
+									const st = localFontStatus.value
+									if (st === 'loading') {
+										return 'Loading local fonts...'
+									}
+
+									if (st === 'denied') {
+										return 'Retry local fonts'
+									}
+
+									return 'Load local fonts'
+								}),
+							]),
+						]),
+						new BrElement('div', {
+							attributes: {
+								role: 'listbox',
+								'aria-label': 'Font family options',
+								'data-br-font-list': '',
+							},
+						}, State.computed(() => {
+							const active = host.formatState.value.fontFamily
+							const list = filteredFonts.value
+							if (list.length === 0) {
+								return [
+									new BrElement('span', { attributes: { 'data-br-font-empty': '' } }, [
+										'No matching fonts',
+									]),
+								]
+							}
+
+							return list.map(opt => {
+								const isSelected = active === opt.value
+								return new BrButton({
+									type: 'button',
+									variant: isSelected ? [BrButton.Variant.Tonal] : [],
+									attributes: {
+										role: 'option',
+										'aria-selected': isSelected ? 'true' : 'false',
+										'data-br-font-option': opt.label,
+									},
+									style: opt.value ? { 'font-family': opt.value } : undefined,
+									events: {
+										mousedown: _preventFocusLoss,
+										click: () => {
+											host.exec('fontFamily', opt.value)
+											fontPopover.close()
+										},
+									},
+								}, [opt.label])
+							})
+						})),
+					]),
+				])
+				popovers.push(fontPopover)
+
+				children.push(
+					_withTooltip('Font family', new BrButton({
+						type: 'button',
+						disabled,
+						attributes: {
+							'aria-label': 'Font family',
+							'aria-haspopup': 'dialog',
+							'data-br-cmd': 'fontFamily',
+						},
+						ref: (el) => { fontTrigger = el },
+						events: {
+							mousedown: _preventFocusLoss,
+							click: () => {
+								host.saveSelection()
+								fontQuery.set('')
+								fontPopover.toggle({ anchor: fontTrigger })
+								void tryAutoLoadLocalFonts()
+							},
+						},
+					}, [
+						new BrElement('span', { attributes: { 'data-br-font-label': '' } }, [fontLabel]),
+						new BrIcon(ArrowDropDown),
+					])),
+					fontPopover
+				)
+				continue
+			}
+
+			if (item === 'fontSize') {
+				let sizeTrigger: HTMLButtonElement | undefined
+				const sizeLabel = State.computed(() => host.formatState.value.fontSize || 'Size')
+				const customSize = new State('')
+
+				const applyCustomSize = () => {
+					const raw = customSize.value.trim()
+					if (host.exec('fontSize', raw)) {
+						sizePopover.close()
+					}
+				}
+
+				const sizePopover = new BrPopover({
+					role: BrPopover.Role.Dialog,
+					ariaLabel: 'Font size',
+					position: BrPopover.Position.CenterBottom,
+					gap: 6,
+					className: 'br:wysiwyg-popover br:wysiwyg-size-popover',
+				}, [
+					new BrElement('div', { attributes: { 'data-br-popover-form': 'font-size' } }, [
+						new BrElement('div', { attributes: { 'data-br-size-input-row': '' } }, [
+							new BrInput({
+								placeholder: 'e.g. 18 or 1.25rem',
+								value: customSize,
+								ariaLabel: 'Custom font size',
+								inputEvents: {
+									keydown: (ev) => {
+										if (ev.key === 'Enter') {
+											ev.preventDefault()
+											applyCustomSize()
+										}
+									},
+								},
+							}),
+							new BrButton({
+								type: 'button',
+								variant: [BrButton.Variant.Filled],
+								attributes: { 'data-br-cmd': 'applyFontSize' },
+								events: { click: applyCustomSize },
+							}, ['Apply']),
+						]),
+						new BrElement('div', {
+							attributes: {
+								role: 'listbox',
+								'aria-label': 'Font size presets',
+								'data-br-size-list': '',
+							},
+						}, [
+							new BrButton({
+								type: 'button',
+								variant: State.computed(() =>
+									host.formatState.value.fontSize === '' ? [BrButton.Variant.Tonal] : []
+								),
+								attributes: {
+									role: 'option',
+									'aria-selected': State.computed(() =>
+										host.formatState.value.fontSize === '' ? 'true' : 'false'
+									),
+									'data-br-font-size': 'default',
+								},
+								events: {
+									mousedown: _preventFocusLoss,
+									click: () => {
+										host.exec('fontSize', '')
+										sizePopover.close()
+									},
+								},
+							}, ['Default']),
+							...FONT_SIZE_PRESETS.map(size => new BrButton({
+								type: 'button',
+								variant: State.computed(() =>
+									host.formatState.value.fontSize === size ? [BrButton.Variant.Tonal] : []
+								),
+								attributes: {
+									role: 'option',
+									'aria-selected': State.computed(() =>
+										host.formatState.value.fontSize === size ? 'true' : 'false'
+									),
+									'data-br-font-size': size,
+								},
+								events: {
+									mousedown: _preventFocusLoss,
+									click: () => {
+										host.exec('fontSize', size)
+										sizePopover.close()
+									},
+								},
+							}, [size])),
+						]),
+					]),
+				])
+				popovers.push(sizePopover)
+
+				children.push(
+					_withTooltip('Font size', new BrButton({
+						type: 'button',
+						disabled,
+						attributes: {
+							'aria-label': 'Font size',
+							'aria-haspopup': 'dialog',
+							'data-br-cmd': 'fontSize',
+						},
+						ref: (el) => { sizeTrigger = el },
+						events: {
+							mousedown: _preventFocusLoss,
+							click: () => {
+								host.saveSelection()
+								customSize.set(host.formatState.value.fontSize)
+								sizePopover.toggle({ anchor: sizeTrigger })
+							},
+						},
+					}, [
+						new BrIcon(FormatSize),
+						new BrElement('span', { attributes: { 'data-br-size-label': '' } }, [sizeLabel]),
+						new BrIcon(ArrowDropDown),
+					])),
+					sizePopover
+				)
+				continue
+			}
+
+			if (item === 'bold') {
+				children.push(_makeToggleIconBtn(
+					FormatBold,
+					'Bold (Ctrl+B)',
+					State.computed(() => host.formatState.value.bold),
+					() => host.exec('bold'),
+					disabled,
+					'bold'
+				))
+				continue
+			}
+
+			if (item === 'italic') {
+				children.push(_makeToggleIconBtn(
+					FormatItalic,
+					'Italic (Ctrl+I)',
+					State.computed(() => host.formatState.value.italic),
+					() => host.exec('italic'),
+					disabled,
+					'italic'
+				))
+				continue
+			}
+
+			if (item === 'underline') {
+				children.push(_makeToggleIconBtn(
+					FormatUnderlined,
+					'Underline (Ctrl+U)',
+					State.computed(() => host.formatState.value.underline),
+					() => host.exec('underline'),
+					disabled,
+					'underline'
+				))
+				continue
+			}
+
+			if (item === 'strike') {
+				children.push(_makeToggleIconBtn(
+					FormatStrikethrough,
+					'Strikethrough (Ctrl+Shift+X)',
+					State.computed(() => host.formatState.value.strike),
+					() => host.exec('strike'),
+					disabled,
+					'strike'
+				))
+				continue
+			}
+
+			if (item === 'code') {
+				children.push(_makeToggleIconBtn(
+					Code,
+					'Inline code (Ctrl+E)',
+					State.computed(() => host.formatState.value.code),
+					() => host.exec('code'),
+					disabled,
+					'code'
+				))
+				continue
+			}
+
+			if (item === 'textColor' || item === 'bgColor') {
+				const isBg = item === 'bgColor'
+				let colorTrigger: HTMLButtonElement | undefined
+				const colorVal = new State(isBg ? '#fef08a' : '#01427f')
+				const isAutomatic = State.computed(() =>
+					isBg
+						? host.formatState.value.bgColor === ''
+						: host.formatState.value.textColor === ''
+				)
+
+				const colorPopover = new BrPopover({
+					role: BrPopover.Role.Dialog,
+					ariaLabel: isBg ? 'Highlight color' : 'Text color',
+					position: BrPopover.Position.CenterBottom,
+					gap: 6,
+					className: 'br:wysiwyg-popover br:wysiwyg-color-popover',
+				}, [
+					new BrElement('div', { attributes: { 'data-br-popover-form': 'color' } }, [
+						new BrButton({
+							type: 'button',
+							variant: State.computed(() =>
+								isAutomatic.value
+									? [BrButton.Variant.Tonal]
+									: [BrButton.Variant.Outlined]
+							),
+							attributes: {
+								'aria-pressed': State.computed(() => isAutomatic.value ? 'true' : 'false'),
+								'data-br-cmd': isBg ? 'bgColorAutomatic' : 'textColorAutomatic',
+							},
+							events: {
+								mousedown: _preventFocusLoss,
+								click: () => {
+									host.exec(isBg ? 'background' : 'color', null)
+									colorPopover.close()
+								},
+							},
+						}, [
+							new BrIcon(FormatColorReset),
+							'Automatic',
+						]),
+						new BrColorPickerView({
+							ariaLabel: isBg ? 'Highlight color' : 'Text color',
+							value: colorVal,
+							alpha: false,
+							copyable: false,
+							eyedropper: false,
+							swatches: isBg ? HIGHLIGHT_SWATCHES : COLOR_SWATCHES,
+							onChange: (hex) => {
+								host.exec(isBg ? 'background' : 'color', hex)
+							},
+						}),
+					]),
+				])
+				popovers.push(colorPopover)
+
+				children.push(
+					_makeIconBtn(
+						isBg ? FormatInkHighlighter : FormatColorText,
+						isBg ? 'Highlight color' : 'Text color',
+						() => {
+							host.saveSelection()
+							const active = isBg
+								? host.formatState.value.bgColor
+								: host.formatState.value.textColor
+							if (active) {
+								colorVal.set(active)
+							}
+
+							colorPopover.toggle({ anchor: colorTrigger })
+						},
+						disabled,
+						{
+							dataCmd: item,
+							ref: (el) => { colorTrigger = el },
+						}
+					),
+					colorPopover
+				)
+				continue
+			}
+
+			if (item === 'clearFormat') {
+				children.push(_makeIconBtn(
+					FormatClear,
+					'Clear formatting',
+					() => host.exec('clearFormat'),
+					disabled,
+					{ dataCmd: 'clearFormat' }
+				))
+				continue
+			}
+
+			if (item === 'align') {
+				let alignTrigger: HTMLButtonElement | undefined
+				const alignIcon = State.computed(() => ALIGN_ICONS[host.formatState.value.align])
+				const alignMenu = new BrMenu({
+					ariaLabel: 'Text alignment',
+					position: BrPopover.Position.CenterBottom,
+					gap: 4,
+				}, [
+					new BrMenuItemRadio({
+						name: `${scopeId}-align`,
+						value: 'left',
+						checked: State.computed(() => host.formatState.value.align === 'left'),
+						onChange: (c) => c && host.exec('alignLeft'),
+					}, ['Align left']),
+					new BrMenuItemRadio({
+						name: `${scopeId}-align`,
+						value: 'center',
+						checked: State.computed(() => host.formatState.value.align === 'center'),
+						onChange: (c) => c && host.exec('alignCenter'),
+					}, ['Align center']),
+					new BrMenuItemRadio({
+						name: `${scopeId}-align`,
+						value: 'right',
+						checked: State.computed(() => host.formatState.value.align === 'right'),
+						onChange: (c) => c && host.exec('alignRight'),
+					}, ['Align right']),
+					new BrMenuItemRadio({
+						name: `${scopeId}-align`,
+						value: 'justify',
+						checked: State.computed(() => host.formatState.value.align === 'justify'),
+						onChange: (c) => c && host.exec('alignJustify'),
+					}, ['Justify']),
+				])
+				popovers.push(alignMenu)
+
+				children.push(
+					_withTooltip('Text alignment', new BrButton({
+						type: 'button',
+						variant: [BrButton.Variant.Icon],
+						disabled,
+						attributes: {
+							'aria-label': 'Text alignment',
+							'aria-haspopup': 'menu',
+							'data-br-cmd': 'align',
+						},
+						ref: (el) => { alignTrigger = el },
+						events: {
+							mousedown: _preventFocusLoss,
+							click: () => {
+								host.saveSelection()
+								alignMenu.toggle({ anchor: alignTrigger })
+							},
+						},
+					}, [new BrIcon(alignIcon)])),
+					alignMenu
+				)
+				continue
+			}
+
+			if (item === 'bulletList') {
+				children.push(_makeToggleIconBtn(
+					FormatListBulleted,
+					'Bullet list',
+					State.computed(() => host.formatState.value.bulletList),
+					() => host.exec('bulletList'),
+					disabled,
+					'bulletList'
+				))
+				continue
+			}
+
+			if (item === 'orderedList') {
+				children.push(_makeToggleIconBtn(
+					FormatListNumbered,
+					'Numbered list',
+					State.computed(() => host.formatState.value.orderedList),
+					() => host.exec('orderedList'),
+					disabled,
+					'orderedList'
+				))
+				continue
+			}
+
+			if (item === 'blockquote') {
+				children.push(_makeToggleIconBtn(
+					FormatQuote,
+					'Blockquote',
+					State.computed(() => host.formatState.value.block === 'blockquote'),
+					() => host.exec('blockquote'),
+					disabled,
+					'blockquote'
+				))
+				continue
+			}
+
+			if (item === 'codeBlock') {
+				children.push(_makeToggleIconBtn(
+					CodeBlocks,
+					'Code block',
+					State.computed(() => host.formatState.value.block === 'pre'),
+					() => host.exec('codeBlock'),
+					disabled,
+					'codeBlock'
+				))
+				continue
+			}
+
+			if (item === 'link') {
+				ensureLinkPopover()
+				children.push(_makeToggleIconBtn(
+					Link,
+					'Insert or edit link (Ctrl+K)',
+					State.computed(() => host.formatState.value.link),
+					() => openLink(linkTriggerEl),
+					disabled,
+					'link',
+					(el) => { linkTriggerEl = el }
+				))
+
+				continue
+			}
+
+			if (item === 'image') {
+				let imgTrigger: HTMLButtonElement | undefined
+				const imgUrl = new State('')
+				const imgAlt = new State('')
+				let fileInputEl: HTMLInputElement | undefined
+
+				const imgPopover = new BrPopover({
+					role: BrPopover.Role.Dialog,
+					ariaLabel: 'Insert image',
+					position: BrPopover.Position.CenterBottom,
+					gap: 6,
+					className: 'br:wysiwyg-popover',
+				}, [
+					new BrElement('div', { attributes: { 'data-br-popover-form': 'image' } }, [
+						new BrInput({
+							placeholder: 'https://example.com/image.png',
+							value: imgUrl,
+							ariaLabel: 'Image URL',
+						}),
+						new BrInput({
+							placeholder: 'Alt text (optional)',
+							value: imgAlt,
+							ariaLabel: 'Image alt text',
+						}),
+						new BrElement('input', {
+							attributes: {
+								type: 'file',
+								accept: 'image/*',
+								hidden: true,
+							},
+							ref: (el) => { fileInputEl = el },
+							events: {
+								change: () => {
+									const file = fileInputEl?.files?.[0]
+									if (file) {
+										host.onUploadFile(file)
+										imgPopover.close()
+										if (fileInputEl) {
+											fileInputEl.value = ''
+										}
+									}
+								},
+							},
+						}),
+						new BrElement('div', { attributes: { 'data-br-popover-actions': '' } }, [
+							new BrButton({
+								type: 'button',
+								variant: [BrButton.Variant.Filled],
+								events: {
+									click: () => {
+										if (host.exec('image', {
+											src: imgUrl.value,
+											alt: imgAlt.value,
+										})) {
+											imgUrl.set('')
+											imgAlt.set('')
+											imgPopover.close()
+										}
+									},
+								},
+							}, ['Insert']),
+							new BrButton({
+								type: 'button',
+								variant: [BrButton.Variant.Outlined],
+								events: {
+									click: () => fileInputEl?.click(),
+								},
+							}, ['Upload file']),
+						]),
+					]),
+				])
+				popovers.push(imgPopover)
+
+				children.push(
+					_makeIconBtn(
+						AddPhotoAlternate,
+						'Insert image',
+						() => {
+							host.saveSelection()
+							imgPopover.toggle({ anchor: imgTrigger })
+						},
+						disabled,
+						{
+							dataCmd: 'image',
+							ref: (el) => { imgTrigger = el },
+						}
+					),
+					imgPopover
+				)
+				continue
+			}
+
+			if (item === 'table') {
+				let tableTrigger: HTMLButtonElement | undefined
+				const rowsState = new State('3')
+				const colsState = new State('3')
+				const headerState = new State(true)
+
+				const tablePopover = new BrPopover({
+					role: BrPopover.Role.Dialog,
+					ariaLabel: 'Insert table',
+					position: BrPopover.Position.CenterBottom,
+					gap: 6,
+					className: 'br:wysiwyg-popover',
+				}, [
+					new BrElement('div', { attributes: { 'data-br-popover-form': 'table' } }, [
+						new BrElement('div', { attributes: { 'data-br-popover-grid-inputs': '' } }, [
+							new BrElement('label', {}, [
+								'Rows',
+								new BrInput({
+									type: 'number',
+									value: rowsState,
+									ariaLabel: 'Table rows',
+									attributes: { min: 1, max: 20 },
+								}),
+							]),
+							new BrElement('label', {}, [
+								'Cols',
+								new BrInput({
+									type: 'number',
+									value: colsState,
+									ariaLabel: 'Table columns',
+									attributes: { min: 1, max: 12 },
+								}),
+							]),
+						]),
+						new BrCheckBox({
+							checked: headerState,
+						}, ['Header row']),
+						new BrElement('div', { attributes: { 'data-br-popover-actions': '' } }, [
+							new BrButton({
+								type: 'button',
+								variant: [BrButton.Variant.Filled],
+								events: {
+									click: () => {
+										const rows = Number.parseInt(rowsState.value, 10) || 3
+										const cols = Number.parseInt(colsState.value, 10) || 3
+										host.exec('table', {
+											rows,
+											cols,
+											header: headerState.value,
+										})
+										tablePopover.close()
+									},
+								},
+							}, ['Insert table']),
+						]),
+					]),
+				])
+				popovers.push(tablePopover)
+
+				children.push(
+					_makeIconBtn(
+						Table,
+						'Insert table',
+						() => {
+							host.saveSelection()
+							tablePopover.toggle({ anchor: tableTrigger })
+						},
+						disabled,
+						{
+							dataCmd: 'table',
+							ref: (el) => { tableTrigger = el },
+						}
+					),
+					tablePopover
+				)
+				continue
+			}
+
+			if (item === 'columns') {
+				let colsTrigger: HTMLButtonElement | undefined
+				const colsMenu = new BrMenu({
+					ariaLabel: 'Insert columns',
+					position: BrPopover.Position.CenterBottom,
+					gap: 4,
+				}, [
+					new BrMenuItem({
+						onSelect: () => host.exec('columns', 2),
+					}, ['2 columns']),
+					new BrMenuItem({
+						onSelect: () => host.exec('columns', 3),
+					}, ['3 columns']),
+					new BrMenuItem({
+						onSelect: () => host.exec('columns', 4),
+					}, ['4 columns']),
+				])
+				popovers.push(colsMenu)
+
+				children.push(
+					_makeIconBtn(
+						ViewColumn,
+						'Insert columns',
+						() => {
+							host.saveSelection()
+							colsMenu.toggle({ anchor: colsTrigger })
+						},
+						disabled,
+						{
+							dataCmd: 'columns',
+							ref: (el) => { colsTrigger = el },
+						}
+					),
+					colsMenu
+				)
+				continue
+			}
+
+			if (item === 'horizontalRule') {
+				children.push(_makeIconBtn(
+					HorizontalRule,
+					'Insert horizontal rule',
+					() => host.exec('horizontalRule'),
+					disabled,
+					{ dataCmd: 'horizontalRule' }
+				))
+				continue
+			}
+
+			if (item === 'pageBreak') {
+				children.push(_makeIconBtn(
+					InsertPageBreak,
+					'Insert page break',
+					() => host.exec('pageBreak'),
+					disabled,
+					{ dataCmd: 'pageBreak' }
+				))
+				continue
+			}
+
+			if (item === 'print') {
+				children.push(_makeIconBtn(
+					Print,
+					'Print document',
+					() => host.exec('print'),
+					State.computed(() => host.disabled.value),
+					{ dataCmd: 'print' }
+				))
+			}
+		}
+	})
+
+	// Ensure a link popover always exists so Ctrl+K or contextual Edit works even if 'link' is omitted
+	ensureLinkPopover()
+
+	return {
+		children,
+		openLink,
+		closePopups: () => {
+			for (const pop of popovers) {
+				pop.close()
+			}
+		},
+		cleanup: () => {
+			for (const pop of popovers) {
+				pop.close()
+			}
+
+			for (const fn of cleanups) {
+				fn()
+			}
+		},
+	}
+}
+
+/**
+ * Builds top-right floating option trigger buttons and their associated `BrMenu`
+ * popovers for active tables, multi-column blocks, links, images, and page breaks.
+ */
+export function buildContextOverlays(
+	host: ToolbarHost,
+	scopeId: string
+): BuiltContextOverlays {
+	const disabled = _isInteractiveDisabled(host)
+	const popovers: BrPopover[] = []
+	const triggerEls: Partial<Record<ContextBlockKind, HTMLDivElement>> = {}
+	let resizerEl: HTMLDivElement | undefined
+	const resizeReadout = new State<string | null>(null)
+
+	const imgAlt = new State('')
+	const imgWidth = new State('')
+	const imgAlign = new State<BrWysiwygImageAlign>('left')
+	const imgPosition = new State<BrWysiwygImagePosition>('inline')
+	const syncImgInputs = host.selectedImage.subscribe((img) => {
+		imgAlt.set(img?.getAttribute('alt') ?? '')
+		imgWidth.set(img?.style?.width ?? '')
+		const rawAlign = img?.getAttribute('data-br-align')
+		imgAlign.set(
+			rawAlign === 'center' || rawAlign === 'right' ? rawAlign : 'left'
+		)
+		const rawPos = img?.getAttribute('data-br-position')
+		imgPosition.set(
+			rawPos === 'front' || rawPos === 'behind' ? rawPos : 'inline'
+		)
+	})
+
+	const makeOptionHandle = (
+		kind: ContextBlockKind,
+		label: string,
+		visible: State<boolean>,
+		menu: BrMenu,
+		extraChildren: BrComponent<any>[] = []
+	): BrElement<'div'> => {
+		let btnEl: HTMLButtonElement | undefined
+		popovers.push(menu)
+
+		return new BrElement('div', {
+			attributes: {
+				'data-br-block-options': kind,
+				hidden: State.computed(() => disabled.value || !visible.value),
+			},
+			ref: (el) => { triggerEls[kind] = el },
+		}, [
+			_withTooltip(label, new BrButton({
+				type: 'button',
+				variant: [BrButton.Variant.Icon],
+				disabled,
+				attributes: {
+					'aria-label': label,
+					'aria-haspopup': 'menu',
+					'data-br-options-trigger': kind,
+				},
+				ref: (el) => { btnEl = el },
+				events: {
+					mousedown: _preventFocusLoss,
+					click: () => {
+						host.saveSelection()
+						menu.toggle({ anchor: btnEl })
+					},
+				},
+			}, [new BrIcon(MoreVert)])),
+			menu,
+			...extraChildren,
+		])
+	}
+
+	let element!: BrElement<'div'>
+
+	withoutDefaults(() => {
+		// Table options menu
+		const tableMenu = new BrMenu({
+			ariaLabel: 'Table options',
+			position: BrPopover.Position.RightBottom,
+			gap: 4,
+		}, [
+			new BrMenuItemHeader({}, ['Table']),
+			new BrMenuItem({
+				leading: new BrIcon(AddRowAbove),
+				attributes: { 'data-br-cmd': 'tableAddRowAbove' },
+				onSelect: () => host.exec('tableAddRowAbove'),
+			}, ['Add row above']),
+			new BrMenuItem({
+				leading: new BrIcon(AddRowBelow),
+				attributes: { 'data-br-cmd': 'tableAddRowBelow' },
+				onSelect: () => host.exec('tableAddRowBelow'),
+			}, ['Add row below']),
+			new BrMenuItem({
+				leading: new BrIcon(AddColumnLeft),
+				attributes: { 'data-br-cmd': 'tableAddColumnLeft' },
+				onSelect: () => host.exec('tableAddColumnLeft'),
+			}, ['Add column left']),
+			new BrMenuItem({
+				leading: new BrIcon(AddColumnRight),
+				attributes: { 'data-br-cmd': 'tableAddColumnRight' },
+				onSelect: () => host.exec('tableAddColumnRight'),
+			}, ['Add column right']),
+			new BrMenuItemDivider(),
+			new BrMenuItemCheckBox({
+				checked: State.computed(() => host.formatState.value.tableHeader),
+				attributes: { 'data-br-cmd': 'tableToggleHeader' },
+				onChange: () => host.exec('tableToggleHeader'),
+			}, ['Header row']),
+			new BrMenuItemDivider(),
+			new BrMenuItem({
+				attributes: { 'data-br-cmd': 'tableDeleteRow' },
+				onSelect: () => host.exec('tableDeleteRow'),
+			}, ['Delete row']),
+			new BrMenuItem({
+				attributes: { 'data-br-cmd': 'tableDeleteColumn' },
+				onSelect: () => host.exec('tableDeleteColumn'),
+			}, ['Delete column']),
+			new BrMenuItem({
+				leading: new BrIcon(Delete),
+				destructive: true,
+				attributes: { 'data-br-cmd': 'tableDelete' },
+				onSelect: () => host.exec('tableDelete'),
+			}, ['Delete table']),
+		])
+
+		// Columns options menu
+		const columnsMenu = new BrMenu({
+			ariaLabel: 'Column options',
+			position: BrPopover.Position.RightBottom,
+			gap: 4,
+		}, [
+			new BrMenuItemHeader({}, ['Columns']),
+			...([2, 3, 4] as const).map(n => new BrMenuItemRadio({
+				name: `${scopeId}-ctx-cols`,
+				value: String(n),
+				checked: State.computed(() => host.formatState.value.columnCount === n),
+				attributes: { 'data-br-cmd': `columns-${n}` },
+				onChange: (checked) => checked && host.exec('columnsSetCount', n),
+			}, [`${n} columns`])),
+			new BrMenuItemDivider(),
+			new BrMenuItem({
+				leading: new BrIcon(Delete),
+				destructive: true,
+				attributes: { 'data-br-cmd': 'columnsUnwrap' },
+				onSelect: () => host.exec('columnsUnwrap'),
+			}, ['Unwrap columns']),
+		])
+
+		// Image alt-text popover + options menu
+		const imgAltPopover = new BrPopover({
+			role: BrPopover.Role.Dialog,
+			ariaLabel: 'Edit image alt text',
+			position: BrPopover.Position.RightBottom,
+			gap: 6,
+			className: 'br:wysiwyg-popover',
+		}, [
+			new BrElement('div', { attributes: { 'data-br-popover-form': 'image-alt' } }, [
+				new BrInput({
+					placeholder: 'Describe image...',
+					value: imgAlt,
+					ariaLabel: 'Selected image alt text',
+					inputEvents: {
+						keydown: (ev) => {
+							if (ev.key === 'Enter') {
+								ev.preventDefault()
+								host.onUpdateImage({ alt: imgAlt.value })
+								imgAltPopover.close()
+							}
+						},
+					},
+				}),
+				new BrElement('div', { attributes: { 'data-br-popover-actions': '' } }, [
+					new BrButton({
+						type: 'button',
+						variant: [BrButton.Variant.Filled],
+						events: {
+							click: () => {
+								host.onUpdateImage({ alt: imgAlt.value })
+								imgAltPopover.close()
+							},
+						},
+					}, ['Apply']),
+				]),
+			]),
+		])
+		popovers.push(imgAltPopover)
+
+		const imageMenu = new BrMenu({
+			ariaLabel: 'Image options',
+			position: BrPopover.Position.RightBottom,
+			gap: 4,
+		}, [
+			new BrMenuItemHeader({}, ['Image']),
+			new BrSubMenu({ label: 'Position' }, [
+				...([
+					{ label: 'Inline', value: 'inline' },
+					{ label: 'In front of text', value: 'front' },
+					{ label: 'Behind text', value: 'behind' },
+				] as const).map(opt => new BrMenuItemRadio({
+					name: `${scopeId}-img-pos`,
+					value: opt.value,
+					checked: State.computed(() => imgPosition.value === opt.value),
+					attributes: { 'data-br-cmd': `img-pos-${opt.value}` },
+					onChange: (checked) => {
+						if (checked) {
+							imgPosition.set(opt.value)
+							host.onUpdateImage({ position: opt.value })
+						}
+					},
+				}, [opt.label])),
+			]),
+			new BrSubMenu({ label: 'Width' }, [
+				...(['25%', '50%', '75%', '100%'] as const).map(w => new BrMenuItemRadio({
+					name: `${scopeId}-img-width`,
+					value: w,
+					checked: State.computed(() => imgWidth.value === w),
+					attributes: { 'data-br-cmd': `img-width-${w}` },
+					onChange: (checked) => {
+						if (checked) {
+							imgWidth.set(w)
+							host.onUpdateImage({ width: w })
+						}
+					},
+				}, [w])),
+			]),
+			new BrSubMenu({ label: 'Alignment' }, [
+				...(['left', 'center', 'right'] as const).map((a: BrWysiwygImageAlign) => new BrMenuItemRadio({
+					name: `${scopeId}-img-align`,
+					value: a,
+					checked: State.computed(() => imgAlign.value === a),
+					attributes: { 'data-br-cmd': `img-align-${a}` },
+					onChange: (checked) => {
+						if (checked) {
+							imgAlign.set(a)
+							host.onUpdateImage({ align: a })
+						}
+					},
+				}, [a === 'left' ? 'Left' : a === 'center' ? 'Center' : 'Right'])),
+			]),
+			new BrMenuItem({
+				leading: new BrIcon(Edit),
+				attributes: { 'data-br-cmd': 'imgAlt' },
+				onSelect: () => {
+					imgAltPopover.open({ anchor: triggerEls.image })
+				},
+			}, ['Edit alt text']),
+			new BrMenuItemDivider(),
+			new BrMenuItem({
+				leading: new BrIcon(Delete),
+				destructive: true,
+				attributes: { 'data-br-cmd': 'imgDelete' },
+				onSelect: () => host.onDeleteImage(),
+			}, ['Delete image']),
+		])
+
+		// Link options menu
+		const linkHeader = State.computed(() => {
+			const href = host.formatState.value.linkHref
+			if (!href) {
+				return 'Link'
+			}
+
+			return href.length > 34 ? `${href.slice(0, 33)}…` : href
+		})
+		const linkMenu = new BrMenu({
+			ariaLabel: 'Link options',
+			position: BrPopover.Position.RightBottom,
+			gap: 4,
+		}, [
+			new BrMenuItemHeader({}, [linkHeader]),
+			new BrMenuItem({
+				leading: new BrIcon(OpenInNew),
+				attributes: { 'data-br-cmd': 'linkOpen' },
+				onSelect: () => {
+					const href = host.formatState.value.linkHref
+					if (href && typeof window !== 'undefined' && typeof window.open === 'function') {
+						window.open(href, '_blank', 'noopener,noreferrer')
+					}
+				},
+			}, ['Open in new tab']),
+			new BrMenuItem({
+				leading: new BrIcon(Edit),
+				attributes: { 'data-br-cmd': 'linkEdit' },
+				onSelect: () => host.openLinkDialog(triggerEls.link),
+			}, ['Edit link']),
+			new BrMenuItemDivider(),
+			new BrMenuItem({
+				leading: new BrIcon(LinkOff),
+				destructive: true,
+				attributes: { 'data-br-cmd': 'unlink' },
+				onSelect: () => host.exec('unlink'),
+			}, ['Remove link']),
+		])
+
+		// Page break options menu
+		const pageBreakMenu = new BrMenu({
+			ariaLabel: 'Page break options',
+			position: BrPopover.Position.RightBottom,
+			gap: 4,
+		}, [
+			new BrMenuItemHeader({}, ['Page Break']),
+			new BrMenuItem({
+				leading: new BrIcon(Delete),
+				destructive: true,
+				attributes: { 'data-br-cmd': 'pageBreakDelete' },
+				onSelect: () => host.onDeletePageBreak(),
+			}, ['Delete page break']),
+		])
+
+		const makeResizeHandle = (corner: ImageResizeCorner, label: string) => {
+			return new BrElement('button', {
+				attributes: {
+					type: 'button',
+					'aria-label': label,
+					'data-br-resize-handle': corner,
+				},
+				events: {
+					mousedown: _preventFocusLoss,
+					pointerdown: (ev) => host.onResizeImage(corner, ev),
+					keydown: (ev) => {
+						if (disabled.value) {
+							return
+						}
+
+						const step = ev.shiftKey ? 24 : 8
+						if (ev.key === 'ArrowRight') {
+							ev.preventDefault()
+							host.onNudgeImageWidth(corner === 'nw' || corner === 'sw' ? -step : step)
+						}
+						else if (ev.key === 'ArrowLeft') {
+							ev.preventDefault()
+							host.onNudgeImageWidth(corner === 'nw' || corner === 'sw' ? step : -step)
+						}
+					},
+				},
+			})
+		}
+
+		const imageResizerBox = new BrElement('div', {
+			attributes: {
+				'data-br-image-resizer': '',
+				hidden: State.computed(() => disabled.value || host.selectedImage.value === null),
+			},
+			ref: (el) => { resizerEl = el },
+		}, [
+			makeResizeHandle('nw', 'Resize image from top-left'),
+			makeResizeHandle('ne', 'Resize image from top-right'),
+			makeResizeHandle('sw', 'Resize image from bottom-left'),
+			makeResizeHandle('se', 'Resize image from bottom-right'),
+			new BrElement('span', {
+				attributes: {
+					'data-br-resize-badge': '',
+					'aria-hidden': 'true',
+					hidden: State.computed(() => resizeReadout.value === null),
+				},
+			}, [State.computed(() => resizeReadout.value ?? '')]),
+		])
+
+		element = new BrElement('div', {
+			attributes: { 'data-br-context-layer': '' },
+			onRemove: () => {
+				syncImgInputs()
+				for (const pop of popovers) {
+					pop.close()
+				}
+			},
+		}, [
+			imageResizerBox,
+			makeOptionHandle(
+				'table',
+				'Table options',
+				State.computed(() => host.formatState.value.inTable),
+				tableMenu
+			),
+			makeOptionHandle(
+				'columns',
+				'Column options',
+				State.computed(() => host.formatState.value.inColumns),
+				columnsMenu
+			),
+			makeOptionHandle(
+				'image',
+				'Image options',
+				State.computed(() => host.selectedImage.value !== null),
+				imageMenu,
+				[imgAltPopover]
+			),
+			makeOptionHandle(
+				'link',
+				'Link options',
+				State.computed(() => host.formatState.value.link),
+				linkMenu
+			),
+			makeOptionHandle(
+				'pageBreak',
+				'Page break options',
+				State.computed(() => host.selectedPageBreak.value !== null),
+				pageBreakMenu
+			),
+		])
+	})
+
+	return {
+		element,
+		triggers: {
+			table    : () => triggerEls.table,
+			columns  : () => triggerEls.columns,
+			image    : () => triggerEls.image,
+			link     : () => triggerEls.link,
+			pageBreak: () => triggerEls.pageBreak,
+		},
+		imageResizer: () => resizerEl,
+		setResizeReadout: (label) => resizeReadout.set(label),
+		closePopups: () => {
+			for (const pop of popovers) {
+				pop.close()
+			}
+		},
+	}
+}

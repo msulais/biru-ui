@@ -415,6 +415,31 @@ export type {
 	BrMultiLineInputWrap,
 } from './components/multi-line-input/multi-line-input.ts'
 
+export {
+	BrWysiwygEditor,
+	DEFAULT_FLOATING_ITEMS,
+	DEFAULT_TOOLBAR_ITEMS,
+	sanitizeHtml,
+} from './components/wysiwyg-editor/wysiwyg-editor.ts'
+export type {
+	BrWysiwygAlign,
+	BrWysiwygBlockIndentPayload,
+	BrWysiwygBlockType,
+	BrWysiwygCommand,
+	BrWysiwygEditorDefaultOptions,
+	BrWysiwygEditorOptions,
+	BrWysiwygEditorParts,
+	BrWysiwygEditorToolbar,
+	BrWysiwygEditorVariant,
+	BrWysiwygImageAlign,
+	BrWysiwygImagePayload,
+	BrWysiwygImagePosition,
+	BrWysiwygLinkPayload,
+	BrWysiwygTablePayload,
+	BrWysiwygToolbarItem,
+	EditorFormatState,
+} from './components/wysiwyg-editor/wysiwyg-editor.ts'
+
 export { BrComboBox, BrComboBoxGroup, BrComboBoxItem } from './components/combobox/combobox.ts'
 export type {
 	BrComboBoxDefaultOptions,

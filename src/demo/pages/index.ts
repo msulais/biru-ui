@@ -64,6 +64,7 @@ import { toolbarPage } from './toolbar'
 import { tooltipPage } from './tooltip'
 import { treePage } from './tree'
 import { videoPage } from './video'
+import { wysiwygEditorPage } from './wysiwyg-editor'
 
 /** Ordered sidebar navigation categories for the Biru UI documentation. */
 export const DEMO_CATEGORIES: readonly DemoCategory[] = [
@@ -119,6 +120,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		sliderPage,
 		inputPage,
 		multiLineInputPage,
+		wysiwygEditorPage,
 		comboboxPage,
 		filePickerAreaPage,
 		colorPickerViewPage,
