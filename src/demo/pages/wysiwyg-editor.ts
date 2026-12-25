@@ -195,6 +195,12 @@ export const wysiwygEditorPage: DemoPage = {
 			description: 'Shows the MS Word-style top ruler with First-line indent (text-indent), Hanging/continuation-line indent, Left indent, and Right margin handles for the selected block(s).',
 		},
 		{
+			name: 'paper',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'false',
+			description: 'Renders the editable document surface as a white paper sheet (#fff / #0f172a) regardless of BrConfig dark/light theme.',
+		},
+		{
 			name: 'minHeight / maxHeight',
 			type: 'OptionalStateData<string>',
 			defaultValue: "'14rem' / none",
@@ -228,7 +234,7 @@ export const wysiwygEditorPage: DemoPage = {
 		},
 	],
 	methods: [
-		{ name: 'getHtml() / setHtml(html)', signature: 'getHtml(): string', description: 'Reads or replaces the sanitized HTML value.' },
+		{ name: 'getHtml(style?) / setHtml(html)', signature: 'getHtml(style = true): string', description: 'Returns sanitized HTML with a self-contained hash-prefixed <style> block by default (pass false for body HTML only), or replaces the editor HTML.' },
 		{ name: 'getText()', signature: 'getText(): string', description: 'Returns plain text content from the editor surface.' },
 		{ name: 'exec(command, arg?)', signature: 'exec(command: BrWysiwygCommand, arg?: unknown): boolean', description: 'Runs any formatting, link, image, table, column, page-break, history, or print command.' },
 		{ name: 'insertTable(rows?, cols?, header?)', signature: 'insertTable(rows = 3, cols = 3, header = true): boolean', description: 'Inserts a semantic HTML table at the caret.' },
@@ -285,6 +291,7 @@ export const wysiwygEditorPage: DemoPage = {
 		const variant = new State<BrWysiwygEditorVariant>(BrWysiwygEditor.Variant.Outlined)
 		const toolbar = new State<BrWysiwygEditorToolbar>(BrWysiwygEditor.Toolbar.Both)
 		const toolbarScroll = new State(false)
+		const paper = new State(false)
 		const showRuler = new State(true)
 		const disabled = new State(false)
 		const readOnly = new State(false)
@@ -295,6 +302,7 @@ export const wysiwygEditorPage: DemoPage = {
 			variant,
 			toolbar,
 			toolbarScroll,
+			paper,
 			ruler: showRuler,
 			disabled,
 			readOnly,
@@ -359,6 +367,10 @@ export const wysiwygEditorPage: DemoPage = {
 							name: 'demo-wysiwyg-toolbar-scroll',
 							checked: toolbarScroll,
 						}, ['Horizontal scroll toolbar']),
+						new BrSwitch({
+							name: 'demo-wysiwyg-paper',
+							checked: paper,
+						}, ['Paper mode']),
 						new BrSwitch({
 							name: 'demo-wysiwyg-ruler',
 							checked: showRuler,

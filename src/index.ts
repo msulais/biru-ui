@@ -419,7 +419,9 @@ export {
 	BrWysiwygEditor,
 	DEFAULT_FLOATING_ITEMS,
 	DEFAULT_TOOLBAR_ITEMS,
+	getWysiwygStandaloneCss,
 	sanitizeHtml,
+	WYSIWYG_CLASSES,
 } from './components/wysiwyg-editor/wysiwyg-editor.ts'
 export type {
 	BrWysiwygAlign,

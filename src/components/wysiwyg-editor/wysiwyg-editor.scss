@@ -87,28 +87,37 @@
 		text-underline-offset: 0.125rem;
 	}
 
+	.b7e4-bold,
 	strong {
 		font-weight: 700;
 	}
 
+	.b7e4-code,
+	code {
+		background-color: rgba(var(--br-config-color-on-surface), 0.08);
+		border-radius: var(--br-config-radius-xs);
+		font-family: var(--br-config-font-family-monospace);
+		font-size: var(--br-config-font-size-xs);
+		padding: 0.125rem 0.25rem;
+	}
+
+	.b7e4-italic,
 	em {
 		font-style: italic;
 	}
 
-	u {
-		text-decoration: underline;
-	}
-
+	.b7e4-strike,
 	s {
-		text-decoration: line-through;
+		text-decoration-line: line-through;
 	}
 
-	code,
-	span[data-br-code] {
-		background-color: rgba(var(--br-config-color-on-surface), 0.08);
-		font-family: var(--br-config-font-family-monospace);
-		font-size: var(--br-config-font-size-xs);
-		padding: 0.125rem 0.25rem;
+	.b7e4-underline,
+	u {
+		text-decoration-line: underline;
+	}
+
+	.b7e4-underline.b7e4-strike {
+		text-decoration-line: underline line-through;
 	}
 
 	pre {
@@ -313,6 +322,19 @@
 
 	&[aria-readonly=true] {
 		background-color: rgba(var(--br-config-color-on-surface), 0.03);
+	}
+
+	&[br\:paper=true] > .br\:wysiwyg-content {
+		--br-config-color-accent        : var(--br-config-color-accent-light);
+		--br-config-color-border-surface: var(--br-config-color-border-surface-light);
+		--br-config-color-on-accent     : var(--br-config-color-on-accent-light);
+		--br-config-color-on-surface    : var(--br-config-color-on-surface-light);
+		--br-config-color-surface       : var(--br-config-color-surface-light);
+
+		background-color: #fff;
+		border-radius: 0 0 var(--br-config-radius-m) var(--br-config-radius-m);
+		color: #0f172a;
+		color-scheme: light;
 	}
 
 	& > [data-br-toolbar] {
@@ -845,11 +867,11 @@
 	}
 
 	.br\:wysiwyg-content {
+		.b7e4-code,
 		blockquote,
 		code,
 		mark,
 		pre,
-		span[data-br-code],
 		table th,
 		[style*=background],
 		[style*=color] {

@@ -1,3 +1,74 @@
+/** Deterministic 4-character hash prefix preventing class collisions in standalone exports. */
+export const WYSIWYG_STYLE_PREFIX = 'b7e4'
+
+/** Collision-safe static CSS class names emitted by `BrWysiwygEditor`. */
+export const WYSIWYG_CLASSES = {
+	doc      : `${WYSIWYG_STYLE_PREFIX}-doc`,
+	bold     : `${WYSIWYG_STYLE_PREFIX}-bold`,
+	code     : `${WYSIWYG_STYLE_PREFIX}-code`,
+	italic   : `${WYSIWYG_STYLE_PREFIX}-italic`,
+	strike   : `${WYSIWYG_STYLE_PREFIX}-strike`,
+	underline: `${WYSIWYG_STYLE_PREFIX}-underline`,
+} as const
+
+/** Returns the self-contained `<style>` CSS rules for standalone `<iframe>` / print output. */
+export function getWysiwygStandaloneCss(): string {
+	const d = `.${WYSIWYG_CLASSES.doc}`
+	const bold = `.${WYSIWYG_CLASSES.bold}`
+	const code = `.${WYSIWYG_CLASSES.code}`
+	const italic = `.${WYSIWYG_CLASSES.italic}`
+	const strike = `.${WYSIWYG_CLASSES.strike}`
+	const underline = `.${WYSIWYG_CLASSES.underline}`
+
+	return [
+		`${d}{background-color:#fff;color:#0f172a;font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;line-height:1.5;overflow-wrap:break-word;word-break:break-word}`,
+		`${d}>*+*{margin-block-start:0.5rem}`,
+		`${d} h1,${d} h2,${d} h3,${d} p,${d} blockquote,${d} pre,${d} ul,${d} ol{margin:0}`,
+		`${d} h1{font-size:2rem;font-weight:700}`,
+		`${d} h2{font-size:1.5rem;font-weight:700}`,
+		`${d} h3{font-size:1.25rem;font-weight:600}`,
+		`${d} p{font-size:1rem}`,
+		`${d} a{color:#01427f;text-decoration:underline;text-underline-offset:0.125rem}`,
+		`${d} ${bold}{font-weight:700}`,
+		`${d} ${italic}{font-style:italic}`,
+		`${d} ${underline}{text-decoration-line:underline}`,
+		`${d} ${strike}{text-decoration-line:line-through}`,
+		`${d} ${underline}${strike}{text-decoration-line:underline line-through}`,
+		`${d} ${code},${d} code{background-color:rgba(15,23,42,0.08);border-radius:0.25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;font-size:0.875rem;padding:0.125rem 0.25rem}`,
+		`${d} pre{background-color:rgba(15,23,42,0.06);border:1px solid rgba(15,23,42,0.12);border-radius:0.25rem;overflow-x:auto;padding:0.75rem}`,
+		`${d} pre>code{background-color:transparent;display:block;padding:0;white-space:pre}`,
+		`${d} blockquote{background-color:rgba(1,66,127,0.05);border-inline-start:3px solid #01427f;border-radius:0 0.25rem 0.25rem 0;color:rgba(15,23,42,0.85);padding:0.5rem 0.75rem}`,
+		`${d} ul,${d} ol{padding-inline-start:1.5rem}`,
+		`${d} ul>li+li,${d} ol>li+li{margin-block-start:0.125rem}`,
+		`${d} ul{list-style-type:disc}`,
+		`${d} ul ul{list-style-type:circle}`,
+		`${d} ol{list-style-type:decimal}`,
+		`${d} hr:not([data-br-page-break]){border:0;border-top:1px solid rgba(15,23,42,0.2);margin-block:1rem}`,
+		`${d} hr[data-br-page-break]{border:0;break-after:page;margin:0;page-break-after:always;visibility:hidden}`,
+		`${d} :has(>img[data-br-position]){isolation:isolate;position:relative}`,
+		`${d} img{border-radius:0.25rem;display:block;height:auto;max-width:100%}`,
+		`${d} img[data-br-align=center]{margin-inline:auto}`,
+		`${d} img[data-br-align=right]{margin-inline-start:auto}`,
+		`${d} img[data-br-position]{position:absolute}`,
+		`${d} img[data-br-position=front]{z-index:2}`,
+		`${d} img[data-br-position=behind]{z-index:-1}`,
+		`${d} table{border-collapse:collapse;table-layout:fixed;width:100%}`,
+		`${d} table[style*=margin-left],${d} table[style*=margin-right]{width:auto}`,
+		`${d} table th,${d} table td{border:1px solid rgba(15,23,42,0.22);min-width:3rem;padding:0.25rem 0.5rem;text-align:start;vertical-align:top}`,
+		`${d} table th{background-color:rgba(15,23,42,0.06);font-weight:600}`,
+		`${d} table tr{break-inside:avoid}`,
+		`${d} div[data-br-columns]{display:grid;gap:0.75rem}`,
+		`${d} div[data-br-columns]>div[data-br-column]{min-width:0}`,
+		`${d} div[data-br-columns]>div[data-br-column]>*+*{margin-block-start:0.25rem}`,
+		`@media print{${d} ${code},${d} blockquote,${d} code,${d} mark,${d} pre,${d} table th,${d} [style*=background],${d} [style*=color]{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`,
+	].join('')
+}
+
+/** Wraps sanitized body HTML with its self-contained `<style>` block and scoped root `<div>`. */
+export function wrapWysiwygHtml(bodyHtml: string): string {
+	return `<style>${getWysiwygStandaloneCss()}</style><div class="${WYSIWYG_CLASSES.doc}">${bodyHtml}</div>`
+}
+
 /** Flat inline formatting state stored on a single canonical `<span>` run. */
 export type InlineRunStyle = {
 	bold      : boolean
@@ -52,27 +123,35 @@ export function runStyleEquals(a: InlineRunStyle, b: InlineRunStyle): boolean {
 		&& a.background === b.background
 }
 
-/** Serializes `run` into a canonical CSS `style` string (empty when only `code` or none). */
-export function serializeRunStyleCss(run: InlineRunStyle): string {
-	const parts: string[] = []
+/** Serializes static boolean formatting flags into alphabetically ordered hash-prefixed classes. */
+export function serializeRunClasses(run: InlineRunStyle): string {
+	const classes: string[] = []
 	if (run.bold) {
-		parts.push('font-weight: bold')
+		classes.push(WYSIWYG_CLASSES.bold)
+	}
+
+	if (run.code) {
+		classes.push(WYSIWYG_CLASSES.code)
 	}
 
 	if (run.italic) {
-		parts.push('font-style: italic')
+		classes.push(WYSIWYG_CLASSES.italic)
 	}
 
-	if (run.underline && run.strike) {
-		parts.push('text-decoration-line: underline line-through')
-	}
-	else if (run.underline) {
-		parts.push('text-decoration-line: underline')
-	}
-	else if (run.strike) {
-		parts.push('text-decoration-line: line-through')
+	if (run.strike) {
+		classes.push(WYSIWYG_CLASSES.strike)
 	}
 
+	if (run.underline) {
+		classes.push(WYSIWYG_CLASSES.underline)
+	}
+
+	return classes.join(' ')
+}
+
+/** Serializes dynamic inline properties (`font-family`, `font-size`, `color`, `background-color`). */
+export function serializeRunStyleCss(run: InlineRunStyle): string {
+	const parts: string[] = []
 	if (run.fontFamily) {
 		parts.push(`font-family: ${run.fontFamily}`)
 	}
@@ -94,6 +173,14 @@ export function serializeRunStyleCss(run: InlineRunStyle): string {
 
 /** Applies a canonical `InlineRunStyle` onto a `<span>` element in-place. */
 export function applyRunStyleToSpan(span: HTMLElement, run: InlineRunStyle): void {
+	const cls = serializeRunClasses(run)
+	if (cls) {
+		span.setAttribute('class', cls)
+	}
+	else {
+		span.removeAttribute('class')
+	}
+
 	const css = serializeRunStyleCss(run)
 	if (css) {
 		span.setAttribute('style', css)
@@ -102,11 +189,30 @@ export function applyRunStyleToSpan(span: HTMLElement, run: InlineRunStyle): voi
 		span.removeAttribute('style')
 	}
 
-	if (run.code) {
-		span.setAttribute('data-br-code', 'true')
+	span.removeAttribute('data-br-code')
+}
+
+function _applyRunClasses(rawClass: string, target: InlineRunStyle): void {
+	if (!rawClass) {
+		return
 	}
-	else {
-		span.removeAttribute('data-br-code')
+
+	for (const token of rawClass.split(/\s+/)) {
+		if (token === WYSIWYG_CLASSES.bold) {
+			target.bold = true
+		}
+		else if (token === WYSIWYG_CLASSES.code) {
+			target.code = true
+		}
+		else if (token === WYSIWYG_CLASSES.italic) {
+			target.italic = true
+		}
+		else if (token === WYSIWYG_CLASSES.strike) {
+			target.strike = true
+		}
+		else if (token === WYSIWYG_CLASSES.underline) {
+			target.underline = true
+		}
 	}
 }
 
@@ -222,6 +328,7 @@ export function readElementRunStyle(el: Element, base?: InlineRunStyle): InlineR
 		next.background = '#fef08a'
 	}
 
+	_applyRunClasses(el.getAttribute('class') ?? '', next)
 	const rawStyle = el.getAttribute('style') ?? ''
 	const hasCode = el.hasAttribute('data-br-code')
 	return parseRunStyleFromCss(rawStyle, hasCode, next)
@@ -866,6 +973,7 @@ function _mergeTagRunStyle(
 		next.background = '#fef08a'
 	}
 
+	_applyRunClasses(getAttr('class') ?? '', next)
 	return parseRunStyleFromCss(
 		getAttr('style') ?? '',
 		hasAttr('data-br-code'),
@@ -893,6 +1001,11 @@ function _sanitizeStructuralMeta(
 	const styleMap = _parseInlineStyles(getAttr('style') ?? '')
 
 	if (tag === 'div') {
+		const divClasses = (getAttr('class') ?? '').split(/\s+/)
+		if (divClasses.includes(WYSIWYG_CLASSES.doc)) {
+			return 'unwrap'
+		}
+
 		const inlineGridTracks = (styleMap.get('display') ?? '').trim().toLowerCase() === 'grid'
 			? parseGridTemplateColumns(styleMap.get('grid-template-columns') ?? '')
 			: []
@@ -1102,8 +1215,9 @@ function _serializeStyledRun(run: InlineRunStyle, escapedText: string): string {
 	}
 
 	const attrs: [string, string][] = []
-	if (run.code) {
-		attrs.push(['data-br-code', 'true'])
+	const cls = serializeRunClasses(run)
+	if (cls) {
+		attrs.push(['class', cls])
 	}
 
 	const css = serializeRunStyleCss(run)

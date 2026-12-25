@@ -40,9 +40,9 @@ test.describe('BrWysiwygEditor', () => {
 		const floating = editor.locator('[data-br-floating-toolbar]')
 		await expect(floating).toBeVisible()
 
-		// Click Bold in floating toolbar -> creates flat <span style="font-weight: bold">
+		// Click Bold in floating toolbar -> creates flat <span class="b7e4-bold">
 		await floating.locator('[data-br-cmd="bold"]').click()
-		const boldSpan = surface.locator('span[style*="font-weight: bold"]')
+		const boldSpan = surface.locator('span.b7e4-bold')
 		await expect(boldSpan).toContainText('Biru')
 
 		// Apply Italic + Underline + Strike onto the same selection -> single flat span, zero nested spans
@@ -51,10 +51,20 @@ test.describe('BrWysiwygEditor', () => {
 		await floating.locator('[data-br-cmd="strike"]').click()
 		await expect(surface.locator('span span')).toHaveCount(0)
 		const multiSpan = surface.locator('span').first()
-		const multiStyle = await multiSpan.getAttribute('style')
-		expect(multiStyle).toContain('font-weight: bold')
-		expect(multiStyle).toContain('font-style: italic')
-		expect(multiStyle).toContain('text-decoration-line: underline line-through')
+		const multiClass = await multiSpan.getAttribute('class')
+		expect(multiClass).toBe('b7e4-bold b7e4-italic b7e4-strike b7e4-underline')
+		const multiComputed = await multiSpan.evaluate(el => {
+			const cs = getComputedStyle(el)
+			return {
+				weight: cs.fontWeight,
+				style : cs.fontStyle,
+				deco  : cs.textDecorationLine,
+			}
+		})
+		expect(Number(multiComputed.weight)).toBeGreaterThanOrEqual(700)
+		expect(multiComputed.style).toBe('italic')
+		expect(multiComputed.deco).toContain('underline')
+		expect(multiComputed.deco).toContain('line-through')
 
 		// Overlapping partial toggle: select "ru Ed" (half styled, half plain) and toggle Italic
 		await surface.evaluate((el) => {
@@ -245,7 +255,7 @@ test.describe('BrWysiwygEditor', () => {
 
 		const printAdjusts = await Promise.all([
 			surface.locator('table th').first().evaluate(el => getComputedStyle(el).printColorAdjust),
-			surface.locator('span[data-br-code]').first().evaluate(el => getComputedStyle(el).printColorAdjust),
+			surface.locator('span.b7e4-code').first().evaluate(el => getComputedStyle(el).printColorAdjust),
 			surface.locator('span[style*="background-color"]').first().evaluate(el => getComputedStyle(el).printColorAdjust),
 		])
 		expect(printAdjusts).toEqual(['exact', 'exact', 'exact'])
@@ -572,14 +582,15 @@ test.describe('BrWysiwygEditor', () => {
 
 		await expect(dialog).toHaveCount(0)
 		await expect(surface.locator('h1')).toHaveText('Edited Source')
-		await expect(surface.locator('span[style*="font-weight: bold"]')).toHaveText('Direct')
+		await expect(surface.locator('span.b7e4-bold')).toHaveText('Direct')
 		await expect(surface.locator('script')).toHaveCount(0)
 	})
 
-	test('supports horizontal scroll toolbar via BrScrollArea', async ({ page }) => {
+	test('supports horizontal scroll toolbar via BrScrollArea and white paper mode', async ({ page }) => {
 		await page.goto('/wysiwyg-editor')
 
 		const editor = page.locator('.br\\:wysiwyg-editor').first()
+		const surface = editor.locator('.br\\:wysiwyg-content')
 		const toolbar = editor.locator('[data-br-toolbar]')
 		const viewport = toolbar.locator('> [br\\:viewport]')
 		await expect(toolbar).toBeVisible()
@@ -602,5 +613,15 @@ test.describe('BrWysiwygEditor', () => {
 		await expect(endControl).toBeVisible()
 		await endControl.click()
 		await expect.poll(async () => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+
+		// Enable "Paper mode" switch -> forces white paper (#ffffff) and dark ink (#0f172a)
+		await page.locator('label', { hasText: 'Paper mode' }).click()
+		await expect(editor).toHaveAttribute('br:paper', 'true')
+		const paperColors = await surface.evaluate(el => {
+			const cs = getComputedStyle(el)
+			return { bg: cs.backgroundColor, color: cs.color }
+		})
+		expect(paperColors.bg).toBe('rgb(255, 255, 255)')
+		expect(paperColors.color).toBe('rgb(15, 23, 42)')
 	})
 })

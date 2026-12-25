@@ -62,13 +62,13 @@ describe("BrWysiwygEditor sanitizer", () => {
 		expect(clean).not.toContain("svg+xml")
 		expect(clean).not.toContain("position: fixed")
 
-		expect(clean).toContain('<p>Hello <span style="font-weight: bold">World</span></p>')
+		expect(clean).toContain('<p>Hello <span class="b7e4-bold">World</span></p>')
 		expect(clean).toContain("Bad Link")
 		expect(clean).toContain('<a href="https://example.com" target="_blank" rel="noopener noreferrer">Good Link</a>')
 		expect(clean).toContain('<img src="https://example.com/pic.png" alt="photo" data-br-align="center" style="width: 50%">')
 	})
 
-	it("flattens nested multi-style inline tags into canonical flat <span> runs and merges adjacent equals", () => {
+	it("flattens nested multi-style inline tags into canonical flat <span> runs with hash classes and merges adjacent equals", () => {
 		const nested = [
 			'<strong><span style="color:red">AB<em>C</em></span><em>DEF</em> GHI</strong>',
 			'<span style="color:blue">JKL</span>',
@@ -76,20 +76,24 @@ describe("BrWysiwygEditor sanitizer", () => {
 
 		const flat = sanitizeHtml(nested)
 		expect(flat).toBe([
-			'<span style="font-weight: bold; color: red">AB</span>',
-			'<span style="font-weight: bold; font-style: italic; color: red">C</span>',
-			'<span style="font-weight: bold; font-style: italic">DEF</span>',
-			'<span style="font-weight: bold"> GHI</span>',
+			'<span class="b7e4-bold" style="color: red">AB</span>',
+			'<span class="b7e4-bold b7e4-italic" style="color: red">C</span>',
+			'<span class="b7e4-bold b7e4-italic">DEF</span>',
+			'<span class="b7e4-bold"> GHI</span>',
 			'<span style="color: blue">JKL</span>',
 		].join(""))
 
-		// Combines underline + strike cleanly on text-decoration-line and merges adjacent identical spans
+		// Combines underline + strike cleanly via hash classes and merges adjacent identical spans
 		const combined = sanitizeHtml('<u><s>Hello</s></u><span style="text-decoration: underline line-through"> World</span>')
-		expect(combined).toBe('<span style="text-decoration-line: underline line-through">Hello World</span>')
+		expect(combined).toBe('<span class="b7e4-strike b7e4-underline">Hello World</span>')
 
-		// Preserves inline code on flat span alongside bold/color without nesting
+		// Preserves inline code on flat span alongside bold without nesting
 		const inlineCode = sanitizeHtml('<strong><code>const x</code></strong>')
-		expect(inlineCode).toBe('<span data-br-code="true" style="font-weight: bold">const x</span>')
+		expect(inlineCode).toBe('<span class="b7e4-bold b7e4-code">const x</span>')
+
+		// Round-trips legacy data-br-code and b7e4-doc wrapper cleanly
+		expect(sanitizeHtml('<style>.x{}</style><div class="b7e4-doc"><p><span class="b7e4-bold b7e4-code">ok</span></p></div>'))
+			.toBe('<p><span class="b7e4-bold b7e4-code">ok</span></p>')
 
 		// Preserves font-family and font-size on flat spans and rejects unsafe values
 		expect(sanitizeFontSize('24px')).toBe('24px')
@@ -105,7 +109,7 @@ describe("BrWysiwygEditor sanitizer", () => {
 			'<strong><span style="font-family: Fira Code, monospace; font-size: 20px">Title</span></strong>'
 		)
 		expect(styledFont).toBe(
-			'<span style="font-weight: bold; font-family: \'Fira Code\', monospace; font-size: 20px">Title</span>'
+			'<span class="b7e4-bold" style="font-family: \'Fira Code\', monospace; font-size: 20px">Title</span>'
 		)
 	})
 
@@ -198,12 +202,14 @@ describe("BrWysiwygEditor component", () => {
 		const html = new State('<p>Hello <b>World</b></p><script>bad()</script>')
 		const toolbarMode = new State<BrWysiwygEditorToolbar>(BrWysiwygEditor.Toolbar.Top)
 		const toolbarScroll = new State(false)
+		const paper = new State(false)
 		const onChange = vi.fn()
 
 		const editor = new BrWysiwygEditor({
 			value: html,
 			toolbar: toolbarMode,
 			toolbarScroll,
+			paper,
 			placeholder: "Type here...",
 			onChange,
 		})
@@ -215,13 +221,29 @@ describe("BrWysiwygEditor component", () => {
 		expect(root.getAttribute("br:variant")).toBe("outlined")
 		expect(root.getAttribute("br:toolbar")).toBe("top")
 		expect(root.getAttribute("br:toolbar-scroll")).toBeNull()
+		expect(root.getAttribute("br:paper")).toBeNull()
+
+		paper.set(true)
+		expect(root.getAttribute("br:paper")).toBe("true")
+		paper.set(false)
+		expect(root.getAttribute("br:paper")).toBeNull()
 
 		const content = editor.content as unknown as MockElement
 		expect(content).toBeDefined()
 		expect(content.getAttribute("role")).toBe("textbox")
 		expect(content.getAttribute("contenteditable")).toBe("true")
 		expect(content.getAttribute("data-placeholder")).toBe("Type here...")
-		expect(editor.getHtml()).toBe('<p>Hello <span style="font-weight: bold">World</span></p>')
+		expect(editor.getHtml(false)).toBe('<p>Hello <span class="b7e4-bold">World</span></p>')
+
+		const styledHtml = editor.getHtml()
+		expect(styledHtml.startsWith("<style>")).toBe(true)
+		expect(styledHtml).toContain(".b7e4-doc .b7e4-bold{font-weight:700}")
+		expect(styledHtml).toContain('.b7e4-doc .b7e4-code,')
+		expect(styledHtml).toContain('<div class="b7e4-doc"><p>Hello <span class="b7e4-bold">World</span></p></div>')
+
+		// Feeding getHtml(true) back into setHtml() round-trips cleanly
+		editor.setHtml(styledHtml)
+		expect(editor.getHtml(false)).toBe('<p>Hello <span class="b7e4-bold">World</span></p>')
 
 		const topBar = findFirst(root, el => el.getAttribute("data-br-toolbar") !== null)!
 		expect(topBar.classList.contains("br:scroll-area")).toBe(true)
@@ -258,7 +280,7 @@ describe("BrWysiwygEditor component", () => {
 
 		// External reactive State update sanitizes and updates surface
 		html.set("<h1>Title</h1><p>Updated</p>")
-		expect(editor.getHtml()).toBe("<h1>Title</h1><p>Updated</p>")
+		expect(editor.getHtml(false)).toBe("<h1>Title</h1><p>Updated</p>")
 		expect(editor.getText()).toBe("TitleUpdated")
 
 		editor.remove()
@@ -271,30 +293,30 @@ describe("BrWysiwygEditor component", () => {
 		document.body.append(root as unknown as Node)
 
 		expect(editor.insertTable(2, 3, true)).toBe(true)
-		expect(editor.getHtml()).toContain("<table><thead><tr><th>Header 1</th>")
+		expect(editor.getHtml(false)).toContain("<table><thead><tr><th>Header 1</th>")
 		expect(editor.canUndo).toBe(true)
 
 		expect(editor.insertColumns(5)).toBe(true)
-		expect(editor.getHtml()).toContain(
+		expect(editor.getHtml(false)).toContain(
 			'data-br-columns="5" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr"'
 		)
 
 		expect(editor.insertColumns([{ unit: 'px', value: 180 }, { unit: '1fr' }])).toBe(true)
-		expect(editor.getHtml()).toContain(
+		expect(editor.getHtml(false)).toContain(
 			'data-br-columns="2" style="display: grid; grid-template-columns: 180px 1fr"'
 		)
 
 		expect(editor.insertPageBreak()).toBe(true)
-		expect(editor.getHtml()).toContain('<hr data-br-page-break="true">')
+		expect(editor.getHtml(false)).toContain('<hr data-br-page-break="true">')
 
 		// Undo page break
 		expect(editor.undo()).toBe(true)
-		expect(editor.getHtml()).not.toContain("data-br-page-break")
+		expect(editor.getHtml(false)).not.toContain("data-br-page-break")
 		expect(editor.canRedo).toBe(true)
 
 		// Redo page break
 		expect(editor.redo()).toBe(true)
-		expect(editor.getHtml()).toContain('<hr data-br-page-break="true">')
+		expect(editor.getHtml(false)).toContain('<hr data-br-page-break="true">')
 
 		editor.remove()
 	})

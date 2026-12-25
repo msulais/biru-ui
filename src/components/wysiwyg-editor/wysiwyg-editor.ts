@@ -80,10 +80,13 @@ import {
 	restoreSelectionBookmark,
 } from "./_history.ts"
 import {
+	getWysiwygStandaloneCss,
 	isLikelyUrl,
 	plainTextToHtml,
 	sanitizeHtml,
 	sanitizeImageUrl,
+	wrapWysiwygHtml,
+	WYSIWYG_CLASSES,
 } from "./_sanitizer.ts"
 import { buildMarginRuler } from "./_ruler.ts"
 import {
@@ -110,7 +113,13 @@ export type {
 	BrWysiwygToolbarItem,
 	EditorFormatState,
 }
-export { DEFAULT_FLOATING_ITEMS, DEFAULT_TOOLBAR_ITEMS, sanitizeHtml }
+export {
+	DEFAULT_FLOATING_ITEMS,
+	DEFAULT_TOOLBAR_ITEMS,
+	getWysiwygStandaloneCss,
+	sanitizeHtml,
+	WYSIWYG_CLASSES,
+}
 
 /** Visual container variant preset for `BrWysiwygEditor`. */
 export type BrWysiwygEditorVariant = InputVariant
@@ -144,6 +153,7 @@ export type BrWysiwygEditorOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	toolbarItems   ?: readonly BrWysiwygToolbarItem[]
 	floatingItems  ?: readonly BrWysiwygToolbarItem[]
 	ruler          ?: OptionalStateData<boolean>
+	paper          ?: OptionalStateData<boolean>
 	minHeight      ?: OptionalStateData<string>
 	maxHeight      ?: OptionalStateData<string>
 	disabled       ?: OptionalStateData<boolean>
@@ -171,6 +181,7 @@ export type BrWysiwygEditorDefaultOptions = Pick<
 	| 'toolbarItems'
 	| 'floatingItems'
 	| 'ruler'
+	| 'paper'
 	| 'placeholder'
 	| 'minHeight'
 	| 'maxHeight'
@@ -292,9 +303,15 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 		return this.#formatState.value
 	}
 
-	/** Returns the current sanitized HTML string. */
-	public getHtml(): string {
-		return this.value
+	/**
+	 * Returns the current sanitized HTML string.
+	 * When `style` is `true` (default), prepends the self-contained `<style>` block
+	 * and wraps the body in `<div class="b7e4-doc">` for standalone `<iframe>` / print use.
+	 * Pass `false` to retrieve only the body HTML without `<style>`.
+	 */
+	public getHtml(style = true): string {
+		const body = this.value
+		return style ? wrapWysiwygHtml(body) : body
 	}
 
 	/** Replaces editor contents with sanitized HTML, resetting history to the new state. */
@@ -707,7 +724,7 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 			selectedImage: this.#selectedImage,
 			selectedPageBreak: this.#selectedPageBreak,
 			exec: (cmd, arg) => this.exec(cmd, arg),
-			getHtml: () => this.getHtml(),
+			getHtml: () => this.getHtml(false),
 			applyHtml: (html) => {
 				const prev = this.#internalHtml
 				this.setHtml(html)
@@ -1034,6 +1051,15 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 
 		bind(opt.ruler, (val) => {
 			this.#rulerOptionState.set(val)
+		})
+
+		bind(opt.paper, (val) => {
+			if (val) {
+				ref.setAttribute('br:paper', 'true')
+			}
+			else {
+				ref.removeAttribute('br:paper')
+			}
 		})
 
 		bind(opt.disabled, (val) => {
