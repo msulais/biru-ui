@@ -2,6 +2,7 @@ import type { Locale } from "../../locales/types.ts"
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
+import type { BrScrollAreaOptions } from "../scroll-area/scroll-area.ts"
 import type { InputVariant } from "../_input.ts"
 import type {
 	BrWysiwygAlign,
@@ -31,7 +32,9 @@ import { resolveLocaleState } from "../../locales/context.ts"
 import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { createDefaultScope } from "../default/default.ts"
+import { withoutDefaults } from "../component/component.ts"
 import { BrElement } from "../element/element.ts"
+import { BrScrollArea } from "../scroll-area/scroll-area.ts"
 import { InputVariant as _InputVariant } from "../_input.ts"
 import {
 	adjustColumnsCount,
@@ -118,7 +121,7 @@ export type BrWysiwygEditorToolbar =
 
 /** Internal descendant element options accepted by `BrWysiwygEditorOptions.parts`. */
 export type BrWysiwygEditorParts = {
-	toolbar        ?: BrElementOptions<'div'>
+	toolbar        ?: BrScrollAreaOptions
 	ruler          ?: BrElementOptions<'div'>
 	floatingToolbar?: BrElementOptions<'div'>
 	contextBar     ?: BrElementOptions<'div'>
@@ -137,6 +140,7 @@ export type BrWysiwygEditorOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	placeholder    ?: OptionalStateData<string>
 	variant        ?: OptionalStateData<BrWysiwygEditorVariant>
 	toolbar        ?: OptionalStateData<BrWysiwygEditorToolbar>
+	toolbarScroll  ?: OptionalStateData<boolean>
 	toolbarItems   ?: readonly BrWysiwygToolbarItem[]
 	floatingItems  ?: readonly BrWysiwygToolbarItem[]
 	ruler          ?: OptionalStateData<boolean>
@@ -163,6 +167,7 @@ export type BrWysiwygEditorDefaultOptions = Pick<
 	| 'style'
 	| 'variant'
 	| 'toolbar'
+	| 'toolbarScroll'
 	| 'toolbarItems'
 	| 'floatingItems'
 	| 'ruler'
@@ -199,7 +204,7 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 	#ref             ?: HTMLDivElement
 	#ref_content     ?: HTMLDivElement
 	#ref_content_el  ?: BrElement<'div'>
-	#ref_toolbar_el      ?: BrElement<'div'>
+	#ref_toolbar_el      ?: BrScrollArea
 	#ref_ruler_host_el   ?: BrElement<'div'>
 	#ref_guide_el        ?: BrElement<'div'>
 	#ref_floating_el     ?: BrElement<'div'>
@@ -219,6 +224,7 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 	#disabledState        = new State(false)
 	#readOnlyState        = new State(false)
 	#toolbarModeState     = new State<BrWysiwygEditorToolbar>('top')
+	#toolbarScrollState   = new State(false)
 	#rulerOptionState     = new State<boolean | undefined>(undefined)
 	#dragGuideX           = new State<number | null>(null)
 	#rulerBoundsLeft      = new State(0)
@@ -751,18 +757,69 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 			return this.#toolbarModeState.value !== BrWysiwygEditor.Toolbar.None
 		})
 
-		this.#ref_toolbar_el = new BrElement('div', {
-			...opt.parts?.toolbar,
+		const toolbarParts = opt.parts?.toolbar
+		const topChildren = this.#topBuilt.children
+		const preventScrollFocusLoss = (ev: MouseEvent) => ev.preventDefault()
+
+		this.#ref_toolbar_el = withoutDefaults(() => new BrScrollArea({
+			orientation: BrScrollArea.Orientation.Horizontal,
+			controls: State.computed(() => (
+				this.#toolbarScrollState.value
+					? BrScrollArea.Controls.Auto
+					: BrScrollArea.Controls.Never
+			)),
+			controlsPlacement: BrScrollArea.ControlsPlacement.Overlay,
+			scrollbar: BrScrollArea.Scrollbar.Hidden,
+			fade: this.#toolbarScrollState,
+			wheelScroll: this.#toolbarScrollState,
+			role: 'toolbar',
+			ariaLabel: State.computed(() => labelsState.value.toolbarAriaLabel),
+			...toolbarParts,
 			attributes: {
-				role: 'toolbar',
-				'aria-label': State.computed(() => labelsState.value.toolbarAriaLabel),
 				'data-br-toolbar': '',
+				'data-br-toolbar-scroll': State.computed(() => (
+					this.#toolbarScrollState.value ? 'true' : undefined
+				)),
 				hidden: State.computed(() => !showTop.value),
-				...(opt.parts?.toolbar?.attributes && !isState(opt.parts.toolbar.attributes)
-					? opt.parts.toolbar.attributes
+				...(toolbarParts?.attributes && !isState(toolbarParts.attributes)
+					? toolbarParts.attributes
 					: {}),
 			},
-		}, this.#topBuilt.children)
+			parts: {
+				...toolbarParts?.parts,
+				startControl: {
+					...toolbarParts?.parts?.startControl,
+					events: {
+						mousedown: preventScrollFocusLoss,
+						...toolbarParts?.parts?.startControl?.events,
+					},
+				},
+				endControl: {
+					...toolbarParts?.parts?.endControl,
+					events: {
+						mousedown: preventScrollFocusLoss,
+						...toolbarParts?.parts?.endControl?.events,
+					},
+				},
+			},
+		}, topChildren))
+
+		const scheduleToolbarRefresh = () => {
+			if (typeof requestAnimationFrame === 'function') {
+				requestAnimationFrame(() => this.#ref_toolbar_el?.refresh())
+			}
+			else {
+				this.#ref_toolbar_el?.refresh()
+			}
+		}
+		this.#subscribers.push(
+			this.#toolbarScrollState.subscribe(() => scheduleToolbarRefresh()),
+			showTop.subscribe((visible) => {
+				if (visible) {
+					scheduleToolbarRefresh()
+				}
+			})
+		)
 
 		this.#builtRuler = buildMarginRuler({
 			labels: labelsState,
@@ -962,6 +1019,17 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 				: BrWysiwygEditor.Toolbar.Top
 			this.#toolbarModeState.set(resolved)
 			ref.setAttribute('br:toolbar', resolved)
+		})
+
+		bind(opt.toolbarScroll, (val) => {
+			const next = Boolean(val)
+			this.#toolbarScrollState.set(next)
+			if (next) {
+				ref.setAttribute('br:toolbar-scroll', 'true')
+			}
+			else {
+				ref.removeAttribute('br:toolbar-scroll')
+			}
 		})
 
 		bind(opt.ruler, (val) => {

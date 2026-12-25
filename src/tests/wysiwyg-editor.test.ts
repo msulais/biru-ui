@@ -197,11 +197,13 @@ describe("BrWysiwygEditor component", () => {
 	it("mounts with sanitized initial value, syncs reactive State, and supports toolbar modes", () => {
 		const html = new State('<p>Hello <b>World</b></p><script>bad()</script>')
 		const toolbarMode = new State<BrWysiwygEditorToolbar>(BrWysiwygEditor.Toolbar.Top)
+		const toolbarScroll = new State(false)
 		const onChange = vi.fn()
 
 		const editor = new BrWysiwygEditor({
 			value: html,
 			toolbar: toolbarMode,
+			toolbarScroll,
 			placeholder: "Type here...",
 			onChange,
 		})
@@ -212,6 +214,7 @@ describe("BrWysiwygEditor component", () => {
 		expect(root.classList.contains("br:wysiwyg-editor")).toBe(true)
 		expect(root.getAttribute("br:variant")).toBe("outlined")
 		expect(root.getAttribute("br:toolbar")).toBe("top")
+		expect(root.getAttribute("br:toolbar-scroll")).toBeNull()
 
 		const content = editor.content as unknown as MockElement
 		expect(content).toBeDefined()
@@ -221,8 +224,22 @@ describe("BrWysiwygEditor component", () => {
 		expect(editor.getHtml()).toBe('<p>Hello <span style="font-weight: bold">World</span></p>')
 
 		const topBar = findFirst(root, el => el.getAttribute("data-br-toolbar") !== null)!
+		expect(topBar.classList.contains("br:scroll-area")).toBe(true)
+		expect(topBar.getAttribute("br:controls")).toBe("never")
+		expect(topBar.getAttribute("data-br-toolbar-scroll")).toBeNull()
 		expect(topBar.getAttribute("hidden")).toBeNull()
 		expect(findFirst(topBar, el => el.getAttribute("title") !== null)).toBeUndefined()
+
+		// Toggle horizontal scroll toolbar on -> enables BrScrollArea controls & fade
+		toolbarScroll.set(true)
+		expect(root.getAttribute("br:toolbar-scroll")).toBe("true")
+		expect(topBar.getAttribute("data-br-toolbar-scroll")).toBe("true")
+		expect(topBar.getAttribute("br:controls")).toBe("auto")
+		expect(topBar.getAttribute("br:fade")).toBe("true")
+
+		toolbarScroll.set(false)
+		expect(root.getAttribute("br:toolbar-scroll")).toBeNull()
+		expect(topBar.getAttribute("br:controls")).toBe("never")
 
 		// Switch toolbar to floating -> top toolbar hides
 		toolbarMode.set(BrWysiwygEditor.Toolbar.Floating)

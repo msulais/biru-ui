@@ -575,4 +575,32 @@ test.describe('BrWysiwygEditor', () => {
 		await expect(surface.locator('span[style*="font-weight: bold"]')).toHaveText('Direct')
 		await expect(surface.locator('script')).toHaveCount(0)
 	})
+
+	test('supports horizontal scroll toolbar via BrScrollArea', async ({ page }) => {
+		await page.goto('/wysiwyg-editor')
+
+		const editor = page.locator('.br\\:wysiwyg-editor').first()
+		const toolbar = editor.locator('[data-br-toolbar]')
+		const viewport = toolbar.locator('> [br\\:viewport]')
+		await expect(toolbar).toBeVisible()
+		await expect(toolbar).not.toHaveAttribute('data-br-toolbar-scroll', 'true')
+
+		// Enable "Horizontal scroll toolbar" switch in demo controls
+		await page.locator('label', { hasText: 'Horizontal scroll toolbar' }).click()
+		await expect(editor).toHaveAttribute('br:toolbar-scroll', 'true')
+		await expect(toolbar).toHaveAttribute('data-br-toolbar-scroll', 'true')
+		await expect(toolbar).toHaveAttribute('br:controls', 'auto')
+
+		// Single-row layout overflows horizontally inside BrScrollArea viewport and shows end arrow
+		const metrics = await viewport.evaluate(el => ({
+			scrollWidth: el.scrollWidth,
+			clientWidth: el.clientWidth,
+		}))
+		expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth)
+
+		const endControl = toolbar.locator('> [br\\:control="end"] button')
+		await expect(endControl).toBeVisible()
+		await endControl.click()
+		await expect.poll(async () => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+	})
 })

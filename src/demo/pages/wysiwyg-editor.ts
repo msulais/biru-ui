@@ -160,6 +160,12 @@ export const wysiwygEditorPage: DemoPage = {
 			description: "Toolbar mode: 'top', 'floating' (selection bubble), 'both', or 'none' (headless).",
 		},
 		{
+			name: 'toolbarScroll',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'false',
+			description: 'When true, keeps the top toolbar on a single horizontal row inside a BrScrollArea with automatic overflow arrows, edge fades, and horizontal wheel scrolling.',
+		},
+		{
 			name: 'toolbarItems',
 			type: 'readonly BrWysiwygToolbarItem[]',
 			defaultValue: 'DEFAULT_TOOLBAR_ITEMS',
@@ -278,6 +284,7 @@ export const wysiwygEditorPage: DemoPage = {
 		const html = new State(SAMPLE_HTML)
 		const variant = new State<BrWysiwygEditorVariant>(BrWysiwygEditor.Variant.Outlined)
 		const toolbar = new State<BrWysiwygEditorToolbar>(BrWysiwygEditor.Toolbar.Both)
+		const toolbarScroll = new State(false)
 		const showRuler = new State(true)
 		const disabled = new State(false)
 		const readOnly = new State(false)
@@ -287,6 +294,7 @@ export const wysiwygEditorPage: DemoPage = {
 			value: html,
 			variant,
 			toolbar,
+			toolbarScroll,
 			ruler: showRuler,
 			disabled,
 			readOnly,
@@ -347,6 +355,10 @@ export const wysiwygEditorPage: DemoPage = {
 						}, ['Reset Sample']),
 					]),
 					controlField('Flags', [
+						new BrSwitch({
+							name: 'demo-wysiwyg-toolbar-scroll',
+							checked: toolbarScroll,
+						}, ['Horizontal scroll toolbar']),
 						new BrSwitch({
 							name: 'demo-wysiwyg-ruler',
 							checked: showRuler,
