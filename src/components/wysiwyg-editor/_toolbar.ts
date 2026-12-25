@@ -2,6 +2,8 @@ import type { BrComponent } from "../component/component.ts"
 import type {
 	BrWysiwygAlign,
 	BrWysiwygBlockType,
+	BrWysiwygColumnTrack,
+	BrWysiwygColumnUnit,
 	BrWysiwygCommand,
 	BrWysiwygImageAlign,
 	BrWysiwygImagePayload,
@@ -11,14 +13,17 @@ import type {
 } from "./_commands.ts"
 import { State } from "../../utils/state.ts"
 import {
+	Add,
 	AddColumnLeft,
 	AddColumnRight,
 	AddPhotoAlternate,
 	AddRowAbove,
 	AddRowBelow,
 	ArrowDropDown,
+	Close,
 	Code,
 	CodeBlocks,
+	ContentCopy,
 	Delete,
 	Edit,
 	FormatAlignCenter,
@@ -45,6 +50,7 @@ import {
 	OpenInNew,
 	Print,
 	Redo,
+	Remove,
 	Table,
 	Title,
 	Undo,
@@ -54,7 +60,9 @@ import { BrButton } from "../button/button.ts"
 import { BrCheckBox } from "../checkbox/checkbox.ts"
 import { BrColorPickerView } from "../color-picker-view/color-picker-view.ts"
 import { withoutDefaults } from "../component/component.ts"
+import { BrDialog } from "../dialog/dialog.ts"
 import { BrElement } from "../element/element.ts"
+import { BrHeading } from "../heading/heading.ts"
 import { BrIcon } from "../icon/icon.ts"
 import { BrInput } from "../input/input.ts"
 import {
@@ -66,6 +74,7 @@ import {
 	BrMenuItemRadio,
 	BrSubMenu,
 } from "../menu/menu.ts"
+import { BrMultiLineInput } from "../multi-line-input/multi-line-input.ts"
 import { BrPopover } from "../popover/popover.ts"
 import { BrToggleButton } from "../toggle-button/toggle-button.ts"
 import { BrTooltip } from "../tooltip/tooltip.ts"
@@ -96,6 +105,7 @@ export type BrWysiwygToolbarItem =
 	| 'columns'
 	| 'horizontalRule'
 	| 'pageBreak'
+	| 'source'
 	| 'print'
 	| 'separator'
 
@@ -128,6 +138,7 @@ export const DEFAULT_TOOLBAR_ITEMS: readonly BrWysiwygToolbarItem[] = [
 	'horizontalRule',
 	'pageBreak',
 	'separator',
+	'source',
 	'print',
 ] as const
 
@@ -272,6 +283,8 @@ export type ToolbarHost = {
 	selectedImage    : State<HTMLImageElement | null>
 	selectedPageBreak: State<HTMLHRElement | null>
 	exec             : (command: BrWysiwygCommand, arg?: unknown) => boolean
+	getHtml          : () => string
+	applyHtml        : (html: string) => void
 	saveSelection    : () => void
 	getSelectedText  : () => string
 	onUploadFile     : (file: File) => void
@@ -296,8 +309,91 @@ export type BuiltContextOverlays = {
 export type BuiltToolbar = {
 	children   : BrComponent<any>[]
 	openLink   : (anchor?: HTMLElement) => void
+	openSource : () => void
 	closePopups: () => void
 	cleanup    : () => void
+}
+
+const _FORMAT_CONTAINER_OPEN_RE = /^<(?:div|table|thead|tbody|tfoot|tr|ul|ol|blockquote)\b/i
+const _FORMAT_CONTAINER_CLOSE_RE = /^<\/(?:div|table|thead|tbody|tfoot|tr|ul|ol|blockquote)>$/i
+const _FORMAT_BLOCK_CLOSE_RE = /^<\/(?:p|h[1-3]|li|th|td|pre|blockquote|div|table|thead|tbody|tfoot|tr|ul|ol)>$/i
+const _FORMAT_VOID_BLOCK_RE = /^<hr\b/i
+
+/** Formats sanitized editor HTML with readable newlines and tab indentation for the HTML source dialog. */
+function _formatHtmlSource(html: string): string {
+	if (!html.trim()) {
+		return ''
+	}
+
+	// Protect <pre>...</pre> contents from whitespace reformatting
+	const preBlocks: string[] = []
+	const masked = html.replace(/<pre\b[\s\S]*?<\/pre>/gi, (match) => {
+		const idx = preBlocks.push(match) - 1
+		return `<!--BR_PRE_${idx}-->`
+	})
+
+	const compact = masked.replace(/>\s+</g, '><').trim()
+	const tokens = compact.match(/<[^>]+>|[^<]+/g) ?? []
+	const lines: string[] = []
+	let depth = 0
+	let lineBuf = ''
+
+	const flushLine = () => {
+		if (lineBuf) {
+			lines.push(`${'\t'.repeat(Math.max(0, depth))}${lineBuf}`)
+			lineBuf = ''
+		}
+	}
+
+	for (const tok of tokens) {
+		if (_FORMAT_CONTAINER_OPEN_RE.test(tok)) {
+			flushLine()
+			lines.push(`${'\t'.repeat(Math.max(0, depth))}${tok}`)
+			depth++
+			continue
+		}
+
+		if (_FORMAT_CONTAINER_CLOSE_RE.test(tok)) {
+			flushLine()
+			depth = Math.max(0, depth - 1)
+			lines.push(`${'\t'.repeat(depth)}${tok}`)
+			continue
+		}
+
+		if (_FORMAT_VOID_BLOCK_RE.test(tok)) {
+			flushLine()
+			lines.push(`${'\t'.repeat(Math.max(0, depth))}${tok}`)
+			continue
+		}
+
+		if (_FORMAT_BLOCK_CLOSE_RE.test(tok)) {
+			lineBuf += tok
+			flushLine()
+			continue
+		}
+
+		lineBuf += tok
+	}
+
+	flushLine()
+	return lines
+		.join('\n')
+		.replace(/<!--BR_PRE_(\d+)-->/g, (_m, idx) => preBlocks[Number(idx)] ?? '')
+}
+
+/** Strips formatting newlines/tabs between adjacent block tags while preserving `<pre>` contents. */
+function _compactHtmlSource(html: string): string {
+	const preBlocks: string[] = []
+	const masked = html.replace(/<pre\b[\s\S]*?<\/pre>/gi, (match) => {
+		const idx = preBlocks.push(match) - 1
+		return `<!--BR_PRE_${idx}-->`
+	})
+
+	const compacted = masked
+		.replace(/>\s*\n\s*</g, '><')
+		.trim()
+
+	return compacted.replace(/<!--BR_PRE_(\d+)-->/g, (_m, idx) => preBlocks[Number(idx)] ?? '')
 }
 
 function _preventFocusLoss(ev: MouseEvent): void {
@@ -390,6 +486,125 @@ export function buildToolbarControls(
 	let linkTextState = new State('')
 	let linkBlankState = new State(true)
 	let linkHasExisting = new State(false)
+
+	let sourceDialog: BrDialog | undefined
+	const sourceOpen = new State(false)
+	const sourceDraft = new State('')
+	const sourceCopied = new State(false)
+	let copyResetTimer: ReturnType<typeof setTimeout> | undefined
+
+	const ensureSourceDialog = () => {
+		if (sourceDialog) {
+			return
+		}
+
+		const applyDraft = () => {
+			if (host.disabled.value || host.readOnly.value) {
+				return
+			}
+
+			host.applyHtml(_compactHtmlSource(sourceDraft.value))
+			sourceOpen.set(false)
+		}
+
+		sourceDialog = withoutDefaults(() => new BrDialog({
+			open: sourceOpen,
+			ariaLabel: 'HTML source editor',
+			className: 'br:wysiwyg-source-dialog',
+			header: [
+				new BrHeading({ level: 4 }, ['HTML Source']),
+				_withTooltip('Close', new BrButton({
+					type: 'button',
+					variant: [BrButton.Variant.Icon],
+					attributes: { 'aria-label': 'Close HTML source dialog' },
+					events: { click: () => sourceOpen.set(false) },
+				}, [new BrIcon(Close)])),
+			],
+			footer: [
+				new BrButton({
+					type: 'button',
+					variant: [BrButton.Variant.Outlined],
+					attributes: { 'data-br-cmd': 'copyHtmlSource' },
+					events: {
+						click: () => {
+							if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+								void navigator.clipboard.writeText(sourceDraft.value).then(() => {
+									sourceCopied.set(true)
+									clearTimeout(copyResetTimer)
+									copyResetTimer = setTimeout(() => sourceCopied.set(false), 1600)
+								})
+							}
+						},
+					},
+				}, [
+					new BrIcon(ContentCopy),
+					State.computed(() => sourceCopied.value ? 'Copied' : 'Copy'),
+				]),
+				new BrButton({
+					type: 'button',
+					variant: [BrButton.Variant.Outlined],
+					disabled: State.computed(() => host.disabled.value || host.readOnly.value),
+					attributes: { 'data-br-cmd': 'formatHtmlSource' },
+					events: {
+						click: () => {
+							sourceDraft.set(_formatHtmlSource(sourceDraft.value))
+						},
+					},
+				}, ['Format']),
+				new BrElement('span', { attributes: { 'data-br-dialog-spacer': '' } }),
+				new BrButton({
+					type: 'button',
+					variant: [BrButton.Variant.Outlined],
+					events: { click: () => sourceOpen.set(false) },
+				}, ['Cancel']),
+				new BrButton({
+					type: 'button',
+					variant: [BrButton.Variant.Filled],
+					disabled: State.computed(() => host.disabled.value || host.readOnly.value),
+					attributes: { 'data-br-cmd': 'applyHtmlSource' },
+					events: { click: applyDraft },
+				}, ['Apply']),
+			],
+		}, [
+			new BrElement('div', { attributes: { 'data-br-source-body': '' } }, [
+				new BrMultiLineInput({
+					value: sourceDraft,
+					lines: 14,
+					minLines: 10,
+					maxLines: 22,
+					spellcheck: false,
+					readOnly: host.readOnly,
+					disabled: host.disabled,
+					placeholder: '<p>Enter HTML...</p>',
+					ariaLabel: 'HTML source code',
+					inputEvents: {
+						keydown: (ev) => {
+							if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+								ev.preventDefault()
+								applyDraft()
+							}
+						},
+					},
+				}),
+				new BrElement('p', { attributes: { 'data-br-source-hint': '' } }, [
+					'HTML is sanitized on apply. Press Ctrl+Enter to apply changes.',
+				]),
+			]),
+		]))
+
+		children.push(sourceDialog)
+	}
+
+	const openSource = () => {
+		if (host.disabled.value) {
+			return
+		}
+
+		ensureSourceDialog()
+		sourceCopied.set(false)
+		sourceDraft.set(_formatHtmlSource(host.getHtml()))
+		sourceOpen.set(true)
+	}
 
 	const openLink = (anchor?: HTMLElement) => {
 		if (disabled.value || !linkPopover) {
@@ -1349,22 +1564,26 @@ export function buildToolbarControls(
 
 			if (item === 'columns') {
 				let colsTrigger: HTMLButtonElement | undefined
-				const colsMenu = new BrMenu({
+				const colsForm = _createColumnsConfigForm({
+					formKind: 'columns-insert',
+					submitLabel: 'Insert columns',
+					submitCmd: 'columnsInsert',
+					disabled,
+					onSubmit: (tracks) => {
+						host.exec('columns', { tracks })
+						colsPopover.close()
+					},
+				})
+				cleanups.push(colsForm.cleanup)
+
+				const colsPopover = new BrPopover({
+					role: BrPopover.Role.Dialog,
 					ariaLabel: 'Insert columns',
 					position: BrPopover.Position.CenterBottom,
-					gap: 4,
-				}, [
-					new BrMenuItem({
-						onSelect: () => host.exec('columns', 2),
-					}, ['2 columns']),
-					new BrMenuItem({
-						onSelect: () => host.exec('columns', 3),
-					}, ['3 columns']),
-					new BrMenuItem({
-						onSelect: () => host.exec('columns', 4),
-					}, ['4 columns']),
-				])
-				popovers.push(colsMenu)
+					gap: 6,
+					className: 'br:wysiwyg-popover br:wysiwyg-columns-popover',
+				}, [colsForm.element])
+				popovers.push(colsPopover)
 
 				children.push(
 					_makeIconBtn(
@@ -1372,7 +1591,7 @@ export function buildToolbarControls(
 						'Insert columns',
 						() => {
 							host.saveSelection()
-							colsMenu.toggle({ anchor: colsTrigger })
+							colsPopover.toggle({ anchor: colsTrigger })
 						},
 						disabled,
 						{
@@ -1380,7 +1599,7 @@ export function buildToolbarControls(
 							ref: (el) => { colsTrigger = el },
 						}
 					),
-					colsMenu
+					colsPopover
 				)
 				continue
 			}
@@ -1407,6 +1626,18 @@ export function buildToolbarControls(
 				continue
 			}
 
+			if (item === 'source') {
+				ensureSourceDialog()
+				children.push(_makeIconBtn(
+					CodeBlocks,
+					'View / edit HTML source',
+					() => openSource(),
+					State.computed(() => host.disabled.value),
+					{ dataCmd: 'source' }
+				))
+				continue
+			}
+
 			if (item === 'print') {
 				children.push(_makeIconBtn(
 					Print,
@@ -1419,18 +1650,24 @@ export function buildToolbarControls(
 		}
 	})
 
-	// Ensure a link popover always exists so Ctrl+K or contextual Edit works even if 'link' is omitted
+	// Ensure link popover and HTML source dialog exist even when omitted from custom toolbarItems
 	ensureLinkPopover()
+	ensureSourceDialog()
 
 	return {
 		children,
 		openLink,
+		openSource,
 		closePopups: () => {
 			for (const pop of popovers) {
 				pop.close()
 			}
+
+			sourceOpen.set(false)
 		},
 		cleanup: () => {
+			clearTimeout(copyResetTimer)
+			sourceOpen.set(false)
 			for (const pop of popovers) {
 				pop.close()
 			}
@@ -1438,6 +1675,332 @@ export function buildToolbarControls(
 			for (const fn of cleanups) {
 				fn()
 			}
+		},
+	}
+}
+
+type _EditableColumnTrack = {
+	unit : BrWysiwygColumnUnit
+	value: number
+}
+
+function _parseTrackStringsToEditable(rawTracks: readonly string[]): _EditableColumnTrack[] {
+	if (!rawTracks.length) {
+		return [
+			{ unit: '1fr', value: 200 },
+			{ unit: '1fr', value: 200 },
+		]
+	}
+
+	return rawTracks.map((raw) => {
+		const trimmed = raw.trim().toLowerCase()
+		if (trimmed.endsWith('px')) {
+			const n = Math.max(1, Math.min(4000, Math.round(Number.parseFloat(trimmed) || 200)))
+			return { unit: 'px', value: n }
+		}
+
+		return { unit: '1fr', value: 200 }
+	})
+}
+
+function _createColumnsConfigForm(options: {
+	formKind   : 'columns-insert' | 'columns-edit'
+	submitLabel: string
+	submitCmd  : string
+	disabled   : State<boolean>
+	onSubmit   : (tracks: BrWysiwygColumnTrack[]) => void
+	onCancel  ?: () => void
+}): {
+	element: BrElement<'div'>
+	sync   : (tracks: readonly string[]) => void
+	cleanup: () => void
+} {
+	const tracksState = new State<_EditableColumnTrack[]>([
+		{ unit: '1fr', value: 200 },
+		{ unit: '1fr', value: 200 },
+	])
+	const countText = new State('2')
+	let syncingCount = false
+	let rowHostEl: HTMLDivElement | undefined
+	let mountedRows: BrElement<'div'>[] = []
+	let rowUnsubs: (() => void)[] = []
+
+	const setTrackCount = (rawCount: number, updateText = true) => {
+		const nextCount = Math.max(1, Math.min(24, Math.floor(rawCount || 1)))
+		const cur = tracksState.value
+		if (nextCount !== cur.length) {
+			const next = cur.slice(0, nextCount)
+			while (next.length < nextCount) {
+				next.push({ unit: '1fr', value: 200 })
+			}
+
+			tracksState.set(next)
+		}
+
+		if (updateText) {
+			syncingCount = true
+			countText.set(String(nextCount))
+			syncingCount = false
+		}
+	}
+
+	const submit = () => {
+		const payload: BrWysiwygColumnTrack[] = tracksState.value.map(t => (
+			t.unit === 'px'
+				? { unit: 'px', value: Math.max(1, Math.min(4000, Math.round(t.value || 200))) }
+				: { unit: '1fr' }
+		))
+		options.onSubmit(payload)
+	}
+
+	const clearRows = () => {
+		for (const unsub of rowUnsubs) {
+			unsub()
+		}
+
+		rowUnsubs = []
+		for (const row of mountedRows) {
+			row.remove()
+		}
+
+		mountedRows = []
+	}
+
+	const renderRows = () => {
+		if (!rowHostEl) {
+			return
+		}
+
+		clearRows()
+		const list = tracksState.value
+		const nodes: Node[] = []
+
+		for (let i = 0; i < list.length; i++) {
+			const idx = i
+			const initial = list[idx]
+			const pxText = new State(initial.unit === 'px' ? String(initial.value) : '')
+			const isFr = State.computed(() => (tracksState.value[idx]?.unit ?? '1fr') === '1fr')
+			const isPx = State.computed(() => (tracksState.value[idx]?.unit ?? '1fr') === 'px')
+			let pxWrapperEl: HTMLDivElement | undefined
+
+			const unsubPx = pxText.subscribe((raw) => {
+				const cur = tracksState.value[idx]
+				if (!cur || cur.unit !== 'px') {
+					return
+				}
+
+				const parsed = Number.parseInt(raw, 10)
+				if (!Number.isFinite(parsed) || parsed < 1) {
+					return
+				}
+
+				const clamped = Math.min(4000, parsed)
+				if (clamped !== cur.value) {
+					const next = tracksState.value.slice()
+					next[idx] = { unit: 'px', value: clamped }
+					tracksState.set(next)
+				}
+			})
+			rowUnsubs.push(unsubPx)
+
+			const setUnit = (unit: BrWysiwygColumnUnit) => {
+				const cur = tracksState.value[idx]
+				if (!cur || cur.unit === unit) {
+					return
+				}
+
+				const next = tracksState.value.slice()
+				const pxVal = Math.max(1, Math.min(4000, Math.round(cur.value || 200)))
+				next[idx] = { unit, value: pxVal }
+				tracksState.set(next)
+				pxText.set(unit === 'px' ? String(pxVal) : '')
+				if (unit === 'px') {
+					setTimeout(() => {
+						const input = pxWrapperEl?.querySelector('input')
+						input?.focus()
+					}, 0)
+				}
+			}
+
+			const row = new BrElement('div', {
+				attributes: {
+					'data-br-columns-row': '',
+					'data-br-col-index': String(idx),
+				},
+			}, [
+				new BrElement('span', { attributes: { 'data-br-columns-idx': '' } }, [`Col ${idx + 1}`]),
+				new BrElement('div', { attributes: { 'data-br-columns-units': '' } }, [
+					new BrToggleButton({
+						variant: [BrButton.Variant.Outlined],
+						ariaLabel: `Column ${idx + 1} unit 1fr`,
+						checked: isFr,
+						disabled: options.disabled,
+						attributes: { 'data-br-col-unit': '1fr' },
+						events: {
+							mousedown: _preventFocusLoss,
+							click: (ev) => {
+								ev.preventDefault()
+								setUnit('1fr')
+							},
+						},
+					}, ['1fr']),
+					new BrToggleButton({
+						variant: [BrButton.Variant.Outlined],
+						ariaLabel: `Column ${idx + 1} unit px`,
+						checked: isPx,
+						disabled: options.disabled,
+						attributes: { 'data-br-col-unit': 'px' },
+						events: {
+							mousedown: _preventFocusLoss,
+							click: (ev) => {
+								ev.preventDefault()
+								setUnit('px')
+							},
+						},
+					}, ['px']),
+				]),
+				new BrInput({
+					type: 'number',
+					value: pxText,
+					disabled: State.computed(() => options.disabled.value || !isPx.value),
+					placeholder: State.computed(() => (isPx.value ? '200' : '1fr')),
+					ariaLabel: `Column ${idx + 1} width in px`,
+					attributes: {
+						min: 1,
+						max: 4000,
+						'data-br-col-px': String(idx),
+					},
+					ref: (el) => { pxWrapperEl = el },
+					inputEvents: {
+						keydown: (ev) => {
+							if (ev.key === 'Enter') {
+								ev.preventDefault()
+								submit()
+							}
+						},
+					},
+				}),
+			])
+
+			mountedRows.push(row)
+			nodes.push(row.element())
+		}
+
+		rowHostEl.replaceChildren(...nodes)
+	}
+
+	let prevLen = tracksState.value.length
+	const unsubTracks = tracksState.subscribe((next) => {
+		if (next.length !== prevLen) {
+			prevLen = next.length
+			renderRows()
+		}
+	})
+
+	const unsubCount = countText.subscribe((raw) => {
+		if (syncingCount) {
+			return
+		}
+
+		const parsed = Number.parseInt(raw, 10)
+		if (Number.isFinite(parsed) && parsed >= 1) {
+			setTrackCount(parsed, false)
+		}
+	})
+
+	const actionButtons: BrComponent<any>[] = []
+	if (options.onCancel) {
+		actionButtons.push(new BrButton({
+			type: 'button',
+			variant: [BrButton.Variant.Outlined],
+			events: { click: () => options.onCancel?.() },
+		}, ['Cancel']))
+	}
+
+	actionButtons.push(new BrButton({
+		type: 'button',
+		variant: [BrButton.Variant.Filled],
+		disabled: options.disabled,
+		attributes: { 'data-br-cmd': options.submitCmd },
+		events: { click: submit },
+	}, [options.submitLabel]))
+
+	const element = new BrElement('div', {
+		attributes: { 'data-br-popover-form': options.formKind },
+	}, [
+		new BrElement('div', { attributes: { 'data-br-columns-count-row': '' } }, [
+			new BrElement('span', {}, ['Columns']),
+			new BrButton({
+				type: 'button',
+				variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
+				disabled: State.computed(() => options.disabled.value || tracksState.value.length <= 1),
+				attributes: {
+					'aria-label': 'Decrease columns',
+					'data-br-columns-dec': '',
+				},
+				events: {
+					mousedown: _preventFocusLoss,
+					click: () => setTrackCount(tracksState.value.length - 1),
+				},
+			}, [new BrIcon(Remove)]),
+			new BrInput({
+				type: 'number',
+				value: countText,
+				disabled: options.disabled,
+				ariaLabel: 'Column count',
+				attributes: {
+					min: 1,
+					max: 24,
+					'data-br-columns-count': '',
+				},
+				inputEvents: {
+					keydown: (ev) => {
+						if (ev.key === 'Enter') {
+							ev.preventDefault()
+							submit()
+						}
+					},
+				},
+			}),
+			new BrButton({
+				type: 'button',
+				variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
+				disabled: State.computed(() => options.disabled.value || tracksState.value.length >= 24),
+				attributes: {
+					'aria-label': 'Increase columns',
+					'data-br-columns-inc': '',
+				},
+				events: {
+					mousedown: _preventFocusLoss,
+					click: () => setTrackCount(tracksState.value.length + 1),
+				},
+			}, [new BrIcon(Add)]),
+		]),
+		new BrElement('div', {
+			attributes: { 'data-br-columns-tracks': '' },
+			ref: (el) => {
+				rowHostEl = el
+				renderRows()
+			},
+		}),
+		new BrElement('div', { attributes: { 'data-br-popover-actions': '' } }, actionButtons),
+	])
+
+	return {
+		element,
+		sync: (rawTracks) => {
+			const parsed = _parseTrackStringsToEditable(rawTracks)
+			prevLen = parsed.length
+			tracksState.set(parsed)
+			syncingCount = true
+			countText.set(String(parsed.length))
+			syncingCount = false
+			renderRows()
+		},
+		cleanup: () => {
+			unsubTracks()
+			unsubCount()
+			clearRows()
 		},
 	}
 }
@@ -1519,7 +2082,7 @@ export function buildContextOverlays(
 		// Table options menu
 		const tableMenu = new BrMenu({
 			ariaLabel: 'Table options',
-			position: BrPopover.Position.RightBottom,
+			position: BrPopover.Position.CenterBottomToRight,
 			gap: 4,
 		}, [
 			new BrMenuItemHeader({}, ['Table']),
@@ -1566,20 +2129,51 @@ export function buildContextOverlays(
 			}, ['Delete table']),
 		])
 
-		// Columns options menu
+		// Columns edit popover + options menu
+		const columnsEditForm = _createColumnsConfigForm({
+			formKind: 'columns-edit',
+			submitLabel: 'Apply',
+			submitCmd: 'columnsApply',
+			disabled,
+			onCancel: () => columnsEditPopover.close(),
+			onSubmit: (tracks) => {
+				host.exec('columnsSetTracks', { tracks })
+				columnsEditPopover.close()
+			},
+		})
+		const columnsEditPopover = new BrPopover({
+			role: BrPopover.Role.Dialog,
+			ariaLabel: 'Edit columns',
+			position: BrPopover.Position.CenterBottomToRight,
+			gap: 6,
+			className: 'br:wysiwyg-popover br:wysiwyg-columns-popover',
+		}, [columnsEditForm.element])
+		popovers.push(columnsEditPopover)
+
 		const columnsMenu = new BrMenu({
 			ariaLabel: 'Column options',
-			position: BrPopover.Position.RightBottom,
+			position: BrPopover.Position.CenterBottomToRight,
 			gap: 4,
 		}, [
 			new BrMenuItemHeader({}, ['Columns']),
-			...([2, 3, 4] as const).map(n => new BrMenuItemRadio({
-				name: `${scopeId}-ctx-cols`,
-				value: String(n),
-				checked: State.computed(() => host.formatState.value.columnCount === n),
-				attributes: { 'data-br-cmd': `columns-${n}` },
-				onChange: (checked) => checked && host.exec('columnsSetCount', n),
-			}, [`${n} columns`])),
+			new BrMenuItem({
+				leading: new BrIcon(Edit),
+				attributes: { 'data-br-cmd': 'columnsConfigure' },
+				onSelect: () => {
+					columnsEditForm.sync(host.formatState.value.columnTracks)
+					columnsEditPopover.open({ anchor: triggerEls.columns })
+				},
+			}, ['Edit columns…']),
+			new BrMenuItem({
+				leading: new BrIcon(Add),
+				attributes: { 'data-br-cmd': 'columnsAdd' },
+				onSelect: () => host.exec('columnsAdd'),
+			}, ['Add column']),
+			new BrMenuItem({
+				leading: new BrIcon(Remove),
+				attributes: { 'data-br-cmd': 'columnsRemove' },
+				onSelect: () => host.exec('columnsRemove'),
+			}, ['Remove column']),
 			new BrMenuItemDivider(),
 			new BrMenuItem({
 				leading: new BrIcon(Delete),
@@ -1593,7 +2187,7 @@ export function buildContextOverlays(
 		const imgAltPopover = new BrPopover({
 			role: BrPopover.Role.Dialog,
 			ariaLabel: 'Edit image alt text',
-			position: BrPopover.Position.RightBottom,
+			position: BrPopover.Position.CenterBottomToRight,
 			gap: 6,
 			className: 'br:wysiwyg-popover',
 		}, [
@@ -1630,7 +2224,7 @@ export function buildContextOverlays(
 
 		const imageMenu = new BrMenu({
 			ariaLabel: 'Image options',
-			position: BrPopover.Position.RightBottom,
+			position: BrPopover.Position.CenterBottomToRight,
 			gap: 4,
 		}, [
 			new BrMenuItemHeader({}, ['Image']),
@@ -1707,7 +2301,7 @@ export function buildContextOverlays(
 		})
 		const linkMenu = new BrMenu({
 			ariaLabel: 'Link options',
-			position: BrPopover.Position.RightBottom,
+			position: BrPopover.Position.CenterBottomToRight,
 			gap: 4,
 		}, [
 			new BrMenuItemHeader({}, [linkHeader]),
@@ -1738,7 +2332,7 @@ export function buildContextOverlays(
 		// Page break options menu
 		const pageBreakMenu = new BrMenu({
 			ariaLabel: 'Page break options',
-			position: BrPopover.Position.RightBottom,
+			position: BrPopover.Position.CenterBottomToRight,
 			gap: 4,
 		}, [
 			new BrMenuItemHeader({}, ['Page Break']),
@@ -1803,6 +2397,7 @@ export function buildContextOverlays(
 			attributes: { 'data-br-context-layer': '' },
 			onRemove: () => {
 				syncImgInputs()
+				columnsEditForm.cleanup()
 				for (const pop of popovers) {
 					pop.close()
 				}
@@ -1819,7 +2414,8 @@ export function buildContextOverlays(
 				'columns',
 				'Column options',
 				State.computed(() => host.formatState.value.inColumns),
-				columnsMenu
+				columnsMenu,
+				[columnsEditPopover]
 			),
 			makeOptionHandle(
 				'image',

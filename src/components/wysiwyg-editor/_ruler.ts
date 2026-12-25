@@ -17,6 +17,8 @@ export type RulerHost = {
 	marginLeft     : State<number>
 	marginRight    : State<number>
 	textIndent     : State<number>
+	boundsLeft     : State<number>
+	boundsRight    : State<number>
 	disabled       : State<boolean>
 	readOnly       : State<boolean>
 	onDragStart    : () => void
@@ -27,9 +29,10 @@ export type RulerHost = {
 
 /** Handles returned by `buildMarginRuler`. */
 export type BuiltRuler = {
-	element: BrElement<'div'>
-	refresh: () => void
-	cleanup: () => void
+	element     : BrElement<'div'>
+	refresh     : () => void
+	getTrackRect: () => DOMRect | null
+	cleanup     : () => void
 }
 
 function _snap(value: number, step: number): number {
@@ -71,13 +74,22 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 		return trackEl?.getBoundingClientRect?.().width || trackWidth.value
 	}
 
+	const activeWidth = (): number => {
+		return Math.max(40, currentTrackWidth() - host.boundsLeft.value - host.boundsRight.value)
+	}
+
+	const minContentWidth = (): number => {
+		const aw = activeWidth()
+		return Math.min(MIN_CONTENT_WIDTH_PX, Math.max(24, Math.floor(aw * 0.35)))
+	}
+
 	const maxLeftEdge = (): number => {
-		return Math.max(0, Math.floor(currentTrackWidth() - host.marginRight.value - MIN_CONTENT_WIDTH_PX))
+		return Math.max(0, Math.floor(activeWidth() - host.marginRight.value - minContentWidth()))
 	}
 
 	const maxRightEdge = (): number => {
 		const leftOccupied = Math.max(host.marginLeft.value, firstLinePos.value)
-		return Math.max(0, Math.floor(currentTrackWidth() - leftOccupied - MIN_CONTENT_WIDTH_PX))
+		return Math.max(0, Math.floor(activeWidth() - leftOccupied - minContentWidth()))
 	}
 
 	const computePatch = (
@@ -89,13 +101,15 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 	): { patch: BrWysiwygBlockIndentPayload, guideX: number } => {
 		const snapped = snapStep > 1 ? _snap(targetPx, snapStep) : Math.round(targetPx)
 		const w = currentTrackWidth()
+		const bLeft = host.boundsLeft.value
+		const bRight = host.boundsRight.value
 
 		if (kind === 'firstLine') {
 			const maxX = maxLeftEdge()
 			const x = Math.max(0, Math.min(maxX, snapped))
 			return {
 				patch: { textIndent: x - host.marginLeft.value },
-				guideX: x,
+				guideX: bLeft + x,
 			}
 		}
 
@@ -107,7 +121,7 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 					marginLeft: x,
 					textIndent: anchorFirstLineX - x,
 				},
-				guideX: x,
+				guideX: bLeft + x,
 			}
 		}
 
@@ -120,7 +134,7 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 					marginLeft: x,
 					textIndent: anchorTextIndent,
 				},
-				guideX: x,
+				guideX: bLeft + x,
 			}
 		}
 
@@ -129,7 +143,7 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 		const mr = Math.max(0, Math.min(maxRight, snapped))
 		return {
 			patch: { marginRight: mr },
-			guideX: Math.max(0, w - mr),
+			guideX: Math.max(0, w - bRight - mr),
 		}
 	}
 
@@ -162,8 +176,8 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 
 			const rect = trackEl.getBoundingClientRect()
 			const raw = kind === 'right'
-				? rect.right - clientX
-				: clientX - rect.left
+				? (rect.right - host.boundsRight.value) - clientX
+				: clientX - (rect.left + host.boundsLeft.value)
 			const { patch, guideX } = computePatch(
 				kind,
 				raw,
@@ -295,8 +309,16 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 				},
 				style: {
 					...(isRight
-						? { 'inset-inline-end': State.computed(() => `${posState.value / 16}rem`) }
-						: { 'inset-inline-start': State.computed(() => `${posState.value / 16}rem`) }),
+						? {
+							'inset-inline-end': State.computed(
+								() => `${(host.boundsRight.value + posState.value) / 16}rem`
+							),
+						}
+						: {
+							'inset-inline-start': State.computed(
+								() => `${(host.boundsLeft.value + posState.value) / 16}rem`
+							),
+						}),
 				},
 				events: {
 					mousedown: (ev) => ev.preventDefault(),
@@ -339,13 +361,13 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 			new BrElement('div', {
 				attributes: { 'data-br-ruler-shade': 'left', 'aria-hidden': 'true' },
 				style: {
-					width: State.computed(() => `${host.marginLeft.value / 16}rem`),
+					width: State.computed(() => `${(host.boundsLeft.value + host.marginLeft.value) / 16}rem`),
 				},
 			}),
 			new BrElement('div', {
 				attributes: { 'data-br-ruler-shade': 'right', 'aria-hidden': 'true' },
 				style: {
-					width: State.computed(() => `${host.marginRight.value / 16}rem`),
+					width: State.computed(() => `${(host.boundsRight.value + host.marginRight.value) / 16}rem`),
 				},
 			}),
 			new BrElement('div', {
@@ -395,6 +417,7 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 	return {
 		element,
 		refresh: measureTrack,
+		getTrackRect: () => trackEl?.getBoundingClientRect?.() ?? null,
 		cleanup: () => {
 			dragCleanup?.()
 			resizeObserver?.disconnect()

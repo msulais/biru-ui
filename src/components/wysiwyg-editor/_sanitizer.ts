@@ -701,13 +701,142 @@ function _parseInlineStyles(rawStyle: string): Map<string, string> {
 	return map
 }
 
-function _clampColumnCount(raw: string | null): number {
+/** Sanitizes a single CSS grid column track (`<N>px` or `<N>fr`, unwrapping `minmax(0, ...)`). */
+export function sanitizeColumnTrack(raw: string): string | null {
+	let trimmed = raw.trim().toLowerCase()
+	if (!trimmed) {
+		return null
+	}
+
+	const minmaxMatch = /^minmax\(\s*0(?:px)?\s*,\s*([^)]+)\)$/.exec(trimmed)
+	if (minmaxMatch) {
+		trimmed = minmaxMatch[1].trim()
+	}
+
+	const match = /^(\d+(?:\.\d+)?)(px|fr)$/.exec(trimmed)
+	if (!match) {
+		return null
+	}
+
+	const num = Number.parseFloat(match[1])
+	const unit = match[2]
+	if (!Number.isFinite(num)) {
+		return null
+	}
+
+	if (unit === 'px') {
+		if (num < 1 || num > 4000) {
+			return null
+		}
+
+		return `${Math.round(num)}px`
+	}
+
+	if (num <= 0 || num > 100) {
+		return null
+	}
+
+	return `${Number(num.toFixed(2))}fr`
+}
+
+/** Parses and sanitizes a CSS `grid-template-columns` value into an array of track strings. */
+export function parseGridTemplateColumns(raw: string): string[] {
+	const trimmed = raw.trim()
+	if (!trimmed) {
+		return []
+	}
+
+	// Split top-level whitespace-separated tokens while keeping parenthesized functions intact
+	const tokens: string[] = []
+	let depth = 0
+	let start = -1
+	for (let i = 0; i < trimmed.length; i++) {
+		const ch = trimmed[i]
+		if (ch === '(') {
+			if (start === -1) {
+				start = i
+			}
+
+			depth++
+		}
+		else if (ch === ')') {
+			depth = Math.max(0, depth - 1)
+		}
+		else if (/\s/.test(ch) && depth === 0) {
+			if (start !== -1) {
+				tokens.push(trimmed.slice(start, i))
+				start = -1
+			}
+		}
+		else if (start === -1) {
+			start = i
+		}
+	}
+
+	if (start !== -1) {
+		tokens.push(trimmed.slice(start))
+	}
+
+	const tracks: string[] = []
+	for (const token of tokens) {
+		if (tracks.length >= 64) {
+			break
+		}
+
+		const repeatMatch = /^repeat\(\s*(\d+)\s*,\s*(.+)\)$/i.exec(token)
+		if (repeatMatch) {
+			const count = Math.min(64 - tracks.length, Number.parseInt(repeatMatch[1], 10))
+			const track = sanitizeColumnTrack(repeatMatch[2])
+			if (track && count > 0) {
+				for (let i = 0; i < count; i++) {
+					tracks.push(track)
+				}
+			}
+
+			continue
+		}
+
+		const track = sanitizeColumnTrack(token)
+		if (track) {
+			tracks.push(track)
+		}
+	}
+
+	return tracks
+}
+
+/** Validates a CSS grid `gap` length (`px` or `rem`). */
+export function sanitizeGridGap(raw: string): string | null {
+	const trimmed = raw.trim().toLowerCase()
+	const match = /^(\d+(?:\.\d+)?)(px|rem)$/.exec(trimmed)
+	if (!match) {
+		return null
+	}
+
+	const num = Number.parseFloat(match[1])
+	const unit = match[2]
+	if (!Number.isFinite(num) || num < 0) {
+		return null
+	}
+
+	if (unit === 'px' && num > 200) {
+		return null
+	}
+
+	if (unit === 'rem' && num > 12) {
+		return null
+	}
+
+	return `${num}${unit}`
+}
+
+function _parseColumnCount(raw: string | null): number {
 	const n = Number.parseInt(raw ?? '', 10)
-	if (!Number.isFinite(n)) {
+	if (!Number.isFinite(n) || n < 1) {
 		return 2
 	}
 
-	return Math.max(2, Math.min(4, n))
+	return Math.min(64, n)
 }
 
 function _mergeTagRunStyle(
@@ -764,13 +893,30 @@ function _sanitizeStructuralMeta(
 	const styleMap = _parseInlineStyles(getAttr('style') ?? '')
 
 	if (tag === 'div') {
-		if (hasAttr('data-br-columns')) {
-			const divAttrs: [string, string][] = [
-				['data-br-columns', String(_clampColumnCount(getAttr('data-br-columns')))],
+		const inlineGridTracks = (styleMap.get('display') ?? '').trim().toLowerCase() === 'grid'
+			? parseGridTemplateColumns(styleMap.get('grid-template-columns') ?? '')
+			: []
+		if (hasAttr('data-br-columns') || inlineGridTracks.length > 0) {
+			const parsedTracks = inlineGridTracks.length > 0
+				? inlineGridTracks
+				: parseGridTemplateColumns(styleMap.get('grid-template-columns') ?? '')
+			const tracks = parsedTracks.length > 0
+				? parsedTracks
+				: Array.from(
+					{ length: _parseColumnCount(getAttr('data-br-columns')) },
+					() => '1fr'
+				)
+			const divStyles: string[] = [
+				'display: grid',
+				`grid-template-columns: ${tracks.join(' ')}`,
 			]
-			const divStyles: string[] = []
+			const gap = sanitizeGridGap(styleMap.get('gap') ?? '')
 			const ml = sanitizeMargin(styleMap.get('margin-left') ?? '')
 			const mr = sanitizeMargin(styleMap.get('margin-right') ?? '')
+			if (gap) {
+				divStyles.push(`gap: ${gap}`)
+			}
+
 			if (ml) {
 				divStyles.push(`margin-left: ${ml}`)
 			}
@@ -779,11 +925,13 @@ function _sanitizeStructuralMeta(
 				divStyles.push(`margin-right: ${mr}`)
 			}
 
-			if (divStyles.length > 0) {
-				divAttrs.push(['style', divStyles.join('; ')])
+			return {
+				tag: 'div',
+				attrs: [
+					['data-br-columns', String(tracks.length)],
+					['style', divStyles.join('; ')],
+				],
 			}
-
-			return { tag: 'div', attrs: divAttrs }
 		}
 
 		if (hasAttr('data-br-column')) {

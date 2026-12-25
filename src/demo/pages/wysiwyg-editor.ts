@@ -30,9 +30,9 @@ const SAMPLE_HTML = [
 	'<p>Edit rich text directly with <strong>bold</strong>, <em>italic</em>, ',
 	'<code>inline code</code>, and <a href="https://example.com" target="_blank" ',
 	'rel="noopener noreferrer">clickable links</a>. Select text to try the floating toolbar.</p>',
-	'<div data-br-columns="2">',
-	'<div data-br-column><p><strong>Left Column</strong></p><p>Columns use responsive CSS Grid and print cleanly side by side.</p></div>',
-	'<div data-br-column><p><strong>Right Column</strong></p><p>Click inside a column block to switch between 2, 3, or 4 columns.</p></div>',
+	'<div data-br-columns="2" style="display: grid; grid-template-columns: 1fr 1fr">',
+	'<div data-br-column><p><strong>Left Column</strong></p><p>Columns use inline CSS Grid and print cleanly side by side.</p></div>',
+	'<div data-br-column><p><strong>Right Column</strong></p><p>Click inside a column block to configure any number of columns with 1fr or px widths.</p></div>',
 	'</div>',
 	'<table><thead><tr><th>Metric</th><th>Q3</th><th>Q4</th></tr></thead>',
 	'<tbody><tr><td>Active Users</td><td>12,400</td><td>18,950</td></tr>',
@@ -82,6 +82,9 @@ export const wysiwygEditorPage: DemoPage = {
 			'type BrWysiwygCommand',
 			'type BrWysiwygBlockType',
 			'type BrWysiwygAlign',
+			'type BrWysiwygColumnsPayload',
+			'type BrWysiwygColumnTrack',
+			'type BrWysiwygColumnUnit',
 			'type BrWysiwygImageAlign',
 			'type BrWysiwygLinkPayload',
 			'type BrWysiwygImagePayload',
@@ -121,8 +124,10 @@ export const wysiwygEditorPage: DemoPage = {
 					+ 'runs with adjacent-run merging. On Chromium browsers, the Font Family picker also '
 					+ 'supports loading installed system fonts via `window.queryLocalFonts()`.',
 				'Built-in `@media print` rules hide editor toolbars and chrome, render multi-column '
-					+ 'blocks cleanly without dashed outlines, and turn `[data-br-page-break]` dividers '
-					+ 'into real CSS `break-after: page` splits when printing or saving to PDF.',
+					+ 'blocks cleanly without dashed outlines, preserve background colors with '
+					+ '`print-color-adjust: exact` (highlights, code blocks, blockquotes, and table '
+					+ 'headers), and turn `[data-br-page-break]` dividers into real CSS '
+					+ '`break-after: page` splits when printing or saving to PDF.',
 			],
 		},
 		{
@@ -132,10 +137,11 @@ export const wysiwygEditorPage: DemoPage = {
 					+ 'URL over highlighted text automatically turns the selection into a link; clicking inside '
 					+ 'a link reveals a top-right options button to open, edit, or unlink it, and `Ctrl/Cmd+Click` opens it directly.',
 				'Click inside a table, multi-column block, image, or page break to reveal its top-right '
-					+ 'options button, which opens a contextual `BrMenu` for rows/columns, column count, '
-					+ 'block-relative image positioning (`In front of text` / `Behind text` with direct drag & '
-					+ 'arrow-key nudging for signatures/stamps), or deletion. Selected images also show 4 corner '
-					+ 'resize handles for proportional drag resizing. '
+					+ 'options button, which opens a contextual `BrMenu` for rows/columns, arbitrary inline '
+					+ 'CSS Grid column counts & per-column `1fr` / `px` track widths, block-relative image '
+					+ 'positioning (`In front of text` / `Behind text` with direct drag & arrow-key nudging '
+					+ 'for signatures/stamps), or deletion. Selected images also show 4 corner resize handles '
+					+ 'for proportional drag resizing. '
 					+ 'Inside tables, `Tab` / `Shift+Tab` navigates cells and appends a new row at the end.',
 			],
 		},
@@ -218,6 +224,7 @@ export const wysiwygEditorPage: DemoPage = {
 		{ name: 'insertColumns(count?)', signature: 'insertColumns(count = 2): boolean', description: 'Inserts a 2, 3, or 4-column responsive CSS Grid block.' },
 		{ name: 'insertPageBreak()', signature: 'insertPageBreak(): boolean', description: 'Inserts a printable page-break divider.' },
 		{ name: 'undo() / redo()', signature: 'undo(): boolean', description: 'Steps backward or forward through the snapshot history stack.' },
+		{ name: 'openHtmlDialog()', signature: 'openHtmlDialog(): void', description: 'Opens the modal HTML source viewer/editor dialog.' },
 		{ name: 'print()', signature: 'print(): void', description: 'Marks this editor as the print target and invokes window.print().' },
 	],
 	constants: [

@@ -9,7 +9,9 @@ import {
 import {
 	isLikelyUrl,
 	normalizeLinkHref,
+	parseGridTemplateColumns,
 	plainTextToHtml,
+	sanitizeColumnTrack,
 	sanitizeFontFamily,
 	sanitizeFontSize,
 	sanitizeImageOffset,
@@ -110,17 +112,26 @@ describe("BrWysiwygEditor sanitizer", () => {
 	it("preserves tables, multi-column blocks, page breaks, and safe colors", () => {
 		const html = [
 			'<div data-br-columns="3"><div data-br-column><p>A</p></div><div data-br-column><p>B</p></div></div>',
+			'<div data-br-columns style="display: grid; grid-template-columns: 180px 1fr 240px 1fr 1fr"><div data-br-column><p>1</p></div></div>',
 			'<table><thead><tr><th>H1</th></tr></thead><tbody><tr><td>D1</td></tr></tbody></table>',
 			'<hr data-br-page-break="true">',
 			'<p><span style="color: #01427f; background-color: #fef08a">Highlight</span></p>',
 		].join("")
 
 		const clean = sanitizeHtml(html)
-		expect(clean).toContain('data-br-columns="3"')
+		expect(clean).toContain('data-br-columns="3" style="display: grid; grid-template-columns: 1fr 1fr 1fr"')
+		expect(clean).toContain('data-br-columns="5" style="display: grid; grid-template-columns: 180px 1fr 240px 1fr 1fr"')
 		expect(clean).toContain("data-br-column")
 		expect(clean).toContain("<table><thead><tr><th>H1</th></tr></thead><tbody><tr><td>D1</td></tr></tbody></table>")
 		expect(clean).toContain('<hr data-br-page-break="true">')
 		expect(clean).toContain('style="color: #01427f; background-color: #fef08a"')
+
+		expect(sanitizeColumnTrack('200px')).toBe('200px')
+		expect(sanitizeColumnTrack('1fr')).toBe('1fr')
+		expect(sanitizeColumnTrack('minmax(0, 1fr)')).toBe('1fr')
+		expect(sanitizeColumnTrack('url(x)')).toBeNull()
+		expect(parseGridTemplateColumns('repeat(5, 1fr)')).toEqual(['1fr', '1fr', '1fr', '1fr', '1fr'])
+		expect(parseGridTemplateColumns('200px 1fr 120px')).toEqual(['200px', '1fr', '120px'])
 	})
 
 	it("normalizes link URLs, validates image URLs, and converts plain text to HTML", () => {
@@ -246,8 +257,15 @@ describe("BrWysiwygEditor component", () => {
 		expect(editor.getHtml()).toContain("<table><thead><tr><th>Header 1</th>")
 		expect(editor.canUndo).toBe(true)
 
-		expect(editor.insertColumns(3)).toBe(true)
-		expect(editor.getHtml()).toContain('data-br-columns="3"')
+		expect(editor.insertColumns(5)).toBe(true)
+		expect(editor.getHtml()).toContain(
+			'data-br-columns="5" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr"'
+		)
+
+		expect(editor.insertColumns([{ unit: 'px', value: 180 }, { unit: '1fr' }])).toBe(true)
+		expect(editor.getHtml()).toContain(
+			'data-br-columns="2" style="display: grid; grid-template-columns: 180px 1fr"'
+		)
 
 		expect(editor.insertPageBreak()).toBe(true)
 		expect(editor.getHtml()).toContain('<hr data-br-page-break="true">')

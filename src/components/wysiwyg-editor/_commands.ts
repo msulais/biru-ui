@@ -8,13 +8,17 @@ import {
 	createEmptyRunStyle,
 	isEmptyRunStyle,
 	normalizeLinkHref,
+	parseGridTemplateColumns,
 	readElementRunStyle,
 	runStyleEquals,
 	sanitizeColor,
+	sanitizeColumnTrack,
 	sanitizeFontFamily,
 	sanitizeFontSize,
+	sanitizeGridGap,
 	sanitizeHtml,
 	sanitizeImageUrl,
+	sanitizeMargin,
 } from "./_sanitizer.ts"
 
 /** Supported block element presets in `BrWysiwygEditor`. */
@@ -52,6 +56,20 @@ export type BrWysiwygTablePayload = {
 	rows   : number
 	cols   : number
 	header?: boolean
+}
+
+/** Supported CSS grid track units for multi-column blocks. */
+export type BrWysiwygColumnUnit = '1fr' | 'px'
+
+/** Single column track configuration for multi-column grid blocks. */
+export type BrWysiwygColumnTrack = {
+	unit  : BrWysiwygColumnUnit
+	value?: number
+}
+
+/** Arguments accepted by `columns` / `columnsSetTracks` editor commands. */
+export type BrWysiwygColumnsPayload = {
+	tracks: (string | BrWysiwygColumnTrack)[]
 }
 
 /** Atomic block indentation patch for ruler handles (`margin-left`, `margin-right`, `text-indent`). */
@@ -107,10 +125,12 @@ export type BrWysiwygCommand =
 	| 'tableDelete'
 	| 'columns'
 	| 'columnsSetCount'
+	| 'columnsSetTracks'
 	| 'columnsAdd'
 	| 'columnsRemove'
 	| 'columnsUnwrap'
 	| 'insertHtml'
+	| 'source'
 	| 'undo'
 	| 'redo'
 	| 'print'
@@ -138,8 +158,9 @@ export type EditorFormatState = {
 	bgColor    : string
 	inTable    : boolean
 	tableHeader: boolean
-	inColumns  : boolean
-	columnCount: number
+	inColumns   : boolean
+	columnCount : number
+	columnTracks: string[]
 }
 
 /** Returns a neutral default `EditorFormatState`. */
@@ -168,6 +189,7 @@ export function createDefaultFormatState(): EditorFormatState {
 		tableHeader: false,
 		inColumns: false,
 		columnCount: 0,
+		columnTracks: [],
 	}
 }
 
@@ -391,8 +413,9 @@ export function queryFormatState(root: HTMLElement): EditorFormatState {
 			}
 			else if (tag === 'DIV' && el.hasAttribute('data-br-columns')) {
 				state.inColumns = true
-				const cols = Number.parseInt(el.getAttribute('data-br-columns') ?? '2', 10)
-				state.columnCount = Number.isFinite(cols) ? cols : 2
+				const tracks = _readContainerColumnTracks(el)
+				state.columnCount = tracks.length
+				state.columnTracks = tracks
 			}
 
 			if (BLOCK_ELEMENT_TAGS.has(tag) && state.align === 'left') {
@@ -405,15 +428,24 @@ export function queryFormatState(root: HTMLElement): EditorFormatState {
 			if (
 				!readMargins
 				&& (
-					(BLOCK_ELEMENT_TAGS.has(tag) && tag !== 'TD' && tag !== 'TH')
+					BLOCK_ELEMENT_TAGS.has(tag)
 					|| tag === 'TABLE'
 					|| (tag === 'DIV' && el.hasAttribute('data-br-columns'))
 				)
 			) {
 				readMargins = true
-				state.marginLeft = _parseMarginPx(el.style?.getPropertyValue?.('margin-left') || el.style?.marginLeft)
-				state.marginRight = _parseMarginPx(el.style?.getPropertyValue?.('margin-right') || el.style?.marginRight)
-				state.textIndent = _parseSignedPx(el.style?.getPropertyValue?.('text-indent') || el.style?.textIndent)
+				if (tag !== 'TD' && tag !== 'TH') {
+					state.marginLeft = _parseMarginPx(
+						el.style?.getPropertyValue?.('margin-left') || el.style?.marginLeft
+					)
+					state.marginRight = _parseMarginPx(
+						el.style?.getPropertyValue?.('margin-right') || el.style?.marginRight
+					)
+				}
+
+				state.textIndent = _parseSignedPx(
+					el.style?.getPropertyValue?.('text-indent') || el.style?.textIndent
+				)
 			}
 		}
 
@@ -1061,13 +1093,31 @@ export function setBlockIndent(
 	}
 
 	const rawBlocks = _getSelectedBlocks(root, range)
+	const bookmark = rawBlocks.some(b => b.tagName === 'TD' || b.tagName === 'TH')
+		? captureSelectionBookmark(root)
+		: null
+	let wrappedCell = false
 	const targets: HTMLElement[] = []
 	const seen = new Set<HTMLElement>()
 
 	for (const block of rawBlocks) {
-		const target = (block.tagName === 'TD' || block.tagName === 'TH')
-			? (findAncestorTag(block, root, 'TABLE') ?? block)
-			: block
+		let target = block
+		if (block.tagName === 'TD' || block.tagName === 'TH') {
+			// Table cells ignore CSS margin-left/margin-right; wrap direct inline content in <p>
+			const p = document.createElement('p')
+			while (block.firstChild) {
+				p.appendChild(block.firstChild)
+			}
+
+			if (!p.firstChild) {
+				p.appendChild(document.createElement('br'))
+			}
+
+			block.appendChild(p)
+			target = p
+			wrappedCell = true
+		}
+
 		if (!seen.has(target)) {
 			seen.add(target)
 			targets.push(target)
@@ -1104,6 +1154,10 @@ export function setBlockIndent(
 				target.style.removeProperty('text-indent')
 			}
 		}
+	}
+
+	if (wrappedCell && bookmark) {
+		restoreSelectionBookmark(root, bookmark)
 	}
 
 	return targets.length > 0
@@ -1856,20 +1910,120 @@ export function navigateTableCell(root: HTMLElement, reverse: boolean): boolean 
 	return false
 }
 
-/** Inserts a multi-column layout block (`2`, `3`, or `4` columns). */
+function _readInlineStyleProp(rawStyle: string, propName: string): string {
+	const target = propName.toLowerCase()
+	for (const part of rawStyle.split(';')) {
+		const idx = part.indexOf(':')
+		if (idx === -1) {
+			continue
+		}
+
+		if (part.slice(0, idx).trim().toLowerCase() === target) {
+			return part.slice(idx + 1).trim()
+		}
+	}
+
+	return ''
+}
+
+function _readContainerColumnTracks(container: HTMLElement): string[] {
+	const rawStyle = container.getAttribute('style') ?? ''
+	const rawGrid = container.style?.getPropertyValue?.('grid-template-columns')
+		|| _readInlineStyleProp(rawStyle, 'grid-template-columns')
+	const parsed = parseGridTemplateColumns(rawGrid)
+	if (parsed.length > 0) {
+		return parsed
+	}
+
+	const childCols = Array.from(container.children).filter(c => c.hasAttribute('data-br-column')).length
+	const attrCols = Number.parseInt(container.getAttribute('data-br-columns') ?? '', 10)
+	const count = Math.max(1, Math.min(64, Number.isFinite(attrCols) ? attrCols : (childCols || 2)))
+	return Array.from({ length: count }, () => '1fr')
+}
+
+function _normalizeColumnTracksInput(
+	input: number | (string | BrWysiwygColumnTrack)[] | BrWysiwygColumnsPayload | undefined
+): string[] {
+	if (typeof input === 'number') {
+		const count = Math.max(1, Math.min(64, Math.floor(input || 2)))
+		return Array.from({ length: count }, () => '1fr')
+	}
+
+	const list = Array.isArray(input)
+		? input
+		: (input && Array.isArray(input.tracks) ? input.tracks : null)
+	if (!list || list.length === 0) {
+		return ['1fr', '1fr']
+	}
+
+	const tracks: string[] = []
+	for (const item of list.slice(0, 64)) {
+		if (typeof item === 'string') {
+			tracks.push(sanitizeColumnTrack(item) ?? '1fr')
+		}
+		else if (item && item.unit === 'px') {
+			const px = Math.max(1, Math.min(4000, Math.round(item.value ?? 200)))
+			tracks.push(`${px}px`)
+		}
+		else {
+			tracks.push('1fr')
+		}
+	}
+
+	return tracks.length > 0 ? tracks : ['1fr', '1fr']
+}
+
+function _applyGridTracksToContainer(container: HTMLElement, tracks: string[]): void {
+	const existingStyle = container.getAttribute('style') ?? ''
+	const template = tracks.join(' ')
+	const parts: string[] = [
+		'display: grid',
+		`grid-template-columns: ${template}`,
+	]
+	const gap = sanitizeGridGap(
+		container.style?.getPropertyValue?.('gap')
+		|| _readInlineStyleProp(existingStyle, 'gap')
+	)
+	const ml = sanitizeMargin(
+		container.style?.getPropertyValue?.('margin-left')
+		|| _readInlineStyleProp(existingStyle, 'margin-left')
+	)
+	const mr = sanitizeMargin(
+		container.style?.getPropertyValue?.('margin-right')
+		|| _readInlineStyleProp(existingStyle, 'margin-right')
+	)
+	if (gap) {
+		parts.push(`gap: ${gap}`)
+	}
+
+	if (ml) {
+		parts.push(`margin-left: ${ml}`)
+	}
+
+	if (mr) {
+		parts.push(`margin-right: ${mr}`)
+	}
+
+	container.setAttribute('data-br-columns', String(tracks.length))
+	container.setAttribute('style', parts.join('; '))
+	container.style?.setProperty?.('display', 'grid')
+	container.style?.setProperty?.('grid-template-columns', template)
+}
+
+/** Inserts an inline CSS-grid multi-column layout block with any column count and `1fr`/`px` tracks. */
 export function insertColumns(
 	root: HTMLElement,
-	count = 2,
+	countOrTracks: number | (string | BrWysiwygColumnTrack)[] | BrWysiwygColumnsPayload = 2,
 	savedRange?: Range | null
 ): boolean {
-	const clamped = Math.max(2, Math.min(4, Math.floor(count || 2)))
+	const tracks = _normalizeColumnTracksInput(countOrTracks)
 	const range = _ensureRange(root, savedRange)
 
 	const container = document.createElement('div')
-	container.setAttribute('data-br-columns', String(clamped))
+	_applyGridTracksToContainer(container, tracks)
 
 	let firstParagraph: HTMLElement | null = null
-	for (let i = 0; i < clamped; i++) {
+	for (let i = 0; i < tracks.length; i++) {
 		const col = document.createElement('div')
 		col.setAttribute('data-br-column', '')
 		const p = document.createElement('p')
@@ -1901,10 +2055,10 @@ function _getActiveColumnsContainer(
 	return findAncestor(range.startContainer, root, el => el.hasAttribute('data-br-columns'))
 }
 
-/** Sets the column count (`2`–`4`) of the active multi-column block. */
-export function setColumnsCount(
+/** Updates column tracks (`1fr` / `<N>px`) and column count on the active multi-column block. */
+export function setColumnsTracks(
 	root: HTMLElement,
-	count: number,
+	tracksInput: (string | BrWysiwygColumnTrack)[] | BrWysiwygColumnsPayload,
 	savedRange?: Range | null
 ): boolean {
 	const container = _getActiveColumnsContainer(root, savedRange)
@@ -1912,10 +2066,10 @@ export function setColumnsCount(
 		return false
 	}
 
-	const clamped = Math.max(2, Math.min(4, Math.floor(count)))
+	const tracks = _normalizeColumnTracksInput(tracksInput)
 	const cols = Array.from(container.children).filter(c => c.hasAttribute('data-br-column'))
 
-	while (cols.length < clamped) {
+	while (cols.length < tracks.length) {
 		const col = document.createElement('div')
 		col.setAttribute('data-br-column', '')
 		const p = document.createElement('p')
@@ -1925,7 +2079,7 @@ export function setColumnsCount(
 		cols.push(col)
 	}
 
-	while (cols.length > clamped) {
+	while (cols.length > tracks.length) {
 		const extra = cols.pop()!
 		const prev = cols[cols.length - 1]
 		if (prev) {
@@ -1937,11 +2091,32 @@ export function setColumnsCount(
 		extra.remove()
 	}
 
-	container.setAttribute('data-br-columns', String(clamped))
+	_applyGridTracksToContainer(container, tracks)
 	return true
 }
 
-/** Adds one column (up to 4) or removes one column (down to 2) on the active columns block. */
+/** Sets the column count of the active multi-column block while preserving existing track units. */
+export function setColumnsCount(
+	root: HTMLElement,
+	count: number,
+	savedRange?: Range | null
+): boolean {
+	const container = _getActiveColumnsContainer(root, savedRange)
+	if (!container) {
+		return false
+	}
+
+	const clamped = Math.max(1, Math.min(64, Math.floor(count)))
+	const current = _readContainerColumnTracks(container)
+	const nextTracks = current.slice(0, clamped)
+	while (nextTracks.length < clamped) {
+		nextTracks.push('1fr')
+	}
+
+	return setColumnsTracks(root, nextTracks, savedRange)
+}
+
+/** Adds one column or removes one column (unwrapping below 1) on the active columns block. */
 export function adjustColumnsCount(
 	root: HTMLElement,
 	delta: 1 | -1,
@@ -1952,13 +2127,13 @@ export function adjustColumnsCount(
 		return false
 	}
 
-	const cur = Number.parseInt(container.getAttribute('data-br-columns') ?? '2', 10) || 2
+	const cur = _readContainerColumnTracks(container).length
 	const next = cur + delta
-	if (next < 2) {
+	if (next < 1) {
 		return unwrapColumns(root, savedRange)
 	}
 
-	return setColumnsCount(root, Math.min(4, next), savedRange)
+	return setColumnsCount(root, next, savedRange)
 }
 
 /** Unwraps the active columns container, flattening column contents back into normal blocks. */

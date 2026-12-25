@@ -156,15 +156,17 @@ test.describe('BrWysiwygEditor', () => {
 		const tableBtn = editor.locator('[data-br-options-trigger="table"]')
 		await expect(tableBtn).toBeVisible()
 
-		// Confirm option button sits near the top-right corner of the table
-		const [tableBox, btnBox] = await Promise.all([
-			tableEl.boundingBox(),
+		// Confirm option button sits outside the top-right edge of the focused table cell
+		const [cellBox, btnBox] = await Promise.all([
+			firstBodyCell.boundingBox(),
 			tableBtn.boundingBox(),
 		])
-		expect(tableBox).not.toBeNull()
+		expect(cellBox).not.toBeNull()
 		expect(btnBox).not.toBeNull()
-		expect(btnBox!.x + btnBox!.width).toBeGreaterThan(tableBox!.x + tableBox!.width / 2)
-		expect(btnBox!.y).toBeLessThan(tableBox!.y + 48)
+		expect(btnBox!.x).toBeGreaterThanOrEqual(cellBox!.x + cellBox!.width)
+		expect(btnBox!.x).toBeLessThan(cellBox!.x + cellBox!.width + 20)
+		expect(btnBox!.y).toBeGreaterThanOrEqual(cellBox!.y - 4)
+		expect(btnBox!.y).toBeLessThan(cellBox!.y + 24)
 
 		await tableBtn.click()
 		const tableMenu = page.locator('.br\\:menu:popover-open')
@@ -172,25 +174,81 @@ test.describe('BrWysiwygEditor', () => {
 		await tableMenu.locator('[data-br-cmd="tableAddRowBelow"]').click()
 		await expect(tableEl.locator('tbody tr')).toHaveCount(initialRowCount + 1)
 
-		// Click inside columns block -> top-right columns options button appears; switch to 3 columns
+		// Click inside Left Column -> option button sits on right edge of Left Column (not outer container)
 		const colsEl = surface.locator('div[data-br-columns]').first()
-		await colsEl.locator('div[data-br-column] p').first().click()
+		const leftCol = colsEl.locator('> div[data-br-column]').first()
+		const rightCol = colsEl.locator('> div[data-br-column]').nth(1)
+		await expect(colsEl).toHaveAttribute('style', /display:\s*grid.*grid-template-columns:\s*1fr 1fr/)
+		await leftCol.locator('p').first().click()
 		const colsBtn = editor.locator('[data-br-options-trigger="columns"]')
 		await expect(colsBtn).toBeVisible()
+
+		const [leftColBox, leftBtnBox] = await Promise.all([
+			leftCol.boundingBox(),
+			colsBtn.boundingBox(),
+		])
+		expect(leftColBox).not.toBeNull()
+		expect(leftBtnBox).not.toBeNull()
+		expect(leftBtnBox!.x).toBeGreaterThanOrEqual(leftColBox!.x + leftColBox!.width)
+		expect(leftBtnBox!.x).toBeLessThan(leftColBox!.x + leftColBox!.width + 20)
+
+		// Moving focus to Right Column moves the option button to Right Column's right edge
+		await rightCol.locator('p').first().click()
+		const [rightColBox, rightBtnBox] = await Promise.all([
+			rightCol.boundingBox(),
+			colsBtn.boundingBox(),
+		])
+		expect(rightColBox).not.toBeNull()
+		expect(rightBtnBox).not.toBeNull()
+		expect(rightBtnBox!.x).toBeGreaterThanOrEqual(rightColBox!.x + rightColBox!.width)
+
 		await colsBtn.click()
 		const colsMenu = page.locator('.br\\:menu:popover-open')
 		await expect(colsMenu).toBeVisible()
-		await colsMenu.locator('[data-br-cmd="columns-3"]').click()
-		await expect(surface.locator('div[data-br-columns="3"]')).toBeVisible()
-		await expect(surface.locator('div[data-br-columns="3"] > div[data-br-column]')).toHaveCount(3)
+		await colsMenu.locator('[data-br-cmd="columnsConfigure"]').click()
 
-		// Verify print media CSS hides toolbar and sets page-break behavior
+		const colsPopover = page.locator('.br\\:wysiwyg-columns-popover:popover-open')
+		await expect(colsPopover).toBeVisible()
+		const countInput = colsPopover.locator('input[aria-label="Column count"]')
+		await countInput.fill('5')
+
+		// Switch Col 1 to px with 180px width; leave remaining columns as 1fr
+		const col1Row = colsPopover.locator('[data-br-col-index="0"]')
+		await col1Row.locator('[data-br-col-unit="px"]').click()
+		await col1Row.locator('input[aria-label="Column 1 width in px"]').fill('180')
+		await colsPopover.locator('[data-br-cmd="columnsApply"]').click()
+
+		const updatedCols = surface.locator('div[data-br-columns="5"]')
+		await expect(updatedCols).toBeVisible()
+		await expect(updatedCols).toHaveAttribute(
+			'style',
+			/display:\s*grid;\s*grid-template-columns:\s*180px 1fr 1fr 1fr 1fr/
+		)
+		await expect(updatedCols.locator('> div[data-br-column]')).toHaveCount(5)
+
+		// Highlight a word so we can verify print-color-adjust: exact on inline highlights too
+		await surface.evaluate((el) => {
+			const p = el.querySelector('p')!
+			const span = document.createElement('span')
+			span.setAttribute('style', 'background-color: #fef08a')
+			span.textContent = 'Highlighted'
+			p.append(' ', span)
+		})
+
+		// Verify print media CSS hides toolbar, preserves background colors, and sets page-break behavior
 		await page.emulateMedia({ media: 'print' })
 		await expect(editor.locator('[data-br-toolbar]')).toBeHidden()
 		const breakAfter = await surface.locator('hr[data-br-page-break="true"]').evaluate((el) => {
 			return getComputedStyle(el).breakAfter
 		})
 		expect(breakAfter).toBe('page')
+
+		const printAdjusts = await Promise.all([
+			surface.locator('table th').first().evaluate(el => getComputedStyle(el).printColorAdjust),
+			surface.locator('span[data-br-code]').first().evaluate(el => getComputedStyle(el).printColorAdjust),
+			surface.locator('span[style*="background-color"]').first().evaluate(el => getComputedStyle(el).printColorAdjust),
+		])
+		expect(printAdjusts).toEqual(['exact', 'exact', 'exact'])
 	})
 
 	test('applies font-size and loads local fonts via window.queryLocalFonts', async ({ page }) => {
@@ -360,6 +418,63 @@ test.describe('BrWysiwygEditor', () => {
 		expect(afterHanging.marginLeft).toBeGreaterThanOrEqual(48)
 		expect(afterHanging.textIndent).toBeLessThan(0)
 		expect(afterHanging.marginLeft + afterHanging.textIndent).toBe(afterFirstLine.textIndent)
+
+		// Focus Right Column -> ruler left & right handles align with Right Column's inner content edges
+		const rightCol = surface.locator('div[data-br-columns] > div[data-br-column]').nth(1)
+		const rightColP = rightCol.locator('p').first()
+		await rightColP.click()
+
+		const [colInner, colLeftHandleBox, colRightHandleBox] = await Promise.all([
+			rightCol.evaluate((el) => {
+				const r = el.getBoundingClientRect()
+				const cs = getComputedStyle(el)
+				return {
+					left : r.left + Number.parseFloat(cs.borderLeftWidth) + Number.parseFloat(cs.paddingLeft),
+					right: r.right - Number.parseFloat(cs.borderRightWidth) - Number.parseFloat(cs.paddingRight),
+				}
+			}),
+			leftHandle.boundingBox(),
+			rightHandle.boundingBox(),
+		])
+		expect(Math.abs((colLeftHandleBox!.x + colLeftHandleBox!.width / 2) - colInner.left)).toBeLessThanOrEqual(3)
+		expect(Math.abs((colRightHandleBox!.x + colRightHandleBox!.width / 2) - colInner.right)).toBeLessThanOrEqual(3)
+
+		// Dragging left handle inside Right Column indents Right Column's paragraph
+		await page.mouse.move(colLeftHandleBox!.x + colLeftHandleBox!.width / 2, colLeftHandleBox!.y + colLeftHandleBox!.height / 2)
+		await page.mouse.down()
+		await page.mouse.move(colLeftHandleBox!.x + colLeftHandleBox!.width / 2 + 24, colLeftHandleBox!.y + colLeftHandleBox!.height / 2, { steps: 4 })
+		await page.mouse.up()
+		expect(await rightColP.evaluate(el => Number.parseFloat(getComputedStyle(el).marginLeft))).toBeGreaterThanOrEqual(20)
+
+		// Focus middle table cell ("12,400") -> ruler handles align with cell's inner edges & indent cell text
+		const tableEl = surface.locator('table').first()
+		const midCell = tableEl.locator('tbody tr').first().locator('td').nth(1)
+		await midCell.click()
+
+		const [cellInner, cellLeftHandleBox, cellRightHandleBox] = await Promise.all([
+			midCell.evaluate((el) => {
+				const r = el.getBoundingClientRect()
+				const cs = getComputedStyle(el)
+				return {
+					left : r.left + Number.parseFloat(cs.borderLeftWidth) + Number.parseFloat(cs.paddingLeft),
+					right: r.right - Number.parseFloat(cs.borderRightWidth) - Number.parseFloat(cs.paddingRight),
+				}
+			}),
+			leftHandle.boundingBox(),
+			rightHandle.boundingBox(),
+		])
+		expect(Math.abs((cellLeftHandleBox!.x + cellLeftHandleBox!.width / 2) - cellInner.left)).toBeLessThanOrEqual(3)
+		expect(Math.abs((cellRightHandleBox!.x + cellRightHandleBox!.width / 2) - cellInner.right)).toBeLessThanOrEqual(3)
+
+		await page.mouse.move(cellLeftHandleBox!.x + cellLeftHandleBox!.width / 2, cellLeftHandleBox!.y + cellLeftHandleBox!.height / 2)
+		await page.mouse.down()
+		await page.mouse.move(cellLeftHandleBox!.x + cellLeftHandleBox!.width / 2 + 20, cellLeftHandleBox!.y + cellLeftHandleBox!.height / 2, { steps: 4 })
+		await page.mouse.up()
+
+		const cellP = midCell.locator('p').first()
+		await expect(cellP).toBeVisible()
+		expect(await cellP.evaluate(el => Number.parseFloat(getComputedStyle(el).marginLeft))).toBeGreaterThanOrEqual(16)
+		expect(await tableEl.evaluate(el => Number.parseFloat(getComputedStyle(el).marginLeft))).toBe(0)
 	})
 
 	test('positions an image relative to its block (in front / behind text) and drags it', async ({ page }) => {
@@ -433,5 +548,31 @@ test.describe('BrWysiwygEditor', () => {
 		}))
 		expect(dragged.left).toBeGreaterThanOrEqual(36)
 		expect(dragged.top).toBeGreaterThanOrEqual(16)
+	})
+
+	test('opens HTML source dialog from toolbar and edits document HTML directly', async ({ page }) => {
+		await page.goto('/wysiwyg-editor')
+
+		const editor = page.locator('.br\\:wysiwyg-editor').first()
+		const surface = editor.locator('.br\\:wysiwyg-content')
+		const topBar = editor.locator('[data-br-toolbar]')
+
+		await topBar.locator('[data-br-cmd="source"]').click()
+		const dialog = page.locator('dialog.br\\:wysiwyg-source-dialog[open]')
+		await expect(dialog).toBeVisible()
+
+		const textarea = dialog.locator('textarea[aria-label="HTML source code"]')
+		await expect(textarea).toBeVisible()
+		const currentHtml = await textarea.inputValue()
+		expect(currentHtml).toContain('Quarterly Product Brief')
+
+		// Edit HTML directly (including an unsafe script tag that must be stripped on apply)
+		await textarea.fill('<h1>Edited Source</h1>\n<p><strong>Direct</strong> edit</p><script>alert(1)</script>')
+		await dialog.locator('[data-br-cmd="applyHtmlSource"]').click()
+
+		await expect(dialog).toHaveCount(0)
+		await expect(surface.locator('h1')).toHaveText('Edited Source')
+		await expect(surface.locator('span[style*="font-weight: bold"]')).toHaveText('Direct')
+		await expect(surface.locator('script')).toHaveCount(0)
 	})
 })

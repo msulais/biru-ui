@@ -6,6 +6,9 @@ import type {
 	BrWysiwygAlign,
 	BrWysiwygBlockIndentPayload,
 	BrWysiwygBlockType,
+	BrWysiwygColumnsPayload,
+	BrWysiwygColumnTrack,
+	BrWysiwygColumnUnit,
 	BrWysiwygCommand,
 	BrWysiwygImageAlign,
 	BrWysiwygImagePayload,
@@ -55,6 +58,7 @@ import {
 	setBlockTextIndent,
 	setBlockType,
 	setColumnsCount,
+	setColumnsTracks,
 	tableAddColumn,
 	tableAddRow,
 	tableDelete,
@@ -89,6 +93,9 @@ export type {
 	BrWysiwygAlign,
 	BrWysiwygBlockIndentPayload,
 	BrWysiwygBlockType,
+	BrWysiwygColumnsPayload,
+	BrWysiwygColumnTrack,
+	BrWysiwygColumnUnit,
 	BrWysiwygCommand,
 	BrWysiwygImageAlign,
 	BrWysiwygImagePayload,
@@ -210,10 +217,13 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 	#toolbarModeState     = new State<BrWysiwygEditorToolbar>('top')
 	#rulerOptionState     = new State<boolean | undefined>(undefined)
 	#dragGuideX           = new State<number | null>(null)
+	#rulerBoundsLeft      = new State(0)
+	#rulerBoundsRight     = new State(0)
 	#floatingOpen         = new State(false)
 	#selectedImage        = new State<HTMLImageElement | null>(null)
 	#selectedPageBreak    = new State<HTMLHRElement | null>(null)
 	#imageDragCleanup    ?: () => void
+	#imageResizeObserver ?: ResizeObserver
 	#savedRange       : Range | null = null
 	#internalHtml     = ''
 	#pendingValue    ?: string
@@ -369,9 +379,18 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 		return this.exec('table', { rows, cols, header })
 	}
 
-	/** Inserts a multi-column block (`2`–`4` columns) at the current caret. */
-	public insertColumns(count = 2): boolean {
-		return this.exec('columns', count)
+	/** Inserts an inline CSS-grid multi-column block (any count or custom `1fr`/`px` tracks). */
+	public insertColumns(
+		countOrTracks: number | (string | BrWysiwygColumnTrack)[] | BrWysiwygColumnsPayload = 2
+	): boolean {
+		return this.exec('columns', countOrTracks)
+	}
+
+	/** Updates the active multi-column block's grid tracks (`1fr` / `<N>px`) and column count. */
+	public setColumnsTracks(
+		tracks: (string | BrWysiwygColumnTrack)[] | BrWysiwygColumnsPayload
+	): boolean {
+		return this.exec('columnsSetTracks', tracks)
 	}
 
 	/** Inserts a printable page break divider at the current caret. */
@@ -406,8 +425,26 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 		}
 	}
 
-	/** Executes a formatting, insertion, table, column, history, or print command. */
+	/** Opens the modal HTML source viewer/editor dialog. */
+	public openHtmlDialog(): void {
+		if (this.#disabledState.value) {
+			return
+		}
+
+		this.#topBuilt?.openSource()
+	}
+
+	/** Executes a formatting, insertion, table, column, history, source, or print command. */
 	public exec(command: BrWysiwygCommand, arg?: unknown): boolean {
+		if (command === 'source') {
+			if (this.#disabledState.value) {
+				return false
+			}
+
+			this.openHtmlDialog()
+			return true
+		}
+
 		if (command === 'print') {
 			if (this.#disabledState.value) {
 				return false
@@ -580,10 +617,26 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 				changed = tableDelete(root, saved)
 				break
 			case 'columns':
-				changed = insertColumns(root, typeof arg === 'number' ? arg : 2, saved)
+				changed = insertColumns(
+					root,
+					typeof arg === 'number' || Array.isArray(arg) || (arg && typeof arg === 'object')
+						? arg as number | (string | BrWysiwygColumnTrack)[] | BrWysiwygColumnsPayload
+						: 2,
+					saved
+				)
 				break
 			case 'columnsSetCount':
 				changed = setColumnsCount(root, typeof arg === 'number' ? arg : 2, saved)
+				break
+			case 'columnsSetTracks':
+				if (Array.isArray(arg) || (arg && typeof arg === 'object')) {
+					changed = setColumnsTracks(
+						root,
+						arg as (string | BrWysiwygColumnTrack)[] | BrWysiwygColumnsPayload,
+						saved
+					)
+				}
+
 				break
 			case 'columnsAdd':
 				changed = adjustColumnsCount(root, 1, saved)
@@ -629,6 +682,15 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 			selectedImage: this.#selectedImage,
 			selectedPageBreak: this.#selectedPageBreak,
 			exec: (cmd, arg) => this.exec(cmd, arg),
+			getHtml: () => this.getHtml(),
+			applyHtml: (html) => {
+				const prev = this.#internalHtml
+				this.setHtml(html)
+				if (this.#internalHtml !== prev) {
+					const curOpt = this.#resolvedOptions ?? this.#options
+					curOpt.onChange?.(this.#internalHtml)
+				}
+			},
 			saveSelection: () => this.#saveCurrentSelection(),
 			getSelectedText: () => this.#getSelectedText(),
 			onUploadFile: (file) => void this.#handleImageFile(file),
@@ -687,6 +749,8 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 			marginLeft: State.computed(() => this.#formatState.value.marginLeft),
 			marginRight: State.computed(() => this.#formatState.value.marginRight),
 			textIndent: State.computed(() => this.#formatState.value.textIndent),
+			boundsLeft: this.#rulerBoundsLeft,
+			boundsRight: this.#rulerBoundsRight,
 			disabled: this.#disabledState,
 			readOnly: this.#readOnlyState,
 			onDragStart: () => this.#saveCurrentSelection(),
@@ -940,6 +1004,7 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 		}
 
 		if (setBlockIndent(this.#ref_content, patch, this.#savedRange)) {
+			this.#saveCurrentSelection()
 			this.#refreshFormatState()
 			this.#updateContextTriggerPositions()
 		}
@@ -1080,6 +1145,8 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 			&& prev.tableHeader === next.tableHeader
 			&& prev.inColumns === next.inColumns
 			&& prev.columnCount === next.columnCount
+			&& prev.columnTracks.length === next.columnTracks.length
+			&& prev.columnTracks.every((t, i) => t === next.columnTracks[i])
 
 		if (!same) {
 			this.#formatState.set(next)
@@ -1109,17 +1176,41 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 
 		const content = this.#ref_content
 		const range = activeRange ?? getActiveRange(content) ?? this.#savedRange
-		const startNode = range?.startContainer ?? null
+		let startNode: Node | null = range?.startContainer ?? null
+		if (
+			range
+			&& startNode
+			&& startNode.nodeType === 1
+			&& range.startOffset < startNode.childNodes.length
+		) {
+			const el = startNode as HTMLElement
+			if (
+				el === content
+				|| el.tagName === 'TABLE'
+				|| el.tagName === 'THEAD'
+				|| el.tagName === 'TBODY'
+				|| el.tagName === 'TR'
+				|| el.hasAttribute('data-br-columns')
+			) {
+				startNode = startNode.childNodes[range.startOffset] ?? startNode
+			}
+		}
 
 		const targets: Partial<Record<ContextBlockKind, HTMLElement | null>> = {
-			table    : startNode ? findAncestorTag(startNode, content, 'TABLE') : null,
+			table    : startNode
+				? (findAncestor(startNode, content, el => el.tagName === 'TD' || el.tagName === 'TH')
+					?? findAncestorTag(startNode, content, 'TABLE'))
+				: null,
 			columns  : startNode
-				? findAncestor(startNode, content, el => el.hasAttribute('data-br-columns'))
+				? (findAncestor(startNode, content, el => el.hasAttribute('data-br-column'))
+					?? findAncestor(startNode, content, el => el.hasAttribute('data-br-columns')))
 				: null,
 			link     : startNode ? findAncestorTag(startNode, content, 'A') : null,
 			image    : this.#selectedImage.value,
 			pageBreak: this.#selectedPageBreak.value,
 		}
+
+		this.#syncRulerBounds(startNode)
 
 		const hostRect = this.#ref.getBoundingClientRect()
 		const contentRect = content.getBoundingClientRect()
@@ -1139,30 +1230,28 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 				continue
 			}
 
-			const btnSize = triggerEl.offsetWidth || 28
-			let left = rect.right - hostRect.left - btnSize - 4
-			let top = Math.max(rect.top, contentRect.top) - hostRect.top + 4
+			const btnWidth = triggerEl.offsetWidth || 34
+			const btnHeight = triggerEl.offsetHeight || 34
+			let left = rect.right - hostRect.left + (kind === 'image' ? 8 : 4)
+			let top = Math.max(rect.top, contentRect.top) - hostRect.top
 
 			if (kind === 'link' || kind === 'pageBreak') {
-				top = rect.top - hostRect.top - Math.max(0, (btnSize - rect.height) / 2)
-				left = rect.right - hostRect.left + 4
-			}
-			else if (kind === 'image') {
-				// Place outside top-right corner so it never overlaps the NE resize handle
-				left = rect.right - hostRect.left + 8
-				top = Math.max(rect.top, contentRect.top) - hostRect.top - 4
+				top = rect.top - hostRect.top - Math.max(0, (btnHeight - rect.height) / 2)
 			}
 
-			// Avoid overlapping another already-placed option button at the same corner
+			// Stack vertically if another option button already occupies this outer corner
 			for (const prev of placed) {
-				if (Math.abs(prev.left - left) < btnSize + 2 && Math.abs(prev.top - top) < btnSize + 2) {
-					left -= btnSize + 4
+				if (Math.abs(prev.left - left) < btnWidth + 2 && Math.abs(prev.top - top) < btnHeight + 2) {
+					top = prev.top + btnHeight + 4
 				}
 			}
 
-			const minTop = contentRect.top - hostRect.top + 4
-			const maxTop = Math.max(minTop, contentRect.bottom - hostRect.top - btnSize - 4)
-			const maxLeft = Math.max(8, hostRect.width - btnSize - 8)
+			const minTop = contentRect.top - hostRect.top
+			const maxTop = Math.max(minTop, contentRect.bottom - hostRect.top - btnHeight)
+			const viewportWidth = document.documentElement?.clientWidth || window.innerWidth || 0
+			const maxLeft = viewportWidth > 0
+				? Math.max(8, viewportWidth - hostRect.left - btnWidth - 4)
+				: left
 			left = Math.max(8, Math.min(left, maxLeft))
 			top = Math.max(minTop, Math.min(top, maxTop))
 
@@ -1180,6 +1269,77 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 			resizerEl.style.top = `${imgRect.top - hostRect.top}px`
 			resizerEl.style.width = `${imgRect.width}px`
 			resizerEl.style.height = `${imgRect.height}px`
+		}
+	}
+
+	/** Aligns the top ruler bounds to the focused column, table cell, or list container. */
+	#syncRulerBounds(startNode: Node | null): void {
+		const content = this.#ref_content
+		const trackRect = this.#builtRuler?.getTrackRect()
+		if (
+			!content
+			|| !startNode
+			|| !trackRect
+			|| trackRect.width <= 0
+			|| typeof window === 'undefined'
+			|| typeof window.getComputedStyle !== 'function'
+		) {
+			if (this.#rulerBoundsLeft.value !== 0) {
+				this.#rulerBoundsLeft.set(0)
+			}
+
+			if (this.#rulerBoundsRight.value !== 0) {
+				this.#rulerBoundsRight.set(0)
+			}
+
+			return
+		}
+
+		const container = findAncestor(
+			startNode,
+			content,
+			el => (
+				el.tagName === 'TD'
+				|| el.tagName === 'TH'
+				|| el.hasAttribute('data-br-column')
+				|| el.tagName === 'UL'
+				|| el.tagName === 'OL'
+			)
+		)
+
+		if (!container || typeof container.getBoundingClientRect !== 'function') {
+			if (this.#rulerBoundsLeft.value !== 0) {
+				this.#rulerBoundsLeft.set(0)
+			}
+
+			if (this.#rulerBoundsRight.value !== 0) {
+				this.#rulerBoundsRight.set(0)
+			}
+
+			return
+		}
+
+		const rect = container.getBoundingClientRect()
+		const cs = window.getComputedStyle(container)
+		const borderL = Number.parseFloat(cs.borderLeftWidth) || 0
+		const borderR = Number.parseFloat(cs.borderRightWidth) || 0
+		const padL = Number.parseFloat(cs.paddingLeft) || 0
+		const padR = Number.parseFloat(cs.paddingRight) || 0
+		const innerLeft = rect.left + borderL + padL
+		const innerRight = rect.right - borderR - padR
+
+		const nextLeft = Math.max(0, Math.min(trackRect.width - 40, Math.round(innerLeft - trackRect.left)))
+		const nextRight = Math.max(
+			0,
+			Math.min(trackRect.width - nextLeft - 40, Math.round(trackRect.right - innerRight))
+		)
+
+		if (this.#rulerBoundsLeft.value !== nextLeft) {
+			this.#rulerBoundsLeft.set(nextLeft)
+		}
+
+		if (this.#rulerBoundsRight.value !== nextRight) {
+			this.#rulerBoundsRight.set(nextRight)
 		}
 	}
 
@@ -1298,8 +1458,17 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 			prev.removeAttribute('data-br-selected')
 		}
 
+		this.#imageResizeObserver?.disconnect()
+		this.#imageResizeObserver = undefined
+
 		if (img) {
 			img.setAttribute('data-br-selected', 'true')
+			if (typeof ResizeObserver === 'function') {
+				this.#imageResizeObserver = new ResizeObserver(() => {
+					this.#updateContextTriggerPositions()
+				})
+				this.#imageResizeObserver.observe(img)
+			}
 		}
 
 		this.#selectedImage.set(img)
@@ -1555,6 +1724,8 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 			parent.remove()
 		}
 
+		this.#imageResizeObserver?.disconnect()
+		this.#imageResizeObserver = undefined
 		this.#selectedImage.set(null)
 		this.#commitFromSurface(true)
 	}
@@ -1629,6 +1800,7 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 				if (navigateTableCell(this.#ref_content, ev.shiftKey)) {
 					this.#commitFromSurface(true)
 					this.#refreshFormatState()
+					this.#updateContextTriggerPositions()
 				}
 
 				return
@@ -1842,6 +2014,8 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 		this.#ref_content = undefined
 		this.#ref = undefined
 		this.#savedRange = null
+		this.#imageResizeObserver?.disconnect()
+		this.#imageResizeObserver = undefined
 		this.#selectedImage.set(null)
 		this.#selectedPageBreak.set(null)
 		this.#floatingOpen.set(false)
