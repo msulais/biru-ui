@@ -12,6 +12,7 @@ import { BrPagination } from "../components/pagination/pagination"
 import { BrTable } from "../components/table/table"
 import { BrTimePicker } from "../components/time-picker/time-picker"
 import { BrVideo } from "../components/video/video"
+import { BrWysiwygEditor } from "../components/wysiwyg-editor/wysiwyg-editor"
 import {
 	arSA,
 	deDE,
@@ -68,6 +69,15 @@ describe("Localization", () => {
 			expect(
 				formatLocaleTemplate(loc.pagination.summary, { start: 1, end: 10, total: 50 }, 1, 10, 50)
 			).toContain("50")
+			expect(loc.wysiwygEditor.editorAriaLabel.length).toBeGreaterThan(0)
+			expect(loc.wysiwygEditor.bold.length).toBeGreaterThan(0)
+			expect(loc.wysiwygEditor.pageBreak.length).toBeGreaterThan(0)
+			expect(loc.wysiwygEditor.htmlSource.length).toBeGreaterThan(0)
+			expect(formatLocaleTemplate(loc.wysiwygEditor.columnShort, { index: 2 }, 2)).toContain("2")
+			expect(
+				formatLocaleTemplate(loc.wysiwygEditor.columnUnit, { index: 1, unit: "px" }, 1, "px")
+			).toContain("px")
+			expect(formatLocaleTemplate(loc.wysiwygEditor.columnWidthPx, { index: 3 }, 3)).toContain("3")
 		}
 	})
 
@@ -102,9 +112,10 @@ describe("Localization", () => {
 		expect(merged.video.retry).toBe("Coba lagi")
 		// explicit image.retry wins over common.retry
 		expect(merged.image.retry).toBe("Muat ulang gambar")
-		// common.cancel cascades to table.cancel and timePicker.cancel
+		// common.cancel cascades to table.cancel, timePicker.cancel, and wysiwygEditor.cancel
 		expect(merged.table.cancel).toBe("Batalkan")
 		expect(merged.timePicker.cancel).toBe("Batalkan")
+		expect(merged.wysiwygEditor.cancel).toBe("Batalkan")
 		// untouched sections fall back to base
 		expect(merged.datePicker.today).toBe("Today")
 	})
@@ -300,6 +311,62 @@ describe("Localization", () => {
 			"Unable to play video."
 		)
 		expect((vid.element() as unknown as MockElement).textContent).toContain("Retry")
+
+		cfg.remove()
+	})
+
+	it("localizes BrWysiwygEditor labels reactively and respects component labels override", () => {
+		const locale = new State<LocaleInput>(idID)
+		const editor = new BrWysiwygEditor({ value: "<p>Halo</p>" })
+		const customEditor = new BrWysiwygEditor({
+			value: "<p>Halo</p>",
+			labels: {
+				editorAriaLabel: "Editor khusus",
+				pageBreak: "Pecah Halaman",
+			},
+		})
+		const cfg = new BrConfig({ locale }, [editor, customEditor])
+		document.body.append(cfg.element())
+
+		const root = editor.element() as unknown as MockElement
+		const content = editor.content as unknown as MockElement
+		const customRoot = customEditor.element() as unknown as MockElement
+		const customContent = customEditor.content as unknown as MockElement
+
+		expect(content.getAttribute("aria-label")).toBe("Editor teks kaya")
+		expect(root.style.getPropertyValue("--br-wysiwyg-page-break-label")).toBe('"Pemisah Halaman"')
+		expect(customContent.getAttribute("aria-label")).toBe("Editor khusus")
+		expect(customRoot.style.getPropertyValue("--br-wysiwyg-page-break-label")).toBe('"Pecah Halaman"')
+
+		const findByAttr = (node: MockElement, attr: string, val: string): MockElement | undefined => {
+			if (node.getAttribute(attr) === val) {
+				return node
+			}
+
+			for (const child of node.children) {
+				if (child && typeof child === "object" && "getAttribute" in child) {
+					const found = findByAttr(child as MockElement, attr, val)
+					if (found) {
+						return found
+					}
+				}
+			}
+
+			return undefined
+		}
+
+		const toolbar = findByAttr(root, "data-br-toolbar", "")
+		expect(toolbar?.getAttribute("aria-label")).toBe("Pemformatan teks")
+		const ruler = findByAttr(root, "data-br-ruler", "")
+		expect(ruler?.getAttribute("aria-label")).toBe("Penggaris indentasi dan margin pilihan")
+
+		locale.set(enUS)
+		expect(content.getAttribute("aria-label")).toBe("Rich text editor")
+		expect(root.style.getPropertyValue("--br-wysiwyg-page-break-label")).toBe('"Page Break"')
+		expect(toolbar?.getAttribute("aria-label")).toBe("Text formatting")
+		expect(ruler?.getAttribute("aria-label")).toBe("Selection indent and margin ruler")
+		// Explicit component-level overrides remain intact after locale switches
+		expect(customContent.getAttribute("aria-label")).toBe("Editor khusus")
 
 		cfg.remove()
 	})

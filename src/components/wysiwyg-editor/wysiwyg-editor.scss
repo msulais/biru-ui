@@ -179,7 +179,7 @@
 			border: 1px solid rgba(var(--br-config-color-accent), 0.35);
 			border-radius: var(--br-config-radius-s);
 			color: rgb(var(--br-config-color-accent));
-			content: 'Page Break';
+			content: var(--br-wysiwyg-page-break-label, 'Page Break');
 			font-size: var(--br-config-font-size-xs);
 			font-weight: 600;
 			line-height: 1;

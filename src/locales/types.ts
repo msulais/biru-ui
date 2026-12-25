@@ -128,6 +128,141 @@ export type Locale = {
 		loop                : string
 		download            : string
 	}
+	wysiwygEditor: {
+		editorAriaLabel          : string
+		toolbarAriaLabel         : string
+		floatingToolbarAriaLabel : string
+		rulerAriaLabel           : string
+		apply                    : string
+		cancel                   : string
+		close                    : string
+		copy                     : string
+		copied                   : string
+		format                   : string
+		insert                   : string
+		automatic                : string
+		default                  : string
+		undo                     : string
+		redo                     : string
+		bold                     : string
+		italic                   : string
+		underline                : string
+		strike                   : string
+		inlineCode               : string
+		clearFormatting          : string
+		blockFormat              : string
+		paragraph                : string
+		heading1                 : string
+		heading2                 : string
+		heading3                 : string
+		quote                    : string
+		codeBlock                : string
+		font                     : string
+		fontFamily               : string
+		searchFontsPlaceholder   : string
+		searchFontFamily         : string
+		fontFamilyOptions        : string
+		loadLocalFonts           : string
+		loadingLocalFonts        : string
+		retryLocalFonts          : string
+		noMatchingFonts          : string
+		fontSize                 : string
+		size                     : string
+		customFontSize           : string
+		customFontSizePlaceholder: string
+		fontSizePresets          : string
+		textColor                : string
+		highlightColor           : string
+		textAlignment            : string
+		alignLeft                : string
+		alignCenter              : string
+		alignRight               : string
+		justify                  : string
+		bulletList               : string
+		numberedList             : string
+		blockquote               : string
+		link                     : string
+		insertOrEditLink         : string
+		insertOrEditLinkShortcut : string
+		linkUrl                  : string
+		linkText                 : string
+		linkTextPlaceholder      : string
+		openInNewTab             : string
+		unlink                   : string
+		linkOptions              : string
+		editLink                 : string
+		removeLink               : string
+		image                    : string
+		insertImage              : string
+		imageUrl                 : string
+		imageAltText             : string
+		imageAltPlaceholder      : string
+		uploadFile               : string
+		imageOptions             : string
+		editImageAltText         : string
+		selectedImageAltText     : string
+		describeImagePlaceholder : string
+		position                 : string
+		positionInline           : string
+		positionFront            : string
+		positionBehind           : string
+		width                    : string
+		alignment                : string
+		left                     : string
+		center                   : string
+		right                    : string
+		editAltText              : string
+		deleteImage              : string
+		resizeImageTopLeft       : string
+		resizeImageTopRight      : string
+		resizeImageBottomLeft    : string
+		resizeImageBottomRight   : string
+		table                    : string
+		insertTable              : string
+		rows                     : string
+		cols                     : string
+		tableRows                : string
+		tableColumns             : string
+		headerRow                : string
+		tableOptions             : string
+		addRowAbove              : string
+		addRowBelow              : string
+		addColumnLeft            : string
+		addColumnRight           : string
+		deleteRow                : string
+		deleteColumn             : string
+		deleteTable              : string
+		columns                  : string
+		insertColumns            : string
+		editColumns              : string
+		editColumnsMenu          : string
+		columnOptions            : string
+		columnCount              : string
+		decreaseColumns          : string
+		increaseColumns          : string
+		columnShort              : LocaleTemplate<[index: number]>
+		columnUnit               : LocaleTemplate<[index: number, unit: string]>
+		columnWidthPx            : LocaleTemplate<[index: number]>
+		addColumn                : string
+		removeColumn             : string
+		unwrapColumns            : string
+		insertHorizontalRule     : string
+		pageBreak                : string
+		insertPageBreak          : string
+		pageBreakOptions         : string
+		deletePageBreak          : string
+		viewEditHtmlSource       : string
+		htmlSource               : string
+		htmlSourceEditor         : string
+		closeHtmlSourceDialog    : string
+		htmlSourceCode           : string
+		htmlSourceHint           : string
+		printDocument            : string
+		firstLineIndent          : string
+		hangingIndent            : string
+		leftIndent               : string
+		rightMargin              : string
+	}
 }
 
 /** Recursive partial helper preserving function types as leaf values. */
@@ -241,6 +376,7 @@ export function mergeLocale(base: Locale, override?: LocaleInput): Locale {
 	const ot = override.table
 	const oi = override.image
 	const ov = override.video
+	const ow = override.wysiwygEditor
 
 	const nextCode = override.code ?? base.code
 	const nextDir = override.dir !== undefined
@@ -356,6 +492,156 @@ export function mergeLocale(base: Locale, override?: LocaleInput): Locale {
 			exitFullscreen      : ov?.exitFullscreen ?? base.video.exitFullscreen,
 			loop                : ov?.loop ?? base.video.loop,
 			download            : ov?.download ?? base.video.download,
+		},
+		wysiwygEditor: {
+			editorAriaLabel          : ow?.editorAriaLabel ?? base.wysiwygEditor.editorAriaLabel,
+			toolbarAriaLabel         : ow?.toolbarAriaLabel ?? base.wysiwygEditor.toolbarAriaLabel,
+			floatingToolbarAriaLabel : ow?.floatingToolbarAriaLabel
+				?? base.wysiwygEditor.floatingToolbarAriaLabel,
+			rulerAriaLabel           : ow?.rulerAriaLabel ?? base.wysiwygEditor.rulerAriaLabel,
+			apply                    : ow?.apply ?? base.wysiwygEditor.apply,
+			cancel                   : ow?.cancel ?? oc?.cancel ?? base.wysiwygEditor.cancel,
+			close                    : ow?.close ?? oc?.close ?? base.wysiwygEditor.close,
+			copy                     : ow?.copy ?? base.wysiwygEditor.copy,
+			copied                   : ow?.copied ?? base.wysiwygEditor.copied,
+			format                   : ow?.format ?? base.wysiwygEditor.format,
+			insert                   : ow?.insert ?? base.wysiwygEditor.insert,
+			automatic                : ow?.automatic ?? base.wysiwygEditor.automatic,
+			default                  : ow?.default ?? base.wysiwygEditor.default,
+			undo                     : ow?.undo ?? base.wysiwygEditor.undo,
+			redo                     : ow?.redo ?? base.wysiwygEditor.redo,
+			bold                     : ow?.bold ?? base.wysiwygEditor.bold,
+			italic                   : ow?.italic ?? base.wysiwygEditor.italic,
+			underline                : ow?.underline ?? base.wysiwygEditor.underline,
+			strike                   : ow?.strike ?? base.wysiwygEditor.strike,
+			inlineCode               : ow?.inlineCode ?? base.wysiwygEditor.inlineCode,
+			clearFormatting          : ow?.clearFormatting ?? base.wysiwygEditor.clearFormatting,
+			blockFormat              : ow?.blockFormat ?? base.wysiwygEditor.blockFormat,
+			paragraph                : ow?.paragraph ?? base.wysiwygEditor.paragraph,
+			heading1                 : ow?.heading1 ?? base.wysiwygEditor.heading1,
+			heading2                 : ow?.heading2 ?? base.wysiwygEditor.heading2,
+			heading3                 : ow?.heading3 ?? base.wysiwygEditor.heading3,
+			quote                    : ow?.quote ?? base.wysiwygEditor.quote,
+			codeBlock                : ow?.codeBlock ?? base.wysiwygEditor.codeBlock,
+			font                     : ow?.font ?? base.wysiwygEditor.font,
+			fontFamily               : ow?.fontFamily ?? base.wysiwygEditor.fontFamily,
+			searchFontsPlaceholder   : ow?.searchFontsPlaceholder
+				?? base.wysiwygEditor.searchFontsPlaceholder,
+			searchFontFamily         : ow?.searchFontFamily ?? base.wysiwygEditor.searchFontFamily,
+			fontFamilyOptions        : ow?.fontFamilyOptions ?? base.wysiwygEditor.fontFamilyOptions,
+			loadLocalFonts           : ow?.loadLocalFonts ?? base.wysiwygEditor.loadLocalFonts,
+			loadingLocalFonts        : ow?.loadingLocalFonts ?? base.wysiwygEditor.loadingLocalFonts,
+			retryLocalFonts          : ow?.retryLocalFonts ?? base.wysiwygEditor.retryLocalFonts,
+			noMatchingFonts          : ow?.noMatchingFonts ?? base.wysiwygEditor.noMatchingFonts,
+			fontSize                 : ow?.fontSize ?? base.wysiwygEditor.fontSize,
+			size                     : ow?.size ?? base.wysiwygEditor.size,
+			customFontSize           : ow?.customFontSize ?? base.wysiwygEditor.customFontSize,
+			customFontSizePlaceholder: ow?.customFontSizePlaceholder
+				?? base.wysiwygEditor.customFontSizePlaceholder,
+			fontSizePresets          : ow?.fontSizePresets ?? base.wysiwygEditor.fontSizePresets,
+			textColor                : ow?.textColor ?? base.wysiwygEditor.textColor,
+			highlightColor           : ow?.highlightColor ?? base.wysiwygEditor.highlightColor,
+			textAlignment            : ow?.textAlignment ?? base.wysiwygEditor.textAlignment,
+			alignLeft                : ow?.alignLeft ?? base.wysiwygEditor.alignLeft,
+			alignCenter              : ow?.alignCenter ?? base.wysiwygEditor.alignCenter,
+			alignRight               : ow?.alignRight ?? base.wysiwygEditor.alignRight,
+			justify                  : ow?.justify ?? base.wysiwygEditor.justify,
+			bulletList               : ow?.bulletList ?? base.wysiwygEditor.bulletList,
+			numberedList             : ow?.numberedList ?? base.wysiwygEditor.numberedList,
+			blockquote               : ow?.blockquote ?? base.wysiwygEditor.blockquote,
+			link                     : ow?.link ?? base.wysiwygEditor.link,
+			insertOrEditLink         : ow?.insertOrEditLink ?? base.wysiwygEditor.insertOrEditLink,
+			insertOrEditLinkShortcut : ow?.insertOrEditLinkShortcut
+				?? base.wysiwygEditor.insertOrEditLinkShortcut,
+			linkUrl                  : ow?.linkUrl ?? base.wysiwygEditor.linkUrl,
+			linkText                 : ow?.linkText ?? base.wysiwygEditor.linkText,
+			linkTextPlaceholder      : ow?.linkTextPlaceholder
+				?? base.wysiwygEditor.linkTextPlaceholder,
+			openInNewTab             : ow?.openInNewTab ?? base.wysiwygEditor.openInNewTab,
+			unlink                   : ow?.unlink ?? base.wysiwygEditor.unlink,
+			linkOptions              : ow?.linkOptions ?? base.wysiwygEditor.linkOptions,
+			editLink                 : ow?.editLink ?? base.wysiwygEditor.editLink,
+			removeLink               : ow?.removeLink ?? base.wysiwygEditor.removeLink,
+			image                    : ow?.image ?? base.wysiwygEditor.image,
+			insertImage              : ow?.insertImage ?? base.wysiwygEditor.insertImage,
+			imageUrl                 : ow?.imageUrl ?? base.wysiwygEditor.imageUrl,
+			imageAltText             : ow?.imageAltText ?? base.wysiwygEditor.imageAltText,
+			imageAltPlaceholder      : ow?.imageAltPlaceholder
+				?? base.wysiwygEditor.imageAltPlaceholder,
+			uploadFile               : ow?.uploadFile ?? base.wysiwygEditor.uploadFile,
+			imageOptions             : ow?.imageOptions ?? base.wysiwygEditor.imageOptions,
+			editImageAltText         : ow?.editImageAltText ?? base.wysiwygEditor.editImageAltText,
+			selectedImageAltText     : ow?.selectedImageAltText
+				?? base.wysiwygEditor.selectedImageAltText,
+			describeImagePlaceholder : ow?.describeImagePlaceholder
+				?? base.wysiwygEditor.describeImagePlaceholder,
+			position                 : ow?.position ?? base.wysiwygEditor.position,
+			positionInline           : ow?.positionInline ?? base.wysiwygEditor.positionInline,
+			positionFront            : ow?.positionFront ?? base.wysiwygEditor.positionFront,
+			positionBehind           : ow?.positionBehind ?? base.wysiwygEditor.positionBehind,
+			width                    : ow?.width ?? base.wysiwygEditor.width,
+			alignment                : ow?.alignment ?? base.wysiwygEditor.alignment,
+			left                     : ow?.left ?? base.wysiwygEditor.left,
+			center                   : ow?.center ?? base.wysiwygEditor.center,
+			right                    : ow?.right ?? base.wysiwygEditor.right,
+			editAltText              : ow?.editAltText ?? base.wysiwygEditor.editAltText,
+			deleteImage              : ow?.deleteImage ?? base.wysiwygEditor.deleteImage,
+			resizeImageTopLeft       : ow?.resizeImageTopLeft
+				?? base.wysiwygEditor.resizeImageTopLeft,
+			resizeImageTopRight      : ow?.resizeImageTopRight
+				?? base.wysiwygEditor.resizeImageTopRight,
+			resizeImageBottomLeft    : ow?.resizeImageBottomLeft
+				?? base.wysiwygEditor.resizeImageBottomLeft,
+			resizeImageBottomRight   : ow?.resizeImageBottomRight
+				?? base.wysiwygEditor.resizeImageBottomRight,
+			table                    : ow?.table ?? base.wysiwygEditor.table,
+			insertTable              : ow?.insertTable ?? base.wysiwygEditor.insertTable,
+			rows                     : ow?.rows ?? base.wysiwygEditor.rows,
+			cols                     : ow?.cols ?? base.wysiwygEditor.cols,
+			tableRows                : ow?.tableRows ?? base.wysiwygEditor.tableRows,
+			tableColumns             : ow?.tableColumns ?? base.wysiwygEditor.tableColumns,
+			headerRow                : ow?.headerRow ?? base.wysiwygEditor.headerRow,
+			tableOptions             : ow?.tableOptions ?? base.wysiwygEditor.tableOptions,
+			addRowAbove              : ow?.addRowAbove ?? base.wysiwygEditor.addRowAbove,
+			addRowBelow              : ow?.addRowBelow ?? base.wysiwygEditor.addRowBelow,
+			addColumnLeft            : ow?.addColumnLeft ?? base.wysiwygEditor.addColumnLeft,
+			addColumnRight           : ow?.addColumnRight ?? base.wysiwygEditor.addColumnRight,
+			deleteRow                : ow?.deleteRow ?? base.wysiwygEditor.deleteRow,
+			deleteColumn             : ow?.deleteColumn ?? base.wysiwygEditor.deleteColumn,
+			deleteTable              : ow?.deleteTable ?? base.wysiwygEditor.deleteTable,
+			columns                  : ow?.columns ?? base.wysiwygEditor.columns,
+			insertColumns            : ow?.insertColumns ?? base.wysiwygEditor.insertColumns,
+			editColumns              : ow?.editColumns ?? base.wysiwygEditor.editColumns,
+			editColumnsMenu          : ow?.editColumnsMenu ?? base.wysiwygEditor.editColumnsMenu,
+			columnOptions            : ow?.columnOptions ?? base.wysiwygEditor.columnOptions,
+			columnCount              : ow?.columnCount ?? base.wysiwygEditor.columnCount,
+			decreaseColumns          : ow?.decreaseColumns ?? base.wysiwygEditor.decreaseColumns,
+			increaseColumns          : ow?.increaseColumns ?? base.wysiwygEditor.increaseColumns,
+			columnShort              : ow?.columnShort ?? base.wysiwygEditor.columnShort,
+			columnUnit               : ow?.columnUnit ?? base.wysiwygEditor.columnUnit,
+			columnWidthPx            : ow?.columnWidthPx ?? base.wysiwygEditor.columnWidthPx,
+			addColumn                : ow?.addColumn ?? base.wysiwygEditor.addColumn,
+			removeColumn             : ow?.removeColumn ?? base.wysiwygEditor.removeColumn,
+			unwrapColumns            : ow?.unwrapColumns ?? base.wysiwygEditor.unwrapColumns,
+			insertHorizontalRule     : ow?.insertHorizontalRule
+				?? base.wysiwygEditor.insertHorizontalRule,
+			pageBreak                : ow?.pageBreak ?? base.wysiwygEditor.pageBreak,
+			insertPageBreak          : ow?.insertPageBreak ?? base.wysiwygEditor.insertPageBreak,
+			pageBreakOptions         : ow?.pageBreakOptions ?? base.wysiwygEditor.pageBreakOptions,
+			deletePageBreak          : ow?.deletePageBreak ?? base.wysiwygEditor.deletePageBreak,
+			viewEditHtmlSource       : ow?.viewEditHtmlSource
+				?? base.wysiwygEditor.viewEditHtmlSource,
+			htmlSource               : ow?.htmlSource ?? base.wysiwygEditor.htmlSource,
+			htmlSourceEditor         : ow?.htmlSourceEditor ?? base.wysiwygEditor.htmlSourceEditor,
+			closeHtmlSourceDialog    : ow?.closeHtmlSourceDialog
+				?? base.wysiwygEditor.closeHtmlSourceDialog,
+			htmlSourceCode           : ow?.htmlSourceCode ?? base.wysiwygEditor.htmlSourceCode,
+			htmlSourceHint           : ow?.htmlSourceHint ?? base.wysiwygEditor.htmlSourceHint,
+			printDocument            : ow?.printDocument ?? base.wysiwygEditor.printDocument,
+			firstLineIndent          : ow?.firstLineIndent ?? base.wysiwygEditor.firstLineIndent,
+			hangingIndent            : ow?.hangingIndent ?? base.wysiwygEditor.hangingIndent,
+			leftIndent               : ow?.leftIndent ?? base.wysiwygEditor.leftIndent,
+			rightMargin              : ow?.rightMargin ?? base.wysiwygEditor.rightMargin,
 		},
 	}
 }

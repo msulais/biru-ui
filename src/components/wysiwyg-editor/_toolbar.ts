@@ -1,3 +1,5 @@
+import type { Locale } from "../../locales/types.ts"
+import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrComponent } from "../component/component.ts"
 import type {
 	BrWysiwygAlign,
@@ -11,6 +13,7 @@ import type {
 	BrWysiwygLinkPayload,
 	EditorFormatState,
 } from "./_commands.ts"
+import { formatLocaleTemplate } from "../../locales/types.ts"
 import { State } from "../../utils/state.ts"
 import {
 	Add,
@@ -157,13 +160,21 @@ export const DEFAULT_FLOATING_ITEMS: readonly BrWysiwygToolbarItem[] = [
 	'clearFormat',
 ] as const
 
-const BLOCK_LABELS: Record<BrWysiwygBlockType, string> = {
-	p         : 'Paragraph',
-	h1        : 'Heading 1',
-	h2        : 'Heading 2',
-	h3        : 'Heading 3',
-	blockquote: 'Quote',
-	pre       : 'Code block',
+function _blockLabel(block: BrWysiwygBlockType, labels: Locale['wysiwygEditor']): string {
+	switch (block) {
+		case 'h1':
+			return labels.heading1
+		case 'h2':
+			return labels.heading2
+		case 'h3':
+			return labels.heading3
+		case 'blockquote':
+			return labels.quote
+		case 'pre':
+			return labels.codeBlock
+		default:
+			return labels.paragraph
+	}
 }
 
 const ALIGN_ICONS: Record<BrWysiwygAlign, string> = {
@@ -242,14 +253,14 @@ function _hasQueryLocalFonts(): boolean {
 		&& typeof (window as _WindowWithLocalFonts).queryLocalFonts === 'function'
 }
 
-function _displayFontLabel(raw: string): string {
+function _displayFontLabel(raw: string, fallback: string): string {
 	if (!raw) {
-		return 'Font'
+		return fallback
 	}
 
 	const first = raw.split(',')[0]?.trim().replace(/^['"]+|['"]+$/g, '') ?? ''
 	if (!first) {
-		return 'Font'
+		return fallback
 	}
 
 	if (first === 'ui-sans-serif') {
@@ -275,6 +286,7 @@ export type ImageResizeCorner = 'nw' | 'ne' | 'sw' | 'se'
 
 /** Host bridge passed to toolbar and contextual overlay builders. */
 export type ToolbarHost = {
+	labels           : State<Locale['wysiwygEditor']>
 	formatState      : State<EditorFormatState>
 	canUndo          : State<boolean>
 	canRedo          : State<boolean>
@@ -404,7 +416,7 @@ function _isInteractiveDisabled(host: ToolbarHost): State<boolean> {
 	return State.computed(() => host.disabled.value || host.readOnly.value)
 }
 
-function _withTooltip(label: string, child: BrComponent<any>): BrTooltip {
+function _withTooltip(label: OptionalStateData<string>, child: BrComponent<any>): BrTooltip {
 	return new BrTooltip({
 		content: label,
 		target: BrTooltip.Target.Anchor,
@@ -415,7 +427,7 @@ function _withTooltip(label: string, child: BrComponent<any>): BrTooltip {
 
 function _makeIconBtn(
 	icon: string,
-	label: string,
+	label: OptionalStateData<string>,
 	onClick: (ev: MouseEvent) => void,
 	disabled: State<boolean>,
 	extra?: {
@@ -441,7 +453,7 @@ function _makeIconBtn(
 
 function _makeToggleIconBtn(
 	icon: string,
-	label: string,
+	label: OptionalStateData<string>,
 	checked: State<boolean>,
 	onToggle: () => void,
 	disabled: State<boolean>,
@@ -476,6 +488,8 @@ export function buildToolbarControls(
 	scopeId: string
 ): BuiltToolbar {
 	const disabled = _isInteractiveDisabled(host)
+	const L = <K extends keyof Locale['wysiwygEditor']>(key: K): State<string> =>
+		State.computed(() => host.labels.value[key] as string)
 	const children: BrComponent<any>[] = []
 	const popovers: BrPopover[] = []
 	const cleanups: (() => void)[] = []
@@ -509,14 +523,14 @@ export function buildToolbarControls(
 
 		sourceDialog = withoutDefaults(() => new BrDialog({
 			open: sourceOpen,
-			ariaLabel: 'HTML source editor',
+			ariaLabel: L('htmlSourceEditor'),
 			className: 'br:wysiwyg-source-dialog',
 			header: [
-				new BrHeading({ level: 4 }, ['HTML Source']),
-				_withTooltip('Close', new BrButton({
+				new BrHeading({ level: 4 }, [L('htmlSource')]),
+				_withTooltip(L('close'), new BrButton({
 					type: 'button',
 					variant: [BrButton.Variant.Icon],
-					attributes: { 'aria-label': 'Close HTML source dialog' },
+					attributes: { 'aria-label': L('closeHtmlSourceDialog') },
 					events: { click: () => sourceOpen.set(false) },
 				}, [new BrIcon(Close)])),
 			],
@@ -538,7 +552,7 @@ export function buildToolbarControls(
 					},
 				}, [
 					new BrIcon(ContentCopy),
-					State.computed(() => sourceCopied.value ? 'Copied' : 'Copy'),
+					State.computed(() => sourceCopied.value ? host.labels.value.copied : host.labels.value.copy),
 				]),
 				new BrButton({
 					type: 'button',
@@ -550,20 +564,20 @@ export function buildToolbarControls(
 							sourceDraft.set(_formatHtmlSource(sourceDraft.value))
 						},
 					},
-				}, ['Format']),
+				}, [L('format')]),
 				new BrElement('span', { attributes: { 'data-br-dialog-spacer': '' } }),
 				new BrButton({
 					type: 'button',
 					variant: [BrButton.Variant.Outlined],
 					events: { click: () => sourceOpen.set(false) },
-				}, ['Cancel']),
+				}, [L('cancel')]),
 				new BrButton({
 					type: 'button',
 					variant: [BrButton.Variant.Filled],
 					disabled: State.computed(() => host.disabled.value || host.readOnly.value),
 					attributes: { 'data-br-cmd': 'applyHtmlSource' },
 					events: { click: applyDraft },
-				}, ['Apply']),
+				}, [L('apply')]),
 			],
 		}, [
 			new BrElement('div', { attributes: { 'data-br-source-body': '' } }, [
@@ -576,7 +590,7 @@ export function buildToolbarControls(
 					readOnly: host.readOnly,
 					disabled: host.disabled,
 					placeholder: '<p>Enter HTML...</p>',
-					ariaLabel: 'HTML source code',
+					ariaLabel: L('htmlSourceCode'),
 					inputEvents: {
 						keydown: (ev) => {
 							if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
@@ -587,7 +601,7 @@ export function buildToolbarControls(
 					},
 				}),
 				new BrElement('p', { attributes: { 'data-br-source-hint': '' } }, [
-					'HTML is sanitized on apply. Press Ctrl+Enter to apply changes.',
+					L('htmlSourceHint'),
 				]),
 			]),
 		]))
@@ -638,7 +652,7 @@ export function buildToolbarControls(
 
 		linkPopover = withoutDefaults(() => new BrPopover({
 			role: BrPopover.Role.Dialog,
-			ariaLabel: 'Insert or edit link',
+			ariaLabel: L('insertOrEditLink'),
 			position: BrPopover.Position.CenterBottom,
 			gap: 6,
 			className: 'br:wysiwyg-popover',
@@ -647,7 +661,7 @@ export function buildToolbarControls(
 				new BrInput({
 					placeholder: 'https://example.com',
 					value: linkUrlState,
-					ariaLabel: 'Link URL',
+					ariaLabel: L('linkUrl'),
 					inputEvents: {
 						keydown: (ev) => {
 							if (ev.key === 'Enter') {
@@ -658,9 +672,9 @@ export function buildToolbarControls(
 					},
 				}),
 				new BrInput({
-					placeholder: 'Display text (optional)',
+					placeholder: L('linkTextPlaceholder'),
 					value: linkTextState,
-					ariaLabel: 'Link text',
+					ariaLabel: L('linkText'),
 					inputEvents: {
 						keydown: (ev) => {
 							if (ev.key === 'Enter') {
@@ -672,13 +686,13 @@ export function buildToolbarControls(
 				}),
 				new BrCheckBox({
 					checked: linkBlankState,
-				}, ['Open in new tab']),
+				}, [L('openInNewTab')]),
 				new BrElement('div', { attributes: { 'data-br-popover-actions': '' } }, [
 					new BrButton({
 						type: 'button',
 						variant: [BrButton.Variant.Filled],
 						events: { click: submitLink },
-					}, ['Apply']),
+					}, [L('apply')]),
 					new BrButton({
 						type: 'button',
 						variant: [BrButton.Variant.Outlined],
@@ -689,7 +703,7 @@ export function buildToolbarControls(
 								linkPopover?.close()
 							},
 						},
-					}, ['Unlink']),
+					}, [L('unlink')]),
 				]),
 			]),
 		]))
@@ -714,7 +728,7 @@ export function buildToolbarControls(
 			if (item === 'undo') {
 				children.push(_makeIconBtn(
 					Undo,
-					'Undo (Ctrl+Z)',
+					L('undo'),
 					() => host.exec('undo'),
 					State.computed(() => disabled.value || !host.canUndo.value),
 					{ dataCmd: 'undo' }
@@ -725,7 +739,7 @@ export function buildToolbarControls(
 			if (item === 'redo') {
 				children.push(_makeIconBtn(
 					Redo,
-					'Redo (Ctrl+Y)',
+					L('redo'),
 					() => host.exec('redo'),
 					State.computed(() => disabled.value || !host.canRedo.value),
 					{ dataCmd: 'redo' }
@@ -735,9 +749,11 @@ export function buildToolbarControls(
 
 			if (item === 'block') {
 				let blockTrigger: HTMLButtonElement | undefined
-				const blockLabel = State.computed(() => BLOCK_LABELS[host.formatState.value.block])
+				const blockLabel = State.computed(() =>
+					_blockLabel(host.formatState.value.block, host.labels.value)
+				)
 				const blockMenu = new BrMenu({
-					ariaLabel: 'Block format',
+					ariaLabel: L('blockFormat'),
 					position: BrPopover.Position.CenterBottom,
 					gap: 4,
 				}, [
@@ -746,46 +762,46 @@ export function buildToolbarControls(
 						value: 'p',
 						checked: State.computed(() => host.formatState.value.block === 'p'),
 						onChange: (checked) => checked && host.exec('paragraph'),
-					}, ['Paragraph']),
+					}, [L('paragraph')]),
 					new BrMenuItemRadio({
 						name: `${scopeId}-block`,
 						value: 'h1',
 						checked: State.computed(() => host.formatState.value.block === 'h1'),
 						onChange: (checked) => checked && host.exec('h1'),
-					}, ['Heading 1']),
+					}, [L('heading1')]),
 					new BrMenuItemRadio({
 						name: `${scopeId}-block`,
 						value: 'h2',
 						checked: State.computed(() => host.formatState.value.block === 'h2'),
 						onChange: (checked) => checked && host.exec('h2'),
-					}, ['Heading 2']),
+					}, [L('heading2')]),
 					new BrMenuItemRadio({
 						name: `${scopeId}-block`,
 						value: 'h3',
 						checked: State.computed(() => host.formatState.value.block === 'h3'),
 						onChange: (checked) => checked && host.exec('h3'),
-					}, ['Heading 3']),
+					}, [L('heading3')]),
 					new BrMenuItemRadio({
 						name: `${scopeId}-block`,
 						value: 'blockquote',
 						checked: State.computed(() => host.formatState.value.block === 'blockquote'),
 						onChange: (checked) => checked && host.exec('blockquote'),
-					}, ['Quote']),
+					}, [L('quote')]),
 					new BrMenuItemRadio({
 						name: `${scopeId}-block`,
 						value: 'pre',
 						checked: State.computed(() => host.formatState.value.block === 'pre'),
 						onChange: (checked) => checked && host.exec('codeBlock'),
-					}, ['Code block']),
+					}, [L('codeBlock')]),
 				])
 				popovers.push(blockMenu)
 
 				children.push(
-					_withTooltip('Block format', new BrButton({
+					_withTooltip(L('blockFormat'), new BrButton({
 						type: 'button',
 						disabled,
 						attributes: {
-							'aria-label': 'Block format',
+							'aria-label': L('blockFormat'),
 							'aria-haspopup': 'menu',
 							'data-br-cmd': 'block',
 						},
@@ -813,7 +829,7 @@ export function buildToolbarControls(
 				const localFonts = new State<readonly _FontOption[]>([])
 				const localFontStatus = new State<'idle' | 'loading' | 'loaded' | 'denied'>('idle')
 				const fontLabel = State.computed(() =>
-					_displayFontLabel(host.formatState.value.fontFamily)
+					_displayFontLabel(host.formatState.value.fontFamily, host.labels.value.font)
 				)
 
 				const loadLocalFonts = async () => {
@@ -885,16 +901,16 @@ export function buildToolbarControls(
 
 				const fontPopover = new BrPopover({
 					role: BrPopover.Role.Dialog,
-					ariaLabel: 'Font family',
+					ariaLabel: L('fontFamily'),
 					position: BrPopover.Position.CenterBottom,
 					gap: 6,
 					className: 'br:wysiwyg-popover br:wysiwyg-font-popover',
 				}, [
 					new BrElement('div', { attributes: { 'data-br-popover-form': 'font-family' } }, [
 						new BrInput({
-							placeholder: 'Search fonts...',
+							placeholder: L('searchFontsPlaceholder'),
 							value: fontQuery,
-							ariaLabel: 'Search font family',
+							ariaLabel: L('searchFontFamily'),
 						}),
 						new BrElement('div', {
 							attributes: {
@@ -916,21 +932,21 @@ export function buildToolbarControls(
 								State.computed(() => {
 									const st = localFontStatus.value
 									if (st === 'loading') {
-										return 'Loading local fonts...'
+										return host.labels.value.loadingLocalFonts
 									}
 
 									if (st === 'denied') {
-										return 'Retry local fonts'
+										return host.labels.value.retryLocalFonts
 									}
 
-									return 'Load local fonts'
+									return host.labels.value.loadLocalFonts
 								}),
 							]),
 						]),
 						new BrElement('div', {
 							attributes: {
 								role: 'listbox',
-								'aria-label': 'Font family options',
+								'aria-label': L('fontFamilyOptions'),
 								'data-br-font-list': '',
 							},
 						}, State.computed(() => {
@@ -939,13 +955,14 @@ export function buildToolbarControls(
 							if (list.length === 0) {
 								return [
 									new BrElement('span', { attributes: { 'data-br-font-empty': '' } }, [
-										'No matching fonts',
+										host.labels.value.noMatchingFonts,
 									]),
 								]
 							}
 
 							return list.map(opt => {
 								const isSelected = active === opt.value
+								const displayLabel = opt.value === '' ? host.labels.value.default : opt.label
 								return new BrButton({
 									type: 'button',
 									variant: isSelected ? [BrButton.Variant.Tonal] : [],
@@ -962,7 +979,7 @@ export function buildToolbarControls(
 											fontPopover.close()
 										},
 									},
-								}, [opt.label])
+								}, [displayLabel])
 							})
 						})),
 					]),
@@ -970,11 +987,11 @@ export function buildToolbarControls(
 				popovers.push(fontPopover)
 
 				children.push(
-					_withTooltip('Font family', new BrButton({
+					_withTooltip(L('fontFamily'), new BrButton({
 						type: 'button',
 						disabled,
 						attributes: {
-							'aria-label': 'Font family',
+							'aria-label': L('fontFamily'),
 							'aria-haspopup': 'dialog',
 							'data-br-cmd': 'fontFamily',
 						},
@@ -999,7 +1016,9 @@ export function buildToolbarControls(
 
 			if (item === 'fontSize') {
 				let sizeTrigger: HTMLButtonElement | undefined
-				const sizeLabel = State.computed(() => host.formatState.value.fontSize || 'Size')
+				const sizeLabel = State.computed(() =>
+					host.formatState.value.fontSize || host.labels.value.size
+				)
 				const customSize = new State('')
 
 				const applyCustomSize = () => {
@@ -1011,7 +1030,7 @@ export function buildToolbarControls(
 
 				const sizePopover = new BrPopover({
 					role: BrPopover.Role.Dialog,
-					ariaLabel: 'Font size',
+					ariaLabel: L('fontSize'),
 					position: BrPopover.Position.CenterBottom,
 					gap: 6,
 					className: 'br:wysiwyg-popover br:wysiwyg-size-popover',
@@ -1019,9 +1038,9 @@ export function buildToolbarControls(
 					new BrElement('div', { attributes: { 'data-br-popover-form': 'font-size' } }, [
 						new BrElement('div', { attributes: { 'data-br-size-input-row': '' } }, [
 							new BrInput({
-								placeholder: 'e.g. 18 or 1.25rem',
+								placeholder: L('customFontSizePlaceholder'),
 								value: customSize,
-								ariaLabel: 'Custom font size',
+								ariaLabel: L('customFontSize'),
 								inputEvents: {
 									keydown: (ev) => {
 										if (ev.key === 'Enter') {
@@ -1036,12 +1055,12 @@ export function buildToolbarControls(
 								variant: [BrButton.Variant.Filled],
 								attributes: { 'data-br-cmd': 'applyFontSize' },
 								events: { click: applyCustomSize },
-							}, ['Apply']),
+							}, [L('apply')]),
 						]),
 						new BrElement('div', {
 							attributes: {
 								role: 'listbox',
-								'aria-label': 'Font size presets',
+								'aria-label': L('fontSizePresets'),
 								'data-br-size-list': '',
 							},
 						}, [
@@ -1064,7 +1083,7 @@ export function buildToolbarControls(
 										sizePopover.close()
 									},
 								},
-							}, ['Default']),
+							}, [L('default')]),
 							...FONT_SIZE_PRESETS.map(size => new BrButton({
 								type: 'button',
 								variant: State.computed(() =>
@@ -1091,11 +1110,11 @@ export function buildToolbarControls(
 				popovers.push(sizePopover)
 
 				children.push(
-					_withTooltip('Font size', new BrButton({
+					_withTooltip(L('fontSize'), new BrButton({
 						type: 'button',
 						disabled,
 						attributes: {
-							'aria-label': 'Font size',
+							'aria-label': L('fontSize'),
 							'aria-haspopup': 'dialog',
 							'data-br-cmd': 'fontSize',
 						},
@@ -1121,7 +1140,7 @@ export function buildToolbarControls(
 			if (item === 'bold') {
 				children.push(_makeToggleIconBtn(
 					FormatBold,
-					'Bold (Ctrl+B)',
+					L('bold'),
 					State.computed(() => host.formatState.value.bold),
 					() => host.exec('bold'),
 					disabled,
@@ -1133,7 +1152,7 @@ export function buildToolbarControls(
 			if (item === 'italic') {
 				children.push(_makeToggleIconBtn(
 					FormatItalic,
-					'Italic (Ctrl+I)',
+					L('italic'),
 					State.computed(() => host.formatState.value.italic),
 					() => host.exec('italic'),
 					disabled,
@@ -1145,7 +1164,7 @@ export function buildToolbarControls(
 			if (item === 'underline') {
 				children.push(_makeToggleIconBtn(
 					FormatUnderlined,
-					'Underline (Ctrl+U)',
+					L('underline'),
 					State.computed(() => host.formatState.value.underline),
 					() => host.exec('underline'),
 					disabled,
@@ -1157,7 +1176,7 @@ export function buildToolbarControls(
 			if (item === 'strike') {
 				children.push(_makeToggleIconBtn(
 					FormatStrikethrough,
-					'Strikethrough (Ctrl+Shift+X)',
+					L('strike'),
 					State.computed(() => host.formatState.value.strike),
 					() => host.exec('strike'),
 					disabled,
@@ -1169,7 +1188,7 @@ export function buildToolbarControls(
 			if (item === 'code') {
 				children.push(_makeToggleIconBtn(
 					Code,
-					'Inline code (Ctrl+E)',
+					L('inlineCode'),
 					State.computed(() => host.formatState.value.code),
 					() => host.exec('code'),
 					disabled,
@@ -1182,6 +1201,7 @@ export function buildToolbarControls(
 				const isBg = item === 'bgColor'
 				let colorTrigger: HTMLButtonElement | undefined
 				const colorVal = new State(isBg ? '#fef08a' : '#01427f')
+				const colorLabel = isBg ? L('highlightColor') : L('textColor')
 				const isAutomatic = State.computed(() =>
 					isBg
 						? host.formatState.value.bgColor === ''
@@ -1190,7 +1210,7 @@ export function buildToolbarControls(
 
 				const colorPopover = new BrPopover({
 					role: BrPopover.Role.Dialog,
-					ariaLabel: isBg ? 'Highlight color' : 'Text color',
+					ariaLabel: colorLabel,
 					position: BrPopover.Position.CenterBottom,
 					gap: 6,
 					className: 'br:wysiwyg-popover br:wysiwyg-color-popover',
@@ -1216,10 +1236,10 @@ export function buildToolbarControls(
 							},
 						}, [
 							new BrIcon(FormatColorReset),
-							'Automatic',
+							L('automatic'),
 						]),
 						new BrColorPickerView({
-							ariaLabel: isBg ? 'Highlight color' : 'Text color',
+							ariaLabel: colorLabel,
 							value: colorVal,
 							alpha: false,
 							copyable: false,
@@ -1236,7 +1256,7 @@ export function buildToolbarControls(
 				children.push(
 					_makeIconBtn(
 						isBg ? FormatInkHighlighter : FormatColorText,
-						isBg ? 'Highlight color' : 'Text color',
+						colorLabel,
 						() => {
 							host.saveSelection()
 							const active = isBg
@@ -1262,7 +1282,7 @@ export function buildToolbarControls(
 			if (item === 'clearFormat') {
 				children.push(_makeIconBtn(
 					FormatClear,
-					'Clear formatting',
+					L('clearFormatting'),
 					() => host.exec('clearFormat'),
 					disabled,
 					{ dataCmd: 'clearFormat' }
@@ -1274,7 +1294,7 @@ export function buildToolbarControls(
 				let alignTrigger: HTMLButtonElement | undefined
 				const alignIcon = State.computed(() => ALIGN_ICONS[host.formatState.value.align])
 				const alignMenu = new BrMenu({
-					ariaLabel: 'Text alignment',
+					ariaLabel: L('textAlignment'),
 					position: BrPopover.Position.CenterBottom,
 					gap: 4,
 				}, [
@@ -1283,35 +1303,35 @@ export function buildToolbarControls(
 						value: 'left',
 						checked: State.computed(() => host.formatState.value.align === 'left'),
 						onChange: (c) => c && host.exec('alignLeft'),
-					}, ['Align left']),
+					}, [L('alignLeft')]),
 					new BrMenuItemRadio({
 						name: `${scopeId}-align`,
 						value: 'center',
 						checked: State.computed(() => host.formatState.value.align === 'center'),
 						onChange: (c) => c && host.exec('alignCenter'),
-					}, ['Align center']),
+					}, [L('alignCenter')]),
 					new BrMenuItemRadio({
 						name: `${scopeId}-align`,
 						value: 'right',
 						checked: State.computed(() => host.formatState.value.align === 'right'),
 						onChange: (c) => c && host.exec('alignRight'),
-					}, ['Align right']),
+					}, [L('alignRight')]),
 					new BrMenuItemRadio({
 						name: `${scopeId}-align`,
 						value: 'justify',
 						checked: State.computed(() => host.formatState.value.align === 'justify'),
 						onChange: (c) => c && host.exec('alignJustify'),
-					}, ['Justify']),
+					}, [L('justify')]),
 				])
 				popovers.push(alignMenu)
 
 				children.push(
-					_withTooltip('Text alignment', new BrButton({
+					_withTooltip(L('textAlignment'), new BrButton({
 						type: 'button',
 						variant: [BrButton.Variant.Icon],
 						disabled,
 						attributes: {
-							'aria-label': 'Text alignment',
+							'aria-label': L('textAlignment'),
 							'aria-haspopup': 'menu',
 							'data-br-cmd': 'align',
 						},
@@ -1332,7 +1352,7 @@ export function buildToolbarControls(
 			if (item === 'bulletList') {
 				children.push(_makeToggleIconBtn(
 					FormatListBulleted,
-					'Bullet list',
+					L('bulletList'),
 					State.computed(() => host.formatState.value.bulletList),
 					() => host.exec('bulletList'),
 					disabled,
@@ -1344,7 +1364,7 @@ export function buildToolbarControls(
 			if (item === 'orderedList') {
 				children.push(_makeToggleIconBtn(
 					FormatListNumbered,
-					'Numbered list',
+					L('numberedList'),
 					State.computed(() => host.formatState.value.orderedList),
 					() => host.exec('orderedList'),
 					disabled,
@@ -1356,7 +1376,7 @@ export function buildToolbarControls(
 			if (item === 'blockquote') {
 				children.push(_makeToggleIconBtn(
 					FormatQuote,
-					'Blockquote',
+					L('blockquote'),
 					State.computed(() => host.formatState.value.block === 'blockquote'),
 					() => host.exec('blockquote'),
 					disabled,
@@ -1368,7 +1388,7 @@ export function buildToolbarControls(
 			if (item === 'codeBlock') {
 				children.push(_makeToggleIconBtn(
 					CodeBlocks,
-					'Code block',
+					L('codeBlock'),
 					State.computed(() => host.formatState.value.block === 'pre'),
 					() => host.exec('codeBlock'),
 					disabled,
@@ -1381,7 +1401,7 @@ export function buildToolbarControls(
 				ensureLinkPopover()
 				children.push(_makeToggleIconBtn(
 					Link,
-					'Insert or edit link (Ctrl+K)',
+					L('insertOrEditLinkShortcut'),
 					State.computed(() => host.formatState.value.link),
 					() => openLink(linkTriggerEl),
 					disabled,
@@ -1400,7 +1420,7 @@ export function buildToolbarControls(
 
 				const imgPopover = new BrPopover({
 					role: BrPopover.Role.Dialog,
-					ariaLabel: 'Insert image',
+					ariaLabel: L('insertImage'),
 					position: BrPopover.Position.CenterBottom,
 					gap: 6,
 					className: 'br:wysiwyg-popover',
@@ -1409,12 +1429,12 @@ export function buildToolbarControls(
 						new BrInput({
 							placeholder: 'https://example.com/image.png',
 							value: imgUrl,
-							ariaLabel: 'Image URL',
+							ariaLabel: L('imageUrl'),
 						}),
 						new BrInput({
-							placeholder: 'Alt text (optional)',
+							placeholder: L('imageAltPlaceholder'),
 							value: imgAlt,
-							ariaLabel: 'Image alt text',
+							ariaLabel: L('imageAltText'),
 						}),
 						new BrElement('input', {
 							attributes: {
@@ -1452,14 +1472,14 @@ export function buildToolbarControls(
 										}
 									},
 								},
-							}, ['Insert']),
+							}, [L('insert')]),
 							new BrButton({
 								type: 'button',
 								variant: [BrButton.Variant.Outlined],
 								events: {
 									click: () => fileInputEl?.click(),
 								},
-							}, ['Upload file']),
+							}, [L('uploadFile')]),
 						]),
 					]),
 				])
@@ -1468,7 +1488,7 @@ export function buildToolbarControls(
 				children.push(
 					_makeIconBtn(
 						AddPhotoAlternate,
-						'Insert image',
+						L('insertImage'),
 						() => {
 							host.saveSelection()
 							imgPopover.toggle({ anchor: imgTrigger })
@@ -1492,7 +1512,7 @@ export function buildToolbarControls(
 
 				const tablePopover = new BrPopover({
 					role: BrPopover.Role.Dialog,
-					ariaLabel: 'Insert table',
+					ariaLabel: L('insertTable'),
 					position: BrPopover.Position.CenterBottom,
 					gap: 6,
 					className: 'br:wysiwyg-popover',
@@ -1500,27 +1520,27 @@ export function buildToolbarControls(
 					new BrElement('div', { attributes: { 'data-br-popover-form': 'table' } }, [
 						new BrElement('div', { attributes: { 'data-br-popover-grid-inputs': '' } }, [
 							new BrElement('label', {}, [
-								'Rows',
+								L('rows'),
 								new BrInput({
 									type: 'number',
 									value: rowsState,
-									ariaLabel: 'Table rows',
+									ariaLabel: L('tableRows'),
 									attributes: { min: 1, max: 20 },
 								}),
 							]),
 							new BrElement('label', {}, [
-								'Cols',
+								L('cols'),
 								new BrInput({
 									type: 'number',
 									value: colsState,
-									ariaLabel: 'Table columns',
+									ariaLabel: L('tableColumns'),
 									attributes: { min: 1, max: 12 },
 								}),
 							]),
 						]),
 						new BrCheckBox({
 							checked: headerState,
-						}, ['Header row']),
+						}, [L('headerRow')]),
 						new BrElement('div', { attributes: { 'data-br-popover-actions': '' } }, [
 							new BrButton({
 								type: 'button',
@@ -1537,7 +1557,7 @@ export function buildToolbarControls(
 										tablePopover.close()
 									},
 								},
-							}, ['Insert table']),
+							}, [L('insertTable')]),
 						]),
 					]),
 				])
@@ -1546,7 +1566,7 @@ export function buildToolbarControls(
 				children.push(
 					_makeIconBtn(
 						Table,
-						'Insert table',
+						L('insertTable'),
 						() => {
 							host.saveSelection()
 							tablePopover.toggle({ anchor: tableTrigger })
@@ -1566,8 +1586,9 @@ export function buildToolbarControls(
 				let colsTrigger: HTMLButtonElement | undefined
 				const colsForm = _createColumnsConfigForm({
 					formKind: 'columns-insert',
-					submitLabel: 'Insert columns',
+					submitLabel: L('insertColumns'),
 					submitCmd: 'columnsInsert',
+					labels: host.labels,
 					disabled,
 					onSubmit: (tracks) => {
 						host.exec('columns', { tracks })
@@ -1578,7 +1599,7 @@ export function buildToolbarControls(
 
 				const colsPopover = new BrPopover({
 					role: BrPopover.Role.Dialog,
-					ariaLabel: 'Insert columns',
+					ariaLabel: L('insertColumns'),
 					position: BrPopover.Position.CenterBottom,
 					gap: 6,
 					className: 'br:wysiwyg-popover br:wysiwyg-columns-popover',
@@ -1588,7 +1609,7 @@ export function buildToolbarControls(
 				children.push(
 					_makeIconBtn(
 						ViewColumn,
-						'Insert columns',
+						L('insertColumns'),
 						() => {
 							host.saveSelection()
 							colsPopover.toggle({ anchor: colsTrigger })
@@ -1607,7 +1628,7 @@ export function buildToolbarControls(
 			if (item === 'horizontalRule') {
 				children.push(_makeIconBtn(
 					HorizontalRule,
-					'Insert horizontal rule',
+					L('insertHorizontalRule'),
 					() => host.exec('horizontalRule'),
 					disabled,
 					{ dataCmd: 'horizontalRule' }
@@ -1618,7 +1639,7 @@ export function buildToolbarControls(
 			if (item === 'pageBreak') {
 				children.push(_makeIconBtn(
 					InsertPageBreak,
-					'Insert page break',
+					L('insertPageBreak'),
 					() => host.exec('pageBreak'),
 					disabled,
 					{ dataCmd: 'pageBreak' }
@@ -1630,7 +1651,7 @@ export function buildToolbarControls(
 				ensureSourceDialog()
 				children.push(_makeIconBtn(
 					CodeBlocks,
-					'View / edit HTML source',
+					L('viewEditHtmlSource'),
 					() => openSource(),
 					State.computed(() => host.disabled.value),
 					{ dataCmd: 'source' }
@@ -1641,7 +1662,7 @@ export function buildToolbarControls(
 			if (item === 'print') {
 				children.push(_makeIconBtn(
 					Print,
-					'Print document',
+					L('printDocument'),
 					() => host.exec('print'),
 					State.computed(() => host.disabled.value),
 					{ dataCmd: 'print' }
@@ -1705,8 +1726,9 @@ function _parseTrackStringsToEditable(rawTracks: readonly string[]): _EditableCo
 
 function _createColumnsConfigForm(options: {
 	formKind   : 'columns-insert' | 'columns-edit'
-	submitLabel: string
+	submitLabel: OptionalStateData<string>
 	submitCmd  : string
+	labels     : State<Locale['wysiwygEditor']>
 	disabled   : State<boolean>
 	onSubmit   : (tracks: BrWysiwygColumnTrack[]) => void
 	onCancel  ?: () => void
@@ -1715,6 +1737,8 @@ function _createColumnsConfigForm(options: {
 	sync   : (tracks: readonly string[]) => void
 	cleanup: () => void
 } {
+	const L = <K extends keyof Locale['wysiwygEditor']>(key: K): State<string> =>
+		State.computed(() => options.labels.value[key] as string)
 	const tracksState = new State<_EditableColumnTrack[]>([
 		{ unit: '1fr', value: 200 },
 		{ unit: '1fr', value: 200 },
@@ -1822,17 +1846,29 @@ function _createColumnsConfigForm(options: {
 				}
 			}
 
+			const colIndex = idx + 1
 			const row = new BrElement('div', {
 				attributes: {
 					'data-br-columns-row': '',
 					'data-br-col-index': String(idx),
 				},
 			}, [
-				new BrElement('span', { attributes: { 'data-br-columns-idx': '' } }, [`Col ${idx + 1}`]),
+				new BrElement('span', { attributes: { 'data-br-columns-idx': '' } }, [
+					State.computed(() => formatLocaleTemplate(
+						options.labels.value.columnShort,
+						{ index: colIndex },
+						colIndex
+					)),
+				]),
 				new BrElement('div', { attributes: { 'data-br-columns-units': '' } }, [
 					new BrToggleButton({
 						variant: [BrButton.Variant.Outlined],
-						ariaLabel: `Column ${idx + 1} unit 1fr`,
+						ariaLabel: State.computed(() => formatLocaleTemplate(
+							options.labels.value.columnUnit,
+							{ index: colIndex, unit: '1fr' },
+							colIndex,
+							'1fr'
+						)),
 						checked: isFr,
 						disabled: options.disabled,
 						attributes: { 'data-br-col-unit': '1fr' },
@@ -1846,7 +1882,12 @@ function _createColumnsConfigForm(options: {
 					}, ['1fr']),
 					new BrToggleButton({
 						variant: [BrButton.Variant.Outlined],
-						ariaLabel: `Column ${idx + 1} unit px`,
+						ariaLabel: State.computed(() => formatLocaleTemplate(
+							options.labels.value.columnUnit,
+							{ index: colIndex, unit: 'px' },
+							colIndex,
+							'px'
+						)),
 						checked: isPx,
 						disabled: options.disabled,
 						attributes: { 'data-br-col-unit': 'px' },
@@ -1864,7 +1905,11 @@ function _createColumnsConfigForm(options: {
 					value: pxText,
 					disabled: State.computed(() => options.disabled.value || !isPx.value),
 					placeholder: State.computed(() => (isPx.value ? '200' : '1fr')),
-					ariaLabel: `Column ${idx + 1} width in px`,
+					ariaLabel: State.computed(() => formatLocaleTemplate(
+						options.labels.value.columnWidthPx,
+						{ index: colIndex },
+						colIndex
+					)),
 					attributes: {
 						min: 1,
 						max: 4000,
@@ -1914,7 +1959,7 @@ function _createColumnsConfigForm(options: {
 			type: 'button',
 			variant: [BrButton.Variant.Outlined],
 			events: { click: () => options.onCancel?.() },
-		}, ['Cancel']))
+		}, [L('cancel')]))
 	}
 
 	actionButtons.push(new BrButton({
@@ -1929,13 +1974,13 @@ function _createColumnsConfigForm(options: {
 		attributes: { 'data-br-popover-form': options.formKind },
 	}, [
 		new BrElement('div', { attributes: { 'data-br-columns-count-row': '' } }, [
-			new BrElement('span', {}, ['Columns']),
+			new BrElement('span', {}, [L('columns')]),
 			new BrButton({
 				type: 'button',
 				variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
 				disabled: State.computed(() => options.disabled.value || tracksState.value.length <= 1),
 				attributes: {
-					'aria-label': 'Decrease columns',
+					'aria-label': L('decreaseColumns'),
 					'data-br-columns-dec': '',
 				},
 				events: {
@@ -1947,7 +1992,7 @@ function _createColumnsConfigForm(options: {
 				type: 'number',
 				value: countText,
 				disabled: options.disabled,
-				ariaLabel: 'Column count',
+				ariaLabel: L('columnCount'),
 				attributes: {
 					min: 1,
 					max: 24,
@@ -1967,7 +2012,7 @@ function _createColumnsConfigForm(options: {
 				variant: [BrButton.Variant.Icon, BrButton.Variant.Outlined],
 				disabled: State.computed(() => options.disabled.value || tracksState.value.length >= 24),
 				attributes: {
-					'aria-label': 'Increase columns',
+					'aria-label': L('increaseColumns'),
 					'data-br-columns-inc': '',
 				},
 				events: {
@@ -2014,6 +2059,8 @@ export function buildContextOverlays(
 	scopeId: string
 ): BuiltContextOverlays {
 	const disabled = _isInteractiveDisabled(host)
+	const L = <K extends keyof Locale['wysiwygEditor']>(key: K): State<string> =>
+		State.computed(() => host.labels.value[key] as string)
 	const popovers: BrPopover[] = []
 	const triggerEls: Partial<Record<ContextBlockKind, HTMLDivElement>> = {}
 	let resizerEl: HTMLDivElement | undefined
@@ -2038,7 +2085,7 @@ export function buildContextOverlays(
 
 	const makeOptionHandle = (
 		kind: ContextBlockKind,
-		label: string,
+		label: OptionalStateData<string>,
 		visible: State<boolean>,
 		menu: BrMenu,
 		extraChildren: BrComponent<any>[] = []
@@ -2081,59 +2128,60 @@ export function buildContextOverlays(
 	withoutDefaults(() => {
 		// Table options menu
 		const tableMenu = new BrMenu({
-			ariaLabel: 'Table options',
+			ariaLabel: L('tableOptions'),
 			position: BrPopover.Position.CenterBottomToRight,
 			gap: 4,
 		}, [
-			new BrMenuItemHeader({}, ['Table']),
+			new BrMenuItemHeader({}, [L('table')]),
 			new BrMenuItem({
 				leading: new BrIcon(AddRowAbove),
 				attributes: { 'data-br-cmd': 'tableAddRowAbove' },
 				onSelect: () => host.exec('tableAddRowAbove'),
-			}, ['Add row above']),
+			}, [L('addRowAbove')]),
 			new BrMenuItem({
 				leading: new BrIcon(AddRowBelow),
 				attributes: { 'data-br-cmd': 'tableAddRowBelow' },
 				onSelect: () => host.exec('tableAddRowBelow'),
-			}, ['Add row below']),
+			}, [L('addRowBelow')]),
 			new BrMenuItem({
 				leading: new BrIcon(AddColumnLeft),
 				attributes: { 'data-br-cmd': 'tableAddColumnLeft' },
 				onSelect: () => host.exec('tableAddColumnLeft'),
-			}, ['Add column left']),
+			}, [L('addColumnLeft')]),
 			new BrMenuItem({
 				leading: new BrIcon(AddColumnRight),
 				attributes: { 'data-br-cmd': 'tableAddColumnRight' },
 				onSelect: () => host.exec('tableAddColumnRight'),
-			}, ['Add column right']),
+			}, [L('addColumnRight')]),
 			new BrMenuItemDivider(),
 			new BrMenuItemCheckBox({
 				checked: State.computed(() => host.formatState.value.tableHeader),
 				attributes: { 'data-br-cmd': 'tableToggleHeader' },
 				onChange: () => host.exec('tableToggleHeader'),
-			}, ['Header row']),
+			}, [L('headerRow')]),
 			new BrMenuItemDivider(),
 			new BrMenuItem({
 				attributes: { 'data-br-cmd': 'tableDeleteRow' },
 				onSelect: () => host.exec('tableDeleteRow'),
-			}, ['Delete row']),
+			}, [L('deleteRow')]),
 			new BrMenuItem({
 				attributes: { 'data-br-cmd': 'tableDeleteColumn' },
 				onSelect: () => host.exec('tableDeleteColumn'),
-			}, ['Delete column']),
+			}, [L('deleteColumn')]),
 			new BrMenuItem({
 				leading: new BrIcon(Delete),
 				destructive: true,
 				attributes: { 'data-br-cmd': 'tableDelete' },
 				onSelect: () => host.exec('tableDelete'),
-			}, ['Delete table']),
+			}, [L('deleteTable')]),
 		])
 
 		// Columns edit popover + options menu
 		const columnsEditForm = _createColumnsConfigForm({
 			formKind: 'columns-edit',
-			submitLabel: 'Apply',
+			submitLabel: L('apply'),
 			submitCmd: 'columnsApply',
+			labels: host.labels,
 			disabled,
 			onCancel: () => columnsEditPopover.close(),
 			onSubmit: (tracks) => {
@@ -2143,7 +2191,7 @@ export function buildContextOverlays(
 		})
 		const columnsEditPopover = new BrPopover({
 			role: BrPopover.Role.Dialog,
-			ariaLabel: 'Edit columns',
+			ariaLabel: L('editColumns'),
 			position: BrPopover.Position.CenterBottomToRight,
 			gap: 6,
 			className: 'br:wysiwyg-popover br:wysiwyg-columns-popover',
@@ -2151,11 +2199,11 @@ export function buildContextOverlays(
 		popovers.push(columnsEditPopover)
 
 		const columnsMenu = new BrMenu({
-			ariaLabel: 'Column options',
+			ariaLabel: L('columnOptions'),
 			position: BrPopover.Position.CenterBottomToRight,
 			gap: 4,
 		}, [
-			new BrMenuItemHeader({}, ['Columns']),
+			new BrMenuItemHeader({}, [L('columns')]),
 			new BrMenuItem({
 				leading: new BrIcon(Edit),
 				attributes: { 'data-br-cmd': 'columnsConfigure' },
@@ -2163,39 +2211,39 @@ export function buildContextOverlays(
 					columnsEditForm.sync(host.formatState.value.columnTracks)
 					columnsEditPopover.open({ anchor: triggerEls.columns })
 				},
-			}, ['Edit columns…']),
+			}, [L('editColumnsMenu')]),
 			new BrMenuItem({
 				leading: new BrIcon(Add),
 				attributes: { 'data-br-cmd': 'columnsAdd' },
 				onSelect: () => host.exec('columnsAdd'),
-			}, ['Add column']),
+			}, [L('addColumn')]),
 			new BrMenuItem({
 				leading: new BrIcon(Remove),
 				attributes: { 'data-br-cmd': 'columnsRemove' },
 				onSelect: () => host.exec('columnsRemove'),
-			}, ['Remove column']),
+			}, [L('removeColumn')]),
 			new BrMenuItemDivider(),
 			new BrMenuItem({
 				leading: new BrIcon(Delete),
 				destructive: true,
 				attributes: { 'data-br-cmd': 'columnsUnwrap' },
 				onSelect: () => host.exec('columnsUnwrap'),
-			}, ['Unwrap columns']),
+			}, [L('unwrapColumns')]),
 		])
 
 		// Image alt-text popover + options menu
 		const imgAltPopover = new BrPopover({
 			role: BrPopover.Role.Dialog,
-			ariaLabel: 'Edit image alt text',
+			ariaLabel: L('editImageAltText'),
 			position: BrPopover.Position.CenterBottomToRight,
 			gap: 6,
 			className: 'br:wysiwyg-popover',
 		}, [
 			new BrElement('div', { attributes: { 'data-br-popover-form': 'image-alt' } }, [
 				new BrInput({
-					placeholder: 'Describe image...',
+					placeholder: L('describeImagePlaceholder'),
 					value: imgAlt,
-					ariaLabel: 'Selected image alt text',
+					ariaLabel: L('selectedImageAltText'),
 					inputEvents: {
 						keydown: (ev) => {
 							if (ev.key === 'Enter') {
@@ -2216,23 +2264,23 @@ export function buildContextOverlays(
 								imgAltPopover.close()
 							},
 						},
-					}, ['Apply']),
+					}, [L('apply')]),
 				]),
 			]),
 		])
 		popovers.push(imgAltPopover)
 
 		const imageMenu = new BrMenu({
-			ariaLabel: 'Image options',
+			ariaLabel: L('imageOptions'),
 			position: BrPopover.Position.CenterBottomToRight,
 			gap: 4,
 		}, [
-			new BrMenuItemHeader({}, ['Image']),
-			new BrSubMenu({ label: 'Position' }, [
+			new BrMenuItemHeader({}, [L('image')]),
+			new BrSubMenu({ label: L('position') }, [
 				...([
-					{ label: 'Inline', value: 'inline' },
-					{ label: 'In front of text', value: 'front' },
-					{ label: 'Behind text', value: 'behind' },
+					{ key: 'positionInline', value: 'inline' },
+					{ key: 'positionFront', value: 'front' },
+					{ key: 'positionBehind', value: 'behind' },
 				] as const).map(opt => new BrMenuItemRadio({
 					name: `${scopeId}-img-pos`,
 					value: opt.value,
@@ -2244,9 +2292,9 @@ export function buildContextOverlays(
 							host.onUpdateImage({ position: opt.value })
 						}
 					},
-				}, [opt.label])),
+				}, [L(opt.key)])),
 			]),
-			new BrSubMenu({ label: 'Width' }, [
+			new BrSubMenu({ label: L('width') }, [
 				...(['25%', '50%', '75%', '100%'] as const).map(w => new BrMenuItemRadio({
 					name: `${scopeId}-img-width`,
 					value: w,
@@ -2260,7 +2308,7 @@ export function buildContextOverlays(
 					},
 				}, [w])),
 			]),
-			new BrSubMenu({ label: 'Alignment' }, [
+			new BrSubMenu({ label: L('alignment') }, [
 				...(['left', 'center', 'right'] as const).map((a: BrWysiwygImageAlign) => new BrMenuItemRadio({
 					name: `${scopeId}-img-align`,
 					value: a,
@@ -2272,7 +2320,7 @@ export function buildContextOverlays(
 							host.onUpdateImage({ align: a })
 						}
 					},
-				}, [a === 'left' ? 'Left' : a === 'center' ? 'Center' : 'Right'])),
+				}, [L(a)])),
 			]),
 			new BrMenuItem({
 				leading: new BrIcon(Edit),
@@ -2280,27 +2328,27 @@ export function buildContextOverlays(
 				onSelect: () => {
 					imgAltPopover.open({ anchor: triggerEls.image })
 				},
-			}, ['Edit alt text']),
+			}, [L('editAltText')]),
 			new BrMenuItemDivider(),
 			new BrMenuItem({
 				leading: new BrIcon(Delete),
 				destructive: true,
 				attributes: { 'data-br-cmd': 'imgDelete' },
 				onSelect: () => host.onDeleteImage(),
-			}, ['Delete image']),
+			}, [L('deleteImage')]),
 		])
 
 		// Link options menu
 		const linkHeader = State.computed(() => {
 			const href = host.formatState.value.linkHref
 			if (!href) {
-				return 'Link'
+				return host.labels.value.link
 			}
 
 			return href.length > 34 ? `${href.slice(0, 33)}…` : href
 		})
 		const linkMenu = new BrMenu({
-			ariaLabel: 'Link options',
+			ariaLabel: L('linkOptions'),
 			position: BrPopover.Position.CenterBottomToRight,
 			gap: 4,
 		}, [
@@ -2314,37 +2362,37 @@ export function buildContextOverlays(
 						window.open(href, '_blank', 'noopener,noreferrer')
 					}
 				},
-			}, ['Open in new tab']),
+			}, [L('openInNewTab')]),
 			new BrMenuItem({
 				leading: new BrIcon(Edit),
 				attributes: { 'data-br-cmd': 'linkEdit' },
 				onSelect: () => host.openLinkDialog(triggerEls.link),
-			}, ['Edit link']),
+			}, [L('editLink')]),
 			new BrMenuItemDivider(),
 			new BrMenuItem({
 				leading: new BrIcon(LinkOff),
 				destructive: true,
 				attributes: { 'data-br-cmd': 'unlink' },
 				onSelect: () => host.exec('unlink'),
-			}, ['Remove link']),
+			}, [L('removeLink')]),
 		])
 
 		// Page break options menu
 		const pageBreakMenu = new BrMenu({
-			ariaLabel: 'Page break options',
+			ariaLabel: L('pageBreakOptions'),
 			position: BrPopover.Position.CenterBottomToRight,
 			gap: 4,
 		}, [
-			new BrMenuItemHeader({}, ['Page Break']),
+			new BrMenuItemHeader({}, [L('pageBreak')]),
 			new BrMenuItem({
 				leading: new BrIcon(Delete),
 				destructive: true,
 				attributes: { 'data-br-cmd': 'pageBreakDelete' },
 				onSelect: () => host.onDeletePageBreak(),
-			}, ['Delete page break']),
+			}, [L('deletePageBreak')]),
 		])
 
-		const makeResizeHandle = (corner: ImageResizeCorner, label: string) => {
+		const makeResizeHandle = (corner: ImageResizeCorner, label: OptionalStateData<string>) => {
 			return new BrElement('button', {
 				attributes: {
 					type: 'button',
@@ -2380,10 +2428,10 @@ export function buildContextOverlays(
 			},
 			ref: (el) => { resizerEl = el },
 		}, [
-			makeResizeHandle('nw', 'Resize image from top-left'),
-			makeResizeHandle('ne', 'Resize image from top-right'),
-			makeResizeHandle('sw', 'Resize image from bottom-left'),
-			makeResizeHandle('se', 'Resize image from bottom-right'),
+			makeResizeHandle('nw', L('resizeImageTopLeft')),
+			makeResizeHandle('ne', L('resizeImageTopRight')),
+			makeResizeHandle('sw', L('resizeImageBottomLeft')),
+			makeResizeHandle('se', L('resizeImageBottomRight')),
 			new BrElement('span', {
 				attributes: {
 					'data-br-resize-badge': '',
@@ -2406,33 +2454,33 @@ export function buildContextOverlays(
 			imageResizerBox,
 			makeOptionHandle(
 				'table',
-				'Table options',
+				L('tableOptions'),
 				State.computed(() => host.formatState.value.inTable),
 				tableMenu
 			),
 			makeOptionHandle(
 				'columns',
-				'Column options',
+				L('columnOptions'),
 				State.computed(() => host.formatState.value.inColumns),
 				columnsMenu,
 				[columnsEditPopover]
 			),
 			makeOptionHandle(
 				'image',
-				'Image options',
+				L('imageOptions'),
 				State.computed(() => host.selectedImage.value !== null),
 				imageMenu,
 				[imgAltPopover]
 			),
 			makeOptionHandle(
 				'link',
-				'Link options',
+				L('linkOptions'),
 				State.computed(() => host.formatState.value.link),
 				linkMenu
 			),
 			makeOptionHandle(
 				'pageBreak',
-				'Page break options',
+				L('pageBreakOptions'),
 				State.computed(() => host.selectedPageBreak.value !== null),
 				pageBreakMenu
 			),

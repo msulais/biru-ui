@@ -1,3 +1,4 @@
+import type { Locale } from "../../locales/types.ts"
 import type { BrWysiwygBlockIndentPayload } from "./_commands.ts"
 import { State } from "../../utils/state.ts"
 import { BrElement } from "../element/element.ts"
@@ -14,6 +15,7 @@ type _RulerHandleKind = 'firstLine' | 'hanging' | 'left' | 'right'
 
 /** Host callbacks and reactive state passed to `buildMarginRuler`. */
 export type RulerHost = {
+	labels         : State<Locale['wysiwygEditor']>
 	marginLeft     : State<number>
 	marginRight    : State<number>
 	textIndent     : State<number>
@@ -276,13 +278,13 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 
 	const makeHandle = (
 		kind: _RulerHandleKind,
-		label: string,
+		label: State<string>,
 		posState: State<number>,
 		valueTextState: State<string>,
 		maxState: State<number>
 	) => {
 		const isRight = kind === 'right'
-		const tipText = State.computed(() => `${label}: ${valueTextState.value}`)
+		const tipText = State.computed(() => `${label.value}: ${valueTextState.value}`)
 
 		return new BrTooltip({
 			content: tipText,
@@ -339,7 +341,7 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 	const element = withoutDefaults(() => new BrElement('div', {
 		attributes: {
 			'data-br-ruler': '',
-			'aria-label': 'Selection indent and margin ruler',
+			'aria-label': State.computed(() => host.labels.value.rulerAriaLabel),
 		},
 		onCreate: () => {
 			measureTrack()
@@ -385,28 +387,28 @@ export function buildMarginRuler(host: RulerHost): BuiltRuler {
 			})),
 			makeHandle(
 				'firstLine',
-				'First-line indent',
+				State.computed(() => host.labels.value.firstLineIndent),
 				firstLinePos,
 				State.computed(() => `${host.textIndent.value}px`),
 				State.computed(() => maxLeftEdge())
 			),
 			makeHandle(
 				'hanging',
-				'Hanging indent',
+				State.computed(() => host.labels.value.hangingIndent),
 				host.marginLeft,
 				State.computed(() => `${host.marginLeft.value}px`),
 				State.computed(() => maxLeftEdge())
 			),
 			makeHandle(
 				'left',
-				'Left indent',
+				State.computed(() => host.labels.value.leftIndent),
 				host.marginLeft,
 				State.computed(() => `${host.marginLeft.value}px`),
 				State.computed(() => maxLeftEdge())
 			),
 			makeHandle(
 				'right',
-				'Right margin',
+				State.computed(() => host.labels.value.rightMargin),
 				host.marginRight,
 				State.computed(() => `${host.marginRight.value}px`),
 				State.computed(() => maxRightEdge())

@@ -1,3 +1,4 @@
+import type { Locale } from "../../locales/types.ts"
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
@@ -26,6 +27,7 @@ import type {
 	ImageResizeCorner,
 	ToolbarHost,
 } from "./_toolbar.ts"
+import { resolveLocaleState } from "../../locales/context.ts"
 import { isState, State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
 import { createDefaultScope } from "../default/default.ts"
@@ -151,6 +153,7 @@ export type BrWysiwygEditorOptions = Omit<BrElementOptions<'div'>, 'id'> & {
 	ariaLabelledBy ?: OptionalStateData<string>
 	ariaDescribedBy?: OptionalStateData<string>
 	ariaInvalid    ?: OptionalStateData<boolean>
+	labels         ?: Partial<Locale['wysiwygEditor']>
 	parts          ?: BrWysiwygEditorParts
 }
 
@@ -173,6 +176,7 @@ export type BrWysiwygEditorDefaultOptions = Pick<
 	| 'onImageUpload'
 	| 'ariaDescribedBy'
 	| 'ariaInvalid'
+	| 'labels'
 >
 
 const DEFAULT_MAX_IMAGE_SIZE = 5 * 1024 * 1024
@@ -673,7 +677,22 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 
 		this.#bindReactiveOptions(opt)
 
+		const localeState = resolveLocaleState(ref)
+		const labelsState: State<Locale['wysiwygEditor']> = State.computed(() => (
+			opt.labels
+				? { ...localeState.value.wysiwygEditor, ...opt.labels }
+				: localeState.value.wysiwygEditor
+		))
+		const applyPageBreakLabel = (label: string) => {
+			ref.style.setProperty('--br-wysiwyg-page-break-label', JSON.stringify(label))
+		}
+		applyPageBreakLabel(labelsState.value.pageBreak)
+		this.#subscribers.push(
+			labelsState.subscribe((next) => applyPageBreakLabel(next.pageBreak))
+		)
+
 		const host: ToolbarHost = {
+			labels: labelsState,
 			formatState: this.#formatState,
 			canUndo: this.#canUndoState,
 			canRedo: this.#canRedoState,
@@ -736,7 +755,7 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 			...opt.parts?.toolbar,
 			attributes: {
 				role: 'toolbar',
-				'aria-label': 'Text formatting',
+				'aria-label': State.computed(() => labelsState.value.toolbarAriaLabel),
 				'data-br-toolbar': '',
 				hidden: State.computed(() => !showTop.value),
 				...(opt.parts?.toolbar?.attributes && !isState(opt.parts.toolbar.attributes)
@@ -746,6 +765,7 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 		}, this.#topBuilt.children)
 
 		this.#builtRuler = buildMarginRuler({
+			labels: labelsState,
 			marginLeft: State.computed(() => this.#formatState.value.marginLeft),
 			marginRight: State.computed(() => this.#formatState.value.marginRight),
 			textIndent: State.computed(() => this.#formatState.value.textIndent),
@@ -801,7 +821,7 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 			...opt.parts?.floatingToolbar,
 			attributes: {
 				role: 'toolbar',
-				'aria-label': 'Selection formatting',
+				'aria-label': State.computed(() => labelsState.value.floatingToolbarAriaLabel),
 				'data-br-floating-toolbar': '',
 				hidden: State.computed(() => !showFloating.value),
 				...(opt.parts?.floatingToolbar?.attributes
@@ -827,7 +847,7 @@ export class BrWysiwygEditor extends BrElement<'div'> {
 				'data-placeholder': opt.placeholder,
 				'aria-disabled': State.computed(() => (this.#disabledState.value ? 'true' : undefined)),
 				'aria-readonly': State.computed(() => (this.#readOnlyState.value ? 'true' : undefined)),
-				'aria-label': opt.ariaLabel ?? 'Rich text editor',
+				'aria-label': opt.ariaLabel ?? State.computed(() => labelsState.value.editorAriaLabel),
 				'aria-labelledby': opt.ariaLabelledBy,
 				'aria-describedby': opt.ariaDescribedBy,
 				'aria-invalid': State.computed(() => {

@@ -205,6 +205,11 @@ export const wysiwygEditorPage: DemoPage = {
 			description: 'Invoked with sanitized HTML whenever user edits or commands change the document.',
 		},
 		{
+			name: 'labels',
+			type: "Partial<Locale['wysiwygEditor']>",
+			description: 'Optional per-instance overrides for localized toolbar, dialog, menu, ruler, and page-break labels (defaults to active BrConfig locale).',
+		},
+		{
 			name: 'disabled / readOnly',
 			type: 'OptionalStateData<boolean>',
 			defaultValue: 'false',
