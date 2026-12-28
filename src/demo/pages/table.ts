@@ -159,10 +159,15 @@ export const tablePage: DemoPage = {
 			description : 'Adds per-column visibility checkboxes to the header options menu.',
 		},
 		{
-			name        : 'selectable',
-			type        : "OptionalStateData<'single' | 'multiple' | false>",
+			name       : 'columnOrder / hiddenColumnIds',
+			type       : 'OptionalStateData<readonly string[]>',
+			description: 'Controlled or two-way `State` arrays for persisting and syncing column display order and hidden columns.',
+		},
+		{
+			name        : 'selectable / isRowSelectable',
+			type        : "OptionalStateData<'single' | 'multiple' | false> / (row: T, index: number) => boolean",
 			defaultValue: 'false',
-			description : 'Enables single (radio) or multiple (checkbox + select-all) row selection.',
+			description : 'Enables single (radio) or multiple (checkbox + select-all) row selection, with optional per-row selectability filtering.',
 		},
 		{
 			name       : 'sort / manualSort',
@@ -198,16 +203,18 @@ export const tablePage: DemoPage = {
 		const size = new State<BrTableSize>(BrTable.Size.Medium)
 		const selectable = new State<BrTableSelectionMode | false>(BrTable.SelectionMode.Multiple)
 		const selectedKeys = new State<readonly BrTableRowKey[]>([1])
+		const columnOrder = new State<readonly string[]>([
+			'name',
+			'role',
+			'team',
+			'score',
+			'active',
+			'joined',
+		])
+		const hiddenColumnIds = new State<readonly string[]>([])
 		const sort = new State<BrTableSort | null>(null)
 		const data = new State<readonly Member[]>(SAMPLE_MEMBERS)
-		const statusText = new State('Selected: [1] · Sort: none')
-
-		const updateStatus = () => {
-			const keys = selectedKeys.value.join(', ')
-			const s = sort.value
-			const sortDesc = s ? `${s.columnId} (${s.direction})` : 'none'
-			statusText.set(`Selected: [${keys}] · Sort: ${sortDesc}`)
-		}
+		const statusText = new State('Selected: [1] · Sort: none · Printable: 5/6 cols')
 
 		const columns: BrTableColumn<Member>[] = [
 			{
@@ -260,14 +267,29 @@ export const tablePage: DemoPage = {
 			},
 		]
 
-		const table = new BrTable<Member>({
+		let table!: BrTable<Member>
+		const updateStatus = () => {
+			const keys = selectedKeys.value.join(', ')
+			const s = sort.value
+			const sortDesc = s ? `${s.columnId} (${s.direction})` : 'none'
+			const printableCount = table.printableColumnIds.length
+			const visibleCount = table.visibleColumnIds.length
+			statusText.set(
+				`Selected: [${keys}] · Sort: ${sortDesc} · Printable: ${printableCount}/${visibleCount} cols`
+			)
+		}
+
+		table = new BrTable<Member>({
 			columns,
 			data,
-			rowKey           : (row) => row.id,
+			rowKey                  : (row) => row.id,
+			isRowSelectable         : (row) => row.active,
 			resizable,
 			enableResizableToggle,
 			reorderable,
 			hideable,
+			columnOrder,
+			hiddenColumnIds,
 			selectable,
 			selectedKeys,
 			sort,
@@ -275,9 +297,11 @@ export const tablePage: DemoPage = {
 			stickyHeader,
 			striped,
 			bordered,
-			style            : { maxHeight: '22rem' },
-			onSelectionChange: () => updateStatus(),
-			onSortChange     : () => updateStatus(),
+			style                   : { maxHeight: '22rem' },
+			onSelectionChange       : () => updateStatus(),
+			onSortChange            : () => updateStatus(),
+			onColumnOrderChange     : () => updateStatus(),
+			onColumnVisibilityChange: () => updateStatus(),
 		})
 
 		return el('div', { className: 'demo-stack' }, [

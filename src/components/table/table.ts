@@ -134,10 +134,13 @@ export type BrTableOptions<T extends Record<string, unknown> = Record<string, un
 		data                     : OptionalStateData<readonly T[]>
 		rowKey                  ?: (row: T, index: number) => BrTableRowKey
 		rowOptions              ?: (row: T, index: number) => BrElementOptions<'tr'>
+		isRowSelectable         ?: (row: T, index: number) => boolean
 		resizable               ?: OptionalStateData<boolean>
 		enableResizableToggle   ?: OptionalStateData<boolean>
 		reorderable             ?: OptionalStateData<boolean>
 		hideable                ?: OptionalStateData<boolean>
+		columnOrder             ?: OptionalStateData<readonly string[]>
+		hiddenColumnIds         ?: OptionalStateData<readonly string[]>
 		selectable              ?: OptionalStateData<BrTableSelectionMode | false>
 		selectedKeys            ?: OptionalStateData<readonly BrTableRowKey[]>
 		sort                    ?: OptionalStateData<BrTableSort | null>
@@ -378,8 +381,11 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	#resolvedOptions   ?: BrTableOptions<T>
 	#localeState       ?: State<Locale>
 	#instanceId         : string
-	#columnState        = new Map<string, _ColumnState<T>>()
-	#colElements        = new Map<string, HTMLTableColElement>()
+	#columnState                 = new Map<string, _ColumnState<T>>()
+	#columnsSynced               = false
+	#hasLocalColumnOrderOverride = false
+	#hasLocalHiddenOverride      = false
+	#colElements                 = new Map<string, HTMLTableColElement>()
 	#sortState         ?: BrTableSort | null
 	#resizableOverride ?: boolean
 	#hadResizable       = false
@@ -412,6 +418,35 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		}
 
 		return ids
+	}
+
+	/** Currently visible column IDs in active display order. */
+	public get visibleColumnIds(): string[] {
+		return this.#getVisibleColumnStates().map((entry) => entry.id)
+	}
+
+	/** Currently visible column definitions in active display order. */
+	public get visibleColumns(): readonly BrTableColumn<T>[] {
+		return this.#getVisibleColumnStates().map((entry) => entry.column)
+	}
+
+	/** Currently visible column IDs eligible for printing/exporting (`printable !== false`). */
+	public get printableColumnIds(): string[] {
+		return this.#getVisibleColumnStates()
+			.filter((entry) => entry.column.printable !== false)
+			.map((entry) => entry.id)
+	}
+
+	/** Currently visible column definitions eligible for printing/exporting (`printable !== false`). */
+	public get printableColumns(): readonly BrTableColumn<T>[] {
+		return this.#getVisibleColumnStates()
+			.filter((entry) => entry.column.printable !== false)
+			.map((entry) => entry.column)
+	}
+
+	/** Rows in their exact rendered order (applying client-side sorting unless `manualSort` is true). */
+	public get sortedData(): readonly T[] {
+		return this.#getSortedRows().map((entry) => entry.row)
 	}
 
 	/** Map of current column widths in pixels keyed by column ID. */
@@ -462,15 +497,16 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	/** Currently selected row keys. */
 	public get selectedKeys(): BrTableRowKey[] {
 		const opt = this.#resolvedOptions ?? this.#options
-		if (opt.selectedKeys !== undefined) {
-			return [...(_readOption(opt.selectedKeys) ?? [])]
-		}
+		const raw = opt.selectedKeys !== undefined
+			? (_readOption(opt.selectedKeys) ?? [])
+			: [...this.#selectedKeys]
 
-		return [...this.#selectedKeys]
+		return this.#filterSelectableKeys(raw)
 	}
 
 	/** Updates a single column's width (clamped to `minWidth`/`maxWidth`) and notifies listeners. */
 	public setColumnWidth(columnId: string, width: number): void {
+		this.#ensureColumnState()
 		const entry = this.#columnState.get(columnId)
 		if (!entry) {
 			return
@@ -497,6 +533,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	 * applies the clamped width, and returns the resulting pixel width.
 	 */
 	public fitColumnWidth(columnId: string): number {
+		this.#ensureColumnState()
 		const entry = this.#columnState.get(columnId)
 		if (!entry) {
 			return 0
@@ -517,6 +554,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 
 	/** Shows or hides a column when hiding is permitted for that column. */
 	public setColumnHidden(columnId: string, hidden: boolean): void {
+		this.#ensureColumnState()
 		const entry = this.#columnState.get(columnId)
 		if (!entry || entry.column.hideable === false) {
 			return
@@ -527,59 +565,104 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		}
 
 		this.#columnState.set(columnId, { ...entry, hidden })
-		this.#renderTable()
+		this.#hasLocalHiddenOverride = true
+
 		const opt = this.#resolvedOptions ?? this.#options
-		opt.onColumnVisibilityChange?.(columnId, hidden, this.hiddenColumnIds)
+		const nextHidden = this.hiddenColumnIds
+		if (opt.hiddenColumnIds instanceof State) {
+			opt.hiddenColumnIds.set(nextHidden)
+		}
+		else {
+			this.#renderTable()
+		}
+
+		opt.onColumnVisibilityChange?.(columnId, hidden, nextHidden)
 	}
 
 	/** Reorders columns to match `columnIds` (unknown IDs are ignored; omitted IDs stay at end). */
 	public setColumnOrder(columnIds: readonly string[]): void {
-		const ordered = this.#getOrderedColumnStates()
-		const seen = new Set<string>()
-		const nextOrder: string[] = []
+		this.#ensureColumnState()
+		const nextOrder = this.#applyColumnOrder(columnIds, false)
+		this.#hasLocalColumnOrderOverride = true
 
-		for (const id of columnIds) {
-			if (this.#columnState.has(id) && !seen.has(id)) {
-				seen.add(id)
-				nextOrder.push(id)
-			}
-		}
-
-		for (const state of ordered) {
-			if (!seen.has(state.id)) {
-				seen.add(state.id)
-				nextOrder.push(state.id)
-			}
-		}
-
-		for (let i = 0; i < nextOrder.length; i++) {
-			const id = nextOrder[i]!
-			const entry = this.#columnState.get(id)!
-			this.#columnState.set(id, { ...entry, order: i })
-		}
-
-		this.#renderTable()
 		const opt = this.#resolvedOptions ?? this.#options
+		if (opt.columnOrder instanceof State) {
+			opt.columnOrder.set(nextOrder)
+		}
+		else {
+			this.#renderTable()
+		}
+
 		opt.onColumnOrderChange?.(nextOrder)
 	}
 
 	/** Resets column order, widths, and visibility back to the initial column definitions. */
 	public resetColumns(): void {
+		this.#ensureColumnState()
 		const ordered = [...this.#columnState.values()].sort(
 			(a, b) => a.originalOrder - b.originalOrder
 		)
+		const hiddenChanges: { id: string; hidden: boolean }[] = []
+		const widthChanges: { id: string; width: number }[] = []
+
 		for (const entry of ordered) {
+			const prevHidden = this.#isColumnEffectivelyHidden(entry)
+			const nextWidth = _clampWidth(
+				entry.column.width ?? _DEFAULT_COLUMN_WIDTH,
+				entry.column
+			)
+			const nextHidden = entry.column.hideable === false
+				? false
+				: (entry.column.hidden ?? false)
+
+			if (prevHidden !== nextHidden) {
+				hiddenChanges.push({ id: entry.id, hidden: nextHidden })
+			}
+
+			if (entry.width !== nextWidth) {
+				widthChanges.push({ id: entry.id, width: nextWidth })
+			}
+
 			this.#columnState.set(entry.id, {
 				...entry,
 				order : entry.originalOrder,
-				width : _clampWidth(entry.column.width ?? _DEFAULT_COLUMN_WIDTH, entry.column),
-				hidden: entry.column.hidden ?? false,
+				width : nextWidth,
+				hidden: nextHidden,
 			})
 		}
 
-		this.#renderTable()
+		this.#hasLocalColumnOrderOverride = true
+		this.#hasLocalHiddenOverride = true
+
 		const opt = this.#resolvedOptions ?? this.#options
-		opt.onColumnOrderChange?.(this.columnOrder)
+		const nextOrder = this.columnOrder
+		const nextHidden = this.hiddenColumnIds
+		const nextWidths = this.columnWidths
+
+		const orderState = opt.columnOrder instanceof State ? opt.columnOrder : undefined
+		const hiddenState = opt.hiddenColumnIds instanceof State ? opt.hiddenColumnIds : undefined
+
+		if (orderState || hiddenState) {
+			State.batch(() => {
+				if (orderState) {
+					orderState.set(nextOrder)
+				}
+				if (hiddenState) {
+					hiddenState.set(nextHidden)
+				}
+			})
+		}
+		else {
+			this.#renderTable()
+		}
+
+		opt.onColumnOrderChange?.(nextOrder)
+		for (const change of hiddenChanges) {
+			opt.onColumnVisibilityChange?.(change.id, change.hidden, nextHidden)
+		}
+		for (const change of widthChanges) {
+			opt.onColumnResize?.(change.id, change.width, nextWidths)
+		}
 	}
 
 	/** Sets or clears the active sort state and notifies `onSortChange`. */
@@ -599,9 +682,10 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	/** Replaces the current row selection with `keys` and notifies `onSelectionChange`. */
 	public setSelectedKeys(keys: readonly BrTableRowKey[]): void {
 		const mode = this.#getSelectionMode()
+		const filtered = this.#filterSelectableKeys(keys)
 		const nextKeys = mode === BrTable.SelectionMode.Single
-			? (keys.length > 0 ? [keys[0]!] : [])
-			: [...new Set(keys)]
+			? (filtered.length > 0 ? [filtered[0]!] : [])
+			: [...new Set(filtered)]
 
 		this.#applySelection(nextKeys)
 	}
@@ -665,13 +749,52 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		return false
 	}
 
-	#getSelectedKeySet(): Set<BrTableRowKey> {
+	#isRowSelectable(row: T, originalIndex: number): boolean {
 		const opt = this.#resolvedOptions ?? this.#options
-		if (opt.selectedKeys !== undefined) {
-			return new Set(_readOption(opt.selectedKeys) ?? [])
+		return opt.isRowSelectable ? Boolean(opt.isRowSelectable(row, originalIndex)) : true
+	}
+
+	#getNonSelectableKeySet(): Set<BrTableRowKey> {
+		const opt = this.#resolvedOptions ?? this.#options
+		const nonSelectable = new Set<BrTableRowKey>()
+		if (!opt.isRowSelectable) {
+			return nonSelectable
 		}
 
-		return this.#selectedKeys
+		const data = _readOption(opt.data) ?? []
+		const selectable = new Set<BrTableRowKey>()
+		for (let i = 0; i < data.length; i++) {
+			const row = data[i]!
+			const key = this.#getRowKey(row, i)
+			if (this.#isRowSelectable(row, i)) {
+				selectable.add(key)
+				nonSelectable.delete(key)
+			}
+			else if (!selectable.has(key)) {
+				nonSelectable.add(key)
+			}
+		}
+
+		return nonSelectable
+	}
+
+	#filterSelectableKeys(keys: readonly BrTableRowKey[]): BrTableRowKey[] {
+		const nonSelectable = this.#getNonSelectableKeySet()
+		if (nonSelectable.size === 0) {
+			return [...keys]
+		}
+
+		return keys.filter((key) => !nonSelectable.has(key))
+	}
+
+	#getSelectedKeySet(): Set<BrTableRowKey> {
+		return new Set(this.selectedKeys)
+	}
+
+	#ensureColumnState(): void {
+		if (!this.#columnsSynced) {
+			this.#syncColumnsFromOption()
+		}
 	}
 
 	#isColumnEffectivelyHidden(entry: _ColumnState<T>): boolean {
@@ -679,6 +802,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	}
 
 	#getOrderedColumnStates(): _ColumnState<T>[] {
+		this.#ensureColumnState()
 		return [...this.#columnState.values()].sort((a, b) => a.order - b.order)
 	}
 
@@ -688,15 +812,90 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		)
 	}
 
+	#applyColumnOrder(columnIds: readonly string[], sortRemainingByOriginal: boolean): string[] {
+		const base = sortRemainingByOriginal
+			? [...this.#columnState.values()].sort((a, b) => a.originalOrder - b.originalOrder)
+			: this.#getOrderedColumnStates()
+		const seen = new Set<string>()
+		const nextOrder: string[] = []
+
+		for (const id of columnIds) {
+			if (this.#columnState.has(id) && !seen.has(id)) {
+				seen.add(id)
+				nextOrder.push(id)
+			}
+		}
+
+		for (const state of base) {
+			if (!seen.has(state.id)) {
+				seen.add(state.id)
+				nextOrder.push(state.id)
+			}
+		}
+
+		for (let i = 0; i < nextOrder.length; i++) {
+			const id = nextOrder[i]!
+			const entry = this.#columnState.get(id)!
+			this.#columnState.set(id, { ...entry, order: i })
+		}
+
+		return nextOrder
+	}
+
+	#applyHiddenColumnIds(hiddenIds: readonly string[]): void {
+		const hiddenSet = new Set(hiddenIds)
+		for (const entry of this.#columnState.values()) {
+			const nextHidden = entry.column.hideable === false
+				? false
+				: hiddenSet.has(entry.id)
+			if (entry.hidden !== nextHidden) {
+				this.#columnState.set(entry.id, { ...entry, hidden: nextHidden })
+			}
+		}
+	}
+
+	#syncColumnOrderFromOption(resetOnUndefined = false): void {
+		const opt = this.#resolvedOptions ?? this.#options
+		const order = _readOption(opt.columnOrder)
+		if (order !== undefined) {
+			this.#applyColumnOrder(order, true)
+		}
+		else if (resetOnUndefined) {
+			this.#applyColumnOrder([], true)
+		}
+	}
+
+	#syncHiddenColumnsFromOption(resetOnUndefined = false): void {
+		const opt = this.#resolvedOptions ?? this.#options
+		const hiddenIds = _readOption(opt.hiddenColumnIds)
+		if (hiddenIds !== undefined) {
+			this.#applyHiddenColumnIds(hiddenIds)
+		}
+		else if (resetOnUndefined) {
+			for (const entry of this.#columnState.values()) {
+				const nextHidden = entry.column.hideable === false
+					? false
+					: (entry.column.hidden ?? false)
+				if (entry.hidden !== nextHidden) {
+					this.#columnState.set(entry.id, { ...entry, hidden: nextHidden })
+				}
+			}
+		}
+	}
+
 	#syncColumnsFromOption(): void {
 		const opt = this.#resolvedOptions ?? this.#options
 		const columns = _readOption(opt.columns) ?? []
+		const prevMap = this.#columnState
 		const nextMap = new Map<string, _ColumnState<T>>()
+		const surviving: _ColumnState<T>[] = []
+		const added: _ColumnState<T>[] = []
 
 		for (let i = 0; i < columns.length; i++) {
 			const col = columns[i]!
-			const prev = this.#columnState.get(col.id)
-			nextMap.set(col.id, {
+			const prev = prevMap.get(col.id)
+			const defaultHidden = col.hideable === false ? false : (col.hidden ?? false)
+			const entry: _ColumnState<T> = {
 				id           : col.id,
 				column       : col,
 				originalOrder: i,
@@ -704,11 +903,36 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 				width        : prev
 					? _clampWidth(prev.width, col)
 					: _clampWidth(col.width ?? _DEFAULT_COLUMN_WIDTH, col),
-				hidden       : prev ? prev.hidden : (col.hidden ?? false),
-			})
+				hidden       : prev
+					? (col.hideable === false ? false : prev.hidden)
+					: defaultHidden,
+			}
+			nextMap.set(col.id, entry)
+			if (prev) {
+				surviving.push(entry)
+			}
+			else {
+				added.push(entry)
+			}
+		}
+
+		surviving.sort((a, b) => a.order - b.order)
+		const normalized = [...surviving, ...added]
+		for (let i = 0; i < normalized.length; i++) {
+			const entry = normalized[i]!
+			nextMap.set(entry.id, { ...entry, order: i })
 		}
 
 		this.#columnState = nextMap
+		this.#columnsSynced = true
+
+		if (opt.columnOrder instanceof State || !this.#hasLocalColumnOrderOverride) {
+			this.#syncColumnOrderFromOption()
+		}
+
+		if (opt.hiddenColumnIds instanceof State || !this.#hasLocalHiddenOverride) {
+			this.#syncHiddenColumnsFromOption()
+		}
 	}
 
 	#getRowKey(row: T, index: number): BrTableRowKey {
@@ -717,6 +941,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	}
 
 	#getSortedRows(): { row: T; originalIndex: number; key: BrTableRowKey }[] {
+		this.#ensureColumnState()
 		const opt = this.#resolvedOptions ?? this.#options
 		const data = _readOption(opt.data) ?? []
 		const entries = data.map((row, originalIndex) => ({
@@ -758,30 +983,35 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 
 	#applySelection(nextKeys: BrTableRowKey[]): void {
 		const opt = this.#resolvedOptions ?? this.#options
-		this.#selectedKeys = new Set(nextKeys)
+		const filteredKeys = this.#filterSelectableKeys(nextKeys)
+		this.#selectedKeys = new Set(filteredKeys)
 		if (opt.selectedKeys instanceof State) {
-			opt.selectedKeys.set(nextKeys)
+			opt.selectedKeys.set(filteredKeys)
 		}
 		else {
 			this.#renderTable()
 		}
 
 		const data = _readOption(opt.data) ?? []
-		const keySet = new Set(nextKeys)
+		const keySet = new Set(filteredKeys)
 		const selectedRows: T[] = []
 		for (let i = 0; i < data.length; i++) {
 			const row = data[i]!
-			if (keySet.has(this.#getRowKey(row, i))) {
+			if (this.#isRowSelectable(row, i) && keySet.has(this.#getRowKey(row, i))) {
 				selectedRows.push(row)
 			}
 		}
 
-		opt.onSelectionChange?.(nextKeys, selectedRows)
+		opt.onSelectionChange?.(filteredKeys, selectedRows)
 	}
 
 	#toggleRowSelection(key: BrTableRowKey): void {
 		const mode = this.#getSelectionMode()
 		if (!mode) {
+			return
+		}
+
+		if (this.#getNonSelectableKeySet().has(key)) {
 			return
 		}
 
@@ -807,14 +1037,20 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			return
 		}
 
-		const rows = this.#getSortedRows()
+		const selectableRows = this.#getSortedRows().filter(
+			(r) => this.#isRowSelectable(r.row, r.originalIndex)
+		)
+		if (selectableRows.length === 0) {
+			return
+		}
+
 		const current = this.#getSelectedKeySet()
-		const allSelected = rows.length > 0 && rows.every((r) => current.has(r.key))
+		const allSelected = selectableRows.every((r) => current.has(r.key))
 		if (allSelected) {
 			this.#applySelection([])
 		}
 		else {
-			this.#applySelection(rows.map((r) => r.key))
+			this.#applySelection(selectableRows.map((r) => r.key))
 		}
 	}
 
@@ -1372,6 +1608,8 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 
 		const structStates: unknown[] = [
 			opt.columns,
+			opt.columnOrder,
+			opt.hiddenColumnIds,
 			opt.data,
 			opt.resizable,
 			opt.enableResizableToggle,
@@ -1389,6 +1627,12 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 				this.#subscribers.push(prop.subscribe(() => {
 					if (prop === opt.columns) {
 						this.#syncColumnsFromOption()
+					}
+					else if (prop === opt.columnOrder) {
+						this.#syncColumnOrderFromOption(true)
+					}
+					else if (prop === opt.hiddenColumnIds) {
+						this.#syncHiddenColumnsFromOption(true)
 					}
 					this.#updateAttributes()
 					this.#renderTable()
@@ -1540,11 +1784,19 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			selTh.setAttribute('scope', 'col')
 			selTh.setAttribute('br:selection', '')
 			if (selectionMode === BrTable.SelectionMode.Multiple) {
-				const allSelected = rows.length > 0 && rows.every((r) => selectedSet.has(r.key))
-				const someSelected = !allSelected && rows.some((r) => selectedSet.has(r.key))
+				const selectableRows = rows.filter(
+					(r) => this.#isRowSelectable(r.row, r.originalIndex)
+				)
+				const hasSelectableRows = selectableRows.length > 0
+				const allSelected = hasSelectableRows
+					&& selectableRows.every((r) => selectedSet.has(r.key))
+				const someSelected = hasSelectableRows
+					&& !allSelected
+					&& selectableRows.some((r) => selectedSet.has(r.key))
 				const selectAllCb = new BrCheckBox({
 					checked      : allSelected,
 					indeterminate: someSelected,
+					disabled     : !hasSelectableRows,
 					size         : BrCheckBox.Size.Small,
 					ariaLabel    : labels.selectAll,
 					parts        : {
@@ -1723,8 +1975,9 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 				this.#renderComps.push(trComp)
 				const tr = trComp.element()
 
-				const isSelected = selectedSet.has(key)
-				if (selectionMode) {
+				const rowSelectable = this.#isRowSelectable(row, originalIndex)
+				const isSelected = rowSelectable && selectedSet.has(key)
+				if (selectionMode && rowSelectable) {
 					tr.setAttribute('aria-selected', String(isSelected))
 				}
 
@@ -1758,45 +2011,47 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 				if (selectionMode) {
 					const selTd = document.createElement('td')
 					selTd.setAttribute('br:selection', '')
-					const onCellClick = (ev: Event) => ev.stopPropagation()
-					selTd.addEventListener('click', onCellClick)
-					this.#renderCleanups.push(() => {
-						selTd.removeEventListener('click', onCellClick)
-					})
+					if (rowSelectable) {
+						const onCellClick = (ev: Event) => ev.stopPropagation()
+						selTd.addEventListener('click', onCellClick)
+						this.#renderCleanups.push(() => {
+							selTd.removeEventListener('click', onCellClick)
+						})
 
-					if (selectionMode === BrTable.SelectionMode.Multiple) {
-						const cb = new BrCheckBox({
-							checked  : isSelected,
-							size     : BrCheckBox.Size.Small,
-							ariaLabel: `${labels.selectRow} ${rowIdx + 1}`,
-							parts    : {
-								input: {
-									events: {
-										change: () => this.#toggleRowSelection(key),
+						if (selectionMode === BrTable.SelectionMode.Multiple) {
+							const cb = new BrCheckBox({
+								checked  : isSelected,
+								size     : BrCheckBox.Size.Small,
+								ariaLabel: `${labels.selectRow} ${rowIdx + 1}`,
+								parts    : {
+									input: {
+										events: {
+											change: () => this.#toggleRowSelection(key),
+										},
 									},
 								},
-							},
-						})
-						this.#renderComps.push(cb)
-						selTd.append(cb.element())
-					}
-					else {
-						const radio = new BrRadioButton({
-							name     : radioGroupName,
-							value    : String(key),
-							checked  : isSelected,
-							size     : BrRadioButton.Size.Small,
-							ariaLabel: `${labels.selectRow} ${rowIdx + 1}`,
-							parts    : {
-								input: {
-									events: {
-										change: () => this.#toggleRowSelection(key),
+							})
+							this.#renderComps.push(cb)
+							selTd.append(cb.element())
+						}
+						else {
+							const radio = new BrRadioButton({
+								name     : radioGroupName,
+								value    : String(key),
+								checked  : isSelected,
+								size     : BrRadioButton.Size.Small,
+								ariaLabel: `${labels.selectRow} ${rowIdx + 1}`,
+								parts    : {
+									input: {
+										events: {
+											change: () => this.#toggleRowSelection(key),
+										},
 									},
 								},
-							},
-						})
-						this.#renderComps.push(radio)
-						selTd.append(radio.element())
+							})
+							this.#renderComps.push(radio)
+							selTd.append(radio.element())
+						}
 					}
 
 					tr.append(selTd)

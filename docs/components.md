@@ -368,9 +368,12 @@ Extends `BrElementOptions<'div'>` with:
 - `data: OptionalStateData<readonly T[]>` — Typed row object array.
 - `rowKey?: (row: T, index: number) => BrTableRowKey` — Stable row identifier (defaults to row index).
 - `rowOptions?: (row: T, index: number) => BrElementOptions<'tr'>` — Per-row element options.
+- `isRowSelectable?: (row: T, index: number) => boolean` — Per-row selectability predicate (defaults to `true`); non-selectable rows render an empty selection cell without `aria-selected` and are ignored by selection methods and Select All.
 - `resizable?: OptionalStateData<boolean>` — Enables `table-layout: fixed`, `<colgroup>` direct DOM column resizing, pointer/keyboard resize handles (`role="separator"`), double-click auto-fit, width dialog, and a trailing `width: auto` filler column (default `false`).
 - `reorderable?: OptionalStateData<boolean>` — Adds a column reorder dialog with drag-and-drop and accessible Up/Down buttons (default `false`).
 - `hideable?: OptionalStateData<boolean>` — Adds per-column visibility checkboxes in the header menu (default `false`).
+- `columnOrder?: OptionalStateData<readonly string[]>` — Controlled or two-way `State` of column IDs defining display order.
+- `hiddenColumnIds?: OptionalStateData<readonly string[]>` — Controlled or two-way `State` of hidden column IDs.
 - `selectable?: OptionalStateData<'single' | 'multiple' | false>` — Enables radio (`single`) or checkbox + select-all (`multiple`) row selection (default `false`).
 - `selectedKeys?: OptionalStateData<readonly BrTableRowKey[]>` — Controlled or two-way `State` of selected row keys.
 - `sort?: OptionalStateData<BrTableSort | null>` — Controlled or two-way `State` of the active sort (`{ columnId, direction }`).
@@ -388,7 +391,7 @@ Extends `BrElementOptions<'div'>` with:
 - `.setColumnWidth(columnId, width)` / `.fitColumnWidth(columnId)` / `.fitAllColumns()`
 - `.setColumnHidden(columnId, hidden)` / `.setColumnOrder(columnIds)` / `.resetColumns()`
 - `.setSort(sort)` / `.setSelectedKeys(keys)` / `.clearSelection()`
-- Getters: `.columnOrder`, `.hiddenColumnIds`, `.columnWidths`, `.sort`, `.selectedKeys`
+- Getters: `.columnOrder`, `.hiddenColumnIds`, `.visibleColumnIds`, `.visibleColumns`, `.printableColumnIds`, `.printableColumns`, `.columnWidths`, `.sortedData`, `.resizable`, `.sort`, `.selectedKeys`
 - `BrTable.Default` — Scoped default provider (`BrTableDefaultOptions`).
 - `BrTable.Classes`, `BrTable.Attributes`, `BrTable.Size`, `BrTable.Align`, `BrTable.SortDirection`, `BrTable.SelectionMode`.
 - `calculateTableColumnWidth(text, padding?)` — Helper for estimating initial column pixel widths.

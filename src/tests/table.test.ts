@@ -597,6 +597,356 @@ describe("BrTable", () => {
 		config.remove()
 	})
 
+	it("supports per-row selectability in multiple and single modes and disables select-all when none selectable", () => {
+		const selectedKeys = new State<readonly BrTableRowKey[]>([2])
+		const onSelectionChange = vi.fn()
+		const seenIndices: [number, number][] = []
+
+		const table = new BrTable<Person>({
+			columns: [
+				{ id: 'name', label: 'Name', field: 'name', sortable: true },
+				{ id: 'age', label: 'Age', field: 'age', sortable: true },
+			],
+			data            : SAMPLE_DATA,
+			rowKey          : (row) => row.id,
+			selectable      : BrTable.SelectionMode.Multiple,
+			selectedKeys,
+			isRowSelectable : (row, idx) => {
+				seenIndices.push([row.id, idx])
+				return row.active
+			},
+			onSelectionChange,
+		})
+
+		const root = table.element() as unknown as MockElement
+		const getBodyRows = () => {
+			const tbody = findFirst(root, (e) => e.tagName === 'TBODY')!
+			return tbody.children.filter((c) => c instanceof MockElement) as MockElement[]
+		}
+		const getSelectAllInput = () => {
+			const thead = findFirst(root, (e) => e.tagName === 'THEAD')!
+			return findFirst(thead, (e) => e.tagName === 'INPUT')!
+		}
+
+		// External non-selectable key (2 = Alice, active: false) is never treated as selected
+		expect(table.selectedKeys).toEqual([])
+		const rows = getBodyRows()
+		expect(rows).toHaveLength(3)
+
+		// Row 0 (Charlie, active: true): selectable with checkbox and aria-selected
+		expect(rows[0]!.getAttribute('aria-selected')).toBe('false')
+		const cell0 = findFirst(rows[0]!, (e) => e.getAttribute('br:selection') !== null)!
+		expect(findFirst(cell0, (e) => e.tagName === 'INPUT')).toBeDefined()
+
+		// Row 1 (Alice, active: false): empty selection cell, no checkbox, no aria-selected
+		expect(rows[1]!.getAttribute('aria-selected')).toBeNull()
+		const cell1 = findFirst(rows[1]!, (e) => e.getAttribute('br:selection') !== null)!
+		expect(cell1.children).toHaveLength(0)
+		expect(findFirst(cell1, (e) => e.tagName === 'INPUT')).toBeUndefined()
+
+		// Row 2 (Bob, active: true): selectable
+		expect(rows[2]!.getAttribute('aria-selected')).toBe('false')
+
+		// Programmatic selection ignores non-selectable key 2
+		table.setSelectedKeys([2])
+		expect(selectedKeys.value).toEqual([])
+		expect(onSelectionChange).toHaveBeenLastCalledWith([], [])
+
+		table.setSelectedKeys([1, 2])
+		expect(selectedKeys.value).toEqual([1])
+		expect(onSelectionChange).toHaveBeenLastCalledWith([1], [SAMPLE_DATA[0]])
+
+		// Header Select All is indeterminate (1 of 2 selectable rows selected) and enabled
+		const selectAll1 = getSelectAllInput()
+		expect(selectAll1.disabled).toBe(false)
+		expect(selectAll1.checked).toBe(false)
+		expect(selectAll1.indeterminate).toBe(true)
+
+		// Click Select All -> selects only selectable rows [1, 3]
+		selectAll1.dispatchEvent({ type: 'change' })
+		expect(selectedKeys.value).toEqual([1, 3])
+		expect(onSelectionChange).toHaveBeenLastCalledWith(
+			[1, 3],
+			[SAMPLE_DATA[0], SAMPLE_DATA[2]]
+		)
+
+		const selectAll2 = getSelectAllInput()
+		expect(selectAll2.checked).toBe(true)
+		expect(selectAll2.indeterminate).toBe(false)
+
+		// Click Select All again -> clears selection cleanly
+		selectAll2.dispatchEvent({ type: 'change' })
+		expect(selectedKeys.value).toEqual([])
+		expect(onSelectionChange).toHaveBeenLastCalledWith([], [])
+
+		// Sorting still passes originalIndex to isRowSelectable
+		seenIndices.length = 0
+		table.setSort({ columnId: 'name', direction: BrTable.SortDirection.Asc })
+		expect(seenIndices).toContainEqual([2, 1]) // Alice is originalIndex 1 even when sorted first
+		expect(seenIndices).toContainEqual([3, 2]) // Bob is originalIndex 2
+		expect(seenIndices).toContainEqual([1, 0]) // Charlie is originalIndex 0
+
+		table.remove()
+
+		// Single mode: skips non-selectable keys when selecting
+		const singleSelected = new State<readonly BrTableRowKey[]>([])
+		const singleTable = new BrTable<Person>({
+			columns        : [{ id: 'name', label: 'Name', field: 'name' }],
+			data           : SAMPLE_DATA,
+			rowKey         : (r) => r.id,
+			selectable     : BrTable.SelectionMode.Single,
+			selectedKeys   : singleSelected,
+			isRowSelectable: (r) => r.active,
+		})
+		const singleRoot = singleTable.element() as unknown as MockElement
+		const singleRows = (findFirst(singleRoot, (e) => e.tagName === 'TBODY')!
+			.children as MockElement[])
+		expect(singleRows[1]!.getAttribute('aria-selected')).toBeNull()
+		const singleCell1 = findFirst(singleRows[1]!, (e) => e.getAttribute('br:selection') !== null)!
+		expect(singleCell1.children).toHaveLength(0)
+
+		singleTable.setSelectedKeys([2])
+		expect(singleSelected.value).toEqual([])
+		singleTable.setSelectedKeys([2, 3])
+		expect(singleSelected.value).toEqual([3])
+		singleTable.remove()
+
+		// When 0 rows are selectable, Select All checkbox is disabled and change is ignored
+		const noneOnChange = vi.fn()
+		const noneTable = new BrTable<Person>({
+			columns          : [{ id: 'name', label: 'Name', field: 'name' }],
+			data             : SAMPLE_DATA,
+			rowKey           : (r) => r.id,
+			selectable       : BrTable.SelectionMode.Multiple,
+			isRowSelectable  : () => false,
+			onSelectionChange: noneOnChange,
+		})
+		const noneRoot = noneTable.element() as unknown as MockElement
+		const noneSelectAll = findFirst(
+			findFirst(noneRoot, (e) => e.tagName === 'THEAD')!,
+			(e) => e.tagName === 'INPUT'
+		)!
+		expect(noneSelectAll.disabled).toBe(true)
+		expect(noneSelectAll.checked).toBe(false)
+		expect(noneSelectAll.indeterminate).toBe(false)
+		noneSelectAll.dispatchEvent({ type: 'change' })
+		expect(noneOnChange).not.toHaveBeenCalled()
+		noneTable.remove()
+	})
+
+	it("supports controlled columnOrder/hiddenColumnIds States, resetColumns notifications, and Reset dialog action", () => {
+		const columnOrder = new State<readonly string[]>(['active', 'name', 'age'])
+		const hiddenColumnIds = new State<readonly string[]>(['age', 'name'])
+		const onOrder = vi.fn()
+		const onVis = vi.fn()
+		const onResize = vi.fn()
+
+		const table = new BrTable<Person>({
+			columns: [
+				{ id: 'name', label: 'Name', field: 'name', width: 150, hideable: false },
+				{ id: 'age', label: 'Age', field: 'age', width: 100 },
+				{ id: 'active', label: 'Active', field: 'active', width: 120, printable: false },
+			],
+			data                    : SAMPLE_DATA,
+			resizable               : true,
+			reorderable             : true,
+			hideable                : true,
+			columnOrder,
+			hiddenColumnIds,
+			onColumnOrderChange     : onOrder,
+			onColumnVisibilityChange: onVis,
+			onColumnResize          : onResize,
+		})
+
+		const config = new BrConfig({}, [table])
+		const configEl = config.element() as unknown as MockElement
+		document.body.append(configEl as unknown as Node)
+
+		const root = table.element() as unknown as MockElement
+		const getRenderedColIds = () =>
+			findAll(root, (e) => e.tagName === 'TH' && e.getAttribute('br:column') !== null)
+				.map((th) => th.getAttribute('br:column'))
+
+		// Initial state applies columnOrder and hiddenColumnIds while protecting hideable: false
+		expect(table.columnOrder).toEqual(['active', 'name', 'age'])
+		expect(table.hiddenColumnIds).toEqual(['age'])
+		expect(table.visibleColumnIds).toEqual(['active', 'name'])
+		expect(table.visibleColumns.map((c) => c.id)).toEqual(['active', 'name'])
+		expect(table.printableColumnIds).toEqual(['name'])
+		expect(table.printableColumns.map((c) => c.id)).toEqual(['name'])
+		expect(getRenderedColIds()).toEqual(['active', 'name'])
+
+		// External State updates re-render table
+		columnOrder.set(['age', 'name', 'active'])
+		expect(table.columnOrder).toEqual(['age', 'name', 'active'])
+		expect(getRenderedColIds()).toEqual(['name', 'active'])
+
+		hiddenColumnIds.set([])
+		expect(table.hiddenColumnIds).toEqual([])
+		expect(table.visibleColumnIds).toEqual(['age', 'name', 'active'])
+		expect(table.printableColumnIds).toEqual(['age', 'name'])
+		expect(getRenderedColIds()).toEqual(['age', 'name', 'active'])
+
+		// Imperative methods update controlled States and fire callbacks
+		table.setColumnHidden('active', true)
+		expect(hiddenColumnIds.value).toEqual(['active'])
+		expect(table.visibleColumnIds).toEqual(['age', 'name'])
+		expect(onVis).toHaveBeenLastCalledWith('active', true, ['active'])
+
+		table.setColumnOrder(['name', 'active', 'age'])
+		expect(columnOrder.value).toEqual(['name', 'active', 'age'])
+		expect(onOrder).toHaveBeenLastCalledWith(['name', 'active', 'age'])
+
+		table.setColumnWidth('name', 220)
+		expect(table.columnWidths.name).toBe(220)
+
+		onOrder.mockClear()
+		onVis.mockClear()
+		onResize.mockClear()
+
+		// Open Columns & Order dialog and click Reset
+		const optionsBtn = findFirst(
+			root,
+			(e) => e.tagName === 'BUTTON' && e.getAttribute('aria-label') === 'Table options'
+		)!
+		optionsBtn.dispatchEvent({ type: 'click' })
+		const menuEl = findFirst(configEl, (e) => e.classList.contains('br:menu'))!
+		const reorderItem = findFirst(
+			menuEl,
+			(e) => e.getAttribute('role') === 'menuitem' && e.textContent === 'Columns & order'
+		)!
+		reorderItem.dispatchEvent({ type: 'click' })
+		const reorderDialog = findFirst(configEl, (e) => e.tagName === 'DIALOG')!
+		const resetBtn = findFirst(
+			reorderDialog,
+			(e) => e.tagName === 'BUTTON' && e.textContent?.includes('Reset') === true
+		)!
+		resetBtn.dispatchEvent({ type: 'click' })
+
+		// Reset restores order, visibility, widths, controlled States, and invokes all callbacks
+		expect(table.columnOrder).toEqual(['name', 'age', 'active'])
+		expect(columnOrder.value).toEqual(['name', 'age', 'active'])
+		expect(table.hiddenColumnIds).toEqual([])
+		expect(hiddenColumnIds.value).toEqual([])
+		expect(table.columnWidths).toEqual({ name: 150, age: 100, active: 120 })
+		expect(table.visibleColumnIds).toEqual(['name', 'age', 'active'])
+		expect(table.printableColumnIds).toEqual(['name', 'age'])
+		expect(getRenderedColIds()).toEqual(['name', 'age', 'active'])
+
+		expect(onOrder).toHaveBeenCalledTimes(1)
+		expect(onOrder).toHaveBeenCalledWith(['name', 'age', 'active'])
+		expect(onVis).toHaveBeenCalledTimes(1)
+		expect(onVis).toHaveBeenCalledWith('active', false, [])
+		expect(onResize).toHaveBeenCalledTimes(1)
+		expect(onResize).toHaveBeenCalledWith('name', 150, { name: 150, age: 100, active: 120 })
+
+		// Calling resetColumns when already at defaults only notifies onColumnOrderChange
+		onOrder.mockClear()
+		onVis.mockClear()
+		onResize.mockClear()
+		table.resetColumns()
+		expect(onOrder).toHaveBeenCalledTimes(1)
+		expect(onVis).not.toHaveBeenCalled()
+		expect(onResize).not.toHaveBeenCalled()
+
+		config.remove()
+	})
+
+	it("keeps column getters and controlled States consistent when columns State updates dynamically", () => {
+		const columns = new State<readonly BrTableColumn<Person>[]>([
+			{ id: 'name', label: 'Name', field: 'name', hideable: false },
+			{ id: 'age', label: 'Age', field: 'age' },
+			{ id: 'aksi', label: 'Aksi', printable: false, cell: () => 'Edit' },
+		])
+		const columnOrder = new State<readonly string[]>(['age', 'name', 'aksi'])
+		const hiddenColumnIds = new State<readonly string[]>(['age'])
+
+		const table = new BrTable<Person>({
+			columns,
+			data           : SAMPLE_DATA,
+			columnOrder,
+			hiddenColumnIds,
+		})
+
+		const root = table.element() as unknown as MockElement
+		expect(table.columnOrder).toEqual(['age', 'name', 'aksi'])
+		expect(table.hiddenColumnIds).toEqual(['age'])
+		expect(table.visibleColumnIds).toEqual(['name', 'aksi'])
+		expect(table.printableColumnIds).toEqual(['name'])
+
+		// Add a new column dynamically: appended after known ordered columns
+		columns.set([
+			{ id: 'name', label: 'Name', field: 'name', hideable: false },
+			{ id: 'age', label: 'Age', field: 'age' },
+			{ id: 'active', label: 'Active', field: 'active' },
+			{ id: 'aksi', label: 'Aksi', printable: false, cell: () => 'Edit' },
+		])
+		expect(table.columnOrder).toEqual(['age', 'name', 'aksi', 'active'])
+		expect(table.hiddenColumnIds).toEqual(['age'])
+		expect(table.visibleColumnIds).toEqual(['name', 'aksi', 'active'])
+		expect(table.printableColumnIds).toEqual(['name', 'active'])
+		expect(table.visibleColumns.map((c) => c.id)).toEqual(['name', 'aksi', 'active'])
+		expect(table.printableColumns.map((c) => c.id)).toEqual(['name', 'active'])
+
+		// Remove the hidden column 'age' and make 'aksi' printable
+		columns.set([
+			{ id: 'name', label: 'Name', field: 'name', hideable: false },
+			{ id: 'active', label: 'Active', field: 'active' },
+			{ id: 'aksi', label: 'Aksi', printable: true, cell: () => 'Edit' },
+		])
+		expect(table.columnOrder).toEqual(['name', 'aksi', 'active'])
+		expect(table.hiddenColumnIds).toEqual([])
+		expect(table.visibleColumnIds).toEqual(['name', 'aksi', 'active'])
+		expect(table.printableColumnIds).toEqual(['name', 'aksi', 'active'])
+
+		const renderedIds = findAll(
+			root,
+			(e) => e.tagName === 'TH' && e.getAttribute('br:column') !== null
+		).map((th) => th.getAttribute('br:column'))
+		expect(renderedIds).toEqual(['name', 'aksi', 'active'])
+
+		table.remove()
+	})
+
+	it("exposes sortedData matching ascending, descending, unsorted, and manualSort states", () => {
+		const sort = new State<BrTableSort | null>(null)
+		const manualSort = new State(false)
+		const table = new BrTable<Person>({
+			columns: [
+				{ id: 'name', label: 'Name', field: 'name', sortable: true },
+				{ id: 'age', label: 'Age', field: 'age', sortable: true },
+			],
+			data      : SAMPLE_DATA,
+			sort,
+			manualSort,
+		})
+
+		// Works even before element() is called
+		expect(table.sortedData.map((r) => r.name)).toEqual(['Charlie', 'Alice', 'Bob'])
+
+		table.element()
+
+		// Ascending
+		table.setSort({ columnId: 'name', direction: BrTable.SortDirection.Asc })
+		expect(table.sortedData.map((r) => r.name)).toEqual(['Alice', 'Bob', 'Charlie'])
+
+		// Descending
+		table.setSort({ columnId: 'age', direction: BrTable.SortDirection.Desc })
+		expect(table.sortedData.map((r) => r.age)).toEqual([40, 32, 25])
+
+		// manualSort: true preserves raw data order despite active sort
+		manualSort.set(true)
+		expect(table.sortedData.map((r) => r.name)).toEqual(['Charlie', 'Alice', 'Bob'])
+
+		// Back to client-side sorting, then unsorted
+		manualSort.set(false)
+		expect(table.sortedData.map((r) => r.age)).toEqual([40, 32, 25])
+		table.setSort(null)
+		expect(table.sortedData.map((r) => r.name)).toEqual(['Charlie', 'Alice', 'Bob'])
+
+		table.remove()
+	})
+
 	it("uses border color token for table borders and full-height header separators", () => {
 		expect(tableCss).not.toContain("--br-config-color-border-surface")
 		expect(tableCss).not.toContain("--br-config-color-border-elevated")
