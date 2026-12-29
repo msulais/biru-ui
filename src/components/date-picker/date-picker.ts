@@ -46,6 +46,7 @@ export type BrDatePickerDefaultOptions = Pick<
 	| 'gap'
 	| 'padding'
 	| 'margin'
+	| 'matchAnchorWidth'
 	| 'selectionMode'
 	| 'selectable'
 	| 'firstDayOfWeek'
@@ -96,6 +97,7 @@ function _pickPopoverOptions(options: BrDatePickerOptions): BrPopoverOptions {
 		gap: options.gap ?? DEFAULT_GAP,
 		padding: options.padding,
 		margin: options.margin,
+		matchAnchorWidth: options.matchAnchorWidth,
 	}
 }
 

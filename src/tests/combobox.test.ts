@@ -84,7 +84,6 @@ describe("BrComboBox", () => {
 		expect(BrComboBox.Attributes.Variant).toBe("br:variant")
 		expect(BrComboBox.Attributes.Size).toBe("br:size")
 		expect(BrComboBox.Attributes.Placeholder).toBe("br:placeholder")
-		expect(BrComboBox.CSSVars.Width).toBe("--br-combobox-width")
 		expect(BrComboBox.Variant).toEqual({
 			Outlined: "outlined",
 			Tonal: "tonal",
@@ -303,7 +302,10 @@ describe("BrComboBox", () => {
 		expect(combo.isOpen).toBe(true)
 		expect(open.value).toBe(true)
 		expect(trigger.getAttribute("aria-expanded")).toBe("true")
-		expect(el.style.getPropertyValue(BrComboBox.CSSVars.Width)).toBe("240px")
+		expect(
+			(combo.popover!.popoverElement as unknown as MockElement)
+				.style.getPropertyValue(BrPopover.CSSVars.MinWidth)
+		).toBe("240px")
 
 		// Reopen-bounce guard: pointerdown while open -> native light-dismiss -> mouse click stays closed
 		trigger.dispatchEvent({ type: "pointerdown", button: 0 })
@@ -317,11 +319,30 @@ describe("BrComboBox", () => {
 		trigger.dispatchEvent({ type: "click", detail: 1 })
 		expect(combo.isOpen).toBe(true)
 
-		// Window resize updates --br-combobox-width while open
+		// Window resize updates --br-popover-min-width while open
 		setRect(trigger, 40, 60, 320, 32)
 		;(window as unknown as { dispatchEvent: (e: { type: string }) => void })
 			.dispatchEvent({ type: "resize" })
-		expect(el.style.getPropertyValue(BrComboBox.CSSVars.Width)).toBe("320px")
+		expect(
+			(combo.popover!.popoverElement as unknown as MockElement)
+				.style.getPropertyValue(BrPopover.CSSVars.MinWidth)
+		).toBe("320px")
+
+		// Side-positioned BrComboBox does not force trigger width via --br-popover-min-width
+		const sideCombo = new BrComboBox({
+			position: BrPopover.Position.RightCenterToBottom,
+		}, [
+			new BrComboBoxItem({ value: "x" }, ["X"]),
+		])
+		const sideEl = sideCombo.element() as unknown as MockElement
+		setRect(sideCombo.trigger as unknown as MockElement, 40, 60, 260, 32)
+		document.body.append(sideEl as unknown as Node)
+		sideCombo.open()
+		expect(
+			(sideCombo.popover!.popoverElement as unknown as MockElement)
+				.style.getPropertyValue(BrPopover.CSSVars.MinWidth)
+		).toBe("")
+		sideCombo.remove()
 
 		// Becoming disabled closes immediately and blocks reopen
 		disabled.set(true)

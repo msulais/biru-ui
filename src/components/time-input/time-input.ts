@@ -3,7 +3,7 @@ import type { BrComponent } from "../component/component.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { InputSlot } from "../_input.ts"
 import type { TimeParts, TimePeriod } from "../_datetime.ts"
-import type { BrPopoverPosition } from "../popover/popover.ts"
+import { BrPopover, type BrPopoverPosition } from "../popover/popover.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
@@ -302,7 +302,7 @@ export class BrTimeInput extends BrElement<'div'> {
 		const pos = _readOption(opt?.pickerPosition)
 		void picker.open({
 			anchor: this.#ref,
-			position: pos,
+			position: pos ?? BrPopover.Position.CenterBottomToLeft,
 		})
 	}
 

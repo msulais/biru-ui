@@ -69,6 +69,7 @@ export type BrTimePickerDefaultOptions = Pick<
 	| 'gap'
 	| 'padding'
 	| 'margin'
+	| 'matchAnchorWidth'
 	| 'hourCycle'
 	| 'showSeconds'
 	| 'minuteStep'
@@ -142,6 +143,7 @@ function _pickPopoverOptions(options: BrTimePickerOptions): BrPopoverOptions {
 		gap: options.gap ?? DEFAULT_GAP,
 		padding: options.padding,
 		margin: options.margin,
+		matchAnchorWidth: options.matchAnchorWidth,
 	}
 }
 

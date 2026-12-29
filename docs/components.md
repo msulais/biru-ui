@@ -1045,6 +1045,7 @@ While one or more popovers are open, `BrPopover` listens to `window` `resize` an
 	- `gap?: number`
 	- `padding?: number`
 	- `margin?: number`
+	- `matchAnchorWidth?: boolean`
 - **`BrPopoverToggleOptions`**: `TogglePopoverOptions & BrPopoverOpenOptions` — Combines native `force` / `source` with per-open placement overrides.
 
 ### `BrPopoverOptions`
@@ -1062,6 +1063,7 @@ Extends `BrElementOptions<'div'>` (inheriting reactive `id`, `className`, and `a
 - `gap?: OptionalStateData<number>` — Distance in px between the anchor/pointer and the popover on outside placements (defaults to `8`; invalid or negative values fall back to `8`).
 - `padding?: OptionalStateData<number>` — Alignment offset in px on edge-aligned placements (defaults to `0`; invalid or negative values fall back to `0`).
 - `margin?: OptionalStateData<number>` — Minimum viewport edge margin in px and `--br-popover-margin` override (defaults to `8`; invalid or negative values fall back to `8`).
+- `matchAnchorWidth?: OptionalStateData<boolean>` — Defaults to `false` on `BrPopover` (`true` on `BrMenu` and `BrComboBox`). When `true`, sets `--br-popover-min-width` to the anchor's width for above, center, and bottom (`Center*`) placements (clamped to `calc(100dvw - var(--br-popover-margin) * 2)`). Left/right placements and pointer-only popovers clear `--br-popover-min-width`.
 
 ### Static Constants
 
@@ -1071,6 +1073,10 @@ Extends `BrElementOptions<'div'>` (inheriting reactive `id`, `className`, and `a
 	- `X`: `'--br-popover-x'`
 	- `Y`: `'--br-popover-y'`
 	- `Margin`: `'--br-popover-margin'`
+	- `MinWidth`: `'--br-popover-min-width'`
+	- `OriginX`: `'--br-popover-origin-x'`
+	- `OriginY`: `'--br-popover-origin-y'`
+	- `Scale`: `'--br-popover-scale'`
 - **`BrPopover.Mode`**:
 	- `Auto`: `'auto'`
 	- `Manual`: `'manual'`
@@ -1793,7 +1799,6 @@ const combo = new BrComboBox({
 
 - **`BrComboBox.Classes`**: `ComboBox` (`'br:combobox'`)
 - **`BrComboBox.Attributes`**: `Variant` (`'br:variant'`), `Size` (`'br:size'`), `Placeholder` (`'br:placeholder'`)
-- **`BrComboBox.CSSVars`**: `Width` (`'--br-combobox-width'`)
 - **`BrComboBox.Variant`**: `Outlined`, `Tonal`, `Transparent`
 - **`BrComboBox.Size`**: `Small`, `Medium`, `Large`
 - **`BrComboBoxItem.Classes`**: `Button` (`'br:button'`)

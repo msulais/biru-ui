@@ -747,7 +747,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#selectedGroup         ?: SlotGroup
 	#queryState            ?: State<string | undefined>
 	#popoverSizeState      ?: State<InputSize>
-	#resizeListener        ?: () => void
 	#listboxId              : string
 	#currentValue          ?: T
 	#pendingValue          ?: T
@@ -911,7 +910,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			return
 		}
 
-		this.#syncWidth()
 		void this.#popover.open()
 		if (!this.#isOpen) {
 			this.#syncExternalOpenState(true)
@@ -1078,10 +1076,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 
 			if (this.disabled) {
 				ev.preventDefault?.()
-				return
 			}
-
-			this.#syncWidth()
 		}
 
 		const onToggle = (ev: Event) => {
@@ -1108,6 +1103,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			anchor: trigger,
 			position: positionOpt,
 			gap: gapOpt,
+			matchAnchorWidth: true,
 			events: {
 				beforetoggle: onBeforeToggle,
 				toggle: onToggle,
@@ -1283,7 +1279,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		const listboxComp = this.#ref_listbox_comp
 
 		this.#clearTypeAhead()
-		this.#detachResizeListener()
 
 		if (this.#selectedGroup) {
 			unmountSlotGroup(this.#selectedGroup)
@@ -1483,46 +1478,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 				this.#syncingOpenState = false
 			}
 		}
-	}
-
-	#syncWidth(): void {
-		if (!this.#ref || !this.#ref_trigger) {
-			return
-		}
-
-		const width = this.#ref_trigger.getBoundingClientRect().width
-		if (typeof width === 'number' && Number.isFinite(width) && width > 0) {
-			this.#ref.style.setProperty(BrComboBox.CSSVars.Width, `${width}px`)
-		}
-		else {
-			this.#ref.style.removeProperty(BrComboBox.CSSVars.Width)
-		}
-	}
-
-	#attachResizeListener(): void {
-		if (this.#resizeListener || typeof window === 'undefined') {
-			return
-		}
-
-		if (typeof window.addEventListener !== 'function') {
-			return
-		}
-
-		const onResize = () => this.#syncWidth()
-		this.#resizeListener = onResize
-		window.addEventListener('resize', onResize, { passive: true })
-	}
-
-	#detachResizeListener(): void {
-		if (!this.#resizeListener || typeof window === 'undefined') {
-			return
-		}
-
-		if (typeof window.removeEventListener === 'function') {
-			window.removeEventListener('resize', this.#resizeListener)
-		}
-
-		this.#resizeListener = undefined
 	}
 
 	#updateAttributes(): void {
@@ -1973,7 +1928,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	#onPopoverOpen(): void {
 		this.#isOpen = true
 		this.#ref_trigger?.setAttribute('aria-expanded', 'true')
-		this.#syncWidth()
 		this.#syncItems()
 		this.#syncSelection()
 		this.#updateTriggerDisplay()
@@ -1993,8 +1947,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 			this.#pickInitialActiveItem(mode)
 		}
 
-		this.#attachResizeListener()
-
 		if (this.#isSearchActive()) {
 			this.#focusSearchInput()
 		}
@@ -2009,7 +1961,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		this.#ref_trigger?.setAttribute('aria-expanded', 'false')
 		this.#setActiveItem(undefined, false)
 		this.#clearTypeAhead()
-		this.#detachResizeListener()
 
 		if (this.#queryState && (this.#queryState.value ?? '') !== '') {
 			this.#queryState.set('')
@@ -2233,11 +2184,6 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 	/** CSS class names applied by `BrComboBox`. */
 	static Classes = {
 		ComboBox: 'br:combobox',
-	} as const
-
-	/** CSS custom properties managed by `BrComboBox`. */
-	static CSSVars = {
-		Width: '--br-combobox-width',
 	} as const
 
 	/** Available visual container variants. */

@@ -45,7 +45,15 @@ export type BrMenuOptions = Omit<BrPopoverOptions, 'role'> & {
 /** Scoped default options inherited by descendant `BrMenu` instances via `BrMenu.Default`. */
 export type BrMenuDefaultOptions = Pick<
 	BrMenuOptions,
-	'style' | 'mode' | 'position' | 'gap' | 'padding' | 'margin' | 'size' | 'closeOnSelect'
+	| 'style'
+	| 'mode'
+	| 'position'
+	| 'gap'
+	| 'padding'
+	| 'margin'
+	| 'matchAnchorWidth'
+	| 'size'
+	| 'closeOnSelect'
 >
 
 /** Internal descendant element options accepted by `BrMenuItemOptions.parts`. */
@@ -371,6 +379,10 @@ export class BrMenu extends BrPopover {
 			...resolved,
 			role: BrPopover.Role.Menu,
 		}
+	}
+
+	protected override get defaultMatchAnchorWidth(): boolean {
+		return true
 	}
 
 	/** Effective visual density preset (`'small'` or `'medium'`). */
@@ -1635,6 +1647,7 @@ export class BrSubMenu extends BrElement<'div'> {
 			mode: BrPopover.Mode.Auto,
 			position: opt?.position ?? BrPopover.Position.RightCenterToBottom,
 			gap: opt?.gap ?? 4,
+			matchAnchorWidth: false,
 			size: opt?.size,
 			closeOnSelect: opt?.closeOnSelect,
 			ariaLabel: opt?.ariaLabel,

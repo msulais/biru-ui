@@ -8,6 +8,7 @@ import { BrIcon } from '../../components/icon/icon'
 import { BrPopover } from '../../components/popover/popover'
 import { BrRadioButton } from '../../components/radio-button/radio-button'
 import { BrSlider } from '../../components/slider/slider'
+import { BrSwitch } from '../../components/switch/switch'
 import { controlField, el, playground } from '../helpers'
 import { BrElement } from '../../components/element/element'
 
@@ -87,10 +88,12 @@ export const popoverPage: DemoPage = {
 		{
 			title: 'Anchor & Pointer Positioning Precedence',
 			paragraphs: [
-				'When open, `BrPopover` updates `--br-popover-x`, `--br-popover-y`, and '
-					+ '`--br-popover-margin`, flipping across edges or clamping inside viewport '
-					+ 'margins automatically. Scroll and resize listeners attach only while at least '
-					+ 'one popover is open.',
+				'When open, `BrPopover` updates `--br-popover-x`, `--br-popover-y`, `--br-popover-margin`, '
+					+ 'and `--br-popover-min-width`, flipping across edges or clamping inside viewport '
+					+ 'margins automatically. When `matchAnchorWidth: true` is enabled on an above, center, '
+					+ 'or bottom (`Center*`) anchored placement, `--br-popover-min-width` matches the '
+					+ 'anchor width (clamped to viewport width). Scroll and resize listeners attach only '
+					+ 'while at least one popover is open.',
 			],
 			bullets: [
 				{ term: '1. Per-open anchor', text: '`anchor` passed to `.open()` or `.toggle()`' },
@@ -156,6 +159,12 @@ export const popoverPage: DemoPage = {
 			description: 'Pixel spacing from anchor, edge alignment offset, and viewport edge margin.',
 		},
 		{
+			name: 'matchAnchorWidth',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'false',
+			description: 'Sets --br-popover-min-width to the anchor width on above, center, and bottom (Center*) placements.',
+		},
+		{
 			name: 'role / ariaLabel / ariaLabelledBy / ariaDescribedBy',
 			type: 'OptionalStateData<string>',
 			description: 'WAI-ARIA container role (BrPopover.Role) and accessible naming attributes.',
@@ -166,7 +175,7 @@ export const popoverPage: DemoPage = {
 			title: 'Per-Call Show / Toggle / Open Options',
 			options: [
 				{ name: 'anchor / source / pointer', type: 'BrPopoverAnchor / HTMLElement / BrPopoverPoint', description: 'Per-open positioning target overriding constructor defaults.' },
-				{ name: 'position / gap / padding / margin', type: 'BrPopoverPosition / number', description: 'Per-open placement preset and spacing overrides.' },
+				{ name: 'position / gap / padding / margin / matchAnchorWidth', type: 'BrPopoverPosition / number / boolean', description: 'Per-open placement preset, spacing, and anchor min-width overrides.' },
 				{ name: 'container (BrPopover.open)', type: 'ParentNode', defaultValue: 'document.body', description: 'Mount parent used when opening an unconnected popover.' },
 			],
 		},
@@ -176,14 +185,14 @@ export const popoverPage: DemoPage = {
 		{ name: 'open', signature: 'popover.open(options?: BrPopoverOpenOptions)', returns: 'Promise<void>', description: 'Lazily mounts in-place, opens, waits for closing animations, and tears down on close.' },
 		{ name: 'close', signature: 'popover.close()', returns: 'void', description: 'Closes via `hidePopover()`, preserving coordinates during fade-out, and tears down on close.' },
 		{ name: 'toggle', signature: 'popover.toggle(options?: BrPopoverToggleOptions | boolean)', returns: 'boolean', description: 'Toggles open state via `togglePopover()` and returns resulting boolean.' },
-		{ name: 'reposition', signature: 'popover.reposition()', returns: 'void', description: 'Recomputes `--br-popover-x`, `--br-popover-y`, and `--br-popover-margin` while open.' },
+		{ name: 'reposition', signature: 'popover.reposition()', returns: 'void', description: 'Recomputes `--br-popover-x`, `--br-popover-y`, `--br-popover-margin`, and `--br-popover-min-width` while open.' },
 	],
 	constants: [
 		{
 			name: 'BrPopover.Classes, CSSVars, Mode & Role',
 			entries: [
 				{ key: 'Classes.Popover', value: "'br:popover'" },
-				{ key: 'CSSVars', value: 'X (--br-popover-x), Y (--br-popover-y), Margin (--br-popover-margin)' },
+				{ key: 'CSSVars', value: 'X (--br-popover-x), Y (--br-popover-y), Margin (--br-popover-margin), MinWidth (--br-popover-min-width), OriginX, OriginY, Scale' },
 				{ key: 'Mode', value: "Auto ('auto'), Manual ('manual'), Hint ('hint')" },
 				{ key: 'Role', value: 'Dialog, Menu, Listbox, Tooltip, Region, Status' },
 			],
@@ -212,11 +221,13 @@ export const popoverPage: DemoPage = {
 		const mode = new State<_PopoverMode>(BrPopover.Mode.Auto)
 		const position = new State<BrPopoverPosition>(BrPopover.Position.CenterBottomToRight)
 		const gap = new State(8)
+		const matchAnchorWidth = new State(false)
 
 		const anchoredPopover: BrPopover = new BrPopover({
 			mode,
 			position,
 			gap,
+			matchAnchorWidth,
 			role: BrPopover.Role.Dialog,
 			ariaLabel: 'Anchored popover demo',
 		}, [
@@ -282,7 +293,8 @@ export const popoverPage: DemoPage = {
 				status: [
 					new BrElement('p', {}, [
 						State.computed(() => (
-							`mode=${mode.value} • position=${position.value} • gap=${gap.value}px`
+							`mode=${mode.value} • position=${position.value}`
+							+ ` • gap=${gap.value}px • matchAnchorWidth=${matchAnchorWidth.value}`
 						)),
 					]),
 				],
@@ -309,6 +321,12 @@ export const popoverPage: DemoPage = {
 							value: gap,
 							ariaLabel: 'Popover gap',
 						}),
+					]),
+					controlField('Sizing', [
+						new BrSwitch({
+							name: 'demo-popover-match-anchor-width',
+							checked: matchAnchorWidth,
+						}, ['Match anchor width']),
 					]),
 				],
 			}),

@@ -237,7 +237,6 @@
 		// Keep flex-direction on base so allow-discrete close transitions stay stacked
 		flex-direction: column;
 		gap: 0.25rem;
-		min-width: var(--br-combobox-width, auto);
 		overflow: hidden;
 		padding: var(--br-combobox-popover-padding, var(--br-config-space-xs));
 

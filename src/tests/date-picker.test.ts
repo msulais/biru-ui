@@ -28,6 +28,9 @@ describe("BrDatePicker", () => {
 		const value = new State<Date | undefined>(new Date(2026, 11, 3, 10, 15))
 		const onClose = vi.fn()
 		const anchor = new MockElement("button")
+		anchor.rect = { left: 40, right: 440, top: 60, bottom: 100 }
+		anchor.offsetWidth = 400
+		anchor.offsetHeight = 40
 		document.body.append(anchor as unknown as Node)
 
 		const picker = new BrDatePicker({
@@ -45,6 +48,7 @@ describe("BrDatePicker", () => {
 		const el = picker.popoverElement as unknown as MockElement
 		expect(el.classList.contains(BrPopover.Classes.Popover)).toBe(true)
 		expect(el.classList.contains(BrDatePicker.Classes.DatePicker)).toBe(true)
+		expect(el.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("")
 		expect(picker.view).toBeDefined()
 		expect(picker.isOpen).toBe(true)
 

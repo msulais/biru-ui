@@ -107,6 +107,64 @@ test.describe('Overlays (Top Layer)', () => {
 		await expect(page.getByText('lastAction=Rename')).toBeVisible()
 	})
 
+	test('BrMenu and BrPopover match anchor min-width on above/center/bottom placements only', async ({ page }) => {
+		await page.goto('/menu')
+
+		// Sidebar "Options" button opens a CenterTopToRight BrMenu above it
+		const optionsBtn = page.getByRole('button', { name: 'Demo options' })
+		await expect(optionsBtn).toBeVisible()
+		const optionsBox = await optionsBtn.boundingBox()
+		expect(optionsBox).not.toBeNull()
+
+		await optionsBtn.click()
+		const optionsMenu = page.locator('.br\\:menu:popover-open')
+		await expect(optionsMenu).toBeVisible()
+
+		const menuMetrics = await optionsMenu.evaluate((el) => ({
+			width: el.getBoundingClientRect().width,
+			minWidthVar: el.style.getPropertyValue('--br-popover-min-width').trim(),
+		}))
+		expect(menuMetrics.minWidthVar).not.toBe('')
+		expect(menuMetrics.width).toBeGreaterThanOrEqual(optionsBox!.width - 1)
+
+		await page.keyboard.press('Escape')
+		await expect(optionsMenu).toHaveCount(0)
+
+		// On /popover, matchAnchorWidth defaults to false and applies only when enabled on Center* positions
+		await page.goto('/popover')
+		const trigger = page.getByRole('button', { name: 'Open Anchored Popover' })
+		await trigger.scrollIntoViewIfNeeded()
+		await trigger.click()
+		const defaultPopover = page.locator('.br\\:popover:popover-open')
+		await expect(defaultPopover).toBeVisible()
+		const defaultMinWidth = await defaultPopover.evaluate(
+			(el) => el.style.getPropertyValue('--br-popover-min-width').trim()
+		)
+		expect(defaultMinWidth).toBe('')
+		await page.keyboard.press('Escape')
+
+		await page.getByRole('switch', { name: 'Match anchor width' }).click()
+		await trigger.click()
+		const matchedPopover = page.locator('.br\\:popover:popover-open')
+		await expect(matchedPopover).toBeVisible()
+		const matchedMinWidth = await matchedPopover.evaluate(
+			(el) => el.style.getPropertyValue('--br-popover-min-width').trim()
+		)
+		expect(matchedMinWidth).not.toBe('')
+		await page.keyboard.press('Escape')
+
+		const rightCenterRadio = page.getByRole('radio', { name: 'RightCenter' })
+		await rightCenterRadio.click()
+		await trigger.click()
+		const sidePopover = page.locator('.br\\:popover:popover-open')
+		await expect(sidePopover).toBeVisible()
+		const sideMinWidth = await sidePopover.evaluate(
+			(el) => el.style.getPropertyValue('--br-popover-min-width').trim()
+		)
+		expect(sideMinWidth).toBe('')
+		await page.keyboard.press('Escape')
+	})
+
 	test('BrDialog opens modally, dismisses with Escape, and resolves returnValue', async ({ page }) => {
 		await page.goto('/dialog')
 

@@ -159,6 +159,12 @@ export const menuPage: DemoPage = {
 			type: '() => unknown',
 			description: 'Callback invoked when the menu closes.',
 		},
+		{
+			name: 'matchAnchorWidth',
+			type: 'OptionalStateData<boolean>',
+			defaultValue: 'true',
+			description: 'Matches the anchor width as min-width on above, center, and bottom (Center*) placements.',
+		},
 	],
 	methods: [
 		{ name: 'open', signature: 'menu.open(options?)', returns: 'Promise<void>', description: 'Lazily mounts the menu in-place, opens it, waits for animations, and tears down on close.' },

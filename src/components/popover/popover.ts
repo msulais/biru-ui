@@ -65,12 +65,13 @@ export type BrPopoverPosition = (typeof BrPopover.Position)[keyof typeof BrPopov
  * with anchor, pointer, and placement overrides.
  */
 export type BrPopoverOpenOptions = ShowPopoverOptions & {
-	anchor  ?: BrPopoverAnchor
-	pointer ?: BrPopoverPoint
-	position?: BrPopoverPosition
-	gap     ?: number
-	padding ?: number
-	margin  ?: number
+	anchor          ?: BrPopoverAnchor
+	pointer         ?: BrPopoverPoint
+	position        ?: BrPopoverPosition
+	gap             ?: number
+	padding         ?: number
+	margin          ?: number
+	matchAnchorWidth?: boolean
 }
 
 /**
@@ -84,24 +85,25 @@ export type BrPopoverToggleOptions = TogglePopoverOptions & BrPopoverOpenOptions
  * `mode`, reactive `open` state, child content, placement options, and ARIA attributes.
  */
 export type BrPopoverOptions = BrElementOptions<'div'> & {
-	mode           ?: OptionalStateData<BrPopoverMode>
-	open           ?: OptionalStateData<boolean>
-	role           ?: OptionalStateData<BrPopoverRole>
-	ariaLabel      ?: OptionalStateData<string>
-	ariaLabelledBy ?: OptionalStateData<string>
-	ariaDescribedBy?: OptionalStateData<string>
-	anchor         ?: OptionalStateData<BrPopoverAnchor>
-	pointer        ?: OptionalStateData<BrPopoverPoint>
-	position       ?: OptionalStateData<BrPopoverPosition>
-	gap            ?: OptionalStateData<number>
-	padding        ?: OptionalStateData<number>
-	margin         ?: OptionalStateData<number>
+	mode            ?: OptionalStateData<BrPopoverMode>
+	open            ?: OptionalStateData<boolean>
+	role            ?: OptionalStateData<BrPopoverRole>
+	ariaLabel       ?: OptionalStateData<string>
+	ariaLabelledBy  ?: OptionalStateData<string>
+	ariaDescribedBy ?: OptionalStateData<string>
+	anchor          ?: OptionalStateData<BrPopoverAnchor>
+	pointer         ?: OptionalStateData<BrPopoverPoint>
+	position        ?: OptionalStateData<BrPopoverPosition>
+	gap             ?: OptionalStateData<number>
+	padding         ?: OptionalStateData<number>
+	margin          ?: OptionalStateData<number>
+	matchAnchorWidth?: OptionalStateData<boolean>
 }
 
 /** Scoped default options inherited by descendant `BrPopover` instances via `BrPopover.Default`. */
 export type BrPopoverDefaultOptions = Pick<
 	BrPopoverOptions,
-	'style' | 'mode' | 'role' | 'position' | 'gap' | 'padding' | 'margin'
+	'style' | 'mode' | 'role' | 'position' | 'gap' | 'padding' | 'margin' | 'matchAnchorWidth'
 >
 
 const _popoverDefault: BrDefaultScope<BrPopoverDefaultOptions> = createDefaultScope(
@@ -296,6 +298,29 @@ function _normalizeNumber(value: unknown, fallback: number): number {
 	}
 
 	return value
+}
+
+function _matchesAnchorWidthPosition(position: BrPopoverPosition): boolean {
+	switch (position) {
+	case BrPopover.Position.CenterTopToRight:
+	case BrPopover.Position.CenterTop:
+	case BrPopover.Position.CenterTopToLeft:
+	case BrPopover.Position.CenterCenterLeftTop:
+	case BrPopover.Position.CenterCenterLeft:
+	case BrPopover.Position.CenterCenterLeftBottom:
+	case BrPopover.Position.CenterCenterTop:
+	case BrPopover.Position.CenterCenter:
+	case BrPopover.Position.CenterCenterBottom:
+	case BrPopover.Position.CenterCenterRightTop:
+	case BrPopover.Position.CenterCenterRight:
+	case BrPopover.Position.CenterCenterRightBottom:
+	case BrPopover.Position.CenterBottomToRight:
+	case BrPopover.Position.CenterBottom:
+	case BrPopover.Position.CenterBottomToLeft:
+		return true
+	default:
+		return false
+	}
 }
 
 function _calculatePosition(
@@ -613,6 +638,11 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		return _popoverDefault.resolve(options)
 	}
 
+	/** Default value for `matchAnchorWidth` when omitted (overridden by subclasses such as `BrMenu`). */
+	protected get defaultMatchAnchorWidth(): boolean {
+		return false
+	}
+
 	/** Lifecycle hook invoked for subclasses when the inner `<div popover>` mounts on open. */
 	protected onPopoverCreate(_ref: HTMLDivElement): void {}
 
@@ -733,8 +763,8 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 
 	/**
 	 * Recomputes and applies `--br-popover-x`, `--br-popover-y`, `--br-popover-margin`,
-	 * `--br-popover-origin-x`, `--br-popover-origin-y`, and `--br-popover-scale` while
-	 * the popover is open and connected.
+	 * `--br-popover-min-width`, `--br-popover-origin-x`, `--br-popover-origin-y`, and
+	 * `--br-popover-scale` while the popover is open and connected.
 	 */
 	public reposition(): void {
 		if (!this.#ref || !this.#isOpen) {
@@ -751,6 +781,7 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		const opt = this.#resolvedOptions ?? this.#options
 		const target = this.#resolvePlacementTarget()
 		const position = this.#resolvePosition()
+		const matchAnchorWidth = this.#resolveMatchAnchorWidth()
 		const gap = this.#resolveNumericOption(
 			this.#activeOpenOptions?.gap,
 			opt?.gap,
@@ -767,24 +798,7 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 			DEFAULT_POPOVER_MARGIN
 		)
 
-		if (margin !== DEFAULT_POPOVER_MARGIN) {
-			this.#ref.style.setProperty(BrPopover.CSSVars.Margin, `${margin}px`)
-		}
-		else {
-			this.#ref.style.removeProperty(BrPopover.CSSVars.Margin)
-		}
-
-		const prevX = this.#ref.style.getPropertyValue(BrPopover.CSSVars.X)
-		const prevY = this.#ref.style.getPropertyValue(BrPopover.CSSVars.Y)
-
-		// Reset to origin before measuring so near-edge text wrapping does not skew width
-		this.#ref.style.setProperty(BrPopover.CSSVars.X, '0px')
-		this.#ref.style.setProperty(BrPopover.CSSVars.Y, '0px')
-
-		const popoverSize = _measurePopover(this.#ref)
-		const viewport = _getViewportSize()
 		const anchorRect = target.anchor ? _measureRect(target.anchor) : undefined
-		const popoverUnready = popoverSize.width === 0 && popoverSize.height === 0
 		const anchorUnready = Boolean(
 			anchorRect
 			&& anchorRect.width === 0
@@ -794,23 +808,35 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		)
 
 		if (anchorUnready) {
-			if (prevX) {
-				this.#ref.style.setProperty(BrPopover.CSSVars.X, prevX)
-			}
-			else {
-				this.#ref.style.removeProperty(BrPopover.CSSVars.X)
-			}
-
-			if (prevY) {
-				this.#ref.style.setProperty(BrPopover.CSSVars.Y, prevY)
-			}
-			else {
-				this.#ref.style.removeProperty(BrPopover.CSSVars.Y)
-			}
-
 			this.#scheduleUnreadyReposition()
 			return
 		}
+
+		if (margin !== DEFAULT_POPOVER_MARGIN) {
+			this.#ref.style.setProperty(BrPopover.CSSVars.Margin, `${margin}px`)
+		}
+		else {
+			this.#ref.style.removeProperty(BrPopover.CSSVars.Margin)
+		}
+
+		// Apply anchor min-width before measuring so horizontal alignment reflects stretched width
+		const shouldMatchWidth = matchAnchorWidth
+			&& Boolean(anchorRect && Number.isFinite(anchorRect.width) && anchorRect.width > 0)
+			&& _matchesAnchorWidthPosition(position)
+		if (shouldMatchWidth) {
+			this.#ref.style.setProperty(BrPopover.CSSVars.MinWidth, `${anchorRect!.width}px`)
+		}
+		else {
+			this.#ref.style.removeProperty(BrPopover.CSSVars.MinWidth)
+		}
+
+		// Reset to origin before measuring so near-edge text wrapping does not skew width
+		this.#ref.style.setProperty(BrPopover.CSSVars.X, '0px')
+		this.#ref.style.setProperty(BrPopover.CSSVars.Y, '0px')
+
+		const popoverSize = _measurePopover(this.#ref)
+		const viewport = _getViewportSize()
+		const popoverUnready = popoverSize.width === 0 && popoverSize.height === 0
 
 		const [x, y] = _calculatePosition(
 			popoverSize,
@@ -967,6 +993,7 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 			opt?.gap,
 			opt?.padding,
 			opt?.margin,
+			opt?.matchAnchorWidth,
 		]
 		for (const prop of posStates) {
 			if (prop instanceof State) {
@@ -1259,6 +1286,15 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 			: DEFAULT_POPOVER_POSITION
 	}
 
+	#resolveMatchAnchorWidth(): boolean {
+		if (this.#activeOpenOptions?.matchAnchorWidth !== undefined) {
+			return this.#activeOpenOptions.matchAnchorWidth
+		}
+
+		const opt = this.#resolvedOptions ?? this.#options
+		return this.#unwrapOption(opt?.matchAnchorWidth) ?? this.defaultMatchAnchorWidth
+	}
+
 	#resolveNumericOption(
 		override: number | undefined,
 		ctorOption: OptionalStateData<number> | undefined,
@@ -1347,14 +1383,15 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		Popover: 'br:popover'
 	} as const
 
-	/** CSS custom properties updated on the popover element for positioning, margin, and transform. */
+	/** CSS custom properties updated on the popover element for positioning, sizing, and transform. */
 	static CSSVars = {
-		X      : '--br-popover-x',
-		Y      : '--br-popover-y',
-		Margin : '--br-popover-margin',
-		OriginX: '--br-popover-origin-x',
-		OriginY: '--br-popover-origin-y',
-		Scale  : '--br-popover-scale',
+		X       : '--br-popover-x',
+		Y       : '--br-popover-y',
+		Margin  : '--br-popover-margin',
+		MinWidth: '--br-popover-min-width',
+		OriginX : '--br-popover-origin-x',
+		OriginY : '--br-popover-origin-y',
+		Scale   : '--br-popover-scale',
 	} as const
 
 	/** Standard HTML Popover API modes. */

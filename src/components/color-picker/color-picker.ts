@@ -39,6 +39,7 @@ export type BrColorPickerDefaultOptions = Pick<
 	| 'gap'
 	| 'padding'
 	| 'margin'
+	| 'matchAnchorWidth'
 	| 'format'
 	| 'alpha'
 	| 'swatches'
@@ -74,6 +75,7 @@ function _pickPopoverOptions(options: BrColorPickerOptions): BrPopoverOptions {
 		gap: options.gap ?? DEFAULT_GAP,
 		padding: options.padding,
 		margin: options.margin,
+		matchAnchorWidth: options.matchAnchorWidth,
 	}
 }
 

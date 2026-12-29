@@ -140,7 +140,8 @@ export const comboboxPage: DemoPage = {
 					+ 'comboboxes, `small` when `size: \'small\'`).',
 				'When `options.name` is non-empty, `BrComboBox` syncs an `<input type="hidden">` '
 					+ 'with the selected string value for standard HTML `<form>` submission, and '
-					+ 'sets `--br-combobox-width` automatically so the popover matches trigger width.',
+					+ 'inherits `BrPopover` anchor `min-width` matching on above, center, and bottom '
+					+ 'placements.',
 			],
 		},
 	],
@@ -265,11 +266,10 @@ export const comboboxPage: DemoPage = {
 	],
 	constants: [
 		{
-			name: 'BrComboBox.Classes, Attributes & CSSVars',
+			name: 'BrComboBox.Classes & Attributes',
 			entries: [
 				{ key: 'Classes.ComboBox', value: "'br:combobox'" },
 				{ key: 'Attributes.Variant / Size / Placeholder', value: "'br:variant' / 'br:size' / 'br:placeholder'" },
-				{ key: 'CSSVars.Width', value: "'--br-combobox-width'" },
 				{ key: 'Variant / Size', value: 'Outlined/Tonal/Transparent · Small/Medium/Large' },
 			],
 		},

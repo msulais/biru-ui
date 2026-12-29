@@ -163,6 +163,7 @@ describe("BrTooltip", () => {
 		// x = 100 + 80/2 - 200/2 = 40, y = 300 - 200 - 8 = 92
 		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.X)).toBe("40px")
 		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.Y)).toBe("92px")
+		expect(tipEl.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("")
 
 		tooltip.remove()
 	})

@@ -411,6 +411,7 @@ describe("BrPopover", () => {
 		expect(BrPopover.CSSVars.X).toBe("--br-popover-x")
 		expect(BrPopover.CSSVars.Y).toBe("--br-popover-y")
 		expect(BrPopover.CSSVars.Margin).toBe("--br-popover-margin")
+		expect(BrPopover.CSSVars.MinWidth).toBe("--br-popover-min-width")
 		expect(Object.keys(BrPopover.Position).length).toBe(25)
 		expect(BrPopover.Position.LeftTop).toBe("left-top")
 		expect(BrPopover.Position.LeftCenterToBottom).toBe("left-center-to-bottom")
@@ -968,5 +969,111 @@ describe("BrPopover", () => {
 				globalThis.requestAnimationFrame = origRAF
 			}
 		}
+	})
+
+	it("defaults matchAnchorWidth to false and matches anchor min-width on above, center, and bottom placements when enabled", () => {
+		const anchor = new MockElement("button")
+		setRect(anchor, 400, 300, 260, 40)
+
+		// Default BrPopover leaves --br-popover-min-width unset
+		const defaultOff = new BrPopover({
+			anchor: anchor as unknown as Element,
+			position: BrPopover.Position.CenterBottom,
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 160, 80),
+		}, ["DefaultOff"])
+		document.body.append(...(defaultOff.nodes() as unknown as Node[]))
+		void defaultOff.open()
+		expect(
+			(defaultOff.popoverElement as unknown as MockElement)
+				.style.getPropertyValue(BrPopover.CSSVars.MinWidth)
+		).toBe("")
+		defaultOff.remove()
+
+		const matchAnchorWidth = new State<boolean>(true)
+		const popover = new BrPopover({
+			anchor: anchor as unknown as Element,
+			matchAnchorWidth,
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 160, 80),
+		}, ["Width"])
+		document.body.append(...(popover.nodes() as unknown as Node[]))
+
+		const verticalAndCenterPositions: BrPopoverPosition[] = [
+			BrPopover.Position.CenterTopToRight,
+			BrPopover.Position.CenterTop,
+			BrPopover.Position.CenterTopToLeft,
+			BrPopover.Position.CenterCenterLeftTop,
+			BrPopover.Position.CenterCenterLeft,
+			BrPopover.Position.CenterCenterLeftBottom,
+			BrPopover.Position.CenterCenterTop,
+			BrPopover.Position.CenterCenter,
+			BrPopover.Position.CenterCenterBottom,
+			BrPopover.Position.CenterCenterRightTop,
+			BrPopover.Position.CenterCenterRight,
+			BrPopover.Position.CenterCenterRightBottom,
+			BrPopover.Position.CenterBottomToRight,
+			BrPopover.Position.CenterBottom,
+			BrPopover.Position.CenterBottomToLeft,
+		]
+		const sidePositions: BrPopoverPosition[] = [
+			BrPopover.Position.LeftTop,
+			BrPopover.Position.LeftCenterToBottom,
+			BrPopover.Position.LeftCenter,
+			BrPopover.Position.LeftCenterToTop,
+			BrPopover.Position.LeftBottom,
+			BrPopover.Position.RightTop,
+			BrPopover.Position.RightCenterToBottom,
+			BrPopover.Position.RightCenter,
+			BrPopover.Position.RightCenterToTop,
+			BrPopover.Position.RightBottom,
+		]
+
+		void popover.open()
+		const el = popover.popoverElement as unknown as MockElement
+
+		for (const position of verticalAndCenterPositions) {
+			void popover.open({ position })
+			expect(el.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("260px")
+		}
+
+		for (const position of sidePositions) {
+			void popover.open({ position })
+			expect(el.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("")
+		}
+
+		// Window resize updates --br-popover-min-width while open
+		void popover.open({ position: BrPopover.Position.CenterBottom })
+		expect(el.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("260px")
+		setRect(anchor, 400, 300, 320, 40)
+		dispatchWindowEvent("resize")
+		expect(el.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("320px")
+
+		// Reactive matchAnchorWidth State toggles --br-popover-min-width live
+		matchAnchorWidth.set(false)
+		expect(el.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("")
+		matchAnchorWidth.set(true)
+		expect(el.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("320px")
+
+		// Per-open matchAnchorWidth override takes precedence
+		void popover.open({ position: BrPopover.Position.CenterTop, matchAnchorWidth: false })
+		expect(el.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("")
+
+		// Pointer-only opens clear --br-popover-min-width
+		void popover.open({ pointer: { x: 200, y: 200 }, position: BrPopover.Position.CenterBottom })
+		expect(el.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("")
+
+		popover.remove()
+
+		// Scoped BrPopover.Default propagates matchAnchorWidth: true
+		const defaultPopover = new BrPopover({
+			anchor: anchor as unknown as Element,
+			position: BrPopover.Position.CenterBottom,
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 160, 80),
+		}, ["Default"])
+		const scope = new BrPopover.Default({ matchAnchorWidth: true }, {}, [defaultPopover])
+		document.body.append(...(scope.nodes() as unknown as Node[]))
+		void defaultPopover.open()
+		const defaultEl = defaultPopover.popoverElement as unknown as MockElement
+		expect(defaultEl.style.getPropertyValue(BrPopover.CSSVars.MinWidth)).toBe("320px")
+		scope.remove()
 	})
 })

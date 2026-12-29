@@ -620,10 +620,69 @@ describe("BrMenu family", () => {
 		expect(menuEl.parentNode).toBe(config.overlayHost)
 		expect(menuEl.style.getPropertyValue(BrMenu.CSSVars.X)).toBe("350px")
 		expect(menuEl.style.getPropertyValue(BrMenu.CSSVars.Y)).toBe("348px")
+		expect(menuEl.style.getPropertyValue(BrMenu.CSSVars.MinWidth)).toBe("100px")
 
 		menu.close()
 		await p
 		config.remove()
+	})
+
+	it("matches anchor min-width on root above/bottom BrMenu but never on BrSubMenu", () => {
+		const sub = new BrSubMenu({ label: "Theme" }, [
+			new BrMenuItem({}, ["System"]),
+		])
+		const bottomSub = new BrSubMenu({
+			label: "Direction",
+			position: BrMenu.Position.CenterBottomToRight,
+		}, [
+			new BrMenuItem({}, ["LTR"]),
+		])
+		const menu = new BrMenu({
+			position: BrMenu.Position.CenterTopToRight,
+		}, [sub, bottomSub])
+
+		const trigger = new MockElement("button")
+		trigger.rect = { left: 20, right: 260, top: 600, bottom: 640 }
+		trigger.offsetWidth = 240
+		trigger.offsetHeight = 40
+		document.body.append(trigger as unknown as Node, ...(menu.nodes() as unknown as Node[]))
+
+		void menu.open({ anchor: trigger as unknown as Element })
+		const menuEl = menu.popoverElement as unknown as MockElement
+		expect(menuEl.style.getPropertyValue(BrMenu.CSSVars.MinWidth)).toBe("240px")
+
+		const subTrigger = sub.trigger! as unknown as MockElement
+		subTrigger.rect = { left: 24, right: 256, top: 520, bottom: 548 }
+		subTrigger.offsetWidth = 232
+		subTrigger.offsetHeight = 28
+
+		sub.openMenu(false)
+		const subMenuEl = sub.menu!.popoverElement as unknown as MockElement
+		expect(subMenuEl.style.getPropertyValue(BrMenu.CSSVars.MinWidth)).toBe("")
+
+		const bottomSubTrigger = bottomSub.trigger! as unknown as MockElement
+		bottomSubTrigger.rect = { left: 24, right: 256, top: 552, bottom: 580 }
+		bottomSubTrigger.offsetWidth = 232
+		bottomSubTrigger.offsetHeight = 28
+
+		bottomSub.openMenu(false)
+		const bottomSubMenuEl = bottomSub.menu!.popoverElement as unknown as MockElement
+		expect(bottomSubMenuEl.style.getPropertyValue(BrMenu.CSSVars.MinWidth)).toBe("")
+
+		menu.remove()
+
+		// BrMenu.Default({ matchAnchorWidth: false }) disables anchor min-width matching
+		const scopedMenu = new BrMenu({
+			position: BrMenu.Position.CenterBottomToRight,
+		}, [new BrMenuItem({}, ["One"])])
+		const scope = new BrMenu.Default({ matchAnchorWidth: false }, {}, [scopedMenu])
+		document.body.append(...(scope.nodes() as unknown as Node[]))
+		void scopedMenu.open({ anchor: trigger as unknown as Element })
+		expect(
+			(scopedMenu.popoverElement as unknown as MockElement)
+				.style.getPropertyValue(BrMenu.CSSVars.MinWidth)
+		).toBe("")
+		scope.remove()
 	})
 
 	it("ignores touch pointerenter/pointerleave so nested BrSubMenu stays open on tap", () => {
