@@ -2,20 +2,18 @@
 
 @include density.compact {
 	--br-date-picker-cell-height: 2.25rem;
-	--br-date-picker-font-size: var(--br-config-font-size-xs);
 	--br-date-picker-width: 17.5rem;
 }
 
 @include density.comfortable {
 	--br-date-picker-cell-height: 2.5rem;
-	--br-date-picker-font-size: var(--br-config-font-size-xxs);
 	--br-date-picker-width: 20rem;
 }
 
 .br\:date-picker-view {
 	display: flex;
 	flex-direction: column;
-	font-size: var(--br-date-picker-font-size, var(--br-config-font-size-xs));
+	font-size: var(--br-date-picker-font-size, var(--br-config-font-size-control));
 	gap: 0.5rem;
 	user-select: none;
 	width: var(--br-date-picker-width, 17.5rem);
@@ -55,7 +53,7 @@
 
 			& > span {
 				color: rgba(var(--br-config-color-on-surface), 0.6);
-				font-size: var(--br-config-font-size-xs);
+				font-size: var(--br-config-font-size-control);
 				font-weight: 600;
 				padding: 0.25rem 0;
 				text-align: center;
@@ -75,7 +73,7 @@
 				color: rgb(var(--br-config-color-on-surface));
 				cursor: pointer;
 				display: inline-flex;
-				font-size: var(--br-date-picker-font-size, var(--br-config-font-size-xs));
+				font-size: var(--br-date-picker-font-size, var(--br-config-font-size-control));
 				font-variant-numeric: tabular-nums;
 				height: var(--br-date-picker-cell-height, 2.25rem);
 				justify-content: center;
@@ -156,7 +154,7 @@
 				color: rgb(var(--br-config-color-on-surface));
 				cursor: pointer;
 				display: inline-flex;
-				font-size: var(--br-date-picker-font-size, var(--br-config-font-size-xs));
+				font-size: var(--br-date-picker-font-size, var(--br-config-font-size-control));
 				font-variant-numeric: tabular-nums;
 				height: var(--br-date-picker-period-height, var(--br-config-space-xxxxl));
 				justify-content: center;

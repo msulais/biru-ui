@@ -4,7 +4,7 @@
 	border-radius: var(--br-table-border-radius, var(--br-config-radius-s));
 	box-sizing: border-box;
 	color: rgb(var(--br-config-color-on-surface));
-	font-size: var(--br-config-font-size-xs);
+	font-size: var(--br-config-font-size-control);
 	max-height: 100%;
 	max-width: 100%;
 	overflow: auto;
@@ -14,13 +14,13 @@
 	& > table {
 		border-collapse: separate;
 		border-spacing: 0;
-		font-size: var(--br-config-font-size-xs);
+		font-size: var(--br-config-font-size-control);
 		table-layout: auto;
 		width: 100%;
 
 		& > caption {
 			color: rgba(var(--br-config-color-on-surface), 0.72);
-			font-size: var(--br-config-font-size-xs);
+			font-size: var(--br-config-font-size-control);
 			padding: 0.5rem 0.75rem;
 			text-align: start;
 		}
@@ -115,7 +115,7 @@
 			color: inherit;
 			cursor: pointer;
 			display: inline-flex;
-			font-size: var(--br-config-font-size-xs);
+			font-size: var(--br-config-font-size-control);
 			font-weight: inherit;
 			gap: 0.25rem;
 			max-width: 100%;

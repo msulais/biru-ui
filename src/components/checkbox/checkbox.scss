@@ -2,7 +2,6 @@
 
 @include density.compact {
 	--br-checkbox-border-radius: var(--br-config-radius-s-compact);
-	--br-checkbox-font-size: var(--br-config-font-size-xs);
 	--br-checkbox-icon-size-medium: 1rem;
 	--br-checkbox-icon-size-small: 0.75rem;
 	--br-checkbox-size-small: 1rem;
@@ -11,7 +10,6 @@
 
 @include density.comfortable {
 	--br-checkbox-border-radius: 0.375rem;
-	--br-checkbox-font-size: var(--br-config-font-size-xxs);
 	--br-checkbox-icon-size-medium: 1.25rem;
 	--br-checkbox-icon-size-small: 1rem;
 	--br-checkbox-size-small: 1.25rem;
@@ -26,7 +24,7 @@
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
 	display: flex;
-	font-size: var(--br-checkbox-font-size, var(--br-config-font-size-xs));
+	font-size: var(--br-checkbox-font-size, var(--br-config-font-size-control));
 	gap: var(--br-checkbox-gap, var(--br-config-space-s));
 	min-height: var(--br-checkbox-target-size, 1.5rem);
 	min-width: var(--br-checkbox-target-size, 1.5rem);

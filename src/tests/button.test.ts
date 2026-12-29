@@ -205,7 +205,7 @@ describe("BrButton", () => {
 		expect(buttonCss).toContain("@media(pointer: coarse){.br\\:config[br\\:density=auto]{")
 		expect(buttonCss).toContain("--br-button-size: var(--br-button-size-medium, var(--br-config-space-xxxl))")
 		expect(buttonCss).toContain("border-radius:var(--br-button-border-radius, var(--br-config-radius-pill))")
-		expect(buttonCss).toContain("--br-button-font-size: var(--br-config-font-size-xxs)")
+		expect(buttonCss).toContain("font-size:var(--br-button-font-size, var(--br-config-font-size-control))")
 		expect(buttonCss).toContain("--br-button-icon-size-small: 1.5rem")
 	})
 })

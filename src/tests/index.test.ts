@@ -155,6 +155,8 @@ describe("src/index barrel entrypoint", () => {
 		expect(BrConfig.Tokens.Durations.Transition).toBe("var(--br-config-duration-transition)")
 		expect(BrConfig.Tokens.FontFamilies.SansSerif).toBe("var(--br-config-font-family-sans-serif)")
 		expect(BrConfig.Tokens.FontSizes.XS).toBe("var(--br-config-font-size-xs)")
+		expect(BrConfig.Tokens.FontSizes.Caption).toBe("var(--br-config-font-size-caption)")
+		expect(BrConfig.Tokens.FontSizes.Control).toBe("var(--br-config-font-size-control)")
 		expect(BrConfig.Tokens.Shadows.Shadow1).toBe("var(--br-config-shadow-1)")
 		expect(BrConfig.Tokens.Transitions.Spring).toBe("var(--br-config-transition-spring)")
 

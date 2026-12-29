@@ -12,7 +12,7 @@
 - Use `rem` instead of `px` (keep `px` for borders and lines). Base measurements on `0px`, `2px`, `4px`, and multiples of `4px` (`4x`) in `px` before converting to `rem` (`1rem = 16px`).
 - Prefer design tokens and CSS variables from `src/components/config/config.scss` (colors, typography, transitions, shadows); use custom values only when no token exists.
 - Do not set `transition-timing-function: var(--br-config-transition-spring)`; it is already applied to `.br:config` descendants in `src/components/config/config.scss`.
-- Keep `font-size` at `var(--br-config-font-size-xs)` (`14px`) even for `size="small"`; do not shrink control text below `14px`.
+- Keep control `font-size` at `var(--br-config-font-size-control)` (`14px` compact / `16px` comfortable) even for `size="small"`; do not shrink control text below `14px`. Use `var(--br-config-font-size-caption)` (`12px` compact / `14px` comfortable) for auxiliary/meta UI (tooltips, shortcuts, captions).
 - Use standard `aria-*` attributes for accessible states, roles, and properties, and target them in CSS when no native pseudo-class applies.
 - Function components using `State.effect()`, `.subscribe()`, `State.onCleanup()`, or `BrContext.current()` must be passed to `children` as `() => ComponentChild` (return a factory `(props) => () => ...`, or wrap as `() => Comp(props)`) so `State.scope()` disposes them on unmount.
 

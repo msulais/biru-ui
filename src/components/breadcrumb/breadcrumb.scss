@@ -19,7 +19,7 @@
 
 	color: rgb(var(--br-config-color-on-surface));
 	display: block;
-	font-size: var(--br-config-font-size-xs);
+	font-size: var(--br-config-font-size-control);
 
 	&[br\:size="small"] {
 		--br-breadcrumb-gap: var(--br-config-space-xxs);
@@ -105,7 +105,7 @@
 		align-items: center;
 		color: rgba(var(--br-config-color-on-surface), 0.72);
 		display: inline-flex;
-		font-size: var(--br-config-font-size-xs);
+		font-size: var(--br-config-font-size-control);
 		gap: var(--br-breadcrumb-item-gap, var(--br-config-space-s));
 		max-width: 100%;
 		min-height: var(--br-breadcrumb-item-min-height, var(--br-config-space-xxxl));

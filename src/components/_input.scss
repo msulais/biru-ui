@@ -2,14 +2,10 @@
 
 @mixin input-density-tokens {
 	@include density.compact {
-		--br-input-font-size: var(--br-config-font-size-xs);
-		--br-input-font-size-large: var(--br-config-font-size-xxs);
 		--br-input-icon-size-small: 1rem;
 	}
 
 	@include density.comfortable {
-		--br-input-font-size: var(--br-config-font-size-xxs);
-		--br-input-font-size-large: var(--br-config-font-size-xxs);
 		--br-input-icon-size-small: 1.5rem;
 	}
 }
@@ -25,7 +21,7 @@
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: text;
 	display: flex;
-	font-size: var(--br-input-font-size, var(--br-config-font-size-xs));
+	font-size: var(--br-input-font-size, var(--br-config-font-size-control));
 	gap: 0.5rem;
 	max-width: 100%;
 	min-height: var(--br-input-size);

@@ -222,7 +222,7 @@ export const configPage: DemoPage = {
 			name: 'density',
 			type: "OptionalStateData<'auto' | 'compact' | 'comfortable'>",
 			defaultValue: "'auto'",
-			description: 'Sets `br:density` on the `.br:config` host to switch density-aware `--br-config-radius-*` and `--br-config-space-*` tokens (and component density styles).',
+			description: 'Sets `br:density` on the `.br:config` host to switch density-aware `--br-config-font-size-caption`, `--br-config-font-size-control`, `--br-config-radius-*`, and `--br-config-space-*` tokens (and component density styles).',
 		},
 		{
 			name: 'direction',
@@ -430,7 +430,7 @@ export const configPage: DemoPage = {
 				{ key: 'Colors', value: 'Background, Surface, SurfaceLayer, OnSurface, Accent, OnAccent, Error, OnError, Border, BorderSurface, BorderElevated' },
 				{ key: 'Durations', value: 'Transition' },
 				{ key: 'FontFamilies', value: 'SansSerif, Monospace' },
-				{ key: 'FontSizes', value: 'S, XS, XXS, M, XM, XXM, L, XL, XXL, D, XD, XXD' },
+				{ key: 'FontSizes', value: 'S, XS, XXS, M, XM, XXM, L, XL, XXL, D, XD, XXD, Caption, Control' },
 				{ key: 'Radii', value: 'None, XS, S, M, L, Pill, Full' },
 				{ key: 'Shadows', value: 'Shadow1 .. Shadow5' },
 				{ key: 'Spaces', value: 'XXS, XS, S, M, L, XL, XXL, XXXL, XXXXL, XXXXXL' },

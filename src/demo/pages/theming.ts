@@ -42,6 +42,21 @@ const SPACE_TOKENS: { name: string, token: string, css: string, values: string }
 	{ name: 'XXXXXL', token: 'BrConfig.Tokens.Spaces.XXXXXL', css: Spaces.XXXXXL, values: '3rem / 3.5rem' },
 ]
 
+const DENSITY_FONT_TOKENS: { name: string, token: string, css: string, values: string }[] = [
+	{
+		name: 'Caption',
+		token: 'BrConfig.Tokens.FontSizes.Caption',
+		css: FontSizes.Caption,
+		values: '0.75rem / 0.875rem',
+	},
+	{
+		name: 'Control',
+		token: 'BrConfig.Tokens.FontSizes.Control',
+		css: FontSizes.Control,
+		values: '0.875rem / 1rem',
+	},
+]
+
 const COLOR_SWATCHES: {
 	name : string
 	token: string
@@ -250,7 +265,7 @@ export const themingPage: DemoPage = {
 			name: 'br:density',
 			type: "'auto' | 'compact' | 'comfortable'",
 			defaultValue: "'auto'",
-			description: 'Attribute on `.br:config` switching `--br-config-radius-*` and `--br-config-space-*` between compact and comfortable tokens.',
+			description: 'Attribute on `.br:config` switching `--br-config-font-size-caption`, `--br-config-font-size-control`, `--br-config-radius-*`, and `--br-config-space-*` between compact and comfortable tokens.',
 		},
 		{
 			name: 'br:background',
@@ -284,6 +299,8 @@ export const themingPage: DemoPage = {
 				{ key: 'BrConfig.Tokens.FontSizes.M .. XXM', value: '1.125rem / 1.25rem / 1.5rem', note: 'M, XM, XXM' },
 				{ key: 'BrConfig.Tokens.FontSizes.L .. XXL', value: '1.75rem / 2rem / 2.25rem', note: 'L, XL, XXL' },
 				{ key: 'BrConfig.Tokens.FontSizes.D .. XXD', value: '2.75rem / 3.25rem / 3.75rem', note: 'Display D, XD, XXD' },
+				{ key: 'BrConfig.Tokens.FontSizes.Caption', value: 'var(--br-config-font-size-caption)', note: 'Compact: 0.75rem (S) · Comfortable: 0.875rem (XS)' },
+				{ key: 'BrConfig.Tokens.FontSizes.Control', value: 'var(--br-config-font-size-control)', note: 'Compact: 0.875rem (XS) · Comfortable: 1rem (XXS)' },
 				{ key: 'BrConfig.Tokens.FontFamilies.SansSerif', value: 'var(--br-config-font-family-sans-serif)', note: 'System sans-serif stack' },
 				{ key: 'BrConfig.Tokens.FontFamilies.Monospace', value: 'var(--br-config-font-family-monospace)', note: 'System monospace stack' },
 			],
@@ -391,6 +408,20 @@ export const themingPage: DemoPage = {
 			])
 		))
 
+		const densityFontRows = DENSITY_FONT_TOKENS.map(item => (
+			el('div', {
+				attrs: { 'data-demo': 'scale-row' },
+			}, [
+				codeTag(`${item.token} (${item.values})`),
+				el('span', {
+					style: {
+						'font-family': FontFamilies.SansSerif,
+						'font-size': item.css,
+					},
+				}, [`Biru UI ${item.name} Text`]),
+			])
+		))
+
 		const densityPreview = new BrConfig({
 			density: previewDensity,
 			background: false,
@@ -401,6 +432,7 @@ export const themingPage: DemoPage = {
 				width: '100%',
 			},
 		}, [
+			el('div', { attrs: { 'data-demo': 'scale-list' } }, densityFontRows),
 			el('div', {
 				style: {
 					display: 'grid',
@@ -573,13 +605,15 @@ export const themingPage: DemoPage = {
 			sectionBlock('Typography Scale', [
 				el('div', { attrs: { 'data-demo': 'scale-list' } }, typographyRows),
 			], 'Twelve modular scale steps from BrConfig.Tokens.FontSizes.S (0.75rem) to BrConfig.Tokens.FontSizes.XXD (3.75rem).'),
-			sectionBlock('Density Tokens (Radius & Space)', [
+			sectionBlock('Density Tokens (Control Typography, Radius & Space)', [
 				el('div', {
 					style: { display: 'flex', 'flex-wrap': 'wrap', gap: '0.5rem' },
 				}, densityButtons),
 				densityPreview,
-			], 'Density-adaptive border-radius (`--br-config-radius-*`) and unified spacing/size '
-				+ '(`--br-config-space-*`) tokens that follow `br:density` on `.br:config`.'),
+			], 'Density-adaptive control font sizes (`--br-config-font-size-caption`, '
+				+ '`--br-config-font-size-control`), border-radius (`--br-config-radius-*`), and '
+				+ 'unified spacing/size (`--br-config-space-*`) tokens that follow `br:density` '
+				+ 'on `.br:config`.'),
 			sectionBlock('Elevation Shadows', [
 				el('div', { attrs: { 'data-demo': 'shadow-grid' } }, shadowBoxes),
 			], 'Theme-adaptive box shadows (`--br-config-shadow-1` through `--br-config-shadow-5`).'),

@@ -1,8 +1,6 @@
 @use '../_density' as density;
 
 @include density.compact {
-	--br-tab-font-size: var(--br-config-font-size-xs);
-	--br-tab-font-size-large: var(--br-config-font-size-xxs);
 	--br-tab-height-large: 2.75rem;
 	--br-tab-height-medium: 2.25rem;
 	--br-tab-height-small: 1.75rem;
@@ -10,8 +8,6 @@
 }
 
 @include density.comfortable {
-	--br-tab-font-size: var(--br-config-font-size-xxs);
-	--br-tab-font-size-large: var(--br-config-font-size-xxs);
 	--br-tab-height-large: 3.5rem;
 	--br-tab-height-medium: 3rem;
 	--br-tab-height-small: 2.25rem;
@@ -28,7 +24,7 @@
 	cursor: pointer;
 	display: inline-flex;
 	flex-shrink: 0;
-	font-size: var(--br-tab-font-size, var(--br-config-font-size-xs));
+	font-size: var(--br-tab-font-size, var(--br-config-font-size-control));
 	font-weight: 400;
 	gap: 0.5rem;
 	justify-content: center;
@@ -50,7 +46,7 @@
 		align-items: center;
 		display: inline-flex;
 		flex-shrink: 0;
-		font-size: var(--br-config-font-size-xs);
+		font-size: var(--br-config-font-size-control);
 		gap: 0.25rem;
 	}
 
@@ -212,7 +208,7 @@
 
 	&[br\:size="small"] {
 		& > [br\:list] > .br\:tab {
-			font-size: var(--br-tab-font-size, var(--br-config-font-size-xs));
+			font-size: var(--br-tab-font-size, var(--br-config-font-size-control));
 			gap: 0.25rem;
 			min-height: var(--br-tab-height-small, 1.75rem);
 			padding: 0.25rem var(--br-tab-padding-inline-small, var(--br-config-space-s));

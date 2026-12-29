@@ -29,6 +29,8 @@ describe("enum and CSS variable utilities", () => {
 		expect(FontFamilies.SansSerif).toBe("var(--br-config-font-family-sans-serif)")
 		expect(FontFamilies.Monospace).toBe("var(--br-config-font-family-monospace)")
 		expect(FontSizes.XS).toBe("var(--br-config-font-size-xs)")
+		expect(FontSizes.Caption).toBe("var(--br-config-font-size-caption)")
+		expect(FontSizes.Control).toBe("var(--br-config-font-size-control)")
 		expect(Shadows.Shadow1).toBe("var(--br-config-shadow-1)")
 		expect(Transitions.Spring).toBe("var(--br-config-transition-spring)")
 	})

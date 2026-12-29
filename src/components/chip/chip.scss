@@ -2,7 +2,6 @@
 
 @include density.compact {
 	--br-chip-border-radius: 0.75rem;
-	--br-chip-font-size: var(--br-config-font-size-xs);
 	--br-chip-icon-size: 1rem;
 	--br-chip-padding-inline: 0.5rem;
 	--br-chip-remove-size: 1rem;
@@ -10,7 +9,6 @@
 
 @include density.comfortable {
 	--br-chip-border-radius: 0.5rem;
-	--br-chip-font-size: var(--br-config-font-size-xs);
 	--br-chip-icon-size: 1.25rem;
 	--br-chip-padding-inline: 1rem;
 	--br-chip-remove-size: 1.5rem;
@@ -25,7 +23,7 @@
 	cursor: pointer;
 	display: flex;
 	flex-shrink: 0;
-	font-size: var(--br-chip-font-size, var(--br-config-font-size-xs));
+	font-size: var(--br-chip-font-size, var(--br-config-font-size-control));
 	gap: var(--br-chip-gap, var(--br-config-space-xs));
 	justify-content: center;
 	min-height: var(--br-chip-height, var(--br-config-space-xxl));

@@ -73,4 +73,42 @@ test.describe('Core Components & Demo Shell', () => {
 		await expect(snackbar).toHaveCount(0)
 		await expect(page.getByText('Last result: #1 -> "dismiss-all"')).toBeVisible()
 	})
+
+	test('BrConfig switches control and caption font-size tokens by density while keeping base scale fixed', async ({ page }) => {
+		await page.goto('/theming')
+
+		const preview = page.locator('.br\\:config[br\\:background="false"]').first()
+		await expect(preview).toHaveAttribute('br:density', 'compact')
+
+		const readSizes = () => preview.evaluate((el) => {
+			const probe = (token: string) => {
+				const span = document.createElement('span')
+				span.style.fontSize = `var(${token})`
+				el.appendChild(span)
+				const size = getComputedStyle(span).fontSize
+				span.remove()
+				return size
+			}
+			return {
+				caption: probe('--br-config-font-size-caption'),
+				control: probe('--br-config-font-size-control'),
+				xs: probe('--br-config-font-size-xs'),
+			}
+		})
+
+		expect(await readSizes()).toEqual({
+			caption: '12px',
+			control: '14px',
+			xs: '14px',
+		})
+
+		await page.getByRole('button', { name: 'Comfortable', exact: true }).click()
+		await expect(preview).toHaveAttribute('br:density', 'comfortable')
+
+		expect(await readSizes()).toEqual({
+			caption: '14px',
+			control: '16px',
+			xs: '14px',
+		})
+	})
 })

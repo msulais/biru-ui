@@ -14,7 +14,7 @@
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: text;
 	display: flex;
-	font-size: var(--br-input-font-size, var(--br-config-font-size-xs));
+	font-size: var(--br-input-font-size, var(--br-config-font-size-control));
 	gap: var(--br-config-space-s);
 	max-width: 100%;
 	min-height: var(--br-input-size);

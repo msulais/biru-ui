@@ -2,14 +2,12 @@
 
 @include density.compact {
 	--br-time-picker-column-width: 3.5rem;
-	--br-time-picker-font-size: var(--br-config-font-size-xs);
 	--br-time-picker-listbox-height: 10rem;
 	--br-time-picker-listbox-padding: 4rem;
 }
 
 @include density.comfortable {
 	--br-time-picker-column-width: 4.5rem;
-	--br-time-picker-font-size: var(--br-config-font-size-xxs);
 	--br-time-picker-listbox-height: 12.5rem;
 	--br-time-picker-listbox-padding: 5rem;
 }
@@ -91,7 +89,7 @@
 					cursor: pointer;
 					display: inline-flex;
 					flex-shrink: 0;
-					font-size: var(--br-time-picker-font-size, var(--br-config-font-size-xs));
+					font-size: var(--br-time-picker-font-size, var(--br-config-font-size-control));
 					font-variant-numeric: tabular-nums;
 					height: var(--br-time-picker-item-height, var(--br-config-space-xxxl));
 					justify-content: center;

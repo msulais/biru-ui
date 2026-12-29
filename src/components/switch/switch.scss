@@ -1,7 +1,6 @@
 @use '../_density' as density;
 
 @include density.compact {
-	--br-switch-font-size: var(--br-config-font-size-xs);
 	--br-switch-height-medium: 1.25rem;
 	--br-switch-height-small: 1rem;
 	--br-switch-target-size: 1.5rem;
@@ -18,7 +17,6 @@
 }
 
 @include density.comfortable {
-	--br-switch-font-size: var(--br-config-font-size-xxs);
 	--br-switch-height-medium: 1.75rem;
 	--br-switch-height-small: 1.25rem;
 	--br-switch-target-size: 2.5rem;
@@ -46,7 +44,7 @@
 	color: rgb(var(--br-config-color-on-surface));
 	cursor: pointer;
 	display: flex;
-	font-size: var(--br-switch-font-size, var(--br-config-font-size-xs));
+	font-size: var(--br-switch-font-size, var(--br-config-font-size-control));
 	gap: var(--br-switch-gap, var(--br-config-space-s));
 	min-height: var(--br-switch-target-size, 1.5rem);
 	min-width: var(--br-switch-target-size, 1.5rem);

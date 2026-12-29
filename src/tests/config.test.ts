@@ -109,6 +109,8 @@ describe("BrConfig", () => {
 		expect(BrConfig.Tokens.Durations.Transition).toBe("var(--br-config-duration-transition)")
 		expect(BrConfig.Tokens.FontFamilies.SansSerif).toBe("var(--br-config-font-family-sans-serif)")
 		expect(BrConfig.Tokens.FontSizes.XS).toBe("var(--br-config-font-size-xs)")
+		expect(BrConfig.Tokens.FontSizes.Caption).toBe("var(--br-config-font-size-caption)")
+		expect(BrConfig.Tokens.FontSizes.Control).toBe("var(--br-config-font-size-control)")
 		expect(BrConfig.Tokens.Radii.None).toBe("var(--br-config-radius-none)")
 		expect(BrConfig.Tokens.Radii.S).toBe("var(--br-config-radius-s)")
 		expect(BrConfig.Tokens.Radii.Pill).toBe("var(--br-config-radius-pill)")
@@ -232,6 +234,10 @@ describe("BrConfig", () => {
 		expect(configCss).toContain(".br\\:config[br\\:density=compact]{")
 		expect(configCss).toContain(".br\\:config[br\\:density=comfortable]{")
 		expect(configCss).toContain("@media(pointer: coarse){.br\\:config[br\\:density=auto]{")
+		expect(configCss).toContain("--br-config-font-size-caption-compact: var(--br-config-font-size-s)")
+		expect(configCss).toContain("--br-config-font-size-caption-comfortable: var(--br-config-font-size-xs)")
+		expect(configCss).toContain("--br-config-font-size-control-compact: var(--br-config-font-size-xs)")
+		expect(configCss).toContain("--br-config-font-size-control-comfortable: var(--br-config-font-size-xxs)")
 		expect(configCss).toContain("--br-config-radius-pill-compact: 0.25rem")
 		expect(configCss).toContain("--br-config-radius-pill-comfortable: 1.25rem")
 		expect(configCss).toContain("--br-config-space-m-compact: 0.75rem")
@@ -254,14 +260,17 @@ describe("BrConfig", () => {
 			dialogCss,
 			drawerCss,
 			iconCss,
+			imageCss,
 			linearCss,
 			popoverCss,
 			scrollAreaCss,
 			toolbarCss,
+			tooltipCss,
+			videoCss,
 		]
 		for (const stylesheet of tokenDrivenStylesheets) {
 			expect(stylesheet).not.toContain(":root")
-			expect(stylesheet).toMatch(/var\(--br-config-(radius|space)-/)
+			expect(stylesheet).toMatch(/var\(--br-config-(font-size-(caption|control)|radius-|space-)/)
 		}
 
 		const densityStylesheets = [
@@ -272,7 +281,6 @@ describe("BrConfig", () => {
 			comboboxCss,
 			dateInputCss,
 			datePickerViewCss,
-			imageCss,
 			inputCss,
 			menuCss,
 			multiLineInputCss,
@@ -283,8 +291,6 @@ describe("BrConfig", () => {
 			tabsCss,
 			timeInputCss,
 			timePickerCss,
-			tooltipCss,
-			videoCss,
 		]
 		for (const stylesheet of densityStylesheets) {
 			expect(stylesheet).not.toContain(":root")

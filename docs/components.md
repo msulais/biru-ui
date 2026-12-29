@@ -378,7 +378,7 @@ Extends `BrElementOptions<'div'>` with:
 - `selectedKeys?: OptionalStateData<readonly BrTableRowKey[]>` — Controlled or two-way `State` of selected row keys.
 - `sort?: OptionalStateData<BrTableSort | null>` — Controlled or two-way `State` of the active sort (`{ columnId, direction }`).
 - `manualSort?: OptionalStateData<boolean>` — Disables client-side sorting while still updating `aria-sort` and firing `onSortChange` (default `false`).
-- `size?: OptionalStateData<'small' | 'medium'>` — Cell padding density preset (default `'medium'`; text remains `var(--br-config-font-size-xs)`).
+- `size?: OptionalStateData<'small' | 'medium'>` — Cell padding density preset (default `'medium'`; text remains `var(--br-config-font-size-control)`).
 - `stickyHeader / striped / bordered / hoverable` — Visual and layout modifiers (`hoverable` defaults to `true`, others `false`).
 - `caption / ariaLabel / ariaLabelledBy / ariaDescribedBy` — Accessible table caption and ARIA attributes applied to `<table>`.
 - `empty?: OptionalComponentChildren` — Custom empty-state content when `data` is empty.

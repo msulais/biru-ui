@@ -39,6 +39,9 @@
 }
 
 @mixin compact-tokens {
+	--br-config-font-size-caption: var(--br-config-font-size-caption-compact);
+	--br-config-font-size-control: var(--br-config-font-size-control-compact);
+
 	--br-config-radius-xs  : var(--br-config-radius-xs-compact);
 	--br-config-radius-s   : var(--br-config-radius-s-compact);
 	--br-config-radius-m   : var(--br-config-radius-m-compact);
@@ -58,6 +61,9 @@
 }
 
 @mixin comfortable-tokens {
+	--br-config-font-size-caption: var(--br-config-font-size-caption-comfortable);
+	--br-config-font-size-control: var(--br-config-font-size-control-comfortable);
+
 	--br-config-radius-xs  : var(--br-config-radius-xs-comfortable);
 	--br-config-radius-s   : var(--br-config-radius-s-comfortable);
 	--br-config-radius-m   : var(--br-config-radius-m-comfortable);
@@ -119,18 +125,24 @@
 	--br-config-color-border-elevated      : var(--br-config-color-border-elevated-light);
 
 	/* font-sizes */
-	--br-config-font-size-s  : 0.75rem;
-	--br-config-font-size-xs : 0.875rem;
-	--br-config-font-size-xxs: 1rem;
-	--br-config-font-size-m  : 1.125rem;
-	--br-config-font-size-xm : 1.25rem;
-	--br-config-font-size-xxm: 1.5rem;
-	--br-config-font-size-l  : 1.75rem;
-	--br-config-font-size-xl : 2rem;
-	--br-config-font-size-xxl: 2.25rem;
-	--br-config-font-size-d  : 2.75rem;
-	--br-config-font-size-xd : 3.25rem;
-	--br-config-font-size-xxd: 3.75rem;
+	--br-config-font-size-s                  : 0.75rem;
+	--br-config-font-size-xs                 : 0.875rem;
+	--br-config-font-size-xxs                : 1rem;
+	--br-config-font-size-m                  : 1.125rem;
+	--br-config-font-size-xm                 : 1.25rem;
+	--br-config-font-size-xxm                : 1.5rem;
+	--br-config-font-size-l                  : 1.75rem;
+	--br-config-font-size-xl                 : 2rem;
+	--br-config-font-size-xxl                : 2.25rem;
+	--br-config-font-size-d                  : 2.75rem;
+	--br-config-font-size-xd                 : 3.25rem;
+	--br-config-font-size-xxd                : 3.75rem;
+	--br-config-font-size-caption-compact    : var(--br-config-font-size-s);
+	--br-config-font-size-caption-comfortable: var(--br-config-font-size-xs);
+	--br-config-font-size-control-compact    : var(--br-config-font-size-xs);
+	--br-config-font-size-control-comfortable: var(--br-config-font-size-xxs);
+	--br-config-font-size-caption            : var(--br-config-font-size-caption-compact);
+	--br-config-font-size-control            : var(--br-config-font-size-control-compact);
 
 	/* font-family */
 	--br-config-font-family-sans-serif: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -320,7 +332,7 @@
 
 :where(.br\:config) :where(label) {
 	display: block;
-	font-size: var(--br-config-font-size-xs);
+	font-size: var(--br-config-font-size-control);
 	user-select: none;
 }
 

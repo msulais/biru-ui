@@ -25,7 +25,7 @@ Managed automatically by `BrConfig` options (or set directly on `.br:config`):
 - **`br:density="auto | compact | comfortable"`**
 	- Defaults to `auto`, which detects touch/coarse-pointer devices via `@media (pointer: coarse)` (exposed reactively through `config.isCurrentDensityComfortable`).
 	- Set `density: BrConfig.Density.Comfortable` or `BrConfig.Density.Compact` to force a specific density regardless of pointer type.
-	- Switches active density tokens (`--br-config-radius-*` and `--br-config-space-*`) between `-compact` and `-comfortable` directly on `.br:config`, while components with additional component-specific density rules (such as control typography or custom track dimensions) use `src/components/_density.scss` mixins (`density.compact` / `density.comfortable`). Both preserve clean nested `BrConfig` inheritance.
+	- Switches active density tokens (`--br-config-font-size-caption`, `--br-config-font-size-control`, `--br-config-radius-*`, and `--br-config-space-*`) between `-compact` and `-comfortable` directly on `.br:config`, while components with additional component-specific density rules (such as custom track or icon dimensions) use `src/components/_density.scss` mixins (`density.compact` / `density.comfortable`). Both preserve clean nested `BrConfig` inheritance.
 - **`br:direction="auto | ltr | rtl"`** & **`dir="ltr | rtl"`**
 	- Defaults to `auto`, which resolves `dir` from the active `locale` (`Locale.dir` or BCP 47 RTL language/script detection, e.g. `arSA` → `dir="rtl"`).
 	- Set `direction: BrConfig.Direction.Rtl` or `BrConfig.Direction.Ltr` to force a writing direction explicitly regardless of `locale`, including in nested `BrConfig` scopes.
@@ -93,6 +93,8 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 	- `--br-config-font-size-d` (`2.75rem`)
 	- `--br-config-font-size-xd` (`3.25rem`)
 	- `--br-config-font-size-xxd` (`3.75rem`)
+	- `--br-config-font-size-caption` (`0.75rem` / `12px` compact, `0.875rem` / `14px` comfortable; aliases `--br-config-font-size-s` / `--br-config-font-size-xs` with `-compact` / `-comfortable` override pairs for auxiliary/meta UI like tooltips and menu shortcuts)
+	- `--br-config-font-size-control` (`0.875rem` / `14px` compact, `1rem` / `16px` comfortable; aliases `--br-config-font-size-xs` / `--br-config-font-size-xxs` with `-compact` / `-comfortable` override pairs for interactive control UI)
 - **Font families**:
 	- `--br-config-font-family-sans-serif` (system sans-serif stack)
 	- `--br-config-font-family-monospace` (system monospace stack)
@@ -109,9 +111,13 @@ All color tokens store comma-separated RGB channels (for example `37, 99, 235`) 
 - **Shadows**:
 	- `--br-config-shadow-1`..`--br-config-shadow-5` (aliases `--br-config-shadow-light-1`..`5` or `--br-config-shadow-dark-1`..`5` based on active theme)
 
-### Density Tokens (Radius & Space)
+### Density Tokens (Control Typography, Radius & Space)
 
-All density-adaptive tokens expose `-compact` and `-comfortable` override pairs (e.g. `--br-config-space-m-compact` / `--br-config-space-m-comfortable`) and automatically follow `br:density` on `.br:config`:
+All density-adaptive tokens expose `-compact` and `-comfortable` override pairs (e.g. `--br-config-font-size-control-compact` / `--br-config-font-size-control-comfortable`, `--br-config-space-m-compact` / `--br-config-space-m-comfortable`) and automatically follow `br:density` on `.br:config`:
+
+- **Control typography** (`--br-config-font-size-caption`, `--br-config-font-size-control`):
+	- `--br-config-font-size-caption`: `var(--br-config-font-size-s)` (`0.75rem` / `12px`) compact / `var(--br-config-font-size-xs)` (`0.875rem` / `14px`) comfortable
+	- `--br-config-font-size-control`: `var(--br-config-font-size-xs)` (`0.875rem` / `14px`) compact / `var(--br-config-font-size-xxs)` (`1rem` / `16px`) comfortable
 
 - **Border radius** (`--br-config-radius-*`):
 	- `--br-config-radius-none`: `0` (invariant)
@@ -140,7 +146,7 @@ Use `BrConfig.Tokens` (from `src/components/config/config.ts`) when referencing 
 - `BrConfig.Tokens.Colors`: `Background`, `Surface`, `SurfaceLayer`, `OnSurface`, `Accent`, `OnAccent`, `Error`, `OnError`, `Border`, `BorderSurface`, `BorderElevated` (returns `var(--br-config-color-*)` RGB triplets or RGBA channels for composing `rgb(${BrConfig.Tokens.Colors.Accent})`, `rgba(${BrConfig.Tokens.Colors.Accent}, 0.5)`, `rgba(${BrConfig.Tokens.Colors.SurfaceLayer})`, `rgba(${BrConfig.Tokens.Colors.Border})`, or `rgba(${BrConfig.Tokens.Colors.BorderSurface})`)
 - `BrConfig.Tokens.Durations`: `Transition`
 - `BrConfig.Tokens.FontFamilies`: `SansSerif`, `Monospace`
-- `BrConfig.Tokens.FontSizes`: `S`, `XS`, `XXS`, `M`, `XM`, `XXM`, `L`, `XL`, `XXL`, `D`, `XD`, `XXD`
+- `BrConfig.Tokens.FontSizes`: `S`, `XS`, `XXS`, `M`, `XM`, `XXM`, `L`, `XL`, `XXL`, `D`, `XD`, `XXD`, `Caption`, `Control`
 - `BrConfig.Tokens.Radii`: `None`, `XS`, `S`, `M`, `L`, `Pill`, `Full`
 - `BrConfig.Tokens.Shadows`: `Shadow1`..`Shadow5`
 - `BrConfig.Tokens.Spaces`: `XXS`, `XS`, `S`, `M`, `L`, `XL`, `XXL`, `XXXL`, `XXXXL`, `XXXXXL`

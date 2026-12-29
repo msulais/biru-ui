@@ -222,7 +222,7 @@
 
 					& > [br\:label] {
 						flex: 0 0 auto;
-						font-size: var(--br-config-font-size-s);
+						font-size: var(--br-config-font-size-caption);
 						font-weight: 600;
 						overflow: visible;
 						text-overflow: clip;
@@ -337,7 +337,7 @@
 			display: flex;
 			flex: 1 1 auto;
 			font-family: inherit;
-			font-size: var(--br-config-font-size-xs);
+			font-size: var(--br-config-font-size-control);
 			gap: 0.75rem;
 			min-height: inherit;
 			min-width: 0;
@@ -383,7 +383,7 @@
 				}
 
 				& > [br\:initials] {
-					font-size: var(--br-config-font-size-xs);
+					font-size: var(--br-config-font-size-control);
 					font-weight: 600;
 					letter-spacing: 0.02em;
 					text-transform: uppercase;
@@ -392,7 +392,7 @@
 
 			& > [br\:label] {
 				flex: 1 1 auto;
-				font-size: var(--br-config-font-size-xs);
+				font-size: var(--br-config-font-size-control);
 				min-width: 0;
 				overflow: hidden;
 				text-overflow: ellipsis;

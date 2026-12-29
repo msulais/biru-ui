@@ -1,13 +1,3 @@
-@use '../_density' as density;
-
-@include density.compact {
-	--br-video-controls-font-size: var(--br-config-font-size-xs);
-}
-
-@include density.comfortable {
-	--br-video-controls-font-size: var(--br-config-font-size-xxs);
-}
-
 .br\:video {
 	aspect-ratio: var(--br-video-aspect-ratio, auto);
 	background-color: #000;
@@ -233,7 +223,7 @@
 				border-radius: 0.25rem;
 				color: rgb(var(--br-config-color-on-surface));
 				cursor: pointer;
-				font-size: var(--br-video-controls-font-size, var(--br-config-font-size-xs));
+				font-size: var(--br-video-controls-font-size, var(--br-config-font-size-control));
 				font-variant-numeric: tabular-nums;
 				margin-left: 0.25rem;
 				padding: 0.25rem 0.5rem;

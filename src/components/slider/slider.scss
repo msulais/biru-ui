@@ -1,12 +1,10 @@
 @use '../_density' as density;
 
 @include density.compact {
-	--br-slider-font-size: var(--br-config-font-size-xs);
 	--br-slider-thumb-size-base: 1.25rem;
 }
 
 @include density.comfortable {
-	--br-slider-font-size: var(--br-config-font-size-xxs);
 	--br-slider-thumb-size-base: 1.75rem;
 }
 
@@ -22,7 +20,7 @@
 	align-items: center;
 	cursor: pointer;
 	display: inline-flex;
-	font-size: var(--br-slider-font-size, var(--br-config-font-size-xs));
+	font-size: var(--br-slider-font-size, var(--br-config-font-size-control));
 	height: var(--br-slider-height);
 	min-width: 4rem;
 	position: relative;
@@ -195,7 +193,7 @@
 		bottom: calc(50% + var(--br-slider-thumb-size) / 2 + 0.5rem);
 		box-shadow: var(--br-config-shadow-2);
 		color: rgb(var(--br-config-color-on-surface));
-		font-size: var(--br-slider-font-size, var(--br-config-font-size-xs));
+		font-size: var(--br-slider-font-size, var(--br-config-font-size-control));
 		font-variant-numeric: tabular-nums;
 		inset-inline-start: calc(
 			var(--br-slider-thumb-size) / 2

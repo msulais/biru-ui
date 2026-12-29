@@ -1,14 +1,10 @@
 @use '../_density' as density;
 
 @include density.compact {
-	--br-combobox-font-size: var(--br-config-font-size-xs);
-	--br-combobox-font-size-large: var(--br-config-font-size-xxs);
 	--br-combobox-icon-size-small: 1rem;
 }
 
 @include density.comfortable {
-	--br-combobox-font-size: var(--br-config-font-size-xxs);
-	--br-combobox-font-size-large: var(--br-config-font-size-xxs);
 	--br-combobox-icon-size-small: 1.5rem;
 }
 
@@ -28,7 +24,7 @@
 		color: rgb(var(--br-config-color-on-surface));
 		cursor: pointer;
 		display: inline-flex;
-		font-size: var(--br-combobox-font-size, var(--br-config-font-size-xs));
+		font-size: var(--br-combobox-font-size, var(--br-config-font-size-control));
 		gap: var(--br-config-space-s);
 		min-height: var(--br-combobox-size);
 		min-width: 0;
@@ -290,7 +286,7 @@
 
 			& > div:first-child {
 				color: rgba(var(--br-config-color-on-surface), 0.6);
-				font-size: var(--br-config-font-size-s);
+				font-size: var(--br-config-font-size-caption);
 				font-weight: 600;
 				padding: 0.25rem 0.5rem 0.125rem;
 			}
@@ -366,7 +362,7 @@
 
 		& > [role="status"] {
 			color: rgba(var(--br-config-color-on-surface), 0.6);
-			font-size: var(--br-config-font-size-xs);
+			font-size: var(--br-config-font-size-control);
 			padding: 0.5rem;
 			text-align: center;
 

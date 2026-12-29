@@ -234,14 +234,14 @@
 		min-width: 0;
 
 		& > [br\:title] {
-			font-size: var(--br-config-font-size-xs);
+			font-size: var(--br-config-font-size-control);
 			min-width: 0;
 			overflow-wrap: anywhere;
 		}
 
 		& > [br\:subtitle] {
 			color: rgba(var(--br-config-color-on-surface), 0.64);
-			font-size: var(--br-config-font-size-xs);
+			font-size: var(--br-config-font-size-control);
 			min-width: 0;
 			overflow-wrap: anywhere;
 		}
