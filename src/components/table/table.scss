@@ -133,19 +133,14 @@
 				align-items: center;
 				display: inline-flex;
 				flex-shrink: 0;
-				opacity: 0.4;
 				transition-duration: var(--br-config-duration-transition);
-				transition-property: opacity, transform;
+				transition-property: color, transform;
 
 				& .br\:icon {
 					fill: currentColor;
 					height: 1rem;
 					width: 1rem;
 				}
-			}
-
-			&:hover > [br\:sort-icon] {
-				opacity: 0.8;
 			}
 
 			&:focus-visible {
@@ -157,7 +152,6 @@
 		&[aria-sort="ascending"] > [br\:sort-trigger] > [br\:sort-icon],
 		&[aria-sort="descending"] > [br\:sort-trigger] > [br\:sort-icon] {
 			color: rgb(var(--br-config-color-accent));
-			opacity: 1;
 		}
 	}
 

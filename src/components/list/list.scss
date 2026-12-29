@@ -170,7 +170,6 @@
 		background-color: transparent;
 		border: 0;
 		border-radius: 0.25rem;
-		color: rgba(var(--br-config-color-on-surface), 0.48);
 		cursor: grab;
 		display: inline-flex;
 		flex-shrink: 0;
@@ -183,7 +182,6 @@
 
 		&:hover {
 			background-color: rgba(var(--br-config-color-on-surface), 0.06);
-			color: rgba(var(--br-config-color-on-surface), 0.84);
 		}
 
 		&:active,
@@ -213,8 +211,6 @@
 	}
 
 	& > [br\:leading] {
-		color: rgba(var(--br-config-color-on-surface), 0.72);
-
 		& .br\:icon {
 			height: var(--br-list-icon-size, 1.25rem);
 			width: var(--br-list-icon-size, 1.25rem);

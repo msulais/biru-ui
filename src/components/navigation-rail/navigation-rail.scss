@@ -356,7 +356,6 @@
 			& > [br\:indicator] {
 				align-items: center;
 				border-radius: 50%;
-				color: rgba(var(--br-config-color-on-surface), 0.76);
 				display: inline-flex;
 				flex-shrink: 0;
 				height: var(--br-navigation-rail-icon-size, 1.25rem);
@@ -429,7 +428,6 @@
 
 			& > [br\:chevron] {
 				align-items: center;
-				color: rgba(var(--br-config-color-on-surface), 0.64);
 				display: inline-flex;
 				flex-shrink: 0;
 				justify-content: center;
@@ -451,7 +449,6 @@
 			background-color: transparent;
 			border: 0;
 			border-radius: inherit;
-			color: rgba(var(--br-config-color-on-surface), 0.64);
 			cursor: pointer;
 			display: inline-flex;
 			flex-shrink: 0;
@@ -466,7 +463,6 @@
 
 			&:hover {
 				background-color: rgba(var(--br-config-color-on-surface), 0.08);
-				color: rgb(var(--br-config-color-on-surface));
 			}
 
 			&:active {

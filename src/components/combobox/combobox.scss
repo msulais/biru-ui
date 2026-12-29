@@ -41,14 +41,11 @@
 
 		& > span:has(+ span + .br\:icon) {
 			align-items: center;
-			color: rgba(var(--br-config-color-on-surface), 0.72);
 			display: inline-flex;
 			flex-shrink: 0;
 			gap: 0.25rem;
 
 			& > .br\:icon {
-				color: inherit;
-				fill: rgba(var(--br-config-color-on-surface), 0.72);
 				flex-shrink: 0;
 			}
 		}
@@ -74,7 +71,6 @@
 		}
 
 		& > .br\:icon {
-			color: rgba(var(--br-config-color-on-surface), 0.72);
 			fill: currentColor;
 			flex-shrink: 0;
 			margin-inline-start: auto;

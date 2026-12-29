@@ -113,8 +113,6 @@
 		}
 
 		& > [br\:leading] {
-			color: rgba(var(--br-config-color-on-surface), 0.72);
-
 			& .br\:icon {
 				height: var(--br-expander-icon-size, var(--br-config-space-xl));
 				width: var(--br-expander-icon-size, var(--br-config-space-xl));

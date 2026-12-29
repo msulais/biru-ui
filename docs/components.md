@@ -689,7 +689,7 @@ users.set(users.value.map(u => u.id === 1 ? { ...u, name: 'Alicia' } : u))
 new BrIcon(icon: StateData<string>, options?: BrIconOptions)
 ```
 
-Extends `BrElement<'svg'>` to render a 24x24 `<svg viewBox="0 0 24 24">` containing a `<path>` element. Pass either a named path import from `src/enums/icons.enum.ts` (for tree-shaking) or any custom SVG path string, statically or wrapped in a `State<string>`. Styles are loaded from `src/components/icon/icon.scss` using the `.br:icon` class selector (`1.25rem` / `20px` width/height, `fill: currentColor`).
+Extends `BrElement<'svg'>` to render a 24x24 `<svg viewBox="0 0 24 24">` containing a `<path>` element. Pass either a named path import from `src/enums/icons.enum.ts` (for tree-shaking) or any custom SVG path string, statically or wrapped in a `State<string>`. Styles are loaded from `src/components/icon/icon.scss` using the `.br:icon` class selector (`1.25rem` / `20px` width/height, `fill: currentColor`). Icons follow their surrounding text color without independent opacity reduction — only dimming when the surrounding text itself uses reduced opacity (such as muted secondary items or disabled controls) or when hidden (`opacity: 0`).
 
 ```ts
 import { BrIcon } from '../components/icon/icon'
