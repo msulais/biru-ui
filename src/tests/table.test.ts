@@ -443,8 +443,15 @@ describe("BrTable", () => {
 		expect(reorderDialog.parentNode).toBe(configEl)
 		expect(reorderDialog.open).toBe(true)
 		expect(reorderDialog.isConnected).toBe(true)
+		expect(
+			findAll(
+				reorderDialog,
+				(e) => e.tagName === 'BUTTON'
+					&& Boolean(e.getAttribute('aria-label')?.startsWith('Move '))
+			)
+		).toHaveLength(0)
 
-		// Opening column width dialog from the reorder dialog keeps the new dialog open
+		// Opening column width dialog keeps the reorder dialog open underneath
 		const widthBtn = findFirst(
 			reorderDialog,
 			(e) => e.tagName === 'BUTTON' && e.textContent === '150 px'
@@ -453,12 +460,44 @@ describe("BrTable", () => {
 		widthBtn.dispatchEvent({ type: 'click' })
 
 		const dialogs = findAll(configEl, (e) => e.tagName === 'DIALOG')
-		const widthDialog = dialogs.find((d) => d.open)
+		expect(dialogs).toHaveLength(2)
+		const widthDialog = dialogs.find((d) => d !== reorderDialog)!
 		expect(widthDialog).toBeDefined()
-		expect(widthDialog!.parentNode).toBe(configEl)
-		expect(widthDialog!.isConnected).toBe(true)
+		expect(widthDialog.open).toBe(true)
+		expect(widthDialog.parentNode).toBe(configEl)
+		expect(widthDialog.isConnected).toBe(true)
+		expect(reorderDialog.open).toBe(true)
+		expect(reorderDialog.isConnected).toBe(true)
 
-		widthDialog!.close()
+		// Saving a new width closes only the width dialog and refreshes the width label in reorderDialog
+		const widthInput = findFirst(widthDialog, (e) => e.tagName === 'INPUT')!
+		widthInput.value = '220'
+		widthInput.dispatchEvent({ type: 'input' })
+		const saveWidthBtn = findFirst(
+			widthDialog,
+			(e) => e.tagName === 'BUTTON' && e.textContent?.includes('Save') === true
+		)!
+		saveWidthBtn.dispatchEvent({ type: 'click' })
+
+		expect(table.columnWidths.name).toBe(220)
+		expect(widthDialog.open).toBe(false)
+		expect(reorderDialog.open).toBe(true)
+		expect(
+			findFirst(reorderDialog, (e) => e.tagName === 'BUTTON' && e.textContent === '220 px')
+		).toBeDefined()
+
+		// Can immediately resize another column without reopening Columns & order
+		const ageWidthBtn = findFirst(
+			reorderDialog,
+			(e) => e.tagName === 'BUTTON' && e.textContent === '100 px'
+		)!
+		ageWidthBtn.dispatchEvent({ type: 'click' })
+		const secondWidthDialog = findAll(configEl, (e) => e.tagName === 'DIALOG')
+			.find((d) => d !== reorderDialog && d.open)
+		expect(secondWidthDialog).toBeDefined()
+
+		secondWidthDialog!.close()
+		reorderDialog.close()
 		config.remove()
 	})
 

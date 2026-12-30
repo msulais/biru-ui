@@ -143,7 +143,7 @@ export const tablePage: DemoPage = {
 			name        : 'reorderable',
 			type        : 'OptionalStateData<boolean>',
 			defaultValue: 'false',
-			description : 'Adds column reorder dialog (drag-and-drop plus Up/Down controls) to the header options menu.',
+			description : 'Adds column reorder dialog (drag-and-drop and keyboard reordering) to the header options menu.',
 		},
 		{
 			name        : 'hideable',

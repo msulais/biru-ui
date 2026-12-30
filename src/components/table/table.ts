@@ -101,8 +101,6 @@ export type BrTableLabels = {
 	widthPxLabel          ?: string
 	useFitWidth           ?: string
 	reorderHint           ?: string
-	moveUp                ?: string
-	moveDown              ?: string
 	reset                 ?: string
 	cancel                ?: string
 	save                  ?: string
@@ -207,9 +205,7 @@ const _DEFAULT_LABELS: Required<BrTableLabels> = {
 	columnLabel           : 'Column',
 	widthPxLabel          : 'Width (px)',
 	useFitWidth           : 'Use fit width',
-	reorderHint           : 'Drag items or use arrow buttons to reorder columns.',
-	moveUp                : 'Move up',
-	moveDown              : 'Move down',
+	reorderHint           : 'Drag items to reorder columns.',
 	reset                 : 'Reset',
 	cancel                : 'Cancel',
 	save                  : 'Save',
@@ -1304,7 +1300,10 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		}).finally(() => menu.remove())
 	}
 
-	#openColumnWidthDialog(columnId: string): void {
+	#openColumnWidthDialog(
+		columnId: string,
+		options?: { host?: ParentNode; onSave?: () => void }
+	): void {
 		const entry = this.#columnState.get(columnId)
 		if (!entry) {
 			return
@@ -1319,6 +1318,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			const parsed = Number(widthState.value)
 			if (Number.isFinite(parsed) && parsed > 0) {
 				this.setColumnWidth(columnId, parsed)
+				options?.onSave?.()
 			}
 
 			dialog.close('save')
@@ -1389,7 +1389,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			[form]
 		)
 
-		const host = resolveConfigContainer(undefined, this.#ref) ?? this.#ref
+		const host = options?.host ?? resolveConfigContainer(undefined, this.#ref) ?? this.#ref
 		if (host) {
 			host.append(...dialog.nodes())
 		}
@@ -1400,6 +1400,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	#openReorderDialog(): void {
 		const labels = this.#getLabels()
 		const resizable = this.#isResizable()
+		const host = resolveConfigContainer(undefined, this.#ref) ?? this.#ref
 		let tempOrder = this.columnOrder
 		let dialog!: BrDialog
 
@@ -1422,8 +1423,10 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 								variant: [BrButton.Variant.Tonal],
 								events : {
 									click: () => {
-										dialog.close('width')
-										this.#openColumnWidthDialog(colId)
+										this.#openColumnWidthDialog(colId, {
+											host,
+											onSave: () => itemsState.set(buildItems()),
+										})
 									},
 								},
 							},
@@ -1432,36 +1435,11 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 					)
 				}
 
-				actions.push(
-					new BrButton(
-						{
-							type      : BrButton.Type.Button,
-							size      : BrButton.Size.Small,
-							variant   : [BrButton.Variant.Icon],
-							disabled  : i === 0,
-							attributes: { 'aria-label': `${labels.moveUp} ${entry.column.label}` },
-							events    : { click: () => moveItem(i, -1) },
-						},
-						[new BrIcon(ArrowUpward)]
-					),
-					new BrButton(
-						{
-							type      : BrButton.Type.Button,
-							size      : BrButton.Size.Small,
-							variant   : [BrButton.Variant.Icon],
-							disabled  : i === tempOrder.length - 1,
-							attributes: { 'aria-label': `${labels.moveDown} ${entry.column.label}` },
-							events    : { click: () => moveItem(i, 1) },
-						},
-						[new BrIcon(ArrowDownward)]
-					)
-				)
-
 				items.push(
 					new BrListItem(
 						{
 							attributes: { 'data-id': colId },
-							trailing  : actions,
+							trailing  : actions.length > 0 ? actions : undefined,
 						},
 						[entry.column.label]
 					)
@@ -1472,19 +1450,6 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		}
 
 		const itemsState = new State<BrListItem[]>(buildItems())
-
-		const moveItem = (index: number, delta: number) => {
-			const target = index + delta
-			if (target < 0 || target >= tempOrder.length) {
-				return
-			}
-
-			const next = [...tempOrder]
-			const [moved] = next.splice(index, 1)
-			next.splice(target, 0, moved!)
-			tempOrder = next
-			itemsState.set(buildItems())
-		}
 
 		const listComp = new BrList(
 			{
@@ -1556,7 +1521,6 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			]
 		)
 
-		const host = resolveConfigContainer(undefined, this.#ref) ?? this.#ref
 		if (host) {
 			host.append(...dialog.nodes())
 		}

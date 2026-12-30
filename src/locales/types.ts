@@ -83,8 +83,6 @@ export type Locale = {
 		widthPxLabel          : string
 		useFitWidth           : string
 		reorderHint           : string
-		moveUp                : string
-		moveDown              : string
 		reset                 : string
 		cancel                : string
 		save                  : string
@@ -448,8 +446,6 @@ export function mergeLocale(base: Locale, override?: LocaleInput): Locale {
 			widthPxLabel          : ot?.widthPxLabel ?? base.table.widthPxLabel,
 			useFitWidth           : ot?.useFitWidth ?? base.table.useFitWidth,
 			reorderHint           : ot?.reorderHint ?? base.table.reorderHint,
-			moveUp                : ot?.moveUp ?? base.table.moveUp,
-			moveDown              : ot?.moveDown ?? base.table.moveDown,
 			reset                 : ot?.reset ?? oc?.reset ?? base.table.reset,
 			cancel                : ot?.cancel ?? oc?.cancel ?? base.table.cancel,
 			save                  : ot?.save ?? oc?.save ?? base.table.save,

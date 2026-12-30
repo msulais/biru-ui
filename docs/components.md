@@ -370,7 +370,7 @@ Extends `BrElementOptions<'div'>` with:
 - `rowOptions?: (row: T, index: number) => BrElementOptions<'tr'>` — Per-row element options.
 - `isRowSelectable?: (row: T, index: number) => boolean` — Per-row selectability predicate (defaults to `true`); non-selectable rows render an empty selection cell without `aria-selected` and are ignored by selection methods and Select All.
 - `resizable?: OptionalStateData<boolean>` — Enables `table-layout: fixed`, `<colgroup>` direct DOM column resizing, pointer/keyboard resize handles (`role="separator"`), double-click auto-fit, width dialog, and a trailing `width: auto` filler column (default `false`).
-- `reorderable?: OptionalStateData<boolean>` — Adds a column reorder dialog with drag-and-drop and accessible Up/Down buttons (default `false`).
+- `reorderable?: OptionalStateData<boolean>` — Adds a column reorder dialog with drag-and-drop and keyboard reordering (default `false`).
 - `hideable?: OptionalStateData<boolean>` — Adds per-column visibility checkboxes in the header menu (default `false`).
 - `columnOrder?: OptionalStateData<readonly string[]>` — Controlled or two-way `State` of column IDs defining display order.
 - `hiddenColumnIds?: OptionalStateData<readonly string[]>` — Controlled or two-way `State` of hidden column IDs.
