@@ -221,7 +221,6 @@ export type {
 	BrTableParts,
 	BrTableRowKey,
 	BrTableSelectionMode,
-	BrTableSize,
 	BrTableSort,
 	BrTableSortDirection,
 } from './components/table/table.ts'

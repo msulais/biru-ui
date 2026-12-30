@@ -3,7 +3,6 @@ import type {
 	BrTableColumn,
 	BrTableRowKey,
 	BrTableSelectionMode,
-	BrTableSize,
 	BrTableSort,
 } from '../../components/table/table'
 import { CheckCircle, Cancel, Table } from '../../enums/icons.enum'
@@ -32,11 +31,6 @@ const SAMPLE_MEMBERS: Member[] = [
 	{ id: 3, name: 'Citra Dewi', role: 'Frontend Engineer', team: 'Core UI', score: 97, active: true, joined: '2025-01-19' },
 	{ id: 4, name: 'Dimas Pratama', role: 'QA Engineer', team: 'Quality', score: 82, active: false, joined: '2024-07-28' },
 	{ id: 5, name: 'Eka Wijaya', role: 'Product Manager', team: 'Growth', score: 91, active: true, joined: '2024-02-05' },
-]
-
-const SIZES: { label: string; value: BrTableSize }[] = [
-	{ label: 'Small', value: BrTable.Size.Small },
-	{ label: 'Medium', value: BrTable.Size.Medium },
 ]
 
 const SELECTION_MODES: { label: string; value: BrTableSelectionMode | false }[] = [
@@ -79,7 +73,6 @@ export const tablePage: DemoPage = {
 			'type BrTableParts',
 			'type BrTableRowKey',
 			'type BrTableSelectionMode',
-			'type BrTableSize',
 			'type BrTableSort',
 			'type BrTableSortDirection',
 		],
@@ -175,12 +168,6 @@ export const tablePage: DemoPage = {
 			description: 'Controlled or reactive sort state; set `manualSort: true` for server-side sorting.',
 		},
 		{
-			name        : 'size',
-			type        : "OptionalStateData<'small' | 'medium'>",
-			defaultValue: "'medium'",
-			description : 'Controls cell padding density while preserving 14px minimum text size.',
-		},
-		{
 			name        : 'stickyHeader / striped / bordered / hoverable',
 			type        : 'OptionalStateData<boolean>',
 			description : 'Visual and layout modifiers synchronized to `br:*` attributes.',
@@ -200,7 +187,6 @@ export const tablePage: DemoPage = {
 		const striped = new State(false)
 		const bordered = new State(false)
 		const stickyHeader = new State(true)
-		const size = new State<BrTableSize>(BrTable.Size.Medium)
 		const selectable = new State<BrTableSelectionMode | false>(BrTable.SelectionMode.Multiple)
 		const selectedKeys = new State<readonly BrTableRowKey[]>([1])
 		const columnOrder = new State<readonly string[]>([
@@ -293,7 +279,6 @@ export const tablePage: DemoPage = {
 			selectable,
 			selectedKeys,
 			sort,
-			size,
 			stickyHeader,
 			striped,
 			bordered,
@@ -319,14 +304,6 @@ export const tablePage: DemoPage = {
 					),
 				],
 				controls: [
-					controlField('Size', SIZES.map((s) => (
-						new BrRadioButton({
-							name   : 'table-demo-size',
-							value  : s.value,
-							checked: size.value === s.value,
-							events : { change: () => size.set(s.value) },
-						}, [s.label])
-					))),
 					controlField('Selection', SELECTION_MODES.map((m) => (
 						new BrRadioButton({
 							name   : 'table-demo-selection',

@@ -359,7 +359,7 @@ Extends `BrElementOptions<'div'>` with:
 new BrTable<T>(options: BrTableOptions<T>)
 ```
 
-Extends `BrElement<'div'>` to render `<div class="br:table"><table>...</table></div>`. Supports typed row objects (`T`), opt-in column resizing (`resizable`, default `false`), column reordering (`reorderable`, default `false`), column visibility toggling (`hideable`, default `false`), column sorting (`sortable` per column, with automatic primitive comparison or custom `(a, b) => number` comparators and `manualSort` for server-side sorting), single/multiple row selection (`selectable`), sticky headers, striped/bordered/hoverable styling, `size` presets, i18n `labels`, and print-friendly `@media print` rules.
+Extends `BrElement<'div'>` to render `<div class="br:table"><table>...</table></div>`. Supports typed row objects (`T`), opt-in column resizing (`resizable`, default `false`), column reordering (`reorderable`, default `false`), column visibility toggling (`hideable`, default `false`), column sorting (`sortable` per column, with automatic primitive comparison or custom `(a, b) => number` comparators and `manualSort` for server-side sorting), single/multiple row selection (`selectable`), sticky headers, striped/bordered/hoverable styling, compact cell padding with `2.5rem` (`40px`) minimum row height in comfortable density, i18n `labels`, and print-friendly `@media print` rules.
 
 ### `BrTableOptions<T>`
 
@@ -378,7 +378,6 @@ Extends `BrElementOptions<'div'>` with:
 - `selectedKeys?: OptionalStateData<readonly BrTableRowKey[]>` — Controlled or two-way `State` of selected row keys.
 - `sort?: OptionalStateData<BrTableSort | null>` — Controlled or two-way `State` of the active sort (`{ columnId, direction }`).
 - `manualSort?: OptionalStateData<boolean>` — Disables client-side sorting while still updating `aria-sort` and firing `onSortChange` (default `false`).
-- `size?: OptionalStateData<'small' | 'medium'>` — Cell padding density preset (default `'medium'`; text remains `var(--br-config-font-size-control)`).
 - `stickyHeader / striped / bordered / hoverable` — Visual and layout modifiers (`hoverable` defaults to `true`, others `false`).
 - `caption / ariaLabel / ariaLabelledBy / ariaDescribedBy` — Accessible table caption and ARIA attributes applied to `<table>`.
 - `empty?: OptionalComponentChildren` — Custom empty-state content when `data` is empty.
@@ -393,7 +392,7 @@ Extends `BrElementOptions<'div'>` with:
 - `.setSort(sort)` / `.setSelectedKeys(keys)` / `.clearSelection()`
 - Getters: `.columnOrder`, `.hiddenColumnIds`, `.visibleColumnIds`, `.visibleColumns`, `.printableColumnIds`, `.printableColumns`, `.columnWidths`, `.sortedData`, `.resizable`, `.sort`, `.selectedKeys`
 - `BrTable.Default` — Scoped default provider (`BrTableDefaultOptions`).
-- `BrTable.Classes`, `BrTable.Attributes`, `BrTable.Size`, `BrTable.Align`, `BrTable.SortDirection`, `BrTable.SelectionMode`.
+- `BrTable.Classes`, `BrTable.Attributes`, `BrTable.Align`, `BrTable.SortDirection`, `BrTable.SelectionMode`.
 - `calculateTableColumnWidth(text, padding?)` — Helper for estimating initial column pixel widths.
 
 ## `BrFragment` (`src/components/fragment/fragment.ts`)

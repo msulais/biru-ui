@@ -82,13 +82,12 @@ describe("BrTable", () => {
 			ariaLabel: 'Team members',
 			striped  : true,
 			bordered : true,
-			size     : BrTable.Size.Small,
 		})
 
 		const root = table.element() as unknown as MockElement
 		expect(root.classList.contains(BrTable.Classes.Table)).toBe(true)
 		expect(root.getAttribute(BrTable.Attributes.Resizable)).toBe('false')
-		expect(root.getAttribute(BrTable.Attributes.Size)).toBe('small')
+		expect(root.getAttribute('br:size')).toBeNull()
 		expect(root.getAttribute(BrTable.Attributes.Striped)).toBe('true')
 		expect(root.getAttribute(BrTable.Attributes.Bordered)).toBe('true')
 
@@ -366,7 +365,7 @@ describe("BrTable", () => {
 			data   : SAMPLE_DATA,
 		})
 		const provider = new BrTable.Default(
-			{ striped: true, size: BrTable.Size.Small },
+			{ striped: true, bordered: true },
 			{},
 			[table]
 		)
@@ -374,7 +373,7 @@ describe("BrTable", () => {
 		provider.element()
 		const root = table.element() as unknown as MockElement
 		expect(root.getAttribute(BrTable.Attributes.Striped)).toBe('true')
-		expect(root.getAttribute(BrTable.Attributes.Size)).toBe('small')
+		expect(root.getAttribute(BrTable.Attributes.Bordered)).toBe('true')
 		expect(calculateTableColumnWidth('Customer Name')).toBeGreaterThanOrEqual(40)
 		provider.remove()
 	})
@@ -947,7 +946,22 @@ describe("BrTable", () => {
 		table.remove()
 	})
 
-	it("uses border color token for table borders and full-height header separators", () => {
+	it("uses small cell padding, comfortable 2.5rem row min-height, and border color tokens", () => {
+		expect(tableCss).not.toContain("[br\\:size")
+		expect(tableCss).toContain(
+			".br\\:config[br\\:density=compact]{--br-table-row-min-height: auto}"
+		)
+		expect(tableCss).toContain(
+			".br\\:config[br\\:density=comfortable]{--br-table-row-min-height: 2.5rem}"
+		)
+		expect(tableCss).toContain("height:var(--br-table-row-min-height, auto)")
+		expect(tableCss).toContain(
+			"padding:var(--br-table-cell-padding-block, var(--br-config-space-xs-compact)) var(--br-table-cell-padding-inline, var(--br-config-space-s))"
+		)
+		expect(tableCss).toContain("padding:0 .25rem")
+		expect(tableCss).toContain(
+			"padding-inline-end:calc(var(--br-table-cell-padding-inline, var(--br-config-space-s)) + var(--br-table-drag-handle-width, var(--br-config-space-xs)))"
+		)
 		expect(tableCss).not.toContain("--br-config-color-border-surface")
 		expect(tableCss).not.toContain("--br-config-color-border-elevated")
 		expect(tableCss).toContain("border:1px solid rgba(var(--br-config-color-border))")

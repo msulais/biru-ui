@@ -1,3 +1,13 @@
+@use '../_density' as density;
+
+@include density.compact {
+	--br-table-row-min-height: auto;
+}
+
+@include density.comfortable {
+	--br-table-row-min-height: 2.5rem;
+}
+
 .br\:table {
 	background-color: rgb(var(--br-config-color-surface));
 	border: 1px solid rgba(var(--br-config-color-border));
@@ -40,23 +50,7 @@
 
 		& th[br\:column] {
 			padding-inline-end: calc(
-				var(--br-table-cell-padding-inline, var(--br-config-space-m)) +
-				var(--br-table-drag-handle-width, var(--br-config-space-xs))
-			);
-		}
-	}
-
-	&[br\:size="small"] {
-		& th,
-		& td {
-			padding:
-				var(--br-table-cell-padding-block-small, var(--br-config-space-xs))
-				var(--br-table-cell-padding-inline-small, var(--br-config-space-s));
-		}
-
-		&[br\:resizable="true"] th[br\:column] {
-			padding-inline-end: calc(
-				var(--br-table-cell-padding-inline-small, var(--br-config-space-s)) +
+				var(--br-table-cell-padding-inline, var(--br-config-space-s)) +
 				var(--br-table-drag-handle-width, var(--br-config-space-xs))
 			);
 		}
@@ -86,9 +80,11 @@
 	& th,
 	& td {
 		border-bottom: 1px solid rgba(var(--br-config-color-border));
+		/* Table cells treat height as a minimum height; min-height is ignored on th/td. */
+		height: var(--br-table-row-min-height, auto);
 		padding:
-			var(--br-table-cell-padding-block, var(--br-config-space-s))
-			var(--br-table-cell-padding-inline, var(--br-config-space-m));
+			var(--br-table-cell-padding-block, var(--br-config-space-xs-compact))
+			var(--br-table-cell-padding-inline, var(--br-config-space-s));
 		text-align: start;
 		vertical-align: middle;
 
@@ -165,7 +161,7 @@
 
 	& :is(th, td)[br\:selection],
 	& :is(th, td)[br\:options] {
-		padding-inline: 0.25rem;
+		padding: 0 0.25rem;
 		text-align: center;
 		width: var(--br-table-control-col-width, var(--br-config-space-xxxxl));
 	}
@@ -261,6 +257,7 @@
 			background-color: transparent;
 			border: 1px solid #000;
 			color: #000;
+			height: auto;
 			overflow: visible;
 			padding: 0.25rem 0.5rem;
 			white-space: normal;

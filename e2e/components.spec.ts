@@ -111,4 +111,41 @@ test.describe('Core Components & Demo Shell', () => {
 			xs: '14px',
 		})
 	})
+
+	test('BrTable keeps comfortable density rows at 40px minimum height without extra padding bloat', async ({ page }) => {
+		await page.goto('/table')
+
+		const rootConfig = page.locator('.br\\:config').first()
+		await rootConfig.evaluate((el) => el.setAttribute('br:density', 'comfortable'))
+
+		const table = page.locator('.br\\:table').first()
+		await expect(table).toBeVisible()
+
+		const measureRows = () => table.evaluate((el) => {
+			const headerRow = el.querySelector('thead tr')!
+			const bodyRows = [...el.querySelectorAll('tbody tr')]
+			return {
+				header: Math.round(headerRow.getBoundingClientRect().height),
+				body: bodyRows.map((tr) => Math.round(tr.getBoundingClientRect().height)),
+			}
+		})
+
+		const withSelection = await measureRows()
+		expect(withSelection.header).toBeGreaterThanOrEqual(40)
+		expect(withSelection.header).toBeLessThanOrEqual(42)
+		for (const h of withSelection.body) {
+			expect(h).toBeGreaterThanOrEqual(40)
+			expect(h).toBeLessThanOrEqual(42)
+		}
+
+		// Plain rows without selection column should still respect the 40px minimum height
+		await page.getByLabel('None', { exact: true }).click()
+		const withoutSelection = await measureRows()
+		expect(withoutSelection.header).toBeGreaterThanOrEqual(40)
+		expect(withoutSelection.header).toBeLessThanOrEqual(42)
+		for (const h of withoutSelection.body) {
+			expect(h).toBeGreaterThanOrEqual(40)
+			expect(h).toBeLessThanOrEqual(42)
+		}
+	})
 })

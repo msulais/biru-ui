@@ -48,9 +48,6 @@ const _KEYBOARD_RESIZE_STEP_LARGE = 40
 
 let _nextTableId = 0
 
-/** Density/padding preset for `BrTable`. */
-export type BrTableSize = (typeof BrTable.Size)[keyof typeof BrTable.Size]
-
 /** Horizontal cell alignment preset for `BrTableColumn`. */
 export type BrTableAlign = (typeof BrTable.Align)[keyof typeof BrTable.Align]
 
@@ -145,7 +142,6 @@ export type BrTableOptions<T extends Record<string, unknown> = Record<string, un
 		selectedKeys            ?: OptionalStateData<readonly BrTableRowKey[]>
 		sort                    ?: OptionalStateData<BrTableSort | null>
 		manualSort              ?: OptionalStateData<boolean>
-		size                    ?: OptionalStateData<BrTableSize>
 		stickyHeader            ?: OptionalStateData<boolean>
 		striped                 ?: OptionalStateData<boolean>
 		bordered                ?: OptionalStateData<boolean>
@@ -182,7 +178,6 @@ export type BrTableDefaultOptions = Pick<
 	| 'enableResizableToggle'
 	| 'reorderable'
 	| 'hideable'
-	| 'size'
 	| 'stickyHeader'
 	| 'striped'
 	| 'bordered'
@@ -364,7 +359,7 @@ export function calculateTableColumnWidth(text: string, padding = 32): number {
  * Reactive, accessible data table component supporting typed row objects,
  * opt-in column resizing (`resizable`), column reordering (`reorderable`),
  * column visibility toggling (`hideable`), column sorting, row selection,
- * sticky headers, density presets, and print styling.
+ * sticky headers, and print styling.
  */
 export class BrTable<T extends Record<string, unknown> = Record<string, unknown>>
 	extends BrElement<'div'> {
@@ -1641,7 +1636,6 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		}
 
 		const attrStates: unknown[] = [
-			opt.size,
 			opt.stickyHeader,
 			opt.striped,
 			opt.bordered,
@@ -1676,10 +1670,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		if (this.#isResizable()) {
 			this.#hadResizable = true
 		}
-		const rawSize = _readOption(opt.size)
-		const size = isValidEnumValue(rawSize, BrTable.Size) ? rawSize : BrTable.Size.Medium
 
-		ref.setAttribute(BrTable.Attributes.Size, size)
 		ref.setAttribute(BrTable.Attributes.Resizable, String(this.#isResizable()))
 		ref.setAttribute(BrTable.Attributes.StickyHeader, String(Boolean(_readOption(opt.stickyHeader))))
 		ref.setAttribute(BrTable.Attributes.Striped, String(Boolean(_readOption(opt.striped))))
@@ -2276,15 +2267,8 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		Bordered    : 'br:bordered',
 		Hoverable   : 'br:hoverable',
 		Resizable   : 'br:resizable',
-		Size        : 'br:size',
 		StickyHeader: 'br:sticky-header',
 		Striped     : 'br:striped',
-	} as const
-
-	/** Available density/padding presets for `size`. */
-	static Size = {
-		Small : 'small',
-		Medium: 'medium',
 	} as const
 
 	/** Horizontal alignment presets for `BrTableColumn.align`. */
