@@ -1493,7 +1493,7 @@ export class BrComboBox<T extends string = string> extends BrElement<'div'> {
 		const rawVariant = variantOpt instanceof State ? variantOpt.value : variantOpt
 		const variant = isValidEnumValue(rawVariant, InputVariant)
 			? rawVariant
-			: InputVariant.Outlined
+			: InputVariant.Tonal
 		ref.setAttribute(BrComboBox.Attributes.Variant, variant)
 
 		const size = this.#resolveSize()

@@ -116,7 +116,7 @@ describe("BrComboBox", () => {
 		const el = combo.element() as unknown as MockElement
 		expect(el.tagName).toBe("DIV")
 		expect(el.classList.contains("br:combobox")).toBe(true)
-		expect(el.getAttribute("br:variant")).toBe("outlined")
+		expect(el.getAttribute("br:variant")).toBe("tonal")
 		expect(el.getAttribute("br:size")).toBe("medium")
 
 		const trigger = combo.trigger as unknown as MockElement
@@ -160,7 +160,7 @@ describe("BrComboBox", () => {
 	})
 
 	it("applies reactive variant, size, disabled, required, ariaInvalid, and leading slot", () => {
-		const variant = new State<BrComboBoxVariant>("tonal")
+		const variant = new State<BrComboBoxVariant>("outlined")
 		const size = new State<BrComboBoxSize>("small")
 		const disabled = new State(false)
 		const required = new State(true)
@@ -181,7 +181,7 @@ describe("BrComboBox", () => {
 		const el = combo.element() as unknown as MockElement
 		const trigger = combo.trigger as unknown as MockElement
 
-		expect(el.getAttribute("br:variant")).toBe("tonal")
+		expect(el.getAttribute("br:variant")).toBe("outlined")
 		expect(el.getAttribute("br:size")).toBe("small")
 		expect(trigger.disabled).toBe(false)
 		expect(trigger.getAttribute("aria-required")).toBe("true")
@@ -205,7 +205,7 @@ describe("BrComboBox", () => {
 
 		variant.set("bogus" as unknown as BrComboBoxVariant)
 		size.set("huge" as unknown as BrComboBoxSize)
-		expect(el.getAttribute("br:variant")).toBe("outlined")
+		expect(el.getAttribute("br:variant")).toBe("tonal")
 		expect(el.getAttribute("br:size")).toBe("medium")
 	})
 

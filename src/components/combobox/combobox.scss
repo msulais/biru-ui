@@ -98,7 +98,6 @@
 				--br-combobox-border: rgb(var(--br-config-color-accent));
 
 				background-color: rgb(var(--br-config-color-surface));
-				box-shadow: 0 0 0 1px rgb(var(--br-config-color-accent));
 				outline: none;
 			}
 		}
@@ -247,7 +246,7 @@
 		& > div:has(> .br\:input) {
 			border-bottom: 1px solid rgba(var(--br-config-color-on-surface), 0.08);
 			flex-shrink: 0;
-			padding-bottom: 0.25rem;
+			padding: 0.5rem 0.5rem .75rem .5rem;
 
 			& > .br\:input {
 				width: 100%;

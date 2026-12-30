@@ -407,7 +407,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 				new BrPopover.Default({ role: "dialog", margin: 40 }, {}, [
 					new BrComboBox.Default({
 						size: BrComboBox.Size.Small,
-						variant: BrComboBox.Variant.Tonal,
+						variant: BrComboBox.Variant.Outlined,
 						placeholder: "Pick one",
 						searchable: true,
 					}, {}, [
@@ -425,7 +425,7 @@ describe("Scoped Defaults (<Component>.Default & BrDefault)", () => {
 		tree.nodes()
 		const comboEl = combo.element() as unknown as MockElement
 		expect(comboEl.getAttribute("br:size")).toBe("small")
-		expect(comboEl.getAttribute("br:variant")).toBe("tonal")
+		expect(comboEl.getAttribute("br:variant")).toBe("outlined")
 		expect(combo.searchable).toBe(true)
 		expect(combo.trigger?.textContent).toContain("Pick one")
 

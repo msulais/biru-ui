@@ -166,7 +166,7 @@ export const comboboxPage: DemoPage = {
 		{
 			name: 'variant',
 			type: 'OptionalStateData<BrComboBoxVariant>',
-			defaultValue: "'outlined'",
+			defaultValue: "'tonal'",
 			description: 'Trigger surface preset: outlined, tonal, or transparent.',
 		},
 		{
@@ -306,7 +306,7 @@ export const comboboxPage: DemoPage = {
 	render: () => {
 		const value = new State<string | undefined>('overview')
 		const open = new State(false)
-		const variant = new State<BrComboBoxVariant>(BrComboBox.Variant.Outlined)
+		const variant = new State<BrComboBoxVariant>(BrComboBox.Variant.Tonal)
 		const size = new State<BrComboBoxSize>(BrComboBox.Size.Medium)
 		const searchable = new State(true)
 		const showLeading = new State(false)
@@ -348,7 +348,7 @@ export const comboboxPage: DemoPage = {
 		)
 
 		const variantRadios = VARIANT_OPTIONS.map(opt => {
-			const checked = new State(opt.value === BrComboBox.Variant.Outlined)
+			const checked = new State(opt.value === BrComboBox.Variant.Tonal)
 			checked.subscribe(v => v && variant.set(opt.value))
 			return new BrRadioButton({
 				name: 'demo-combobox-variant',

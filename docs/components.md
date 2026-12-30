@@ -1798,7 +1798,7 @@ const combo = new BrComboBox({
 
 - **`BrComboBox.Classes`**: `ComboBox` (`'br:combobox'`)
 - **`BrComboBox.Attributes`**: `Variant` (`'br:variant'`), `Size` (`'br:size'`), `Placeholder` (`'br:placeholder'`)
-- **`BrComboBox.Variant`**: `Outlined`, `Tonal`, `Transparent`
+- **`BrComboBox.Variant`**: `Outlined`, `Tonal` (default), `Transparent`
 - **`BrComboBox.Size`**: `Small`, `Medium`, `Large`
 - **`BrComboBoxItem.Classes`**: `Button` (`'br:button'`)
 - **`BrComboBoxItem.Attributes`**: `Active` (`'br:active'`), `Size` (`'br:size'`)
