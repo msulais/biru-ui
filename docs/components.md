@@ -682,6 +682,51 @@ users.set(users.value.map(u => u.id === 1 ? { ...u, name: 'Alicia' } : u))
 - Passing `State.computed(() => items.value.map(...))` as a container's `children` clears and recreates **all** child DOM subtrees on every list change, wiping out local state, input focus, scroll position, and CSS transitions even on unchanged rows.
 - Use `BrFor` for any dynamic list that adds, removes, reorders, or edits items: it performs keyed reconciliation to reuse unchanged subtrees, moves reordered nodes in place without detaching them, updates each row's reactive `item` and `index` states in a `State.batch()`, and supports multi-node rows plus an empty `fallback` without wrapper elements.
 
+## `BrTransition` (`src/components/transition/transition.ts`)
+
+```ts
+new BrTransition(options?: BrTransitionOptions, children?: BrTransitionChildren)
+```
+
+Comment-anchored (`<!-- br:transition --> ... <!-- /br:transition -->`) enter, leave, and branch-switch transition primitive with zero wrapper DOM. Applies `[br:transition]` and `[br:transition-phase]` attributes directly to child elements and waits for active animations (`afterAnimations()`) before unmounting or hiding leaving nodes.
+
+```ts
+import { BrCard, BrTransition, State } from '@biru/biru-ui'
+
+const open = new State(true)
+const step = new State('overview')
+
+const panel = new BrTransition({
+	when: open,
+	preset: BrTransition.Preset.SlideUp,
+}, () => [
+	new BrCard({}, ['Animated panel']),
+])
+
+const switcher = new BrTransition({
+	key: step,
+	mode: BrTransition.Mode.OutIn,
+	preset: BrTransition.Preset.Fade,
+}, () => [
+	new BrCard({}, [`Step: ${step.value}`]),
+])
+```
+
+### `BrTransitionOptions`
+
+Extends `BrFragmentOptions` (`ref`, `effect`, `onCreate`, `onRemove`, `label`):
+- `when?: OptionalStateData<unknown>` — Optional condition evaluated by JS truthiness. When omitted, children stay active and animate on `appear`, `key`, or reactive child `State` swaps.
+- `key?: OptionalStateData<unknown>` — Reactive key; changing its value (`!Object.is`) leaves the current branch and mounts a fresh branch.
+- `fallback?: BrTransitionFallback` — Optional branch rendered while `when` is falsy.
+- `preset?: OptionalStateData<BrTransitionPreset>` — Built-in preset (`'fade'` default, `'scale'`, `'slide-up'`, `'slide-down'`, `'slide-left'`, `'slide-right'`, `'collapse'`, `'none'`). Automatically respects `BrConfig`'s `--br-config-duration-transition` and `prefers-reduced-motion`.
+- `mode?: OptionalStateData<BrTransitionMode>` — Branch switch mode (`'simultaneous'` default, `'out-in'`, `'in-out'`).
+- `axis?: OptionalStateData<BrTransitionAxis>` — Measured axis for `collapse` (`'vertical'` default or `'horizontal'`).
+- `appear?: OptionalStateData<boolean>` — Runs enter transition on initial mount when `true` (default `false`).
+- `keepMounted?: OptionalStateData<boolean>` — When `true`, toggles `hidden` after leave instead of unmounting, preserving inner DOM state.
+- `duration`, `delay`, `easing`, `distance`, `scale` — Optional reactive per-instance overrides applied as CSS custom properties / timing function during transitions.
+- `onBeforeEnter`, `onEnter`, `onAfterEnter`, `onBeforeLeave`, `onLeave`, `onAfterLeave` — Lifecycle hooks; returning a `Promise` or Web `Animation` from `onEnter` / `onLeave` awaits completion and auto-cancels on interruption or teardown.
+- `BrTransition.Default` — Scoped default provider for `preset`, `mode`, `axis`, `appear`, `keepMounted`, `duration`, `easing`, `delay`, `distance`, and `scale`.
+
 ## `BrIcon` (`src/components/icon/icon.ts`)
 
 ```ts

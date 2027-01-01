@@ -31,7 +31,7 @@ export type BrDefaultChildren = OptionalComponentChildren
 export type BrDefaultProviderOptions = BrFragmentOptions
 
 /** Constructor signature for a component's static `.Default` scope provider. */
-export type BrDefaultProvider<T extends { style?: StyleOption }> = {
+export type BrDefaultProvider<T extends object> = {
 	new (
 		defaults: ScopedDefaultOptions<T>,
 		options: BrDefaultProviderOptions,
@@ -43,11 +43,11 @@ export type BrDefaultProvider<T extends { style?: StyleOption }> = {
  * Typed scoped-defaults descriptor pairing a unique context `key` with its
  * `Default` fragment class and `resolve()` option merger.
  */
-export type BrDefaultScope<T extends { style?: StyleOption }> = {
+export type BrDefaultScope<T extends object> = {
 	readonly key: symbol
 	readonly Default: BrDefaultProvider<T>
 	current(): Partial<T> | undefined
-	resolve<TOptions extends { style?: StyleOption }>(
+	resolve<TOptions extends object>(
 		options?: TOptions
 	): TOptions | undefined
 }
@@ -78,7 +78,7 @@ function _isPlainObject(value: unknown): value is Record<string, unknown> {
 	return proto === Object.prototype || proto === null
 }
 
-function _buildDensityScopedDefaults<T extends { style?: StyleOption }>(
+function _buildDensityScopedDefaults<T extends object>(
 	parent: DefaultsMap,
 	defaults: ScopedDefaultOptions<T>
 ): Record<string, unknown> {
@@ -157,7 +157,7 @@ function _buildDensityScopedDefaults<T extends { style?: StyleOption }>(
 	return resolved
 }
 
-function _extendDefaultsMap<T extends { style?: StyleOption }>(
+function _extendDefaultsMap<T extends object>(
 	parent: DefaultsMap,
 	key: symbol,
 	defaults: ScopedDefaultOptions<T>
@@ -177,7 +177,7 @@ function _extendDefaultsMap<T extends { style?: StyleOption }>(
  * Comment-anchored fragment propagating scoped default options for `key` to all
  * descendant components mounted within its static or reactive subtree.
  */
-export class BrDefault<T extends { style?: StyleOption }> extends BrFragment {
+export class BrDefault<T extends object> extends BrFragment {
 	#activeMap?: DefaultsMap
 
 	/** Creates a scoped default provider for `key` with `defaults`, `options`, and `children`. */
@@ -217,7 +217,7 @@ export class BrDefault<T extends { style?: StyleOption }> extends BrFragment {
  * Creates an isolated scoped-defaults descriptor (`{ key, Default, current, resolve }`)
  * for a component class, using `defaultLabel` as the default comment marker name.
  */
-export function createDefaultScope<T extends { style?: StyleOption }>(
+export function createDefaultScope<T extends object>(
 	defaultLabel = 'br:default'
 ): BrDefaultScope<T> {
 	const key = Symbol(defaultLabel)
@@ -241,7 +241,7 @@ export function createDefaultScope<T extends { style?: StyleOption }>(
 		current(): Partial<T> | undefined {
 			return currentDefaultsMap().get(key) as Partial<T> | undefined
 		},
-		resolve<TOptions extends { style?: StyleOption }>(
+		resolve<TOptions extends object>(
 			options?: TOptions
 		): TOptions | undefined {
 			const inherited = currentDefaultsMap().get(key)

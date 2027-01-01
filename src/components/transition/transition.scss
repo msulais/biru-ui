@@ -1,0 +1,154 @@
+[br\:transition] {
+	--br-transition-distance: var(--br-config-space-m, 0.75rem);
+	--br-transition-scale   : 0.94;
+
+	&[br\:transition-phase="enter-from"],
+	&[br\:transition-phase="leave-from"] {
+		transition-delay   : 0s;
+		transition-duration: 0s;
+	}
+
+	&[br\:transition-phase="enter-active"],
+	&[br\:transition-phase="leave-active"] {
+		transition-delay   : var(--br-transition-delay, 0s);
+		transition-duration: var(--br-transition-duration, var(--br-config-duration-transition, 0.2s));
+	}
+
+	&[br\:transition="fade"] {
+		&[br\:transition-phase="enter-from"],
+		&[br\:transition-phase="leave-active"] {
+			opacity: 0;
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-from"] {
+			opacity: 1;
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-active"] {
+			transition-property: opacity;
+		}
+	}
+
+	&[br\:transition="scale"] {
+		&[br\:transition-phase="enter-from"],
+		&[br\:transition-phase="leave-active"] {
+			opacity  : 0;
+			transform: scale(var(--br-transition-scale));
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-from"] {
+			opacity  : 1;
+			transform: scale(1);
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-active"] {
+			transition-property: opacity, transform;
+		}
+	}
+
+	&[br\:transition="slide-up"] {
+		&[br\:transition-phase="enter-from"],
+		&[br\:transition-phase="leave-active"] {
+			opacity  : 0;
+			transform: translateY(var(--br-transition-distance));
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-from"] {
+			opacity  : 1;
+			transform: translateY(0);
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-active"] {
+			transition-property: opacity, transform;
+		}
+	}
+
+	&[br\:transition="slide-down"] {
+		&[br\:transition-phase="enter-from"],
+		&[br\:transition-phase="leave-active"] {
+			opacity  : 0;
+			transform: translateY(calc(var(--br-transition-distance) * -1));
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-from"] {
+			opacity  : 1;
+			transform: translateY(0);
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-active"] {
+			transition-property: opacity, transform;
+		}
+	}
+
+	&[br\:transition="slide-left"] {
+		&[br\:transition-phase="enter-from"],
+		&[br\:transition-phase="leave-active"] {
+			opacity  : 0;
+			transform: translateX(var(--br-transition-distance));
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-from"] {
+			opacity  : 1;
+			transform: translateX(0);
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-active"] {
+			transition-property: opacity, transform;
+		}
+	}
+
+	&[br\:transition="slide-right"] {
+		&[br\:transition-phase="enter-from"],
+		&[br\:transition-phase="leave-active"] {
+			opacity  : 0;
+			transform: translateX(calc(var(--br-transition-distance) * -1));
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-from"] {
+			opacity  : 1;
+			transform: translateX(0);
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-active"] {
+			transition-property: opacity, transform;
+		}
+	}
+
+	&[br\:transition="collapse"] {
+		&[br\:transition-phase="enter-from"],
+		&[br\:transition-phase="leave-active"] {
+			opacity: 0;
+		}
+
+		&[br\:transition-phase="enter-active"],
+		&[br\:transition-phase="leave-from"] {
+			opacity: 1;
+		}
+
+		&[br\:transition-axis="vertical"] {
+			&[br\:transition-phase="enter-active"],
+			&[br\:transition-phase="leave-active"] {
+				transition-property: height, opacity;
+			}
+		}
+
+		&[br\:transition-axis="horizontal"] {
+			&[br\:transition-phase="enter-active"],
+			&[br\:transition-phase="leave-active"] {
+				transition-property: opacity, width;
+			}
+		}
+	}
+}

@@ -62,6 +62,7 @@ import { timePickerPage } from './time-picker'
 import { toggleButtonPage } from './toggle-button'
 import { toolbarPage } from './toolbar'
 import { tooltipPage } from './tooltip'
+import { transitionPage } from './transition'
 import { treePage } from './tree'
 import { videoPage } from './video'
 import { wysiwygEditorPage } from './wysiwyg-editor'
@@ -151,6 +152,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		fragmentPage,
 		ifPage,
 		forPage,
+		transitionPage,
 		routerPage,
 	]
 	return pages

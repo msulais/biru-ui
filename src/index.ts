@@ -163,6 +163,20 @@ export type {
 	BrForRender,
 } from './components/for/for.ts'
 
+export { BrTransition } from './components/transition/transition.ts'
+export type {
+	BrTransitionAxis,
+	BrTransitionChildren,
+	BrTransitionDefaultOptions,
+	BrTransitionFallback,
+	BrTransitionHook,
+	BrTransitionHookResult,
+	BrTransitionMode,
+	BrTransitionOptions,
+	BrTransitionPhase,
+	BrTransitionPreset,
+} from './components/transition/transition.ts'
+
 // Layout, typography & icons
 export { BrBreadcrumb, BrBreadcrumbItem } from './components/breadcrumb/breadcrumb.ts'
 export type {
