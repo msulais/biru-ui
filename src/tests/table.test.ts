@@ -53,7 +53,7 @@ describe("BrTable", () => {
 		document.body.replaceChildren()
 	})
 
-	it("renders typed rows, columns, alignment, tooltips, print flags, and caption", () => {
+	it("renders typed rows, columns, alignment, tooltips, and caption", () => {
 		const columns: BrTableColumn<Person>[] = [
 			{
 				id     : 'name',
@@ -68,10 +68,9 @@ describe("BrTable", () => {
 				align: BrTable.Align.End,
 			},
 			{
-				id       : 'status',
-				label    : 'Status',
-				printable: false,
-				cell     : (row) => new BrElement('span', {}, [row.active ? 'Active' : 'Inactive']),
+				id   : 'status',
+				label: 'Status',
+				cell : (row) => new BrElement('span', {}, [row.active ? 'Active' : 'Inactive']),
 			},
 		]
 
@@ -105,7 +104,6 @@ describe("BrTable", () => {
 		const ths = findAll(root, (e) => e.tagName === 'TH')
 		expect(ths.map((th) => th.textContent)).toEqual(['Name', 'Age', 'Status'])
 		expect(ths[1]!.getAttribute('br:align')).toBe('end')
-		expect(ths[2]!.getAttribute('br:printable')).toBe('false')
 
 		const tbody = findFirst(root, (e) => e.tagName === 'TBODY')!
 		const rows = tbody.children.filter((c) => c instanceof MockElement) as MockElement[]
@@ -783,7 +781,7 @@ describe("BrTable", () => {
 			columns: [
 				{ id: 'name', label: 'Name', field: 'name', width: 150, hideable: false },
 				{ id: 'age', label: 'Age', field: 'age', width: 100 },
-				{ id: 'active', label: 'Active', field: 'active', width: 120, printable: false },
+				{ id: 'active', label: 'Active', field: 'active', width: 120 },
 			],
 			data                    : SAMPLE_DATA,
 			resizable               : true,
@@ -810,8 +808,6 @@ describe("BrTable", () => {
 		expect(table.hiddenColumnIds).toEqual(['age'])
 		expect(table.visibleColumnIds).toEqual(['active', 'name'])
 		expect(table.visibleColumns.map((c) => c.id)).toEqual(['active', 'name'])
-		expect(table.printableColumnIds).toEqual(['name'])
-		expect(table.printableColumns.map((c) => c.id)).toEqual(['name'])
 		expect(getRenderedColIds()).toEqual(['active', 'name'])
 
 		// External State updates re-render table
@@ -822,7 +818,6 @@ describe("BrTable", () => {
 		hiddenColumnIds.set([])
 		expect(table.hiddenColumnIds).toEqual([])
 		expect(table.visibleColumnIds).toEqual(['age', 'name', 'active'])
-		expect(table.printableColumnIds).toEqual(['age', 'name'])
 		expect(getRenderedColIds()).toEqual(['age', 'name', 'active'])
 
 		// Imperative methods update controlled States and fire callbacks
@@ -868,7 +863,6 @@ describe("BrTable", () => {
 		expect(hiddenColumnIds.value).toEqual([])
 		expect(table.columnWidths).toEqual({ name: 150, age: 100, active: 120 })
 		expect(table.visibleColumnIds).toEqual(['name', 'age', 'active'])
-		expect(table.printableColumnIds).toEqual(['name', 'age'])
 		expect(getRenderedColIds()).toEqual(['name', 'age', 'active'])
 
 		expect(onOrder).toHaveBeenCalledTimes(1)
@@ -894,7 +888,7 @@ describe("BrTable", () => {
 		const columns = new State<readonly BrTableColumn<Person>[]>([
 			{ id: 'name', label: 'Name', field: 'name', hideable: false },
 			{ id: 'age', label: 'Age', field: 'age' },
-			{ id: 'aksi', label: 'Aksi', printable: false, cell: () => 'Edit' },
+			{ id: 'aksi', label: 'Aksi', cell: () => 'Edit' },
 		])
 		const columnOrder = new State<readonly string[]>(['age', 'name', 'aksi'])
 		const hiddenColumnIds = new State<readonly string[]>(['age'])
@@ -910,32 +904,28 @@ describe("BrTable", () => {
 		expect(table.columnOrder).toEqual(['age', 'name', 'aksi'])
 		expect(table.hiddenColumnIds).toEqual(['age'])
 		expect(table.visibleColumnIds).toEqual(['name', 'aksi'])
-		expect(table.printableColumnIds).toEqual(['name'])
 
 		// Add a new column dynamically: appended after known ordered columns
 		columns.set([
 			{ id: 'name', label: 'Name', field: 'name', hideable: false },
 			{ id: 'age', label: 'Age', field: 'age' },
 			{ id: 'active', label: 'Active', field: 'active' },
-			{ id: 'aksi', label: 'Aksi', printable: false, cell: () => 'Edit' },
+			{ id: 'aksi', label: 'Aksi', cell: () => 'Edit' },
 		])
 		expect(table.columnOrder).toEqual(['age', 'name', 'aksi', 'active'])
 		expect(table.hiddenColumnIds).toEqual(['age'])
 		expect(table.visibleColumnIds).toEqual(['name', 'aksi', 'active'])
-		expect(table.printableColumnIds).toEqual(['name', 'active'])
 		expect(table.visibleColumns.map((c) => c.id)).toEqual(['name', 'aksi', 'active'])
-		expect(table.printableColumns.map((c) => c.id)).toEqual(['name', 'active'])
 
-		// Remove the hidden column 'age' and make 'aksi' printable
+		// Remove the hidden column 'age'
 		columns.set([
 			{ id: 'name', label: 'Name', field: 'name', hideable: false },
 			{ id: 'active', label: 'Active', field: 'active' },
-			{ id: 'aksi', label: 'Aksi', printable: true, cell: () => 'Edit' },
+			{ id: 'aksi', label: 'Aksi', cell: () => 'Edit' },
 		])
 		expect(table.columnOrder).toEqual(['name', 'aksi', 'active'])
 		expect(table.hiddenColumnIds).toEqual([])
 		expect(table.visibleColumnIds).toEqual(['name', 'aksi', 'active'])
-		expect(table.printableColumnIds).toEqual(['name', 'aksi', 'active'])
 
 		const renderedIds = findAll(
 			root,

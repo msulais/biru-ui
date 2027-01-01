@@ -359,12 +359,12 @@ Extends `BrElementOptions<'div'>` with:
 new BrTable<T>(options: BrTableOptions<T>)
 ```
 
-Extends `BrElement<'div'>` to render `<div class="br:table"><table>...</table></div>`. Supports typed row objects (`T`), opt-in column resizing (`resizable`, default `false`), column reordering (`reorderable`, default `false`), column visibility toggling (`hideable`, default `false`), column sorting (`sortable` per column, with automatic primitive comparison or custom `(a, b) => number` comparators and `manualSort` for server-side sorting), single/multiple row selection (`selectable`), sticky headers, striped/bordered/hoverable styling, compact cell padding with `2.5rem` (`40px`) minimum row height in comfortable density, i18n `labels`, and print-friendly `@media print` rules.
+Extends `BrElement<'div'>` to render `<div class="br:table"><table>...</table></div>`. Supports typed row objects (`T`), opt-in column resizing (`resizable`, default `false`), column reordering (`reorderable`, default `false`), column visibility toggling (`hideable`, default `false`), column sorting (`sortable` per column, with automatic primitive comparison or custom `(a, b) => number` comparators and `manualSort` for server-side sorting), single/multiple row selection (`selectable`), sticky headers, striped/bordered/hoverable styling, compact cell padding with `2.5rem` (`40px`) minimum row height in comfortable density, and i18n `labels`.
 
 ### `BrTableOptions<T>`
 
 Extends `BrElementOptions<'div'>` with:
-- `columns: OptionalStateData<readonly BrTableColumn<T>[]>` — Column definitions (`id`, `label`, optional `header`, `field`, `cell`, `width`, `minWidth`, `maxWidth`, `align`, `sortable`, `hidden`, `hideable`, `printable`, `tooltip`).
+- `columns: OptionalStateData<readonly BrTableColumn<T>[]>` — Column definitions (`id`, `label`, optional `header`, `field`, `cell`, `width`, `minWidth`, `maxWidth`, `align`, `sortable`, `hidden`, `hideable`, `tooltip`).
 - `data: OptionalStateData<readonly T[]>` — Typed row object array.
 - `rowKey?: (row: T, index: number) => BrTableRowKey` — Stable row identifier (defaults to row index).
 - `rowOptions?: (row: T, index: number) => BrElementOptions<'tr'>` — Per-row element options.
@@ -390,7 +390,7 @@ Extends `BrElementOptions<'div'>` with:
 - `.setColumnWidth(columnId, width)` / `.fitColumnWidth(columnId)` / `.fitAllColumns()`
 - `.setColumnHidden(columnId, hidden)` / `.setColumnOrder(columnIds)` / `.resetColumns()`
 - `.setSort(sort)` / `.setSelectedKeys(keys)` / `.clearSelection()`
-- Getters: `.columnOrder`, `.hiddenColumnIds`, `.visibleColumnIds`, `.visibleColumns`, `.printableColumnIds`, `.printableColumns`, `.columnWidths`, `.sortedData`, `.resizable`, `.sort`, `.selectedKeys`
+- Getters: `.columnOrder`, `.hiddenColumnIds`, `.visibleColumnIds`, `.visibleColumns`, `.columnWidths`, `.sortedData`, `.resizable`, `.sort`, `.selectedKeys`
 - `BrTable.Default` — Scoped default provider (`BrTableDefaultOptions`).
 - `BrTable.Classes`, `BrTable.Attributes`, `BrTable.Align`, `BrTable.SortDirection`, `BrTable.SelectionMode`.
 - `calculateTableColumnWidth(text, padding?)` — Helper for estimating initial column pixel widths.

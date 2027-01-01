@@ -161,7 +161,6 @@
 
 	& :is(th, td)[br\:selection],
 	& :is(th, td)[br\:options] {
-		padding: 0 0.25rem;
 		text-align: center;
 		width: var(--br-table-control-col-width, var(--br-config-space-xxxxl));
 	}
@@ -235,40 +234,6 @@
 				background-color: rgb(var(--br-config-color-accent));
 				width: 2px;
 			}
-		}
-	}
-
-	@media print {
-		background-color: transparent;
-		border: 0;
-		overflow: visible;
-
-		& > table {
-			border-collapse: collapse;
-			table-layout: auto;
-		}
-
-		&[br\:sticky-header="true"] > table > thead > tr > th {
-			position: static;
-		}
-
-		& th,
-		& td {
-			background-color: transparent;
-			border: 1px solid #000;
-			color: #000;
-			height: auto;
-			overflow: visible;
-			padding: 0.25rem 0.5rem;
-			white-space: normal;
-		}
-
-		& [br\:printable="false"],
-		& [br\:selection],
-		& [br\:options],
-		& [br\:filler],
-		& th[br\:column] > [role="separator"] {
-			display: none;
 		}
 	}
 }

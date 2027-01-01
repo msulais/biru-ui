@@ -82,7 +82,6 @@ export type BrTableColumn<T extends Record<string, unknown> = Record<string, unk
 	sortable ?: boolean | ((a: T, b: T) => number)
 	hidden   ?: boolean
 	hideable ?: boolean
-	printable?: boolean
 	tooltip  ?: (row: T, rowIndex: number) => BrTooltipContent | undefined
 }
 
@@ -355,7 +354,7 @@ export function calculateTableColumnWidth(text: string, padding = 32): number {
  * Reactive, accessible data table component supporting typed row objects,
  * opt-in column resizing (`resizable`), column reordering (`reorderable`),
  * column visibility toggling (`hideable`), column sorting, row selection,
- * sticky headers, and print styling.
+ * sticky headers.
  */
 export class BrTable<T extends Record<string, unknown> = Record<string, unknown>>
 	extends BrElement<'div'> {
@@ -419,20 +418,6 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	/** Currently visible column definitions in active display order. */
 	public get visibleColumns(): readonly BrTableColumn<T>[] {
 		return this.#getVisibleColumnStates().map((entry) => entry.column)
-	}
-
-	/** Currently visible column IDs eligible for printing/exporting (`printable !== false`). */
-	public get printableColumnIds(): string[] {
-		return this.#getVisibleColumnStates()
-			.filter((entry) => entry.column.printable !== false)
-			.map((entry) => entry.id)
-	}
-
-	/** Currently visible column definitions eligible for printing/exporting (`printable !== false`). */
-	public get printableColumns(): readonly BrTableColumn<T>[] {
-		return this.#getVisibleColumnStates()
-			.filter((entry) => entry.column.printable !== false)
-			.map((entry) => entry.column)
 	}
 
 	/** Rows in their exact rendered order (applying client-side sorting unless `manualSort` is true). */
@@ -1779,10 +1764,6 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 				th.setAttribute('br:align', column.align)
 			}
 
-			if (column.printable === false) {
-				th.setAttribute('br:printable', 'false')
-			}
-
 			if (hasMenu) {
 				const onThContextMenu = (ev: MouseEvent) => {
 					ev.preventDefault()
@@ -2021,10 +2002,6 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 
 					if (column.align && isValidEnumValue(column.align, BrTable.Align)) {
 						td.setAttribute('br:align', column.align)
-					}
-
-					if (column.printable === false) {
-						td.setAttribute('br:printable', 'false')
 					}
 
 					if (column.cell) {

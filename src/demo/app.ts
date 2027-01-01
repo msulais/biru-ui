@@ -291,7 +291,6 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 		const input = new BrInput({
 			id: 'desktop-docs-search',
 			name: 'desktop-docs-search',
-			type: BrInput.Type.Search,
 			value: searchQuery,
 			placeholder: 'Search docs... (/)',
 			ariaLabel: 'Search documentation',
@@ -299,6 +298,7 @@ export function createDemoApp(options?: DemoAppOptions): BrComponent<HTMLDivElem
 			trailing: State.computed<BrComponent<any> | undefined>(() => (
 				searchQuery.value !== ''
 					? new BrButton({
+						size: BrButton.Size.Small,
 						variant: [BrButton.Variant.Icon],
 						onCreate: (ref) => ref.setAttribute('aria-label', 'Clear search'),
 						events: {

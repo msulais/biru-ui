@@ -59,7 +59,7 @@ export const tablePage: DemoPage = {
 		'BrTable',
 	],
 	description: 'Typed data table supporting opt-in column resizing, column reordering, '
-		+ 'column visibility toggling, sorting, row selection, sticky headers, and print styling.',
+		+ 'column visibility toggling, sorting, row selection, and sticky headers.',
 	api: {
 		importFrom: './components/table/table',
 		exports   : [
@@ -200,7 +200,7 @@ export const tablePage: DemoPage = {
 		const hiddenColumnIds = new State<readonly string[]>([])
 		const sort = new State<BrTableSort | null>(null)
 		const data = new State<readonly Member[]>(SAMPLE_MEMBERS)
-		const statusText = new State('Selected: [1] · Sort: none · Printable: 5/6 cols')
+		const statusText = new State('Selected: [1] · Sort: none · Visible: 6 cols')
 
 		const columns: BrTableColumn<Member>[] = [
 			{
@@ -244,12 +244,11 @@ export const tablePage: DemoPage = {
 				cell    : (row) => new BrIcon(row.active ? CheckCircle : Cancel),
 			},
 			{
-				id       : 'joined',
-				label    : 'Joined',
-				field    : 'joined',
-				width    : 120,
-				sortable : true,
-				printable: false,
+				id      : 'joined',
+				label   : 'Joined',
+				field   : 'joined',
+				width   : 120,
+				sortable: true,
 			},
 		]
 
@@ -258,10 +257,9 @@ export const tablePage: DemoPage = {
 			const keys = selectedKeys.value.join(', ')
 			const s = sort.value
 			const sortDesc = s ? `${s.columnId} (${s.direction})` : 'none'
-			const printableCount = table.printableColumnIds.length
 			const visibleCount = table.visibleColumnIds.length
 			statusText.set(
-				`Selected: [${keys}] · Sort: ${sortDesc} · Printable: ${printableCount}/${visibleCount} cols`
+				`Selected: [${keys}] · Sort: ${sortDesc} · Visible: ${visibleCount} cols`
 			)
 		}
 
