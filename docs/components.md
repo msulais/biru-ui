@@ -471,7 +471,7 @@ const toolbar = new BrButton.Default({
 - **Style merging**: Inherited and explicit `style` records merge per CSS property rather than replacing the entire inline style map.
 - **Dynamic subtrees**: `BrFragment`, `BrIf`, `BrFor`, `BrView`, `BrViews`, reactive `State` child slots, input adornment slots, and `BrComponent` `effect` runs preserve the enclosing default scopes automatically.
 - **Internal chrome isolation**: Composite widgets (`BrCheckBox`, `BrComboBox`, `BrComboBoxItem`) isolate internal icons, search inputs, and popovers via `withoutDefaults()` while user children and slots inherit outer defaults.
-- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrToggleButton.Default`, `BrLink.Default`, `BrCard.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrColorPickerView.Default`, `BrColorPicker.Default`, `BrDatePickerView.Default`, `BrDatePicker.Default`, `BrDateInput.Default`, `BrTimePicker.Default`, `BrTimeInput.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrSnackBar.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, `BrImage.Default`, and `BrVideo.Default`.
+- **Built-in `.Default` providers**: `BrButton.Default`, `BrLinkButton.Default`, `BrToggleButton.Default`, `BrLink.Default`, `BrCard.Default`, `BrHeading.Default`, `BrIcon.Default`, `BrCheckBox.Default`, `BrRadioButton.Default`, `BrSwitch.Default`, `BrSlider.Default`, `BrInput.Default`, `BrMultiLineInput.Default`, `BrComboBox.Default`, `BrComboBoxItem.Default`, `BrComboBoxGroup.Default`, `BrColorPickerView.Default`, `BrColorPicker.Default`, `BrDatePickerView.Default`, `BrDatePicker.Default`, `BrDateInput.Default`, `BrTimePicker.Default`, `BrTimeInput.Default`, `BrCircularProgressIndicator.Default`, `BrLinearProgressIndicator.Default`, `BrSkeleton.Default`, `BrSnackBar.Default`, `BrPopover.Default`, `BrTooltip.Default`, `BrMenu.Default`, `BrSubMenu.Default`, `BrMenuItem.Default`, `BrMenuItemCheckBox.Default`, `BrMenuItemRadio.Default`, `BrMenuItemDivider.Default`, `BrMenuItemHeader.Default`, `BrDialog.Default`, `BrDrawer.Default`, `BrImage.Default`, and `BrVideo.Default`.
 - **Custom components (`createDefaultScope<T>(defaultLabel?)`)**: Returns `{ key, Default, current, resolve }` so custom `BrComponent` subclasses can expose their own `.Default` provider.
 
 ## Context Provider — `BrContext` & `createContext` (`src/components/context/context.ts`)
@@ -1938,6 +1938,60 @@ Extends `BrElementOptions<'div'>`:
 - **`BrLinearProgressIndicator.Attributes`**: `Size` (`'br:size'`), `Indeterminate` (`'br:indeterminate'`), `HideTrack` (`'br:hide-track'`)
 - **`BrLinearProgressIndicator.CSSVars`**: `Progress` (`'--br-linear-progress'`), `Buffer` (`'--br-linear-progress-buffer'`), `Height` (`'--br-linear-progress-height'`)
 - **`BrLinearProgressIndicator.Size`**: `Small` (`'small'`), `Medium` (`'medium'`), `Large` (`'large'`)
+
+## `BrSkeleton` (`src/components/skeleton/skeleton.ts`)
+
+```ts
+new BrSkeleton(options?: BrSkeletonOptions, children?: OptionalComponentChildren)
+```
+
+Extends `BrElement<'div'>` to render a content-shaped loading placeholder (`<div class="br:skeleton">`, styled in `src/components/skeleton/skeleton.scss`) supporting `text`, `rectangular`, `rounded`, and `circular` variants, `shimmer`/`pulse`/`none` animations (respecting `BrConfig` `br:animation` and `prefers-reduced-motion`), multi-line text stacks (`lines`, `lastLineWidth`), responsive `aspectRatio`, and layout-preserving `children` wrapping (`loading` hides children with `visibility: hidden`, `aria-hidden="true"`, and `inert` while loading, then reveals them when `false`).
+
+```ts
+import { BrButton, BrSkeleton, State } from '@biru/biru-ui'
+
+// Standalone multi-line text placeholder
+const paragraph = new BrSkeleton({
+	variant: BrSkeleton.Variant.Text,
+	lines: 3,
+	lastLineWidth: '60%',
+})
+
+// Layout-preserving wrapper around live content
+const loading = new State(true)
+const action = new BrSkeleton({ loading }, [
+	new BrButton({ variant: [BrButton.Variant.Filled] }, ['Save changes']),
+])
+
+document.body.append(paragraph.element(), action.element())
+```
+
+### Getters
+
+- `.variant` / `.animation` / `.loading` / `.lines` / `.inline` / `.hasChildren` — Resolved shape preset, animation mode, loading state, normalized line count, inline flag, and whether wrapped user children are currently mounted.
+
+### `BrSkeletonOptions`
+
+Extends `BrElementOptions<'div'>`:
+- `variant?: OptionalStateData<BrSkeletonVariant>` — `'text' | 'rectangular' | 'rounded' | 'circular'` (`'text'` default).
+- `animation?: OptionalStateData<BrSkeletonAnimation>` — `'shimmer' | 'pulse' | 'none'` (`'shimmer'` default).
+- `loading?: OptionalStateData<boolean>` — Shows the skeleton while `true`; reveals wrapped `children` or hides standalone placeholders when `false` (`true` default).
+- `width?: OptionalStateData<number | string>` / `height?: OptionalStateData<number | string>` — Optional CSS dimensions (numbers normalize to `px`; strings pass through verbatim).
+- `aspectRatio?: OptionalStateData<string>` — CSS `aspect-ratio` (e.g. `'16 / 9'`) for responsive standalone placeholders.
+- `radius?: OptionalStateData<number | string>` — Overrides border radius via `--br-skeleton-border-radius`.
+- `lines?: OptionalStateData<number>` — Number of stacked skeleton lines rendered when standalone (`1` default; ignored while `children` are mounted).
+- `lastLineWidth?: OptionalStateData<number | string>` — Width of the final line when `lines > 1` (`'65%'` default via `--br-skeleton-last-line-width`).
+- `inline?: OptionalStateData<boolean>` — Uses `inline-block` (`inline-flex` for multi-line) layout with `vertical-align: middle` (`false` default).
+- `ariaLabel?: OptionalStateData<string>` / `ariaLabelledBy?: OptionalStateData<string>` / `ariaDescribedBy?: OptionalStateData<string>` — Optional accessible loading announcement; promotes root from decorative `aria-hidden="true"` to `role="status"` and `aria-busy="true"` while loading.
+
+### Static Constants
+
+- **`BrSkeleton.Default`** — Scoped `.Default` provider (`'style' | 'variant' | 'animation' | 'loading' | 'width' | 'height' | 'aspectRatio' | 'radius' | 'lines' | 'lastLineWidth' | 'inline' | 'ariaLabel'`).
+- **`BrSkeleton.Classes`**: `Skeleton` (`'br:skeleton'`)
+- **`BrSkeleton.Attributes`**: `Variant` (`'br:variant'`), `Animation` (`'br:animation'`), `Loading` (`'br:loading'`), `Lines` (`'br:lines'`), `Inline` (`'br:inline'`), `HasChildren` (`'br:has-children'`), `AspectRatio` (`'br:aspect-ratio'`)
+- **`BrSkeleton.CSSVars`**: `Width` (`'--br-skeleton-width'`), `Height` (`'--br-skeleton-height'`), `AspectRatio` (`'--br-skeleton-aspect-ratio'`), `BorderRadius` (`'--br-skeleton-border-radius'`), `LineGap` (`'--br-skeleton-line-gap'`), `LastLineWidth` (`'--br-skeleton-last-line-width'`), `BaseColor` (`'--br-skeleton-color'`), `HighlightColor` (`'--br-skeleton-highlight-color'`)
+- **`BrSkeleton.Variant`**: `Text` (`'text'`), `Rectangular` (`'rectangular'`), `Rounded` (`'rounded'`), `Circular` (`'circular'`)
+- **`BrSkeleton.Animation`**: `Shimmer` (`'shimmer'`), `Pulse` (`'pulse'`), `None` (`'none'`)
 
 ## `BrSnackBar` (`src/components/snackbar/snackbar.ts`)
 

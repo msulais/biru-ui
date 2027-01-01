@@ -19,6 +19,8 @@ import type {
 	BrLinkTarget,
 	BrPopoverMode,
 	BrPopoverRole,
+	BrSkeletonAnimation,
+	BrSkeletonVariant,
 	BrTabsActivation,
 	BrTabsOrientation,
 	BrTabsSize,
@@ -90,6 +92,7 @@ import {
 	BrPopover,
 	BrRadioButton,
 	BrScrollArea,
+	BrSkeleton,
 	BrSlider,
 	BrSnackBar,
 	BrSubMenu,
@@ -213,6 +216,7 @@ describe("src/index barrel entrypoint", () => {
 			BrPopover,
 			BrRadioButton,
 			BrScrollArea,
+			BrSkeleton,
 			BrSlider,
 			BrSnackBar,
 			BrSubMenu,
@@ -243,6 +247,8 @@ describe("src/index barrel entrypoint", () => {
 		const linkBtnTarget: BrLinkButtonTarget = BrLinkButton.Target.Self
 		const popoverMode: BrPopoverMode = BrPopover.Mode.Auto
 		const popoverRole: BrPopoverRole = BrPopover.Role.Menu
+		const skeletonVariant: BrSkeletonVariant = BrSkeleton.Variant.Rounded
+		const skeletonAnimation: BrSkeletonAnimation = BrSkeleton.Animation.Shimmer
 		const fmt: ColorFormatType = ColorFormat.Hex
 		const cfgTheme: BrConfigTheme = BrConfig.Theme.Dark
 		const cfgAnim: BrConfigAnimation = BrConfig.Animation.Off
@@ -277,6 +283,8 @@ describe("src/index barrel entrypoint", () => {
 		expect(linkBtnTarget).toBe("_self")
 		expect(popoverMode).toBe("auto")
 		expect(popoverRole).toBe("menu")
+		expect(skeletonVariant).toBe("rounded")
+		expect(skeletonAnimation).toBe("shimmer")
 		expect(fmt).toBe("hex")
 		expect(cfgTheme).toBe("dark")
 		expect(cfgAnim).toBe("off")

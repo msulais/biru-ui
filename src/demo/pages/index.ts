@@ -49,6 +49,7 @@ import { radioButtonPage } from './radio-button'
 import { routerPage } from './router'
 import { scatterChartPage } from './scatter-chart'
 import { scrollAreaPage } from './scroll-area'
+import { skeletonPage } from './skeleton'
 import { sliderPage } from './slider'
 import { snackbarPage } from './snackbar'
 import { sparklinePage } from './sparkline'
@@ -138,6 +139,7 @@ export function createDemoPages(router?: Router): DemoPage[] {
 		drawerPage,
 		circularProgressIndicatorPage,
 		linearProgressIndicatorPage,
+		skeletonPage,
 		snackbarPage,
 		imagePage,
 		videoPage,

@@ -205,7 +205,7 @@ const toolbar = new BrButton.Default(
 | **Actions** | `BrButton`, `BrLink`, `BrLinkButton`, `BrToggleButton` |
 | **Form Controls** | `BrCheckBox`, `BrRadioButton`, `BrSwitch`, `BrSlider`, `BrInput`, `BrMultiLineInput`, `BrComboBox`, `BrComboBoxItem`, `BrComboBoxGroup`, `BrColorPickerView`, `BrDatePickerView`, `BrDateInput`, `BrTimeInput` |
 | **Overlays & Pickers** | `BrPopover`, `BrTooltip`, `BrMenu`, `BrSubMenu`, `BrMenuItem`, `BrMenuItemCheckBox`, `BrMenuItemRadio`, `BrMenuItemHeader`, `BrMenuItemDivider`, `BrColorPicker`, `BrDatePicker`, `BrTimePicker`, `BrDialog`, `BrDrawer` |
-| **Feedback** | `BrCircularProgressIndicator`, `BrLinearProgressIndicator` |
+| **Feedback** | `BrCircularProgressIndicator`, `BrLinearProgressIndicator`, `BrSkeleton`, `BrSnackBar` |
 | **Media** | `BrImage`, `BrVideo` |
 | **Routing** | `Router`, `BrView`, `BrViews`, `createBrowserHistory`, `createHashHistory`, `createMemoryHistory`, `createMediaQuery`, `bindRouterLink` |
 | **Theming & Utilities** | `State`, `BrConfig.Tokens`, `Icons`, `injectStyle`, `generateColorAccent`, `generateAccentPalette`, `colorLuminance`, `colorContrastRatio`, `colorContrastPercentage` |

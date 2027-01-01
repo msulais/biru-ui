@@ -709,6 +709,14 @@ export type {
 	BrLinearProgressIndicatorSize,
 } from './components/linear-progress-indicator/linear-progress-indicator.ts'
 
+export { BrSkeleton } from './components/skeleton/skeleton.ts'
+export type {
+	BrSkeletonAnimation,
+	BrSkeletonDefaultOptions,
+	BrSkeletonOptions,
+	BrSkeletonVariant,
+} from './components/skeleton/skeleton.ts'
+
 export { BrSnackBar } from './components/snackbar/snackbar.ts'
 export type {
 	BrSnackBarDefaultOptions,

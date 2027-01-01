@@ -148,4 +148,24 @@ test.describe('Core Components & Demo Shell', () => {
 			expect(h).toBeLessThanOrEqual(42)
 		}
 	})
+
+	test('BrSkeleton renders multi-line shimmer and toggles wrapped content cleanly', async ({ page }) => {
+		await page.goto('/skeleton')
+
+		const standalone = page.locator('.br\\:skeleton[br\\:lines="3"]').first()
+		await expect(standalone).toBeVisible()
+		await expect(standalone.locator('[br\\:line]')).toHaveCount(3)
+
+		const lineWidths = await standalone.locator('[br\\:line]').evaluateAll((els) => (
+			els.map((el) => Math.round(el.getBoundingClientRect().width))
+		))
+		expect(lineWidths[0]).toBeGreaterThan(0)
+		expect(lineWidths[2]!).toBeLessThan(lineWidths[0]!)
+
+		const wrappedBtn = page.getByRole('button', { name: 'Read more' })
+		await expect(wrappedBtn).toBeHidden()
+
+		await page.locator('input[name="demo-skeleton-card-loading"]').click()
+		await expect(wrappedBtn).toBeVisible()
+	})
 })
