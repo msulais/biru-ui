@@ -29,15 +29,16 @@
 	transition-behavior: allow-discrete;
 	transition-duration: var(--br-config-duration-transition);
 	transition-property: display, opacity, overlay, transform;
-	transition-timing-function: var(--br-config-transition-spring);
 
 	&:popover-open {
-		opacity: 1;
-		transform: scale(1);
+		opacity: 0;
+		transform: scale(var(--br-popover-scale));
+		transition-property: none;
 
-		@starting-style {
-			opacity: 0;
-			transform: scale(var(--br-popover-scale));
+		&[br\:ready] {
+			opacity: 1;
+			transform: scale(1);
+			transition-property: display, opacity, overlay, transform;
 		}
 	}
 }

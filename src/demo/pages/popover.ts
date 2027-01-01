@@ -89,11 +89,13 @@ export const popoverPage: DemoPage = {
 			title: 'Anchor & Pointer Positioning Precedence',
 			paragraphs: [
 				'When open, `BrPopover` updates `--br-popover-x`, `--br-popover-y`, `--br-popover-margin`, '
-					+ 'and `--br-popover-min-width`, flipping across edges or clamping inside viewport '
-					+ 'margins automatically. When `matchAnchorWidth: true` is enabled on an above, center, '
-					+ 'or bottom (`Center*`) anchored placement, `--br-popover-min-width` matches the '
-					+ 'anchor width (clamped to viewport width). Scroll and resize listeners attach only '
-					+ 'while at least one popover is open.',
+					+ '`--br-popover-min-width`, `--br-popover-origin-x`, `--br-popover-origin-y`, and '
+					+ '`--br-popover-scale`, flipping across edges or clamping inside viewport margins '
+					+ 'automatically. Anchored scale transitions adapt to the anchor along the placement '
+					+ 'axis (width for vertical `Center*` placements, height for horizontal `Left*`/`Right*` '
+					+ 'placements): popovers larger than the anchor scale up (`< 1 -> 1`), smaller popovers '
+					+ 'reverse (`> 1 -> 1`), and equal-sized popovers skip scaling (`1`). Scroll and resize '
+					+ 'listeners attach only while at least one popover is open.',
 			],
 			bullets: [
 				{ term: '1. Per-open anchor', text: '`anchor` passed to `.open()` or `.toggle()`' },
@@ -222,6 +224,7 @@ export const popoverPage: DemoPage = {
 		const position = new State<BrPopoverPosition>(BrPopover.Position.CenterBottomToRight)
 		const gap = new State(8)
 		const matchAnchorWidth = new State(false)
+		const compactContent = new State(false)
 
 		const anchoredPopover: BrPopover = new BrPopover({
 			mode,
@@ -230,17 +233,21 @@ export const popoverPage: DemoPage = {
 			matchAnchorWidth,
 			role: BrPopover.Role.Dialog,
 			ariaLabel: 'Anchored popover demo',
-		}, [
-			new BrHeading({ level: BrHeading.Level.H5 }, ['Anchored Popover']),
-			new BrElement('p', {}, ['Mounted lazily into document.body only while open.']),
-			new BrButton({
-				variant: [BrButton.Variant.Filled],
-				style: { 'margin-top': '0.5rem' },
-				events: {
-					click: () => anchoredPopover.close()
-				}
-			}, [new BrIcon(Close), 'Close']),
-		])
+		}, State.computed(() => (
+			compactContent.value
+				? [new BrElement('span', {}, ['Compact'])]
+				: [
+					new BrHeading({ level: BrHeading.Level.H5 }, ['Anchored Popover']),
+					new BrElement('p', {}, ['Mounted lazily into document.body only while open.']),
+					new BrButton({
+						variant: [BrButton.Variant.Filled],
+						style: { 'margin-top': '0.5rem' },
+						events: {
+							click: () => anchoredPopover.close()
+						}
+					}, [new BrIcon(Close), 'Close']),
+				]
+		)))
 
 		const pointerPopover = new BrPopover({
 			mode,
@@ -327,6 +334,10 @@ export const popoverPage: DemoPage = {
 							name: 'demo-popover-match-anchor-width',
 							checked: matchAnchorWidth,
 						}, ['Match anchor width']),
+						new BrSwitch({
+							name: 'demo-popover-compact-content',
+							checked: compactContent,
+						}, ['Compact content']),
 					]),
 				],
 			}),

@@ -117,6 +117,8 @@ const DEFAULT_POPOVER_POSITION = 'center-bottom' as const
 const DEFAULT_POPOVER_SCALE = 0.96
 const MIN_POPOVER_SCALE = 0.92
 const POPOVER_SCALE_TRAVEL = 16
+const POPOVER_SIZE_EPSILON = 1
+const POPOVER_READY_ATTR = 'br:ready'
 const MAX_UNREADY_RETRIES = 2
 
 let _pointerX = 0
@@ -298,6 +300,24 @@ function _normalizeNumber(value: unknown, fallback: number): number {
 	}
 
 	return value
+}
+
+function _isHorizontalPosition(position: BrPopoverPosition): boolean {
+	switch (position) {
+	case BrPopover.Position.LeftTop:
+	case BrPopover.Position.LeftCenterToBottom:
+	case BrPopover.Position.LeftCenter:
+	case BrPopover.Position.LeftCenterToTop:
+	case BrPopover.Position.LeftBottom:
+	case BrPopover.Position.RightTop:
+	case BrPopover.Position.RightCenterToBottom:
+	case BrPopover.Position.RightCenter:
+	case BrPopover.Position.RightCenterToTop:
+	case BrPopover.Position.RightBottom:
+		return true
+	default:
+		return false
+	}
 }
 
 function _matchesAnchorWidthPosition(position: BrPopoverPosition): boolean {
@@ -515,6 +535,7 @@ function _calculateTransform(
 	x: number,
 	y: number,
 	margin: number,
+	position: BrPopoverPosition,
 	anchorRect?: _Rect,
 	pointer?: BrPopoverPoint
 ): { originX: string, originY: string, scale: string } {
@@ -523,9 +544,35 @@ function _calculateTransform(
 	const popoverWidth = Math.min(popoverSize.width, maxWidth)
 	const popoverHeight = Math.min(popoverSize.height, maxHeight)
 	const maxDim = Math.max(popoverWidth, popoverHeight)
-	const scaleValue = maxDim > 0
-		? Math.max(MIN_POPOVER_SCALE, 1 - POPOVER_SCALE_TRAVEL / maxDim)
-		: DEFAULT_POPOVER_SCALE
+	let scaleValue: number
+	if (maxDim <= 0) {
+		scaleValue = DEFAULT_POPOVER_SCALE
+	}
+	else {
+		const scaleDelta = Math.min(
+			1 - MIN_POPOVER_SCALE,
+			POPOVER_SCALE_TRAVEL / maxDim
+		)
+		if (anchorRect && !pointer) {
+			const horizontal = _isHorizontalPosition(position)
+			const popoverAxisSize = horizontal ? popoverHeight : popoverWidth
+			const anchorAxisSize = horizontal ? anchorRect.height : anchorRect.width
+			const diff = popoverAxisSize - anchorAxisSize
+			if (Math.abs(diff) <= POPOVER_SIZE_EPSILON) {
+				scaleValue = 1
+			}
+			else if (diff < 0) {
+				scaleValue = 1 + scaleDelta
+			}
+			else {
+				scaleValue = 1 - scaleDelta
+			}
+		}
+		else {
+			scaleValue = 1 - scaleDelta
+		}
+	}
+
 	const scale = `${Number(scaleValue.toFixed(4))}`
 
 	if (!anchorRect && !pointer) {
@@ -851,6 +898,7 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 			x,
 			y,
 			margin,
+			position,
 			anchorRect,
 			target.pointer
 		)
@@ -860,6 +908,13 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 		this.#ref.style.setProperty(BrPopover.CSSVars.OriginX, transform.originX)
 		this.#ref.style.setProperty(BrPopover.CSSVars.OriginY, transform.originY)
 		this.#ref.style.setProperty(BrPopover.CSSVars.Scale, transform.scale)
+
+		if (this.#ref.getAttribute(POPOVER_READY_ATTR) === null) {
+			// Commit computed origin and scale while transitions are disabled so
+			// the opening animation starts from the exact measured values.
+			void this.#ref.offsetWidth
+			this.#ref.setAttribute(POPOVER_READY_ATTR, '')
+		}
 
 		if (popoverUnready) {
 			this.#scheduleUnreadyReposition()
@@ -1007,6 +1062,8 @@ export class BrPopover extends BrComponent<DocumentFragment> {
 			if (toggleEv.newState !== 'open') {
 				return
 			}
+
+			ref.removeAttribute(POPOVER_READY_ATTR)
 
 			const evSource = toggleEv.source ?? undefined
 			if (!this.#programmaticOpen && evSource) {

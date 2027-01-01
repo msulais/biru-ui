@@ -1,3 +1,4 @@
+import { compile } from "sass"
 import { beforeEach, describe, expect, it } from "vitest"
 import type { ComponentChildren } from "../components/_utils"
 import type { BrPopoverAnchor, BrPopoverPosition } from "../components/popover/popover"
@@ -898,6 +899,79 @@ describe("BrPopover", () => {
 		expect(getTransform(tallEl).scale).toBe("0.96")
 
 		popover.remove()
+	})
+
+	it("reverses or disables scale based on anchor comparison along the placement axis", () => {
+		const getScale = (el: MockElement) => el.style.getPropertyValue(BrPopover.CSSVars.Scale)
+
+		const anchor = new MockElement("button")
+		setRect(anchor, 400, 300, 200, 60)
+
+		const popover = new BrPopover({
+			anchor: anchor as unknown as Element,
+			onCreate: (ref) => setRect(ref as unknown as MockElement, 0, 0, 260, 40),
+		}, ["Axis scale"])
+		document.body.append(...(popover.nodes() as unknown as Node[]))
+
+		// Vertical placement compares width: 260 > 200 -> usual scale (< 1), even though height is smaller
+		void popover.open({ position: BrPopover.Position.CenterBottom })
+		const el = popover.popoverElement as unknown as MockElement
+		expect(getScale(el)).toBe("0.9385")
+
+		// Vertical placement: popover width < anchor width (120 < 200) -> reversed scale (> 1)
+		setRect(el, 0, 0, 120, 180)
+		popover.reposition()
+		expect(getScale(el)).toBe("1.08")
+
+		// Vertical placement with large popover: reversed scale caps travel to 16px (1.02)
+		setViewport(1024, 900)
+		setRect(el, 0, 0, 120, 800)
+		popover.reposition()
+		expect(getScale(el)).toBe("1.02")
+
+		// Vertical placement: same width (200 === 200) -> no scale transition (1)
+		setRect(el, 0, 0, 200, 140)
+		popover.reposition()
+		expect(getScale(el)).toBe("1")
+
+		// Vertical placement: sub-pixel rounding within 0.5px still counts as same size
+		setRect(anchor, 400, 300, 199.6, 60)
+		popover.reposition()
+		expect(getScale(el)).toBe("1")
+
+		// Horizontal placement compares height (anchor height = 60)
+		setRect(anchor, 400, 300, 200, 60)
+
+		// Horizontal: popover height > anchor height (120 > 60) -> usual scale (< 1), even though width is smaller
+		setRect(el, 0, 0, 100, 120)
+		void popover.open({ position: BrPopover.Position.RightCenter })
+		expect(getScale(el)).toBe("0.92")
+
+		// Horizontal: popover height < anchor height (36 < 60) -> reversed scale (> 1), even though width is larger
+		setRect(el, 0, 0, 300, 36)
+		void popover.open({ position: BrPopover.Position.LeftCenter })
+		expect(getScale(el)).toBe("1.0533")
+
+		// Horizontal: same height (60 === 60) -> no scale transition (1)
+		setRect(el, 0, 0, 300, 60)
+		void popover.open({ position: BrPopover.Position.RightCenterToBottom })
+		expect(getScale(el)).toBe("1")
+
+		// Horizontal: sub-pixel rounding within 1px still counts as same size
+		setRect(anchor, 400, 300, 200, 60.4)
+		popover.reposition()
+		expect(getScale(el)).toBe("1")
+		expect(el.getAttribute("br:ready")).toBe("")
+
+		popover.remove()
+
+		// Verify opening transitions stay disabled until br:ready commits computed scale & origin
+		const scssUrl = new URL("../components/popover/popover.scss", import.meta.url)
+		const scssPath = decodeURIComponent(scssUrl.pathname).replace(/^\/([A-Za-z]:)/, "$1")
+		const { css } = compile(scssPath)
+		expect(css).toContain("transition-property: none;")
+		expect(css).toContain(":popover-open[br\\:ready]")
+		expect(css).not.toContain("@starting-style")
 	})
 
 	it("positions an imperative BrPopover inside BrConfig synchronously on first open", async () => {

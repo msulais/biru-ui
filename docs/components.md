@@ -1075,7 +1075,7 @@ While one or more popovers are open, `BrPopover` listens to `window` `resize` an
 - `.open(options?: BrPopoverOpenOptions): Promise<void>` — Lazily mounts `<div popover>` and its children in-place inside the captured defaults scope, opens via `showPopover()`, applies any anchor/pointer/placement overrides, waits for closing animations on close, tears down the DOM, and resolves. Calling `.open()` while already open updates placement if options are passed and returns the active promise.
 - `.close(): void` — Closes the popover via `hidePopover()` (preserving computed `--br-popover-x` / `--br-popover-y` during exit transitions), tears down the DOM after animations settle, and updates `open` if reactive.
 - `.toggle(options?: BrPopoverToggleOptions | boolean): boolean` — Toggles the popover open/closed and returns the resulting open state.
-- `.reposition(): void` — Recomputes and applies `--br-popover-x`, `--br-popover-y`, and `--br-popover-margin` while the popover is open and connected.
+- `.reposition(): void` — Recomputes and applies `--br-popover-x`, `--br-popover-y`, `--br-popover-margin`, `--br-popover-min-width`, `--br-popover-origin-x`, `--br-popover-origin-y`, and `--br-popover-scale` while the popover is open and connected. For anchored popovers, `--br-popover-scale` compares popover size against anchor size along the placement axis (width for vertical `Center*` placements, height for horizontal `Left*`/`Right*` placements): larger popovers scale up (`< 1` → `1`), smaller popovers reverse (`> 1` → `1`), and equal-sized popovers omit scaling (`1`).
 
 ### Placement & Open Option Types
 
