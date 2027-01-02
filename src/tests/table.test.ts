@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import type { BrTableColumn, BrTableRowKey, BrTableSort } from "../components/table/table"
+import type {
+	BrTableColorVariant,
+	BrTableColumn,
+	BrTableRowKey,
+	BrTableSort,
+} from "../components/table/table"
 import { MockElement } from "./_mock-dom"
 import { State } from "../utils/state"
 import { BrConfig } from "../components/config/config"
@@ -1002,5 +1007,181 @@ describe("BrTable", () => {
 		expect(tableCss).toMatch(
 			/\[role=separator\]::after\{[^}]*background-color:rgba\(var\(--br-config-color-border\)\)[^}]*bottom:0[^}]*top:0/
 		)
+	})
+
+	it("applies direct colors to cells and rows and ignores invalid values", () => {
+		const table = new BrTable<Person>({
+			columns: [
+				{
+					id       : 'name',
+					label    : 'Name',
+					field    : 'name',
+					cellColor: (row) => (row.id === 1 ? '#15803d' : undefined),
+				},
+				{
+					id       : 'age',
+					label    : 'Age',
+					field    : 'age',
+					cellColor: (row) => {
+						if (row.age >= 40) {
+							return '#eab308'
+						}
+						if (row.age <= 25) {
+							return 'not-a-color'
+						}
+
+						return 'hsl(221, 83%, 53%)'
+					},
+				},
+			],
+			rowColor: (row) => (row.active ? undefined : '#dc2626'),
+			data    : SAMPLE_DATA,
+		})
+
+		const root = table.element() as unknown as MockElement
+		const tbody = findFirst(root, (e) => e.tagName === 'TBODY')!
+		const rows = tbody.children.filter((c) => c instanceof MockElement) as MockElement[]
+
+		// Row 0: Charlie (active: true, id: 1, age: 32)
+		expect(rows[0]!.getAttribute(BrTable.Attributes.Color)).toBeNull()
+		const row0Cells = findAll(rows[0]!, (e) => e.tagName === 'TD')
+		expect(row0Cells[0]!.getAttribute(BrTable.Attributes.Color)).toBe('#15803d')
+		expect(row0Cells[0]!.getAttribute(BrTable.Attributes.ColorVariant)).toBe('tonal')
+		expect(row0Cells[0]!.style.getPropertyValue('--br-table-cell-color')).toBe('21, 128, 61')
+		expect(row0Cells[0]!.style.getPropertyValue('--br-table-cell-on-color')).toBe(
+			'255, 255, 255'
+		)
+		expect(row0Cells[1]!.getAttribute(BrTable.Attributes.Color)).toBe('hsl(221, 83%, 53%)')
+		expect(row0Cells[1]!.style.getPropertyValue('--br-table-cell-color')).toBe('36, 99, 235')
+		expect(row0Cells[1]!.style.getPropertyValue('--br-table-cell-on-color')).toBe(
+			'255, 255, 255'
+		)
+
+		// Row 1: Alice (active: false, age: 25) -> red row, invalid cellColor ignored
+		expect(rows[1]!.getAttribute(BrTable.Attributes.Color)).toBe('#dc2626')
+		expect(rows[1]!.getAttribute(BrTable.Attributes.ColorVariant)).toBe('tonal')
+		expect(rows[1]!.style.getPropertyValue('--br-table-row-color')).toBe('220, 38, 38')
+		expect(rows[1]!.style.getPropertyValue('--br-table-row-on-color')).toBe('255, 255, 255')
+		const row1Cells = findAll(rows[1]!, (e) => e.tagName === 'TD')
+		expect(row1Cells[1]!.getAttribute(BrTable.Attributes.Color)).toBeNull()
+
+		// Row 2: Bob (age: 40) -> yellow cell with black ink
+		const row2Cells = findAll(rows[2]!, (e) => e.tagName === 'TD')
+		expect(row2Cells[1]!.getAttribute(BrTable.Attributes.Color)).toBe('#eab308')
+		expect(row2Cells[1]!.style.getPropertyValue('--br-table-cell-color')).toBe('234, 179, 8')
+		expect(row2Cells[1]!.style.getPropertyValue('--br-table-cell-on-color')).toBe('0, 0, 0')
+
+		table.remove()
+	})
+
+	it("preserves exact direct colors (#hex, rgb, RgbColor) with auto-contrasted ink and variant precedence", () => {
+		const colorVariant = new State<BrTableColorVariant>(BrTable.ColorVariant.Tonal)
+
+		const table = new BrTable<Person>({
+			colorVariant,
+			columns: [
+				{
+					id       : 'name',
+					label    : 'Name',
+					field    : 'name',
+					cellColor: (row) => {
+						if (row.id === 1) {
+							return '#ffff00'
+						}
+						if (row.id === 2) {
+							return { color: { r: 37, g: 99, b: 235, a: 1 }, variant: BrTable.ColorVariant.Filled }
+						}
+
+						return { color: 'rgb(255, 255, 0)', variant: BrTable.ColorVariant.Filled }
+					},
+				},
+			],
+			data: SAMPLE_DATA,
+		})
+
+		const root = table.element() as unknown as MockElement
+		const getCells = () => findAll(
+			findFirst(root, (e) => e.tagName === 'TBODY')!,
+			(e) => e.tagName === 'TD'
+		)
+
+		const cells = getCells()
+		// #ffff00 stays exact yellow (255, 255, 0) with black ink (0, 0, 0)
+		expect(cells[0]!.getAttribute(BrTable.Attributes.Color)).toBe('#ffff00')
+		expect(cells[0]!.getAttribute(BrTable.Attributes.ColorVariant)).toBe('tonal')
+		expect(cells[0]!.style.getPropertyValue('--br-table-cell-color')).toBe('255, 255, 0')
+		expect(cells[0]!.style.getPropertyValue('--br-table-cell-on-color')).toBe('0, 0, 0')
+
+		// Blue RgbColor stays exact blue (37, 99, 235) with white ink (255, 255, 255)
+		expect(cells[1]!.getAttribute(BrTable.Attributes.ColorVariant)).toBe('filled')
+		expect(cells[1]!.style.getPropertyValue('--br-table-cell-color')).toBe('37, 99, 235')
+		expect(cells[1]!.style.getPropertyValue('--br-table-cell-on-color')).toBe('255, 255, 255')
+
+		// Per-cell variant override stays filled
+		expect(cells[2]!.getAttribute(BrTable.Attributes.ColorVariant)).toBe('filled')
+		expect(cells[2]!.style.getPropertyValue('--br-table-cell-color')).toBe('255, 255, 0')
+		expect(cells[2]!.style.getPropertyValue('--br-table-cell-on-color')).toBe('0, 0, 0')
+
+		// Updating reactive colorVariant updates cells without per-cell override
+		colorVariant.set(BrTable.ColorVariant.Filled)
+		expect(getCells()[0]!.getAttribute(BrTable.Attributes.ColorVariant)).toBe('filled')
+
+		table.remove()
+	})
+
+	it("inherits colorVariant via BrTable.Default and scales to 1000 rows", () => {
+		const largeData: Person[] = Array.from({ length: 1000 }, (_, i) => ({
+			id    : i + 1,
+			name  : `User ${i + 1}`,
+			age   : 20 + (i % 50),
+			active: i % 3 !== 0,
+		}))
+
+		let table!: BrTable<Person>
+		const provider = new BrTable.Default(
+			{ colorVariant: BrTable.ColorVariant.Filled },
+			{},
+			[
+				() => {
+					table = new BrTable<Person>({
+						columns: [
+							{ id: 'name', label: 'Name', field: 'name' },
+							{
+								id       : 'age',
+								label    : 'Age',
+								field    : 'age',
+								cellColor: (row) => (row.active ? '#ffff00' : '#dc2626'),
+							},
+						],
+						data: largeData,
+					})
+					return table
+				},
+			]
+		)
+
+		provider.element()
+
+		const root = table.element() as unknown as MockElement
+		const tbody = findFirst(root, (e) => e.tagName === 'TBODY')!
+		const rows = tbody.children.filter((c) => c instanceof MockElement) as MockElement[]
+		expect(rows).toHaveLength(1000)
+
+		const row0Age = findAll(rows[0]!, (e) => e.tagName === 'TD')[1]!
+		const row1Age = findAll(rows[1]!, (e) => e.tagName === 'TD')[1]!
+		expect(row0Age.getAttribute(BrTable.Attributes.Color)).toBe('#dc2626')
+		expect(row0Age.getAttribute(BrTable.Attributes.ColorVariant)).toBe('filled')
+		expect(row0Age.style.getPropertyValue('--br-table-cell-color')).toBe('220, 38, 38')
+		expect(row1Age.getAttribute(BrTable.Attributes.Color)).toBe('#ffff00')
+		expect(row1Age.getAttribute(BrTable.Attributes.ColorVariant)).toBe('filled')
+		expect(row1Age.style.getPropertyValue('--br-table-cell-color')).toBe('255, 255, 0')
+		expect(row1Age.style.getPropertyValue('--br-table-cell-on-color')).toBe('0, 0, 0')
+
+		expect(tableCss).toContain('[br\\:color][br\\:color-variant=tonal]')
+		expect(tableCss).toContain('[br\\:color][br\\:color-variant=filled]')
+		expect(tableCss).toContain('--br-table-cell-color')
+		expect(tableCss).toContain('--br-table-row-color')
+
+		provider.remove()
 	})
 })

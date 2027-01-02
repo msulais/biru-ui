@@ -228,6 +228,8 @@ export type {
 export { BrTable, calculateTableColumnWidth } from './components/table/table.ts'
 export type {
 	BrTableAlign,
+	BrTableColorRef,
+	BrTableColorVariant,
 	BrTableColumn,
 	BrTableDefaultOptions,
 	BrTableLabels,

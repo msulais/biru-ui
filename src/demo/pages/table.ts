@@ -1,5 +1,6 @@
 import type { DemoPage } from '../types'
 import type {
+	BrTableColorVariant,
 	BrTableColumn,
 	BrTableRowKey,
 	BrTableSelectionMode,
@@ -39,6 +40,26 @@ const SELECTION_MODES: { label: string; value: BrTableSelectionMode | false }[] 
 	{ label: 'Multiple', value: BrTable.SelectionMode.Multiple },
 ]
 
+const COLOR_VARIANTS: { label: string; value: BrTableColorVariant }[] = [
+	{ label: 'Tonal', value: BrTable.ColorVariant.Tonal },
+	{ label: 'Filled', value: BrTable.ColorVariant.Filled },
+]
+
+type AuditEntry = {
+	id    : number
+	check : string
+	score : number
+	status: 'correct' | 'doubtful' | 'error' | 'reviewed'
+	note  : string
+}
+
+const AUDIT_ENTRIES: AuditEntry[] = [
+	{ id: 1, check: 'Schema validation', score: 100, status: 'correct', note: 'All fields verified' },
+	{ id: 2, check: 'Latency budget', score: 74, status: 'doubtful', note: 'Close to 200ms threshold' },
+	{ id: 3, check: 'Auth signature', score: 12, status: 'error', note: 'Token expired in staging' },
+	{ id: 4, check: 'Accessibility audit', score: 96, status: 'reviewed', note: 'Signed off by QA' },
+]
+
 /** Demo page definition for `BrTable`. */
 export const tablePage: DemoPage = {
 	id         : 'table',
@@ -56,16 +77,21 @@ export const tablePage: DemoPage = {
 		'hideable',
 		'selectable',
 		'columns',
+		'cellColor',
+		'rowColor',
 		'BrTable',
 	],
 	description: 'Typed data table supporting opt-in column resizing, column reordering, '
-		+ 'column visibility toggling, sorting, row selection, and sticky headers.',
+		+ 'column visibility toggling, sorting, row selection, cell and row background '
+		+ 'colors, and sticky headers.',
 	api: {
 		importFrom: './components/table/table',
 		exports   : [
 			'BrTable',
 			'calculateTableColumnWidth',
 			'type BrTableAlign',
+			'type BrTableColorRef',
+			'type BrTableColorVariant',
 			'type BrTableColumn',
 			'type BrTableDefaultOptions',
 			'type BrTableLabels',
@@ -110,6 +136,33 @@ export const tablePage: DemoPage = {
 				"\t\t{ id: 'name', label: 'Name', field: 'name', width: 180, sortable: true },",
 				"\t\t{ id: 'role', label: 'Role', field: 'role', width: 160, sortable: true },",
 				"\t\t{ id: 'score', label: 'Score', field: 'score', width: 100, align: 'end', sortable: true },",
+				'\t],',
+				'})',
+			].join('\n'),
+		},
+		{
+			title: 'Cell & Row Background Colors',
+			code : [
+				"import { BrTable } from './components/table/table'",
+				'',
+				'type Check = { id: number; name: string; status: string; score: number }',
+				'',
+				'const table = new BrTable<Check>({',
+				"\trowColor: (row) => (row.score < 20 ? '#dc2626' : undefined),",
+				'\tdata: rows,',
+				'\tcolumns: [',
+				"\t\t{ id: 'name', label: 'Check', field: 'name' },",
+				'\t\t{',
+				"\t\t\tid: 'status',",
+				"\t\t\tlabel: 'Status',",
+				"\t\t\tfield: 'status',",
+				'\t\t\tcellColor: (row) => {',
+				"\t\t\t\tif (row.status === 'correct') { return '#15803d' }",
+				"\t\t\t\tif (row.status === 'doubtful') { return '#eab308' }",
+				"\t\t\t\tif (row.status === 'error') { return { color: '#dc2626', variant: BrTable.ColorVariant.Filled } }",
+				"\t\t\t\treturn '#7c3aed'",
+				'\t\t\t},',
+				'\t\t},',
 				'\t],',
 				'})',
 			].join('\n'),
@@ -171,6 +224,17 @@ export const tablePage: DemoPage = {
 			name        : 'stickyHeader / striped / bordered / hoverable',
 			type        : 'OptionalStateData<boolean>',
 			description : 'Visual and layout modifiers synchronized to `br:*` attributes.',
+		},
+		{
+			name        : 'colorVariant',
+			type        : "OptionalStateData<'tonal' | 'filled'>",
+			defaultValue: "'tonal'",
+			description : 'Default visual style for colored cells and rows (`tonal` soft tint with readable text, or `filled` exact background with auto-contrasted black/white ink).',
+		},
+		{
+			name       : 'rowColor',
+			type       : '(row: T, index: number) => BrTableColorRef | null | undefined',
+			description: 'Resolves a CSS color (`#hex`, `rgb(...)`, `hsl(...)`, or `RgbColor`) or `{ color, variant }` for an entire `<tr>`. Cells with `column.cellColor` cleanly override the row color.',
 		},
 		{
 			name       : 'labels',
@@ -323,6 +387,90 @@ export const tablePage: DemoPage = {
 					]),
 				],
 			}),
+			sectionBlock('Cell & Row Colors', (() => {
+				const colorVariant = new State<BrTableColorVariant>(BrTable.ColorVariant.Tonal)
+				const highlightRow = new State(true)
+				const auditRows = new State<readonly AuditEntry[]>(AUDIT_ENTRIES)
+
+				const colorTable = new BrTable<AuditEntry>({
+					colorVariant,
+					bordered: true,
+					rowKey  : (row) => row.id,
+					rowColor: (row) => {
+						if (highlightRow.value && row.status === 'error') {
+							return '#dc2626'
+						}
+
+						return undefined
+					},
+					data   : auditRows,
+					columns: [
+						{ id: 'check', label: 'Check', field: 'check' },
+						{
+							id       : 'score',
+							label    : 'Score',
+							field    : 'score',
+							align    : BrTable.Align.End,
+							cellColor: (row) => {
+								if (row.score >= 90) {
+									return '#15803d'
+								}
+								if (row.score >= 60) {
+									return '#eab308'
+								}
+
+								return {
+									color  : '#dc2626',
+									variant: BrTable.ColorVariant.Filled,
+								}
+							},
+						},
+						{
+							id       : 'status',
+							label    : 'Status',
+							field    : 'status',
+							cellColor: (row) => {
+								if (row.status === 'correct') {
+									return '#15803d'
+								}
+								if (row.status === 'doubtful') {
+									return '#ffff00'
+								}
+								if (row.status === 'error') {
+									return '#dc2626'
+								}
+
+								return '#7c3aed'
+							},
+						},
+						{ id: 'note', label: 'Notes', field: 'note' },
+					],
+				})
+
+				const unsub = highlightRow.subscribe(() => {
+					auditRows.set([...AUDIT_ENTRIES])
+				})
+				State.onCleanup(unsub)
+
+				return [
+					playground({
+						preview : [colorTable],
+						controls: [
+							controlField('Color variant', COLOR_VARIANTS.map((v) => (
+								new BrRadioButton({
+									name   : 'table-demo-color-variant',
+									value  : v.value,
+									checked: colorVariant.value === v.value,
+									events : { change: () => colorVariant.set(v.value) },
+								}, [v.label])
+							))),
+							controlField('Row highlight', [
+								new BrSwitch({ checked: highlightRow }, ['Highlight error row']),
+							]),
+						],
+					}),
+				]
+			})()),
 			sectionBlock('Empty State', [
 				new BrTable<Member>({
 					columns: columns.slice(0, 3),

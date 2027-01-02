@@ -359,15 +359,17 @@ Extends `BrElementOptions<'div'>` with:
 new BrTable<T>(options: BrTableOptions<T>)
 ```
 
-Extends `BrElement<'div'>` to render `<div class="br:table"><table>...</table></div>`. Supports typed row objects (`T`), opt-in column resizing (`resizable`, default `false`), column reordering (`reorderable`, default `false`), column visibility toggling (`hideable`, default `false`), column sorting (`sortable` per column, with automatic primitive comparison or custom `(a, b) => number` comparators and `manualSort` for server-side sorting), single/multiple row selection (`selectable`), sticky headers, striped/bordered/hoverable styling, compact cell padding with `2.5rem` (`40px`) minimum row height in comfortable density, and i18n `labels`.
+Extends `BrElement<'div'>` to render `<div class="br:table"><table>...</table></div>`. Supports typed row objects (`T`), opt-in column resizing (`resizable`, default `false`), column reordering (`reorderable`, default `false`), column visibility toggling (`hideable`, default `false`), column sorting (`sortable` per column, with automatic primitive comparison or custom `(a, b) => number` comparators and `manualSort` for server-side sorting), single/multiple row selection (`selectable`), cell and row background colors (`cellColor`, `rowColor`, `colorVariant`), sticky headers, striped/bordered/hoverable styling, compact cell padding with `2.5rem` (`40px`) minimum row height in comfortable density, and i18n `labels`.
 
 ### `BrTableOptions<T>`
 
 Extends `BrElementOptions<'div'>` with:
-- `columns: OptionalStateData<readonly BrTableColumn<T>[]>` — Column definitions (`id`, `label`, optional `header`, `field`, `cell`, `width`, `minWidth`, `maxWidth`, `align`, `sortable`, `hidden`, `hideable`, `tooltip`).
+- `columns: OptionalStateData<readonly BrTableColumn<T>[]>` — Column definitions (`id`, `label`, optional `header`, `field`, `cell`, `cellColor`, `width`, `minWidth`, `maxWidth`, `align`, `sortable`, `hidden`, `hideable`, `tooltip`).
 - `data: OptionalStateData<readonly T[]>` — Typed row object array.
 - `rowKey?: (row: T, index: number) => BrTableRowKey` — Stable row identifier (defaults to row index).
 - `rowOptions?: (row: T, index: number) => BrElementOptions<'tr'>` — Per-row element options.
+- `colorVariant?: OptionalStateData<BrTableColorVariant>` — Default visual style for colored cells and rows: `'tonal'` (soft tinted background with normal readable text, default) or `'filled'` (exact solid background with auto-contrasted `#000`/`#fff` text).
+- `rowColor?: (row: T, index: number) => BrTableColorRef | null | undefined` — Resolves a CSS color (`#hex`, `rgb(...)`, `hsl(...)`, `RgbColor`) or `{ color, variant }` for an entire `<tr>`. Cells with `column.cellColor` cleanly override the row color.
 - `isRowSelectable?: (row: T, index: number) => boolean` — Per-row selectability predicate (defaults to `true`); non-selectable rows render an empty selection cell without `aria-selected` and are ignored by selection methods and Select All.
 - `resizable?: OptionalStateData<boolean>` — Enables `table-layout: fixed`, `<colgroup>` direct DOM column resizing, pointer/keyboard resize handles (`role="separator"`), double-click auto-fit, width dialog, and a trailing `width: auto` filler column (default `false`).
 - `reorderable?: OptionalStateData<boolean>` — Adds a column reorder dialog with drag-and-drop and keyboard reordering (default `false`).
@@ -392,7 +394,7 @@ Extends `BrElementOptions<'div'>` with:
 - `.setSort(sort)` / `.setSelectedKeys(keys)` / `.clearSelection()`
 - Getters: `.columnOrder`, `.hiddenColumnIds`, `.visibleColumnIds`, `.visibleColumns`, `.columnWidths`, `.sortedData`, `.resizable`, `.sort`, `.selectedKeys`
 - `BrTable.Default` — Scoped default provider (`BrTableDefaultOptions`).
-- `BrTable.Classes`, `BrTable.Attributes`, `BrTable.Align`, `BrTable.SortDirection`, `BrTable.SelectionMode`.
+- `BrTable.Classes`, `BrTable.Attributes`, `BrTable.Align`, `BrTable.ColorVariant`, `BrTable.SortDirection`, `BrTable.SelectionMode`.
 - `calculateTableColumnWidth(text, padding?)` — Helper for estimating initial column pixel widths.
 
 ## `BrFragment` (`src/components/fragment/fragment.ts`)

@@ -1,5 +1,6 @@
 import type { OptionalStateData } from "../../utils/state.ts"
 import type { BrComponent } from "../component/component.ts"
+import type { BrConfigColor } from "../config/config.ts"
 import type { BrDefaultProvider, BrDefaultScope } from "../default/default.ts"
 import type { BrElementOptions } from "../element/element.ts"
 import type { BrTooltipContent } from "../tooltip/tooltip.ts"
@@ -19,6 +20,11 @@ import {
 } from "../../enums/icons.enum.ts"
 import { State } from "../../utils/state.ts"
 import { isValidEnumValue } from "../../utils/enums.ts"
+import {
+	colorContrastRatio,
+	parseColor,
+	type RgbColor,
+} from "../_color.ts"
 import { createDefaultScope } from "../default/default.ts"
 import { BrButton } from "../button/button.ts"
 import { BrCheckBox } from "../checkbox/checkbox.ts"
@@ -45,8 +51,18 @@ const _MINIMUM_COLUMN_WIDTH = 40
 const _DEFAULT_COLUMN_WIDTH = 160
 const _KEYBOARD_RESIZE_STEP = 10
 const _KEYBOARD_RESIZE_STEP_LARGE = 40
+const _MAX_COLOR_CACHE = 256
 
 let _nextTableId = 0
+
+type _ResolvedColor = {
+	rgb  : string
+	onRgb: string
+}
+
+const _WHITE: RgbColor = { r: 255, g: 255, b: 255, a: 1 }
+const _BLACK: RgbColor = { r: 0, g: 0, b: 0, a: 1 }
+const _colorCache = new Map<string, _ResolvedColor>()
 
 /** Horizontal cell alignment preset for `BrTableColumn`. */
 export type BrTableAlign = (typeof BrTable.Align)[keyof typeof BrTable.Align]
@@ -58,6 +74,18 @@ export type BrTableSortDirection =
 /** Row selection mode for `BrTable`. */
 export type BrTableSelectionMode =
 	(typeof BrTable.SelectionMode)[keyof typeof BrTable.SelectionMode]
+
+/** Visual style variant for colored cells and rows in `BrTable`. */
+export type BrTableColorVariant =
+	(typeof BrTable.ColorVariant)[keyof typeof BrTable.ColorVariant]
+
+/** Color value returned by `BrTableColumn.cellColor` or `BrTableOptions.rowColor`. */
+export type BrTableColorRef =
+	| BrConfigColor
+	| {
+		color   : BrConfigColor
+		variant?: BrTableColorVariant
+	}
 
 /** Stable row identifier returned by `rowKey`. */
 export type BrTableRowKey = string | number
@@ -75,6 +103,7 @@ export type BrTableColumn<T extends Record<string, unknown> = Record<string, unk
 	header   ?: OptionalComponentChildren
 	field    ?: keyof T & string
 	cell     ?: (row: T, rowIndex: number) => ComponentChild | OptionalComponentChildren
+	cellColor?: (row: T, rowIndex: number) => BrTableColorRef | null | undefined
 	width    ?: number
 	minWidth ?: number
 	maxWidth ?: number
@@ -120,7 +149,8 @@ export type BrTableParts = {
 /**
  * Configuration options for `BrTable<T>`, supporting typed row objects,
  * opt-in `resizable` / `reorderable` / `hideable` column management,
- * column sorting, row selection, visual modifiers, and `parts`.
+ * column sorting, row selection, cell/row background colors,
+ * visual modifiers, and `parts`.
  */
 export type BrTableOptions<T extends Record<string, unknown> = Record<string, unknown>> =
 	BrElementOptions<'div'> & {
@@ -128,6 +158,8 @@ export type BrTableOptions<T extends Record<string, unknown> = Record<string, un
 		data                     : OptionalStateData<readonly T[]>
 		rowKey                  ?: (row: T, index: number) => BrTableRowKey
 		rowOptions              ?: (row: T, index: number) => BrElementOptions<'tr'>
+		rowColor                ?: (row: T, index: number) => BrTableColorRef | null | undefined
+		colorVariant            ?: OptionalStateData<BrTableColorVariant>
 		isRowSelectable         ?: (row: T, index: number) => boolean
 		resizable               ?: OptionalStateData<boolean>
 		enableResizableToggle   ?: OptionalStateData<boolean>
@@ -171,6 +203,7 @@ export type BrTableOptions<T extends Record<string, unknown> = Record<string, un
 export type BrTableDefaultOptions = Pick<
 	BrTableOptions<any>,
 	| 'style'
+	| 'colorVariant'
 	| 'resizable'
 	| 'enableResizableToggle'
 	| 'reorderable'
@@ -325,6 +358,92 @@ function _normalizeCellChildren(
 	return comps
 }
 
+function _clampByte(n: number): number {
+	return Math.round(Math.min(255, Math.max(0, n)))
+}
+
+function _cacheResolvedColor(key: string, rgb: RgbColor): _ResolvedColor {
+	const r = _clampByte(rgb.r)
+	const g = _clampByte(rgb.g)
+	const b = _clampByte(rgb.b)
+	const opaque: RgbColor = { r, g, b, a: 1 }
+	const onRgb = colorContrastRatio(opaque, _WHITE) >= colorContrastRatio(opaque, _BLACK)
+		? '255, 255, 255'
+		: '0, 0, 0'
+	const resolved: _ResolvedColor = {
+		rgb  : `${r}, ${g}, ${b}`,
+		onRgb,
+	}
+
+	if (_colorCache.size >= _MAX_COLOR_CACHE) {
+		const oldest = _colorCache.keys().next().value
+		if (oldest !== undefined) {
+			_colorCache.delete(oldest)
+		}
+	}
+
+	_colorCache.set(key, resolved)
+	return resolved
+}
+
+function _resolveTableColor(
+	value: BrConfigColor
+): { attr: string; rgb: string; onRgb: string } | undefined {
+	if (typeof value === 'string') {
+		const trimmed = value.trim()
+		if (trimmed === '') {
+			return undefined
+		}
+
+		const cached = _colorCache.get(trimmed)
+		if (cached) {
+			return { attr: trimmed, ...cached }
+		}
+
+		const parsed = parseColor(trimmed)
+		if (!parsed) {
+			return undefined
+		}
+
+		return { attr: trimmed, ..._cacheResolvedColor(trimmed, parsed) }
+	}
+
+	if (
+		typeof value === 'object'
+		&& value !== null
+		&& Number.isFinite(value.r)
+		&& Number.isFinite(value.g)
+		&& Number.isFinite(value.b)
+	) {
+		const key = `rgb(${_clampByte(value.r)}, ${_clampByte(value.g)}, ${_clampByte(value.b)})`
+		const cached = _colorCache.get(key)
+		if (cached) {
+			return { attr: key, ...cached }
+		}
+
+		return { attr: key, ..._cacheResolvedColor(key, value) }
+	}
+
+	return undefined
+}
+
+function _normalizeColorRef(
+	ref: BrTableColorRef | null | undefined
+): { value: BrConfigColor; variant?: BrTableColorVariant } | undefined {
+	if (ref === null || ref === undefined || ref === '') {
+		return undefined
+	}
+
+	if (typeof ref === 'object' && 'color' in ref) {
+		const variant = isValidEnumValue(ref.variant, BrTable.ColorVariant)
+			? ref.variant
+			: undefined
+		return { value: ref.color, variant }
+	}
+
+	return { value: ref }
+}
+
 /**
  * Estimates a column width in pixels for a given label or text sample.
  * Falls back to a character-width heuristic outside a real browser layout.
@@ -354,7 +473,7 @@ export function calculateTableColumnWidth(text: string, padding = 32): number {
  * Reactive, accessible data table component supporting typed row objects,
  * opt-in column resizing (`resizable`), column reordering (`reorderable`),
  * column visibility toggling (`hideable`), column sorting, row selection,
- * sticky headers.
+ * cell/row background colors, and sticky headers.
  */
 export class BrTable<T extends Record<string, unknown> = Record<string, unknown>>
 	extends BrElement<'div'> {
@@ -1513,6 +1632,37 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		void dialog.open().finally(() => dialog.remove())
 	}
 
+	#getDefaultColorVariant(): BrTableColorVariant {
+		const opt = this.#resolvedOptions ?? this.#options
+		const raw = _readOption(opt.colorVariant)
+		return isValidEnumValue(raw, BrTable.ColorVariant)
+			? raw
+			: BrTable.ColorVariant.Tonal
+	}
+
+	#applyElementColor(
+		el: HTMLElement,
+		rawRef: BrTableColorRef | null | undefined,
+		target: 'row' | 'cell',
+		defaultVariant: BrTableColorVariant
+	): void {
+		const ref = _normalizeColorRef(rawRef)
+		if (!ref) {
+			return
+		}
+
+		const resolved = _resolveTableColor(ref.value)
+		if (!resolved) {
+			return
+		}
+
+		const variant = ref.variant ?? defaultVariant
+		el.setAttribute(BrTable.Attributes.Color, resolved.attr)
+		el.setAttribute(BrTable.Attributes.ColorVariant, variant)
+		el.style.setProperty(`--br-table-${target}-color`, resolved.rgb)
+		el.style.setProperty(`--br-table-${target}-on-color`, resolved.onRgb)
+	}
+
 	#onCreate(ref: HTMLDivElement): void {
 		const opt = _tableDefault.resolve(this.#options) ?? this.#options
 		this.#resolvedOptions = opt
@@ -1555,6 +1705,7 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 			opt.columnOrder,
 			opt.hiddenColumnIds,
 			opt.data,
+			opt.colorVariant,
 			opt.resizable,
 			opt.enableResizableToggle,
 			opt.reorderable,
@@ -1904,12 +2055,22 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 		}
 		else {
 			const radioGroupName = `${this.#instanceId}-select`
+			const defaultColorVariant = this.#getDefaultColorVariant()
 			for (let rowIdx = 0; rowIdx < rows.length; rowIdx++) {
 				const { row, originalIndex, key } = rows[rowIdx]!
 				const rowOpts = opt.rowOptions?.(row, originalIndex)
 				const trComp = new BrElement('tr', rowOpts)
 				this.#renderComps.push(trComp)
 				const tr = trComp.element()
+
+				if (opt.rowColor) {
+					this.#applyElementColor(
+						tr,
+						opt.rowColor(row, originalIndex),
+						'row',
+						defaultColorVariant
+					)
+				}
 
 				const rowSelectable = this.#isRowSelectable(row, originalIndex)
 				const isSelected = rowSelectable && selectedSet.has(key)
@@ -2002,6 +2163,15 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 
 					if (column.align && isValidEnumValue(column.align, BrTable.Align)) {
 						td.setAttribute('br:align', column.align)
+					}
+
+					if (column.cellColor) {
+						this.#applyElementColor(
+							td,
+							column.cellColor(row, originalIndex),
+							'cell',
+							defaultColorVariant
+						)
 					}
 
 					if (column.cell) {
@@ -2206,10 +2376,18 @@ export class BrTable<T extends Record<string, unknown> = Record<string, unknown>
 	/** Custom `br:*` attributes written by `BrTable`. */
 	static Attributes = {
 		Bordered    : 'br:bordered',
+		Color       : 'br:color',
+		ColorVariant: 'br:color-variant',
 		Hoverable   : 'br:hoverable',
 		Resizable   : 'br:resizable',
 		StickyHeader: 'br:sticky-header',
 		Striped     : 'br:striped',
+	} as const
+
+	/** Visual style variants for colored cells and rows. */
+	static ColorVariant = {
+		Tonal : 'tonal',
+		Filled: 'filled',
 	} as const
 
 	/** Horizontal alignment presets for `BrTableColumn.align`. */

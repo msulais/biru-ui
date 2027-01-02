@@ -69,12 +69,44 @@
 		}
 	}
 
-	&[br\:striped="true"] > table > tbody > tr:nth-child(even) {
+	&[br\:striped="true"] > table > tbody > tr:nth-child(even):not([br\:color]) {
 		background-color: rgba(var(--br-config-color-on-surface), 0.03);
 	}
 
 	&[br\:hoverable="true"] > table > tbody > tr:not([br\:empty]):hover {
-		background-color: rgba(var(--br-config-color-on-surface), 0.05);
+		&:not([br\:color]) {
+			background-color: rgba(var(--br-config-color-on-surface), 0.05);
+		}
+
+		&[br\:color][br\:color-variant="tonal"] {
+			background-color: rgba(
+				var(--br-table-row-color),
+				var(--br-table-color-tonal-hover-alpha, 0.28)
+			);
+		}
+
+		&[br\:color][br\:color-variant="filled"] {
+			background-color: rgba(var(--br-table-row-color), 0.86);
+		}
+
+		& > td[br\:color][br\:color-variant="tonal"] {
+			background-color: rgba(
+				var(--br-table-cell-color),
+				var(--br-table-color-tonal-hover-alpha, 0.28)
+			);
+		}
+
+		&[br\:color] > td[br\:color][br\:color-variant="tonal"] {
+			background-color: rgb(var(--br-config-color-surface));
+			background-image: linear-gradient(
+				rgba(var(--br-table-cell-color), var(--br-table-color-tonal-hover-alpha, 0.28)),
+				rgba(var(--br-table-cell-color), var(--br-table-color-tonal-hover-alpha, 0.28))
+			);
+		}
+
+		& > td[br\:color][br\:color-variant="filled"] {
+			background-color: rgba(var(--br-table-cell-color), 0.86);
+		}
 	}
 
 	& th,
@@ -172,14 +204,40 @@
 
 	& > table > tbody > tr {
 		transition-duration: var(--br-config-duration-transition);
-		transition-property: background-color;
+		transition-property: background-color, color;
 
 		&[br\:clickable="true"] {
 			cursor: pointer;
 		}
 
+		&[br\:color][br\:color-variant="tonal"] {
+			background-color: rgba(
+				var(--br-table-row-color),
+				var(--br-table-color-tonal-alpha, 0.2)
+			);
+			color: rgb(var(--br-config-color-on-surface));
+		}
+
+		&[br\:color][br\:color-variant="filled"] {
+			background-color: rgb(var(--br-table-row-color));
+			color: rgb(var(--br-table-row-on-color));
+		}
+
 		&[aria-selected="true"] {
-			background-color: rgba(var(--br-config-color-accent), 0.1);
+			&:not([br\:color]) {
+				background-color: rgba(var(--br-config-color-accent), 0.1);
+			}
+
+			&[br\:color][br\:color-variant="tonal"] {
+				background-color: rgba(
+					var(--br-table-row-color),
+					var(--br-table-color-tonal-selected-alpha, 0.3)
+				);
+			}
+
+			&[br\:color] > td:first-child {
+				box-shadow: inset 3px 0 0 rgb(var(--br-config-color-accent));
+			}
 		}
 
 		&:focus-visible {
@@ -189,6 +247,32 @@
 
 		&:last-child > td {
 			border-bottom: 0;
+		}
+
+		& > td[br\:color] {
+			transition-duration: var(--br-config-duration-transition);
+			transition-property: background-color, color;
+
+			&[br\:color-variant="tonal"] {
+				background-color: rgba(
+					var(--br-table-cell-color),
+					var(--br-table-color-tonal-alpha, 0.2)
+				);
+				color: rgb(var(--br-config-color-on-surface));
+			}
+
+			&[br\:color-variant="filled"] {
+				background-color: rgb(var(--br-table-cell-color));
+				color: rgb(var(--br-table-cell-on-color));
+			}
+		}
+
+		&[br\:color] > td[br\:color][br\:color-variant="tonal"] {
+			background-color: rgb(var(--br-config-color-surface));
+			background-image: linear-gradient(
+				rgba(var(--br-table-cell-color), var(--br-table-color-tonal-alpha, 0.2)),
+				rgba(var(--br-table-cell-color), var(--br-table-color-tonal-alpha, 0.2))
+			);
 		}
 	}
 
@@ -236,6 +320,10 @@
 			}
 		}
 	}
+}
+
+[dir="rtl"] .br\:table > table > tbody > tr[aria-selected="true"][br\:color] > td:first-child {
+	box-shadow: inset -3px 0 0 rgb(var(--br-config-color-accent));
 }
 
 .br\:table-reorder-list {
